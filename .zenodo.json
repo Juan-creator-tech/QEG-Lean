@@ -1,0 +1,9 @@
+{
+  "title": "Lean 4 formalization of the generation principle and its consequences (Quantum-Elastic Geometry, Paper I)",
+  "upload_type": "software",
+  "description": "Lean 4 + Mathlib formalization of the derivation in the manuscript 'Quantum-Elastic Geometry: from a single background-free carrier to Lorentzian geometry and quantum kinematics'. Every proposition, theorem and corollary of Sections 3-8 is proved from the generation principle, with no axioms beyond those of Lean and Mathlib. Includes a correspondence table between the statements of the manuscript and the Lean theorems, and the headline statements in the format of the Palomar registry.",
+  "creators": [{"name": "Moreno Borrallo, Juan"}],
+  "license": "Apache-2.0",
+  "keywords": ["Lean 4", "Mathlib", "formal verification", "quantum-elastic geometry", "emergent geometry"],
+  "version": "1.0.0"
+}
