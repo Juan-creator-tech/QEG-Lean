@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QEG.Readings.physical_iff_generated",
+    "QEG.quadratic_comparison",
+    "QEG.AnalyticU.U_constant_simple",
+    "QEG.AnalyticU.symbol_quadratic",
+    "QEG.Lemma71.persistent_return_derived",
+    "QEG.Std.commutant_sym_traceless",
+    "QEG.Master.no_return_high",
+    "QEG.Green.fundamental_solution",
+    "QEG.Green.static_potential_solves"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
