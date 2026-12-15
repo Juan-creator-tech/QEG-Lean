@@ -83,16 +83,18 @@ section Pole
   zs : List ℝ
 
 /-- Dilations scale every zero. -/
-instance : MulAction ℝˣ Zeros where
+instance instZerosAction : MulAction ℝˣ Zeros where
   smul u z := ⟨List.map (fun x => (u : ℝ) * x) z.zs⟩
   one_smul z := by
-    ext1; show List.map (fun x => ((1 : ℝˣ) : ℝ) * x) z.zs = z.zs; simp
+    obtain ⟨l⟩ := z
+    show (⟨List.map (fun x => ((1 : ℝˣ) : ℝ) * x) l⟩ : Zeros) = ⟨l⟩
+    simp
   mul_smul u v z := by
-    ext1
-    show List.map (fun x => ((u * v : ℝˣ) : ℝ) * x) z.zs =
-      List.map (fun x => (u : ℝ) * x) (List.map (fun x => (v : ℝ) * x) z.zs)
+    obtain ⟨l⟩ := z
+    show (⟨List.map (fun x => ((u * v : ℝˣ) : ℝ) * x) l⟩ : Zeros) =
+      ⟨List.map (fun x => (u : ℝ) * x) (List.map (fun x => (v : ℝ) * x) l)⟩
     rw [List.map_map]
-    congr 1; funext x; simp [mul_assoc]
+    congr 2; funext x; simp [mul_assoc]
 
 @[simp] theorem smul_zs (u : ℝˣ) (z : Zeros) :
     (u • z).zs = List.map (fun x => (u : ℝ) * x) z.zs := rfl

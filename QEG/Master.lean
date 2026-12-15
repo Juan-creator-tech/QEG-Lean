@@ -34,7 +34,7 @@ variable {W : Type*} [AddCommGroup W] [Module ℚ W]
 
 /-- Recorded increments are acted on by their `ℚ`-linear automorphisms;
 comparisons by precomposition. -/
-instance : MulAction (W ≃ₗ[ℚ] W) (W → ℝ) where
+instance instComparisonAction : MulAction (W ≃ₗ[ℚ] W) (W → ℝ) where
   smul g F := fun v => F (g.symm v)
   one_smul F := by funext v; rfl
   mul_smul g h F := by funext v; rfl
