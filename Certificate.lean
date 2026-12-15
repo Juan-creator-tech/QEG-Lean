@@ -2,7 +2,7 @@ module
 
 public import QEG
 
-/-! Certificate: axioms used by every main theorem of the formalization of Paper I. -/
+/-! Certificate: axioms used by every main theorem of the formalization of Papers I and II. -/
 -- Section 3: principle of generation
 #print axioms QEG.physical_initial_const
 #print axioms QEG.invariant_congruent
@@ -367,3 +367,182 @@ public import QEG
 #print axioms QEG.Green.potential_weak
 #print axioms QEG.Green.static_potential_solves
 #print axioms QEG.Closure.staticCurrent_of_source
+
+-- Long version of Paper I: static return, frames, symplectic current
+#print axioms QEG.id_invariant_of_recorded
+#print axioms QEG.static_return
+#print axioms QEG.static_return_congruent
+#print axioms QEG.static_return_linear
+#print axioms QEG.Frames.gamma_u
+#print axioms QEG.Frames.spatial_metric_pos
+#print axioms QEG.Frames.stabilizer_preserves_spatial
+#print axioms QEG.Frames.symplectic_current_conserved
+-- Paper II
+-- ActionLine
+#print axioms QEG.PaperII.descent_iff
+#print axioms QEG.PaperII.faithful_iff
+#print axioms QEG.PaperII.least_orbit
+#print axioms QEG.PaperII.char_faithful_iff
+#print axioms QEG.PaperII.reparam_ratio
+#print axioms QEG.PaperII.action_chart_covariance
+-- AdmissibleRegular
+#print axioms QEG.PaperII.admissible_generators
+#print axioms QEG.PaperII.regular_locus_open_dense
+#print axioms QEG.PaperII.le_rank_iff
+#print axioms QEG.PaperII.rank_lsc
+#print axioms QEG.PaperII.regular_locus_of_family
+-- Charge
+#print axioms QEG.PaperII.zero_of_discrete
+#print axioms QEG.PaperII.char_real
+#print axioms QEG.PaperII.integer_weight
+-- Cosmological
+#print axioms QEG.PaperII.sqrt_det_smul
+#print axioms QEG.PaperII.density_covariant
+#print axioms QEG.PaperII.cosmological_zero_of_unitfree
+-- Currents
+#print axioms QEG.PaperII.dd_neg
+#print axioms QEG.PaperII.dd_sum
+#print axioms QEG.PaperII.curv_gauge
+#print axioms QEG.PaperII.current_conservation
+#print axioms QEG.PaperII.universal_coupling
+-- CurvatureResponse
+#print axioms QEG.PaperII.anti_pairAntisymm
+#print axioms QEG.PaperII.pairing_swap12
+#print axioms QEG.PaperII.pairing_swap34
+#print axioms QEG.PaperII.pairing_sub
+#print axioms QEG.PaperII.pairing_anti
+#print axioms QEG.PaperII.act4_swap12
+#print axioms QEG.PaperII.act4_swap34
+#print axioms QEG.PaperII.act4_lin
+#print axioms QEG.PaperII.act4_anti
+#print axioms QEG.PaperII.linear_curvature_response
+-- DimensionCollapse
+#print axioms QEG.PaperII.Scaling.mass0_dil
+#print axioms QEG.PaperII.Scaling.moment1_dil
+#print axioms QEG.PaperII.Scaling.centre_dil
+#print axioms QEG.PaperII.Scaling.energy_degree
+#print axioms QEG.PaperII.Scaling.mass_degree
+#print axioms QEG.PaperII.Scaling.rank_one_collapse
+-- EinsteinSeed
+#print axioms QEG.PaperII.einstein_quadratic_eq_fp
+#print axioms QEG.PaperII.einstein_quadratic_gauge
+-- Geodesic
+#print axioms QEG.PaperII.geodesic_of_moments
+-- Heisenberg
+#print axioms QEG.PaperII.heis_assoc
+#print axioms QEG.PaperII.heis_one
+#print axioms QEG.PaperII.heis_inv
+#print axioms QEG.PaperII.heis_central_iff
+#print axioms QEG.PaperII.heis_restrict_mul
+#print axioms QEG.PaperII.hbar_unique
+-- Jacobi
+#print axioms QEG.PaperII.hasDerivAt_of_second_order
+#print axioms QEG.PaperII.hasDerivAt_det_line
+#print axioms QEG.PaperII.inv_line_expansion
+#print axioms QEG.PaperII.hasDerivAt_inv_line
+-- LinearRicci
+#print axioms QEG.PaperII.hasFDerivAt_dot
+#print axioms QEG.PaperII.pd_cos
+#print axioms QEG.PaperII.pd_sin
+#print axioms QEG.PaperII.gamma1_wave
+#print axioms QEG.PaperII.pd_gamma1_wave
+#print axioms QEG.PaperII.linear_ricci_plane_wave
+-- MaxwellEL
+#print axioms QEG.PaperII.etaPair_comm
+#print axioms QEG.PaperII.maxL_line
+#print axioms QEG.PaperII.maxL_hasDerivAt
+#print axioms QEG.PaperII.etaPair_nondeg
+#print axioms QEG.PaperII.maxwell_EL_iff
+#print axioms QEG.PaperII.stationary_conserves
+-- PhaseClosure
+#print axioms QEG.PaperII.rot_lorentz
+#print axioms QEG.PaperII.rot_sum
+#print axioms QEG.PaperII.no_linear_invariant
+#print axioms QEG.PaperII.maxwell_null_iff
+#print axioms QEG.PaperII.etaPair_surj
+#print axioms QEG.PaperII.radiative_modes_two
+#print axioms QEG.PaperII.gens_lorentz
+#print axioms QEG.PaperII.coords_lz
+#print axioms QEG.PaperII.coords_lx
+#print axioms QEG.PaperII.coords_lb
+#print axioms QEG.PaperII.quad_invariant
+#print axioms QEG.PaperII.ofCoords_antisymm
+#print axioms QEG.PaperII.coords_ofCoords
+#print axioms QEG.PaperII.phase_quadratic_invariants
+-- PhaseConservation
+#print axioms QEG.PaperII.curv_diff
+#print axioms QEG.PaperII.dd_curv
+#print axioms QEG.PaperII.dd_prod
+#print axioms QEG.PaperII.dd_Tst
+#print axioms QEG.PaperII.phase_stress_divergence
+#print axioms QEG.PaperII.phase_stress_conservation
+-- PhaseDivergence
+#print axioms QEG.PaperII.dd_add
+#print axioms QEG.PaperII.dd_sub
+#print axioms QEG.PaperII.dd_mul
+#print axioms QEG.PaperII.dd_const
+#print axioms QEG.PaperII.dd_cmul
+#print axioms QEG.PaperII.dd_differentiable
+#print axioms QEG.PaperII.dd_comm
+#print axioms QEG.PaperII.topological_divergence
+-- PhaseStress
+#print axioms QEG.PaperII.phase_stress_trace
+#print axioms QEG.PaperII.phase_energy
+#print axioms QEG.PaperII.phase_stress_quadratic
+-- PhaseVariation
+#print axioms QEG.PaperII.sum4_trace
+#print axioms QEG.PaperII.hasDerivAt_ffInv
+#print axioms QEG.PaperII.hasDerivAt_sqrt_det
+#print axioms QEG.PaperII.phase_metric_variation
+-- Quartic
+#print axioms QEG.PaperII.Quartic.rieszVec_inner
+#print axioms QEG.PaperII.Quartic.rieszVec_ne_zero
+#print axioms QEG.PaperII.Quartic.DDstar_pos
+#print axioms QEG.PaperII.Quartic.D_B
+#print axioms QEG.PaperII.Quartic.B_inner_ker
+#print axioms QEG.PaperII.Quartic.storage_pythagoras
+#print axioms QEG.PaperII.Quartic.min_storage
+#print axioms QEG.PaperII.Quartic.unmarked_section
+#print axioms QEG.PaperII.Quartic.same_datum_forces_id
+#print axioms QEG.PaperII.Quartic.norm_B_sq
+#print axioms QEG.PaperII.Quartic.c4_pos
+#print axioms QEG.PaperII.Quartic.storage_law
+#print axioms QEG.PaperII.Quartic.exact_quartic_closure
+-- ScalarChannel
+#print axioms QEG.PaperII.common_cone
+#print axioms QEG.PaperII.kg_dispersion
+#print axioms QEG.PaperII.schrodinger_identity
+#print axioms QEG.PaperII.schrodinger_bound
+-- ScalarConditions
+#print axioms QEG.PaperII.scalar_principal_tensor
+#print axioms QEG.PaperII.bounded_forces_nonneg
+#print axioms QEG.PaperII.scalar_stable
+#print axioms QEG.PaperII.return_bounded
+#print axioms QEG.PaperII.scalar_stable_of_return
+-- ScalingGluing
+#print axioms QEG.PaperII.Scaling.hasDerivAt_character
+#print axioms QEG.PaperII.Scaling.single_action_character
+#print axioms QEG.PaperII.Scaling.common_lorentz_factor
+#print axioms QEG.PaperII.Scaling.common_lorentz_factor_pos
+#print axioms QEG.PaperII.Scaling.no_amplitude_weight
+#print axioms QEG.PaperII.Scaling.pd_dil
+#print axioms QEG.PaperII.Scaling.dens_dil
+#print axioms QEG.PaperII.Scaling.action_degree
+#print axioms QEG.PaperII.Scaling.action_degree_four
+#print axioms QEG.PaperII.Scaling.modal_weights
+#print axioms QEG.PaperII.Scaling.piQEG_basis
+#print axioms QEG.PaperII.Scaling.piQEG_ker
+#print axioms QEG.PaperII.Scaling.reference_covariance
+#print axioms QEG.PaperII.Scaling.prod_zpow_eq_zpow_sum
+#print axioms QEG.PaperII.Scaling.degree_zero_invariant
+-- TubeMoments
+#print axioms QEG.PaperII.TubeSource.slice
+#print axioms QEG.PaperII.TubeSource.hcs
+#print axioms QEG.PaperII.TubeSource.integrable
+#print axioms QEG.PaperII.TubeSource.integrable_coord
+#print axioms QEG.PaperII.TubeSource.integrable_fderiv
+#print axioms QEG.PaperII.TubeSource.integral_source
+#print axioms QEG.PaperII.monopole_law
+#print axioms QEG.PaperII.TubeSource.coord_moment
+#print axioms QEG.PaperII.dipole_law
+#print axioms QEG.PaperII.geodesic_free_fall

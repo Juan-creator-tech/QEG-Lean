@@ -1,0 +1,27 @@
+{
+  "challenge_module": "ChallengePaperII",
+  "solution_module": "SolutionPaperII",
+  "theorem_names": [
+    "QEG.PaperII.cosmological_zero_of_unitfree",
+    "QEG.PaperII.radiative_modes_two",
+    "QEG.PaperII.phase_quadratic_invariants",
+    "QEG.PaperII.current_conservation",
+    "QEG.PaperII.Scaling.single_action_character",
+    "QEG.PaperII.Scaling.common_lorentz_factor_pos",
+    "QEG.PaperII.Scaling.centre_dil",
+    "QEG.PaperII.Scaling.energy_degree",
+    "QEG.PaperII.Quartic.unmarked_section",
+    "QEG.PaperII.Quartic.exact_quartic_closure",
+    "QEG.static_return",
+    "QEG.PaperII.scalar_principal_tensor",
+    "QEG.PaperII.scalar_stable_of_return",
+    "QEG.PaperII.regular_locus_of_family"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

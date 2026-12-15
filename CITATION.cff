@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it as below."
-title: "Lean 4 formalization of the generation principle and its consequences (Quantum-Elastic Geometry, Paper I)"
+title: "Lean 4 formalization of the generation principle and its consequences (Quantum-Elastic Geometry, Papers I and II)"
 authors:
   - family-names: "Moreno Borrallo"
     given-names: "Juan"
-version: "1.1.0"
+version: "1.2.0"
 date-released: "2026-12-15"
 license: Apache-2.0
 keywords:

@@ -1,7 +1,7 @@
 name = "QEG"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["QEG", "Challenge", "Solution"]
+defaultTargets = ["QEG", "Challenge", "Solution", "ChallengePaperII", "SolutionPaperII"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -24,3 +24,11 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "ChallengePaperII"
+roots = ["ChallengePaperII"]
+
+[[lean_lib]]
+name = "SolutionPaperII"
+roots = ["SolutionPaperII"]

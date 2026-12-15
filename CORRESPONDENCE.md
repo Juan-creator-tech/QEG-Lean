@@ -36,3 +36,36 @@ Cited and not formalized: the passage from modes to fields in Sec. 8 (Lee–Wald
 continuum `V = ℝ ⊗ W` is the paper's modelling (uniqueness of the real extension proved).
 
 From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm. 3.8 with Prop. 3.5), `metric_of_generation` (Thm. 4.1 from Principle 3.1), `return_iff` (Lemma 7.1 and Thm. 7.3: a persistent return exists exactly for `D = 4`).
+
+## Long version of Paper I, results used by Paper II
+
+| Paper I (long) | Statement | Module | Main theorems |
+|---|---|---|---|
+| Prop. 3.3 | Static reflexive return `DΦ = I_L` | `StaticReturn` | `static_return`, `static_return_congruent`, `static_return_linear` |
+| Thm. 3.11 | Primitive faithful character of a derived circle | `PaperII/ActionLine` | `char_faithful_iff` |
+| Cor. 5.14 | Local Lorentz and spatial frame groups | `Frames` | `spatial_metric_pos`, `stabilizer_preserves_spatial` |
+| Lemma 5.24, Thm. 5.26 | One scale character; rank-one weight `π(L) = π(T) = π(M) = 1` | `PaperII/ScalingGluing`, `PaperII/DimensionCollapse` | `common_lorentz_factor_pos`, `no_amplitude_weight`, `action_degree`, `modal_weights`, `piQEG_ker`, `centre_dil`, `energy_degree`, `mass_degree`, `rank_one_collapse` |
+| Prop. 5.27 | Reference-coordinate covariance | `PaperII/ScalingGluing` | `reference_covariance`, `degree_zero_invariant` |
+| Prop. 6.2 | Conserved symplectic current (mode form) | `Frames` | `symplectic_current_conserved` |
+| Prop. B.1 | One central action character | `PaperII/ScalingGluing` | `single_action_character` |
+
+## Paper II
+
+| Paper II | Statement | Module | Main theorems |
+|---|---|---|---|
+| §4 | Action line, descent and faithfulness, admissible rescalings | `PaperII/ActionLine`, `PaperII/AdmissibleRegular` | `descent_iff`, `faithful_iff`, `least_orbit`, `reparam_ratio`, `action_chart_covariance`, `admissible_generators` |
+| §5, regular locus | `M_reg` is open and dense | `PaperII/AdmissibleRegular` | `le_rank_iff`, `rank_lsc`, `regular_locus_of_family` |
+| §5, phase closure | Invariant quadratic forms of a curvature; `E·B` is a divergence | `PaperII/PhaseClosure`, `PaperII/PhaseDivergence` | `no_linear_invariant`, `quad_invariant`, `phase_quadratic_invariants`, `topological_divergence` |
+| §5, Maxwell | Two radiative modes; Euler–Lagrange equations; conserved current; integer charge | `PaperII/PhaseClosure`, `PaperII/MaxwellEL`, `PaperII/Currents`, `PaperII/Charge` | `maxwell_null_iff`, `radiative_modes_two`, `maxwell_EL_iff`, `stationary_conserves`, `curv_gauge`, `current_conservation`, `integer_weight` |
+| §6, `Λ = 0` | Unit-free records generate no cosmological coefficient | `PaperII/Cosmological` | `cosmological_zero_of_unitfree` |
+| §6, Einstein seed | Quadratic Einstein–Hilbert = Fierz–Pauli; linear Ricci curvature | `PaperII/EinsteinSeed`, `PaperII/LinearRicci`, `PaperII/CurvatureResponse` | `einstein_quadratic_eq_fp`, `einstein_quadratic_gauge`, `linear_ricci_plane_wave`, `linear_curvature_response` |
+| Prop. 6.10 | One Hilbert source, one coupling | `PaperII/Currents` | `universal_coupling` |
+| Thm. 6.11 | Phase stress: trace, energy, metric variation, conservation | `PaperII/PhaseStress`, `PaperII/PhaseVariation`, `PaperII/Jacobi`, `PaperII/PhaseConservation` | `phase_stress_trace`, `phase_energy`, `phase_metric_variation`, `phase_stress_divergence`, `phase_stress_conservation` |
+| §6, free fall | Geodesic motion of a conserved tube | `PaperII/Geodesic`, `PaperII/TubeMoments` | `geodesic_of_moments`, `monopole_law`, `dipole_law`, `geodesic_free_fall` |
+| §7 | Heisenberg extension; one action unit | `PaperII/Heisenberg` | `heis_assoc`, `heis_central_iff`, `hbar_unique` |
+| §8 | Scalar channel: common cone, stability, Klein–Gordon, Schrödinger limit | `PaperII/ScalarConditions`, `PaperII/ScalarChannel` | `scalar_principal_tensor`, `scalar_stable_of_return`, `common_cone`, `kg_dispersion`, `schrodinger_identity`, `schrodinger_bound` |
+| §9 | Riesz storage law and exact quartic closure | `PaperII/Quartic` | `unmarked_section`, `min_storage`, `storage_law`, `exact_quartic_closure` |
+
+Cited in Paper II and not formalized: the global principal `U(1)` bundle (local charts are
+formalized), Noether identities in integral form (the local identities are proved), the
+field-level Lee–Wald construction, and the Ward–Deser and Lovelock theorems.
