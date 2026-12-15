@@ -91,5 +91,17 @@ public import QEG.Unification.QuadraticField
 public import QEG.Unification.FPIdentity
 public import QEG.Unification.LinearizedEinstein
 public import QEG.Unification.PhaseStressField
+public import QEG.Unification.RelativeCoupling
+public import QEG.Unification.CurvedConservation
+public import QEG.Unification.VariableQuadraticField
+public import QEG.Unification.CurvedMaxwell
+public import QEG.Unification.Jacobi
+public import QEG.Unification.Christoffel
+public import QEG.Unification.CovariantDivergence
+public import QEG.Unification.InverseMetric
+public import QEG.Unification.StressMetricPart
+public import QEG.Unification.PhaseStressCurved
+public import QEG.Unification.GaussBonnet
+public import QEG.Unification.LorentzCharacter
 
 @[expose] public section

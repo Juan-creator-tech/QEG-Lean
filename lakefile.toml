@@ -1,7 +1,7 @@
 name = "QEG"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["QEG", "Challenge", "Solution", "ChallengePaperII", "SolutionPaperII", "ChallengeUnification", "SolutionUnification"]
+defaultTargets = ["QEG", "Challenge", "Solution", "ChallengePaperII", "SolutionPaperII", "ChallengeUnification", "SolutionUnification", "QEGMaster", "ChallengeUnification2", "SolutionUnification2"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -39,4 +39,16 @@ roots = ["ChallengeUnification"]
 
 [[lean_lib]]
 name = "SolutionUnification"
-roots = ["SolutionUnification"]
+roots = ["SolutionUnification", "QEGMaster", "ChallengeUnification2", "SolutionUnification2"]
+
+[[lean_lib]]
+name = "QEGMaster"
+roots = ["QEGMaster"]
+
+[[lean_lib]]
+name = "ChallengeUnification2"
+roots = ["ChallengeUnification2"]
+
+[[lean_lib]]
+name = "SolutionUnification2"
+roots = ["SolutionUnification2"]

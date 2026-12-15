@@ -1,0 +1,20 @@
+{
+  "challenge_module": "ChallengeUnification2",
+  "solution_module": "SolutionUnification2",
+  "theorem_names": [
+    "QEG.Unification.invariant_two_parameters",
+    "QEG.Unification.double_divergence_antisymm",
+    "QEG.Unification.current_density_conserved",
+    "QEG.Unification.Lorentz.lorentz_char_trivial",
+    "QEG.Unification.GB.gauss_bonnet_symbol",
+    "QEG.Unification.GB.quartic_symbol_zero_iff",
+    "QEG.Unification.GB.curvature_squared_excluded"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

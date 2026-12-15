@@ -42,7 +42,17 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   common symplectic form; field equations at field level for any first-order quadratic
   action, Maxwell's equations and the linearized Einstein equations from their actions, the
   phase stress as Hilbert source by differentiation under the integral; the fourth moment of
-  the unit directions from isotropy and the static reciprocity `G·K_e = 3/5`.
+  the unit directions from isotropy and the static reciprocity `G·K_e = 3/5`. On a general
+  Lorentzian metric: Maxwell's equations from the action with variable coefficients, the
+  conservation of the current, Jacobi's formula, the Christoffel contraction and the
+  covariant divergence of an antisymmetric tensor, the derivative of the inverse metric, the
+  Bianchi identity and the covariant conservation of the phase stress. Also: one relative
+  parameter between the two blocks, the absence of characters of the Lorentz frames (the
+  phase bundle is trivial), and the exclusion of every curvature-squared term except
+  Gauss–Bonnet by the one-pole symbol.
+- `QEG/UnificationMaster.lean` — `QEG.unification_master`, one statement chaining the
+  formalization from the principle of generation to the Einstein–Maxwell closure, with every
+  hypothesis visible.
 - `CORRESPONDENCE.md` — each statement of the manuscript and the Lean theorems that formalize it.
 - `Certificate.lean` — `#print axioms` for every theorem.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — the headline
@@ -56,12 +66,17 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `ChallengeUnification.lean`, `SolutionUnification.lean`, `comparator_unification.json` —
   twelve headline statements of the gravity–electromagnetism manuscript
   (`./scripts/verify-comparator.sh comparator_unification.json`).
+- `ChallengeUnification2.lean`, `SolutionUnification2.lean`, `comparator_unification2.json` —
+  seven further statements of the same manuscript (one relative parameter, no Lorentz
+  character, Gauss–Bonnet and the exclusion of curvature-squared terms, conservation of the
+  current on a general metric).
 
 Cited and not formalized: the passage from modes to fields (Lee–Wald, Kay, Fock space), the
 uniqueness of the static solution vanishing at infinity (Liouville/Weyl), the first variation
 of the Einstein–Hilbert action beyond linear order (the linearized field equations are
-proved at field level), and the Ward–Deser and Lovelock theorems, which Paper II uses as
-independent checks.
+proved at field level), the Ward–Deser and Lovelock theorems, which Paper II uses as
+independent checks, and the generation of the proper orthochronous Lorentz group by the
+coordinate rotations and boosts (Euler decomposition).
 The real continuum of increments is the manuscript's modelling; the uniqueness of the real
 extension is proved.
 
@@ -74,6 +89,7 @@ lake env lean Certificate.lean
 ./scripts/verify-comparator.sh
 ./scripts/verify-comparator.sh comparator_paperII.json
 ./scripts/verify-comparator.sh comparator_unification.json
+./scripts/verify-comparator.sh comparator_unification2.json
 ```
 
 ## Licence and citation

@@ -91,3 +91,24 @@ Numbering of `QEG_GravityElectromagnetism_v2`. Module paths are under `QEG/Unifi
 | Thm. 6.1 (iv) | One symplectic form, one action unit | `SymplecticSplit`, `PaperII/ScalingGluing`, `PaperII/Heisenberg` | `restrict_antisymm`, `symplectic_split`, `restrict_nondegenerate`, `single_action_character`, `hbar_unique` |
 | §7 | Isotropy of the unit directions and their fourth moment | `SphereMoment` | `integral_isometry`, `sphere_moment`, `comparison_sphere` |
 | §7 | Shear and bulk moduli `1/15`, `1/9`; static reciprocity `G·K_e = 3/5` | `DirectionalComparison` | `comparison_eq`, `comparison_moduli`, `three_fifths`, `static_reciprocity` |
+
+## Gravity and electromagnetism: points added after review
+
+| Result | Lean theorems (module, relative to `QEG/`) |
+|---|---|
+| Master theorem (chain from the principle of generation to Einstein–Maxwell) | `QEG.unification_master` (`UnificationMaster`) |
+| One relative parameter between the two blocks | `invariant_two_parameters`, `cross_invariant_zero`, `block_invariant_scalar`, `one_relative_parameter` (`Unification/RelativeCoupling`) |
+| Lemma 4.1 (i): identification independent of the rotation | `Lorentz.conj_indep` (`Unification/LorentzCharacter`) |
+| Lemma 4.1 (iii): no character of the Lorentz frames | `Lorentz.char_trivial_family`, `Lorentz.lorentz_char_trivial` (`Unification/LorentzCharacter`) |
+| Field equations with variable coefficients | `var_first_variation`, `var_field_iff` (`Unification/VariableQuadraticField`) |
+| Maxwell on a general metric, from the action | `curved_density_eq`, `curved_maxwell_iff` (`Unification/CurvedMaxwell`) |
+| Conservation of the current on a general metric | `double_divergence_antisymm`, `current_density_conserved` (`Unification/CurvedConservation`), `curved_maxwell_current` (`Unification/CurvedMaxwell`) |
+| Jacobi's formula | `fderiv_detA` (`Unification/Jacobi`) |
+| Christoffel symbols: symmetry, contraction, antisymmetric term | `christoffel_symm`, `christoffel_contract`, `christoffel_antisymm_zero` (`Unification/Christoffel`) |
+| `√(-G) ∇_μ F^{μν} = ∂_μ(√(-G) F^{μν})` | `LorentzField.dd_det`, `LorentzField.dd_sqrtDet`, `LorentzField.covariant_divergence_antisymm` (`Unification/CovariantDivergence`) |
+| Derivative of the inverse metric | `LorentzField.differentiable_invMet`, `LorentzField.dd_invMet` (`Unification/InverseMetric`) |
+| Covariant conservation of the phase stress (Theorem 6.1 (ii)) | `stress_metric_part` (`Unification/StressMetricPart`), `bianchi`, `stress_divergence`, `stress_conserved` (`Unification/PhaseStressCurved`) |
+| Exclusion of curvature-squared terms (Section 5.2) | `GB.gauss_bonnet_symbol`, `GB.quartic_symbol_zero_iff`, `GB.curvature_squared_excluded` (`Unification/GaussBonnet`) |
+
+The second challenge file, `ChallengeUnification2.lean`, contains seven of these statements;
+`./scripts/verify-comparator.sh comparator_unification2.json` checks them with three kernels.
