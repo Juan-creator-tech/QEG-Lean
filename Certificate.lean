@@ -54,6 +54,11 @@ public import QEG
 #print axioms QEG.implements_iff_nontrivial
 #print axioms QEG.weyl_not_comm
 #print axioms QEG.primitive_noncommutative
+-- Conclusions from the principle alone (Substrate)
+#print axioms QEG.Substrate.minimal_determined_grade
+#print axioms QEG.Substrate.metric_of_generation
+#print axioms QEG.Substrate.return_iff
+
 -- Master theorems (chains) and the standard results they use
 #print axioms QEG.Master.chainA
 #print axioms QEG.Master.chainB

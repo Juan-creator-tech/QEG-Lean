@@ -17,11 +17,16 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 
 ## Contents
 
-- `QEG/` — the full development (53 modules).
+- `QEG/` — the full development (54 modules); `QEG/Substrate.lean` states the conclusions
+  of the paper with the generation principle and the determination by records as their
+  only hypotheses on the substrate.
 - `CORRESPONDENCE.md` — each statement of the manuscript and the Lean theorems that formalize it.
 - `Certificate.lean` — `#print axioms` for every theorem.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — the headline
-  statements in the format of the [Palomar](https://palomar-registry.org/) registry.
+  statements in the format of the [Palomar](https://palomar-registry.org/) registry: the
+  pair grade as the minimal determined grade, the metric from the generation principle, the
+  single pole, the persistent return existing exactly for `D = 4`, and the Newtonian static
+  tail.
 
 Cited and not formalized: the passage from modes to fields in Section 8 (Lee–Wald, Kay,
 Fock space) and the uniqueness of the static solution vanishing at infinity (Liouville/Weyl).

@@ -23,7 +23,7 @@ listed (only `propext`, `Classical.choice`, `Quot.sound`).
 | Prop. 6.3, Eqs. (6.6)–(6.7) | One normalization; DeWitt parameter | `Pole`, `FierzPauli`, `Master` | `one_normalization`, `dewitt_half`, `dewitt_equation`, `dewitt_chain_full` |
 | Lemma 7.1 | Persistent primitive return | `Lemma71`, `Preservation`, `Return` | `persistent_return_derived`, `persistent_return_group`, `infinitesimal_preservation` |
 | Prop. 7.2 | Transverse quotient of the massless tensor | `TTKernel`, `Derived`, `Return` | `tt_quotient`, `tt_dim`, `fp_polarization`, `stationary_iff_euler`, `tt_dim_two_iff` |
-| Thm. 7.3, Eq. (7.7) | Lorentzian return selects three spatial dimensions | `Return`, `Commutant`, `Master` | `persistent_return`, `commutant`, `no_return_high`, `return_D4` |
+| Thm. 7.3, Eq. (7.7) | Lorentzian return selects three spatial dimensions | `Return`, `Commutant`, `Master` | `persistent_return`, `commutant`, `no_return_high`, `return_D4`, `Substrate.return_iff` |
 | §7, flat substrate | Unmarked stationary state is flat | `Unmarked`, `FlatField`, `Compat`, `Isotropy`, `Flat` | `stationary_flat_generated`, `stationary_flat_field`, `isotropic_const_curv_general`, `sylvester_frame` |
 | Prop. 7.4, Eq. (7.10) | Conserved source and static tail | `Tail`, `Tail2`, `Derived`, `Closure`, `Green`–`Green4` | `static_response`, `virial_zero`, `virial_first`, `static_tail`, `vector_tail`, `tt_tail`, `staticStress_of_relabelling`, `staticCurrent_of_source`, `fundamental_solution`, `potential_weak`, `static_potential_solves` |
 | Cor. 7.5, Eq. (7.11) | Inertia of a localized source | `Moments`, `Newton`, `NewtonExact`, `Dynamic`, `Coupling` | `monopole_const`, `first_moment`, `momentum_law`, `inertia`, `newtonian_mass_identity`, `localizedSource_of_relabelling`, `localizedSource_of_generation` |
@@ -34,3 +34,5 @@ listed (only `propext`, `Classical.choice`, `Quot.sound`).
 Cited and not formalized: the passage from modes to fields in Sec. 8 (Lee–Wald, Kay, Fock space,
 `T = I + 2N`), and the uniqueness of the decaying static solution (Liouville/Weyl). The real
 continuum `V = ℝ ⊗ W` is the paper's modelling (uniqueness of the real extension proved).
+
+From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm. 3.8 with Prop. 3.5), `metric_of_generation` (Thm. 4.1 from Principle 3.1), `return_iff` (Lemma 7.1 and Thm. 7.3: a persistent return exists exactly for `D = 4`).

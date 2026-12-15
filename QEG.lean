@@ -52,5 +52,6 @@ public import QEG.Green2
 public import QEG.Green3
 public import QEG.Green4
 public import QEG.Closure
+public import QEG.Substrate
 
 @[expose] public section

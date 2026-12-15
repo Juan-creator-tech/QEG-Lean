@@ -5,18 +5,20 @@ project:
   name: "The generation principle and its consequences (Quantum-Elastic Geometry, Paper I)"
   description: >-
     Lean 4 formalization of the derivation in the manuscript "Quantum-Elastic Geometry: from a
-    single background-free carrier to Lorentzian geometry and quantum kinematics". From a
-    single principle (an object is produced from finite records of yes/no distinctions by a
-    rule that commutes with every relabelling of the data) it proves: the characterization of
-    generated objects by the stabilizer of the data; the quadratic form of the primitive
-    comparison and the Levi-Civita connection; reciprocity of the response and the history
-    action; a single simple pole and the Fierz-Pauli form of the tensor symbol, with a
-    constant factor; persistent return as a single-frequency rotation and the absence of
-    reflexive return for transverse dimension at least three (three spatial dimensions);
-    flatness of the unmarked stationary substrate; conservation of sources from relabelling
-    invariance; the fundamental solution 1/(4 pi r) of the Laplacian in three dimensions and
-    the static tail; inertia and free fall; and the noncommutativity of the primitive
-    symplectic realization (nonzero central action element).
+    single background-free carrier to Lorentzian geometry and quantum kinematics". The
+    manuscript starts from a single premetric substrate whose only structure is its record of
+    changes, and one principle: an object is produced from the recorded data by a rule that
+    commutes with every relabelling of the data, and a grade of realizations is determined
+    when finitely many records fix the class of each realization. From these two readings
+    alone the formalization derives that the primitive comparison is a pair comparison
+    (quadratic forms have countably many congruence classes, higher degrees a continuum),
+    that a generated comparison of determined grade is a metric recovered by polarization,
+    that the tensor symbol has a single pole, that a persistent return of the transverse
+    traceless tensors exists exactly in transverse dimension two (D = 4, three spatial
+    dimensions), and that the static tail of a localized source is the Newtonian potential
+    1/(4 pi r); the library also proves the Levi-Civita connection, the Fierz-Pauli form,
+    flatness of the unmarked stationary substrate, conservation of sources, inertia and free
+    fall, and the noncommutativity of the primitive symplectic realization.
   authors:
     - "Juan Moreno Borrallo"
   license: "Apache-2.0"
@@ -48,7 +50,7 @@ status:
     modes to fields in Section 8 (Lee-Wald, Kay, Fock space) and the uniqueness of the static
     solution vanishing at infinity (Liouville/Weyl); existence of that solution is proved. The
     real continuum of increments is the manuscript's modelling; the uniqueness of the real
-    extension is proved. The advertised Challenge contains nine headline theorems; the full
+    extension is proved. The advertised Challenge contains six headline theorems, each stated with the generation principle or the determination by records as its hypothesis on the substrate; the full
     list of formalized statements is in CORRESPONDENCE.md and Certificate.lean.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -83,41 +85,26 @@ review:
 alignment:
   namespace: "QEG"
   statements:
-    - source: "Section 3, Principle 3.1 and its first reading"
-      lean: "QEG.Readings.physical_iff_generated"
-      module: "QEG.Readings"
+    - source: "Theorem 3.8 with Proposition 3.5 (minimal closure)"
+      lean: "QEG.Substrate.minimal_determined_grade"
+      module: "QEG.Substrate"
       status: "proved"
-      note: "Generated objects are exactly those fixed by the stabilizer of the recorded data."
-    - source: "Theorem 4.1"
-      lean: "QEG.quadratic_comparison"
-      module: "QEG.Quadratic"
+      note: "The pair grade is determined by finite records; every grade d >= 3 is not."
+    - source: "Theorem 4.1 from Principle 3.1"
+      lean: "QEG.Substrate.metric_of_generation"
+      module: "QEG.Substrate"
       status: "proved"
-      note: "Quadratic comparison and metric."
-    - source: "Theorem 6.2 (constant factor)"
-      lean: "QEG.AnalyticU.U_constant_simple"
-      module: "QEG.SimpleZero"
+      note: "A generated comparison of determined grade, invariant under reversal, is a symmetric bilinear form recovered by polarization."
+    - source: "Proposition 6.1"
+      lean: "QEG.Readings.pole_determined_iff"
+      module: "QEG.ReadingsGrades"
       status: "proved"
-      note: "A simple zero and homogeneity force U constant, with no analyticity."
-    - source: "Theorem 6.2 (quadratic symbol)"
-      lean: "QEG.AnalyticU.symbol_quadratic"
-      module: "QEG.Regularity"
+      note: "A grade of nonzero poles under dilations is determined exactly when it has at most one pole."
+    - source: "Lemma 7.1 and Theorem 7.3"
+      lean: "QEG.Substrate.return_iff"
+      module: "QEG.Substrate"
       status: "proved"
-      note: "A homogeneous symbol with a nonzero second-order term is exactly quadratic."
-    - source: "Lemma 7.1"
-      lean: "QEG.Lemma71.persistent_return_derived"
-      module: "QEG.Lemma71"
-      status: "proved"
-      note: "Persistent return is a rotation of a single frequency."
-    - source: "Theorem 7.3 (commutant)"
-      lean: "QEG.Std.commutant_sym_traceless"
-      module: "QEG.StandardResults"
-      status: "proved"
-      note: "Commutant of SO(n) on traceless symmetric tensors, n at least 3."
-    - source: "Theorem 7.3"
-      lean: "QEG.Master.no_return_high"
-      module: "QEG.Master"
-      status: "proved"
-      note: "No reflexive return for transverse dimension at least three."
+      note: "A persistent return of the transverse traceless tensors exists exactly in transverse dimension 2 (D = 4)."
     - source: "Proposition 7.4 (fundamental solution)"
       lean: "QEG.Green.fundamental_solution"
       module: "QEG.Green3"
