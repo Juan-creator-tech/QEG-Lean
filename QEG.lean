@@ -78,5 +78,18 @@ public import QEG.PaperII.ScalarChannel
 public import QEG.PaperII.ScalarConditions
 public import QEG.PaperII.ScalingGluing
 public import QEG.PaperII.TubeMoments
+public import QEG.Unification.Independence
+public import QEG.Unification.PhaseBundle
+public import QEG.Unification.PhaseBundleGlobal
+public import QEG.Unification.MixedHessian
+public import QEG.Unification.CommonModulus
+public import QEG.Unification.SymplecticSplit
+public import QEG.Unification.MaxwellField
+public import QEG.Unification.DirectionalComparison
+public import QEG.Unification.SphereMoment
+public import QEG.Unification.QuadraticField
+public import QEG.Unification.FPIdentity
+public import QEG.Unification.LinearizedEinstein
+public import QEG.Unification.PhaseStressField
 
 @[expose] public section

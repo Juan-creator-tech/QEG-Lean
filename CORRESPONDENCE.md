@@ -69,3 +69,25 @@ From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm
 Cited in Paper II and not formalized: the global principal `U(1)` bundle (local charts are
 formalized), Noether identities in integral form (the local identities are proved), the
 field-level Lee–Wald construction, and the Ward–Deser and Lovelock theorems.
+
+## Gravity and electromagnetism as the strain and the phase twist of one carrier
+
+Numbering of `QEG_GravityElectromagnetism_v2`. Module paths are under `QEG/Unification/`.
+
+| Manuscript | Statement | Lean file | Main theorems |
+|---|---|---|---|
+| Thm. 4.1 | Two independent readings: weights two and one, no equivariant map, `2 + 2` radiative modes | `Independence`, `PaperII/PhaseClosure` | `no_equivariant_two_one`, `no_equivariant_one_two`, `horizontal_vertical_compl`, `radiative_content`, `radiative_modes_two` |
+| §4.2 | Phase origins form a torsor; transitions form a cocycle; global principal phase bundle | `PhaseBundle`, `PhaseBundleGlobal` | `no_recorded_origin`, `transition_self`, `transition_symm`, `transition_cocycle`, `PhaseCocycle.fiberBundle`, `PhaseCocycle.coordChange_equivariant` |
+| §4.2 | Gauge invariance of the curvature; integer charge | `PaperII/Currents`, `PaperII/Charge` | `curv_gauge`, `integer_weight` |
+| Thm. 5.1 | One closure: Maxwell and Einstein–Hilbert densities, no cosmological term | `PaperII/PhaseClosure`, `PaperII/PhaseDivergence`, `PaperII/Cosmological`, `PaperII/EinsteinSeed` | `phase_quadratic_invariants`, `topological_divergence`, `cosmological_zero_of_unitfree`, `einstein_quadratic_eq_fp` |
+| Thm. 5.1 | One modulus for every block, inverse response and Schur complement; invariant phase coefficient | `CommonModulus` | `pullback_modulus`, `block_modulus_unique`, `inverse_modulus`, `schur_modulus`, `alpha_invariant` |
+| Thm. 5.1 | Vanishing mixed metric–phase Hessian | `MixedHessian` | `mixed_hessian_zero`, `mixed_hessian_zero'`, `quadratic_homogeneous_two` |
+| Thm. 5.1 | Field equations of any first-order quadratic action | `QuadraticField` | `quadratic_first_variation`, `quadratic_field_iff` |
+| Thm. 5.1 | Maxwell's equations from the action at field level | `MaxwellField`, `PaperII/MaxwellEL` | `maxwell_first_variation`, `maxwell_field_iff`, `maxwell_EL_iff` |
+| Thm. 5.1 | Linearized Einstein equations from the Fierz–Pauli action at field level | `FPIdentity`, `LinearizedEinstein` | `fp_density`, `fp_einstein_identity`, `fp_qEL`, `linearized_einstein_iff` |
+| Thm. 6.1 (i) | One coupling for all sectors | `PaperII/Currents` | `universal_coupling` |
+| Thm. 6.1 (ii) | Phase stress: trace, energy, Hilbert source (pointwise and at field level), conservation | `PaperII/PhaseStress`, `PaperII/PhaseVariation`, `PhaseStressField`, `PaperII/PhaseConservation` | `phase_stress_trace`, `phase_energy`, `phase_metric_variation`, `phase_field_variation`, `phase_stress_divergence`, `phase_stress_conservation` |
+| Thm. 6.1 (iii) | Conserved charge current | `PaperII/Currents` | `current_conservation` |
+| Thm. 6.1 (iv) | One symplectic form, one action unit | `SymplecticSplit`, `PaperII/ScalingGluing`, `PaperII/Heisenberg` | `restrict_antisymm`, `symplectic_split`, `restrict_nondegenerate`, `single_action_character`, `hbar_unique` |
+| §7 | Isotropy of the unit directions and their fourth moment | `SphereMoment` | `integral_isometry`, `sphere_moment`, `comparison_sphere` |
+| §7 | Shear and bulk moduli `1/15`, `1/9`; static reciprocity `G·K_e = 3/5` | `DirectionalComparison` | `comparison_eq`, `comparison_moduli`, `three_fifths`, `static_reciprocity` |

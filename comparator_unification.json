@@ -1,0 +1,25 @@
+{
+  "challenge_module": "ChallengeUnification",
+  "solution_module": "SolutionUnification",
+  "theorem_names": [
+    "QEG.Unification.no_equivariant_two_one",
+    "QEG.Unification.horizontal_vertical_compl",
+    "QEG.Unification.no_recorded_origin",
+    "QEG.Unification.transition_cocycle",
+    "QEG.Unification.mixed_hessian_zero",
+    "QEG.Unification.block_modulus_unique",
+    "QEG.Unification.schur_modulus",
+    "QEG.Unification.alpha_invariant",
+    "QEG.Unification.restrict_nondegenerate",
+    "QEG.Unification.maxwell_field_iff",
+    "QEG.Unification.static_reciprocity",
+    "QEG.Unification.sphere_moment"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

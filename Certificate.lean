@@ -2,7 +2,7 @@ module
 
 public import QEG
 
-/-! Certificate: axioms used by every main theorem of the formalization of Papers I and II. -/
+/-! Certificate: axioms used by every main theorem of the formalization. -/
 -- Section 3: principle of generation
 #print axioms QEG.physical_initial_const
 #print axioms QEG.invariant_congruent
@@ -546,3 +546,139 @@ public import QEG
 #print axioms QEG.PaperII.TubeSource.coord_moment
 #print axioms QEG.PaperII.dipole_law
 #print axioms QEG.PaperII.geodesic_free_fall
+-- Gravity and electromagnetism (QEG/Unification)
+-- Independence
+#print axioms QEG.Unification.rot_pi_two
+#print axioms QEG.Unification.rot_pi_one
+#print axioms QEG.Unification.no_equivariant_two_one
+#print axioms QEG.Unification.no_equivariant_one_two
+#print axioms QEG.Unification.horizontal_vertical_compl
+#print axioms QEG.Unification.radiative_content
+-- PhaseBundle
+#print axioms QEG.Unification.no_recorded_origin
+#print axioms QEG.Unification.transition_self
+#print axioms QEG.Unification.transition_cocycle
+#print axioms QEG.Unification.transition_symm
+-- PhaseBundleGlobal
+#print axioms QEG.Unification.PhaseCocycle.coordChange_equivariant
+-- MixedHessian
+#print axioms QEG.Unification.deriv_sq_mul_zero
+#print axioms QEG.Unification.mixed_hessian_zero
+#print axioms QEG.Unification.mixed_hessian_zero'
+#print axioms QEG.Unification.quadratic_homogeneous_two
+-- CommonModulus
+#print axioms QEG.Unification.pullback_modulus
+#print axioms QEG.Unification.block_modulus_unique
+#print axioms QEG.Unification.inverse_modulus
+#print axioms QEG.Unification.schur_modulus
+#print axioms QEG.Unification.alpha_invariant
+-- SymplecticSplit
+#print axioms QEG.Unification.restrict_antisymm
+#print axioms QEG.Unification.symplectic_split
+#print axioms QEG.Unification.restrict_nondegenerate
+-- MaxwellField
+#print axioms QEG.Unification.contDiff_dd
+#print axioms QEG.Unification.contDiff_curv
+#print axioms QEG.Unification.hasCompactSupport_dd
+#print axioms QEG.Unification.hasCompactSupport_curv
+#print axioms QEG.Unification.dd_vary
+#print axioms QEG.Unification.curv_vary
+#print axioms QEG.Unification.dens_expand
+#print axioms QEG.Unification.integrable_of_cs
+#print axioms QEG.Unification.Admissible.diff_a
+#print axioms QEG.Unification.Admissible.diff_φ
+#print axioms QEG.Unification.Admissible.curv_a_C1
+#print axioms QEG.Unification.Admissible.cont_curv_a
+#print axioms QEG.Unification.Admissible.cont_curv_φ
+#print axioms QEG.Unification.Admissible.cont_dd_φ
+#print axioms QEG.Unification.Admissible.cont_dd_curv
+#print axioms QEG.Unification.Admissible.int_lin
+#print axioms QEG.Unification.Admissible.int_quad
+#print axioms QEG.Unification.Admissible.deltaS_eq
+#print axioms QEG.Unification.Admissible.deriv_deltaS
+#print axioms QEG.Unification.Admissible.int_Fdφ
+#print axioms QEG.Unification.Admissible.int_dFφ
+#print axioms QEG.Unification.Admissible.int_Jφ
+#print axioms QEG.Unification.Admissible.ibp
+#print axioms QEG.Unification.lin_rewrite
+#print axioms QEG.Unification.EL_rewrite
+#print axioms QEG.Unification.maxwell_first_variation
+#print axioms QEG.Unification.continuous_EL
+#print axioms QEG.Unification.maxwell_field_iff
+-- DirectionalComparison
+#print axioms QEG.Unification.comparison_eq
+#print axioms QEG.Unification.comparison_moduli
+#print axioms QEG.Unification.three_fifths
+#print axioms QEG.Unification.comparison_Sph
+#print axioms QEG.Unification.comparison_SE
+#print axioms QEG.Unification.static_reciprocity
+-- SphereMoment
+#print axioms QEG.Unification.sphereMap_apply
+#print axioms QEG.Unification.preimage_cone
+#print axioms QEG.Unification.measurePreserving_sphereMap
+#print axioms QEG.Unification.integral_isometry
+#print axioms QEG.Unification.continuous_co
+#print axioms QEG.Unification.integrable_cont
+#print axioms QEG.Unification.integrable_f4
+#print axioms QEG.Unification.co_refl
+#print axioms QEG.Unification.I4_refl
+#print axioms QEG.Unification.I4_odd
+#print axioms QEG.Unification.co_perm
+#print axioms QEG.Unification.I4_perm
+#print axioms QEG.Unification.I4_pairs
+#print axioms QEG.Unification.sum_sq_co
+#print axioms QEG.Unification.unit_constraint
+#print axioms QEG.Unification.norm_wdiag
+#print axioms QEG.Unification.co_diagRefl
+#print axioms QEG.Unification.I4_rot
+#print axioms QEG.Unification.sphere_moment
+#print axioms QEG.Unification.σu_pos
+#print axioms QEG.Unification.comparison_sphere
+-- QuadraticField
+#print axioms QEG.Unification.qdens_expand
+#print axioms QEG.Unification.integral_sum3
+#print axioms QEG.Unification.integral_sum4
+#print axioms QEG.Unification.integrable_sum3
+#print axioms QEG.Unification.integrable_sum4
+#print axioms QEG.Unification.QAdmissible.diff_u
+#print axioms QEG.Unification.QAdmissible.diff_φ
+#print axioms QEG.Unification.QAdmissible.C1_du
+#print axioms QEG.Unification.QAdmissible.cont_du
+#print axioms QEG.Unification.QAdmissible.cont_ddu
+#print axioms QEG.Unification.QAdmissible.cont_dφ
+#print axioms QEG.Unification.QAdmissible.int_T1
+#print axioms QEG.Unification.QAdmissible.int_T2
+#print axioms QEG.Unification.QAdmissible.int_T3
+#print axioms QEG.Unification.QAdmissible.int_Jφ
+#print axioms QEG.Unification.QAdmissible.int_φφ
+#print axioms QEG.Unification.QAdmissible.int_qLin
+#print axioms QEG.Unification.QAdmissible.int_qQuad
+#print axioms QEG.Unification.QAdmissible.qDeltaS_eq
+#print axioms QEG.Unification.QAdmissible.deriv_qDeltaS
+#print axioms QEG.Unification.QAdmissible.ibp1
+#print axioms QEG.Unification.QAdmissible.ibp2
+#print axioms QEG.Unification.quadratic_first_variation
+#print axioms QEG.Unification.continuous_qEL
+#print axioms QEG.Unification.quadratic_field_iff
+-- FPIdentity
+#print axioms QEG.Unification.FP.Bfp_add_left
+#print axioms QEG.Unification.FP.symA_smul
+#print axioms QEG.Unification.FP.Bfp_smul_left
+#print axioms QEG.Unification.FP.Bfp_add_right
+#print axioms QEG.Unification.FP.Bfp_smul_right
+#print axioms QEG.Unification.FP.arr_decomp
+#print axioms QEG.Unification.FP.Bfp_basis_left
+#print axioms QEG.Unification.FP.Bfp_basis_right
+#print axioms QEG.Unification.FP.fp_einstein_identity
+-- LinearizedEinstein
+#print axioms QEG.Unification.fp_density
+#print axioms QEG.Unification.Ds_D2
+#print axioms QEG.Unification.pair_sum
+#print axioms QEG.Unification.fp_qEL
+#print axioms QEG.Unification.linearized_einstein_iff
+-- PhaseStressField
+#print axioms QEG.Unification.continuous_ffG
+#print axioms QEG.Unification.continuousAt_inv_of_unit
+#print axioms QEG.Unification.continuous_Lph'
+#print axioms QEG.Unification.continuous_Dph'
+#print axioms QEG.Unification.phase_field_variation
