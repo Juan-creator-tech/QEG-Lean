@@ -793,3 +793,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Lorentz.P23_sq
 #print axioms QEG.Unification.Lorentz.lorentz_char_trivial
 #print axioms QEG.unification_master
+#print axioms QEG.Unification.Lorentz.mem_rot12
+#print axioms QEG.Unification.Lorentz.mem_rot23
+#print axioms QEG.Unification.Lorentz.mem_rot13
+#print axioms QEG.Unification.Lorentz.mem_boost1
+#print axioms QEG.Unification.Lorentz.mem_boost2
+#print axioms QEG.Unification.Lorentz.mem_boost3
+#print axioms QEG.Unification.Lorentz.P12_eq
+#print axioms QEG.Unification.Lorentz.P23_eq
+#print axioms QEG.Unification.Lorentz.lorentz_char_trivial_subgroup

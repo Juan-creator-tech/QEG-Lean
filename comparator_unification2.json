@@ -6,6 +6,7 @@
     "QEG.Unification.double_divergence_antisymm",
     "QEG.Unification.current_density_conserved",
     "QEG.Unification.Lorentz.lorentz_char_trivial",
+    "QEG.Unification.Lorentz.lorentz_char_trivial_subgroup",
     "QEG.Unification.GB.gauss_bonnet_symbol",
     "QEG.Unification.GB.quartic_symbol_zero_iff",
     "QEG.Unification.GB.curvature_squared_excluded"

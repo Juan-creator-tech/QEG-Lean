@@ -76,8 +76,8 @@ Numbering of `QEG_GravityElectromagnetism_v2`. Module paths are under `QEG/Unifi
 
 | Manuscript | Statement | Lean file | Main theorems |
 |---|---|---|---|
-| Thm. 4.1 | Two independent readings: weights two and one, no equivariant map, `2 + 2` radiative modes | `Independence`, `PaperII/PhaseClosure` | `no_equivariant_two_one`, `no_equivariant_one_two`, `horizontal_vertical_compl`, `radiative_content`, `radiative_modes_two` |
-| §4.2 | Phase origins form a torsor; transitions form a cocycle; global principal phase bundle | `PhaseBundle`, `PhaseBundleGlobal` | `no_recorded_origin`, `transition_self`, `transition_symm`, `transition_cocycle`, `PhaseCocycle.fiberBundle`, `PhaseCocycle.coordChange_equivariant` |
+| Thm. 4.3 | Two independent readings: weights two and one, no equivariant map, `2 + 2` radiative modes | `Independence`, `PaperII/PhaseClosure` | `no_equivariant_two_one`, `no_equivariant_one_two`, `horizontal_vertical_compl`, `radiative_content`, `radiative_modes_two` |
+| Lemma 4.1 | Phase origins form a torsor; transitions form a cocycle; global principal phase bundle | `PhaseBundle`, `PhaseBundleGlobal` | `no_recorded_origin`, `transition_self`, `transition_symm`, `transition_cocycle`, `PhaseCocycle.fiberBundle`, `PhaseCocycle.coordChange_equivariant` |
 | §4.2 | Gauge invariance of the curvature; integer charge | `PaperII/Currents`, `PaperII/Charge` | `curv_gauge`, `integer_weight` |
 | Thm. 5.1 | One closure: Maxwell and Einstein–Hilbert densities, no cosmological term | `PaperII/PhaseClosure`, `PaperII/PhaseDivergence`, `PaperII/Cosmological`, `PaperII/EinsteinSeed` | `phase_quadratic_invariants`, `topological_divergence`, `cosmological_zero_of_unitfree`, `einstein_quadratic_eq_fp` |
 | Thm. 5.1 | One modulus for every block, inverse response and Schur complement; invariant phase coefficient | `CommonModulus` | `pullback_modulus`, `block_modulus_unique`, `inverse_modulus`, `schur_modulus`, `alpha_invariant` |
@@ -96,10 +96,10 @@ Numbering of `QEG_GravityElectromagnetism_v2`. Module paths are under `QEG/Unifi
 
 | Result | Lean theorems (module, relative to `QEG/`) |
 |---|---|
-| Master theorem (chain from the principle of generation to Einstein–Maxwell) | `QEG.unification_master` (`UnificationMaster`) |
+| Master theorem (the main results stated together, each with its hypotheses) | `QEG.unification_master` (`UnificationMaster`) |
 | One relative parameter between the two blocks | `invariant_two_parameters`, `cross_invariant_zero`, `block_invariant_scalar`, `one_relative_parameter` (`Unification/RelativeCoupling`) |
 | Lemma 4.1 (i): identification independent of the rotation | `Lorentz.conj_indep` (`Unification/LorentzCharacter`) |
-| Lemma 4.1 (iii): no character of the Lorentz frames | `Lorentz.char_trivial_family`, `Lorentz.lorentz_char_trivial` (`Unification/LorentzCharacter`) |
+| Lemma 4.1 (iii): no character of the Lorentz frames | `Lorentz.char_trivial_family`, `Lorentz.lorentz_char_trivial`, `Lorentz.lorentz_char_trivial_subgroup` (homomorphisms defined on the generated group) (`Unification/LorentzCharacter`) |
 | Field equations with variable coefficients | `var_first_variation`, `var_field_iff` (`Unification/VariableQuadraticField`) |
 | Maxwell on a general metric, from the action | `curved_density_eq`, `curved_maxwell_iff` (`Unification/CurvedMaxwell`) |
 | Conservation of the current on a general metric | `double_divergence_antisymm`, `current_density_conserved` (`Unification/CurvedConservation`), `curved_maxwell_current` (`Unification/CurvedMaxwell`) |
@@ -110,5 +110,7 @@ Numbering of `QEG_GravityElectromagnetism_v2`. Module paths are under `QEG/Unifi
 | Covariant conservation of the phase stress (Theorem 6.1 (ii)) | `stress_metric_part` (`Unification/StressMetricPart`), `bianchi`, `stress_divergence`, `stress_conserved` (`Unification/PhaseStressCurved`) |
 | Exclusion of curvature-squared terms (Section 5.2) | `GB.gauss_bonnet_symbol`, `GB.quartic_symbol_zero_iff`, `GB.curvature_squared_excluded` (`Unification/GaussBonnet`) |
 
-The second challenge file, `ChallengeUnification2.lean`, contains seven of these statements;
+The second challenge file, `ChallengeUnification2.lean`, contains eight of these statements;
 `./scripts/verify-comparator.sh comparator_unification2.json` checks them with three kernels.
+
+Numbering of the gravity–electromagnetism manuscript as in its version 6 (Annals of Physics submission).

@@ -50,9 +50,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   parameter between the two blocks, the absence of characters of the Lorentz frames (the
   phase bundle is trivial), and the exclusion of every curvature-squared term except
   Gauss–Bonnet by the one-pole symbol.
-- `QEG/UnificationMaster.lean` — `QEG.unification_master`, one statement chaining the
-  formalization from the principle of generation to the Einstein–Maxwell closure, with every
-  hypothesis visible.
+- `QEG/UnificationMaster.lean` — `QEG.unification_master`, one statement collecting the
+  main results, from the principle of generation to the Einstein–Maxwell closure, each clause
+  with its hypotheses.
 - `CORRESPONDENCE.md` — each statement of the manuscript and the Lean theorems that formalize it.
 - `Certificate.lean` — `#print axioms` for every theorem.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — the headline
@@ -67,8 +67,8 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   twelve headline statements of the gravity–electromagnetism manuscript
   (`./scripts/verify-comparator.sh comparator_unification.json`).
 - `ChallengeUnification2.lean`, `SolutionUnification2.lean`, `comparator_unification2.json` —
-  seven further statements of the same manuscript (one relative parameter, no Lorentz
-  character, Gauss–Bonnet and the exclusion of curvature-squared terms, conservation of the
+  eight further statements of the same manuscript (one relative parameter, no Lorentz
+  character, also for homomorphisms defined on the generated group, Gauss–Bonnet and the exclusion of curvature-squared terms, conservation of the
   current on a general metric).
 
 Cited and not formalized: the passage from modes to fields (Lee–Wald, Kay, Fock space), the
