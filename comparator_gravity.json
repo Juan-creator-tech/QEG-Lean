@@ -137,7 +137,17 @@
     "QEG.Gravity.Cayley.cayley_readout",
     "QEG.Gravity.Cayley.cayley_primitive",
     "QEG.Gravity.Cayley.gram_moment",
-    "QEG.Gravity.Cayley.alpha_from_cayley"
+    "QEG.Gravity.Cayley.alpha_from_cayley",
+    "QEG.Gravity.Ladder.sym_rowsum",
+    "QEG.Gravity.Ladder.lam_coeff",
+    "QEG.Gravity.Ladder.lam_rowsum",
+    "QEG.Gravity.Ladder.lam_entry",
+    "QEG.Gravity.Ladder.row_pow_bound",
+    "QEG.Gravity.Ladder.triple_bound",
+    "QEG.Gravity.Ladder.chain_second_order",
+    "QEG.Gravity.Ladder.ladder_terms",
+    "QEG.Gravity.Ladder.ladder_remainder",
+    "QEG.Gravity.Ladder.ladder_factor"
   ],
   "definition_names": [],
   "permitted_axioms": [

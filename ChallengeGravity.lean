@@ -1234,6 +1234,90 @@ end QEG.Gravity.Feshbach
 
 
 
+namespace QEG.Gravity.Ladder
+
+open Finset QuarticBeta
+
+/-- Row sum and size of the symmetric delta sum. -/
+theorem sym_rowsum (a b : Fin 6) :
+    ∑ c, ∑ d, S3 a b c d ≤ 8 ∧ ∀ c d, 0 ≤ S3 a b c d ∧ S3 a b c d ≤ 3 := by
+  sorry
+
+/-- Coefficient of the quartic chart is bounded by `2U`. -/
+theorem lam_coeff (utt uts uss U : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts) (h3 : 0 ≤ uss)
+    (b1 : utt ≤ U) (b2 : uts ≤ U) (b3 : uss ≤ U) (a b c d : Fin 6) :
+    |Lam utt uts uss a b c d| ≤ 2 * U * S3 a b c d := by
+  sorry
+
+/-- **Pair rows of the quartic insertion.** -/
+theorem lam_rowsum (utt uts uss U : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts) (h3 : 0 ≤ uss)
+    (b1 : utt ≤ U) (b2 : uts ≤ U) (b3 : uss ≤ U) (a b : Fin 6) :
+    ∑ c, ∑ d, |Lam utt uts uss a b c d| ≤ 16 * U := by
+  sorry
+
+/-- **Entries of the quartic insertion.** -/
+theorem lam_entry (utt uts uss U : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts) (h3 : 0 ≤ uss)
+    (b1 : utt ≤ U) (b2 : uts ≤ U) (b3 : uss ≤ U) (a b c d : Fin 6) :
+    |Lam utt uts uss a b c d| ≤ 6 * U := by
+  sorry
+
+/-- **Powers and row sums.** -/
+theorem row_pow_bound {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) (ρ : ℝ)
+    (hρ : 0 ≤ ρ) (hM : ∀ p, ∑ q, |M p q| ≤ ρ) : ∀ k : ℕ, ∀ p, ∑ q, |(M ^ k) p q| ≤ ρ ^ k := by
+  sorry
+
+/-- **Triple products.** -/
+theorem triple_bound {ι : Type*} [Fintype ι] (A B C : Matrix ι ι ℝ) (α β c : ℝ) (p q : ι)
+    (hβ : 0 ≤ β) (hc : 0 ≤ c) (hA : ∑ r, |A p r| ≤ α) (hB : ∀ r, ∑ s, |B r s| ≤ β)
+    (hC : ∀ s, |C s q| ≤ c) : |(A * B * C) p q| ≤ α * β * c := by
+  sorry
+
+/-- The pair insertion `V_{(ab),(ef)} = Λ_{abef}`. -/
+def pairV (utt uts uss : ℝ) : Matrix (Fin 6 × Fin 6) (Fin 6 × Fin 6) ℝ :=
+  fun p q => Lam utt uts uss p.1 p.2 q.1 q.2
+
+/-- The pair propagator times the insertion, `(G V)_{(ab),(cd)} = 𝒥_{ab} Λ_{abcd}`. -/
+def pairGV (utt uts uss jtt jts jss : ℝ) : Matrix (Fin 6 × Fin 6) (Fin 6 × Fin 6) ℝ :=
+  fun p q => Jp jtt jts jss p.1 p.2 * Lam utt uts uss p.1 p.2 q.1 q.2
+
+/-- The second-order chain is the channel sum of `QuarticBeta`: `(V (G V))_{(ab),(cd)} = S_{ab,cd}`. -/
+theorem chain_second_order (utt uts uss jtt jts jss : ℝ) (a b c d : Fin 6) :
+    (pairV utt uts uss * pairGV utt uts uss jtt jts jss) (a, b) (c, d)
+      = chan (Lam utt uts uss) (Jp jtt jts jss) a b c d := by
+  sorry
+
+/-- **The chain terms on the pair block.** With quartics in `[0, U]` and shell factors in
+`[0, 𝔍]`, `|(V (-G V)^{k+1} (G V))_{pq}| ≤ 6U (16U𝔍)^{k+2}`. -/
+theorem ladder_terms (utt uts uss jtt jts jss U J : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts)
+    (h3 : 0 ≤ uss) (b1 : utt ≤ U) (b2 : uts ≤ U) (b3 : uss ≤ U) (j1 : 0 ≤ jtt) (j2 : 0 ≤ jts)
+    (j3 : 0 ≤ jss) (k1 : jtt ≤ J) (k2 : jts ≤ J) (k3 : jss ≤ J) (k : ℕ)
+    (p q : Fin 6 × Fin 6) :
+    |(pairV utt uts uss * (-pairGV utt uts uss jtt jts jss) ^ (k + 1) *
+        pairGV utt uts uss jtt jts jss) p q| ≤ 6 * U * (16 * U * J) ^ (k + 2) := by
+  sorry
+
+/-- **Ladder remainder.** For `16U𝔍 < 1` the chain terms of degree three and higher are
+summable and their sum is at most `6U (16U𝔍)²/(1 - 16U𝔍)`. -/
+theorem ladder_remainder (utt uts uss jtt jts jss U J : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts)
+    (h3 : 0 ≤ uss) (b1 : utt ≤ U) (b2 : uts ≤ U) (b3 : uss ≤ U) (j1 : 0 ≤ jtt) (j2 : 0 ≤ jts)
+    (j3 : 0 ≤ jss) (k1 : jtt ≤ J) (k2 : jts ≤ J) (k3 : jss ≤ J) (hε : 16 * U * J < 1)
+    (p q : Fin 6 × Fin 6) :
+    Summable (fun k : ℕ => (pairV utt uts uss * (-pairGV utt uts uss jtt jts jss) ^ (k + 1) *
+        pairGV utt uts uss jtt jts jss) p q) ∧
+    |∑' k : ℕ, (pairV utt uts uss * (-pairGV utt uts uss jtt jts jss) ^ (k + 1) *
+        pairGV utt uts uss jtt jts jss) p q| ≤ 6 * U * (16 * U * J) ^ 2 / (1 - 16 * U * J) := by
+  sorry
+
+/-- **Pair-block factor and `ε₁`.** `16 U 𝔍 ≤ 54 R₀² U 𝔍` for `R₀ ≥ 1`. -/
+theorem ladder_factor (R U J : ℝ) (hR : 1 ≤ R) (hU : 0 ≤ U) (hJ : 0 ≤ J) :
+    16 * U * J ≤ 54 * R ^ 2 * U * J := by
+  sorry
+
+end QEG.Gravity.Ladder
+
+
+
+
 namespace QEG.Gravity.Cayley
 
 open Real InnerProductSpace

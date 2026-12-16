@@ -154,9 +154,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Per-order Feshbach bound from one insertion: resolvent series `(h₀+v)⁻¹ = Σ(-gv)ᵏ g`; the coefficient of the Feshbach correction as the sum of the terms `L(b(-gv)ᵏgc)`; `|T_k| ≤ 𝔎‖b‖‖gc‖‖gv‖ᵏ`; the degree-≥3 terms bounded by `𝔎βγ εᵏ⁺²` and their sum by `𝔎βγ ε²/(1-ε)`; gap form `‖g‖‖v‖ ≤ w/Δ` | `resolvent_series`, `feshbach_series`, `feshbach_term_bound`, `feshbach_higher_order`, `insertion_bound` (`Gravity/FeshbachSeries`) |
 | Transfer of the ultraviolet remainder (Paper V): one-insertion factor `ε₁ = 54R₀²U₀𝔍₁ ≤ 2.814·10⁻⁹³`; `η₃ ≤ 𝔎₀ε₁²/(1-ε₁) ≤ 7.92·10⁻¹⁸⁶` (`𝔎₀ ≤ 1`) and `≤ 10⁻¹²⁰` (`𝔎₀ ≤ 10³⁰`); shift of the Cayley generator `|R|/(2𝒥u²)`, `< 2.1·10⁻⁸⁹`; exact shift of the closed return; `|δα⁻¹| < 1.9·10⁻⁹³` | `insertion_value`, `eta3_carrier`, `moment_shift`, `moment_carrier`, `return_shift`, `alpha_remainder_carrier` (`Gravity/RemainderTransfer`) |
 | Spectral Cayley return (Paper III): Cayley transfer `C(I+zΣ) = I-zΣ` of the rank-one generator `Σ = uu*`, `I+zΣ` injective; readout `⟨b,Cb⟩ = 1 - 2z/(1+qz)` with `u = b + w`, `w ⟂ b`, `q = 1 + ‖w‖²`; primitive value `(1-z)/(1+z)`; Gram moment `‖w‖² = 9J_τ/J_τ(0) + (5/4)(u_{τS}/u_{ττ})²J_S/J_τ(0)`, `q = 1 + (86/9)J/J(0)`; the window from the Cayley return | `cayley_transfer`, `cayley_readout`, `cayley_primitive`, `gram_moment`, `alpha_from_cayley` (`Gravity/CayleyReturn`) |
+| One-insertion factor on the pair block (Paper V): the second-order chain `V(GV)` is the channel sum `S_{ab,cd}`; pair rows of the quartic insertion `≤ 16U`, entries `≤ 6U`; row sums of powers; chain terms `|V(-GV)^{k+1}(GV)| ≤ 6U(16U𝔍)^{k+2}`, their sum `≤ 6U(16U𝔍)²/(1-16U𝔍)`; `16U𝔍 ≤ 54R₀²U𝔍` | `sym_rowsum`, `lam_coeff`, `lam_rowsum`, `lam_entry`, `row_pow_bound`, `triple_bound`, `chain_second_order`, `ladder_terms`, `ladder_remainder`, `ladder_factor` (`Gravity/LadderChain`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains one hundred and thirty-six of these statements;
+The challenge file `ChallengeGravity.lean` contains one hundred and forty-six of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -165,8 +166,9 @@ Computed in the fixed-connectivity analysis and entering through bounds with wid
 input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anharmonic first excitation of
 the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged in the
 statement: the one-insertion bound `‖g‖‖v‖ ≤ ε` of the quartic insertion on the fast block,
-identified at the carrier point with the relative size `ε₁ = 54R₀²U₀𝔍₁` of one second-order
-step of the quartic beta map (the per-order bound of the whole Feshbach
+bounded on the two-quantum (pair) block of the fast sector by `‖GV‖_∞ ≤ 16U𝔍 ≤ ε₁ = 54R₀²U₀𝔍₁`
+(`ladder_terms`, `ladder_factor`); the zero- and four-quantum components of the insertion, above
+the pair threshold of the fast gap, enter through the same identification (the per-order bound of the whole Feshbach
 expansion follows from it by `feshbach_higher_order`, then `feshbach_remainder` gives `η` and
 `carrier_flow_hypotheses` the window); the extraction norms `𝔎 = ‖L‖` and `C` of the coefficient
 functionals of the finite retained window, of which `carrier_from_alpha` admits any value
