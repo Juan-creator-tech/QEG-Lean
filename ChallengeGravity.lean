@@ -69,7 +69,13 @@ public import Mathlib
    square-integrable domain of the order-zero storage from the principle of generation;
 22. `endpoint_form`, `flips_reach`, `closed_flips_univ`, `walsh_factor`, `chi_sum`,
    `walsh_orthogonal`, `atlas_generator`: the tensor-product atlas of the primitive incidences and
-   its generator from the endpoint data and the principle of generation.
+   its generator from the endpoint data and the principle of generation;
+23. `resolvent_difference`, `schur_source_lipschitz`, `step_lipschitz`, `trajectory_contraction`,
+   `trajectory_comparison`, `source_lipschitz_carrier`, `fourth_order_remainder`,
+   `fourth_order_carrier`: the contraction of the irrelevant flow from the Lipschitz bound of the
+   Schur source, and the fourth-order Feshbach remainder;
+24. `additive_diagonal`, `ultralocal_additive`, `endpoint_shift`, `endpoint_from_shift`,
+   `flips_free`, `antipodal_weight`: locality and origin-freedom in the selection chain.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -805,19 +811,19 @@ theorem carrier_window (U η : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95) (h
   sorry
 
 /-- **The remainder at the carrier point.** Each further quartic insertion contracts two fast
-propagators, so its relative size is `ε = 2 R₀^{3/2} U₀ 𝔍₁` (`R₀^{3/2} = 27`, `𝔍₁ = 7/512`);
+propagators, so its relative size is `ε = 54 R₀² U₀ 𝔍₁` (`R₀ = 9`, `𝔍₁ = 7/512`), the single-insertion factor of the pair block (`ladder_factor`);
 the remainder `𝔎 ε²/(1-ε) = 4 𝔎 R₀³ U₀² 𝔍₁² /(1-ε)` of Paper V is below `10⁻¹²⁰` for every
 extraction norm `𝔎 ≤ 10³⁰` and `U₀ ≤ 5·10⁻⁹⁵`. -/
 theorem carrier_remainder (K U : ℝ) (hK : K ≤ 1e30) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) :
-    K * (2 * 27 * U * (7 / 512)) ^ 2 / (1 - 2 * 27 * U * (7 / 512)) ≤ 1e-120 := by
+    K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512)) ≤ 1e-120 := by
   sorry
 
 /-- **The hypotheses of `master_flow_v3` at the carrier point.** With `δ = 54 R₀² U₀ 𝔍₁`, the
-relative remainder `η ≤ 𝔎 ε²/(1-ε)`, `ε = 2 R₀^{3/2} U₀ 𝔍₁`, and the certified ranges, there is
+relative remainder `η ≤ 𝔎 ε²/(1-ε)`, `ε = 54 R₀² U₀ 𝔍₁`, and the certified ranges, there is
 a scale range `N ≥ 142` with `(N+1)(δ+η) ≤ 1/2` and `(1+η)^{N+1} ≤ 11/10`. -/
 theorem carrier_flow_hypotheses (K U η : ℝ) (hK : K ≤ 1e30) (hUlo : 4.7e-95 ≤ U)
     (hU : U ≤ 5e-95) (hη0 : 0 ≤ η)
-    (hη : η ≤ K * (2 * 27 * U * (7 / 512)) ^ 2 / (1 - 2 * 27 * U * (7 / 512))) :
+    (hη : η ≤ K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512))) :
     ∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
       (1 + η) ^ (N + 1) ≤ 11 / 10 := by
   sorry
@@ -878,8 +884,8 @@ remainder `η ≤ 𝔎 ε²/(1-ε)`. -/
 theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.3844e-44 ≤ lam) (hl2 : lam ≤ 2.3847e-44)
     (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
     (hη0 : 0 ≤ η)
-    (hη : η ≤ K * (2 * 27 * (9 * (nu 299792458 * lam)) * (7 / 512)) ^ 2 /
-      (1 - 2 * 27 * (9 * (nu 299792458 * lam)) * (7 / 512))) :
+    (hη : η ≤ K * (54 * 9 ^ 2 * (9 * (nu 299792458 * lam)) * (7 / 512)) ^ 2 /
+      (1 - 54 * 9 ^ 2 * (9 * (nu 299792458 * lam)) * (7 / 512))) :
     let γ := nu 299792458 * lam
     let B₀ := Mixing.BN (9 / (1 - x) ^ ((3 : ℝ) / 2)) ((1 / 2) * Real.sqrt (42 * 44))
       (Real.sqrt (42 * 44 * 46 / 8)) ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 γ γ
@@ -982,9 +988,9 @@ the scale range and the flow window hold. -/
 theorem carrier_from_alpha (α a x K η : ℝ) (hα1 : 7.29e-3 ≤ α) (hα2 : α ≤ 7.30e-3)
     (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
     (hη0 : 0 ≤ η)
-    (hη : η ≤ K * (2 * 27 * (9 * (CarrierInputs.nu 299792458 *
+    (hη : η ≤ K * (54 * 9 ^ 2 * (9 * (CarrierInputs.nu 299792458 *
       (1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2))))
-      * (7 / 512)) ^ 2 / (1 - 2 * 27 * (9 * (CarrierInputs.nu 299792458 *
+      * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * (9 * (CarrierInputs.nu 299792458 *
       (1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2))))
       * (7 / 512))) :
     let lam := 1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2)
@@ -2218,4 +2224,160 @@ theorem third_order_carrier (U x Δ K : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) 
   sorry
 
 end QEG.Gravity.PositiveRemainder
+
+
+
+
+namespace QEG.Gravity.FlowContraction
+
+open Finset
+
+section Schur
+
+variable {𝓡 : Type*} [NormedRing 𝓡]
+
+/-- **Resolvent difference.** `G r - G s = G r (A s - A r) G s` when `G r A r = 1` and
+`A s G s = 1`. -/
+theorem resolvent_difference (Ar As Gr Gs : 𝓡) (h1 : Gr * Ar = 1) (h2 : As * Gs = 1) :
+    Gr - Gs = Gr * (As - Ar) * Gs := by
+  sorry
+
+/-- **Lipschitz bound of the Schur source.** Let the couplings `r` enter `A`, `B`, `C` with
+sensitivities `a`, `b`, `c`, let `‖B‖ ≤ β`, `‖C‖ ≤ γ`, and let `G = A⁻¹` with `‖G‖ ≤ 1/Δ`. Then
+`g = B G C` satisfies `‖g r - g s‖ ≤ (b γ/Δ + β a γ/Δ² + β c/Δ) ‖r - s‖`. -/
+theorem schur_source_lipschitz {X : Type*} [NormedAddCommGroup X]
+    (A B C G : X → 𝓡) (a b c β γ Δ : ℝ) (hΔ : 0 < Δ) (hb0 : 0 ≤ b) (ha0 : 0 ≤ a)
+    (hβ0 : 0 ≤ β) (_hγ0 : 0 ≤ γ)
+    (hA : ∀ r s, ‖A r - A s‖ ≤ a * ‖r - s‖) (hB : ∀ r s, ‖B r - B s‖ ≤ b * ‖r - s‖)
+    (hC : ∀ r s, ‖C r - C s‖ ≤ c * ‖r - s‖)
+    (hBn : ∀ r, ‖B r‖ ≤ β) (hCn : ∀ r, ‖C r‖ ≤ γ) (hGn : ∀ r, ‖G r‖ ≤ 1 / Δ)
+    (hGA : ∀ r, G r * A r = 1) (hAG : ∀ r, A r * G r = 1) (r s : X) :
+    ‖B r * G r * C r - B s * G s * C s‖ ≤
+      (b * γ / Δ + β * a * γ / Δ ^ 2 + β * c / Δ) * ‖r - s‖ := by
+  sorry
+
+end Schur
+
+section Trajectories
+
+variable {X : Type*} [NormedAddCommGroup X]
+
+/-- **Step map.** If `‖J x - J y‖ ≤ ‖x - y‖/4` and `g` is `L`-Lipschitz, then `r ↦ J r + g r` is
+`(1/4 + L)`-Lipschitz. -/
+theorem step_lipschitz (J g : X → X) (L : ℝ) (hJ : ∀ x y, ‖J x - J y‖ ≤ (1 / 4) * ‖x - y‖)
+    (hg : ∀ x y, ‖g x - g y‖ ≤ L * ‖x - y‖) (x y : X) :
+    ‖(J x + g x) - (J y + g y)‖ ≤ (1 / 4 + L) * ‖x - y‖ := by
+  sorry
+
+/-- **Contraction of differences.** Two flows `r_{n+1} = T_n r_n`, `r'_{n+1} = T_n r'_n` with step
+maps of Lipschitz constant `κ ≥ 0` satisfy `‖r_n - r'_n‖ ≤ κⁿ ‖r₀ - r'₀‖`. -/
+theorem trajectory_contraction (T : ℕ → X → X) (κ : ℝ) (hκ : 0 ≤ κ)
+    (hT : ∀ n x y, ‖T n x - T n y‖ ≤ κ * ‖x - y‖) (r r' : ℕ → X)
+    (hr : ∀ n, r (n + 1) = T n (r n)) (hr' : ∀ n, r' (n + 1) = T n (r' n)) (n : ℕ) :
+    ‖r n - r' n‖ ≤ κ ^ n * ‖r 0 - r' 0‖ := by
+  sorry
+
+/-- **Comparison of flows with different sources.** If `r_{n+1} = J r_n + g_n`,
+`r'_{n+1} = J r'_n + g'_n` with `J` linear of norm at most `κ` and `‖g_j - g'_j‖ ≤ d_j`, then
+`‖r_n - r'_n‖ ≤ κⁿ‖r₀ - r'₀‖ + Σ_{j<n} κ^{n-1-j} d_j`. -/
+theorem trajectory_comparison (J : X → X) (κ : ℝ) (hκ : 0 ≤ κ)
+    (hJ : ∀ x y, ‖J x - J y‖ ≤ κ * ‖x - y‖) (g g' : ℕ → X) (d : ℕ → ℝ)
+    (hd : ∀ j, ‖g j - g' j‖ ≤ d j) (r r' : ℕ → X)
+    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hr' : ∀ n, r' (n + 1) = J (r' n) + g' n) (n : ℕ) :
+    ‖r n - r' n‖ ≤ κ ^ n * ‖r 0 - r' 0‖ + ∑ j ∈ range n, κ ^ (n - 1 - j) * d j := by
+  sorry
+
+end Trajectories
+
+/-- **Lipschitz constant at the carrier point.** With retained–fast vertices of norm at most
+`β ≤ 2·10⁻⁴⁴`, fast floor `Δ ≥ 1/2` and coupling sensitivities `a, b, c ≤ 10³⁰`, the Lipschitz
+constant of the Schur source is below `10⁻¹³`, and the step maps contract with `1/4 + L ≤ 1/2`. -/
+theorem source_lipschitz_carrier (a b c β Δ : ℝ) (ha0 : 0 ≤ a) (ha : a ≤ 1e30) (_hb0 : 0 ≤ b)
+    (hb : b ≤ 1e30) (hc0 : 0 ≤ c) (hc : c ≤ 1e30) (hβ0 : 0 ≤ β) (hβ : β ≤ 2e-44)
+    (hΔ : 1 / 2 ≤ Δ) :
+    b * β / Δ + β * a * β / Δ ^ 2 + β * c / Δ ≤ 1e-13 ∧
+      1 / 4 + (b * β / Δ + β * a * β / Δ ^ 2 + β * c / Δ) ≤ 1 / 2 := by
+  sorry
+
+section Fourth
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+local notation "⟪" x ", " y "⟫" => @inner ℝ _ _ x y
+
+/-- **Fourth-order remainder.** If `⟨x, T x⟩ ≥ Δ‖x‖²` for `T = A + B` with inverse `R`, then
+`0 ≤ ⟨w, R w⟩ ≤ ‖w‖²/Δ`. With `w = B A⁻¹ v` this is the remainder of the Feshbach operator after
+third order, of fourth order in the insertion. -/
+theorem fourth_order_remainder (T R : E →ₗ[ℝ] E) (Δ : ℝ) (hΔ : 0 < Δ)
+    (hT : ∀ x, Δ * ‖x‖ ^ 2 ≤ ⟪x, T x⟫)
+    (hR : ∀ x, T (R x) = x) (w : E) :
+    0 ≤ ⟪w, R w⟫ ∧ ⟪w, R w⟫ ≤ ‖w‖ ^ 2 / Δ := by
+  sorry
+
+end Fourth
+
+/-- **Fourth-order remainder at the carrier point.** With `‖w‖ ≤ V‖A⁻¹ v‖ ≤ V²/Δ` for a normalized
+retained state, `V = 6D⁴Ux⁴`, `D = 42`, `x² ≤ 18`, `U ≤ 5·10⁻⁹⁵`, `Δ ≥ 2`, the remainder is at most
+`V⁴/Δ³ = V ε³ ≤ 3.03·10⁻⁸⁴ · (1.6·10⁻⁸⁴)³ < 1.3·10⁻³³⁵`. -/
+theorem fourth_order_carrier (U x Δ : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hx0 : 0 ≤ x)
+    (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) :
+    ((42 : ℝ) ^ 4 * (6 * U * x ^ 4)) ^ 4 / Δ ^ 3 ≤ 3.03e-84 * (1.6e-84) ^ 3 := by
+  sorry
+
+end QEG.Gravity.FlowContraction
+
+
+
+
+namespace QEG.Gravity.SelectionLocality
+
+open Finset QEG.Gravity.Alpha QEG.Gravity.Atlas
+
+/-- Quadratic storage of a symmetric matrix. -/
+def quad {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) (f : ι → ℝ) : ℝ := ∑ i, ∑ j, f i * M i j * f j
+
+/-- **Additivity over disjoint supports gives a diagonal storage.** -/
+theorem additive_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ)
+    (hsym : ∀ i j, M i j = M j i)
+    (hadd : ∀ f g : ι → ℝ, (∀ i, f i = 0 ∨ g i = 0) → quad M (f + g) = quad M f + quad M g)
+    (i j : ι) (hij : i ≠ j) : M i j = 0 := by
+  sorry
+
+/-- **Ultralocal storage from locality.** An additive quadratic storage with a self-storage
+coefficient physical before the cells are distinguished is `c Σ f_i²`. -/
+theorem ultralocal_additive (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ) (hsym : ∀ i j, M i j = M j i)
+    (hadd : ∀ f g : Fin n → ℝ, (∀ i, f i = 0 ∨ g i = 0) → quad M (f + g) = quad M f + quad M g)
+    (hphys : QEG.Physical (QEG.initialStage (Fin n)) (fun i => M i i)) (i₀ : Fin n)
+    (f : Fin n → ℝ) :
+    quad M f = M i₀ i₀ * ∑ i, f i ^ 2 := by
+  sorry
+
+/-- **No origin: an endpoint form unchanged by a common shift has zero row sums.** -/
+theorem endpoint_shift (K : Matrix Bool Bool ℝ) (hsym : ∀ x y, K x y = K y x)
+    (hshift : ∀ (f : Bool → ℝ) (t : ℝ), quad K (fun x => f x + t) = quad K f) :
+    ∀ x, K x true + K x false = 0 := by
+  sorry
+
+/-- **Endpoint form from exchange invariance and the absence of an origin.** -/
+theorem endpoint_from_shift (K : Matrix Bool Bool ℝ) (hsym : ∀ x y, K x y = K y x)
+    (hex : ∀ x y, K (!x) (!y) = K x y)
+    (hshift : ∀ (f : Bool → ℝ) (t : ℝ), quad K (fun x => f x + t) = quad K f)
+    (f : Bool → ℝ) (x : Bool) :
+    K.mulVec f x = K true true * (f x - f (!x)) := by
+  sorry
+
+/-- **The endpoint exchanges act freely.** A composite of exchanges that is not the identity
+moves every cell. -/
+theorem flips_free (a b e : Bool) (h : a = true ∨ b = true ∨ e = true) (c : Fin 3 → Bool) :
+    flipIf a 2 (flipIf b 1 (flipIf e 0 c)) ≠ c := by
+  sorry
+
+/-- **Antipodal pairs of equal weight.** Under unmarked reversal a physical weight on the
+increments satisfies `W(-v) = W(v)`. -/
+theorem antipodal_weight {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (S : QEG.Stage (V ≃ₗ[ℝ] V)) (hrev : (QEG.reversal : V ≃ₗ[ℝ] V) ∈ S.Aut)
+    (W : V → ℝ) (hW : QEG.Physical S W) (v : V) : W (-v) = W v := by
+  sorry
+
+end QEG.Gravity.SelectionLocality
 

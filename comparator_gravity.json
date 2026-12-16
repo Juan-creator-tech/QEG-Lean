@@ -191,7 +191,21 @@
     "QEG.Gravity.Atlas.walsh_factor",
     "QEG.Gravity.Atlas.chi_sum",
     "QEG.Gravity.Atlas.walsh_orthogonal",
-    "QEG.Gravity.Atlas.atlas_generator"
+    "QEG.Gravity.Atlas.atlas_generator",
+    "QEG.Gravity.FlowContraction.resolvent_difference",
+    "QEG.Gravity.FlowContraction.schur_source_lipschitz",
+    "QEG.Gravity.FlowContraction.step_lipschitz",
+    "QEG.Gravity.FlowContraction.trajectory_contraction",
+    "QEG.Gravity.FlowContraction.trajectory_comparison",
+    "QEG.Gravity.FlowContraction.source_lipschitz_carrier",
+    "QEG.Gravity.FlowContraction.fourth_order_remainder",
+    "QEG.Gravity.FlowContraction.fourth_order_carrier",
+    "QEG.Gravity.SelectionLocality.additive_diagonal",
+    "QEG.Gravity.SelectionLocality.ultralocal_additive",
+    "QEG.Gravity.SelectionLocality.endpoint_shift",
+    "QEG.Gravity.SelectionLocality.endpoint_from_shift",
+    "QEG.Gravity.SelectionLocality.flips_free",
+    "QEG.Gravity.SelectionLocality.antipodal_weight"
   ],
   "definition_names": [],
   "permitted_axioms": [

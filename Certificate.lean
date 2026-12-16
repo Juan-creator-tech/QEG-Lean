@@ -1049,3 +1049,17 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Atlas.chi_sum
 #print axioms QEG.Gravity.Atlas.walsh_orthogonal
 #print axioms QEG.Gravity.Atlas.atlas_generator
+#print axioms QEG.Gravity.FlowContraction.resolvent_difference
+#print axioms QEG.Gravity.FlowContraction.schur_source_lipschitz
+#print axioms QEG.Gravity.FlowContraction.step_lipschitz
+#print axioms QEG.Gravity.FlowContraction.trajectory_contraction
+#print axioms QEG.Gravity.FlowContraction.trajectory_comparison
+#print axioms QEG.Gravity.FlowContraction.source_lipschitz_carrier
+#print axioms QEG.Gravity.FlowContraction.fourth_order_remainder
+#print axioms QEG.Gravity.FlowContraction.fourth_order_carrier
+#print axioms QEG.Gravity.SelectionLocality.additive_diagonal
+#print axioms QEG.Gravity.SelectionLocality.ultralocal_additive
+#print axioms QEG.Gravity.SelectionLocality.endpoint_shift
+#print axioms QEG.Gravity.SelectionLocality.endpoint_from_shift
+#print axioms QEG.Gravity.SelectionLocality.flips_free
+#print axioms QEG.Gravity.SelectionLocality.antipodal_weight

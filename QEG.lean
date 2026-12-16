@@ -135,6 +135,8 @@ public import QEG.Gravity.SelectionChain
 public import QEG.Gravity.PositiveRemainder
 public import QEG.Gravity.StorageDomain
 public import QEG.Gravity.AtlasDerivation
+public import QEG.Gravity.FlowContraction
+public import QEG.Gravity.SelectionLocality
 public import QEG.Gravity.Master
 
 @[expose] public section
