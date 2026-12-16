@@ -5,11 +5,11 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# Quantum gravity, tanda 4: uniform causal locality of the finite-resolution dynamics
+# Quantum gravity, tanda 4: causal locality of the finite-resolution dynamics
 
 The observables of a finite-resolution carrier are graded by their support: `L S` is the
 space of observables supported in the set `S` of cells. Observables with disjoint supports
-commute, and the uniformly local Hamiltonian `H` enlarges a support by at most one step of
+commute, and the local Hamiltonian `H` enlarges a support by at most one step of
 the adjacency (`ad_H (L S) ⊆ L (N S)`). The Heisenberg evolution is
 `τ_t(x) = ∑ (it)ⁿ/n! ad_Hⁿ(x)`.
 
@@ -21,9 +21,12 @@ the adjacency (`ad_H (L S) ⊆ L (N S)`). The Heisenberg evolution is
   truncation order `N`,
   `‖[τ_t^{(N)}(x), y]‖ ≤ 2 ‖x‖ ‖y‖ (2|t|‖H‖)^d / d! · e^{2|t|‖H‖}`;
   `causal_locality_limit`: the same bound for the full evolution `τ_t(x)`.
-  The commutator is negligible until `2|t|‖H‖` is of the order of the graph distance `d`:
-  signals propagate with a finite velocity set by `‖H‖`, uniformly in the size of the
-  complex (Lieb–Robinson type bound).
+  The commutator vanishes to order `t^{d-1}` and stays small until `2|t|‖H‖` is of the order
+  of the graph distance `d`: on each finite complex, signals between regions at distance `d`
+  appear only at order `t^d`. The bound involves the norm of the whole Hamiltonian; the
+  bound uniform in the size of the complex, with the local norm of the cell terms in place
+  of `‖H‖`, is the classical Lieb–Robinson theorem (Lieb–Robinson 1972, Nachtergaele–Sims
+  2006), which is cited and not formalized.
 -/
 
 namespace QEG.Gravity
@@ -53,7 +56,7 @@ theorem norm_ad_iter_le (H x : A) (n : ℕ) : ‖(adH H)^[n] x‖ ≤ (2 * ‖H�
       _ ≤ 2 * ‖H‖ * ((2 * ‖H‖) ^ n * ‖x‖) := by gcongr
       _ = (2 * ‖H‖) ^ (n + 1) * ‖x‖ := by ring
 
-/-- The support structure of a uniformly local finite-resolution carrier. -/
+/-- The support structure of a local finite-resolution carrier. -/
 structure LocalStructure (A : Type*) [NormedRing A] [NormedAlgebra ℂ A] (V : Type*) where
   L : Set V → Submodule ℂ A
   N : Set V → Set V
@@ -115,7 +118,7 @@ theorem tail_le (X : ℝ) (hX : 0 ≤ X) (d Nn : ℕ) :
         gcongr
         exact Real.sum_le_exp_of_nonneg hX Nn
 
-/-- **Uniform causal locality** (Lieb–Robinson type bound). -/
+/-- **Causal locality on a finite complex.** -/
 theorem causal_locality (hloc : ∀ S x, x ∈ ls.L S → adH H x ∈ ls.L (ls.N S))
     (S S' : Set V) (x y : A) (hx : x ∈ ls.L S) (hy : y ∈ ls.L S') (d : ℕ)
     (hdis : ∀ n < d, Disjoint (ls.N^[n] S) S') (t : ℝ) (Nn : ℕ) :
