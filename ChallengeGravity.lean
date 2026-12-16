@@ -1114,6 +1114,23 @@ end QEG.Gravity.Packing
 
 
 
+namespace QEG.Gravity.Packing
+
+open Real Finset
+
+/-- **Least cardinality of the primitive shell.** If `m` unit lines reproduce the rank-two
+carrier Hessian with equal weights, then `m ≥ 6` (so the shell has at least twelve incidences). -/
+theorem shell_card (m : ℕ) (u : Fin m → Fin 3 → ℝ) (hu : ∀ a, dot (u a) (u a) = 1)
+    (hH : ∀ S T : Fin 3 → Fin 3 → ℝ, (∀ i j, S i j = S j i) → (∀ i j, T i j = T j i) →
+      (1 / (m : ℝ)) * ∑ a, rd (u a) S * rd (u a) T = (tr S * tr T + 2 * frob S T) / 15) :
+    6 ≤ m := by
+  sorry
+
+end QEG.Gravity.Packing
+
+
+
+
 namespace QEG.Gravity.Master
 
 open QEG.Gravity

@@ -960,3 +960,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Packing.cube_character
 #print axioms QEG.Gravity.Packing.cube_remainder
 #print axioms QEG.Gravity.Packing.lambda_range_robust
+#print axioms QEG.Gravity.Packing.shell_card
