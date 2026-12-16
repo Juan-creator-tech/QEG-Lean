@@ -921,3 +921,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Remainder.carrier_window
 #print axioms QEG.Gravity.Remainder.carrier_remainder
 #print axioms QEG.Gravity.Remainder.carrier_flow_hypotheses
+#print axioms QEG.Gravity.CarrierInputs.nu_range
+#print axioms QEG.Gravity.CarrierInputs.gamma_range
+#print axioms QEG.Gravity.CarrierInputs.U_range
+#print axioms QEG.Gravity.CarrierInputs.mu_range
+#print axioms QEG.Gravity.CarrierInputs.fast_moments
+#print axioms QEG.Gravity.CarrierInputs.prefactor_range
+#print axioms QEG.Gravity.CarrierInputs.B0_range
+#print axioms QEG.Gravity.CarrierInputs.carrier_from_inputs

@@ -143,9 +143,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Canonical block step: vacuum `×16`, mass `×4`, quartic `×1`; positive trace tadpole; one-step mass relation | `canonical_scaling`, `block_factors`, `canonical_commutator`, `fastVar_pos`, `tadpole_nonneg`, `trace_mass_step`, `trace_mass_relation` (`Gravity/CanonicalStep`) |
 | Schur sandwich (`A ≥ A₀ > 0 ⇒ xᵀA⁻¹x ≤ xᵀA₀⁻¹x`); mixing bound `B_{N,n} ≤ √2 B_{N,0}` from the explicit `B_N`; contraction of the block map on the irrelevant coordinates | `inv_quadratic_antitone`, `schur_sandwich`, `shifted_ge`, `U2_window`, `BN_window`, `irrelevant_lipschitz`, `irrelevant_contracting`, `engineering_diag` (`Gravity/SchurSandwich`) |
 | Higher-order quartic remainder `η ≤ 𝔎ε²/(1-ε)`, `ε = 2R₀^{3/2}U₀𝔍₁`; window of `≥ 143` block steps with `(N+1)(δ+η) ≤ 1/2`, `(1+η)^{N+1} ≤ 11/10` at the carrier point | `feshbach_remainder`, `pow_le_of_mul_small`, `carrier_window`, `carrier_remainder`, `carrier_flow_hypotheses` (`Gravity/Remainder`) |
+| Initial data of the carrier point from `ν = 1/(2πc⁶)`, `λ_QEG`, `a₀`: ranges of `ν`, `γ₄ = νλ`, `U₀ = 9γ₄`, `μ_{τ,0} = 3νa₀`, the fast moments of `D = 42`, the prefactor, `B₀ = B_N(0) ≤ 7·10⁻⁴⁶`; small-cell condition, scale range and flow window from the inputs | `nu_range`, `gamma_range`, `U_range`, `mu_range`, `fast_moments`, `prefactor_range`, `B0_range`, `carrier_from_inputs` (`Gravity/CarrierInputs`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains sixty-six of these statements;
+The challenge file `ChallengeGravity.lean` contains seventy-four of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -155,6 +156,7 @@ input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anhar
 the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged in the
 statement: the per-order Feshbach bound (each further quartic insertion of relative size
 `ε = 2R₀^{3/2}U₀𝔍₁`, from which `feshbach_remainder` gives `η` and `carrier_flow_hypotheses` the
-window at the carrier point); the extraction norms `𝔎` and `C` of the Schur remainder; and the
-computed values `γ₄`, `B₀`, `μ₀` at the carrier point.
+window at the carrier point); the extraction norms `𝔎` and `C` of the Schur remainder; and, at
+the carrier point, the local quartic coupling `λ_QEG`, the trace cell value `a₀` and the shear
+compensation `b₀` (from which `carrier_from_inputs` derives `γ₄`, `U₀`, `μ_{τ,0}` and `B₀`).
 

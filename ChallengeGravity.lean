@@ -42,7 +42,10 @@ public import Mathlib
    fixed-connectivity carrier, derived;
 12. `feshbach_remainder`, `pow_le_of_mul_small`, `carrier_window`, `carrier_remainder`,
    `carrier_flow_hypotheses`: the higher-order remainder and the window at the carrier point;
-13. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+13. `nu_range`, `gamma_range`, `U_range`, `mu_range`, `fast_moments`, `prefactor_range`,
+   `B0_range`, `carrier_from_inputs`: the initial data of the carrier point derived from `ν`,
+   `λ_QEG` and `a₀`;
+14. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
    theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
@@ -797,6 +800,74 @@ theorem carrier_flow_hypotheses (K U η : ℝ) (hK : K ≤ 1e30) (hUlo : 4.7e-95
   sorry
 
 end QEG.Gravity.Remainder
+
+
+
+
+namespace QEG.Gravity.CarrierInputs
+
+open Real
+
+/-- `ν = 1/(2π c⁶)`. -/
+noncomputable def nu (c : ℝ) : ℝ := 1 / (((2 : ℕ) : ℝ) * Real.pi * c ^ (6 : ℕ))
+
+theorem nu_range : 2.1922e-52 ≤ nu 299792458 ∧ nu 299792458 ≤ 2.1923e-52 := by
+  sorry
+
+theorem gamma_range (ν lam : ℝ) (hν1 : 2.1922e-52 ≤ ν) (hν2 : ν ≤ 2.1923e-52)
+    (hl1 : 2.38456e-44 ≤ lam) (hl2 : lam ≤ 2.38457e-44) :
+    5.227e-96 ≤ ν * lam ∧ ν * lam ≤ 5.228e-96 := by
+  sorry
+
+theorem U_range (γ : ℝ) (h1 : 5.227e-96 ≤ γ) (h2 : γ ≤ 5.228e-96) :
+    4.7e-95 ≤ 9 * γ ∧ 9 * γ ≤ 5e-95 := by
+  sorry
+
+theorem mu_range (ν a : ℝ) (hν1 : 2.1922e-52 ≤ ν) (ha : 1 - 1e-40 ≤ a) : 6.5e-52 ≤ 3 * ν * a := by
+  sorry
+
+/-- The fast moments `Y₂, Y₃, Y₄` for `D = 42`. -/
+theorem fast_moments :
+    (1 / 2) * Real.sqrt (42 * 44) ≤ 43 / 2 ∧
+    Real.sqrt (42 * 44 * 46 / 8) ≤ 1031 / 10 ∧
+    (1 / 4) * Real.sqrt (42 * 44 * 46 * 48) ≤ 505 := by
+  sorry
+
+/-- The quartic prefactor `C_*² / (1 - ν b₋)^{3/2}` is at most `9.0001` when `ν b₋ ≤ 10⁻⁹⁰`. -/
+theorem prefactor_range (x : ℝ) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) :
+    9 / (1 - x) ^ ((3 : ℝ) / 2) ≤ 9.0001 := by
+  sorry
+
+/-- **The first-block bound at the carrier point.** With `γ₄ ∈ [5.227, 5.228]·10⁻⁹⁶`, the prefactor
+`K ≤ 9.0001`, and the moments of `D = 42`, the explicit `B_N` at `N = 0` is below `7·10⁻⁴⁶`. -/
+theorem B0_range (γ K : ℝ) (hγ1 : 5.227e-96 ≤ γ) (hγ2 : γ ≤ 5.228e-96) (hK0 : 0 ≤ K)
+    (hK : K ≤ 9.0001) :
+    Mixing.BN K ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
+      ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 γ γ ≤ 7e-46 := by
+  sorry
+
+/-- **The carrier point from its inputs.** With `ν = 1/(2πc⁶)` at `c = 299 792 458`,
+`λ_QEG ∈ [2.38456, 2.38457]·10⁻⁴⁴`, `a₀ ≥ 1 - 10⁻⁴⁰`, a shear compensation with
+`0 ≤ ν b₋ ≤ 10⁻⁹⁰` and any extraction norm `𝔎 ≤ 10³⁰`, the initial data
+`γ₄ = νλ`, `U₀ = 9γ₄`, `μ_{τ,0} = 3νa₀`, `B₀ = B_N(0)` satisfy the small-cell condition, the scale
+range exceeds `143` pair-blocks, and the window hypotheses of `master_flow_v3` hold for every
+remainder `η ≤ 𝔎 ε²/(1-ε)`. -/
+theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.38456e-44 ≤ lam) (hl2 : lam ≤ 2.38457e-44)
+    (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
+    (hη0 : 0 ≤ η)
+    (hη : η ≤ K * (2 * 27 * (9 * (nu 299792458 * lam)) * (7 / 512)) ^ 2 /
+      (1 - 2 * 27 * (9 * (nu 299792458 * lam)) * (7 / 512))) :
+    let γ := nu 299792458 * lam
+    let B₀ := Mixing.BN (9 / (1 - x) ^ ((3 : ℝ) / 2)) ((1 / 2) * Real.sqrt (42 * 44))
+      (Real.sqrt (42 * 44 * 46 / 8)) ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 γ γ
+    (5 * B₀ < 1 ∧ K * 9 * (9 * γ) * (7 / 512) / 27 < 1 ∧
+      4 * K * B₀ ^ 2 / ((1 - B₀) * (3 * nu 299792458 * a)) < 1) ∧
+    143 ≤ ⌊1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 512))⌋₊ ∧
+    (∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * (9 * γ) * (7 / 512) + η) ≤ 1 / 2 ∧
+      (1 + η) ^ (N + 1) ≤ 11 / 10) := by
+  sorry
+
+end QEG.Gravity.CarrierInputs
 
 
 

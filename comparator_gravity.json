@@ -67,7 +67,15 @@
     "QEG.Gravity.Remainder.pow_le_of_mul_small",
     "QEG.Gravity.Remainder.carrier_window",
     "QEG.Gravity.Remainder.carrier_remainder",
-    "QEG.Gravity.Remainder.carrier_flow_hypotheses"
+    "QEG.Gravity.Remainder.carrier_flow_hypotheses",
+    "QEG.Gravity.CarrierInputs.nu_range",
+    "QEG.Gravity.CarrierInputs.gamma_range",
+    "QEG.Gravity.CarrierInputs.U_range",
+    "QEG.Gravity.CarrierInputs.mu_range",
+    "QEG.Gravity.CarrierInputs.fast_moments",
+    "QEG.Gravity.CarrierInputs.prefactor_range",
+    "QEG.Gravity.CarrierInputs.B0_range",
+    "QEG.Gravity.CarrierInputs.carrier_from_inputs"
   ],
   "definition_names": [],
   "permitted_axioms": [
