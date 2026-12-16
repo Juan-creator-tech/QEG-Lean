@@ -16,7 +16,7 @@ as inputs:
 
 * `nu_range`: `2.1922·10⁻⁵² ≤ ν ≤ 2.1923·10⁻⁵²` at `c = 299 792 458`;
 * `gamma_range`, `U_range`: `5.227·10⁻⁹⁶ ≤ γ₄ ≤ 5.228·10⁻⁹⁶` and `4.7·10⁻⁹⁵ ≤ U₀ ≤ 5·10⁻⁹⁵` for
-  `λ_QEG ∈ [2.38456·10⁻⁴⁴, 2.38457·10⁻⁴⁴]`;
+  `λ_QEG ∈ [2.3844·10⁻⁴⁴, 2.3847·10⁻⁴⁴]`;
 * `mu_range`: `μ_{τ,0} ≥ 6.5·10⁻⁵²` for `a₀ ≥ 1 - 10⁻⁴⁰`;
 * `B0_range`: `B₀ ≤ 7·10⁻⁴⁶` from the explicit formula.
 -/
@@ -43,7 +43,7 @@ theorem nu_range : 2.1922e-52 ≤ nu 299792458 ∧ nu 299792458 ≤ 2.1923e-52 :
     nlinarith
 
 theorem gamma_range (ν lam : ℝ) (hν1 : 2.1922e-52 ≤ ν) (hν2 : ν ≤ 2.1923e-52)
-    (hl1 : 2.38456e-44 ≤ lam) (hl2 : lam ≤ 2.38457e-44) :
+    (hl1 : 2.3844e-44 ≤ lam) (hl2 : lam ≤ 2.3847e-44) :
     5.227e-96 ≤ ν * lam ∧ ν * lam ≤ 5.228e-96 := by
   constructor <;> nlinarith
 
@@ -131,12 +131,12 @@ theorem B0_range (γ K : ℝ) (hγ1 : 5.227e-96 ≤ γ) (hγ2 : γ ≤ 5.228e-96
   linarith
 
 /-- **The carrier point from its inputs.** With `ν = 1/(2πc⁶)` at `c = 299 792 458`,
-`λ_QEG ∈ [2.38456, 2.38457]·10⁻⁴⁴`, `a₀ ≥ 1 - 10⁻⁴⁰`, a shear compensation with
+`λ_QEG ∈ [2.3844, 2.3847]·10⁻⁴⁴`, `a₀ ≥ 1 - 10⁻⁴⁰`, a shear compensation with
 `0 ≤ ν b₋ ≤ 10⁻⁹⁰` and any extraction norm `𝔎 ≤ 10³⁰`, the initial data
 `γ₄ = νλ`, `U₀ = 9γ₄`, `μ_{τ,0} = 3νa₀`, `B₀ = B_N(0)` satisfy the small-cell condition, the scale
 range exceeds `143` pair-blocks, and the window hypotheses of `master_flow_v3` hold for every
 remainder `η ≤ 𝔎 ε²/(1-ε)`. -/
-theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.38456e-44 ≤ lam) (hl2 : lam ≤ 2.38457e-44)
+theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.3844e-44 ≤ lam) (hl2 : lam ≤ 2.3847e-44)
     (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
     (hη0 : 0 ≤ η)
     (hη : η ≤ K * (2 * 27 * (9 * (nu 299792458 * lam)) * (7 / 512)) ^ 2 /
