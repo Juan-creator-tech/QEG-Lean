@@ -128,9 +128,17 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Neumann series of the fast resolvent, quasilocality of generated terms, contraction factor | `resolvent_series`, `resolvent_bound`, `generated_term_bound`, `contraction_factor_lt_one` (`Gravity/CoefficientDetermination`) |
 | Determination of the higher-derivative coefficients by the contracting block map | `irrelevant_determined` (`Gravity/CoefficientDetermination`) |
 | Uniform causal locality (Lieb–Robinson type bound) | `ad_iter_mem`, `ad_iter_comm`, `norm_ad_iter_le`, `tail_le`, `causal_locality`, `causal_locality_limit` (`Gravity/CausalLocality`) |
+| Hermiticity of the finite Hamiltonian from the real symmetric Hessian | `real_symmetric_hermitian`, `real_evolution_unitary` (`Gravity/Derivations`) |
+| Quantum dynamics as the classical symplectic flow on the Weyl labels, same `ħ` | `weylTransport`, `weyl_transport_W` (`Gravity/Derivations`) |
+| Locality of `ad_H` from the form of the Hamiltonian | `local_of_sum` (`Gravity/Derivations`) |
+| Uniform iteration of the block map: trace-mass growth, quartics, mixing, irrelevant floor | `mass_growth`, `schur_quarter`, `mass_growth_small_cell`, `quartic_drift`, `drift_in_range`, `mixing_below_half`, `irrelevant_iterate`, `geom_quarter_le`, `irrelevant_floor` (`Gravity/UniformIteration`) |
+| Compact block of the cube: exact harmonic spectrum; quarter contraction; small-cell condition and scale range at the carrier point | `octahedron_spectrum`, `octahedron_basis`, `harmonic_frequencies`, `quarter_contraction`, `small_cell_margin`, `scale_range_margin` (`Gravity/CarrierPoint`) |
 
-The challenge file `ChallengeGravity.lean` contains sixteen of these statements;
+The challenge file `ChallengeGravity.lean` contains twenty-four of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: Stokes' theorem (surface independence of the symplectic form) and
 the Hadamard expansion identifying the commutator series with the conjugation `e^{itH} x e^{-itH}`.
+Computed in the fixed-connectivity analysis and entering through bounds with wide margins: the
+input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anharmonic first excitation of
+the compact block of the cube.
 

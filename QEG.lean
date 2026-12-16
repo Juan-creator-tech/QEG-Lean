@@ -109,5 +109,8 @@ public import QEG.Gravity.GaussianBlocking
 public import QEG.Gravity.CoherentModes
 public import QEG.Gravity.CoefficientDetermination
 public import QEG.Gravity.CausalLocality
+public import QEG.Gravity.Derivations
+public import QEG.Gravity.UniformIteration
+public import QEG.Gravity.CarrierPoint
 
 @[expose] public section

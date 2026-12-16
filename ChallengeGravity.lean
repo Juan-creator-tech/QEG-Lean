@@ -21,8 +21,14 @@ public import Mathlib
 6. `generated_term_bound`, `contraction_factor_lt_one`, `irrelevant_determined`: generated
    terms are geometrically suppressed and the infrared higher-derivative coefficients are
    the unique fixed point of the contracting block map, independent of the microscopic data;
-7. `causal_locality`, `causal_locality_limit`: uniform causal locality of the
-   finite-resolution dynamics (Lieb–Robinson type bound).
+7. `causal_locality`, `causal_locality_limit`, `local_of_sum`: uniform causal locality of the
+   finite-resolution dynamics (Lieb–Robinson type bound), with its locality hypothesis
+   derived from the form of the Hamiltonian;
+8. `mass_growth_small_cell`, `quartic_drift`, `irrelevant_floor`: the uniform iteration of
+   the block map under the small-cell condition;
+9. `octahedron_spectrum`, `octahedron_basis`, `small_cell_margin`, `scale_range_margin`: the
+   exact harmonic spectrum of the compact block of the cube, the small-cell condition at
+   the carrier point, and the scale range.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -260,3 +266,95 @@ theorem causal_locality_limit (hloc : ∀ S x, x ∈ ls.L S → adH H x ∈ ls.L
 
 end QEG.Gravity
 
+namespace QEG.Gravity
+
+open Finset
+
+/-- **Trace-mass growth under the small-cell condition.** -/
+theorem mass_growth_small_cell (μ c B : ℕ → ℝ) (K B₀ : ℝ) (hK : 0 ≤ K)
+    (h5 : 5 * B₀ < 1) (hsmall : 4 * K * B₀ ^ 2 < (1 - B₀) * μ 0) (hμ0 : 0 ≤ μ 0)
+    (hB0 : B 0 = B₀) (hB : ∀ n, B n ≤ 2 * B₀)
+    (hB2 : ∀ n, B n ^ 2 ≤ 2 * B₀ ^ 2)
+    (hstep : ∀ n, 4 * (μ n - c n) ≤ μ (n + 1)) (hc : ∀ n, c n ≤ K * B n ^ 2 / (1 - B n)) :
+    ∀ n, 3 ^ n * μ 0 ≤ μ n := by
+  sorry
+
+theorem quartic_drift (U : ℕ → ℝ) (δ : ℝ) (hδ1 : δ ≤ 1) (hU0 : 0 < U 0)
+    (hlow : ∀ n, U n * (1 - δ) ≤ U (n + 1)) (hup : ∀ n, U (n + 1) ≤ U n) (n : ℕ)
+    (hn : n * δ ≤ 1 / 2) : U 0 / 2 ≤ U n ∧ U n ≤ U 0 := by
+  sorry
+
+/-- **The irrelevant floor.** -/
+theorem irrelevant_floor (r B : ℕ → ℝ) (C B₀ : ℝ) (hC : 0 ≤ C) (hB₀ : 0 ≤ B₀)
+    (h5 : 5 * B₀ < 1) (hBnn : ∀ n, 0 ≤ B n) (hB : ∀ n, B n ≤ 2 * B₀)
+    (hstep : ∀ n, r (n + 1) ≤ r n / 4 + C * (B n ^ 2 / (1 - B n))) (n : ℕ) :
+    r n ≤ r 0 / 4 ^ n + 80 / 9 * C * B₀ ^ 2 := by
+  sorry
+
+end QEG.Gravity
+
+namespace QEG.Gravity
+
+open Matrix
+
+/-- Faces of the cube, opposite pairs `(0,1)`, `(2,3)`, `(4,5)`. -/
+def opposite (i j : Fin 6) : Prop := i ≠ j ∧ i.val / 2 = j.val / 2
+
+instance (i j : Fin 6) : Decidable (opposite i j) := by unfold opposite; infer_instance
+
+/-- The Gram matrix of the oriented face boundaries (Laplacian of the octahedron). -/
+def faceGram : Matrix (Fin 6) (Fin 6) ℚ := fun i j =>
+  if i = j then 4 else if opposite i j then 0 else -1
+
+def vConst : Fin 6 → ℚ := fun _ => 1
+def vA1 : Fin 6 → ℚ := ![1, -1, 0, 0, 0, 0]
+def vA2 : Fin 6 → ℚ := ![0, 0, 1, -1, 0, 0]
+def vA3 : Fin 6 → ℚ := ![0, 0, 0, 0, 1, -1]
+def vS1 : Fin 6 → ℚ := ![1, 1, -1, -1, 0, 0]
+def vS2 : Fin 6 → ℚ := ![1, 1, 0, 0, -1, -1]
+
+
+theorem octahedron_spectrum :
+    faceGram *ᵥ vConst = 0 ∧
+    faceGram *ᵥ vA1 = (4 : ℚ) • vA1 ∧ faceGram *ᵥ vA2 = (4 : ℚ) • vA2 ∧
+    faceGram *ᵥ vA3 = (4 : ℚ) • vA3 ∧
+    faceGram *ᵥ vS1 = (6 : ℚ) • vS1 ∧ faceGram *ᵥ vS2 = (6 : ℚ) • vS2 := by
+  sorry
+
+/-- The six eigenvectors form a basis: their matrix has nonzero determinant. -/
+theorem octahedron_basis :
+    (Matrix.of ![vConst, vA1, vA2, vA3, vS1, vS2]).det ≠ 0 := by
+  sorry
+
+/-- **The small-cell parameter is below one at the carrier point.** -/
+theorem small_cell_margin (B μ U K : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 7e-46) (hμ : 6.5e-52 ≤ μ)
+    (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
+    5 * B < 1 ∧ K * 9 * U * (7 / 512) / 27 < 1 ∧ 4 * K * B ^ 2 / ((1 - B) * μ) < 1 := by
+  sorry
+
+/-- **The scale range contains every physical length.** -/
+theorem scale_range_margin (U : ℝ) (hU0 : 0 < U) (hU : U ≤ 5e-95) :
+    143 ≤ ⌊1 / (108 * 9 ^ 2 * U * (7 / 512))⌋₊ := by
+  sorry
+
+end QEG.Gravity
+
+namespace QEG.Gravity
+
+section Locality
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {V : Type*}
+
+/-- **The locality hypothesis is derived.** -/
+theorem local_of_sum (ls : LocalStructure A V) {E : Type*} (cells : Finset E)
+    (sup : E → Set V) (h : E → A) (hh : ∀ e, h e ∈ ls.L (sup e))
+    (mono : ∀ S T, S ⊆ T → ls.L S ≤ ls.L T)
+    (mulc : ∀ S T x y, x ∈ ls.L S → y ∈ ls.L T → x * y ∈ ls.L (S ∪ T))
+    (hN : ∀ S e, e ∈ cells → ¬ Disjoint (sup e) S → sup e ∪ S ⊆ ls.N S)
+    (S : Set V) (x : A) (hx : x ∈ ls.L S) :
+    adH (∑ e ∈ cells, h e) x ∈ ls.L (ls.N S) := by
+  sorry
+
+end Locality
+
+end QEG.Gravity

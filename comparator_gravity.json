@@ -17,7 +17,15 @@
     "QEG.Gravity.contraction_factor_lt_one",
     "QEG.Gravity.irrelevant_determined",
     "QEG.Gravity.causal_locality",
-    "QEG.Gravity.causal_locality_limit"
+    "QEG.Gravity.causal_locality_limit",
+    "QEG.Gravity.mass_growth_small_cell",
+    "QEG.Gravity.quartic_drift",
+    "QEG.Gravity.irrelevant_floor",
+    "QEG.Gravity.octahedron_spectrum",
+    "QEG.Gravity.octahedron_basis",
+    "QEG.Gravity.small_cell_margin",
+    "QEG.Gravity.scale_range_margin",
+    "QEG.Gravity.local_of_sum"
   ],
   "definition_names": [],
   "permitted_axioms": [
