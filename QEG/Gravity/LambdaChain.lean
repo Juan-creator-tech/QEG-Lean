@@ -104,9 +104,9 @@ the scale range and the flow window hold. -/
 theorem carrier_from_alpha (α a x K η : ℝ) (hα1 : 7.29e-3 ≤ α) (hα2 : α ≤ 7.30e-3)
     (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
     (hη0 : 0 ≤ η)
-    (hη : η ≤ K * (2 * 27 * (9 * (CarrierInputs.nu 299792458 *
+    (hη : η ≤ K * (54 * 9 ^ 2 * (9 * (CarrierInputs.nu 299792458 *
       (1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2))))
-      * (7 / 512)) ^ 2 / (1 - 2 * 27 * (9 * (CarrierInputs.nu 299792458 *
+      * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * (9 * (CarrierInputs.nu 299792458 *
       (1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2))))
       * (7 / 512))) :
     let lam := 1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2)

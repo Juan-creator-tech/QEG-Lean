@@ -86,12 +86,12 @@ theorem carrier_window (U η : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95) (h
     nlinarith
 
 /-- **The remainder at the carrier point.** Each further quartic insertion contracts two fast
-propagators, so its relative size is `ε = 2 R₀^{3/2} U₀ 𝔍₁` (`R₀^{3/2} = 27`, `𝔍₁ = 7/512`);
+propagators, so its relative size is `ε = 54 R₀² U₀ 𝔍₁` (`R₀ = 9`, `𝔍₁ = 7/512`), the single-insertion factor of the pair block (`ladder_factor`);
 the remainder `𝔎 ε²/(1-ε) = 4 𝔎 R₀³ U₀² 𝔍₁² /(1-ε)` of Paper V is below `10⁻¹²⁰` for every
 extraction norm `𝔎 ≤ 10³⁰` and `U₀ ≤ 5·10⁻⁹⁵`. -/
 theorem carrier_remainder (K U : ℝ) (hK : K ≤ 1e30) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) :
-    K * (2 * 27 * U * (7 / 512)) ^ 2 / (1 - 2 * 27 * U * (7 / 512)) ≤ 1e-120 := by
-  set ε := 2 * 27 * U * (7 / 512) with hε
+    K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512)) ≤ 1e-120 := by
+  set ε := 54 * 9 ^ 2 * U * (7 / 512) with hε
   have hε0 : 0 ≤ ε := by positivity
   have hε1 : ε ≤ 1e-90 := by rw [hε]; nlinarith
   have h1 : 0 < 1 - ε := by linarith
@@ -106,11 +106,11 @@ theorem carrier_remainder (K U : ℝ) (hK : K ≤ 1e30) (hU0 : 0 ≤ U) (hU : U 
   nlinarith
 
 /-- **The hypotheses of `master_flow_v3` at the carrier point.** With `δ = 54 R₀² U₀ 𝔍₁`, the
-relative remainder `η ≤ 𝔎 ε²/(1-ε)`, `ε = 2 R₀^{3/2} U₀ 𝔍₁`, and the certified ranges, there is
+relative remainder `η ≤ 𝔎 ε²/(1-ε)`, `ε = 54 R₀² U₀ 𝔍₁`, and the certified ranges, there is
 a scale range `N ≥ 142` with `(N+1)(δ+η) ≤ 1/2` and `(1+η)^{N+1} ≤ 11/10`. -/
 theorem carrier_flow_hypotheses (K U η : ℝ) (hK : K ≤ 1e30) (hUlo : 4.7e-95 ≤ U)
     (hU : U ≤ 5e-95) (hη0 : 0 ≤ η)
-    (hη : η ≤ K * (2 * 27 * U * (7 / 512)) ^ 2 / (1 - 2 * 27 * U * (7 / 512))) :
+    (hη : η ≤ K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512))) :
     ∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
       (1 + η) ^ (N + 1) ≤ 11 / 10 := by
   have hη' : η ≤ 1e-120 := hη.trans (carrier_remainder K U hK (by linarith) hU)
