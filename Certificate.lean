@@ -961,3 +961,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Packing.cube_remainder
 #print axioms QEG.Gravity.Packing.lambda_range_robust
 #print axioms QEG.Gravity.Packing.shell_card
+#print axioms QEG.Gravity.Alpha.renewal_sum
+#print axioms QEG.Gravity.Alpha.return_inverse
+#print axioms QEG.Gravity.Alpha.history_load
+#print axioms QEG.Gravity.Alpha.seed_residue
+#print axioms QEG.Gravity.Alpha.moment_normalization
+#print axioms QEG.Gravity.Alpha.alpha_window
+#print axioms QEG.Gravity.Alpha.lambda_from_return

@@ -124,6 +124,7 @@ public import QEG.Gravity.SelfConsistent
 public import QEG.Gravity.LambdaChain
 public import QEG.Gravity.PackingDepth
 public import QEG.Gravity.ShellCardinality
+public import QEG.Gravity.AlphaReturn
 public import QEG.Gravity.Master
 
 @[expose] public section

@@ -103,7 +103,14 @@
     "QEG.Gravity.Packing.cube_character",
     "QEG.Gravity.Packing.cube_remainder",
     "QEG.Gravity.Packing.lambda_range_robust",
-    "QEG.Gravity.Packing.shell_card"
+    "QEG.Gravity.Packing.shell_card",
+    "QEG.Gravity.Alpha.renewal_sum",
+    "QEG.Gravity.Alpha.return_inverse",
+    "QEG.Gravity.Alpha.history_load",
+    "QEG.Gravity.Alpha.seed_residue",
+    "QEG.Gravity.Alpha.moment_normalization",
+    "QEG.Gravity.Alpha.alpha_window",
+    "QEG.Gravity.Alpha.lambda_from_return"
   ],
   "definition_names": [],
   "permitted_axioms": [

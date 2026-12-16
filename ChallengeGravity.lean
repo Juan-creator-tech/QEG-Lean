@@ -1131,6 +1131,63 @@ end QEG.Gravity.Packing
 
 
 
+namespace QEG.Gravity.Alpha
+
+open Real
+
+/-- **Renewal series.** One traversal of amplitude `z` with first-return scalar `r`, resummed
+over all returns, gives `z / (1 - z r)`. -/
+theorem renewal_sum (z r : ℝ) (h : |z * r| < 1) :
+    HasSum (fun n : ℕ => z * (z * r) ^ n) (z / (1 - z * r)) := by
+  sorry
+
+/-- **Closed return.** With the spectral return `r = 1 - 2z/(1 + q z)`,
+`(z/(1 - z r))⁻¹ = z⁻¹ - 1 + 2z/(1 + z q)`. -/
+theorem return_inverse (z q : ℝ) (hz : 0 < z) (hq : 0 < 1 + z * q)
+    (_hr : 0 < 1 - z * (1 - 2 * z / (1 + q * z))) :
+    1 / (z / (1 - z * (1 - 2 * z / (1 + q * z)))) = 1 / z - 1 + 2 * z / (1 + z * q) := by
+  sorry
+
+/-- **Finite-history load.** `∫₀¹ 4π² z e^{-z t} dt = 4π² (1 - e^{-z})`. -/
+theorem history_load (z : ℝ) :
+    ∫ t in (0 : ℝ)..1, 4 * π ^ 2 * z * Real.exp (-z * t) = 4 * π ^ 2 * (1 - Real.exp (-z)) := by
+  sorry
+
+/-- **Storage seed.** `(1/16π) √(5/(12π)) = 1/(16π √(4π σ_C))` with `σ_C = 3/5`. -/
+theorem seed_residue :
+    1 / (16 * π) * √(5 / (12 * π)) = 1 / (16 * π * √(4 * π * (3 / 5))) := by
+  sorry
+
+/-- **Moment normalization.** `R(0) = 1`, so `q(0) = 95/9`; and `86/9 = (18 + 10/9)/2`. -/
+theorem moment_normalization :
+    (3 / (2 - 0) + 3 / (2 * (2 * √2 - 0)) + 1 / (3 * (2 * √3 - 0))) /
+      (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3)) = 1 ∧
+    1 + 86 / 9 * 1 = (95 : ℝ) / 9 ∧ (86 : ℝ) / 9 = (18 + 10 / 9) / 2 := by
+  sorry
+
+/-- **The fine-structure return.** With `z = (1/16π)√(5/(12π))`, `ε = 4π²(1 - e^{-z})`,
+`q = 1 + (86/9) R(ε)` and `a = z⁻¹ - 1 + 2z/(1 + z q)`, one has
+`137.035998 ≤ a ≤ 137.036` and `7.2973·10⁻³ ≤ 1/a ≤ 7.2974·10⁻³`. -/
+theorem alpha_window (z ε q a : ℝ) (hz : z = 1 / (16 * π) * √(5 / (12 * π)))
+    (hε : ε = 4 * π ^ 2 * (1 - Real.exp (-z)))
+    (hq : q = 1 + 86 / 9 * ((3 / (2 - ε) + 3 / (2 * (2 * √2 - ε)) + 1 / (3 * (2 * √3 - ε))) /
+      (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3))))
+    (ha : a = 1 / z - 1 + 2 * z / (1 + z * q)) :
+    137.035998 ≤ a ∧ a ≤ 137.036 ∧ 7.2973e-3 ≤ 1 / a ∧ 1 / a ≤ 7.2974e-3 := by
+  sorry
+
+/-- **Quartic coupling at the returned fine-structure invariant.** -/
+theorem lambda_from_return (α : ℝ) (h1 : 7.2973e-3 ≤ α) (h2 : α ≤ 7.2974e-3) :
+    2.3844e-44 ≤ 1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2) ∧
+    1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2)
+      ≤ 2.3847e-44 := by
+  sorry
+
+end QEG.Gravity.Alpha
+
+
+
+
 namespace QEG.Gravity.Master
 
 open QEG.Gravity

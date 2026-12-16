@@ -149,9 +149,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Local quartic coupling `λ_QEG = ħ_ch ρ_vac/(2S_ret) = 1/(4π c⁵ S_pack² (1-7α²)²)`; packing depth `log(1+√5) ∈ [1.17435, 1.17437]`; `λ_QEG ∈ [2.3844, 2.3847]·10⁻⁴⁴`; the carrier point from `α` | `lambda_identity`, `phi_range`, `spack_range`, `lambda_range`, `carrier_from_alpha` (`Gravity/LambdaChain`) |
 | Packing depth from the least exact cubature of the carrier Hessian: equality case of the tight-design bound (`|u_a·u_b|² = 1/5`), the transverse contour of a primitive axis (`r₀² = 6/5 - 2√5/5`, `r_c² = 16/5`, both attained, `r_c = (1+√5) r₀`), the Haar density `dr/r`, `S_pack = log(1+√5)`; the returned cube character `q₃ = 1 + α/(1+7α+12α²)` (coefficient `-7`, exact remainder) and the robust quartic window | `simplex_entries`, `shell_equiangular`, `gram4_det`, `det_equal4`, `contour_separations`, `contour_ratio`, `haar_density`, `packing_depth`, `caliper_of_squares`, `cube_character`, `cube_remainder`, `lambda_range_robust` (`Gravity/PackingDepth`) |
 | Least cardinality of the primitive shell: equal-weighted Hessian exactness over `m` lines forces `m ≥ 6` (twelve incidences), via `0 ≤ Σ (δ - 1/m - (15/2m) G)² = m - 6` for the Gram matrix of the traceless projectors | `shell_card` (`Gravity/ShellCardinality`) |
+| Fine-structure return of the homogeneous vacuum (Paper III): renewal series and closed return `α⁻¹ = z⁻¹ - 1 + 2z/(1+zq)`; finite-history load `4π²(1-e^{-z})`; storage seed `z = 1/(16π√(4πσ_C))`, `σ_C = 3/5`; `R(0) = 1`, `q(0) = 95/9`; `137.035998 ≤ α_ret⁻¹ ≤ 137.036`; the quartic coupling at `α_ret` | `renewal_sum`, `return_inverse`, `history_load`, `seed_residue`, `moment_normalization`, `alpha_window`, `lambda_from_return` (`Gravity/AlphaReturn`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains one hundred and two of these statements;
+The challenge file `ChallengeGravity.lean` contains one hundred and nine of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -162,9 +163,13 @@ the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged
 statement: the per-order Feshbach bound (each further quartic insertion of relative size
 `ε = 2R₀^{3/2}U₀𝔍₁`, from which `feshbach_remainder` gives `η` and `carrier_flow_hypotheses` the
 window at the carrier point); the extraction norms `𝔎` and `C` of the Schur remainder; and, at
-the carrier point, the fine-structure constant `α` (from which `lambda_identity` gives `λ_QEG`
-and `carrier_from_alpha` the initial data `γ₄`, `U₀`, `μ_{τ,0}`, `B₀`; the cell values `a₀`, `b₀`
-are fixed by the pole conditions and the self-consistent orbit). The packing depth
+the carrier point, the fine-structure invariant `α`, now evaluated in `alpha_window` from the
+closed return of Paper III (`137.035998 ≤ α_ret⁻¹ ≤ 137.036`), from which `lambda_identity` gives
+`λ_QEG` and `carrier_from_alpha` the initial data `γ₄`, `U₀`, `μ_{τ,0}`, `B₀`; the cell values
+`a₀`, `b₀` are fixed by the pole conditions and the self-consistent orbit. The structural data
+of the return enter `alpha_window` as its defining equations: the bulk residue `σ_C = 3/5`, the
+multiplicities `(3, 3, 1)` of the minimal atlas, the trace–shear coefficient `86/9` and the
+spectral return `r = 1 - 2z/(1 + qz)`. The packing depth
 `S_pack = log(1+√5)` is derived in `Gravity/PackingDepth` from the Hessian exactness of an
 equal-weighted antipodal shell, its least cardinality (`shell_card`, six lines) and the
 dilation invariance of the scale density; `lambda_range_robust` shows that the quartic window does not
