@@ -152,9 +152,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Fine-structure return of the homogeneous vacuum (Paper III): renewal series and closed return `α⁻¹ = z⁻¹ - 1 + 2z/(1+zq)`; finite-history load `4π²(1-e^{-z})`; storage seed `z = 1/(16π√(4πσ_C))`, `σ_C = 3/5`; `R(0) = 1`, `q(0) = 95/9`; `137.035998 ≤ α_ret⁻¹ ≤ 137.036`; the quartic coupling at `α_ret` | `renewal_sum`, `return_inverse`, `history_load`, `seed_residue`, `moment_normalization`, `alpha_window`, `lambda_from_return` (`Gravity/AlphaReturn`) |
 | Structural data of the fine-structure return (Paper III): homogeneous order-zero profile `∫ρ² = Q²/V + ∫(ρ-Q/V)²`; the surface shell outside the storage domain (`≥ Q²/(4πR²ε)`); capacitance residue `σ_C = 3/5` by shell assembly; seed `z = N_g N_Δ N_C^{-1/2}`; canonical atlas `{0,1}³` with multiplicities `(3,3,1)` and the primitive spectrum `Σ P_{-,i} w_σ = |σ| w_σ`; source ray `(9,6,1)`; second-depth moment `δ₂ = 18 + 10/9`, `q = 1 + (86/9)R`; the bubble over the atlas equals `R(ε)`; the window from these data | `uniform_minimizer`, `shell_norm_bound`, `shell_assembly`, `seed_factorization`, `atlas_multiplicities`, `walsh_eigen`, `source_ray`, `second_depth_moment`, `atlas_sum`, `bubble_ratio`, `alpha_from_atlas` (`Gravity/AlphaStructure`) |
 | Per-order Feshbach bound from one insertion: resolvent series `(h₀+v)⁻¹ = Σ(-gv)ᵏ g`; the coefficient of the Feshbach correction as the sum of the terms `L(b(-gv)ᵏgc)`; `|T_k| ≤ 𝔎‖b‖‖gc‖‖gv‖ᵏ`; the degree-≥3 terms bounded by `𝔎βγ εᵏ⁺²` and their sum by `𝔎βγ ε²/(1-ε)`; gap form `‖g‖‖v‖ ≤ w/Δ` | `resolvent_series`, `feshbach_series`, `feshbach_term_bound`, `feshbach_higher_order`, `insertion_bound` (`Gravity/FeshbachSeries`) |
+| Transfer of the ultraviolet remainder (Paper V): one-insertion factor `ε₁ = 54R₀²U₀𝔍₁ ≤ 2.814·10⁻⁹³`; `η₃ ≤ 𝔎₀ε₁²/(1-ε₁) ≤ 7.92·10⁻¹⁸⁶` (`𝔎₀ ≤ 1`) and `≤ 10⁻¹²⁰` (`𝔎₀ ≤ 10³⁰`); shift of the Cayley generator `|R|/(2𝒥u²)`, `< 2.1·10⁻⁸⁹`; exact shift of the closed return; `|δα⁻¹| < 1.9·10⁻⁹³` | `insertion_value`, `eta3_carrier`, `moment_shift`, `moment_carrier`, `return_shift`, `alpha_remainder_carrier` (`Gravity/RemainderTransfer`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains one hundred and twenty-five of these statements;
+The challenge file `ChallengeGravity.lean` contains one hundred and thirty-one of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -163,7 +164,8 @@ Computed in the fixed-connectivity analysis and entering through bounds with wid
 input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anharmonic first excitation of
 the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged in the
 statement: the one-insertion bound `‖g‖‖v‖ ≤ ε` of the quartic insertion on the fast block,
-with `ε = 2R₀^{3/2}U₀𝔍₁` at the carrier point (the per-order bound of the whole Feshbach
+identified at the carrier point with the relative size `ε₁ = 54R₀²U₀𝔍₁` of one second-order
+step of the quartic beta map (the per-order bound of the whole Feshbach
 expansion follows from it by `feshbach_higher_order`, then `feshbach_remainder` gives `η` and
 `carrier_flow_hypotheses` the window); the extraction norms `𝔎 = ‖L‖` and `C` of the coefficient
 functionals of the finite retained window, of which `carrier_from_alpha` admits any value

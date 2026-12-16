@@ -126,7 +126,13 @@
     "QEG.Gravity.Feshbach.feshbach_series",
     "QEG.Gravity.Feshbach.feshbach_term_bound",
     "QEG.Gravity.Feshbach.feshbach_higher_order",
-    "QEG.Gravity.Feshbach.insertion_bound"
+    "QEG.Gravity.Feshbach.insertion_bound",
+    "QEG.Gravity.RemainderTransfer.insertion_value",
+    "QEG.Gravity.RemainderTransfer.eta3_carrier",
+    "QEG.Gravity.RemainderTransfer.moment_shift",
+    "QEG.Gravity.RemainderTransfer.moment_carrier",
+    "QEG.Gravity.RemainderTransfer.return_shift",
+    "QEG.Gravity.RemainderTransfer.alpha_remainder_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -984,3 +984,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Feshbach.feshbach_term_bound
 #print axioms QEG.Gravity.Feshbach.feshbach_higher_order
 #print axioms QEG.Gravity.Feshbach.insertion_bound
+#print axioms QEG.Gravity.RemainderTransfer.insertion_value
+#print axioms QEG.Gravity.RemainderTransfer.eta3_carrier
+#print axioms QEG.Gravity.RemainderTransfer.moment_shift
+#print axioms QEG.Gravity.RemainderTransfer.moment_carrier
+#print axioms QEG.Gravity.RemainderTransfer.return_shift
+#print axioms QEG.Gravity.RemainderTransfer.alpha_remainder_carrier

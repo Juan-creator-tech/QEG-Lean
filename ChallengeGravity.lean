@@ -1234,6 +1234,54 @@ end QEG.Gravity.Feshbach
 
 
 
+namespace QEG.Gravity.RemainderTransfer
+
+/-- **One-insertion factor at the carrier point.** -/
+theorem insertion_value (U : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 4.7049e-95) :
+    0 ≤ 54 * 9 ^ 2 * U * (7 / 512) ∧ 54 * 9 ^ 2 * U * (7 / 512) ≤ 2.814e-93 := by
+  sorry
+
+/-- **Per-step remainder of degree three and higher.** `η₃ ≤ 𝔎₀ ε₁²/(1 - ε₁)` is at most
+`7.92·10⁻¹⁸⁶` for `𝔎₀ ≤ 1` and at most `10⁻¹²⁰` for `𝔎₀ ≤ 10³⁰`. -/
+theorem eta3_carrier (U K : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 4.7049e-95) (hK0 : 0 ≤ K) :
+    (K ≤ 1 → K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512))
+      ≤ 7.92e-186) ∧
+    (K ≤ 1e30 → K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512))
+      ≤ 1e-120) := by
+  sorry
+
+/-- **Shift of the Cayley generator.** With `q = 1 + δ₂/2` and `δ₂ = -δu/(𝒥 u²)`, adding `R` to
+the second-depth coefficient `δu` changes `q` by `-R/(2𝒥u²)`. -/
+theorem moment_shift (δu R J u : ℝ) (hJ : J ≠ 0) (hu : u ≠ 0) :
+    (1 + (-(δu + R) / (J * u ^ 2)) / 2) - (1 + (-δu / (J * u ^ 2)) / 2)
+      = -R / (2 * J * u ^ 2) := by
+  sorry
+
+/-- **Shift of the closed return.** -/
+theorem return_shift (z q q' : ℝ) (hq : 0 < 1 + z * q) (hq' : 0 < 1 + z * q') :
+    (1 / z - 1 + 2 * z / (1 + z * q')) - (1 / z - 1 + 2 * z / (1 + z * q))
+      = 2 * z ^ 2 * (q - q') / ((1 + z * q) * (1 + z * q')) := by
+  sorry
+
+/-- **Moment shift at the carrier point.** `η₃/(𝒥_τ(0) U₀) < 2.1·10⁻⁸⁹` for `η₃ ≤ 7.92·10⁻¹⁸⁶`,
+`𝒥_τ(0) ≥ 8.3·10⁻³` and `U₀ ≥ 4.7·10⁻⁹⁵`. -/
+theorem moment_carrier (η J U : ℝ) (hη0 : 0 ≤ η) (hη : η ≤ 7.92e-186) (hJ : 8.3e-3 ≤ J)
+    (hU : 4.7e-95 ≤ U) : η / (J * U) < 2.1e-89 := by
+  sorry
+
+/-- **Remainder of the fine-structure return at the carrier point.** With
+`0.0072451868 ≤ z ≤ 0.0072451869`, `q ≥ 11.975` and `|q' - q| ≤ 2.1·10⁻⁸⁹`,
+`|α⁻¹(q') - α⁻¹(q)| < 1.9·10⁻⁹³`. -/
+theorem alpha_remainder_carrier (z q q' : ℝ) (hz1 : 0.0072451868 ≤ z) (hz2 : z ≤ 0.0072451869)
+    (hq : 11.975 ≤ q) (hδ : |q' - q| ≤ 2.1e-89) :
+    |(1 / z - 1 + 2 * z / (1 + z * q')) - (1 / z - 1 + 2 * z / (1 + z * q))| < 1.9e-93 := by
+  sorry
+
+end QEG.Gravity.RemainderTransfer
+
+
+
+
 namespace QEG.Gravity.Alpha
 
 open Real MeasureTheory Finset
