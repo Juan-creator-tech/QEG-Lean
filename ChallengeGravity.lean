@@ -64,7 +64,9 @@ public import Mathlib
 20. `psd_cauchy_schwarz`, `inverse_symm`, `inverse_nonneg`, `resolvent_identity`,
    `resolvent_two_step`, `schur_quotient_le`, `third_order_remainder`, `resolvent_norm`,
    `third_order_bound`, `diag_support`, `shift_support`, `schur_test`, `third_order_carrier`: the
-   third-order Feshbach remainder on the whole fast space from the positivity of the quartic.
+   third-order Feshbach remainder on the whole fast space from the positivity of the quartic;
+21. `ultralocal_storage`, `storage_refinement`, `storage_profile`, `uniform_profile_unique`: the
+   square-integrable domain of the order-zero storage from the principle of generation.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -1998,6 +2000,46 @@ theorem primitive_return_from_storage {D : StrongDual ℝ H} (hD : D ≠ 0) {a :
 end Storage
 
 end QEG.Gravity.Selection
+
+
+
+
+namespace QEG.Gravity.StorageDomain
+
+open Finset
+
+/-- **Ultralocal storage.** A quadratic storage `S f = Σ_{ij} f_i M_{ij} f_j` of order zero
+(`M` diagonal) whose self-storage coefficient `i ↦ M i i` is physical at the stage where the cells
+are not yet distinguished is `c Σ f_i²`, with `c` the common self-storage coefficient. -/
+theorem ultralocal_storage (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ)
+    (hdiag : ∀ i j, i ≠ j → M i j = 0)
+    (hphys : QEG.Physical (QEG.initialStage (Fin n)) (fun i => M i i)) (i₀ : Fin n)
+    (f : Fin n → ℝ) :
+    ∑ i, ∑ j, f i * M i j * f j = M i₀ i₀ * ∑ i, f i ^ 2 := by
+  sorry
+
+/-- **Refinement.** Splitting each of the `n` cells of measure `w` into `k` cells of measure
+`w/k` that carry the same density leaves the storage unchanged. -/
+theorem storage_refinement (n k : ℕ) (hk : 0 < k) (w : ℝ) (ρ : Fin n → ℝ) :
+    ∑ i, ∑ _j : Fin k, (w / k) * ρ i ^ 2 = ∑ i, w * ρ i ^ 2 := by
+  sorry
+
+/-- **Storage profile.** With `Q = Σ w ρ_i` and `V = n w`,
+`Σ w ρ_i² = Q²/V + Σ w (ρ_i - Q/V)²`. -/
+theorem storage_profile (n : ℕ) (hn : 0 < n) (w : ℝ) (hw : 0 < w) (ρ : Fin n → ℝ) :
+    ∑ i, w * ρ i ^ 2 =
+      (∑ i, w * ρ i) ^ 2 / (n * w) + ∑ i, w * (ρ i - (∑ j, w * ρ j) / (n * w)) ^ 2 := by
+  sorry
+
+/-- **The uniform profile is the unique minimizer.** At fixed charge `Q`, every profile stores at
+least `Q²/V`, with equality exactly for the uniform profile `ρ_i = Q/V`. -/
+theorem uniform_profile_unique (n : ℕ) (hn : 0 < n) (w : ℝ) (hw : 0 < w) (ρ : Fin n → ℝ) :
+    (∑ i, w * ρ i) ^ 2 / (n * w) ≤ ∑ i, w * ρ i ^ 2 ∧
+      (∑ i, w * ρ i ^ 2 = (∑ i, w * ρ i) ^ 2 / (n * w) ↔
+        ∀ i, ρ i = (∑ j, w * ρ j) / (n * w)) := by
+  sorry
+
+end QEG.Gravity.StorageDomain
 
 
 

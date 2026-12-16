@@ -180,7 +180,11 @@
     "QEG.Gravity.PositiveRemainder.diag_support",
     "QEG.Gravity.PositiveRemainder.shift_support",
     "QEG.Gravity.PositiveRemainder.schur_test",
-    "QEG.Gravity.PositiveRemainder.third_order_carrier"
+    "QEG.Gravity.PositiveRemainder.third_order_carrier",
+    "QEG.Gravity.StorageDomain.ultralocal_storage",
+    "QEG.Gravity.StorageDomain.storage_refinement",
+    "QEG.Gravity.StorageDomain.storage_profile",
+    "QEG.Gravity.StorageDomain.uniform_profile_unique"
   ],
   "definition_names": [],
   "permitted_axioms": [
