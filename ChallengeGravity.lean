@@ -84,7 +84,10 @@ public import Mathlib
 27. `second_order_*`, `carrier_flow_second`, `extraction_*`, `octahedral_inversion`,
    `inversion_involution`, `inverse_commute`, `schur_commute`, `mismatch_carrier`,
    `geometric_half`, `trajectory_step`: the signed remainder after second order, the extraction of the covariant
-   coefficients, the spatial inversion and the canonical trajectory.
+   coefficients, the spatial inversion and the canonical trajectory;
+28. `geometric_quarter`, `direct_comparison`, `direct_carrier`, `canonical_size`,
+   `canonical_carrier`, `block_commute`: direct stability
+   of the canonical trajectory and the preservation of the inversion by the block projector.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -2596,4 +2599,71 @@ theorem trajectory_step (T T' : ℕ → X → X) (κ : ℝ) (hκ : 0 ≤ κ)
 end Trajectory
 
 end QEG.Gravity.CanonicalBridge
+
+
+
+
+namespace QEG.Gravity.DirectStability
+
+open Finset
+
+/-- **Geometric sum at contraction one quarter.** -/
+theorem geometric_quarter (n : ℕ) : ∑ j ∈ range n, (1 / 4 : ℝ) ^ (n - 1 - j) ≤ 4 / 3 := by
+  sorry
+
+section Comparison
+
+variable {X : Type*} [NormedAddCommGroup X]
+
+/-- **Direct comparison of two presentations.** With `J` of Lipschitz constant `1/4` and
+sources of norm at most `γ`, `‖r n - r' n‖ ≤ (1/4)ⁿ ‖r 0 - r' 0‖ + (4/3)(2γ)`. -/
+theorem direct_comparison (J : X → X) (hJ : ∀ x y, ‖J x - J y‖ ≤ (1 / 4) * ‖x - y‖)
+    (g g' : ℕ → X) (γ : ℝ) (hg : ∀ j, ‖g j‖ ≤ γ) (hg' : ∀ j, ‖g' j‖ ≤ γ) (r r' : ℕ → X)
+    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hr' : ∀ n, r' (n + 1) = J (r' n) + g' n) (n : ℕ) :
+    ‖r n - r' n‖ ≤ (1 / 4) ^ n * ‖r 0 - r' 0‖ + 4 / 3 * (2 * γ) := by
+  sorry
+
+end Comparison
+
+/-- **Residual at the carrier point.** `(4/3)·2·(4 C B₀²) < 5.3·10⁻⁶⁰` for `C ≤ 10³⁰`,
+`B₀ ≤ 7·10⁻⁴⁶`. -/
+theorem direct_carrier (C B₀ : ℝ) (hC0 : 0 ≤ C) (hC : C ≤ 1e30) (hB0 : 0 ≤ B₀)
+    (hB : B₀ ≤ 7e-46) : 4 / 3 * (2 * (4 * C * B₀ ^ 2)) < 5.3e-60 := by
+  sorry
+
+section Canonical
+
+variable {X : Type*} [NormedAddCommGroup X]
+
+/-- **Size of the canonical trajectory.** With `J 0 = 0`, `J` of Lipschitz constant `1/4`,
+`r 0 = 0` and sources of norm at most `γ`, every `‖r n‖ ≤ (4/3) γ`. -/
+theorem canonical_size (J : X → X) (hJ : ∀ x y, ‖J x - J y‖ ≤ (1 / 4) * ‖x - y‖)
+    (hJ0 : J 0 = 0) (g : ℕ → X) (γ : ℝ) (hg : ∀ j, ‖g j‖ ≤ γ) (r : ℕ → X) (hr0 : r 0 = 0)
+    (hr : ∀ n, r (n + 1) = J (r n) + g n) (n : ℕ) : ‖r n‖ ≤ 4 / 3 * γ := by
+  sorry
+
+end Canonical
+
+/-- **Canonical coefficients at the carrier point.** `(4/3)(4 C B₀²) < 2.7·10⁻⁶⁰` for
+`C ≤ 10³⁰`, `B₀ ≤ 7·10⁻⁴⁶`. -/
+theorem canonical_carrier (C B₀ : ℝ) (hC0 : 0 ≤ C) (hC : C ≤ 1e30) (hB0 : 0 ≤ B₀)
+    (hB : B₀ ≤ 7e-46) : 4 / 3 * (4 * C * B₀ ^ 2) < 2.7e-60 := by
+  sorry
+
+section Ring
+
+variable {𝓡 : Type*} [Ring 𝓡]
+
+/-- **The block projector carries the symmetry to the blocks.** If `u` commutes with the
+Hamiltonian `H` and with the retained projector `P`, it commutes with the fast block
+`(1-P) H (1-P)` and with the vertices `P H (1-P)` and `(1-P) H P`. -/
+theorem block_commute (u H P : 𝓡) (hH : u * H = H * u) (hP : u * P = P * u) :
+    u * ((1 - P) * H * (1 - P)) = (1 - P) * H * (1 - P) * u ∧
+      u * (P * H * (1 - P)) = P * H * (1 - P) * u ∧
+      u * ((1 - P) * H * P) = (1 - P) * H * P * u := by
+  sorry
+
+end Ring
+
+end QEG.Gravity.DirectStability
 

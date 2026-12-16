@@ -226,7 +226,13 @@
     "QEG.Gravity.CanonicalBridge.schur_commute",
     "QEG.Gravity.CanonicalBridge.mismatch_carrier",
     "QEG.Gravity.CanonicalBridge.geometric_half",
-    "QEG.Gravity.CanonicalBridge.trajectory_step"
+    "QEG.Gravity.CanonicalBridge.trajectory_step",
+    "QEG.Gravity.DirectStability.geometric_quarter",
+    "QEG.Gravity.DirectStability.direct_comparison",
+    "QEG.Gravity.DirectStability.direct_carrier",
+    "QEG.Gravity.DirectStability.block_commute",
+    "QEG.Gravity.DirectStability.canonical_size",
+    "QEG.Gravity.DirectStability.canonical_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -1084,3 +1084,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.CanonicalBridge.mismatch_carrier
 #print axioms QEG.Gravity.CanonicalBridge.geometric_half
 #print axioms QEG.Gravity.CanonicalBridge.trajectory_step
+#print axioms QEG.Gravity.DirectStability.geometric_quarter
+#print axioms QEG.Gravity.DirectStability.direct_comparison
+#print axioms QEG.Gravity.DirectStability.direct_carrier
+#print axioms QEG.Gravity.DirectStability.canonical_size
+#print axioms QEG.Gravity.DirectStability.canonical_carrier
+#print axioms QEG.Gravity.DirectStability.block_commute
