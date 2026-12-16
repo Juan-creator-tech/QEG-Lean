@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# Paper II, Section 13: the first nonlinear homogeneous extension of the carrier
+# Paper II, Section 9: the first nonlinear homogeneous extension of the carrier
 
 The primitive static scalar port is a nonzero continuous determination `D : H → ℝ` on the
 already generated linear storage port `H` (a real Hilbert space with energy `½‖u‖²`).
@@ -17,10 +17,10 @@ already generated linear storage port `H` (a real Hilbert space with energy `½�
   the determination (no selectable direction in `ker D`) is `B a`. The kernel component is
   excluded by the unmarked symmetry itself, through a reflection in `ker D`.
 * `same_datum_forces_id`: a preparation `B ∘ F` returns the recorded datum only for `F = id`.
-* `storage_law`: `½‖B a‖² = c₄ a²`, with `c₄ = 1/(2 DD*) > 0` (Theorem 13.3).
+* `storage_law`: `½‖B a‖² = c₄ a²`, with `c₄ = 1/(2 DD*) > 0` (Theorem 9.3).
 * `exact_quartic_closure`: for the quadratic comparison `Q X = h X X`, the primitive potential
   is `V₀ + c₂ Q + c₄ Q²` exactly, and its nonlinear increment is homogeneous of degree four
-  (Theorem 13.5).
+  (Theorem 9.5).
 -/
 
 namespace QEG.PaperII.Quartic
@@ -135,7 +135,7 @@ theorem c4_pos {D : StrongDual ℝ H} (hD : D ≠ 0) : 0 < c4 D := by
   have := DDstar_pos hD
   unfold c4; positivity
 
-/-- **Exact Riesz storage law** (Theorem 13.3): `½‖B a‖² = c₄ a²`, with `c₄ = ½‖B 1‖²`. -/
+/-- **Exact Riesz storage law** (Theorem 9.3): `½‖B a‖² = c₄ a²`, with `c₄ = ½‖B 1‖²`. -/
 theorem storage_law {D : StrongDual ℝ H} (hD : D ≠ 0) (a : ℝ) :
     (1 / 2) * ‖B D a‖ ^ 2 = c4 D * a ^ 2 ∧ c4 D = (1 / 2) * ‖B D 1‖ ^ 2 := by
   have hpos := DDstar_pos hD
@@ -151,7 +151,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 noncomputable def Wprim (D : StrongDual ℝ H) (h : LinearMap.BilinForm ℝ V) (X : V) : ℝ :=
   (1 / 2) * ‖B D (h X X)‖ ^ 2
 
-/-- **Exact quartic closure** (Theorem 13.5): the primitive potential is
+/-- **Exact quartic closure** (Theorem 9.5): the primitive potential is
 `V₀ + c₂ Q + c₄ Q²` exactly, and its nonlinear increment is homogeneous of degree four. -/
 theorem exact_quartic_closure {D : StrongDual ℝ H} (hD : D ≠ 0)
     (h : LinearMap.BilinForm ℝ V) (V₀ c₂ : ℝ) :
