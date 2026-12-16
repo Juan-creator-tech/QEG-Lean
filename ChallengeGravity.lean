@@ -1188,6 +1188,52 @@ end QEG.Gravity.Alpha
 
 
 
+namespace QEG.Gravity.Feshbach
+
+variable {R : Type*} [NormedRing R] [CompleteSpace R] [NormOneClass R] [NormedAlgebra ℝ R]
+
+/-- **Resolvent series.** If `g` is a two-sided inverse of `h₀` and `‖g v‖ < 1`, then
+`S g` with `S = Σ_k (-g v)^k` is a two-sided inverse of `h₀ + v`. -/
+theorem resolvent_series (h₀ g v : R) (hg1 : h₀ * g = 1) (hg2 : g * h₀ = 1)
+    (hε : ‖g * v‖ < 1) :
+    (h₀ + v) * ((∑' k : ℕ, (-(g * v)) ^ k) * g) = 1 ∧
+      ((∑' k : ℕ, (-(g * v)) ^ k) * g) * (h₀ + v) = 1 := by
+  sorry
+
+/-- **Feshbach series.** The coefficient of `b ((Σ_k (-g v)^k) g) c` is the sum of the terms
+`L(b (-g v)^k g c)`. -/
+theorem feshbach_series (L : R →L[ℝ] ℝ) (b c g v : R) (hε : ‖g * v‖ < 1) :
+    HasSum (fun k : ℕ => L (b * ((-(g * v)) ^ k * g) * c))
+      (L (b * ((∑' k : ℕ, (-(g * v)) ^ k) * g) * c)) := by
+  sorry
+
+/-- **Term bound.** `|L(b (-g v)^k g c)| ≤ ‖L‖ ‖b‖ ‖g c‖ ‖g v‖^k`. -/
+theorem feshbach_term_bound (L : R →L[ℝ] ℝ) (b c g v : R) (k : ℕ) :
+    |L (b * ((-(g * v)) ^ k * g) * c)| ≤ ‖L‖ * ‖b‖ * ‖g * c‖ * ‖g * v‖ ^ k := by
+  sorry
+
+/-- **Higher-order Feshbach terms from one insertion.** With `‖g‖ ‖v‖ ≤ ε < 1`, `‖b‖ ≤ β` and
+`‖g c‖ ≤ ε γ`, the terms of degree three and higher satisfy `|T_{k+1}| ≤ (𝔎 β γ) ε^{k+2}`
+(`𝔎 = ‖L‖`); they are summable and their sum is at most `𝔎 β γ ε² / (1 - ε)`. -/
+theorem feshbach_higher_order (L : R →L[ℝ] ℝ) (b c g v : R) (β γ ε : ℝ) (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (hε0 : 0 ≤ ε) (hε : ε < 1) (hgv : ‖g‖ * ‖v‖ ≤ ε) (hb : ‖b‖ ≤ β)
+    (hc : ‖g * c‖ ≤ ε * γ) :
+    (∀ k : ℕ, |L (b * ((-(g * v)) ^ (k + 1) * g) * c)| ≤ ‖L‖ * β * γ * ε ^ (k + 2)) ∧
+    Summable (fun k : ℕ => L (b * ((-(g * v)) ^ (k + 1) * g) * c)) ∧
+    |∑' k : ℕ, L (b * ((-(g * v)) ^ (k + 1) * g) * c)| ≤ ‖L‖ * β * γ * ε ^ 2 / (1 - ε) := by
+  sorry
+
+/-- **Gap form of the one-insertion bound.** If `‖g‖ ≤ 1/Δ` and `‖v‖ ≤ w`, then
+`‖g‖ ‖v‖ ≤ w/Δ`. -/
+theorem insertion_bound (g v : R) (Δ w : ℝ) (hΔ : 0 < Δ) (hg : ‖g‖ ≤ 1 / Δ) (hv : ‖v‖ ≤ w) :
+    ‖g‖ * ‖v‖ ≤ w / Δ := by
+  sorry
+
+end QEG.Gravity.Feshbach
+
+
+
+
 namespace QEG.Gravity.Alpha
 
 open Real MeasureTheory Finset

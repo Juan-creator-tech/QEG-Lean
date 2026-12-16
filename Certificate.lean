@@ -979,3 +979,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Alpha.atlas_sum
 #print axioms QEG.Gravity.Alpha.bubble_ratio
 #print axioms QEG.Gravity.Alpha.alpha_from_atlas
+#print axioms QEG.Gravity.Feshbach.resolvent_series
+#print axioms QEG.Gravity.Feshbach.feshbach_series
+#print axioms QEG.Gravity.Feshbach.feshbach_term_bound
+#print axioms QEG.Gravity.Feshbach.feshbach_higher_order
+#print axioms QEG.Gravity.Feshbach.insertion_bound

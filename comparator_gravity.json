@@ -121,7 +121,12 @@
     "QEG.Gravity.Alpha.second_depth_moment",
     "QEG.Gravity.Alpha.atlas_sum",
     "QEG.Gravity.Alpha.bubble_ratio",
-    "QEG.Gravity.Alpha.alpha_from_atlas"
+    "QEG.Gravity.Alpha.alpha_from_atlas",
+    "QEG.Gravity.Feshbach.resolvent_series",
+    "QEG.Gravity.Feshbach.feshbach_series",
+    "QEG.Gravity.Feshbach.feshbach_term_bound",
+    "QEG.Gravity.Feshbach.feshbach_higher_order",
+    "QEG.Gravity.Feshbach.insertion_bound"
   ],
   "definition_names": [],
   "permitted_axioms": [
