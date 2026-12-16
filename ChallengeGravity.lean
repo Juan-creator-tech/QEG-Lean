@@ -45,7 +45,9 @@ public import Mathlib
 13. `nu_range`, `gamma_range`, `U_range`, `mu_range`, `fast_moments`, `prefactor_range`,
    `B0_range`, `carrier_from_inputs`: the initial data of the carrier point derived from `ν`,
    `λ_QEG` and `a₀`;
-14. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+14. `orbit_closed_form`, `bounded_orbit_unique`, `bounded_orbit_formula`, `shear_window`,
+   `shear_window_carrier`, `trace_limit`, `trace_cell_unique`: the pole conditions of the cell;
+15. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
    theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
@@ -868,6 +870,60 @@ theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.38456e-44 ≤ lam) (hl
   sorry
 
 end QEG.Gravity.CarrierInputs
+
+
+
+
+namespace QEG.Gravity.Pole
+
+open Finset Filter Topology
+
+theorem orbit_closed_form (x g : ℕ → ℝ) (hx : ∀ n, x (n + 1) = 4 * (x n + g n)) (n : ℕ) :
+    x n = 4 ^ n * (x 0 + ∑ k ∈ range n, (1 / 4 : ℝ) ^ k * g k) := by
+  sorry
+
+theorem weighted_summable (g : ℕ → ℝ) (G : ℝ) (hg : ∀ k, |g k| ≤ G) :
+    Summable (fun k => (1 / 4 : ℝ) ^ k * g k) := by
+  sorry
+
+/-- **Uniqueness of the bounded orbit.** -/
+theorem bounded_orbit_unique (x g : ℕ → ℝ) (G M : ℝ) (hg : ∀ k, |g k| ≤ G)
+    (hx : ∀ n, x (n + 1) = 4 * (x n + g n)) (hM : ∀ n, |x n| ≤ M) :
+    x 0 = -∑' k, (1 / 4 : ℝ) ^ k * g k := by
+  sorry
+
+/-- **The bounded orbit.** -/
+theorem bounded_orbit_formula (x g : ℕ → ℝ) (G : ℝ) (hg : ∀ k, |g k| ≤ G)
+    (hx : ∀ n, x (n + 1) = 4 * (x n + g n)) (h0 : x 0 = -∑' k, (1 / 4 : ℝ) ^ k * g k) (n : ℕ) :
+    x n = -∑' j, (1 / 4 : ℝ) ^ j * g (n + j) ∧ |x n| ≤ 4 / 3 * G := by
+  sorry
+
+/-- **The shear window.** For `0 < g_k ≤ F` the bounded orbit lies in `[-(4/3)F, 0)`. -/
+theorem shear_window (x g : ℕ → ℝ) (F : ℝ) (hpos : ∀ k, 0 < g k) (hF : ∀ k, g k ≤ F)
+    (hx : ∀ n, x (n + 1) = 4 * (x n + g n)) (h0 : x 0 = -∑' k, (1 / 4 : ℝ) ^ k * g k) (n : ℕ) :
+    -(4 / 3 * F) ≤ x n ∧ x n < 0 := by
+  sorry
+
+/-- At the carrier point, `F = 3.57 γ₄` gives `-5γ₄ < μ_{S,n} < 0`. -/
+theorem shear_window_carrier (x g : ℕ → ℝ) (γ : ℝ) (hγ : 0 < γ) (hpos : ∀ k, 0 < g k)
+    (hF : ∀ k, g k ≤ 3.57 * γ) (hx : ∀ n, x (n + 1) = 4 * (x n + g n))
+    (h0 : x 0 = -∑' k, (1 / 4 : ℝ) ^ k * g k) (n : ℕ) : -(5 * γ) < x n ∧ x n < 0 := by
+  sorry
+
+/-- **The trace limit.** -/
+theorem trace_limit (y h : ℕ → ℝ) (H : ℝ) (hh : ∀ k, |h k| ≤ H)
+    (hy : ∀ n, y (n + 1) = 4 * (y n + h n)) :
+    Tendsto (fun n => (1 / 4 : ℝ) ^ n * y n) atTop (𝓝 (y 0 + ∑' k, (1 / 4 : ℝ) ^ k * h k)) := by
+  sorry
+
+/-- **Exactly one trace cell value** gives the limit weight `w` (`w = 3ν`). -/
+theorem trace_cell_unique (y h : ℕ → ℝ) (H w : ℝ) (hh : ∀ k, |h k| ≤ H)
+    (hy : ∀ n, y (n + 1) = 4 * (y n + h n)) :
+    Tendsto (fun n => (1 / 4 : ℝ) ^ n * y n) atTop (𝓝 w) ↔
+      y 0 = w - ∑' k, (1 / 4 : ℝ) ^ k * h k := by
+  sorry
+
+end QEG.Gravity.Pole
 
 
 

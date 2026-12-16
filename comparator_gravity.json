@@ -75,7 +75,15 @@
     "QEG.Gravity.CarrierInputs.fast_moments",
     "QEG.Gravity.CarrierInputs.prefactor_range",
     "QEG.Gravity.CarrierInputs.B0_range",
-    "QEG.Gravity.CarrierInputs.carrier_from_inputs"
+    "QEG.Gravity.CarrierInputs.carrier_from_inputs",
+    "QEG.Gravity.Pole.orbit_closed_form",
+    "QEG.Gravity.Pole.weighted_summable",
+    "QEG.Gravity.Pole.bounded_orbit_unique",
+    "QEG.Gravity.Pole.bounded_orbit_formula",
+    "QEG.Gravity.Pole.shear_window",
+    "QEG.Gravity.Pole.shear_window_carrier",
+    "QEG.Gravity.Pole.trace_limit",
+    "QEG.Gravity.Pole.trace_cell_unique"
   ],
   "definition_names": [],
   "permitted_axioms": [

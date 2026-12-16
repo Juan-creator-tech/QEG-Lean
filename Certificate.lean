@@ -929,3 +929,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.CarrierInputs.prefactor_range
 #print axioms QEG.Gravity.CarrierInputs.B0_range
 #print axioms QEG.Gravity.CarrierInputs.carrier_from_inputs
+#print axioms QEG.Gravity.Pole.orbit_closed_form
+#print axioms QEG.Gravity.Pole.weighted_summable
+#print axioms QEG.Gravity.Pole.bounded_orbit_unique
+#print axioms QEG.Gravity.Pole.bounded_orbit_formula
+#print axioms QEG.Gravity.Pole.shear_window
+#print axioms QEG.Gravity.Pole.shear_window_carrier
+#print axioms QEG.Gravity.Pole.trace_limit
+#print axioms QEG.Gravity.Pole.trace_cell_unique
