@@ -990,3 +990,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.RemainderTransfer.moment_carrier
 #print axioms QEG.Gravity.RemainderTransfer.return_shift
 #print axioms QEG.Gravity.RemainderTransfer.alpha_remainder_carrier
+#print axioms QEG.Gravity.Cayley.cayley_transfer
+#print axioms QEG.Gravity.Cayley.cayley_readout
+#print axioms QEG.Gravity.Cayley.cayley_primitive
+#print axioms QEG.Gravity.Cayley.gram_moment
+#print axioms QEG.Gravity.Cayley.alpha_from_cayley

@@ -70,7 +70,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   eight further statements of the same manuscript (one relative parameter, no Lorentz
   character, also for homomorphisms defined on the generated group, Gauss–Bonnet and the exclusion of curvature-squared terms, conservation of the
   current on a general metric).
-- `ChallengeGravity.lean`, `SolutionGravity.lean`, `comparator_gravity.json` — one hundred and thirty-one
+- `ChallengeGravity.lean`, `SolutionGravity.lean`, `comparator_gravity.json` — one hundred and thirty-six
   headline statements of the quantum-gravity manuscript: conservation of the graviton
   symplectic current, the invariant quantum-gravitational length, the classical equations of
   each tensor mode in every state, unitary finite-resolution evolution, preservation of the

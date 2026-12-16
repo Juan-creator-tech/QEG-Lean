@@ -153,9 +153,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Structural data of the fine-structure return (Paper III): homogeneous order-zero profile `∫ρ² = Q²/V + ∫(ρ-Q/V)²`; the surface shell outside the storage domain (`≥ Q²/(4πR²ε)`); capacitance residue `σ_C = 3/5` by shell assembly; seed `z = N_g N_Δ N_C^{-1/2}`; canonical atlas `{0,1}³` with multiplicities `(3,3,1)` and the primitive spectrum `Σ P_{-,i} w_σ = |σ| w_σ`; source ray `(9,6,1)`; second-depth moment `δ₂ = 18 + 10/9`, `q = 1 + (86/9)R`; the bubble over the atlas equals `R(ε)`; the window from these data | `uniform_minimizer`, `shell_norm_bound`, `shell_assembly`, `seed_factorization`, `atlas_multiplicities`, `walsh_eigen`, `source_ray`, `second_depth_moment`, `atlas_sum`, `bubble_ratio`, `alpha_from_atlas` (`Gravity/AlphaStructure`) |
 | Per-order Feshbach bound from one insertion: resolvent series `(h₀+v)⁻¹ = Σ(-gv)ᵏ g`; the coefficient of the Feshbach correction as the sum of the terms `L(b(-gv)ᵏgc)`; `|T_k| ≤ 𝔎‖b‖‖gc‖‖gv‖ᵏ`; the degree-≥3 terms bounded by `𝔎βγ εᵏ⁺²` and their sum by `𝔎βγ ε²/(1-ε)`; gap form `‖g‖‖v‖ ≤ w/Δ` | `resolvent_series`, `feshbach_series`, `feshbach_term_bound`, `feshbach_higher_order`, `insertion_bound` (`Gravity/FeshbachSeries`) |
 | Transfer of the ultraviolet remainder (Paper V): one-insertion factor `ε₁ = 54R₀²U₀𝔍₁ ≤ 2.814·10⁻⁹³`; `η₃ ≤ 𝔎₀ε₁²/(1-ε₁) ≤ 7.92·10⁻¹⁸⁶` (`𝔎₀ ≤ 1`) and `≤ 10⁻¹²⁰` (`𝔎₀ ≤ 10³⁰`); shift of the Cayley generator `|R|/(2𝒥u²)`, `< 2.1·10⁻⁸⁹`; exact shift of the closed return; `|δα⁻¹| < 1.9·10⁻⁹³` | `insertion_value`, `eta3_carrier`, `moment_shift`, `moment_carrier`, `return_shift`, `alpha_remainder_carrier` (`Gravity/RemainderTransfer`) |
+| Spectral Cayley return (Paper III): Cayley transfer `C(I+zΣ) = I-zΣ` of the rank-one generator `Σ = uu*`, `I+zΣ` injective; readout `⟨b,Cb⟩ = 1 - 2z/(1+qz)` with `u = b + w`, `w ⟂ b`, `q = 1 + ‖w‖²`; primitive value `(1-z)/(1+z)`; Gram moment `‖w‖² = 9J_τ/J_τ(0) + (5/4)(u_{τS}/u_{ττ})²J_S/J_τ(0)`, `q = 1 + (86/9)J/J(0)`; the window from the Cayley return | `cayley_transfer`, `cayley_readout`, `cayley_primitive`, `gram_moment`, `alpha_from_cayley` (`Gravity/CayleyReturn`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains one hundred and thirty-one of these statements;
+The challenge file `ChallengeGravity.lean` contains one hundred and thirty-six of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -177,7 +178,8 @@ closed return of Paper III (`137.035998 ≤ α_ret⁻¹ ≤ 137.036`), from whic
 of the return are derived in `Gravity/AlphaStructure` (`σ_C = 3/5`, the atlas `(3, 3, 1)`, the
 ray `(9, 6, 1)` and the moment `86/9`), and `alpha_from_atlas` evaluates the window from them.
 The second Feshbach coefficients `18` and `5/2` are those of `beta_trace`; the
-spectral return `r = 1 - 2z/(1 + qz)` enters as the defining equation of the closed return. The packing depth
+spectral return `r = 1 - 2z/(1 + qz)` is the Cayley transfer of the enlarged rank-one generator
+(`cayley_readout`, `alpha_from_cayley`). The packing depth
 `S_pack = log(1+√5)` is derived in `Gravity/PackingDepth` from the Hessian exactness of an
 equal-weighted antipodal shell, its least cardinality (`shell_card`, six lines) and the
 dilation invariance of the scale density; `lambda_range_robust` shows that the quartic window does not

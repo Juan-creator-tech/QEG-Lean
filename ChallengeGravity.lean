@@ -1234,6 +1234,63 @@ end QEG.Gravity.Feshbach
 
 
 
+namespace QEG.Gravity.Cayley
+
+open Real InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+local notation "⟪" x ", " y "⟫" => @inner ℝ _ _ x y
+
+/-- **Cayley transfer of a rank-one positive generator.** With `Σ x = ⟨u, x⟩ u` and
+`C x = x - (2z/(1 + z⟨u,u⟩)) ⟨u, x⟩ u`, one has `C (x + z Σ x) = x - z Σ x`; and `x + z Σ x = 0`
+forces `x = 0` for `z ≥ 0`. -/
+theorem cayley_transfer (u x : E) (z : ℝ) (hz : 0 ≤ z) :
+    let s := 2 * z / (1 + z * ⟪u, u⟫)
+    let y := x + (z * ⟪u, x⟫) • u
+    (y - (s * ⟪u, y⟫) • u = x - (z * ⟪u, x⟫) • u) ∧ (y = 0 → x = 0) := by
+  sorry
+
+/-- **Spectral return.** Read on the retained trace `b` (`⟨b,b⟩ = 1`), the Cayley transfer of the
+enlarged generator `u = b + w`, `w ⟂ b`, `q = ⟨u,u⟩`, is `1 - 2z/(1 + qz)`. -/
+theorem cayley_readout (b w : E) (z : ℝ) (hb : ⟪b, b⟫ = 1) (hbw : ⟪b, w⟫ = 0) :
+    let u := b + w
+    let q := ⟪u, u⟫
+    ⟪b, b - (2 * z / (1 + z * q) * ⟪u, b⟫) • u⟫ = 1 - 2 * z / (1 + q * z) ∧
+      q = 1 + ⟪w, w⟫ := by
+  sorry
+
+/-- **Primitive value.** With no fast image the readout is `(1 - z)/(1 + z)`. -/
+theorem cayley_primitive (z : ℝ) (hz : 0 ≤ z) : 1 - 2 * z / (1 + 1 * z) = (1 - z) / (1 + z) := by
+  sorry
+
+/-- **Gram moment.** With the trace Gram norm `(u_{ττ}²/2) J_τ(ε)`, the shear Gram norm
+`(5u_{τS}²/8) J_S(ε)`, the physical trace vertex three times the unit one and the normalization
+`N₀ = (u_{ττ}²/2) J_τ(0)`, the normalized fast image has
+`‖w‖² = 9 J_τ(ε)/J_τ(0) + (5/4)(u_{τS}/u_{ττ})² J_S(ε)/J_τ(0)`; on the ray `u_{τS} = (2/3)u_{ττ}`
+and at `J_S = J_τ = J`, `q = 1 + ‖w‖² = 1 + (86/9) J(ε)/J(0)`. -/
+theorem gram_moment (utt uts Jt Js Jt0 J J0 : ℝ) (hu : utt ≠ 0) (h0 : Jt0 ≠ 0) (hJ0 : J0 ≠ 0) :
+    (9 * (utt ^ 2 / 2 * Jt) + 5 * uts ^ 2 / 8 * Js) / (utt ^ 2 / 2 * Jt0)
+      = 9 * Jt / Jt0 + 5 / 4 * (uts / utt) ^ 2 * Js / Jt0 ∧
+    1 + (9 * J / J0 + 5 / 4 * (2 / 3) ^ 2 * J / J0) = 1 + 86 / 9 * (J / J0) := by
+  sorry
+
+/-- **The fine-structure return from the Cayley transfer.** With `z = (1/16π)√(5/(12π))`,
+`ε = 4π²(1 - e^{-z})`, `q = 1 + (86/9)R(ε)`, the spectral return `r = 1 - 2z/(1 + qz)` read from
+the Cayley transfer and the renewal `α = z/(1 - z r)`, one has `137.035998 ≤ α⁻¹ ≤ 137.036`. -/
+theorem alpha_from_cayley (z ε q : ℝ) (hz : z = 1 / (16 * π) * √(5 / (12 * π)))
+    (hε : ε = 4 * π ^ 2 * (1 - Real.exp (-z)))
+    (hq : q = 1 + 86 / 9 * ((3 / (2 - ε) + 3 / (2 * (2 * √2 - ε)) + 1 / (3 * (2 * √3 - ε))) /
+      (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3)))) :
+    137.035998 ≤ 1 / (z / (1 - z * (1 - 2 * z / (1 + q * z)))) ∧
+    1 / (z / (1 - z * (1 - 2 * z / (1 + q * z)))) ≤ 137.036 := by
+  sorry
+
+end QEG.Gravity.Cayley
+
+
+
+
 namespace QEG.Gravity.RemainderTransfer
 
 /-- **One-insertion factor at the carrier point.** -/

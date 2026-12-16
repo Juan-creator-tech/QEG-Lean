@@ -132,7 +132,12 @@
     "QEG.Gravity.RemainderTransfer.moment_shift",
     "QEG.Gravity.RemainderTransfer.moment_carrier",
     "QEG.Gravity.RemainderTransfer.return_shift",
-    "QEG.Gravity.RemainderTransfer.alpha_remainder_carrier"
+    "QEG.Gravity.RemainderTransfer.alpha_remainder_carrier",
+    "QEG.Gravity.Cayley.cayley_transfer",
+    "QEG.Gravity.Cayley.cayley_readout",
+    "QEG.Gravity.Cayley.cayley_primitive",
+    "QEG.Gravity.Cayley.gram_moment",
+    "QEG.Gravity.Cayley.alpha_from_cayley"
   ],
   "definition_names": [],
   "permitted_axioms": [
