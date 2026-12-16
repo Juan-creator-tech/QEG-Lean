@@ -937,3 +937,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Pole.shear_window_carrier
 #print axioms QEG.Gravity.Pole.trace_limit
 #print axioms QEG.Gravity.Pole.trace_cell_unique
+#print axioms QEG.Gravity.SelfConsistent.tail_bound
+#print axioms QEG.Gravity.SelfConsistent.Φ_lipschitz
+#print axioms QEG.Gravity.SelfConsistent.tail_succ
+#print axioms QEG.Gravity.SelfConsistent.tail_fixed_flow
+#print axioms QEG.Gravity.SelfConsistent.self_consistent_orbit
+#print axioms QEG.Gravity.SelfConsistent.self_consistent_carrier

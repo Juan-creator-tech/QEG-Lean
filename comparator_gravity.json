@@ -83,7 +83,9 @@
     "QEG.Gravity.Pole.shear_window",
     "QEG.Gravity.Pole.shear_window_carrier",
     "QEG.Gravity.Pole.trace_limit",
-    "QEG.Gravity.Pole.trace_cell_unique"
+    "QEG.Gravity.Pole.trace_cell_unique",
+    "QEG.Gravity.SelfConsistent.self_consistent_orbit",
+    "QEG.Gravity.SelfConsistent.self_consistent_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

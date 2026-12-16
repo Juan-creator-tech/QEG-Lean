@@ -47,7 +47,8 @@ public import Mathlib
    `λ_QEG` and `a₀`;
 14. `orbit_closed_form`, `bounded_orbit_unique`, `bounded_orbit_formula`, `shear_window`,
    `shear_window_carrier`, `trace_limit`, `trace_cell_unique`: the pole conditions of the cell;
-15. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+15. `self_consistent_orbit`, `self_consistent_carrier`: the self-consistent pole orbit;
+16. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
    theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
@@ -1095,4 +1096,25 @@ theorem master_flow_v3
   sorry
 
 end QEG.Gravity.Master
+
+
+namespace QEG.Gravity.SelfConsistent
+
+/-- **Existence and uniqueness of the self-consistent bounded orbit.** -/
+theorem self_consistent_orbit (f : ℝ → ℝ) (F γ : ℝ) (L : NNReal) (hγ : 0 ≤ γ)
+    (hf : ∀ t, |f t| ≤ F) (hL : LipschitzWith L f) (hK : 4 / 3 * γ * L < 1) :
+    ∃ x : ℕ → ℝ, (∃ M, ∀ n, |x n| ≤ M) ∧ (∀ n, x (n + 1) = 4 * (x n + γ * f (x n))) ∧
+      ∀ y : ℕ → ℝ, (∃ M, ∀ n, |y n| ≤ M) → (∀ n, y (n + 1) = 4 * (y n + γ * f (y n))) →
+        y = x := by
+  sorry
+
+/-- **At the carrier point.** -/
+theorem self_consistent_carrier (f : ℝ → ℝ) (F γ : ℝ) (L : NNReal) (hγ0 : 0 ≤ γ)
+    (hγ : γ ≤ 5.228e-96) (hf : ∀ t, |f t| ≤ F) (hL : LipschitzWith L f) (hL2 : (L : ℝ) ≤ 2) :
+    ∃ x : ℕ → ℝ, (∃ M, ∀ n, |x n| ≤ M) ∧ (∀ n, x (n + 1) = 4 * (x n + γ * f (x n))) ∧
+      ∀ y : ℕ → ℝ, (∃ M, ∀ n, |y n| ≤ M) → (∀ n, y (n + 1) = 4 * (y n + γ * f (y n))) →
+        y = x := by
+  sorry
+
+end QEG.Gravity.SelfConsistent
 
