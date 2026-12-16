@@ -48,7 +48,9 @@ public import Mathlib
 14. `orbit_closed_form`, `bounded_orbit_unique`, `bounded_orbit_formula`, `shear_window`,
    `shear_window_carrier`, `trace_limit`, `trace_cell_unique`: the pole conditions of the cell;
 15. `self_consistent_orbit`, `self_consistent_carrier`: the self-consistent pole orbit;
-16. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+16. `lambda_identity`, `phi_range`, `spack_range`, `lambda_range`, `carrier_from_alpha`: the
+   local quartic coupling in closed form and the carrier point from `α`;
+17. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
    theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
@@ -818,7 +820,7 @@ theorem nu_range : 2.1922e-52 ≤ nu 299792458 ∧ nu 299792458 ≤ 2.1923e-52 :
   sorry
 
 theorem gamma_range (ν lam : ℝ) (hν1 : 2.1922e-52 ≤ ν) (hν2 : ν ≤ 2.1923e-52)
-    (hl1 : 2.38456e-44 ≤ lam) (hl2 : lam ≤ 2.38457e-44) :
+    (hl1 : 2.3844e-44 ≤ lam) (hl2 : lam ≤ 2.3847e-44) :
     5.227e-96 ≤ ν * lam ∧ ν * lam ≤ 5.228e-96 := by
   sorry
 
@@ -850,12 +852,12 @@ theorem B0_range (γ K : ℝ) (hγ1 : 5.227e-96 ≤ γ) (hγ2 : γ ≤ 5.228e-96
   sorry
 
 /-- **The carrier point from its inputs.** With `ν = 1/(2πc⁶)` at `c = 299 792 458`,
-`λ_QEG ∈ [2.38456, 2.38457]·10⁻⁴⁴`, `a₀ ≥ 1 - 10⁻⁴⁰`, a shear compensation with
+`λ_QEG ∈ [2.3844, 2.3847]·10⁻⁴⁴`, `a₀ ≥ 1 - 10⁻⁴⁰`, a shear compensation with
 `0 ≤ ν b₋ ≤ 10⁻⁹⁰` and any extraction norm `𝔎 ≤ 10³⁰`, the initial data
 `γ₄ = νλ`, `U₀ = 9γ₄`, `μ_{τ,0} = 3νa₀`, `B₀ = B_N(0)` satisfy the small-cell condition, the scale
 range exceeds `143` pair-blocks, and the window hypotheses of `master_flow_v3` hold for every
 remainder `η ≤ 𝔎 ε²/(1-ε)`. -/
-theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.38456e-44 ≤ lam) (hl2 : lam ≤ 2.38457e-44)
+theorem carrier_from_inputs (lam a x K η : ℝ) (hl1 : 2.3844e-44 ≤ lam) (hl2 : lam ≤ 2.3847e-44)
     (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
     (hη0 : 0 ≤ η)
     (hη : η ≤ K * (2 * 27 * (9 * (nu 299792458 * lam)) * (7 / 512)) ^ 2 /
@@ -925,6 +927,60 @@ theorem trace_cell_unique (y h : ℕ → ℝ) (H w : ℝ) (hh : ∀ k, |h k| ≤
   sorry
 
 end QEG.Gravity.Pole
+
+
+
+
+namespace QEG.Gravity.LambdaChain
+
+open Real Finset
+
+/-- **The local quartic coupling in closed form.** -/
+theorem lambda_identity (c S α ħloc ħch ρ lam : ℝ) (hc : 0 < c) (hS : 0 < S)
+    (hα : 0 < 1 - 7 * α ^ 2) (hρ : 0 < ρ)
+    (hch : (1 - 7 * α ^ 2) * ħch = ħloc) (hpack : 2 * π * c ^ 5 * ħloc * ρ * S = 1)
+    (hlam : lam = ħch * ρ / (2 * (S * (1 - 7 * α ^ 2)))) :
+    lam = 1 / (4 * π * c ^ 5 * S ^ 2 * (1 - 7 * α ^ 2) ^ 2) := by
+  sorry
+
+/-- The golden ratio lies in `[1.61803395, 1.6180340]`. -/
+theorem phi_range : 1.61803395 ≤ (1 + √5) / 2 ∧ (1 + √5) / 2 ≤ 1.6180340 := by
+  sorry
+
+/-- **The packing depth.** `1.17435 ≤ log(1 + √5) ≤ 1.17437`. -/
+theorem spack_range : 1.17435 ≤ Real.log (1 + √5) ∧ Real.log (1 + √5) ≤ 1.17437 := by
+  sorry
+
+/-- **The local quartic coupling at the carrier point.** -/
+theorem lambda_range (α : ℝ) (hα1 : 7.29e-3 ≤ α) (hα2 : α ≤ 7.30e-3) :
+    2.3844e-44 ≤ 1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2) ∧
+    1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2) ≤ 2.3847e-44 := by
+  sorry
+
+/-- **The carrier point from `α` alone.** With `λ_QEG = 1/(4π c⁵ S_pack² (1 - 7α²)²)`,
+`S_pack = log(1+√5)`, `α ∈ [7.29, 7.30]·10⁻³`, the trace cell value `a₀ ≥ 1 - 10⁻⁴⁰`, a shear
+compensation `0 ≤ ν b₋ ≤ 10⁻⁹⁰` and any extraction norm `𝔎 ≤ 10³⁰`, the small-cell condition,
+the scale range and the flow window hold. -/
+theorem carrier_from_alpha (α a x K η : ℝ) (hα1 : 7.29e-3 ≤ α) (hα2 : α ≤ 7.30e-3)
+    (ha : 1 - 1e-40 ≤ a) (hx0 : 0 ≤ x) (hx : x ≤ 1e-90) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
+    (hη0 : 0 ≤ η)
+    (hη : η ≤ K * (2 * 27 * (9 * (CarrierInputs.nu 299792458 *
+      (1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2))))
+      * (7 / 512)) ^ 2 / (1 - 2 * 27 * (9 * (CarrierInputs.nu 299792458 *
+      (1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2))))
+      * (7 / 512))) :
+    let lam := 1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2) ^ 2)
+    let γ := CarrierInputs.nu 299792458 * lam
+    let B₀ := Mixing.BN (9 / (1 - x) ^ ((3 : ℝ) / 2)) ((1 / 2) * Real.sqrt (42 * 44))
+      (Real.sqrt (42 * 44 * 46 / 8)) ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 γ γ
+    (5 * B₀ < 1 ∧ K * 9 * (9 * γ) * (7 / 512) / 27 < 1 ∧
+      4 * K * B₀ ^ 2 / ((1 - B₀) * (3 * CarrierInputs.nu 299792458 * a)) < 1) ∧
+    143 ≤ ⌊1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 512))⌋₊ ∧
+    (∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * (9 * γ) * (7 / 512) + η) ≤ 1 / 2 ∧
+      (1 + η) ^ (N + 1) ≤ 11 / 10) := by
+  sorry
+
+end QEG.Gravity.LambdaChain
 
 
 

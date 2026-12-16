@@ -146,9 +146,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Initial data of the carrier point from `ν = 1/(2πc⁶)`, `λ_QEG`, `a₀`: ranges of `ν`, `γ₄ = νλ`, `U₀ = 9γ₄`, `μ_{τ,0} = 3νa₀`, the fast moments of `D = 42`, the prefactor, `B₀ = B_N(0) ≤ 7·10⁻⁴⁶`; small-cell condition, scale range and flow window from the inputs | `nu_range`, `gamma_range`, `U_range`, `mu_range`, `fast_moments`, `prefactor_range`, `B0_range`, `carrier_from_inputs` (`Gravity/CarrierInputs`) |
 | Pole conditions of the cell: closed form of the orbit `μ_{n+1} = 4(μ_n + g_n)`; uniqueness of the bounded shear orbit (`b₀`) and its formula, `-5γ₄ < μ_{S,n} < 0`; the trace limit and uniqueness of the trace cell value (`a₀`) | `orbit_closed_form`, `weighted_summable`, `bounded_orbit_unique`, `bounded_orbit_formula`, `shear_window`, `shear_window_carrier`, `trace_limit`, `trace_cell_unique` (`Gravity/PoleConditions`) |
 | Self-consistent pole orbit `μ_{n+1} = 4(μ_n + γ₄ f(μ_n))`: existence and uniqueness of the bounded orbit as the fixed point of the tail contraction of constant `(4/3)γ₄L` on bounded sequences; carrier point | `tail`, `tail_bound`, `Φ`, `Φ_lipschitz`, `tail_succ`, `tail_fixed_flow`, `self_consistent_orbit`, `self_consistent_carrier` (`Gravity/SelfConsistent`) |
+| Local quartic coupling `λ_QEG = ħ_ch ρ_vac/(2S_ret) = 1/(4π c⁵ S_pack² (1-7α²)²)`; packing depth `log(1+√5) ∈ [1.17435, 1.17437]`; `λ_QEG ∈ [2.3844, 2.3847]·10⁻⁴⁴`; the carrier point from `α` | `lambda_identity`, `phi_range`, `spack_range`, `lambda_range`, `carrier_from_alpha` (`Gravity/LambdaChain`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains eighty-four of these statements;
+The challenge file `ChallengeGravity.lean` contains eighty-nine of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -159,6 +160,8 @@ the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged
 statement: the per-order Feshbach bound (each further quartic insertion of relative size
 `ε = 2R₀^{3/2}U₀𝔍₁`, from which `feshbach_remainder` gives `η` and `carrier_flow_hypotheses` the
 window at the carrier point); the extraction norms `𝔎` and `C` of the Schur remainder; and, at
-the carrier point, the local quartic coupling `λ_QEG`, the trace cell value `a₀` and the shear
-compensation `b₀` (from which `carrier_from_inputs` derives `γ₄`, `U₀`, `μ_{τ,0}` and `B₀`).
+the carrier point, the packing depth `S_pack = log(1+√5)` and the fine-structure constant `α`
+(from which `lambda_identity` gives `λ_QEG` and `carrier_from_alpha` the initial data `γ₄`, `U₀`,
+`μ_{τ,0}`, `B₀`; the cell values `a₀`, `b₀` are fixed by the pole conditions and the
+self-consistent orbit).
 

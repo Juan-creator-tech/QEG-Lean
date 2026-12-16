@@ -121,6 +121,7 @@ public import QEG.Gravity.Remainder
 public import QEG.Gravity.CarrierInputs
 public import QEG.Gravity.PoleConditions
 public import QEG.Gravity.SelfConsistent
+public import QEG.Gravity.LambdaChain
 public import QEG.Gravity.Master
 
 @[expose] public section
