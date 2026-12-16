@@ -40,7 +40,8 @@ public import Mathlib
    `inv_quadratic_antitone`, `schur_sandwich`, `shifted_ge`, `irrelevant_lipschitz`,
    `irrelevant_contracting`, `BN_window`: the one-step data of the block map of the
    fixed-connectivity carrier, derived;
-12. `master_flow_v2`, `master_kinematic`, `master_carrier_point`: the master theorems.
+12. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+   theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -857,6 +858,66 @@ theorem master_kinematic :
     (∀ (ω c : ℝ) (k : Fin 3 → ℝ), 0 < c → 0 ≤ ω →
       (Consequences.ksq ![ω / c, k 0, k 1, k 2] = 0 ↔
         ω = c * Real.sqrt (∑ i, k i ^ 2))) := by
+  sorry
+
+end QEG.Gravity.Master
+
+/-! ## Version 3: no domination hypothesis, vector form of the irrelevant step -/
+
+namespace QEG.Gravity.Master
+
+open QEG.Gravity
+
+/-- The Schur correction stays below a quarter of the running trace mass when the mixing bound
+carries an extra factor `ζ` with `2ζ²(1-B₀) ≤ 3(1-2B₀)`. -/
+theorem schur_quarter_zeta (K B₀ μ₀ Bn μn ζ : ℝ) (hK : 0 ≤ K) (h5 : 5 * B₀ < 1) (_hB0 : 0 ≤ B₀)
+    (hsmall : 4 * K * B₀ ^ 2 < (1 - B₀) * μ₀) (hBn : Bn ≤ 2 * B₀)
+    (hBn2 : Bn ^ 2 ≤ 2 * ζ ^ 2 * B₀ ^ 2) (hζ : 2 * ζ ^ 2 * (1 - B₀) ≤ 3 * (1 - 2 * B₀))
+    (hμ : 3 * μ₀ ≤ μn) :
+    K * Bn ^ 2 / (1 - Bn) ≤ μn / 4 := by
+  sorry
+
+/-- The mixing bound with an upper envelope `g_up ≤ ζ g₀`. -/
+theorem BN_window_zeta {K Y2 Y3 Y4 c nN g₀ g_up g_lo ζ : ℝ} (hK : 0 ≤ K) (hY2 : 0 ≤ Y2)
+    (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4) (hc : 0 < c) (hn : 0 ≤ nN) (hg₀ : 0 < g₀) (hζ : 1 ≤ ζ)
+    (hup0 : 0 ≤ g_up) (hup : g_up ≤ ζ * g₀) (hlo : g₀ / 2 ≤ g_lo) :
+    Mixing.BN K Y2 Y3 Y4 c nN g_up g_lo ≤ ζ * (Real.sqrt 2 * Mixing.BN K Y2 Y3 Y4 c nN g₀ g₀) := by
+  sorry
+
+/-- **Master theorem, flow sector (v3).** No domination hypothesis on the quartic remainder: the
+remainder is bounded by a relative `η` in both directions and its accumulated effect enters
+through `ζ ≥ (1+η)^{N+1}`. The irrelevant step is derived from the vector form of the block map
+(diagonal linear part `≤ 1/4`, generated source bounded by the Schur remainder). -/
+theorem master_flow_v3
+    -- quartics [derived: `QuarticBeta.beta_relative`, `drift_constant`; the relative bound `η`
+    -- of the degree-three remainder is Paper V, eq. `qegalphaeta3`]
+    (u : Fin 3 → ℕ → ℝ) (δ η ζ : ℝ) (hδ : 0 ≤ δ) (hη : 0 ≤ η) (hu : ∀ i, 0 < u i 0)
+    (hustep : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
+      ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n * (1 + η))
+    (N : ℕ) (hN : (N + 1 : ℕ) * (δ + η) ≤ 1 / 2) (hζη : (1 + η) ^ (N + 1) ≤ ζ)
+    (hζ2 : ζ ≤ 11 / 10)
+    -- the explicit retained–fast bound `B_N` [definition: Paper V eq. BN]
+    (Kp Y2 Y3 Y4 c nN g₀ : ℝ) (hKp : 0 ≤ Kp) (hY2 : 0 ≤ Y2) (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4)
+    (hc : 0 < c) (hnN : 0 ≤ nN) (hg₀ : 0 < g₀)
+    -- trace flow [derived: `CanonicalStep.canonical_scaling`, `tadpole_nonneg`]
+    (μ t s : ℕ → ℝ) (K : ℝ) (hK : 0 ≤ K)
+    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n, 0 ≤ t n)
+    -- Schur correction [derived: `Sandwich.schur_sandwich`; `𝔎` is the extraction norm]
+    (hs : ∀ n, |s n| ≤ K * Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ^ 2)
+    -- small-cell condition [derived at the carrier point: `master_carrier_point`]
+    (h5 : 10 * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ < 1)
+    (hsmall : 4 * K * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2 <
+      (1 - Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) * μ 0) (hμ0 : 0 ≤ μ 0)
+    -- irrelevant coordinates in vector form [derived: `Irrelevant.irrelevant_lipschitz`,
+    -- `engineering_diag`; source = Schur remainder, extraction norm `C`]
+    {ι : Type*} [Fintype ι] (R : ℕ → ι → ℝ) (J : ι → ℝ) (hJ : ∀ k, |J k| ≤ 1 / 4)
+    (G : ℕ → ι → ℝ) (hR : ∀ n, R (n + 1) = (fun k => J k * R n k) + G n) (C : ℝ) (hC : 0 ≤ C)
+    (hG : ∀ n, ‖G n‖ ≤ C * Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ^ 2) :
+    (∀ n ≤ N + 1, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ ζ * u i 0) ∧
+    (∀ n ≤ N + 1, Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ≤
+      2 * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) ∧
+    (∀ n ≤ N + 1, 3 ^ n * μ 0 ≤ μ n) ∧
+    (∀ n ≤ N + 1, ‖R n‖ ≤ ‖R 0‖ / 4 ^ n + 80 / 9 * C * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2) := by
   sorry
 
 end QEG.Gravity.Master

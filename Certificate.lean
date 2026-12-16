@@ -912,3 +912,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Irrelevant.engineering_diag
 #print axioms QEG.Gravity.Mixing.U2_window
 #print axioms QEG.Gravity.Mixing.BN_window
+#print axioms QEG.Gravity.Master.schur_quarter_zeta
+#print axioms QEG.Gravity.Master.mass_growth_upto_zeta
+#print axioms QEG.Gravity.Master.BN_window_zeta
+#print axioms QEG.Gravity.Master.master_flow_v3

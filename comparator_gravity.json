@@ -59,7 +59,10 @@
     "QEG.Gravity.Mixing.BN_window",
     "QEG.Gravity.Master.master_flow_v2",
     "QEG.Gravity.Master.master_kinematic",
-    "QEG.Gravity.Master.master_carrier_point"
+    "QEG.Gravity.Master.master_carrier_point",
+    "QEG.Gravity.Master.master_flow_v3",
+    "QEG.Gravity.Master.BN_window_zeta",
+    "QEG.Gravity.Master.schur_quarter_zeta"
   ],
   "definition_names": [],
   "permitted_axioms": [
