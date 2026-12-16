@@ -142,9 +142,10 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Second-order quartic beta of the block step (coefficients `18, 5/2; 3, 2, 7; 1/2, 26`), signs, one-step relative bound, factor-two window, drift constant `54R₀²U₀𝔍₁` | `beta_trace`, `beta_mixed`, `beta_shear`, `beta_signs`, `beta_relative`, `quartic_window`, `drift_constant` (`Gravity/QuarticBeta`) |
 | Canonical block step: vacuum `×16`, mass `×4`, quartic `×1`; positive trace tadpole; one-step mass relation | `canonical_scaling`, `block_factors`, `canonical_commutator`, `fastVar_pos`, `tadpole_nonneg`, `trace_mass_step`, `trace_mass_relation` (`Gravity/CanonicalStep`) |
 | Schur sandwich (`A ≥ A₀ > 0 ⇒ xᵀA⁻¹x ≤ xᵀA₀⁻¹x`); mixing bound `B_{N,n} ≤ √2 B_{N,0}` from the explicit `B_N`; contraction of the block map on the irrelevant coordinates | `inv_quadratic_antitone`, `schur_sandwich`, `shifted_ge`, `U2_window`, `BN_window`, `irrelevant_lipschitz`, `irrelevant_contracting`, `engineering_diag` (`Gravity/SchurSandwich`) |
+| Higher-order quartic remainder `η ≤ 𝔎ε²/(1-ε)`, `ε = 2R₀^{3/2}U₀𝔍₁`; window of `≥ 143` block steps with `(N+1)(δ+η) ≤ 1/2`, `(1+η)^{N+1} ≤ 11/10` at the carrier point | `feshbach_remainder`, `pow_le_of_mul_small`, `carrier_window`, `carrier_remainder`, `carrier_flow_hypotheses` (`Gravity/Remainder`) |
 | Master theorems: flow sector through the scale range (v3: no domination hypothesis on the quartic remainder, vector form of the irrelevant step), kinematic sector, carrier point | `master_flow_v2`, `master_flow_v3`, `schur_quarter_zeta`, `BN_window_zeta`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains sixty-one of these statements;
+The challenge file `ChallengeGravity.lean` contains sixty-six of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
@@ -152,7 +153,8 @@ the Hadamard expansion identifying the commutator series with the conjugation `e
 Computed in the fixed-connectivity analysis and entering through bounds with wide margins: the
 input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anharmonic first excitation of
 the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged in the
-statement: the relative bound `η` of the degree-three quartic remainder (Paper V, eq.
-`qegalphaeta3`), whose accumulated effect enters through `ζ ≥ (1+η)^{N+1}`, `ζ ≤ 11/10`; the
-extraction norms `𝔎` and `C` of the Schur remainder; and the computed values at the carrier point.
+statement: the per-order Feshbach bound (each further quartic insertion of relative size
+`ε = 2R₀^{3/2}U₀𝔍₁`, from which `feshbach_remainder` gives `η` and `carrier_flow_hypotheses` the
+window at the carrier point); the extraction norms `𝔎` and `C` of the Schur remainder; and the
+computed values `γ₄`, `B₀`, `μ₀` at the carrier point.
 

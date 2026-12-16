@@ -117,6 +117,7 @@ public import QEG.Gravity.ShellFactors
 public import QEG.Gravity.QuarticBeta
 public import QEG.Gravity.CanonicalStep
 public import QEG.Gravity.SchurSandwich
+public import QEG.Gravity.Remainder
 public import QEG.Gravity.Master
 
 @[expose] public section

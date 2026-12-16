@@ -40,7 +40,9 @@ public import Mathlib
    `inv_quadratic_antitone`, `schur_sandwich`, `shifted_ge`, `irrelevant_lipschitz`,
    `irrelevant_contracting`, `BN_window`: the one-step data of the block map of the
    fixed-connectivity carrier, derived;
-12. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+12. `feshbach_remainder`, `pow_le_of_mul_small`, `carrier_window`, `carrier_remainder`,
+   `carrier_flow_hypotheses`: the higher-order remainder and the window at the carrier point;
+13. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
    theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
@@ -750,6 +752,51 @@ theorem BN_window {K Y2 Y3 Y4 c nN g₀ g_up g_lo : ℝ} (hK : 0 ≤ K) (hY2 : 0
   sorry
 
 end QEG.Gravity.Mixing
+
+
+
+
+namespace QEG.Gravity.Remainder
+
+/-- **The Feshbach remainder of degree three and higher.** -/
+theorem feshbach_remainder (T : ℕ → ℝ) (A ε : ℝ) (_hA : 0 ≤ A) (hε0 : 0 ≤ ε) (hε : ε < 1)
+    (hT : ∀ k, |T k| ≤ A * ε ^ (k + 2)) :
+    Summable T ∧ |∑' k, T k| ≤ A * ε ^ 2 / (1 - ε) := by
+  sorry
+
+/-- **Accumulated remainder.** `(1 + η)^M ≤ 11/10` whenever `M η ≤ 1/20`. -/
+theorem pow_le_of_mul_small (η : ℝ) (M : ℕ) (hη : 0 ≤ η) (h : M * η ≤ 1 / 20) :
+    (1 + η) ^ M ≤ 11 / 10 := by
+  sorry
+
+/-- **The window at the carrier point.** With the certified range `4.7·10⁻⁹⁵ ≤ U₀ ≤ 5·10⁻⁹⁵`
+and a remainder `η ≤ 10⁻¹²⁰`, there are `M ≥ 143` block steps with `M (δ + η) ≤ 1/2` and
+`(1+η)^M ≤ 11/10`, where `δ = 54 R₀² U₀ 𝔍₁`. -/
+theorem carrier_window (U η : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95) (hη0 : 0 ≤ η)
+    (hη : η ≤ 1e-120) :
+    ∃ M : ℕ, 143 ≤ M ∧ (M : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
+      (1 + η) ^ M ≤ 11 / 10 := by
+  sorry
+
+/-- **The remainder at the carrier point.** Each further quartic insertion contracts two fast
+propagators, so its relative size is `ε = 2 R₀^{3/2} U₀ 𝔍₁` (`R₀^{3/2} = 27`, `𝔍₁ = 7/512`);
+the remainder `𝔎 ε²/(1-ε) = 4 𝔎 R₀³ U₀² 𝔍₁² /(1-ε)` of Paper V is below `10⁻¹²⁰` for every
+extraction norm `𝔎 ≤ 10³⁰` and `U₀ ≤ 5·10⁻⁹⁵`. -/
+theorem carrier_remainder (K U : ℝ) (hK : K ≤ 1e30) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) :
+    K * (2 * 27 * U * (7 / 512)) ^ 2 / (1 - 2 * 27 * U * (7 / 512)) ≤ 1e-120 := by
+  sorry
+
+/-- **The hypotheses of `master_flow_v3` at the carrier point.** With `δ = 54 R₀² U₀ 𝔍₁`, the
+relative remainder `η ≤ 𝔎 ε²/(1-ε)`, `ε = 2 R₀^{3/2} U₀ 𝔍₁`, and the certified ranges, there is
+a scale range `N ≥ 142` with `(N+1)(δ+η) ≤ 1/2` and `(1+η)^{N+1} ≤ 11/10`. -/
+theorem carrier_flow_hypotheses (K U η : ℝ) (hK : K ≤ 1e30) (hUlo : 4.7e-95 ≤ U)
+    (hU : U ≤ 5e-95) (hη0 : 0 ≤ η)
+    (hη : η ≤ K * (2 * 27 * U * (7 / 512)) ^ 2 / (1 - 2 * 27 * U * (7 / 512))) :
+    ∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
+      (1 + η) ^ (N + 1) ≤ 11 / 10 := by
+  sorry
+
+end QEG.Gravity.Remainder
 
 
 

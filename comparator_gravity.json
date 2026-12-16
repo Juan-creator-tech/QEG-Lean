@@ -62,7 +62,12 @@
     "QEG.Gravity.Master.master_carrier_point",
     "QEG.Gravity.Master.master_flow_v3",
     "QEG.Gravity.Master.BN_window_zeta",
-    "QEG.Gravity.Master.schur_quarter_zeta"
+    "QEG.Gravity.Master.schur_quarter_zeta",
+    "QEG.Gravity.Remainder.feshbach_remainder",
+    "QEG.Gravity.Remainder.pow_le_of_mul_small",
+    "QEG.Gravity.Remainder.carrier_window",
+    "QEG.Gravity.Remainder.carrier_remainder",
+    "QEG.Gravity.Remainder.carrier_flow_hypotheses"
   ],
   "definition_names": [],
   "permitted_axioms": [

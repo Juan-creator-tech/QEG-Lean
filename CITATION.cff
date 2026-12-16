@@ -4,7 +4,7 @@ title: "Lean 4 formalization of the generation principle and its consequences (Q
 authors:
   - family-names: "Moreno Borrallo"
     given-names: "Juan"
-version: "1.6.1"
+version: "1.6.2"
 date-released: "2026-12-15"
 license: Apache-2.0
 keywords:
