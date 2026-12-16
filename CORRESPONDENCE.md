@@ -114,3 +114,23 @@ The second challenge file, `ChallengeUnification2.lean`, contains eight of these
 `./scripts/verify-comparator.sh comparator_unification2.json` checks them with three kernels.
 
 Numbering of the gravity–electromagnetism manuscript as in its version 6 (Annals of Physics submission).
+
+## Quantum gravity from one carrier
+
+| Result | Lean theorems (module, relative to `QEG/`) |
+|---|---|
+| The tensor block carries the carrier's action unit; its quanta have `ħ ≠ 0`; no sector has an action unit of its own | `restrictWeyl`, `restrict_W`, `restrict_hbar_ne_zero`, `sector_hbar_eq` (`Gravity/QuantumTensor`) |
+| `ℓ_QG = √(ħG/c³)` as the invariant ratio of action element to tensor stiffness | `qg_length_sq`, `qg_length_unit_invariant` (`Gravity/QuantumTensor`) |
+| Unitary finite-resolution evolution | `finite_evolution_group`, `finite_evolution_unitary` (`Gravity/QuantumTensor`) |
+| One phase space: conservation of the symplectic current of the graviton | `symplectic_divergence`, `symplectic_conserved`, `cfp_symm`, `fp_symplectic_conserved` (`Gravity/SymplecticCurrent`) |
+| Tensor quanta and classical waves: Heisenberg equations of each mode, expectation values in every state | `heis_q`, `heis_p`, `expectation_classical` (`Gravity/CoherentModes`) |
+| Gaussian blocking keeps the pole and the solutions | `blocking_det`, `blocking_pole_iff`, `blocking_kernel` (`Gravity/GaussianBlocking`) |
+| Neumann series of the fast resolvent, quasilocality of generated terms, contraction factor | `resolvent_series`, `resolvent_bound`, `generated_term_bound`, `contraction_factor_lt_one` (`Gravity/CoefficientDetermination`) |
+| Determination of the higher-derivative coefficients by the contracting block map | `irrelevant_determined` (`Gravity/CoefficientDetermination`) |
+| Uniform causal locality (Lieb–Robinson type bound) | `ad_iter_mem`, `ad_iter_comm`, `norm_ad_iter_le`, `tail_le`, `causal_locality`, `causal_locality_limit` (`Gravity/CausalLocality`) |
+
+The challenge file `ChallengeGravity.lean` contains sixteen of these statements;
+`./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
+Cited and not formalized: Stokes' theorem (surface independence of the symplectic form) and
+the Hadamard expansion identifying the commutator series with the conjugation `e^{itH} x e^{-itH}`.
+

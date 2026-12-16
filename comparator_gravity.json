@@ -1,0 +1,29 @@
+{
+  "challenge_module": "ChallengeGravity",
+  "solution_module": "SolutionGravity",
+  "theorem_names": [
+    "QEG.Gravity.symplectic_divergence",
+    "QEG.Gravity.symplectic_conserved",
+    "QEG.Gravity.qg_length_sq",
+    "QEG.Gravity.qg_length_unit_invariant",
+    "QEG.Gravity.finite_evolution_group",
+    "QEG.Gravity.finite_evolution_unitary",
+    "QEG.Gravity.heis_q",
+    "QEG.Gravity.heis_p",
+    "QEG.Gravity.expectation_classical",
+    "QEG.Gravity.blocking_pole_iff",
+    "QEG.Gravity.blocking_kernel",
+    "QEG.Gravity.generated_term_bound",
+    "QEG.Gravity.contraction_factor_lt_one",
+    "QEG.Gravity.irrelevant_determined",
+    "QEG.Gravity.causal_locality",
+    "QEG.Gravity.causal_locality_limit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

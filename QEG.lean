@@ -103,5 +103,11 @@ public import QEG.Unification.StressMetricPart
 public import QEG.Unification.PhaseStressCurved
 public import QEG.Unification.GaussBonnet
 public import QEG.Unification.LorentzCharacter
+public import QEG.Gravity.QuantumTensor
+public import QEG.Gravity.SymplecticCurrent
+public import QEG.Gravity.GaussianBlocking
+public import QEG.Gravity.CoherentModes
+public import QEG.Gravity.CoefficientDetermination
+public import QEG.Gravity.CausalLocality
 
 @[expose] public section
