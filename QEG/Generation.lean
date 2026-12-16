@@ -15,9 +15,9 @@ The single-substrate principle of the paper is read as one formal principle:
   automorphism of those recorded data.
 
 This file proves, from PG alone, the consequences of Section 3 of the paper:
-uniformity before any change (Prop. 3.2), primitive congruence and the selector
+uniformity before any change (Prop. 3.2(a)), primitive congruence and the selector
 lemma (Prop. 3.3), economy (Prop. 3.4), parity under unmarked reversal
-(Prop. 3.6) and minimal physical closure (Thm. 3.8).
+(Lemma 3.13) and minimal physical closure (Thm. 3.8).
 -/
 
 namespace QEG
@@ -102,7 +102,7 @@ theorem no_physical_of_no_fixed (S : Stage G)
 
 end Congruence
 
-/-! ## Proposition 3.6: unmarked reversal makes the comparison even -/
+/-! ## Lemma 3.13: unmarked reversal makes the comparison even -/
 
 section Parity
 
@@ -118,7 +118,7 @@ instance : MulAction (V ≃ₗ[ℝ] V) (V → ℝ) where
 /-- Reversal of every increment, `v ↦ -v`. -/
 def reversal : V ≃ₗ[ℝ] V := LinearEquiv.neg ℝ
 
-/-- **Proposition 3.6 (parity).** If the count of distinctions does not orient
+/-- **Lemma 3.13 (parity).** If the count of distinctions does not orient
 histories, reversal is an automorphism of the recorded data, and every physical
 comparison is even. -/
 theorem physical_even (S : Stage (V ≃ₗ[ℝ] V)) (hrev : (reversal : V ≃ₗ[ℝ] V) ∈ S.Aut)
