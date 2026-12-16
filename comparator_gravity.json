@@ -167,7 +167,20 @@
     "QEG.Gravity.Selection.source_unit",
     "QEG.Gravity.Selection.readout_scale_free",
     "QEG.Gravity.Selection.cayley_from_storage",
-    "QEG.Gravity.Selection.primitive_return_from_storage"
+    "QEG.Gravity.Selection.primitive_return_from_storage",
+    "QEG.Gravity.PositiveRemainder.psd_cauchy_schwarz",
+    "QEG.Gravity.PositiveRemainder.inverse_symm",
+    "QEG.Gravity.PositiveRemainder.inverse_nonneg",
+    "QEG.Gravity.PositiveRemainder.resolvent_identity",
+    "QEG.Gravity.PositiveRemainder.resolvent_two_step",
+    "QEG.Gravity.PositiveRemainder.schur_quotient_le",
+    "QEG.Gravity.PositiveRemainder.third_order_remainder",
+    "QEG.Gravity.PositiveRemainder.resolvent_norm",
+    "QEG.Gravity.PositiveRemainder.third_order_bound",
+    "QEG.Gravity.PositiveRemainder.diag_support",
+    "QEG.Gravity.PositiveRemainder.shift_support",
+    "QEG.Gravity.PositiveRemainder.schur_test",
+    "QEG.Gravity.PositiveRemainder.third_order_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

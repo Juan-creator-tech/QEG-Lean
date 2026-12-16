@@ -60,7 +60,11 @@ public import Mathlib
    `shell_equiangular_generated`, `odd_moment_vanishes`, `norm_B_pos`, `source_unit`,
    `readout_scale_free`, `cayley_from_storage`, `primitive_return_from_storage`: the selection
    principles of the carrier derived from the principle of generation and the Riesz storage
-   law.
+   law;
+20. `psd_cauchy_schwarz`, `inverse_symm`, `inverse_nonneg`, `resolvent_identity`,
+   `resolvent_two_step`, `schur_quotient_le`, `third_order_remainder`, `resolvent_norm`,
+   `third_order_bound`, `diag_support`, `shift_support`, `schur_test`, `third_order_carrier`: the
+   third-order Feshbach remainder on the whole fast space from the positivity of the quartic.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -1994,4 +1998,125 @@ theorem primitive_return_from_storage {D : StrongDual ℝ H} (hD : D ≠ 0) {a :
 end Storage
 
 end QEG.Gravity.Selection
+
+
+
+
+namespace QEG.Gravity.PositiveRemainder
+
+open Real InnerProductSpace
+
+section Abstract
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+local notation "⟪" x ", " y "⟫" => @inner ℝ _ _ x y
+
+/-- A symmetric operator. -/
+def Symm (T : E →ₗ[ℝ] E) : Prop := ∀ x y, ⟪T x, y⟫ = ⟪x, T y⟫
+
+/-- A positive operator. -/
+def Pos (T : E →ₗ[ℝ] E) : Prop := ∀ x, 0 ≤ ⟪x, T x⟫
+
+/-- **Cauchy–Schwarz for a positive symmetric operator.** -/
+theorem psd_cauchy_schwarz (B : E →ₗ[ℝ] E) (hs : Symm B) (hp : Pos B) (u z : E) :
+    ⟪u, B z⟫ ^ 2 ≤ ⟪u, B u⟫ * ⟪z, B z⟫ := by
+  sorry
+
+/-- **The inverse of a symmetric operator is symmetric.** -/
+theorem inverse_symm (T R : E →ₗ[ℝ] E) (hs : Symm T) (hR : ∀ x, T (R x) = x) :
+    Symm R := by
+  sorry
+
+/-- **The inverse of a positive operator is positive.** -/
+theorem inverse_nonneg (T R : E →ₗ[ℝ] E) (hp : Pos T) (hs : Symm T) (hR : ∀ x, T (R x) = x) :
+    Pos R := by
+  sorry
+
+/-- **Resolvent identities.** `R₀ x = R x + R₀ (B (R x))` and `R₀ x = R x + R (B (R₀ x))`. -/
+theorem resolvent_identity (A B R R₀ : E →ₗ[ℝ] E)
+    (hR : ∀ x, (A + B) (R x) = x) (hR' : ∀ x, R ((A + B) x) = x)
+    (hR₀ : ∀ x, A (R₀ x) = x) (hR₀' : ∀ x, R₀ (A x) = x) (x : E) :
+    R₀ x = R x + R₀ (B (R x)) ∧ R₀ x = R x + R (B (R₀ x)) := by
+  sorry
+
+/-- **Exact two-step resolvent identity.** `R = R₀ - R₀BR₀ + R₀BRBR₀`. -/
+theorem resolvent_two_step (A B R R₀ : E →ₗ[ℝ] E)
+    (hR : ∀ x, (A + B) (R x) = x) (hR' : ∀ x, R ((A + B) x) = x)
+    (hR₀ : ∀ x, A (R₀ x) = x) (hR₀' : ∀ x, R₀ (A x) = x) (x : E) :
+    R x = R₀ x - R₀ (B (R₀ x)) + R₀ (B (R (B (R₀ x)))) := by
+  sorry
+
+/-- **Schur quotient.** For `A ≥ 0`, `B ≥ 0` symmetric and `R = (A + B)⁻¹`,
+`⟨Bu, R Bu⟩ ≤ ⟨u, Bu⟩`. -/
+theorem schur_quotient_le (A B R : E →ₗ[ℝ] E) (hAs : Symm A) (hAp : Pos A) (hBs : Symm B)
+    (hBp : Pos B) (hR : ∀ x, (A + B) (R x) = x) (u : E) :
+    ⟪B u, R (B u)⟫ ≤ ⟪u, B u⟫ := by
+  sorry
+
+/-- **Third-order remainder.** `0 ≤ ⟨v, R₀BRBR₀ v⟩ ≤ ⟨R₀ v, B R₀ v⟩`. -/
+theorem third_order_remainder (A B R R₀ : E →ₗ[ℝ] E) (hAs : Symm A) (hAp : Pos A)
+    (hBs : Symm B) (hBp : Pos B) (hR : ∀ x, (A + B) (R x) = x) (hR₀ : ∀ x, A (R₀ x) = x)
+    (v : E) :
+    0 ≤ ⟪v, R₀ (B (R (B (R₀ v))))⟫ ∧ ⟪v, R₀ (B (R (B (R₀ v))))⟫ ≤ ⟪R₀ v, B (R₀ v)⟫ := by
+  sorry
+
+/-- **Resolvent norm.** If `⟨x, A x⟩ ≥ Δ‖x‖²` with `Δ > 0`, then `‖R₀ v‖ ≤ ‖v‖/Δ`. -/
+theorem resolvent_norm (A R₀ : E →ₗ[ℝ] E) (Δ : ℝ) (hΔ : 0 < Δ)
+    (hA : ∀ x, Δ * ‖x‖ ^ 2 ≤ ⟪x, A x⟫) (hR₀ : ∀ x, A (R₀ x) = x) (v : E) :
+    ‖R₀ v‖ ≤ ‖v‖ / Δ := by
+  sorry
+
+/-- **Third-order bound.** If the quadratic form of `B` is at most `V_B` on `R₀ v`, the remainder
+is at most `V_B ‖v‖²/Δ²`. -/
+theorem third_order_bound (A B R R₀ : E →ₗ[ℝ] E) (hAs : Symm A) (hBs : Symm B) (hBp : Pos B)
+    (hR : ∀ x, (A + B) (R x) = x) (hR₀ : ∀ x, A (R₀ x) = x) (Δ VB : ℝ) (hΔ : 0 < Δ)
+    (hVB : 0 ≤ VB) (hA : ∀ x, Δ * ‖x‖ ^ 2 ≤ ⟪x, A x⟫) (v : E)
+    (hB : ⟪R₀ v, B (R₀ v)⟫ ≤ VB * ‖R₀ v‖ ^ 2) :
+    0 ≤ ⟪v, R₀ (B (R (B (R₀ v))))⟫ ∧ ⟪v, R₀ (B (R (B (R₀ v))))⟫ ≤ VB * ‖v‖ ^ 2 / Δ ^ 2 := by
+  sorry
+
+end Abstract
+
+/-! ## Number of fast quanta -/
+
+section Quanta
+
+variable {ι : Type*} [Fintype ι]
+
+/-- **A diagonal propagator keeps the number of quanta.** -/
+theorem diag_support [DecidableEq ι] (N : ι → ℕ) (k : ℕ) (g v : ι → ℝ)
+    (hv : ∀ p, k < N p → v p = 0) : ∀ p, k < N p → (Matrix.diagonal g).mulVec v p = 0 := by
+  sorry
+
+/-- **An insertion of degree `s` raises the number of quanta by at most `s`.** -/
+theorem shift_support (N : ι → ℕ) (k s : ℕ) (W : Matrix ι ι ℝ) (v : ι → ℝ)
+    (hW : ∀ p q, W p q ≠ 0 → N p ≤ N q + s) (hv : ∀ q, k < N q → v q = 0) :
+    ∀ p, k + s < N p → W.mulVec v p = 0 := by
+  sorry
+
+/-- **Schur test.** The quadratic form of a symmetric matrix with row sums at most `V` is at most
+`V‖x‖²`. -/
+theorem schur_test (M : Matrix ι ι ℝ) (hM : ∀ p q, M p q = M q p) (V : ℝ)
+    (hrow : ∀ p, ∑ q, |M p q| ≤ V) (x : ι → ℝ) :
+    ∑ p, x p * ∑ q, M p q * x q ≤ V * ∑ p, x p ^ 2 := by
+  sorry
+
+end Quanta
+
+/-! ## The carrier point -/
+
+/-- **Third-order remainder at the carrier point.** With `D = 42` fast oscillators, mode
+operators of row sum `x` with `x² ≤ 18` (nine levels per mode, which carry the at most eight
+quanta reached by the vectors of the remainder, at fast frequency `ω ≥ 1`), `U ≤ 5·10⁻⁹⁵` and `Δ ≥ 2`, the
+single-insertion factor is `ε = V/Δ ≤ 1.6·10⁻⁸⁴`, `V = 6D⁴Ux⁴`, the remainder `V ε²` is at most
+`8·10⁻²⁵²`, and the relative remainder `𝔎 (V/U) ε²` is at most `10⁻¹²⁰` for `𝔎 ≤ 10³⁰`. -/
+theorem third_order_carrier (U x Δ K : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hx0 : 0 ≤ x)
+    (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
+    (42 : ℝ) ^ 4 * (6 * U * x ^ 4) / Δ ≤ 1.6e-84 ∧
+    (42 : ℝ) ^ 4 * (6 * U * x ^ 4) * ((42 : ℝ) ^ 4 * (6 * U * x ^ 4) / Δ) ^ 2 ≤ 8e-252 ∧
+    K * ((42 : ℝ) ^ 4 * (6 * x ^ 4)) * ((42 : ℝ) ^ 4 * (6 * U * x ^ 4) / Δ) ^ 2 ≤ 1e-120 := by
+  sorry
+
+end QEG.Gravity.PositiveRemainder
 
