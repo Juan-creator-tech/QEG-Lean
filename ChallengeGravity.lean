@@ -1318,6 +1318,92 @@ end QEG.Gravity.Ladder
 
 
 
+namespace QEG.Gravity.FastWindow
+
+open Finset
+
+/-- Row sums of a product. -/
+theorem rowsum_mul {ι : Type*} [Fintype ι] (A B : Matrix ι ι ℝ) (α β : ℝ) (hβ : 0 ≤ β)
+    (hA : ∀ p, ∑ q, |A p q| ≤ α) (hB : ∀ p, ∑ q, |B p q| ≤ β) :
+    ∀ p, ∑ q, |(A * B) p q| ≤ α * β := by
+  sorry
+
+/-- Row sums of a finite sum. -/
+theorem rowsum_sum {ι κ : Type*} [Fintype ι] (s : Finset κ) (A : κ → Matrix ι ι ℝ) (α : κ → ℝ)
+    (hA : ∀ i ∈ s, ∀ p, ∑ q, |A i p q| ≤ α i) : ∀ p, ∑ q, |(∑ i ∈ s, A i) p q| ≤ ∑ i ∈ s, α i := by
+  sorry
+
+/-- Row sums of a scalar multiple. -/
+theorem rowsum_smul {ι : Type*} [Fintype ι] (c : ℝ) (A : Matrix ι ι ℝ) (α : ℝ)
+    (hA : ∀ p, ∑ q, |A p q| ≤ α) : ∀ p, ∑ q, |(c • A) p q| ≤ |c| * α := by
+  sorry
+
+/-- Truncated position matrix of one oscillator on `L` levels (without the factor `1/√(2ω)`). -/
+noncomputable def osc (L : ℕ) : Matrix (Fin L) (Fin L) ℝ := fun i j =>
+  (if (j : ℕ) = i + 1 then √((i : ℝ) + 1) else 0) + (if (i : ℕ) = j + 1 then √((j : ℝ) + 1) else 0)
+
+/-- **One oscillator.** The truncated position matrix has row sums `≤ 2√L`. -/
+theorem osc_rowsum (L : ℕ) (i : Fin L) : ∑ j, |osc L i j| ≤ 2 * √(L : ℝ) := by
+  sorry
+
+/-- **Product windows (left factor).** `A ⊗ 1` has the row sums of `A`. -/
+theorem kron_rowsum_left {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m m ℝ) (p : m × n) :
+    ∑ q, |Matrix.kroneckerMap (· * ·) A (1 : Matrix n n ℝ) p q| = ∑ q, |A p.1 q| := by
+  sorry
+
+/-- **Product windows (right factor).** `1 ⊗ A` has the row sums of `A`. -/
+theorem kron_rowsum_right {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (A : Matrix n n ℝ) (p : m × n) :
+    ∑ q, |Matrix.kroneckerMap (· * ·) (1 : Matrix m m ℝ) A p q| = ∑ q, |A p.2 q| := by
+  sorry
+
+/-- **The full quartic insertion.** With mode operators of row sums `≤ x` and couplings
+`|Λ_{abcd}| ≤ 6U`, `v = Σ Λ_{abcd} y_a y_b y_c y_d` has row sums `≤ D⁴ (6U) x⁴`. -/
+theorem quartic_rowsum {ι : Type*} [Fintype ι] (D : ℕ) (y : Fin D → Matrix ι ι ℝ)
+    (Λ : Fin D → Fin D → Fin D → Fin D → ℝ) (U x : ℝ) (hx : 0 ≤ x)
+    (hy : ∀ a p, ∑ q, |y a p q| ≤ x) (hΛ : ∀ a b c d, |Λ a b c d| ≤ 6 * U) :
+    ∀ p, ∑ q, |(∑ a, ∑ b, ∑ c, ∑ d, Λ a b c d • (y a * y b * y c * y d)) p q|
+      ≤ (D : ℝ) ^ 4 * (6 * U * x ^ 4) := by
+  sorry
+
+/-- **Chain terms on the full window.** With `v` of row sums `≤ V`, the propagator `G` diagonal
+with entries in `[0, 1/Δ]` and `ε = V/Δ`,
+`|(v (-G v)^{k+1} (G v))_{pq}| ≤ V ε^{k+2}`. -/
+theorem window_terms {ι : Type*} [Fintype ι] [DecidableEq ι] (v : Matrix ι ι ℝ) (g : ι → ℝ)
+    (V Δ : ℝ) (hV : 0 ≤ V) (hΔ : 0 < Δ) (hg0 : ∀ i, 0 ≤ g i) (hg : ∀ i, g i ≤ 1 / Δ)
+    (hv : ∀ p, ∑ q, |v p q| ≤ V) (k : ℕ) (p q : ι) :
+    |(v * (-(Matrix.diagonal g * v)) ^ (k + 1) * (Matrix.diagonal g * v)) p q|
+      ≤ V * (V / Δ) ^ (k + 2) := by
+  sorry
+
+/-- **Remainder on the full window.** For `ε = V/Δ < 1` the terms of degree three and higher are
+summable with sum `≤ V ε²/(1 - ε)`. -/
+theorem window_remainder {ι : Type*} [Fintype ι] [DecidableEq ι] (v : Matrix ι ι ℝ) (g : ι → ℝ)
+    (V Δ : ℝ) (hV : 0 ≤ V) (hΔ : 0 < Δ) (hg0 : ∀ i, 0 ≤ g i) (hg : ∀ i, g i ≤ 1 / Δ)
+    (hv : ∀ p, ∑ q, |v p q| ≤ V) (hε : V / Δ < 1) (p q : ι) :
+    Summable (fun k : ℕ =>
+      (v * (-(Matrix.diagonal g * v)) ^ (k + 1) * (Matrix.diagonal g * v)) p q) ∧
+    |∑' k : ℕ, (v * (-(Matrix.diagonal g * v)) ^ (k + 1) * (Matrix.diagonal g * v)) p q|
+      ≤ V * (V / Δ) ^ 2 / (1 - V / Δ) := by
+  sorry
+
+/-- **The full window at the carrier point.** With `D = 42` fast oscillators, mode row sums
+`x² ≤ 100`, `U ≤ 5·10⁻⁹⁵` and fast gap `Δ ≥ 2`, the single-insertion factor is
+`ε = 6·42⁴ U x⁴/Δ ≤ 4.7·10⁻⁸⁴`, and the relative remainder satisfies
+`𝔎 (6·42⁴ x⁴) ε²/(1 - ε) ≤ 10⁻¹²⁰` for every `𝔎 ≤ 10³⁰`. -/
+theorem window_carrier (U x Δ K : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hx0 : 0 ≤ x)
+    (hx : x ^ 2 ≤ 100) (hΔ : 2 ≤ Δ) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
+    (42 : ℝ) ^ 4 * (6 * U * x ^ 4) / Δ ≤ 4.7e-84 ∧
+    K * ((42 : ℝ) ^ 4 * (6 * x ^ 4)) * ((42 : ℝ) ^ 4 * (6 * U * x ^ 4) / Δ) ^ 2 /
+      (1 - (42 : ℝ) ^ 4 * (6 * U * x ^ 4) / Δ) ≤ 1e-120 := by
+  sorry
+
+end QEG.Gravity.FastWindow
+
+
+
+
 namespace QEG.Gravity.Cayley
 
 open Real InnerProductSpace

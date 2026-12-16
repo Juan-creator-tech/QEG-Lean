@@ -147,7 +147,17 @@
     "QEG.Gravity.Ladder.chain_second_order",
     "QEG.Gravity.Ladder.ladder_terms",
     "QEG.Gravity.Ladder.ladder_remainder",
-    "QEG.Gravity.Ladder.ladder_factor"
+    "QEG.Gravity.Ladder.ladder_factor",
+    "QEG.Gravity.FastWindow.rowsum_mul",
+    "QEG.Gravity.FastWindow.rowsum_sum",
+    "QEG.Gravity.FastWindow.rowsum_smul",
+    "QEG.Gravity.FastWindow.osc_rowsum",
+    "QEG.Gravity.FastWindow.kron_rowsum_left",
+    "QEG.Gravity.FastWindow.kron_rowsum_right",
+    "QEG.Gravity.FastWindow.quartic_rowsum",
+    "QEG.Gravity.FastWindow.window_terms",
+    "QEG.Gravity.FastWindow.window_remainder",
+    "QEG.Gravity.FastWindow.window_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

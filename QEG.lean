@@ -130,6 +130,7 @@ public import QEG.Gravity.FeshbachSeries
 public import QEG.Gravity.RemainderTransfer
 public import QEG.Gravity.CayleyReturn
 public import QEG.Gravity.LadderChain
+public import QEG.Gravity.FastWindow
 public import QEG.Gravity.Master
 
 @[expose] public section

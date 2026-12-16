@@ -1005,3 +1005,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Ladder.ladder_terms
 #print axioms QEG.Gravity.Ladder.ladder_remainder
 #print axioms QEG.Gravity.Ladder.ladder_factor
+#print axioms QEG.Gravity.FastWindow.rowsum_mul
+#print axioms QEG.Gravity.FastWindow.rowsum_sum
+#print axioms QEG.Gravity.FastWindow.rowsum_smul
+#print axioms QEG.Gravity.FastWindow.osc_rowsum
+#print axioms QEG.Gravity.FastWindow.kron_rowsum_left
+#print axioms QEG.Gravity.FastWindow.kron_rowsum_right
+#print axioms QEG.Gravity.FastWindow.quartic_rowsum
+#print axioms QEG.Gravity.FastWindow.window_terms
+#print axioms QEG.Gravity.FastWindow.window_remainder
+#print axioms QEG.Gravity.FastWindow.window_carrier
