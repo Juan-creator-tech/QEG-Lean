@@ -1068,3 +1068,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.ReturnPositivity.carrier_flow_positive
 #print axioms QEG.Gravity.ReturnPositivity.positive_moment_carrier
 #print axioms QEG.Gravity.ReturnPositivity.positive_alpha_carrier
+#print axioms QEG.Gravity.WindowSuppression.pow_le_linear
+#print axioms QEG.Gravity.WindowSuppression.window_quadratic

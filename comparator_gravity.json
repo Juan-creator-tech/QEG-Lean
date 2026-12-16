@@ -210,7 +210,9 @@
     "QEG.Gravity.ReturnPositivity.positive_flow_eta",
     "QEG.Gravity.ReturnPositivity.carrier_flow_positive",
     "QEG.Gravity.ReturnPositivity.positive_moment_carrier",
-    "QEG.Gravity.ReturnPositivity.positive_alpha_carrier"
+    "QEG.Gravity.ReturnPositivity.positive_alpha_carrier",
+    "QEG.Gravity.WindowSuppression.pow_le_linear",
+    "QEG.Gravity.WindowSuppression.window_quadratic"
   ],
   "definition_names": [],
   "permitted_axioms": [

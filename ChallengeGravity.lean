@@ -78,7 +78,9 @@ public import Mathlib
    `flips_free`, `antipodal_weight`: locality and origin-freedom in the selection chain;
 25. `coeff_bound`, `positive_flow_eta`, `carrier_flow_positive`, `positive_moment_carrier`,
    `positive_alpha_carrier`: the flow window and the fine-structure return from the complete
-   fourth-order remainder.
+   fourth-order remainder;
+26. `pow_le_linear`, `window_quadratic`: quadratic suppression of the microscopic presentation on
+   the window of 143 block steps.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -2424,4 +2426,22 @@ theorem positive_alpha_carrier (z q q' : ℝ) (hz1 : 0.0072451868 ≤ z) (hz2 : 
   sorry
 
 end QEG.Gravity.ReturnPositivity
+
+
+
+
+namespace QEG.Gravity.WindowSuppression
+
+/-- **Linear bound of a power.** `(1 + x)ⁿ ≤ 1 + 2nx` for `x ≥ 0` and `2nx ≤ 1`. -/
+theorem pow_le_linear (x : ℝ) (hx : 0 ≤ x) (n : ℕ) (h : 2 * (n : ℝ) * x ≤ 1) :
+    (1 + x) ^ n ≤ 1 + 2 * (n : ℝ) * x := by
+  sorry
+
+/-- **Quadratic suppression on the window.** For `0 ≤ L ≤ 10⁻¹³` and `n ≤ 143`,
+`(1/4 + L)ⁿ ≤ (1 + 1.2·10⁻¹⁰) · (1/4)ⁿ`. -/
+theorem window_quadratic (L : ℝ) (hL0 : 0 ≤ L) (hL : L ≤ 1e-13) (n : ℕ) (hn : n ≤ 143) :
+    (1 / 4 + L) ^ n ≤ (1 + 1.2e-10) * (1 / 4) ^ n := by
+  sorry
+
+end QEG.Gravity.WindowSuppression
 
