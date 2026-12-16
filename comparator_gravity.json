@@ -110,7 +110,18 @@
     "QEG.Gravity.Alpha.seed_residue",
     "QEG.Gravity.Alpha.moment_normalization",
     "QEG.Gravity.Alpha.alpha_window",
-    "QEG.Gravity.Alpha.lambda_from_return"
+    "QEG.Gravity.Alpha.lambda_from_return",
+    "QEG.Gravity.Alpha.uniform_minimizer",
+    "QEG.Gravity.Alpha.shell_norm_bound",
+    "QEG.Gravity.Alpha.shell_assembly",
+    "QEG.Gravity.Alpha.seed_factorization",
+    "QEG.Gravity.Alpha.atlas_multiplicities",
+    "QEG.Gravity.Alpha.walsh_eigen",
+    "QEG.Gravity.Alpha.source_ray",
+    "QEG.Gravity.Alpha.second_depth_moment",
+    "QEG.Gravity.Alpha.atlas_sum",
+    "QEG.Gravity.Alpha.bubble_ratio",
+    "QEG.Gravity.Alpha.alpha_from_atlas"
   ],
   "definition_names": [],
   "permitted_axioms": [

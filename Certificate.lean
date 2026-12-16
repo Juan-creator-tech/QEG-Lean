@@ -968,3 +968,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.Alpha.moment_normalization
 #print axioms QEG.Gravity.Alpha.alpha_window
 #print axioms QEG.Gravity.Alpha.lambda_from_return
+#print axioms QEG.Gravity.Alpha.uniform_minimizer
+#print axioms QEG.Gravity.Alpha.shell_norm_bound
+#print axioms QEG.Gravity.Alpha.shell_assembly
+#print axioms QEG.Gravity.Alpha.seed_factorization
+#print axioms QEG.Gravity.Alpha.atlas_multiplicities
+#print axioms QEG.Gravity.Alpha.walsh_eigen
+#print axioms QEG.Gravity.Alpha.source_ray
+#print axioms QEG.Gravity.Alpha.second_depth_moment
+#print axioms QEG.Gravity.Alpha.atlas_sum
+#print axioms QEG.Gravity.Alpha.bubble_ratio
+#print axioms QEG.Gravity.Alpha.alpha_from_atlas
