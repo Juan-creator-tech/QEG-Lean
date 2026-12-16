@@ -1015,3 +1015,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.FastWindow.window_terms
 #print axioms QEG.Gravity.FastWindow.window_remainder
 #print axioms QEG.Gravity.FastWindow.window_carrier
+#print axioms QEG.Gravity.Selection.shell_weights_uniform
+#print axioms QEG.Gravity.Selection.weighted_sum_uniform
+#print axioms QEG.Gravity.Selection.shell_card_generated
+#print axioms QEG.Gravity.Selection.shell_equiangular_generated
+#print axioms QEG.Gravity.Selection.odd_moment_vanishes
+#print axioms QEG.Gravity.Selection.norm_B_pos
+#print axioms QEG.Gravity.Selection.source_unit
+#print axioms QEG.Gravity.Selection.readout_scale_free
+#print axioms QEG.Gravity.Selection.cayley_from_storage
+#print axioms QEG.Gravity.Selection.primitive_return_from_storage

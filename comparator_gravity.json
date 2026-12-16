@@ -157,7 +157,17 @@
     "QEG.Gravity.FastWindow.quartic_rowsum",
     "QEG.Gravity.FastWindow.window_terms",
     "QEG.Gravity.FastWindow.window_remainder",
-    "QEG.Gravity.FastWindow.window_carrier"
+    "QEG.Gravity.FastWindow.window_carrier",
+    "QEG.Gravity.Selection.shell_weights_uniform",
+    "QEG.Gravity.Selection.weighted_sum_uniform",
+    "QEG.Gravity.Selection.shell_card_generated",
+    "QEG.Gravity.Selection.shell_equiangular_generated",
+    "QEG.Gravity.Selection.odd_moment_vanishes",
+    "QEG.Gravity.Selection.norm_B_pos",
+    "QEG.Gravity.Selection.source_unit",
+    "QEG.Gravity.Selection.readout_scale_free",
+    "QEG.Gravity.Selection.cayley_from_storage",
+    "QEG.Gravity.Selection.primitive_return_from_storage"
   ],
   "definition_names": [],
   "permitted_axioms": [

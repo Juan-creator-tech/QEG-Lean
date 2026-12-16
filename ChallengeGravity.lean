@@ -55,7 +55,12 @@ public import Mathlib
    `cube_remainder`, `lambda_range_robust`: the packing depth `log(1+√5)` from the least exact
    cubature of the carrier Hessian, the returned cube character and the robust quartic window;
 18. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
-   theorems.
+   theorems;
+19. `shell_weights_uniform`, `weighted_sum_uniform`, `shell_card_generated`,
+   `shell_equiangular_generated`, `odd_moment_vanishes`, `norm_B_pos`, `source_unit`,
+   `readout_scale_free`, `cayley_from_storage`, `primitive_return_from_storage`: the selection
+   principles of the carrier derived from the principle of generation and the Riesz storage
+   law.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -1806,4 +1811,187 @@ theorem self_consistent_carrier (f : ℝ → ℝ) (F γ : ℝ) (L : NNReal) (hγ
   sorry
 
 end QEG.Gravity.SelfConsistent
+
+
+namespace QEG
+
+open Function
+
+/-! ## Stages and the principle of generation -/
+
+/-- The recorded data of a stage, seen through its automorphism group acting on
+a space `X` of objects (presentations, increments, candidate realizations, ...).
+The only thing PG uses is which transformations of `X` preserve every recorded
+relation. -/
+structure Stage (G : Type*) [Group G] where
+  /-- The automorphisms of the complete recorded data. -/
+  Aut : Subgroup G
+
+variable {G : Type*} [Group G]
+
+/-- **Principle of generation.** An object of `X` is *physical* at a stage when
+every automorphism of the recorded data fixes it. -/
+def Physical {X : Type*} [MulAction G X] (S : Stage G) (x : X) : Prop :=
+  ∀ g ∈ S.Aut, g • x = x
+
+/-! ## Proposition 3.2: before any change the substrate is uniform -/
+
+section Uniform
+
+variable {P : Type*}
+
+/-- A function on presentations, acted on by relabellings of the presentations. -/
+instance instMulActionPermForall_qEG {Y : Type*} : MulAction (Equiv.Perm P) (P → Y) where
+  smul g f := fun p => f (g⁻¹ p)
+  one_smul f := by funext p; rfl
+  mul_smul g h f := by funext p; simp [HSMul.hSMul, SMul.smul, mul_inv_rev, Equiv.Perm.mul_apply]
+
+/-- Before any change nothing is recorded, so every relabelling of the
+presentations is an automorphism of the (empty) recorded data. -/
+def initialStage (P : Type*) : Stage (Equiv.Perm P) := ⟨⊤⟩
+
+end Uniform
+
+section Parity
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+/-- Increments form a real vector space (composition of changes and exact refinement) and are acted on by its automorphisms; comparisons
+`F : V → ℝ` are acted on by precomposition. -/
+instance instMulActionLinearEquivRealIdForall_qEG : MulAction (V ≃ₗ[ℝ] V) (V → ℝ) where
+  smul g F := fun v => F (g.symm v)
+  one_smul F := by funext v; rfl
+  mul_smul g h F := by funext v; rfl
+
+/-- Reversal of every increment, `v ↦ -v`. -/
+def reversal : V ≃ₗ[ℝ] V := LinearEquiv.neg ℝ
+
+end Parity
+
+end QEG
+
+namespace QEG.PaperII.Quartic
+
+open RealInnerProductSpace
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+/-- The Riesz vector `D*1` of the determination. -/
+noncomputable def rieszVec (D : StrongDual ℝ H) : H := (InnerProductSpace.toDual ℝ H).symm D
+
+/-- The source compliance `DD* = ‖D*1‖²`. -/
+noncomputable def DDstar (D : StrongDual ℝ H) : ℝ := ‖rieszVec D‖ ^ 2
+
+/-- The minimum-storage section `B = D*(DD*)⁻¹`. -/
+noncomputable def B (D : StrongDual ℝ H) (a : ℝ) : H := (a / DDstar D) • rieszVec D
+
+end QEG.PaperII.Quartic
+
+
+
+
+namespace QEG.Gravity.Selection
+
+open Real Finset InnerProductSpace QEG.Gravity.Packing QEG.PaperII.Quartic
+
+/-! ## Equal weights from uniformity before any change -/
+
+/-- **Equal weights.** A normalized weight on the `m` lines of a shell that is physical at the
+stage where the lines are not yet distinguished is `1/m` on every line. -/
+theorem shell_weights_uniform (m : ℕ) (w : Fin m → ℝ)
+    (hw : QEG.Physical (QEG.initialStage (Fin m)) w) (hsum : ∑ a, w a = 1) :
+    0 < m ∧ ∀ a, w a = 1 / (m : ℝ) := by
+  sorry
+
+theorem weighted_sum_uniform (m : ℕ) (w : Fin m → ℝ)
+    (hw : QEG.Physical (QEG.initialStage (Fin m)) w) (hsum : ∑ a, w a = 1) (f : Fin m → ℝ) :
+    ∑ a, w a * f a = (1 / (m : ℝ)) * ∑ a, f a := by
+  sorry
+
+/-- **Least cardinality from the principle of generation.** A shell of `m` unit lines with a
+physical normalized weight that reproduces the rank-two carrier Hessian has `m ≥ 6`. -/
+theorem shell_card_generated (m : ℕ) (u : Fin m → Fin 3 → ℝ) (hu : ∀ a, dot (u a) (u a) = 1)
+    (w : Fin m → ℝ) (hw : QEG.Physical (QEG.initialStage (Fin m)) w) (hsum : ∑ a, w a = 1)
+    (hH : ∀ S T : Fin 3 → Fin 3 → ℝ, (∀ i j, S i j = S j i) → (∀ i j, T i j = T j i) →
+      ∑ a, w a * (rd (u a) S * rd (u a) T) = (tr S * tr T + 2 * frob S T) / 15) :
+    6 ≤ m := by
+  sorry
+
+/-- **Equiangularity from the principle of generation.** A six-line shell with a physical
+normalized weight that reproduces the carrier Hessian is equiangular, `(u_a·u_b)² = 1/5`. -/
+theorem shell_equiangular_generated (u : Fin 6 → Fin 3 → ℝ) (hu : ∀ a, dot (u a) (u a) = 1)
+    (w : Fin 6 → ℝ) (hw : QEG.Physical (QEG.initialStage (Fin 6)) w) (hsum : ∑ a, w a = 1)
+    (hH : ∀ S T : Fin 3 → Fin 3 → ℝ, (∀ i j, S i j = S j i) → (∀ i j, T i j = T j i) →
+      ∑ a, w a * (rd (u a) S * rd (u a) T) = (tr S * tr T + 2 * frob S T) / 15) :
+    ∀ a b, a ≠ b → dot (u a) (u b) ^ 2 = 1 / 5 := by
+  sorry
+
+/-! ## Lines from unmarked reversal -/
+
+/-- **Odd moments vanish.** Under unmarked reversal, a physical weight on a reversal-closed finite
+configuration of increments has vanishing odd moments: `Σ_v W v · ℓ v = 0` for linear `ℓ`. -/
+theorem odd_moment_vanishes {V : Type*} [AddCommGroup V] [Module ℝ V] [DecidableEq V]
+    (S : QEG.Stage (V ≃ₗ[ℝ] V)) (hrev : (QEG.reversal : V ≃ₗ[ℝ] V) ∈ S.Aut)
+    (W : V → ℝ) (hW : QEG.Physical S W) (A : Finset V) (hA : ∀ v ∈ A, -v ∈ A)
+    (ℓ : V →ₗ[ℝ] ℝ) : ∑ v ∈ A, W v * ℓ v = 0 := by
+  sorry
+
+/-! ## The retained trace from the Riesz storage law -/
+
+section Storage
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+local notation "⟪" x ", " y "⟫" => @inner ℝ _ _ x y
+
+theorem norm_B_pos {D : StrongDual ℝ H} (hD : D ≠ 0) {a : ℝ} (ha : a ≠ 0) : 0 < ‖B D a‖ := by
+  sorry
+
+/-- **Unit source direction.** The normalized minimum-storage section `b = B a/‖B a‖` has
+`⟨b, b⟩ = 1`, and every preparation `v` of the datum `a` splits as `v = ‖B a‖ b + w` with
+`D w = 0` and `⟨b, w⟩ = 0`. -/
+theorem source_unit {D : StrongDual ℝ H} (hD : D ≠ 0) {a : ℝ} (ha : a ≠ 0) {v : H}
+    (hv : D v = a) :
+    let c := ‖B D a‖
+    let b := c⁻¹ • B D a
+    let w := v - B D a
+    ⟪b, b⟫ = 1 ∧ D w = 0 ∧ ⟪b, w⟫ = 0 ∧ v = c • b + w := by
+  sorry
+
+omit [CompleteSpace H] in
+/-- **The readout is scale free.** For a linear transfer `C`, the readout ratio
+`⟨x, C x⟩/⟨x, x⟩` is unchanged by `x ↦ s x`, `s ≠ 0`: the unit normalization of the retained
+trace carries no datum. -/
+theorem readout_scale_free (C : H →ₗ[ℝ] H) (x : H) {s : ℝ} (hs : s ≠ 0) :
+    ⟪s • x, C (s • x)⟫ / ⟪s • x, s • x⟫ = ⟪x, C x⟫ / ⟪x, x⟫ := by
+  sorry
+
+/-- **Spectral return from the storage law.** For a preparation `v` of the datum `a`, the
+normalized preparation `u = v/‖B a‖ = b + w/‖B a‖` read on the unit source direction `b` returns
+`1 - 2z/(1 + qz)`, and `q = ⟨u,u⟩` is the storage ratio `‖v‖²/‖B a‖²`. -/
+theorem cayley_from_storage {D : StrongDual ℝ H} (hD : D ≠ 0) {a : ℝ} (ha : a ≠ 0) {v : H}
+    (hv : D v = a) (z : ℝ) :
+    let c := ‖B D a‖
+    let b := c⁻¹ • B D a
+    let u := c⁻¹ • v
+    let q := ⟪u, u⟫
+    ⟪b, b - (2 * z / (1 + z * q) * ⟪u, b⟫) • u⟫ = 1 - 2 * z / (1 + q * z) ∧
+      q = ‖v‖ ^ 2 / ‖B D a‖ ^ 2 := by
+  sorry
+
+/-- **Primitive return from the storage law.** The unmarked preparation (fixed by every isometry
+fixing the determination) is the minimum-storage section, has `q = 1`, and returns
+`(1 - z)/(1 + z)`. -/
+theorem primitive_return_from_storage {D : StrongDual ℝ H} (hD : D ≠ 0) {a : ℝ} (ha : a ≠ 0)
+    {v : H} (hv : D v = a)
+    (hinv : ∀ R : H ≃ₗᵢ[ℝ] H, R (rieszVec D) = rieszVec D → R v = v) (z : ℝ) (hz : 0 ≤ z) :
+    let c := ‖B D a‖
+    let b := c⁻¹ • B D a
+    let u := c⁻¹ • v
+    ⟪u, u⟫ = 1 ∧ ⟪b, b - (2 * z / (1 + z * ⟪u, u⟫) * ⟪u, b⟫) • u⟫ = (1 - z) / (1 + z) := by
+  sorry
+
+end Storage
+
+end QEG.Gravity.Selection
 
