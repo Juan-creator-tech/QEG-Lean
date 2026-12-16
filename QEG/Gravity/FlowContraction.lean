@@ -24,7 +24,7 @@ the couplings: the source is Lipschitz with a constant of the order of the retai
   `1/4 + L ≤ 1/2`;
 * `fourth_order_remainder`, `fourth_order_carrier`: the remainder of the Feshbach operator after
   third order is `⟨w, (A + B)⁻¹ w⟩` with `w = B A⁻¹ v`, at most `‖w‖²/Δ`, genuinely of fourth order;
-  at the carrier point it is at most `V ε³ ≤ 3.03·10⁻⁸⁴ (1.6·10⁻⁸⁴)³ < 1.3·10⁻³³⁵`.
+  at the carrier point it is at most `V ε³ ≤ 3.03·10⁻⁸⁵ (1.6·10⁻⁸⁵)³ < 1.3·10⁻³³⁸`.
 -/
 
 @[expose] public section
@@ -232,20 +232,20 @@ end Fourth
 
 /-- **Fourth-order remainder at the carrier point.** With `‖w‖ ≤ V‖A⁻¹ v‖ ≤ V²/Δ` for a normalized
 retained state, `V = 6D⁴Ux⁴`, `D = 42`, `x² ≤ 18`, `U ≤ 5·10⁻⁹⁵`, `Δ ≥ 2`, the remainder is at most
-`V⁴/Δ³ = V ε³ ≤ 3.03·10⁻⁸⁴ · (1.6·10⁻⁸⁴)³ < 1.3·10⁻³³⁵`. -/
+`V⁴/Δ³ = V ε³ ≤ 3.03·10⁻⁸⁵ · (1.6·10⁻⁸⁵)³ < 1.3·10⁻³³⁸`. -/
 theorem fourth_order_carrier (U x Δ : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hx0 : 0 ≤ x)
     (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) :
-    ((42 : ℝ) ^ 4 * (6 * U * x ^ 4)) ^ 4 / Δ ^ 3 ≤ 3.03e-84 * (1.6e-84) ^ 3 := by
+    ((42 : ℝ) ^ 4 * (6 * U * x ^ 4)) ^ 4 / Δ ^ 3 ≤ 3.03e-85 * (1.6e-85) ^ 3 := by
   have hx4 : x ^ 4 ≤ 324 := by nlinarith [sq_nonneg x]
   have hΔ0 : 0 < Δ := by linarith
   set V := (42 : ℝ) ^ 4 * (6 * U * x ^ 4) with hVdef
   have hV0 : 0 ≤ V := by positivity
-  have hV : V ≤ 3.03e-84 := by
+  have hV : V ≤ 3.03e-85 := by
     have : V ≤ (42 : ℝ) ^ 4 * (6 * 5e-95 * 324) := by rw [hVdef]; gcongr
-    linarith [show (42 : ℝ) ^ 4 * (6 * 5e-95 * 324) ≤ 3.03e-84 by norm_num]
-  have hε : V / Δ ≤ 1.6e-84 := by rw [div_le_iff₀ hΔ0]; nlinarith
+    linarith [show (42 : ℝ) ^ 4 * (6 * 5e-95 * 324) ≤ 3.03e-85 by norm_num]
+  have hε : V / Δ ≤ 1.6e-85 := by rw [div_le_iff₀ hΔ0]; nlinarith
   have hε0 : 0 ≤ V / Δ := by positivity
-  have hε3 : (V / Δ) ^ 3 ≤ (1.6e-84) ^ 3 := pow_le_pow_left₀ hε0 hε 3
+  have hε3 : (V / Δ) ^ 3 ≤ (1.6e-85) ^ 3 := pow_le_pow_left₀ hε0 hε 3
   have heq : V ^ 4 / Δ ^ 3 = V * (V / Δ) ^ 3 := by field_simp
   rw [heq]
   exact mul_le_mul hV hε3 (by positivity) (by norm_num)
