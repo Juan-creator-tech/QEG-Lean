@@ -1063,3 +1063,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.SelectionLocality.endpoint_from_shift
 #print axioms QEG.Gravity.SelectionLocality.flips_free
 #print axioms QEG.Gravity.SelectionLocality.antipodal_weight
+#print axioms QEG.Gravity.ReturnPositivity.coeff_bound
+#print axioms QEG.Gravity.ReturnPositivity.positive_flow_eta
+#print axioms QEG.Gravity.ReturnPositivity.carrier_flow_positive
+#print axioms QEG.Gravity.ReturnPositivity.positive_moment_carrier
+#print axioms QEG.Gravity.ReturnPositivity.positive_alpha_carrier

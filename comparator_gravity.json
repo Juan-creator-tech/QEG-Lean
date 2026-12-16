@@ -205,7 +205,12 @@
     "QEG.Gravity.SelectionLocality.endpoint_shift",
     "QEG.Gravity.SelectionLocality.endpoint_from_shift",
     "QEG.Gravity.SelectionLocality.flips_free",
-    "QEG.Gravity.SelectionLocality.antipodal_weight"
+    "QEG.Gravity.SelectionLocality.antipodal_weight",
+    "QEG.Gravity.ReturnPositivity.coeff_bound",
+    "QEG.Gravity.ReturnPositivity.positive_flow_eta",
+    "QEG.Gravity.ReturnPositivity.carrier_flow_positive",
+    "QEG.Gravity.ReturnPositivity.positive_moment_carrier",
+    "QEG.Gravity.ReturnPositivity.positive_alpha_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

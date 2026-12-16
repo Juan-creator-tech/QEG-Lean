@@ -75,7 +75,10 @@ public import Mathlib
    `fourth_order_carrier`: the contraction of the irrelevant flow from the Lipschitz bound of the
    Schur source, and the fourth-order Feshbach remainder;
 24. `additive_diagonal`, `ultralocal_additive`, `endpoint_shift`, `endpoint_from_shift`,
-   `flips_free`, `antipodal_weight`: locality and origin-freedom in the selection chain.
+   `flips_free`, `antipodal_weight`: locality and origin-freedom in the selection chain;
+25. `coeff_bound`, `positive_flow_eta`, `carrier_flow_positive`, `positive_moment_carrier`,
+   `positive_alpha_carrier`: the flow window and the fine-structure return from the complete
+   fourth-order remainder.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -2318,10 +2321,10 @@ end Fourth
 
 /-- **Fourth-order remainder at the carrier point.** With `‖w‖ ≤ V‖A⁻¹ v‖ ≤ V²/Δ` for a normalized
 retained state, `V = 6D⁴Ux⁴`, `D = 42`, `x² ≤ 18`, `U ≤ 5·10⁻⁹⁵`, `Δ ≥ 2`, the remainder is at most
-`V⁴/Δ³ = V ε³ ≤ 3.03·10⁻⁸⁴ · (1.6·10⁻⁸⁴)³ < 1.3·10⁻³³⁵`. -/
+`V⁴/Δ³ = V ε³ ≤ 3.03·10⁻⁸⁵ · (1.6·10⁻⁸⁵)³ < 1.3·10⁻³³⁸`. -/
 theorem fourth_order_carrier (U x Δ : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hx0 : 0 ≤ x)
     (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) :
-    ((42 : ℝ) ^ 4 * (6 * U * x ^ 4)) ^ 4 / Δ ^ 3 ≤ 3.03e-84 * (1.6e-84) ^ 3 := by
+    ((42 : ℝ) ^ 4 * (6 * U * x ^ 4)) ^ 4 / Δ ^ 3 ≤ 3.03e-85 * (1.6e-85) ^ 3 := by
   sorry
 
 end QEG.Gravity.FlowContraction
@@ -2380,4 +2383,45 @@ theorem antipodal_weight {V : Type*} [AddCommGroup V] [Module ℝ V]
   sorry
 
 end QEG.Gravity.SelectionLocality
+
+
+
+
+namespace QEG.Gravity.ReturnPositivity
+
+/-- The coefficient `c = 6D⁴x⁴` of the insertion bound `V = cU`, `D = 42`, `x² ≤ 18`. -/
+theorem coeff_bound (x : ℝ) (hx : x ^ 2 ≤ 18) :
+    0 ≤ (42 : ℝ) ^ 4 * (6 * x ^ 4) ∧ (42 : ℝ) ^ 4 * (6 * x ^ 4) ≤ 6.05e9 := by
+  sorry
+
+/-- **Relative remainder for the flow.** `𝔎 (V/U)(V/Δ)³ ≤ 10⁻¹²⁰` for `𝔎 ≤ 10³⁰`. -/
+theorem positive_flow_eta (U x Δ K : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (hx : x ^ 2 ≤ 18)
+    (hΔ : 2 ≤ Δ) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
+    K * ((42 : ℝ) ^ 4 * (6 * x ^ 4)) * ((42 : ℝ) ^ 4 * (6 * x ^ 4) * U / Δ) ^ 3 ≤ 1e-120 := by
+  sorry
+
+/-- **The flow window from the complete remainder.** -/
+theorem carrier_flow_positive (U x Δ K η : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95)
+    (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) (hη0 : 0 ≤ η)
+    (hη : η ≤ K * ((42 : ℝ) ^ 4 * (6 * x ^ 4)) * ((42 : ℝ) ^ 4 * (6 * x ^ 4) * U / Δ) ^ 3) :
+    ∃ M : ℕ, 143 ≤ M ∧ (M : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
+      (1 + η) ^ M ≤ 11 / 10 := by
+  sorry
+
+/-- **Moment shift from the complete remainder.** With `|R| ≤ 𝔎₀ V⁴/Δ³`, `V = cU`, `𝔎₀ ≤ 1`,
+`𝒥 ≥ 8.3·10⁻³`, `4.7·10⁻⁹⁵ ≤ U ≤ 5·10⁻⁹⁵`, `Δ ≥ 2`: `|R|/(2𝒥U²) < 2.6·10⁻¹⁴⁹`. -/
+theorem positive_moment_carrier (U x Δ J K₀ R : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95)
+    (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) (hJ : 8.3e-3 ≤ J) (_hK0 : 0 ≤ K₀) (hK : K₀ ≤ 1)
+    (hR : |R| ≤ K₀ * ((42 : ℝ) ^ 4 * (6 * x ^ 4) * U) ^ 4 / Δ ^ 3) :
+    |R| / (2 * J * U ^ 2) < 2.6e-149 := by
+  sorry
+
+/-- **Return from the complete remainder.** With `0.0072451868 ≤ z ≤ 0.0072451869`, `q ≥ 11.975`
+and `|q' - q| ≤ 2.6·10⁻¹⁴⁹`, `|α⁻¹(q') - α⁻¹(q)| < 2.4·10⁻¹⁵³`. -/
+theorem positive_alpha_carrier (z q q' : ℝ) (hz1 : 0.0072451868 ≤ z) (hz2 : z ≤ 0.0072451869)
+    (hq : 11.975 ≤ q) (hδ : |q' - q| ≤ 2.6e-149) :
+    |(1 / z - 1 + 2 * z / (1 + z * q')) - (1 / z - 1 + 2 * z / (1 + z * q))| < 2.4e-153 := by
+  sorry
+
+end QEG.Gravity.ReturnPositivity
 
