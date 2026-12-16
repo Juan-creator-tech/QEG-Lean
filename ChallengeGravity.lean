@@ -21,9 +21,10 @@ public import Mathlib
 6. `generated_term_bound`, `contraction_factor_lt_one`, `irrelevant_determined`: generated
    terms are geometrically suppressed and the infrared higher-derivative coefficients are
    the unique fixed point of the contracting block map, independent of the microscopic data;
-7. `causal_locality`, `causal_locality_limit`, `local_of_sum`: uniform causal locality of the
-   finite-resolution dynamics (Lieb–Robinson type bound), with its locality hypothesis
-   derived from the form of the Hamiltonian;
+7. `causal_locality`, `causal_locality_limit`, `local_of_sum`: causal locality of the
+   finite-resolution dynamics on each finite complex (commutators of observables at graph
+   distance `d` appear only at order `t^d`), with its locality hypothesis derived from the
+   form of the Hamiltonian;
 8. `mass_growth_small_cell`, `quartic_drift`, `irrelevant_floor`: the uniform iteration of
    the block map under the small-cell condition;
 9. `octahedron_spectrum`, `octahedron_basis`, `small_cell_margin`, `scale_range_margin`: the
@@ -235,7 +236,7 @@ variable {V : Type*}
 /-- The commutator with the Hamiltonian. -/
 def adH (H x : A) : A := H * x - x * H
 
-/-- The support structure of a uniformly local finite-resolution carrier. -/
+/-- The support structure of a local finite-resolution carrier. -/
 structure LocalStructure (A : Type*) [NormedRing A] [NormedAlgebra ℂ A] (V : Type*) where
   L : Set V → Submodule ℂ A
   N : Set V → Set V
@@ -247,7 +248,7 @@ variable (ls : LocalStructure A V) (H : A)
 noncomputable def evolN (t : ℝ) (Nn : ℕ) (x : A) : A :=
   ∑ n ∈ range Nn, ((Complex.I * (t : ℂ)) ^ n / (n.factorial : ℂ)) • (adH H)^[n] x
 
-/-- **Uniform causal locality** (Lieb–Robinson type bound). -/
+/-- **Causal locality on a finite complex.** -/
 theorem causal_locality (hloc : ∀ S x, x ∈ ls.L S → adH H x ∈ ls.L (ls.N S))
     (S S' : Set V) (x y : A) (hx : x ∈ ls.L S) (hy : y ∈ ls.L S') (d : ℕ)
     (hdis : ∀ n < d, Disjoint (ls.N^[n] S) S') (t : ℝ) (Nn : ℕ) :
