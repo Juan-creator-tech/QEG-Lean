@@ -29,7 +29,18 @@ public import Mathlib
    the block map under the small-cell condition;
 9. `octahedron_spectrum`, `octahedron_basis`, `small_cell_margin`, `scale_range_margin`: the
    exact harmonic spectrum of the compact block of the cube, the small-cell condition at
-   the carrier point, and the scale range.
+   the carrier point, and the scale range;
+10. `rotation_invariant_scalar`, `vacuum_channel`, `fp_symbol_tt`, `tensor_pole_null`,
+   `tensor_speed`, `restrict_bilinear`, `qgArea_eq`, `qgArea_unit_invariant`,
+   `schur_suppression`, `gap_suppression`: the trace channel and the cosmological term, the tensor
+   speed, the restriction of the symplectic form, the quantum-gravitational area read from the
+   stiffness, and the gap suppression of generated terms;
+11. `shell_*`, `source_ratio`, `engineering_factor`, `beta_*`, `quartic_window`,
+   `drift_constant`, `canonical_scaling`, `tadpole_nonneg`, `trace_mass_step`,
+   `inv_quadratic_antitone`, `schur_sandwich`, `shifted_ge`, `irrelevant_lipschitz`,
+   `irrelevant_contracting`, `BN_window`: the one-step data of the block map of the
+   fixed-connectivity carrier, derived;
+12. `master_flow_v2`, `master_kinematic`, `master_carrier_point`: the master theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -359,3 +370,494 @@ theorem local_of_sum (ls : LocalStructure A V) {E : Type*} (cells : Finset E)
 end Locality
 
 end QEG.Gravity
+
+/-! ## Version 1.6: consequences, the Paper V chain of the block flow, and the master theorem -/
+
+
+
+namespace QEG.Gravity.Consequences
+
+open Matrix
+
+/-! ## The trace channel -/
+
+/-- Rotation by `π` about the first axis. -/
+def rx : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, -1, 0; 0, 0, -1]
+/-- Rotation by `π` about the second axis. -/
+def ry : Matrix (Fin 3) (Fin 3) ℝ := !![-1, 0, 0; 0, 1, 0; 0, 0, -1]
+/-- The cyclic rotation `e₁ → e₂ → e₃ → e₁`. -/
+def rc : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, 1; 1, 0, 0; 0, 1, 0]
+
+/-- **Only the trace channel is rotation invariant.** A rank-two tensor invariant under every
+rotation is a multiple of the identity. -/
+theorem rotation_invariant_scalar (M : Matrix (Fin 3) (Fin 3) ℝ)
+    (hM : ∀ R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, R * M * Rᵀ = M) :
+    M = M 0 0 • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+  sorry
+
+/-! ## The vacuum channel -/
+
+/-- **The cosmological coefficient is the vacuum channel.** The primitive closure has volume
+coefficient `-2ζΛ`; the vacuum channel of density `ρ` contributes `-ρ/c` per unit of
+`c dt d³x`. Equality of the two volume terms is equivalent to `Λ = 8πGρ/c⁴` when `ζ` is the
+tensor stiffness `c³/(16πG)`. -/
+theorem vacuum_channel (G c ρ Λ : ℝ) (hG : 0 < G) (hc : 0 < c) :
+    (c ^ 3 / (16 * Real.pi * G)) * (-2 * Λ) = -ρ / c ↔ Λ = 8 * Real.pi * G * ρ / c ^ 4 := by
+  sorry
+
+/-! ## The tensor pole and the tensor speed -/
+
+/-- The Minkowski metric, signature `(-,+,+,+)`. -/
+def eta (μ : Fin 4) : ℝ := if μ.val = 0 then -1 else 1
+
+/-- `k² = η^{μν} k_μ k_ν`. -/
+def ksq (k : Fin 4 → ℝ) : ℝ := ∑ μ, eta μ * k μ ^ 2
+
+/-- The Fierz–Pauli symbol at momentum `k` acting on a polarization `ε`. -/
+def fpSymbol (k : Fin 4 → ℝ) (ε : Fin 4 → Fin 4 → ℝ) (μ ν : Fin 4) : ℝ :=
+  ksq k * ε μ ν
+    - k μ * (∑ α, eta α * k α * ε α ν) - k ν * (∑ α, eta α * k α * ε μ α)
+    + k μ * k ν * (∑ α, eta α * ε α α)
+    + (if μ = ν then eta μ else 0) *
+        ((∑ α, ∑ β, eta α * eta β * k α * k β * ε α β) - ksq k * ∑ α, eta α * ε α α)
+
+/-- **The Fierz–Pauli symbol on the transverse traceless block is `k²`.** -/
+theorem fp_symbol_tt (k : Fin 4 → ℝ) (ε : Fin 4 → Fin 4 → ℝ)
+    (htr : ∀ ν, ∑ α, eta α * k α * ε α ν = 0) (htr' : ∀ μ, ∑ α, eta α * k α * ε μ α = 0)
+    (htl : ∑ α, eta α * ε α α = 0) (μ ν : Fin 4) :
+    fpSymbol k ε μ ν = ksq k * ε μ ν := by
+  sorry
+
+/-- The tensor pole on a polarization `ε ≠ 0` lies on the null cone. -/
+theorem tensor_pole_null (k : Fin 4 → ℝ) (ε : Fin 4 → Fin 4 → ℝ)
+    (htr : ∀ ν, ∑ α, eta α * k α * ε α ν = 0) (htr' : ∀ μ, ∑ α, eta α * k α * ε μ α = 0)
+    (htl : ∑ α, eta α * ε α α = 0) (hε : ε ≠ 0) (hpole : ∀ μ ν, fpSymbol k ε μ ν = 0) :
+    ksq k = 0 := by
+  sorry
+
+/-- **The tensor speed is `c`.** With `k₀ = ω/c`, the null condition is `ω = c |k|`. -/
+theorem tensor_speed (ω c : ℝ) (k : Fin 3 → ℝ) (hc : 0 < c) (hω : 0 ≤ ω) :
+    ksq ![ω / c, k 0, k 1, k 2] = 0 ↔ ω = c * Real.sqrt (∑ i, k i ^ 2) := by
+  sorry
+
+/-! ## Restriction of the symplectic form -/
+
+/-- **Restriction commutes with the form.** For a linear inclusion `ι`, the form restricted to
+the image is the pullback form; antisymmetry is inherited. -/
+theorem restrict_bilinear {K V W : Type*} [CommRing K] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W] (Ω : LinearMap.BilinForm K V) (ι : W →ₗ[K] V)
+    (hΩ : ∀ x y, Ω x y = -Ω y x) :
+    (∀ u v, (Ω.compl₁₂ ι ι) u v = Ω (ι u) (ι v)) ∧
+    (∀ u v, (Ω.compl₁₂ ι ι) u v = -(Ω.compl₁₂ ι ι) v u) := by
+  sorry
+
+/-! ## Newton's constant and the quantum-gravitational length read from the stiffness -/
+
+/-- Newton's constant read in the SI chart from the tensor stiffness `ζ`. -/
+noncomputable def newtonOf (ζ c : ℝ) : ℝ := c ^ 3 / (((16 : ℕ) : ℝ) * Real.pi * ζ)
+
+/-- The quantum-gravitational area: the ratio of the action element to the tensor stiffness. -/
+noncomputable def qgArea (ħ ζ : ℝ) : ℝ := ħ / (((16 : ℕ) : ℝ) * Real.pi * ζ)
+
+/-- **`ℓ_QG² = ħ G / c³` is a theorem**, with `G` read from the stiffness. -/
+theorem qgArea_eq (ħ ζ c : ℝ) (hζ : 0 < ζ) (hc : 0 < c) :
+    qgArea ħ ζ = ħ * newtonOf ζ c / c ^ 3 := by
+  sorry
+
+/-- Invariance of the quantum-gravitational area under a change of the action unit. -/
+theorem qgArea_unit_invariant (ħ ζ s : ℝ) (hs : 0 < s) : qgArea (s * ħ) (s * ζ) = qgArea ħ ζ := by
+  sorry
+
+/-! ## Suppression of the generated terms by the gap -/
+
+/-- **Resolvent suppression.** If the fast block changes from `D₀` to `D = D₀ + Δ`, the
+generated term `B D⁻¹ C` changes by at most `‖B‖ ‖D⁻¹‖ ‖Δ‖ ‖D₀⁻¹‖ ‖C‖`. With `Δ = k² E`
+and `‖D⁻¹‖, ‖D₀⁻¹‖ ≤ M⁻²` this is of relative order `(k/M)²`. -/
+theorem schur_suppression {A : Type*} [NormedRing A] (B C : A) (D₀ D : Aˣ) (Δ : A)
+    (hD : (D : A) = D₀ + Δ) :
+    ‖B * (↑D⁻¹ : A) * C - B * (↑D₀⁻¹ : A) * C‖ ≤
+      ‖B‖ * ‖(↑D⁻¹ : A)‖ * ‖Δ‖ * ‖(↑D₀⁻¹ : A)‖ * ‖C‖ := by
+  sorry
+
+/-- With the gap bounds `‖D⁻¹‖, ‖D₀⁻¹‖ ≤ M⁻²` and `‖Δ‖ ≤ k² e`, the change of the generated term
+is bounded by `‖B‖ ‖C‖ e k² / M⁴`. -/
+theorem gap_suppression {A : Type*} [NormedRing A] (B C : A) (D₀ D : Aˣ) (Δ : A)
+    (hD : (D : A) = D₀ + Δ) (M k e : ℝ) (hM : 0 < M)
+    (h1 : ‖(↑D⁻¹ : A)‖ ≤ 1 / M ^ 2) (h0 : ‖(↑D₀⁻¹ : A)‖ ≤ 1 / M ^ 2) (hΔ : ‖Δ‖ ≤ k ^ 2 * e) :
+    ‖B * (↑D⁻¹ : A) * C - B * (↑D₀⁻¹ : A) * C‖ ≤ ‖B‖ * ‖C‖ * e * k ^ 2 / M ^ 4 := by
+  sorry
+
+end QEG.Gravity.Consequences
+
+
+
+
+namespace QEG.Gravity.Shell
+
+open Finset Real
+
+/-- The weight `|σ|` of a cube character: the number of nontrivial factors. -/
+def wt (σ : Fin 3 → Bool) : ℕ := (univ.filter fun i => σ i = true).card
+
+/-- The harmonic frequency of a fast mode of character `σ` and mass `μ`. -/
+noncomputable def freq (μ : ℝ) (σ : Fin 3 → Bool) : ℝ := Real.sqrt (wt σ + μ)
+
+/-- One term of the shell sum. -/
+noncomputable def term (μa μb : ℝ) (σ : Fin 3 → Bool) : ℝ :=
+  1 / (freq μa σ * freq μb σ * (freq μa σ + freq μb σ))
+
+/-- The two-propagator shell factor. -/
+noncomputable def shell (μa μb : ℝ) : ℝ :=
+  (1 / ((256 : ℕ) : ℝ)) * ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false), term μa μb σ
+
+/-- **Decay of the shell factor with the mass.** -/
+theorem shell_trace_decay {μ μa μb : ℝ} (hμ : 0 ≤ μ) (ha : μ ≤ μa) (hb : μ ≤ μb) :
+    shell μa μb ≤ 7 / (512 * Real.sqrt (1 + μ) ^ 3) := by
+  sorry
+
+/-- **The massless majorant** `𝒥_ab ≤ 7/512`. -/
+theorem shell_le_majorant {μa μb : ℝ} (ha : 0 ≤ μa) (hb : 0 ≤ μb) :
+    shell μa μb ≤ 7 / 512 := by
+  sorry
+
+/-- **The massless shell factor.** -/
+theorem shell_massless :
+    shell 0 0 = (3 / 2 + 3 / (2 * Real.sqrt 2 ^ 3) + 1 / (2 * Real.sqrt 3 ^ 3)) / 256 := by
+  sorry
+
+/-- **The engineering factor of an irrelevant monomial.** -/
+theorem engineering_factor (r : ℕ) (hr : 3 ≤ r) : (2 : ℝ) ^ (4 : ℤ) / 2 ^ (2 * r) ≤ 1 / 4 := by
+  sorry
+
+/-- **The quartic ratio of the source branch.** The source quartics are
+`u₀ = (9γ₄, 6γ₄, γ₄)`; their largest-to-smallest ratio is `R₀ = 9`. -/
+theorem source_ratio (γ : ℝ) (hγ : 0 < γ) :
+    max (9 * γ) (max (6 * γ) γ) / min (9 * γ) (min (6 * γ) γ) = 9 ∧
+    max (9 * γ) (max (6 * γ) γ) = 9 * γ := by
+  sorry
+
+end QEG.Gravity.Shell
+
+
+
+
+namespace QEG.Gravity.QuarticBeta
+
+open Finset
+
+/-- Kronecker delta on the six block components. -/
+def dl (a b : Fin 6) : ℝ := if a = b then 1 else 0
+
+/-- The symmetric delta sum `δ_ab δ_cd + δ_ac δ_bd + δ_ad δ_bc`. -/
+def S3 (a b c d : Fin 6) : ℝ := dl a b * dl c d + dl a c * dl b d + dl a d * dl b c
+
+/-- Number of trace legs. -/
+def ntr (a b c d : Fin 6) : ℕ :=
+  (if a = 0 then 1 else 0) + (if b = 0 then 1 else 0) + (if c = 0 then 1 else 0) +
+    (if d = 0 then 1 else 0)
+
+/-- The quartic chart. -/
+def Lam (utt uts uss : ℝ) (a b c d : Fin 6) : ℝ :=
+  (if ntr a b c d = 4 then ((2 : ℕ) : ℝ) * utt else if ntr a b c d = 2 then uts
+    else ((2 : ℕ) : ℝ) * uss) * S3 a b c d
+
+/-- The shell factor attached to an internal pair of legs. -/
+def Jp (jtt jts jss : ℝ) (e f : Fin 6) : ℝ :=
+  if e = 0 ∧ f = 0 then jtt else if e = 0 ∨ f = 0 then jts else jss
+
+/-- One channel of the second Feshbach term. -/
+def chan (L : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (J : Fin 6 → Fin 6 → ℝ)
+    (a b c d : Fin 6) : ℝ :=
+  ∑ e, ∑ f, L a b e f * J e f * L e f c d
+
+/-- The second-order correction to the quartic tensor. -/
+def dLam (L : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (J : Fin 6 → Fin 6 → ℝ)
+    (a b c d : Fin 6) : ℝ :=
+  -(chan L J a b c d + chan L J a c b d + chan L J a d b c)
+
+/-- **Trace beta.** -/
+theorem beta_trace (utt uts uss jtt jts jss : ℝ) :
+    dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 0 0 / 6 =
+      -18 * jtt * utt ^ 2 - 5 / 2 * jss * uts ^ 2 := by
+  sorry
+
+/-- **Mixed beta.** -/
+theorem beta_mixed (utt uts uss jtt jts jss : ℝ) :
+    dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 1 1 =
+      -2 * uts * (3 * jtt * utt + 2 * jts * uts + 7 * jss * uss) := by
+  sorry
+
+/-- **Shear beta.** -/
+theorem beta_shear (utt uts uss jtt jts jss : ℝ) :
+    dLam (Lam utt uts uss) (Jp jtt jts jss) 1 1 1 1 / 6 =
+      -(1 / 2) * jtt * uts ^ 2 - 26 * jss * uss ^ 2 := by
+  sorry
+
+/-- **Every quadratic beta coefficient decreases the coupling.** -/
+theorem beta_signs (utt uts uss jtt jts jss : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts)
+    (h3 : 0 ≤ uss) (j1 : 0 ≤ jtt) (j2 : 0 ≤ jts) (j3 : 0 ≤ jss) :
+    dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 0 0 ≤ 0 ∧
+    dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 1 1 ≤ 0 ∧
+    dLam (Lam utt uts uss) (Jp jtt jts jss) 1 1 1 1 ≤ 0 := by
+  sorry
+
+/-- **One-step relative bound.** If every quartic lies in `(0, U]` with `U ≤ R u_i` (`R ≥ 1`)
+and every shell factor lies in `[0, 𝔍]`, each quartic changes at second order by at most
+`27 R U 𝔍` times itself. -/
+theorem beta_relative (utt uts uss jtt jts jss U R J : ℝ)
+    (p1 : 0 < utt) (p2 : 0 < uts) (p3 : 0 < uss)
+    (b1 : utt ≤ U) (b2 : uts ≤ U) (b3 : uss ≤ U)
+    (r1 : U ≤ R * utt) (r2 : U ≤ R * uts) (r3 : U ≤ R * uss) (_hR : 1 ≤ R)
+    (j1 : 0 ≤ jtt) (_j2 : 0 ≤ jts) (j3 : 0 ≤ jss) (k1 : jtt ≤ J) (k2 : jts ≤ J) (k3 : jss ≤ J) :
+    -dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 0 0 / 6 ≤ 27 * R * U * J * utt ∧
+    -dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 1 1 ≤ 27 * R * U * J * uts ∧
+    -dLam (Lam utt uts uss) (Jp jtt jts jss) 1 1 1 1 / 6 ≤ 27 * R * U * J * uss := by
+  sorry
+
+/-- **The quartic window.** Suppose each quartic changes in one step by a relative amount of at
+most `δ` downwards (second order) and `η` in either direction (higher order) as long as every
+quartic stays within a factor two of its initial value. Then through `N` steps with
+`N (δ + η) ≤ 1/2` and `(1+η)^N ≤ 2`, every quartic `u_i(n)` lies between
+`u_i(0) (1-δ-η)^n ≥ u_i(0)/2` and `u_i(0) (1+η)^n ≤ 2 u_i(0)`. -/
+theorem quartic_window (u : Fin 3 → ℕ → ℝ) (δ η : ℝ) (hδ : 0 ≤ δ) (hη : 0 ≤ η)
+    (hpos : ∀ i, 0 < u i 0)
+    (hstep : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
+      ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n * (1 + η))
+    (N : ℕ) (hN : N * (δ + η) ≤ 1 / 2) (hNη : (1 + η) ^ N ≤ 2) :
+    ∀ n ≤ N, ∀ i, u i 0 * (1 - (δ + η)) ^ n ≤ u i n ∧ u i n ≤ u i 0 * (1 + η) ^ n := by
+  sorry
+
+/-- **The drift constant of Paper V.** Inside the factor-two window the running ratio is at most
+`4R₀` and the running maximum at most `2U₀`, so `beta_relative` gives a per-step drift of at
+most `27 (4R₀)(2U₀) 𝔍 = 216 R₀ U₀ 𝔍`, which is bounded by `54 R₀² U₀ 𝔍` once `R₀ ≥ 4`; at the
+source branch `R₀ = 9`. Hence the scale range `n_* = ⌊1/(108 R₀² U₀ 𝔍₁)⌋` keeps
+`n_* δ ≤ 1/2`. -/
+theorem drift_constant (R U J : ℝ) (hR : 4 ≤ R) (hU : 0 ≤ U) (hJ : 0 ≤ J) :
+    27 * (4 * R) * (2 * U) * J ≤ 54 * R ^ 2 * U * J := by
+  sorry
+
+end QEG.Gravity.QuarticBeta
+
+
+
+
+namespace QEG.Gravity.CanonicalStep
+
+open Real
+
+/-- **Canonical scaling of one cell polynomial.** On a block configuration
+`ξ_c = 2^{-3/2} ξ̄ = ξ'/2`, `π_c = 2^{-3/2} π̄ = π'/4`, eight copies of
+`ε + π²/2 + μ ξ²/2 + u ξ⁴/4`, multiplied by the factor two of `H' = 2 H_eff`, are
+`16 ε + π'²/2 + (4μ) ξ'²/2 + u ξ'⁴/4`. -/
+theorem canonical_scaling (ε μ u ξ' π' : ℝ) :
+    2 * (8 * (ε + (π' / 4) ^ 2 / 2 + μ * (ξ' / 2) ^ 2 / 2 + u * (ξ' / 2) ^ 4 / 4)) =
+      16 * ε + π' ^ 2 / 2 + (4 * μ) * ξ' ^ 2 / 2 + u * ξ' ^ 4 / 4 := by
+  sorry
+
+/-- The exact fast-vacuum variance of one component of mass `μ`: the Gaussian variance
+`1/(2ω_σ)` of each fast character, with Haar weight `1/8`, summed over the seven nonzero cube
+characters (three of weight one, three of weight two, one of weight three). -/
+noncomputable def fastVar (μ : ℝ) : ℝ :=
+  (1 / ((16 : ℕ) : ℝ)) * (((3 : ℕ) : ℝ) / Real.sqrt (1 + μ) + ((3 : ℕ) : ℝ) / Real.sqrt (((2 : ℕ) : ℝ) + μ) +
+    1 / Real.sqrt (((3 : ℕ) : ℝ) + μ))
+
+/-- **The first-order trace tadpole is nonnegative.** With `Θ = 3 v_τ + 5 κ_V v_S`, the tadpole
+`γ₄ (3Θ + 18 v_τ)` of the trace flow is nonnegative. -/
+theorem tadpole_nonneg {γ κ μτ μS : ℝ} (hγ : 0 ≤ γ) (hκ : 0 ≤ κ) (hτ : 0 ≤ μτ) (hS : 0 ≤ μS) :
+    0 ≤ γ * (3 * (3 * fastVar μτ + 5 * κ * fastVar μS) + 18 * fastVar μτ) := by
+  sorry
+
+/-- **One-step trace mass relation.** If `μ' = 4 (μ + t + s)` with a nonnegative tadpole `t`
+and a Schur correction `|s| ≤ 𝔎 B²/(1-B)`, then `4 (μ - c) ≤ μ'` with
+`c = 𝔎 B²/(1-B)`. -/
+theorem trace_mass_step (μ μ' t s K B : ℝ) (hflow : μ' = 4 * (μ + t + s)) (ht : 0 ≤ t)
+    (hs : |s| ≤ K * B ^ 2 / (1 - B)) :
+    4 * (μ - K * B ^ 2 / (1 - B)) ≤ μ' := by
+  sorry
+
+end QEG.Gravity.CanonicalStep
+
+
+
+
+namespace QEG.Gravity.Sandwich
+
+open Matrix
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- **The inverse is antitone on quadratic forms.** -/
+theorem inv_quadratic_antitone {A A₀ : Matrix n n ℝ} (hA : A.PosDef) (hA₀ : A₀.PosDef)
+    (hle : (A - A₀).PosSemidef) (x : n → ℝ) :
+    x ⬝ᵥ (A⁻¹ *ᵥ x) ≤ x ⬝ᵥ (A₀⁻¹ *ᵥ x) := by
+  sorry
+
+/-- **The Schur sandwich.** For `A = Q(H-z)Q ≥ A₀ = H_{0,Q} > 0` and any coupling `W = QVP`, the
+omitted Schur term is bounded on every retained vector by its free value. -/
+theorem schur_sandwich {m : Type*} [Fintype m] {A A₀ : Matrix n n ℝ} (hA : A.PosDef)
+    (hA₀ : A₀.PosDef) (hle : (A - A₀).PosSemidef) (W : Matrix n m ℝ) (x : m → ℝ) :
+    (W *ᵥ x) ⬝ᵥ (A⁻¹ *ᵥ (W *ᵥ x)) ≤ (W *ᵥ x) ⬝ᵥ (A₀⁻¹ *ᵥ (W *ᵥ x)) := by
+  sorry
+
+omit [Fintype n] in
+/-- `A - A₀` is positive semidefinite when `A = A₀ + V₂ - z` with `V₂ ≥ 0` and `z ≤ 0`. -/
+theorem shifted_ge {A₀ V : Matrix n n ℝ} (hV : V.PosSemidef) {z : ℝ} (hz : z ≤ 0) :
+    ((A₀ + V - z • (1 : Matrix n n ℝ)) - A₀).PosSemidef := by
+  sorry
+
+end QEG.Gravity.Sandwich
+
+namespace QEG.Gravity.Irrelevant
+
+/-- **Contraction of the block map on the irrelevant coordinates.** On the normalized monomial
+basis (sup norm), a map `T r = J r + g r` whose linear part is diagonal with factors of modulus at
+most `1/4` and whose generated source is `L`-Lipschitz is Lipschitz with constant `1/4 + L`. -/
+theorem irrelevant_lipschitz {ι : Type*} [Fintype ι] (J : ι → ℝ) (hJ : ∀ k, |J k| ≤ 1 / 4)
+    (g : (ι → ℝ) → (ι → ℝ)) (L : NNReal) (hg : LipschitzWith L g) :
+    LipschitzWith (1 / 4 + L) (fun r => (fun k => J k * r k) + g r) := by
+  sorry
+
+/-- **The block map is a contraction** when `1/4 + L < 1`. -/
+theorem irrelevant_contracting {ι : Type*} [Fintype ι] (J : ι → ℝ) (hJ : ∀ k, |J k| ≤ 1 / 4)
+    (g : (ι → ℝ) → (ι → ℝ)) (L : NNReal) (hg : LipschitzWith L g) (hL : (1 / 4 : NNReal) + L < 1) :
+    ContractingWith (1 / 4 + L) (fun r => (fun k => J k * r k) + g r) := by
+  sorry
+
+end QEG.Gravity.Irrelevant
+
+namespace QEG.Gravity.Mixing
+
+open Real
+
+/-- The slow second moment of the retained window `U₂(N) = c⁻¹ √(8n(N+1)/g)` for a quartic scale
+`g` (Paper V, eq. `qeguvslowmoments`). -/
+noncomputable def U2 (c nN g : ℝ) : ℝ := (1 / c) * Real.sqrt (nN / g)
+
+/-- The retained–fast bound `B_N` of Paper V: the quartic prefactor `g_up` (an upper envelope of
+the running quartic form) times the fast and slow moments, the slow ones evaluated at a lower
+envelope `g_lo`. -/
+noncomputable def BN (K Y2 Y3 Y4 c nN g_up g_lo : ℝ) : ℝ :=
+  g_up * K * (Y4 / ((4 : ℕ) : ℝ) + ((3 : ℕ) : ℝ) * Y2 * U2 c nN g_lo / ((16 : ℕ) : ℝ) +
+    Y3 * Real.sqrt (U2 c nN g_lo) / Real.sqrt ((8 : ℕ) : ℝ))
+
+/-- **The mixing bound under the quartic window.** If the running quartic form stays between
+one half and one times its initial scale, then `B_{N,n} ≤ √2 B_{N,0}`. -/
+theorem BN_window {K Y2 Y3 Y4 c nN g₀ g_up g_lo : ℝ} (hK : 0 ≤ K) (hY2 : 0 ≤ Y2) (hY3 : 0 ≤ Y3)
+    (hY4 : 0 ≤ Y4) (hc : 0 < c) (hn : 0 ≤ nN) (hg₀ : 0 < g₀) (_hup0 : 0 ≤ g_up)
+    (hup : g_up ≤ g₀) (hlo : g₀ / 2 ≤ g_lo) :
+    BN K Y2 Y3 Y4 c nN g_up g_lo ≤ Real.sqrt 2 * BN K Y2 Y3 Y4 c nN g₀ g₀ := by
+  sorry
+
+end QEG.Gravity.Mixing
+
+
+
+
+namespace QEG.Gravity.Master
+
+open QEG.Gravity
+
+/-- **Master theorem at the carrier point (v1).** With the certified ranges of the computed
+inputs [input], the small-cell condition holds for every extraction norm `𝔎 ≤ 10³⁰`, the
+majorant `𝔍₁ = 7/512` and the ratio `R₀ = 9` are derived, and the scale range exceeds the
+`143` pair-blocks between the cell and the Hubble length. -/
+theorem master_carrier_point (B μ U K γ : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 7e-46)
+    (hμ : 6.5e-52 ≤ μ) (hU0 : 0 < U) (hU : U ≤ 5e-95) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
+    (hγ : 0 < γ) :
+    (5 * B < 1 ∧ K * 9 * U * (7 / 512) / 27 < 1 ∧ 4 * K * B ^ 2 / ((1 - B) * μ) < 1) ∧
+    (∀ μa μb : ℝ, 0 ≤ μa → 0 ≤ μb → Shell.shell μa μb ≤ 7 / 512) ∧
+    (max (9 * γ) (max (6 * γ) γ) / min (9 * γ) (min (6 * γ) γ) = 9) ∧
+    143 ≤ ⌊1 / (108 * 9 ^ 2 * U * (7 / 512))⌋₊ := by
+  sorry
+
+/-! ## Version 2 -/
+
+/-- The running quartic ratios. -/
+noncomputable def ratio (u : Fin 3 → ℕ → ℝ) (i : Fin 3) (n : ℕ) : ℝ := u i n / u i 0
+
+/-- Upper envelope of the running quartic form, in units of its initial scale `g₀`. -/
+noncomputable def gUp (u : Fin 3 → ℕ → ℝ) (g₀ : ℝ) (n : ℕ) : ℝ :=
+  g₀ * max (max (ratio u 0 n) (ratio u 1 n)) (ratio u 2 n)
+
+/-- Lower envelope of the running quartic form. -/
+noncomputable def gLo (u : Fin 3 → ℕ → ℝ) (g₀ : ℝ) (n : ℕ) : ℝ :=
+  g₀ * min (min (ratio u 0 n) (ratio u 1 n)) (ratio u 2 n)
+
+/-- **Master theorem, flow sector (v2).** The mixing bound and the Schur bound are now derived:
+the retained–fast bound is the explicit `B_N` of Paper V evaluated on the envelopes of the
+running quartic form, and the quartic window is derived from the beta map. -/
+theorem master_flow_v2
+    -- quartics: one-step window form [derived: `QuarticBeta.beta_relative`, `drift_constant`];
+    -- upper side monotone [Paper V: the higher-order remainder is dominated by the quadratic
+    -- decrease; with a symmetric remainder the bound is `U₀(1+η)ⁿ`, see `quartic_window`]
+    (u : Fin 3 → ℕ → ℝ) (δ η : ℝ) (hδ : 0 ≤ δ) (hη : 0 ≤ η) (hu : ∀ i, 0 < u i 0)
+    (hustep : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
+      ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n)
+    (N : ℕ) (hN : (N + 1 : ℕ) * (δ + η) ≤ 1 / 2)
+    -- the explicit retained–fast bound `B_N` [definition: Paper V eq. BN]
+    (Kp Y2 Y3 Y4 c nN g₀ : ℝ) (hKp : 0 ≤ Kp) (hY2 : 0 ≤ Y2) (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4)
+    (hc : 0 < c) (hnN : 0 ≤ nN) (hg₀ : 0 < g₀)
+    -- trace flow [derived: `CanonicalStep.canonical_scaling`, `tadpole_nonneg`]
+    (μ t s : ℕ → ℝ) (K : ℝ) (hK : 0 ≤ K)
+    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n, 0 ≤ t n)
+    -- Schur correction [derived: `Sandwich.schur_sandwich`; `𝔎` is the extraction norm]
+    (hs : ∀ n, |s n| ≤ K * Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ^ 2)
+    -- small-cell condition [derived at the carrier point: `master_carrier_point`]
+    (h5 : 5 * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ < 1)
+    (hsmall : 4 * K * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2 <
+      (1 - Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) * μ 0) (hμ0 : 0 ≤ μ 0)
+    -- irrelevant coordinates: affine step [derived structure: `Irrelevant.irrelevant_lipschitz`;
+    -- source bound: Paper V]
+    (r : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hr : ∀ n, r (n + 1) ≤ r n / 4 +
+      C * (Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ^ 2 /
+        (1 - Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n)))) :
+    (∀ n ≤ N + 1, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ u i 0) ∧
+    (∀ n ≤ N + 1, Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ≤
+      Real.sqrt 2 * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) ∧
+    (∀ n ≤ N + 1, 3 ^ n * μ 0 ≤ μ n) ∧
+    (∀ n ≤ N + 1, r n ≤ r 0 / 4 ^ n + 80 / 9 * C * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2) := by
+  sorry
+
+open Matrix QEG.PaperII in
+/-- **Master theorem, kinematic sector (v2).** One phase space, one action unit, unitary and
+gapped-pole-preserving finite-resolution dynamics, the invariant quantum-gravitational area, the
+cosmological term as the vacuum channel of the trace, and the tensor speed. Each clause is
+proved in this formalization with no hypothesis beyond the definitions of its objects. -/
+theorem master_kinematic :
+    -- one phase space: the symplectic current of every quadratic action with symmetric
+    -- coefficients (the Fierz–Pauli action included, `cfp_symm`) is conserved
+    (∀ (C : Fin 4 × Fin 4 → Fin 4 → Fin 4 × Fin 4 → Fin 4 → ℝ),
+      (∀ a ρ b σ, C a ρ b σ = C b σ a ρ) →
+      ∀ (u v : Fin 4 × Fin 4 → (Fin 4 → ℝ) → ℝ), (∀ a, ContDiff ℝ 2 (u a)) →
+      (∀ a, ContDiff ℝ 2 (v a)) → (∀ a x, EL C u a x = 0) → (∀ a x, EL C v a x = 0) →
+      ∀ x, ∑ ρ, dd (omega C u v ρ) ρ x = 0) ∧
+    -- one action unit: two sectors with the same phase law have the same `ħ`
+    (∀ ħ ħ' : ℝ, 0 < ħ → 0 < ħ' →
+      (∀ A : ℝ, Complex.exp (Complex.I * ((A / ħ : ℝ) : ℂ)) =
+        Complex.exp (Complex.I * ((A / ħ' : ℝ) : ℂ))) → ħ' = ħ) ∧
+    -- the invariant quantum-gravitational area `ħ/(16πζ) = ħG/c³`
+    (∀ ħ ζ c : ℝ, 0 < ζ → 0 < c →
+      Consequences.qgArea ħ ζ = ħ * Consequences.newtonOf ζ c / c ^ 3) ∧
+    -- finite resolution: the evolution of a real symmetric Hessian is unitary
+    (∀ (k : ℕ) (K : Matrix (Fin k) (Fin k) ℝ), Kᵀ = K → ∀ t : ℝ,
+      (evol (K.map (fun r : ℝ => (r : ℂ))) t)ᴴ * evol (K.map (fun r : ℝ => (r : ℂ))) t = 1) ∧
+    -- Gaussian blocking keeps the pole
+    (∀ (p q : ℕ) (A : Matrix (Fin p) (Fin p) ℝ) (B : Matrix (Fin p) (Fin q) ℝ)
+      (C : Matrix (Fin q) (Fin p) ℝ) (D : Matrix (Fin q) (Fin q) ℝ), IsUnit D.det →
+      ((Matrix.fromBlocks A B C D).det = 0 ↔ (blocked A B C D).det = 0)) ∧
+    -- only the trace channel is rotation invariant
+    (∀ M : Matrix (Fin 3) (Fin 3) ℝ,
+      (∀ R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, R * M * Rᵀ = M) →
+      M = M 0 0 • (1 : Matrix (Fin 3) (Fin 3) ℝ)) ∧
+    -- the cosmological term is the vacuum channel
+    (∀ G c ρ Λ : ℝ, 0 < G → 0 < c →
+      ((c ^ 3 / (16 * Real.pi * G)) * (-2 * Λ) = -ρ / c ↔ Λ = 8 * Real.pi * G * ρ / c ^ 4)) ∧
+    -- the tensor speed is `c`
+    (∀ (ω c : ℝ) (k : Fin 3 → ℝ), 0 < c → 0 ≤ ω →
+      (Consequences.ksq ![ω / c, k 0, k 1, k 2] = 0 ↔
+        ω = c * Real.sqrt (∑ i, k i ^ 2))) := by
+  sorry
+
+end QEG.Gravity.Master
+

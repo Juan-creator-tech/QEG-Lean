@@ -112,5 +112,11 @@ public import QEG.Gravity.CausalLocality
 public import QEG.Gravity.Derivations
 public import QEG.Gravity.UniformIteration
 public import QEG.Gravity.CarrierPoint
+public import QEG.Gravity.Consequences
+public import QEG.Gravity.ShellFactors
+public import QEG.Gravity.QuarticBeta
+public import QEG.Gravity.CanonicalStep
+public import QEG.Gravity.SchurSandwich
+public import QEG.Gravity.Master
 
 @[expose] public section

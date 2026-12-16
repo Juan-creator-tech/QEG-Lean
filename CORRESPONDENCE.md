@@ -133,13 +133,26 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 | Locality of `ad_H` from the form of the Hamiltonian | `local_of_sum` (`Gravity/Derivations`) |
 | Uniform iteration of the block map: trace-mass growth, quartics, mixing, irrelevant floor | `mass_growth`, `schur_quarter`, `mass_growth_small_cell`, `quartic_drift`, `drift_in_range`, `mixing_below_half`, `irrelevant_iterate`, `geom_quarter_le`, `irrelevant_floor` (`Gravity/UniformIteration`) |
 | Compact block of the cube: exact harmonic spectrum; quarter contraction; small-cell condition and scale range at the carrier point | `octahedron_spectrum`, `octahedron_basis`, `harmonic_frequencies`, `quarter_contraction`, `small_cell_margin`, `scale_range_margin` (`Gravity/CarrierPoint`) |
+| Only the trace channel is rotation invariant; the cosmological term is the vacuum channel `Λ = 8πGρ_vac/c⁴` | `rotation_invariant_scalar`, `vacuum_channel` (`Gravity/Consequences`) |
+| Fierz–Pauli symbol on the transverse traceless block is `k²`; the tensor pole is null; the tensor speed is `c` | `fp_symbol_tt`, `tensor_pole_null`, `tensor_speed` (`Gravity/Consequences`) |
+| Restriction of the symplectic form along the tensor block | `restrict_bilinear` (`Gravity/Consequences`) |
+| `G` read from the stiffness; `ℓ_QG² = ħ/(16πζ) = ħG/c³` as a theorem | `newtonOf`, `qgArea`, `stiffness_of_newton`, `qgArea_eq`, `qgArea_unit_invariant` (`Gravity/Consequences`) |
+| Suppression of generated terms by the gap, `O((k/M_gap)²)` | `schur_suppression`, `gap_suppression` (`Gravity/Consequences`) |
+| Shell factors of the block step: majorant `𝔍₁ = 7/512`, decay with the mass, exact massless value; source ratio `R₀ = 9`; engineering factor `≤ 1/4` | `shell_le_majorant`, `shell_trace_decay`, `shell_massless`, `source_ratio`, `engineering_factor` (`Gravity/ShellFactors`) |
+| Second-order quartic beta of the block step (coefficients `18, 5/2; 3, 2, 7; 1/2, 26`), signs, one-step relative bound, factor-two window, drift constant `54R₀²U₀𝔍₁` | `beta_trace`, `beta_mixed`, `beta_shear`, `beta_signs`, `beta_relative`, `quartic_window`, `drift_constant` (`Gravity/QuarticBeta`) |
+| Canonical block step: vacuum `×16`, mass `×4`, quartic `×1`; positive trace tadpole; one-step mass relation | `canonical_scaling`, `block_factors`, `canonical_commutator`, `fastVar_pos`, `tadpole_nonneg`, `trace_mass_step`, `trace_mass_relation` (`Gravity/CanonicalStep`) |
+| Schur sandwich (`A ≥ A₀ > 0 ⇒ xᵀA⁻¹x ≤ xᵀA₀⁻¹x`); mixing bound `B_{N,n} ≤ √2 B_{N,0}` from the explicit `B_N`; contraction of the block map on the irrelevant coordinates | `inv_quadratic_antitone`, `schur_sandwich`, `shifted_ge`, `U2_window`, `BN_window`, `irrelevant_lipschitz`, `irrelevant_contracting`, `engineering_diag` (`Gravity/SchurSandwich`) |
+| Master theorems: flow sector through the scale range, kinematic sector, carrier point | `master_flow_v2`, `master_kinematic`, `master_carrier_point` (`Gravity/Master`) |
 
-The challenge file `ChallengeGravity.lean` contains twenty-four of these statements;
+The challenge file `ChallengeGravity.lean` contains fifty-eight of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
 Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
 (Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
 the Hadamard expansion identifying the commutator series with the conjugation `e^{itH} x e^{-itH}`.
 Computed in the fixed-connectivity analysis and entering through bounds with wide margins: the
 input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anharmonic first excitation of
-the compact block of the cube.
+the compact block of the cube. Remaining hypotheses of `master_flow_v2`, each tagged in the
+statement: the upper side of the quartic step (the higher-order remainder is dominated by the
+quadratic decrease; without it the bound is `U₀(1+η)ⁿ`, `quartic_window`) and the bound on the
+generated source of the irrelevant coordinates.
 

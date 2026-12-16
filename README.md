@@ -70,13 +70,15 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   eight further statements of the same manuscript (one relative parameter, no Lorentz
   character, also for homomorphisms defined on the generated group, Gauss–Bonnet and the exclusion of curvature-squared terms, conservation of the
   current on a general metric).
-- `ChallengeGravity.lean`, `SolutionGravity.lean`, `comparator_gravity.json` — twenty-four
+- `ChallengeGravity.lean`, `SolutionGravity.lean`, `comparator_gravity.json` — fifty-eight
   headline statements of the quantum-gravity manuscript: conservation of the graviton
   symplectic current, the invariant quantum-gravitational length, the classical equations of
   each tensor mode in every state, unitary finite-resolution evolution, preservation of the
   pole by blocking, determination of the higher-derivative coefficients by the contracting
   block map, the uniform iteration of the block map with the margins at the carrier point,
-  and causal locality on each finite complex
+  causal locality on each finite complex, the trace channel and the cosmological term, the
+  tensor speed, the one-step data of the block map (shell factors, quartic beta, canonical step,
+  Schur sandwich, mixing bound, irrelevant contraction) and the master theorems
   (`./scripts/verify-comparator.sh comparator_gravity.json`).
 
 Cited and not formalized: the passage from modes to fields (Lee–Wald, Kay, Fock space), the
