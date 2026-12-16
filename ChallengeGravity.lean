@@ -80,7 +80,11 @@ public import Mathlib
    `positive_alpha_carrier`: the flow window and the fine-structure return from the complete
    fourth-order remainder;
 26. `pow_le_linear`, `window_quadratic`: quadratic suppression of the microscopic presentation on
-   the window of 143 block steps.
+   the window of 143 block steps;
+27. `second_order_*`, `carrier_flow_second`, `extraction_*`, `octahedral_inversion`,
+   `inversion_involution`, `inverse_commute`, `schur_commute`, `mismatch_carrier`,
+   `geometric_half`, `trajectory_step`: the signed remainder after second order, the extraction of the covariant
+   coefficients, the spatial inversion and the canonical trajectory.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -2444,4 +2448,152 @@ theorem window_quadratic (L : ℝ) (hL0 : 0 ≤ L) (hL : L ≤ 1e-13) (n : ℕ) 
   sorry
 
 end QEG.Gravity.WindowSuppression
+
+
+
+
+namespace QEG.Gravity.CanonicalBridge
+
+open Real InnerProductSpace Finset
+
+section Abstract
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+local notation "⟪" x ", " y "⟫" => @inner ℝ _ _ x y
+
+/-- **Signed remainder after second order.** `0 ≤ ⟨v, R₀ v⟩ - ⟨v, R v⟩ ≤ ⟨R₀ v, B R₀ v⟩`. -/
+theorem second_order_remainder (A B R R₀ : E →ₗ[ℝ] E)
+    (hAs : PositiveRemainder.Symm A) (hAp : PositiveRemainder.Pos A)
+    (hBs : PositiveRemainder.Symm B) (hBp : PositiveRemainder.Pos B)
+    (hR : ∀ x, (A + B) (R x) = x) (hR' : ∀ x, R ((A + B) x) = x)
+    (hR₀ : ∀ x, A (R₀ x) = x) (hR₀' : ∀ x, R₀ (A x) = x) (v : E) :
+    0 ≤ ⟪v, R₀ v⟫ - ⟪v, R v⟫ ∧ ⟪v, R₀ v⟫ - ⟪v, R v⟫ ≤ ⟪R₀ v, B (R₀ v)⟫ := by
+  sorry
+
+end Abstract
+
+/-! ## The carrier point -/
+
+/-- **Relative remainder after second order.** `𝔎 (V/U)(V/Δ)² ≤ 1.6·10⁻¹³⁰` for `𝔎 ≤ 10³⁰`. -/
+theorem second_order_carrier (U x Δ K : ℝ) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (hx : x ^ 2 ≤ 18)
+    (hΔ : 2 ≤ Δ) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
+    K * ((42 : ℝ) ^ 4 * (6 * x ^ 4)) * ((42 : ℝ) ^ 4 * (6 * x ^ 4) * U / Δ) ^ 2 ≤ 1.6e-130 := by
+  sorry
+
+/-- **Window from the signed remainder.** -/
+theorem carrier_flow_second (U x Δ K η : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95)
+    (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) (hK0 : 0 ≤ K) (hK : K ≤ 1e30) (hη0 : 0 ≤ η)
+    (hη : η ≤ K * ((42 : ℝ) ^ 4 * (6 * x ^ 4)) * ((42 : ℝ) ^ 4 * (6 * x ^ 4) * U / Δ) ^ 2) :
+    ∃ M : ℕ, 143 ≤ M ∧ (M : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
+      (1 + η) ^ M ≤ 11 / 10 := by
+  sorry
+
+/-- **Shift of the Cayley generator.** A remainder `|R| ≤ 𝔎₀ V³/Δ²`, `𝔎₀ ≤ 1`, of the trace
+quartic coefficient shifts the generator by `|R|/(2𝒥U²) < 1.7·10⁻⁶⁴`. -/
+theorem second_order_moment (U x Δ J K₀ R : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95)
+    (hx : x ^ 2 ≤ 18) (hΔ : 2 ≤ Δ) (hJ : 8.3e-3 ≤ J) (_hK0 : 0 ≤ K₀) (hK : K₀ ≤ 1)
+    (hR : |R| ≤ K₀ * ((42 : ℝ) ^ 4 * (6 * x ^ 4) * U) ^ 3 / Δ ^ 2) :
+    |R| / (2 * J * U ^ 2) < 1.7e-64 := by
+  sorry
+
+/-- **The closed return under the complete remainder after second order.** -/
+theorem second_order_alpha (z q q' : ℝ) (hz1 : 0.0072451868 ≤ z) (hz2 : z ≤ 0.0072451869)
+    (hq : 11.975 ≤ q) (hδ : |q' - q| ≤ 1.7e-64) :
+    |(1 / z - 1 + 2 * z / (1 + z * q')) - (1 / z - 1 + 2 * z / (1 + z * q))| < 1.6e-68 := by
+  sorry
+
+/-! ## Extraction of the covariant coefficients -/
+
+section Extraction
+
+variable {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
+
+/-- **The extracted coefficients inherit the Lipschitz bound.** If the generated source is
+`L`-Lipschitz and the extraction `E` is linear with `‖E y‖ ≤ 𝔎 ‖y‖`, the covariant
+coefficients `E (g r)` are `𝔎 L`-Lipschitz. -/
+theorem extraction_lipschitz (E : Y →+ Y) (K L : ℝ) (hK : ∀ y, ‖E y‖ ≤ K * ‖y‖) (hK0 : 0 ≤ K)
+    (g : X → Y) (hg : ∀ r s, ‖g r - g s‖ ≤ L * ‖r - s‖) (r s : X) :
+    ‖E (g r) - E (g s)‖ ≤ K * L * ‖r - s‖ := by
+  sorry
+
+end Extraction
+
+/-- **Lipschitz constant of the covariant coefficients at the carrier point.** With extraction
+norm `𝔎 ≤ 10³⁰`, sensitivities to the normalized coefficients at most one, vertices of norm at most
+`2·10⁻⁴⁴` and fast floor `Δ ≥ 1/2`, the constant is below `10⁻¹³` and the step contracts with
+`1/4 + L ≤ 1/2`. -/
+theorem extraction_carrier (K a b c β Δ : ℝ) (hK0 : 0 ≤ K) (hK : K ≤ 1e30) (ha0 : 0 ≤ a)
+    (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) (hc0 : 0 ≤ c) (hc : c ≤ 1) (hβ0 : 0 ≤ β)
+    (hβ : β ≤ 2e-44) (hΔ : 1 / 2 ≤ Δ) :
+    K * (b * β / Δ + β * a * β / Δ ^ 2 + β * c / Δ) ≤ 1e-13 ∧
+      1 / 4 + K * (b * β / Δ + β * a * β / Δ ^ 2 + β * c / Δ) ≤ 1 / 2 := by
+  sorry
+
+/-! ## Spatial inversion -/
+
+/-- **The inversion is a symmetry of the cell Laplacian.** On the six faces of the cube, with
+faces `2k` and `2k+1` opposite, the Laplacian of the dual octahedron has `4` on the diagonal, `0`
+between opposite faces and `-1` between adjacent faces; the inversion exchanges opposite faces and
+leaves it invariant. -/
+theorem octahedral_inversion (L : Fin 6 → Fin 6 → ℤ)
+    (hL : ∀ i j, L i j = if i = j then 4 else if i.val / 2 = j.val / 2 then 0 else -1)
+    (σ : Fin 6 → Fin 6) (hσ : ∀ i : Fin 6, (σ i).val = if i.val % 2 = 0 then i.val + 1 else i.val - 1)
+    (i j : Fin 6) : L (σ i) (σ j) = L i j := by
+  sorry
+
+/-- **The inversion is an involution without fixed faces.** -/
+theorem inversion_involution (σ : Fin 6 → Fin 6)
+    (hσ : ∀ i : Fin 6, (σ i).val = if i.val % 2 = 0 then i.val + 1 else i.val - 1) (i : Fin 6) :
+    σ (σ i) = i ∧ σ i ≠ i := by
+  sorry
+
+section Ring
+
+variable {𝓡 : Type*} [Ring 𝓡]
+
+/-- **A symmetry of a block commutes with its inverse.** -/
+theorem inverse_commute (u A G : 𝓡) (hu : u * A = A * u) (h1 : G * A = 1) (h2 : A * G = 1) :
+    u * G = G * u := by
+  sorry
+
+/-- **A Feshbach step preserves a reducing symmetry.** If the symmetry commutes with the fast
+block and with the two vertices, it commutes with the generated term `B A⁻¹ C`. -/
+theorem schur_commute (u A G B C : 𝓡) (hA : u * A = A * u) (hB : u * B = B * u)
+    (hC : u * C = C * u) (h1 : G * A = 1) (h2 : A * G = 1) :
+    u * (B * G * C) = B * G * C * u := by
+  sorry
+
+end Ring
+
+/-! ## The canonical trajectory -/
+
+/-- **Mismatch of the sources at the carrier point.** Two presentations with sources of norm at
+most `C B_j² ≤ 4 C B₀²` differ by at most `8 C B₀² < 10⁻⁵⁹` for `C ≤ 10³⁰`, `B₀ ≤ 7·10⁻⁴⁶`. -/
+theorem mismatch_carrier (C B₀ : ℝ) (_hC0 : 0 ≤ C) (hC : C ≤ 1e30) (hB0 : 0 ≤ B₀)
+    (hB : B₀ ≤ 7e-46) : 2 * (4 * C * B₀ ^ 2) < 1e-59 := by
+  sorry
+
+/-- **Geometric sum at contraction one half.** `∑_{j<n} κ^(n-1-j) d ≤ 2 d` for `κ ≤ 1/2`. -/
+theorem geometric_half (κ d : ℝ) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 1 / 2) (hd : 0 ≤ d) (n : ℕ) :
+    ∑ j ∈ range n, κ ^ (n - 1 - j) * d ≤ 2 * d := by
+  sorry
+
+section Trajectory
+
+variable {X : Type*} [NormedAddCommGroup X]
+
+/-- **Comparison with the canonical trajectory.** If the step maps `T n` are `κ`-Lipschitz and
+differ from `T' n` by at most `d n` at every point, the trajectories satisfy
+`‖r n - r' n‖ ≤ κⁿ‖r 0 - r' 0‖ + ∑_{j<n} κ^(n-1-j) d j`. -/
+theorem trajectory_step (T T' : ℕ → X → X) (κ : ℝ) (hκ : 0 ≤ κ)
+    (hT : ∀ n x y, ‖T n x - T n y‖ ≤ κ * ‖x - y‖) (d : ℕ → ℝ)
+    (hd : ∀ n x, ‖T n x - T' n x‖ ≤ d n) (r r' : ℕ → X)
+    (hr : ∀ n, r (n + 1) = T n (r n)) (hr' : ∀ n, r' (n + 1) = T' n (r' n)) (n : ℕ) :
+    ‖r n - r' n‖ ≤ κ ^ n * ‖r 0 - r' 0‖ + ∑ j ∈ range n, κ ^ (n - 1 - j) * d j := by
+  sorry
+
+end Trajectory
+
+end QEG.Gravity.CanonicalBridge
 

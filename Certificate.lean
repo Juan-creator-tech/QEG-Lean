@@ -1070,3 +1070,17 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.ReturnPositivity.positive_alpha_carrier
 #print axioms QEG.Gravity.WindowSuppression.pow_le_linear
 #print axioms QEG.Gravity.WindowSuppression.window_quadratic
+#print axioms QEG.Gravity.CanonicalBridge.second_order_remainder
+#print axioms QEG.Gravity.CanonicalBridge.second_order_carrier
+#print axioms QEG.Gravity.CanonicalBridge.carrier_flow_second
+#print axioms QEG.Gravity.CanonicalBridge.second_order_moment
+#print axioms QEG.Gravity.CanonicalBridge.second_order_alpha
+#print axioms QEG.Gravity.CanonicalBridge.extraction_lipschitz
+#print axioms QEG.Gravity.CanonicalBridge.extraction_carrier
+#print axioms QEG.Gravity.CanonicalBridge.octahedral_inversion
+#print axioms QEG.Gravity.CanonicalBridge.inversion_involution
+#print axioms QEG.Gravity.CanonicalBridge.inverse_commute
+#print axioms QEG.Gravity.CanonicalBridge.schur_commute
+#print axioms QEG.Gravity.CanonicalBridge.mismatch_carrier
+#print axioms QEG.Gravity.CanonicalBridge.geometric_half
+#print axioms QEG.Gravity.CanonicalBridge.trajectory_step

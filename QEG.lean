@@ -139,6 +139,7 @@ public import QEG.Gravity.FlowContraction
 public import QEG.Gravity.SelectionLocality
 public import QEG.Gravity.ReturnPositivity
 public import QEG.Gravity.WindowSuppression
+public import QEG.Gravity.CanonicalBridge
 public import QEG.Gravity.Master
 
 @[expose] public section
