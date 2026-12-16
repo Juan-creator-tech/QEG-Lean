@@ -376,3 +376,261 @@ theorem master_kinematic :
    fun ω c k hc hω => Consequences.tensor_speed ω c k hc hω⟩
 
 end QEG.Gravity.Master
+
+/-! ## Version 3: no domination hypothesis, vector form of the irrelevant step -/
+
+namespace QEG.Gravity.Master
+
+open QEG.Gravity
+
+/-- The Schur correction stays below a quarter of the running trace mass when the mixing bound
+carries an extra factor `ζ` with `2ζ²(1-B₀) ≤ 3(1-2B₀)`. -/
+theorem schur_quarter_zeta (K B₀ μ₀ Bn μn ζ : ℝ) (hK : 0 ≤ K) (h5 : 5 * B₀ < 1) (_hB0 : 0 ≤ B₀)
+    (hsmall : 4 * K * B₀ ^ 2 < (1 - B₀) * μ₀) (hBn : Bn ≤ 2 * B₀)
+    (hBn2 : Bn ^ 2 ≤ 2 * ζ ^ 2 * B₀ ^ 2) (hζ : 2 * ζ ^ 2 * (1 - B₀) ≤ 3 * (1 - 2 * B₀))
+    (hμ : 3 * μ₀ ≤ μn) :
+    K * Bn ^ 2 / (1 - Bn) ≤ μn / 4 := by
+  have hden : 0 < 1 - Bn := by linarith
+  rw [div_le_iff₀ hden]
+  have hμ₀ : 0 ≤ μ₀ := by nlinarith
+  have e1 : K * Bn ^ 2 ≤ 2 * ζ ^ 2 * K * B₀ ^ 2 := by nlinarith
+  have e2 : 2 * ζ ^ 2 * K * B₀ ^ 2 ≤ ζ ^ 2 * ((1 - B₀) * μ₀) / 2 := by
+    nlinarith [sq_nonneg ζ]
+  have e3 : ζ ^ 2 * ((1 - B₀) * μ₀) / 2 ≤ 3 / 4 * (1 - 2 * B₀) * μ₀ := by nlinarith
+  have e4 : 3 / 4 * (1 - 2 * B₀) * μ₀ ≤ μn / 4 * (1 - Bn) := by nlinarith
+  linarith
+
+open Finset in
+/-- Mass growth through the scale range with the `ζ`-corrected mixing bound. -/
+theorem mass_growth_upto_zeta (μ c B : ℕ → ℝ) (K B₀ ζ : ℝ) (hK : 0 ≤ K) (N : ℕ)
+    (h5 : 5 * B₀ < 1) (hB0nn : 0 ≤ B₀) (hsmall : 4 * K * B₀ ^ 2 < (1 - B₀) * μ 0) (hμ0 : 0 ≤ μ 0)
+    (hζ : 2 * ζ ^ 2 * (1 - B₀) ≤ 3 * (1 - 2 * B₀))
+    (hB0 : B 0 = B₀) (hB : ∀ n ≤ N, B n ≤ 2 * B₀) (hB2 : ∀ n ≤ N, B n ^ 2 ≤ 2 * ζ ^ 2 * B₀ ^ 2)
+    (hstep : ∀ n ≤ N, 4 * (μ n - c n) ≤ μ (n + 1))
+    (hc : ∀ n ≤ N, c n ≤ K * B n ^ 2 / (1 - B n)) :
+    ∀ n ≤ N + 1, 3 ^ n * μ 0 ≤ μ n := by
+  intro n
+  induction n with
+  | zero => intro _; simp
+  | succ n ih =>
+    intro hn
+    have ih' := ih (by omega)
+    have hq : c n ≤ μ n / 4 := by
+      refine (hc n (by omega)).trans ?_
+      rcases Nat.eq_zero_or_pos n with h | h
+      · subst h
+        rw [hB0]
+        have hden : 0 < 1 - B₀ := by linarith
+        rw [div_le_iff₀ hden]
+        nlinarith
+      · have h3 : (3 : ℝ) ≤ 3 ^ n := by
+          calc (3 : ℝ) = 3 ^ 1 := by norm_num
+            _ ≤ 3 ^ n := pow_le_pow_right₀ (by norm_num) h
+        have hμn : 3 * μ 0 ≤ μ n := le_trans (by nlinarith) ih'
+        exact schur_quarter_zeta K B₀ (μ 0) (B n) (μ n) ζ hK h5 hB0nn hsmall (hB n (by omega))
+          (hB2 n (by omega)) hζ hμn
+    have h1 := hstep n (by omega)
+    calc 3 ^ (n + 1) * μ 0 = 3 * (3 ^ n * μ 0) := by ring
+      _ ≤ 3 * μ n := by linarith
+      _ ≤ μ (n + 1) := by linarith
+
+/-- The mixing bound with an upper envelope `g_up ≤ ζ g₀`. -/
+theorem BN_window_zeta {K Y2 Y3 Y4 c nN g₀ g_up g_lo ζ : ℝ} (hK : 0 ≤ K) (hY2 : 0 ≤ Y2)
+    (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4) (hc : 0 < c) (hn : 0 ≤ nN) (hg₀ : 0 < g₀) (hζ : 1 ≤ ζ)
+    (hup0 : 0 ≤ g_up) (hup : g_up ≤ ζ * g₀) (hlo : g₀ / 2 ≤ g_lo) :
+    Mixing.BN K Y2 Y3 Y4 c nN g_up g_lo ≤ ζ * (Real.sqrt 2 * Mixing.BN K Y2 Y3 Y4 c nN g₀ g₀) := by
+  have hg : g_up / ζ ≤ g₀ := by rw [div_le_iff₀ (by linarith)]; linarith
+  have hw := Mixing.BN_window (g_up := g_up / ζ) hK hY2 hY3 hY4 hc hn hg₀
+    (div_nonneg hup0 (by linarith)) hg hlo
+  have e : Mixing.BN K Y2 Y3 Y4 c nN g_up g_lo = ζ * Mixing.BN K Y2 Y3 Y4 c nN (g_up / ζ) g_lo := by
+    unfold Mixing.BN; field_simp
+  rw [e]
+  exact mul_le_mul_of_nonneg_left hw (by linarith)
+
+/-- **Master theorem, flow sector (v3).** No domination hypothesis on the quartic remainder: the
+remainder is bounded by a relative `η` in both directions and its accumulated effect enters
+through `ζ ≥ (1+η)^{N+1}`. The irrelevant step is derived from the vector form of the block map
+(diagonal linear part `≤ 1/4`, generated source bounded by the Schur remainder). -/
+theorem master_flow_v3
+    -- quartics [derived: `QuarticBeta.beta_relative`, `drift_constant`; the relative bound `η`
+    -- of the degree-three remainder is Paper V, eq. `qegalphaeta3`]
+    (u : Fin 3 → ℕ → ℝ) (δ η ζ : ℝ) (hδ : 0 ≤ δ) (hη : 0 ≤ η) (hu : ∀ i, 0 < u i 0)
+    (hustep : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
+      ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n * (1 + η))
+    (N : ℕ) (hN : (N + 1 : ℕ) * (δ + η) ≤ 1 / 2) (hζη : (1 + η) ^ (N + 1) ≤ ζ)
+    (hζ2 : ζ ≤ 11 / 10)
+    -- the explicit retained–fast bound `B_N` [definition: Paper V eq. BN]
+    (Kp Y2 Y3 Y4 c nN g₀ : ℝ) (hKp : 0 ≤ Kp) (hY2 : 0 ≤ Y2) (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4)
+    (hc : 0 < c) (hnN : 0 ≤ nN) (hg₀ : 0 < g₀)
+    -- trace flow [derived: `CanonicalStep.canonical_scaling`, `tadpole_nonneg`]
+    (μ t s : ℕ → ℝ) (K : ℝ) (hK : 0 ≤ K)
+    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n, 0 ≤ t n)
+    -- Schur correction [derived: `Sandwich.schur_sandwich`; `𝔎` is the extraction norm]
+    (hs : ∀ n, |s n| ≤ K * Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ^ 2)
+    -- small-cell condition [derived at the carrier point: `master_carrier_point`]
+    (h5 : 10 * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ < 1)
+    (hsmall : 4 * K * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2 <
+      (1 - Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) * μ 0) (hμ0 : 0 ≤ μ 0)
+    -- irrelevant coordinates in vector form [derived: `Irrelevant.irrelevant_lipschitz`,
+    -- `engineering_diag`; source = Schur remainder, extraction norm `C`]
+    {ι : Type*} [Fintype ι] (R : ℕ → ι → ℝ) (J : ι → ℝ) (hJ : ∀ k, |J k| ≤ 1 / 4)
+    (G : ℕ → ι → ℝ) (hR : ∀ n, R (n + 1) = (fun k => J k * R n k) + G n) (C : ℝ) (hC : 0 ≤ C)
+    (hG : ∀ n, ‖G n‖ ≤ C * Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ^ 2) :
+    (∀ n ≤ N + 1, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ ζ * u i 0) ∧
+    (∀ n ≤ N + 1, Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) ≤
+      2 * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) ∧
+    (∀ n ≤ N + 1, 3 ^ n * μ 0 ≤ μ n) ∧
+    (∀ n ≤ N + 1, ‖R n‖ ≤ ‖R 0‖ / 4 ^ n + 80 / 9 * C * Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2) := by
+  set B : ℕ → ℝ := fun n => Mixing.BN Kp Y2 Y3 Y4 c nN (gUp u g₀ n) (gLo u g₀ n) with hBdef
+  set B₀ := Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ with hB₀def
+  have hs2 : Real.sqrt 2 ≤ 2 := by
+    rw [show (2 : ℝ) = Real.sqrt 4 by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+    exact Real.sqrt_le_sqrt (by norm_num)
+  have hζ1 : 1 ≤ ζ := le_trans (one_le_pow₀ (by linarith)) hζη
+  have hζpow : ∀ n ≤ N + 1, (1 + η) ^ n ≤ ζ := fun n hn =>
+    (pow_le_pow_right₀ (by linarith) hn).trans hζη
+  have hζle2 : (1 + η) ^ (N + 1) ≤ 2 := hζη.trans (by linarith)
+  -- (a) the quartic window
+  have hNr : ((N + 1 : ℕ) : ℝ) * (δ + η) ≤ 1 / 2 := hN
+  have hwin0 := QuarticBeta.quartic_window u δ η hδ hη hu hustep (N + 1) hNr hζle2
+  have hpow : ∀ n ≤ N + 1, (1 : ℝ) / 2 ≤ (1 - (δ + η)) ^ n := by
+    intro n hn
+    have hnr : (n : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by exact_mod_cast hn
+    have hd : δ + η ≤ 1 / 2 := by
+      have : (1 : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos N
+      nlinarith
+    have b1 : 1 + (n : ℝ) * (-(δ + η)) ≤ (1 + -(δ + η)) ^ n := one_add_mul_le_pow (by linarith) n
+    have : (n : ℝ) * (δ + η) ≤ 1 / 2 := by nlinarith
+    rw [sub_eq_add_neg]; nlinarith
+  have hwin : ∀ n ≤ N + 1, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ ζ * u i 0 := by
+    intro n hn i
+    obtain ⟨lo, hi⟩ := hwin0 n hn i
+    have hp := hu i
+    have h12 := hpow n hn
+    have hz := hζpow n hn
+    exact ⟨by nlinarith, by nlinarith⟩
+  -- (b) envelopes
+  have hrat : ∀ n ≤ N + 1, ∀ i, 1 / 2 ≤ ratio u i n ∧ ratio u i n ≤ ζ := by
+    intro n hn i
+    have hp := hu i
+    obtain ⟨lo, hi⟩ := hwin n hn i
+    unfold ratio
+    constructor
+    · rw [le_div_iff₀ hp]; linarith
+    · rw [div_le_iff₀ hp]; exact hi
+  have henv : ∀ n ≤ N + 1, 0 ≤ gUp u g₀ n ∧ gUp u g₀ n ≤ ζ * g₀ ∧ g₀ / 2 ≤ gLo u g₀ n := by
+    intro n hn
+    have r0 := hrat n hn 0
+    have r1 := hrat n hn 1
+    have r2 := hrat n hn 2
+    unfold gUp gLo
+    refine ⟨?_, ?_, ?_⟩
+    · have : 0 ≤ max (max (ratio u 0 n) (ratio u 1 n)) (ratio u 2 n) :=
+        le_trans (by linarith [r0.1]) (le_max_of_le_left (le_max_left _ _))
+      positivity
+    · have : max (max (ratio u 0 n) (ratio u 1 n)) (ratio u 2 n) ≤ ζ :=
+        max_le (max_le r0.2 r1.2) r2.2
+      nlinarith
+    · have : 1 / 2 ≤ min (min (ratio u 0 n) (ratio u 1 n)) (ratio u 2 n) :=
+        le_min (le_min r0.1 r1.1) r2.1
+      nlinarith
+  -- (c) mixing
+  have hB₀nn : 0 ≤ B₀ := by simp only [hB₀def, Mixing.BN, Mixing.U2]; positivity
+  have hBN : ∀ n ≤ N + 1, B n ≤ ζ * (Real.sqrt 2 * B₀) := by
+    intro n hn
+    obtain ⟨e0, e1, e2⟩ := henv n hn
+    exact BN_window_zeta hKp hY2 hY3 hY4 hc hnN hg₀ hζ1 e0 e1 e2
+  have hBnn : ∀ n ≤ N + 1, 0 ≤ B n := by
+    intro n hn
+    obtain ⟨e0, -, -⟩ := henv n hn
+    simp only [hBdef, Mixing.BN, Mixing.U2]
+    positivity
+  have hs32 : Real.sqrt 2 ≤ 3 / 2 := by
+    rw [show (3 / 2 : ℝ) = Real.sqrt (9 / 4) by
+      rw [show (9 / 4 : ℝ) = (3 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+    exact Real.sqrt_le_sqrt (by norm_num)
+  have hζs : ζ * Real.sqrt 2 ≤ 2 := by nlinarith [Real.sqrt_nonneg 2]
+  have hB2 : ∀ n ≤ N + 1, B n ≤ 2 * B₀ := fun n hn => (hBN n hn).trans (by nlinarith)
+  have hBsq : ∀ n ≤ N + 1, B n ^ 2 ≤ 2 * ζ ^ 2 * B₀ ^ 2 := by
+    intro n hn
+    have : B n ^ 2 ≤ (ζ * (Real.sqrt 2 * B₀)) ^ 2 := pow_le_pow_left₀ (hBnn n hn) (hBN n hn) 2
+    calc B n ^ 2 ≤ (ζ * (Real.sqrt 2 * B₀)) ^ 2 := this
+      _ = 2 * ζ ^ 2 * B₀ ^ 2 := by rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num)]; ring
+  have hζc : 2 * ζ ^ 2 * (1 - B₀) ≤ 3 * (1 - 2 * B₀) := by
+    have : ζ ^ 2 ≤ 121 / 100 := by nlinarith
+    nlinarith
+  -- (d) mass growth
+  have h5' : 5 * B₀ < 1 := by linarith
+  have hmass : ∀ n ≤ N + 1, 3 ^ n * μ 0 ≤ μ n := by
+    refine mass_growth_upto_zeta μ (fun n => K * B n ^ 2 / (1 - B n)) B K B₀ ζ hK N h5' hB₀nn hsmall
+      hμ0 hζc ?_ (fun n hn => hB2 n (by omega)) (fun n hn => hBsq n (by omega)) ?_
+      (fun _ _ => le_rfl)
+    · simp only [hBdef, hB₀def]
+      have e : gUp u g₀ 0 = g₀ ∧ gLo u g₀ 0 = g₀ := by
+        have h : ∀ i, ratio u i 0 = 1 := fun i => div_self (hu i).ne'
+        simp [gUp, gLo, h]
+      rw [e.1, e.2]
+    · intro n hn
+      have hB1 : 0 < 1 - B n := by linarith [hB2 n (by omega)]
+      have hle1 : 1 - B n ≤ 1 := by linarith [hBnn n (by omega)]
+      have hsn : |s n| ≤ K * B n ^ 2 / (1 - B n) := by
+        refine (hs n).trans ?_
+        rw [le_div_iff₀ hB1]
+        nlinarith [mul_nonneg hK (sq_nonneg (B n))]
+      exact CanonicalStep.trace_mass_step (μ n) (μ (n + 1)) (t n) (s n) K (B n) (hflow n) (ht n) hsn
+  -- (e) the irrelevant step from the vector form
+  have hlin : ∀ x : ι → ℝ, ‖(fun k => J k * x k)‖ ≤ ‖x‖ / 4 := by
+    intro x
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
+    rw [Real.norm_eq_abs, abs_mul]
+    have := norm_le_pi_norm x k
+    rw [Real.norm_eq_abs] at this
+    calc |J k| * |x k| ≤ 1 / 4 * ‖x‖ := by
+          gcongr
+          exact hJ k
+      _ = ‖x‖ / 4 := by ring
+  have hr : ∀ n ≤ N + 1, ‖R (n + 1)‖ ≤ ‖R n‖ / 4 + C * (B n ^ 2 / (1 - B n)) := by
+    intro n hn
+    rw [hR n]
+    have hB1 : 0 < 1 - B n := by linarith [hB2 n hn]
+    have hle1 : 1 - B n ≤ 1 := by linarith [hBnn n hn]
+    calc ‖(fun k => J k * R n k) + G n‖ ≤ ‖(fun k => J k * R n k)‖ + ‖G n‖ := norm_add_le _ _
+      _ ≤ ‖R n‖ / 4 + C * B n ^ 2 := add_le_add (hlin _) (hG n)
+      _ ≤ ‖R n‖ / 4 + C * (B n ^ 2 / (1 - B n)) := by
+          gcongr
+          rw [le_div_iff₀ hB1]
+          nlinarith [sq_nonneg (B n)]
+  -- iterate up to `N + 1`, continuing the sequence beyond `N + 1` by pure contraction
+  set r' : ℕ → ℝ := fun n => if n ≤ N + 1 then ‖R n‖ else ‖R (N + 1)‖ / 4 ^ (n - (N + 1))
+    with hr'
+  set B' : ℕ → ℝ := fun n => if n ≤ N then B n else 0 with hB'
+  have hstep' : ∀ n, r' (n + 1) ≤ r' n / 4 + C * (B' n ^ 2 / (1 - B' n)) := by
+    intro n
+    rcases Nat.lt_or_ge n (N + 1) with h | h
+    · have h1 : n + 1 ≤ N + 1 := h
+      have h2 : n ≤ N + 1 := by omega
+      have h3 : n ≤ N := by omega
+      simp only [hr', hB', if_pos h1, if_pos h2, if_pos h3]
+      exact hr n (by omega)
+    · have h1 : ¬ (n + 1 ≤ N + 1) := by omega
+      simp only [hr', hB', if_neg h1, if_neg (show ¬ n ≤ N by omega)]
+      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, div_one,
+        mul_zero, add_zero]
+      rcases Nat.eq_or_lt_of_le h with h' | h'
+      · subst h'
+        simp
+      · simp only [if_neg (show ¬ n ≤ N + 1 by omega)]
+        rw [show n + 1 - (N + 1) = (n - (N + 1)) + 1 by omega, pow_succ]
+        rw [div_div]
+  have hfloor := irrelevant_floor_upto r' B' C B₀ hC hB₀nn N h5'
+    (fun n hn => by simp only [hB', if_pos hn]; exact hBnn n (by omega))
+    (fun n hn => by simp only [hB', if_pos hn]; exact hB2 n (by omega)) hstep'
+  refine ⟨hwin, hB2, hmass, fun n hn => ?_⟩
+  have := hfloor n hn
+  have h0 : r' 0 = ‖R 0‖ := by simp [hr']
+  have hn' : r' n = ‖R n‖ := by simp [hr', hn]
+  rw [h0, hn'] at this
+  exact this
+
+end QEG.Gravity.Master
