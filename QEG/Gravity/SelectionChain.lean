@@ -18,7 +18,7 @@ spectral return. This file derives them from the principle of generation of Pape
   `1/m` on every line.
 * `shell_card_generated`, `shell_equiangular_generated`: the cardinality bound `m ≥ 6` and the
   equiangularity `(u_a·u_b)² = 1/5` for Hessian-exact shells with physical weights.
-* `odd_moment_vanishes`: under unmarked reversal (Prop. 3.6, `physical_even`) every odd moment of
+* `odd_moment_vanishes`: under unmarked reversal (Lemma 3.13, `physical_even`) every odd moment of
   a physical weight on a reversal-closed configuration vanishes, so the shell is a configuration
   of lines.
 * `source_unit`: the unit source direction is the normalized minimum-storage section, and every
