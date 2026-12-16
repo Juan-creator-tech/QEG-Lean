@@ -948,3 +948,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.LambdaChain.spack_range
 #print axioms QEG.Gravity.LambdaChain.lambda_range
 #print axioms QEG.Gravity.LambdaChain.carrier_from_alpha
+#print axioms QEG.Gravity.Packing.simplex_entries
+#print axioms QEG.Gravity.Packing.shell_equiangular
+#print axioms QEG.Gravity.Packing.gram4_det
+#print axioms QEG.Gravity.Packing.det_equal4
+#print axioms QEG.Gravity.Packing.contour_separations
+#print axioms QEG.Gravity.Packing.contour_ratio
+#print axioms QEG.Gravity.Packing.haar_density
+#print axioms QEG.Gravity.Packing.packing_depth
+#print axioms QEG.Gravity.Packing.caliper_of_squares
+#print axioms QEG.Gravity.Packing.cube_character
+#print axioms QEG.Gravity.Packing.cube_remainder
+#print axioms QEG.Gravity.Packing.lambda_range_robust

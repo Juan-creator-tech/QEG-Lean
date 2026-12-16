@@ -50,7 +50,11 @@ public import Mathlib
 15. `self_consistent_orbit`, `self_consistent_carrier`: the self-consistent pole orbit;
 16. `lambda_identity`, `phi_range`, `spack_range`, `lambda_range`, `carrier_from_alpha`: the
    local quartic coupling in closed form and the carrier point from `α`;
-17. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
+17. `simplex_entries`, `shell_equiangular`, `gram4_det`, `det_equal4`, `contour_separations`,
+   `contour_ratio`, `haar_density`, `packing_depth`, `caliper_of_squares`, `cube_character`,
+   `cube_remainder`, `lambda_range_robust`: the packing depth `log(1+√5)` from the least exact
+   cubature of the carrier Hessian, the returned cube character and the robust quartic window;
+18. `master_flow_v2`, `master_flow_v3`, `master_kinematic`, `master_carrier_point`: the master
    theorems.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
@@ -981,6 +985,131 @@ theorem carrier_from_alpha (α a x K η : ℝ) (hα1 : 7.29e-3 ≤ α) (hα2 : �
   sorry
 
 end QEG.Gravity.LambdaChain
+
+
+
+
+namespace QEG.Gravity.Packing
+
+open Real Finset
+
+/-- Euclidean dot product on `ℝ³`. -/
+def dot (u v : Fin 3 → ℝ) : ℝ := ∑ i, u i * v i
+
+/-- Directional readout `s_n(S) = nᵢ S_{ij} nⱼ`. -/
+def rd (n : Fin 3 → ℝ) (S : Fin 3 → Fin 3 → ℝ) : ℝ := ∑ i, ∑ j, n i * S i j * n j
+
+/-- Trace. -/
+def tr (S : Fin 3 → Fin 3 → ℝ) : ℝ := ∑ i, S i i
+
+/-- Frobenius pairing. -/
+def frob (A B : Fin 3 → Fin 3 → ℝ) : ℝ := ∑ i, ∑ j, A i j * B i j
+
+/-- Traceless projector `Q(n) = n nᵀ - I/3`. -/
+noncomputable def Qm (n : Fin 3 → ℝ) : Fin 3 → Fin 3 → ℝ := fun i j => n i * n j - if i = j then 1 / ((3 : ℕ) : ℝ) else 0
+
+/-- Symmetric unit pair `e_i e_jᵀ + e_j e_iᵀ`. -/
+def Eij (i j : Fin 3) : Fin 3 → Fin 3 → ℝ :=
+  fun k l => (if k = i ∧ l = j then 1 else 0) + (if k = j ∧ l = i then 1 else 0)
+
+/-- Equality case of the simplex bound: six numbers with `x_b = 2/3`, sum `0` and sum of
+squares `8/15` have every other entry equal to `-2/15`. -/
+theorem simplex_entries (x : Fin 6 → ℝ) (b : Fin 6) (hb : x b = 2 / 3) (hs : ∑ a, x a = 0)
+    (hq : ∑ a, x a ^ 2 = 8 / 15) : ∀ a, a ≠ b → x a = -2 / 15 := by
+  sorry
+
+/-- **Least shell: equiangular lines.** Six unit lines whose equal-weighted readouts reproduce
+the rank-two carrier Hessian, `(1/6) Σ_a s_{u_a}(S) s_{u_a}(T) = (tr S tr T + 2 tr(ST))/15` for
+all symmetric `S, T`, satisfy `|u_a · u_b|² = 1/5` for `a ≠ b`. -/
+theorem shell_equiangular (u : Fin 6 → Fin 3 → ℝ) (hu : ∀ a, dot (u a) (u a) = 1)
+    (hH : ∀ S T : Fin 3 → Fin 3 → ℝ, (∀ i j, S i j = S j i) → (∀ i j, T i j = T j i) →
+      (1 / 6) * ∑ a, rd (u a) S * rd (u a) T = (tr S * tr T + 2 * frob S T) / 15) :
+    ∀ a b, a ≠ b → dot (u a) (u b) ^ 2 = 1 / 5 := by
+  sorry
+
+/-! ## The transverse contour -/
+
+/-- Orthogonal projection onto `n₀^⊥`. -/
+def proj (n0 v : Fin 3 → ℝ) : Fin 3 → ℝ := fun i => v i - dot v n0 * n0 i
+
+/-- Squared separation of the contour points `s π_⊥ u_a` and `t π_⊥ u_b`. -/
+def sep (n0 : Fin 3 → ℝ) (u : Fin 5 → Fin 3 → ℝ) (a b : Fin 5) (s t : ℝ) : ℝ :=
+  dot (fun i => s * proj n0 (u a) i - t * proj n0 (u b) i)
+    (fun i => s * proj n0 (u a) i - t * proj n0 (u b) i)
+
+/-- Four vectors of `ℝ³` have a singular Gram matrix. -/
+theorem gram4_det (w : Fin 4 → Fin 3 → ℝ) :
+    Matrix.det (Matrix.of fun i j => dot (w i) (w j)) = 0 := by
+  sorry
+
+theorem det_equal4 (g : ℝ) :
+    Matrix.det (!![1, g, g, g; g, 1, g, g; g, g, 1, g; g, g, g, 1] : Matrix (Fin 4) (Fin 4) ℝ)
+      = (1 - g) ^ 3 * (1 + 3 * g) := by
+  sorry
+
+/-- **Transverse contour.** For a unit axis `n₀` and five unit lines `u_a` with
+`|u_a · n₀|² = |u_a · u_b|² = 1/5` (the non-axial lines of the least shell), every separation of
+distinct points of the contour `{± π_⊥ u_a}` lies between `r₀² = 6/5 - 2√5/5` and
+`r_c² = 16/5`, and both values are attained. -/
+theorem contour_separations (n0 : Fin 3 → ℝ) (u : Fin 5 → Fin 3 → ℝ) (hn : dot n0 n0 = 1)
+    (hu : ∀ a, dot (u a) (u a) = 1) (hax : ∀ a, dot (u a) n0 ^ 2 = 1 / 5)
+    (hab : ∀ a b, a ≠ b → dot (u a) (u b) ^ 2 = 1 / 5) :
+    (∀ (a b : Fin 5) (s t : ℝ), s ^ 2 = 1 → t ^ 2 = 1 → (a ≠ b ∨ s ≠ t) →
+      6 / 5 - 2 * √5 / 5 ≤ sep n0 u a b s t ∧ sep n0 u a b s t ≤ 16 / 5) ∧
+    sep n0 u 0 0 1 (-1) = 16 / 5 ∧
+    (∃ (a b : Fin 5) (s t : ℝ), s ^ 2 = 1 ∧ t ^ 2 = 1 ∧ a ≠ b ∧ sep n0 u a b s t = 6 / 5 - 2 * √5 / 5) := by
+  sorry
+
+/-- **Caliper-to-aperture ratio.** `r_c² = (1 + √5)² r₀²`. -/
+theorem contour_ratio : (16 : ℝ) / 5 = (1 + √5) ^ 2 * (6 / 5 - 2 * √5 / 5) := by
+  sorry
+
+/-! ## Scale measure and depth -/
+
+/-- **Haar density.** A scale density `g` invariant under dilations, `t g(t r) = g(r)`, and
+normalized on the length generator `D = r ∂_r` at `r = 1`, is `g(r) = 1/r`. -/
+theorem haar_density (g : ℝ → ℝ) (hinv : ∀ t r, 0 < t → 0 < r → t * g (t * r) = g r)
+    (hD : g 1 = 1) : ∀ r, 0 < r → g r = 1 / r := by
+  sorry
+
+/-- **The packing depth.** With `r_c = (1 + √5) r₀`, the Haar depth of `[r₀, r_c]` is
+`log(1 + √5)`. -/
+theorem packing_depth (r0 rc : ℝ) (h0 : 0 < r0) (hc : rc = (1 + √5) * r0) :
+    ∫ r in r0..rc, 1 / r = Real.log (1 + √5) := by
+  sorry
+
+/-- Ratio form: if `r_c² = 16/5` and `r₀² = 6/5 - 2√5/5` (positive lengths), then
+`r_c = (1 + √5) r₀`. -/
+theorem caliper_of_squares (r0 rc : ℝ) (h0 : 0 < r0) (hc0 : 0 < rc)
+    (hr0 : r0 ^ 2 = 6 / 5 - 2 * √5 / 5) (hrc : rc ^ 2 = 16 / 5) : rc = (1 + √5) * r0 := by
+  sorry
+
+/-! ## The returned cube character -/
+
+/-- **Second-order cube character.** `q₃ = 1 + α/(1 + 7α + 12α²)` equals
+`1 + α - 7α² + (37α³ + 84α⁴)/(1 + 7α + 12α²)`. -/
+theorem cube_character (α : ℝ) (hα : 0 ≤ α) :
+    1 + α / (1 + 7 * α + 12 * α ^ 2)
+      = 1 + α - 7 * α ^ 2 + (37 * α ^ 3 + 84 * α ^ 4) / (1 + 7 * α + 12 * α ^ 2) := by
+  sorry
+
+/-- The cube remainder at the carrier point is below `1.5·10⁻⁵`. -/
+theorem cube_remainder (α : ℝ) (hα0 : 0 ≤ α) (hα : α ≤ 7.30e-3) :
+    0 ≤ (37 * α ^ 3 + 84 * α ^ 4) / (1 + 7 * α + 12 * α ^ 2) ∧
+    (37 * α ^ 3 + 84 * α ^ 4) / (1 + 7 * α + 12 * α ^ 2) ≤ 1.5e-5 := by
+  sorry
+
+/-- **Robust quartic window.** For any returned factor `1 - 7α² + δ` with `|δ| ≤ 1.5·10⁻⁵`,
+`λ = 1/(4π c⁵ S_pack² (1 - 7α² + δ)²)` lies in `[2.3844, 2.3847]·10⁻⁴⁴`. -/
+theorem lambda_range_robust (α δ : ℝ) (hα1 : 7.29e-3 ≤ α) (hα2 : α ≤ 7.30e-3)
+    (hδ : |δ| ≤ 1.5e-5) :
+    2.3844e-44 ≤
+      1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2 + δ) ^ 2) ∧
+    1 / (4 * π * (299792458 : ℝ) ^ 5 * Real.log (1 + √5) ^ 2 * (1 - 7 * α ^ 2 + δ) ^ 2)
+      ≤ 2.3847e-44 := by
+  sorry
+
+end QEG.Gravity.Packing
 
 
 

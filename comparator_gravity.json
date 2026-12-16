@@ -90,7 +90,19 @@
     "QEG.Gravity.LambdaChain.phi_range",
     "QEG.Gravity.LambdaChain.spack_range",
     "QEG.Gravity.LambdaChain.lambda_range",
-    "QEG.Gravity.LambdaChain.carrier_from_alpha"
+    "QEG.Gravity.LambdaChain.carrier_from_alpha",
+    "QEG.Gravity.Packing.simplex_entries",
+    "QEG.Gravity.Packing.shell_equiangular",
+    "QEG.Gravity.Packing.gram4_det",
+    "QEG.Gravity.Packing.det_equal4",
+    "QEG.Gravity.Packing.contour_separations",
+    "QEG.Gravity.Packing.contour_ratio",
+    "QEG.Gravity.Packing.haar_density",
+    "QEG.Gravity.Packing.packing_depth",
+    "QEG.Gravity.Packing.caliper_of_squares",
+    "QEG.Gravity.Packing.cube_character",
+    "QEG.Gravity.Packing.cube_remainder",
+    "QEG.Gravity.Packing.lambda_range_robust"
   ],
   "definition_names": [],
   "permitted_axioms": [
