@@ -184,7 +184,14 @@
     "QEG.Gravity.StorageDomain.ultralocal_storage",
     "QEG.Gravity.StorageDomain.storage_refinement",
     "QEG.Gravity.StorageDomain.storage_profile",
-    "QEG.Gravity.StorageDomain.uniform_profile_unique"
+    "QEG.Gravity.StorageDomain.uniform_profile_unique",
+    "QEG.Gravity.Atlas.endpoint_form",
+    "QEG.Gravity.Atlas.flips_reach",
+    "QEG.Gravity.Atlas.closed_flips_univ",
+    "QEG.Gravity.Atlas.walsh_factor",
+    "QEG.Gravity.Atlas.chi_sum",
+    "QEG.Gravity.Atlas.walsh_orthogonal",
+    "QEG.Gravity.Atlas.atlas_generator"
   ],
   "definition_names": [],
   "permitted_axioms": [

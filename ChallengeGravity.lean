@@ -66,7 +66,10 @@ public import Mathlib
    `third_order_bound`, `diag_support`, `shift_support`, `schur_test`, `third_order_carrier`: the
    third-order Feshbach remainder on the whole fast space from the positivity of the quartic;
 21. `ultralocal_storage`, `storage_refinement`, `storage_profile`, `uniform_profile_unique`: the
-   square-integrable domain of the order-zero storage from the principle of generation.
+   square-integrable domain of the order-zero storage from the principle of generation;
+22. `endpoint_form`, `flips_reach`, `closed_flips_univ`, `walsh_factor`, `chi_sum`,
+   `walsh_orthogonal`, `atlas_generator`: the tensor-product atlas of the primitive incidences and
+   its generator from the endpoint data and the principle of generation.
 
 Each statement is proved in `SolutionGravity.lean` from the full development, with no axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`.
@@ -2040,6 +2043,60 @@ theorem uniform_profile_unique (n : ℕ) (hn : 0 < n) (w : ℝ) (hw : 0 < w) (ρ
   sorry
 
 end QEG.Gravity.StorageDomain
+
+
+
+
+namespace QEG.Gravity.Atlas
+
+open Finset QEG.Gravity.Alpha
+
+/-- **Endpoint form.** On one endpoint pair, a quadratic form invariant under the endpoint
+exchange that vanishes on the constant vector is `(K f)(x) = a (f x - f x̄)`, `a = K₁₁`. -/
+theorem endpoint_form (K : Matrix Bool Bool ℝ) (hex : ∀ x y, K (!x) (!y) = K x y)
+    (hconst : ∀ x, K x true + K x false = 0) (f : Bool → ℝ) (x : Bool) :
+    K.mulVec f x = K true true * (f x - f (!x)) := by
+  sorry
+
+/-- Apply the exchange of the `i`-th endpoints when `b` is true. -/
+def flipIf (b : Bool) (i : Fin 3) (c : Fin 3 → Bool) : Fin 3 → Bool := if b then flipAt c i else c
+
+/-- **The three exchanges reach every cell.** -/
+theorem flips_reach (c d : Fin 3 → Bool) :
+    ∃ a b e : Bool, flipIf a 2 (flipIf b 1 (flipIf e 0 c)) = d := by
+  sorry
+
+/-- **A nonempty block closed under the exchanges is the whole cube.** -/
+theorem closed_flips_univ (S : Set (Fin 3 → Bool)) (hS : ∀ c ∈ S, ∀ i, flipAt c i ∈ S)
+    {c : Fin 3 → Bool} (hc : c ∈ S) (d : Fin 3 → Bool) : d ∈ S := by
+  sorry
+
+/-- One-direction character `(-1)^{s b}`. -/
+def chi (s b : Bool) : ℝ := if s && b then -1 else 1
+
+/-- **Tensor factorization.** The Walsh character is the product of the one-direction
+characters. -/
+theorem walsh_factor (σ c : Fin 3 → Bool) : walsh σ c = ∏ i, chi (σ i) (c i) := by
+  sorry
+
+theorem chi_sum (s t : Bool) : ∑ b, chi s b * chi t b = if s = t then 2 else 0 := by
+  sorry
+
+/-- **Orthogonality of the Walsh characters.** `Σ_c w_σ(c) w_τ(c) = 8 δ_{στ}`: the eight
+characters are an orthogonal basis of the functions on the cube, which are the tensor product of
+the functions on the three endpoint pairs. -/
+theorem walsh_orthogonal (σ τ : Fin 3 → Bool) :
+    ∑ c, walsh σ c * walsh τ c = if σ = τ then 8 else 0 := by
+  sorry
+
+/-- **Primitive generator on the atlas.** With incidence coefficients `κᵢ` physical before the
+directions are distinguished, `Σᵢ κᵢ (w_σ(c) - w_σ(cⁱ)) = 2κ|σ| w_σ(c)`. -/
+theorem atlas_generator (κ : Fin 3 → ℝ) (hphys : QEG.Physical (QEG.initialStage (Fin 3)) κ)
+    (σ c : Fin 3 → Bool) :
+    ∑ i, κ i * (walsh σ c - walsh σ (flipAt c i)) = 2 * κ 0 * (wt σ : ℝ) * walsh σ c := by
+  sorry
+
+end QEG.Gravity.Atlas
 
 
 

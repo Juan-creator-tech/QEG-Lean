@@ -1042,3 +1042,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.StorageDomain.storage_refinement
 #print axioms QEG.Gravity.StorageDomain.storage_profile
 #print axioms QEG.Gravity.StorageDomain.uniform_profile_unique
+#print axioms QEG.Gravity.Atlas.endpoint_form
+#print axioms QEG.Gravity.Atlas.flips_reach
+#print axioms QEG.Gravity.Atlas.closed_flips_univ
+#print axioms QEG.Gravity.Atlas.walsh_factor
+#print axioms QEG.Gravity.Atlas.chi_sum
+#print axioms QEG.Gravity.Atlas.walsh_orthogonal
+#print axioms QEG.Gravity.Atlas.atlas_generator
