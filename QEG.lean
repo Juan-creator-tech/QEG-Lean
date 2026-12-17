@@ -201,5 +201,7 @@ public import QEG.PaperV.Phenomenology
 public import QEG.PaperV.DarkSector
 public import QEG.PaperV.Cosmology
 public import QEG.PaperV.UV
+public import QEG.PaperV.Metrology
+public import QEG.PaperV.SupplementI
 
 @[expose] public section

@@ -49,10 +49,15 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   `Principle/GlobalSubstrate`). Economy is read on its stages and selects the noncommutative
   product with `ħ ≠ 0` as the primitive realization; the homogeneity of the symbols comes from
   its scale sector (`Principle/EconomyForced`, `Principle/ScaleSector`).
-- `QEG/PaperV/` — Paper V (first block): the dimensional chart, the finite-resolution
+- `QEG/PaperV/` — Paper V: the dimensional chart, the finite-resolution
   kinematics (refinement invariance, integral resolved action, fourth-jet projector, time charts,
-  frame similarity, blocking pole), and the vacuum and thermal laws (Casimir with `ζ(-3)`,
-  Bose integral `π⁴/15`, Stefan–Boltzmann, Wien, Compton).
+  frame similarity, blocking pole), the vacuum and thermal laws (Casimir with `ζ(-3)`,
+  Bose integral `π⁴/15`, Stefan–Boltzmann, Wien, Compton), the dark sector (low-strain
+  threshold, protected fast quanta, lepton partition), the cosmological memory and Bianchi
+  transfer, the gap–vacuum identity, the metrological syzygies, the carrier return subgroup,
+  the localized shell (rank-two Hessian exactness as a 5-design, `N_min = 12` attained by the
+  icosahedral lines, decagonal transverse shell, scale-Haar depth `log(1+√5)`), and a first
+  block of the Supplemental Material (Walsh gap, Gaussian blocking, csch shear core).
 - `QEG/PaperIII/` — Paper III, *Linear modal architecture and the constitutive constants of a
   single elastic carrier*: the degree ledger and normalized residues; the cube cochain complex,
   its spectra and the exact master responses `F_μ, F_E, F_B`; the second-depth operators

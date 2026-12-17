@@ -565,3 +565,32 @@ of Paper V.
 | Prop. 14.3, cosmological vacuum channel | `vacuum_channel`, `rotation_invariant_trace` |
 | Prop. 14.4, packing coordinate | `packing_coordinate` |
 | Thm. 14.5, Cor. 14.6, parity protection | `nonzero_character_odd`, `parity_selection` |
+
+## Paper V (second block): metrology, the action cell and the localized shell
+
+Statements of the metrological section of Paper V and of its Supplemental Material,
+by title. Modules `QEG/PaperV/Metrology.lean` and `QEG/PaperV/SupplementI.lean`.
+
+| Paper V | Lean |
+|---|---|
+| Cor., Maxwell master-response syzygy | `maxwell_syzygy` |
+| Prop., modal form of the two static force laws | `static_force_laws` |
+| Prop., torsional causal-cell chain | `torsional_chain` |
+| Thm., finite-resolution realization of the carrier return subgroup | `return_subgroup`, `return_subgroup_descent`, `returnCircle` |
+| Lemma, rank-two Hessian exactness is an antipodal spherical 5-design | `fourth_moment`, `second_moment`, `odd_vanish`, `hessian_five_design`, `doubled_iff` |
+| Thm., tight-design classification of the localized shell (bound, attainment, equiangularity of the equality case) | `tight_bound`, `ico_fourth`, `ico_exact`, `hessian_of_fourth`, `tight_equiangular` |
+| Thm., primitive-axis decagonal transverse shell; decagon radius and caliper | `decagon_angles`, `sin_pi_div_ten`, `decagon_circumradius`, `caliper_ratio` |
+| Thm., normalized scale-Haar depth; Prop., depth interval | `scale_haar_unique`, `packing_depth` |
+| Prop., localized action representation | `localized_phase_invariance` |
+| Prop., primitive residue identities | `primitive_residues` |
+| Prop., vacuum action-cell syzygies | `vacuum_cell_syzygies` |
+| Supp. Thm., exact Walsh diagonalization and quadratic character gap | `walsh_edge`, `walsh_parseval`, `walsh_gap` |
+| Supp. Prop., exact Gaussian block kernel (mass protection) | `blockKernel_zero` |
+| Supp. Thm., exact two-step Gaussian composition | `two_step_composition` |
+| Supp. Prop., exact shear–cosmological ratio | `shear_cosmological_ratio` |
+| Supp. Thm., exact shear-dominated core profile | `csch_deriv`, `csch_deriv2`, `shear_profile`, `source_core_law` |
+| Supp. Thm., two-observable identifiability of `b` and `κ_V` | `shear_identifiability` |
+| Supp. Prop., trace-sector coercivity | `trace_coercivity` |
+| Supp. Thm., action-chart covariance of the Maxwell charge | `charge_chart_covariance` |
+| Supp. Prop., equivalent mechanical charts of the cosmological constant | `lambda_charts` |
+| Supp. Prop., common Gauss denominator of Coulomb and Newton forces | `gauss_denominator` |
