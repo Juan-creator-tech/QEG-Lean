@@ -476,3 +476,23 @@ substrate.
 | Homogeneity of a reading from the dilations (a continuous character of `ℝ₊` is a power) | `homogeneous_of_relation`, `char_rpow` | — |
 | Tensor symbol quadratic | `symbol_quadratic_of_relation`, `qeg_symbol_quadratic` | `hf` of `symbol_quadratic` |
 | `U` constant | `U_constant_of_relation`, `qeg_U_constant` | `hhom` of `U_constant_simple` (only rational dilations and continuity at the primitive zero are used) |
+
+## Composed chains and further readings
+
+`QEG/Principle/Compositions.lean` composes three chains whose links were proved separately;
+`QEG/Principle/ReadingsForced.lean` reads three more hypotheses on single substrates.
+
+| Statement | Theorem | Hypotheses discharged |
+|---|---|---|
+| Lapse-weighted source is a localized source, from relabelling invariance in the static field | `weighted_localized` | `cons_u`, `cons_i` and the force density of `LocalizedSource` (from `newtonian_force`) |
+| Free fall, exact: `½ a` less the stress along `a` per unit monopole | `free_fall_exact` | `hfa` of `free_fall` |
+| Free fall `½ a`, independent of the monopole, without stress along the field | `free_fall_composed` | as above |
+| Termwise weights from the weight `D - 2` of the action | `termwise_weights`, `field_action_weight` | `hkin`, `hpot`, `hsrc`, `hE` of `modal_weights` |
+| Modal weights of `m, K, J, E` | `modal_weights_composed` | as above |
+| Lorentz force density from the Euler–Lagrange equations on a plane wave | `maxwell_force_composed` | `hj` of `phase_stress_conservation` (from `maxwell_EL_iff`) |
+| Phase stress conserved without source | `phase_stress_conserved_composed` | as above |
+| Four-index tensors in the frame sector; physical ⇒ isotropic | `act4_act4`, `frame_isotropic` | `hC` of `linear_curvature_response` |
+| First curvature response is the scalar curvature, on `qegSubstrate` | `qeg_linear_curvature_response` | as above |
+| Unmarked section at a stage of the port substrate | `unmarked_section_stage` | `hinv` of `unmarked_section` |
+| Localized source from the relabelling substrate | `relab_physical`, `localizedSource_of_substrate` | `hphys` of `localizedSource_of_generation` |
+| No origin: a physical coefficient is constant | `homogeneous_coefficient_stage` | `h` of `homogeneous_coefficient` |

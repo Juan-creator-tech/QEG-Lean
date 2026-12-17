@@ -194,5 +194,7 @@ public import QEG.Principle.SubstrateChains
 public import QEG.Principle.ResidueForced
 public import QEG.Principle.ScaleSector
 public import QEG.Principle.EconomyForced
+public import QEG.Principle.Compositions
+public import QEG.Principle.ReadingsForced
 
 @[expose] public section
