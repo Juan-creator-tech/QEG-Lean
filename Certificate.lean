@@ -1122,3 +1122,18 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.von_laue
 #print axioms QEG.PaperIII.von_laue_decay
 #print axioms QEG.PaperIII.strict_decay
+-- The single-substrate principle and the forced identifications
+#print axioms QEG.Principle.SingleSubstrate.stage_antitone
+#print axioms QEG.Principle.SingleSubstrate.reversal_odd_zero
+#print axioms QEG.Principle.SingleSubstrate.dilation_weight_zero
+#print axioms QEG.Principle.pair_grade_selected
+#print axioms QEG.Principle.metric_forced
+#print axioms QEG.Principle.one_pole_selected
+#print axioms QEG.Principle.vacuum_selected
+#print axioms QEG.Principle.return_selected
+#print axioms QEG.Principle.cosmological_forced
+#print axioms QEG.Principle.action_unit_selected
+#print axioms QEG.Principle.born_forced
+#print axioms QEG.Principle.gluing_forced
+#print axioms QEG.Principle.endpoint_forced_cube
+#print axioms QEG.Principle.quarter_defect_selected

@@ -375,3 +375,29 @@ All 149 numbered statements of Paper III (`III_v20261127b_citas`, with the Born-
 | Cor 11.8 | Comparison-chart determinant--energy diagnostic | `PaperIII/ClosureAssembly` | `determinant_energy`, `determinant_energy_primitive` |
 | Prop 11.9 | Exact electromagnetic--thermal--gravity ladder | `PaperIII/ConstitutiveClosure` | `em_thermal_ladder`, `metric_thermal_rows`, `storage_readings` |
 | Thm 11.11 | Complete linear universal-constant closure | `PaperIII/ClosureAssembly` | `universal_closure`, `em_thermal_ladder`, `born_from_isotropy` |
+
+## The single-substrate principle and the forced identifications
+
+`QEG/Principle/SingleSubstrate.lean` formalizes the postulate of Paper I through the clauses
+(a)–(f) of its consequences. These form the structure `SingleSubstrate`: complete records ordered
+by changes, uniformity, accumulation of records, unmarked reversal and dilation without a ruler.
+Stages are stabilizers of complete records, and *physical* means fixed by every automorphism of
+the stage (clause (b)).
+
+An identification is `Forced` when exactly one candidate is physical and compatible, and
+`Selected` when exactly one candidate satisfies a closure predicate already derived from the
+principle; `MinimallyForced` adds the grade of clause (c).
+
+| Paper | Identification | Clause | Candidates | Compatibility | Theorem |
+|---|---|---|---|---|---|
+| Paper I | Pair grade of the primitive comparison | (c), (d), (f): minimal closure | grades `d ≥ 2` | classes determined by countable records | `pair_grade_selected` |
+| Paper I | Metric | (b), (e), (c) | symmetric bilinear forms | diagonal equal to the generated pair response | `metric_forced` |
+| Paper I | One pole | (c), (f): minimal closure on dilations | lengths of primitive realizations with a zero | primitive in the derived pole grading | `one_pole_selected` |
+| Paper I | Vacuum state | (a), (b), (c) | covariances | candidate and primitive at a stage preserving the recorded data | `vacuum_selected` |
+| Paper I | Spacetime dimension `D = 4` | (e): persistent return | transverse dimensions | a persistent return exists | `return_selected` |
+| Paper II | No cosmological term | (f): no dimensional ruler | cosmological coefficients | physical at the stage of a dilation-invariant record | `cosmological_forced` |
+| Paper II | One action unit | (a): one carrier | nonzero action units | central character agreeing near the identity | `action_unit_selected` |
+| Paper III | Born rule (Thm. 5.5) | (a), (b): stage of the prepared ray | outcome weights on projectors | nonnegative, additive, normalized, certain on the ray | `born_forced`, `born_generated` |
+| Paper III | Haar conditional expectation (Lemma 6.4) | (a), (b): stage of the phase cell | gluing rules | real-linear, identity on the unitary commutant | `stage_phase_top`, `gluing_forced` |
+| Paper III | Endpoint determination `J_∂` (Lemma S.endpoint-Green) | (a), (b): stage of the cube | 3 × 3 endpoint factors | positive, Green-normalized | `quarter_turns_mem`, `endpoint_forced_cube` |
+| Paper III | Second-depth torsional defect `15/16` (Thm. 8.28) | (e): conservative completion | aggregate Grams | Gram of a conservative completion of `T_g = I/4` | `quarter_defect_selected` |

@@ -179,5 +179,10 @@ public import QEG.PaperIII.TraceShear
 public import QEG.PaperIII.UniformDirections
 public import QEG.PaperIII.VonLaueDecay
 public import QEG.PaperIII.WeylCompleteness
+public import QEG.Principle.SingleSubstrate
+public import QEG.Principle.BornForced
+public import QEG.Principle.GluingForced
+public import QEG.Principle.EndpointForced
+public import QEG.Principle.PaperIForced
 
 @[expose] public section
