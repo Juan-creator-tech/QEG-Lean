@@ -1103,3 +1103,22 @@ public import QEG.UnificationMaster
 #print axioms QEG.Foundations.Kay.sq_root_unique
 #print axioms QEG.Foundations.Kay.kay_unique
 #print axioms QEG.Foundations.Kay.mode_unique
+-- Paper III: headline statements
+#print axioms QEG.PaperIII.Weyl.commutant_eq_scalars
+#print axioms QEG.PaperIII.Weyl.bicommutant_eq_univ
+#print axioms QEG.PaperIII.born_from_isotropy
+#print axioms QEG.PaperIII.prepared_mixture
+#print axioms QEG.PaperIII.completed_masters
+#print axioms QEG.PaperIII.Cube.endpoint_green
+#print axioms QEG.PaperIII.Cube.endpoint_unique
+#print axioms QEG.PaperIII.Cube.plaquette_variance
+#print axioms QEG.PaperIII.Cube.second_depth_census
+#print axioms QEG.PaperIII.Cube.quarter_defect
+#print axioms QEG.PaperIII.Cube.second_depth_bookkeeping
+#print axioms QEG.PaperIII.Phase.gluing_unique
+#print axioms QEG.PaperIII.Phase.gluing_positive
+#print axioms QEG.PaperIII.intertwiner_invariance
+#print axioms QEG.PaperIII.iterated_least
+#print axioms QEG.PaperIII.von_laue
+#print axioms QEG.PaperIII.von_laue_decay
+#print axioms QEG.PaperIII.strict_decay

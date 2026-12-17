@@ -218,3 +218,160 @@ with three kernels.
 | Liouville/Weyl | Harmonic `C²` function on `ℝ³` tending to zero at infinity vanishes; uniqueness of the static solution | `Liouville` | `second_deriv_nonpos_of_localMax`, `nonpos_of_harmonic_decay`, `harmonic_decay_eq_zero`, `static_unique` |
 | Lieb–Robinson | Locality of powers; `|exp(tA)ₓᵧ| ≤ (|t|M)^d/d! · e^{|t|M}`, uniform in the size | `LiebRobinson` | `pow_far`, `rowsum_pow`, `tail_bound`, `lieb_robinson`, `lieb_robinson_exp` |
 | Kay | Uniqueness of positive square roots; uniqueness of the positive-frequency complex structure on a finite family of modes; on a mode it is `J_freq` | `KayUniqueness` | `sq_root_unique`, `kay_unique`, `mode_unique` |
+
+## Paper III
+
+All 149 numbered statements of Paper III (`III_v20261127b_citas`, with the Born-rule revision of
+17/12/2026) are formalized. Module paths are relative to `QEG/`.
+
+| Statement | Title | Modules | Theorems |
+|---|---|---|---|
+| Prop 3.3 | Constitutive necessity inherited from primitive congruence | `PaperIII/DegreeLedger` | `no_sectoral_factor` |
+| Prop 3.5 | Coordinate invariance of normalized residues | `PaperIII/ActionResponse` | `residue_invariant`, `residue_chain_invariant`, `adjoint_convention_trivial` |
+| Thm 4.1 | Degree ledger | `PaperIII/DegreeLedger` | `degree_ledger` |
+| Thm 4.2 | Laboratory-dimension quotient behind the rank-one grading | `PaperII/DimensionCollapse`, `PaperII/DimensionCollapse` | `piQEG_basis`, `piQEG_ker` |
+| Thm 4.4 | Intrinsic/SI separation and typed-section covariance | `PaperIII/DegreeLedger` | `chart_rescaling`, `degree_zero_invariant` |
+| Prop 4.5 | Joint descent of state-dependent data | `PaperIII/DegreeLedger` | `no_sectoral_factor` |
+| Prop 4.6 | Universal torsional carrier response | `PaperIII/ActionResponse` | `symmetric_commutant_scalar`, `const_of_transitive` |
+| Lemma 4.7 | Primitive integral-character source is fixed by winding | `PaperIII/ActionResponse` | `circulation`, `circulation_fixes_source` |
+| Prop 4.8 | Carrier-distinguished primitive response circle | `PaperIII/ActionResponse` | `response_radius` |
+| Thm 4.10 | Hessian--canonical bridge and primitive action period | `PaperIII/ActionResponse` | `canonical_action`, `action_ge_area`, `action_eq_area_iff`, `hbar_eq_area` |
+| Cor 4.11 | Primitive action character and metrological covariance | `PaperIII/ActionResponse` | `action_ratio_covariant` |
+| Prop 5.1 | Completeness of the resolved Weyl event algebra | `PaperIII/WeylCompleteness`, `PaperIII/RecordsBorn` | `selfAdjoint_scalar`, `commutant_eq_scalars`, `bicommutant_eq_univ`, `spectral_plus_one` |
+| Prop 5.2 | Prepared-ray stabilizer of the resolved event algebra | `PaperIII/RecordsBorn` | `conj_hom`, `conj_orthogonal`, `conj_selfAdjoint`, `conj_prepared`, `pair_unitary`, `phase_align`, `stabilizer_transitive` |
+| Lemma 5.3 | A resolved record is determined by its projector | `PaperIII/RecordsBorn` | `record_frame_independent`, `spectral_plus_one` |
+| Lemma 5.4 | Prepared-record quotient and its scalar consequences | `PaperIII/RecordsBorn` | `rankOne_absorb`, `prepared_record_laws` |
+| Thm 5.5 | Unique positive scalarization: the Born rule | `PaperIII/BornIsotropy` | `born_from_isotropy` |
+| Cor 5.6 | Density-operator representation of prepared mixtures | `PaperIII/BornIsotropy` | `trace_mul_rankOne`, `prepared_mixture` |
+| Cor 5.7 | Local irreversibility of an exported record | `PaperIII/RecordsBorn` | `exported_record`, `local_commutes` |
+| Lemma 6.1 | Ordered-index Maxwell coefficient and Euler--Lagrange operator | `PaperIII/ResidueChain` | `ordered_index_coefficient`, `action_variation`, `stationary_iff` |
+| Cor 6.2 | Location of the carrier-to-phase factor | `PaperIII/ResidueChain` | `stationary_iff` |
+| Thm 6.3 | Closed-cell boundary-pair Hilbert structure | `PaperIII/ResidueChain` | `cross_term_vanishes` |
+| Lemma 6.4 | Exact gluing induces the Haar conditional expectation | `PaperIII/GluingMap`, `PaperIII/PartialCompletions` | `gluingMap`, `gluingMap_invariant`, `gluingMap_fix`, `gluingMap_idem`, `gluingMap_quarter`, `tracePairing_injective`, `tracePairing_surjective`, `gluing_unique`, `gluing_positive`, `gluing_bimodular` |
+| Cor 6.5 | Complex-line and phase-generator projectors | `PaperIII/ResidueChain` | `complex_line_projector`, `gluing_complex_line` |
+| Thm 6.6 | Carrier-to-phase quarter response; identity $\mathsf G_{1/4}$ | `PaperIII/PhaseCell` | `carrier_quarter` |
+| Lemma 6.7 | Coherent-frame contraction of the compact phase cell | `PaperIII/PhaseCell`, `PaperIII/FubiniStudy` | `frame_contraction`, `fubiniStudy`, `fubiniStudy_mass`, `fubiniStudy_sphere`, `fubiniStudy_unitary`, `fubiniStudy_frame` |
+| Prop 6.9 | Unit-flux residue |  | `fundamental_solution`, `static_potential_solves` |
+| Prop 6.10 | One-boundary character of the primitive localized storage channel | `PaperIII/ResidueChain` | `no_scale_free_weight` |
+| Lemma 6.11 | Isotropy fixes the primitive storage domain | `PaperIII/ReturnBlock` | `rotation_transitive`, `storage_domain_ball` |
+| Lemma 6.12 | Classification of the unmarked order-zero storage functional | `Gravity/StorageDomain` | `ultralocal_storage`, `storage_refinement` |
+| Lemma 6.13 | Unique homogeneous order-zero storage profile | `Gravity/AlphaStructure`, `Gravity/StorageDomain` | `uniform_minimizer`, `uniform_profile_unique` |
+| Cor 6.14 | Bulk domain of the primitive storage residue | `Gravity/AlphaStructure` | `shell_norm_bound` |
+| Prop 6.15 | Spherical capacitance residue | `Gravity/AlphaStructure` | `shell_assembly` |
+| Thm 6.16 | Complete residue factorization of the primitive one-pass phase response | `Gravity/AlphaStructure` | `seed_factorization` |
+| Thm 6.17 | Derived conservative and amplitude-level invariants | `PaperIII/ResidueChain` | `conservative_capacity`, `amplitude_square` |
+| Thm 6.18 | Primitive intrinsic charge-lattice generator | `PaperIII/ResidueChain` | `faithful_character_iff` |
+| Cor 6.19 | Normalization invariance of the fine-structure seed | `PaperIII/ActionResponse` | `residue_chain_invariant` |
+| Thm 6.20 | Primitive transverse phase-response coefficient | `Gravity/AlphaStructure`, `Gravity/AlphaReturn` | `seed_factorization`, `seed_residue` |
+| Cor 6.21 | Primitive return clock | `PaperIII/ResidueChain` | `return_clock` |
+| Thm 6.23 | Operator first-return identity and scalar renewal | `Gravity/AlphaReturn` | `renewal_sum`, `return_inverse` |
+| Lemma 6.24 | Gram-normalized rank-one spectral residue | `PaperIII/ResidueChain` | `gram_normalized_isometry` |
+| Lemma 6.25 | The Schur excursion is the one-pass chain | `PaperIII/ResidueChain` | `schur_excursion`, `schur_excursion_nonneg` |
+| Prop 6.26 | Primitive Cayley transfer forced by the carrier boundary pair | `Gravity/CayleyReturn` | `cayley_transfer`, `cayley_readout` |
+| Thm 6.27 | Uniqueness of the primitive passive reciprocal return | `PaperIII/ResidueChain` | `cayley_return_properties` |
+| Thm 6.29 | Cayley--Feshbach closure of the primitive return | `Gravity/CayleyReturn` | `alpha_from_cayley` |
+| Cor 6.30 | Primitive fine-structure return | `Gravity/AlphaReturn` | `alpha_window` |
+| Prop 6.32 | Primitive residue identities | `PaperIII/ResidueChain` | `residue_identities` |
+| Thm 7.1 | Trace channel from the natural carrier volume | `PaperIII/TraceShear` | `det_one_add_smul_deriv`, `jacobi_log_det` |
+| Lemma 7.2 | Frame record of the homogeneous trace | `PaperIII/TraceShear` | `trace_line_weight`, `trace_contact` |
+| Cor 7.3 | Typing of the thermal record | `PaperIII/TraceShear` | `dewitt_trace` |
+| Lemma 7.4 | Hessian trace source--record contact | `PaperIII/TraceShear` | `trace_contact` |
+| Thm 7.5 | Trace--shear source record | `PaperIII/TraceShear` | `trace_shear_split`, `trace_shear_norm`, `source_family_norm`, `coupling_slot` |
+| Cor 7.6 | Spatial dimension of the closed return | `PaperIII/TraceShear` | `return_dimension` |
+| Prop 7.7 | Generated trace--shear Riesz storage and the $(9,6,1)$ ray | `Gravity/AlphaStructure` | `source_ray`, `second_depth_moment` |
+| Lemma 7.10 | One primitive relation per direction | `PaperIII/TraceShear` | `series_elimination`, `chain_elimination`, `parallel_relations` |
+| Thm 7.12 | Exact two-endpoint Schur reduction and endpoint algebra | `Gravity/AtlasDerivation` | `endpoint_form` |
+| Thm 7.13 | Primitive additivity of the Haar-compressed incidence Hessian | `Gravity/AtlasDerivation` | `atlas_generator` |
+| Thm 7.14 | Exact normalization of the first-Haar insertion | `Gravity/AlphaStructure` | `walsh_eigen` |
+| Lemma 7.15 | Cubic orbit classification | `PaperIII/TraceShear` | `orbit_eigenvalues` |
+| Thm 7.16 | Generation of the primitive homogeneous extension | `PaperII/Quartic`, `PaperIII/RecordsBorn`, `PaperII/Quartic` | `min_storage`, `unmarked_section`, `same_datum_forces_id`, `exact_quartic_closure`, `homogeneous_coefficient` |
+| Thm 7.17 | Canonical homogeneous scale-free finite representative of the derived primitive extension | `PaperIII/ReturnBlock` | `incidence_multiplicities`, `orbit_eigenvalues` |
+| Thm 7.18 | Canonical three-direction incidence atlas | `Gravity/AlphaStructure`, `Gravity/AtlasDerivation` | `atlas_multiplicities`, `flips_reach`, `walsh_orthogonal` |
+| Thm 7.19 | Restriction of the unreduced carrier to the alpha fast block | `PaperIII/ReturnBlock` | `diagonal_commutes_projector` |
+| Thm 7.20 | Fine-structure operator closure of the canonical homogeneous vacuum | `Gravity/AlphaStructure` | `bubble_ratio`, `alpha_from_atlas` |
+| Thm 7.22 | Dressed electromagnetic identification of the scalar return | `PaperIII/ReturnBlock` | `schur_phase_elimination` |
+| Cor 7.23 | Dressed damping character of the scalar return | `PaperIII/RecordsBorn` | `dressed_damping` |
+| Thm 7.24 | Rigidity of the scalar-return data | `PaperIII/ReturnBlock` | `incidence_multiplicities`, `trace_shear_split` |
+| Prop 7.25 | Discrete data of the return | `Gravity/AlphaReturn`, `Gravity/AlphaStructure` | `moment_normalization`, `second_depth_moment` |
+| Thm 7.26 | Unitary universality of the canonical homogeneous return | `PaperIII/ReturnBlock` | `resolvent_trace_unitary` |
+| Prop 8.1 | Order-zero Maxwell impedance identities | `PaperIII/CubeCochain` | `maxwell_impedance` |
+| Thm 8.3 | Directional dual response of the returned scalar character | `PaperIII/DualResponse` | `directional_dual_response`, `isotropic_compliance` |
+| Lemma 8.4 | Natural-volume factorization of the spatial compliance | `PaperIII/CubeCochain` | `volume_pullback`, `bulk_compliance` |
+| Thm 8.5 | Unique volumetric torsional exponent | `PaperIII/CubeCochain` | `volumetric_exponent` |
+| Lemma 8.6 | Primitive angular period of the torsional character | `PaperIII/CubeCochain` | `angular_period` |
+| Thm 8.7 | Azimuthal torsional normalization | `PaperIII/ClosureAssembly` | `quarter_orbit_jacobi`, `torsional_normalization` |
+| Prop 8.9 | Torsional potential and Maxwell magnetic energy | `PaperIII/GravityExchange` | `torsional_dual_charts` |
+| Thm 8.11 | Derived electromagnetic master representation | `PaperIII/RecordsBorn` | `schur_scaling`, `completed_core_ratios`, `torsional_normalization` |
+| Thm 8.12 | Exact electromagnetic rank-two pullback and storage coordinate | `PaperIII/CubeCochain` | `pullback_identities` |
+| Lemma 8.13 | Polarity of the static Schur responses | `PaperIII/DualResponse` | `diagonal_resolvent_trace`, `torsional_modulus_factor` |
+| Lemma 8.14 | Directed labels of the source and returned contractions | `PaperIII/DualResponse` | `directed_labels`, `transverse_cayley_product` |
+| Lemma 8.16 | Torsional coupling vector | `PaperIII/DualResponse` | `torsional_modulus_factor` |
+| Lemma 8.17 | Trace-complete transverse coupling norm | `PaperIII/CubeCochain` | `transverse_projector` |
+| Prop 8.18 | Exact cube spectra and source census | `PaperIII/CubeSpectra`, `PaperIII/CubeCochain` | `cochain_complex`, `vertex_spectrum`, `face_spectrum`, `coexact_spectrum`, `electric_generator`, `rank_d0`, `rank_d1`, `cube_vertex_spectrum`, `walsh_orthogonal` |
+| Thm 8.19 | Single elimination of the returned phase invariant | `PaperIII/GravityExchange` | `single_elimination`, `stationary_hessian_invariant` |
+| Cor 8.20 | First-Haar Schur block of the cochain responses | `PaperIII/DualResponse` | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` |
+| Thm 8.21 | Exact cube--cochain core closure on the primitive cube | `PaperIII/CubeCochain`, `PaperIII/DualResponse` | `core_closure`, `direct_electric_factor`, `direct_magnetic_factor`, `torsional_modulus_factor` |
+| Cor 8.22 | Second-order coefficients of the cube--cochain core | `PaperIII/CubeCochain` | `core_expansions`, `impedance_square_expansion` |
+| Thm 8.23 | Unitary and subdivision universality | `PaperIII/DualResponse`, `PaperIII/PartialCompletions` | `resolvent_trace_orthogonal`, `iso_dot`, `intertwiner_invariance` |
+| Prop 8.25 | First-order constitutive slopes | `PaperIII/CubeCochain` | `first_order_slopes` |
+| Prop 8.27 | Exact retained-core cubic identity | `PaperIII/CubeCochain` | `storage_core_identity` |
+| Thm 8.28 | Second-order electromagnetic constitutive closure | `PaperIII/StoragePort`, `PaperIII/SecondDepth` | `completed_masters`, `Uf_isometry`, `Udip_isometry`, `Pdip_projector`, `endpoint_green`, `quadrupole_kernel`, `endpoint_unique`, `sandwich_mul`, `K_sandwich`, `AE_shells`, `shell_traces`, `covariance_inverse_sqrt`, `plaquette_variance`, `quartic_second_derivative`, `rotor_hessian_shift`, `rotor_coefficient`, `second_depth_census`, `quarter_defect`, `second_depth_bookkeeping` |
+| Cor 8.29 | Passive response length | `PaperIII/CubeCochain` | `pullback_identities` |
+| Cor 8.30 | Rank-one constitutive dependence of the Maxwell multiplet | `PaperIII/ClosureAssembly` | `rank_one_constitutive` |
+| Cor 8.31 | Exact permeability--permittivity square law | `PaperIII/CubeCochain` | `pullback_identities` |
+| Lemma 9.1 | Exact scalarization of the trace compliance | `PaperIII/ThermalTrace` | `schur_scalarization` |
+| Thm 9.2 | Absolute thermal trace response | `PaperIII/ThermalTrace` | `thermal_trace_ratio` |
+| Thm 9.3 | Prepared trace contact and thermal trace factor | `PaperIII/ThermalTrace` | `prepared_trace_contact` |
+| Thm 9.4 | Canonical normalized trace-source coordinate | `PaperIII/ThermalTrace` | `unit_generator_unique` |
+| Lemma 9.5 | Carrier record measure and record entropy | `PaperIII/RecordsBorn` | `invariant_counting_form`, `record_entropy` |
+| Thm 9.6 | Gibbs variational bridge for the carrier record measure | `PaperIII/ThermalTrace` | `gibbs_variational`, `uniform_record_entropy` |
+| Lemma 9.7 | Trace pairing of energy and record entropy | `PaperIII/TraceShear` | `jacobi_log_det` |
+| Thm 9.8 | Carrier records, KMS temperature and trace-energy conversion | `PaperIII/ThermalTrace` | `kms_condition` |
+| Lemma 9.9 | Finite trace record | `PaperIII/ThermalTrace` | `det_exp_spectral`, `trace_record_entropy`, `record_composition` |
+| Lemma 9.10 | Finite trace exchange at a fixed reservoir source | `PaperIII/ThermalTrace` | `trace_record_entropy` |
+| Thm 9.11 | Unit realization of an elementary trace record | `PaperIII/ThermalTrace` | `unit_trace_record` |
+| Thm 10.2 | Unique local gravitational coupling across the metric readouts | `PaperIII/ClosureAssembly` | `feshbach_quadratic`, `residue_unique`, `einstein_hilbert_coefficient` |
+| Thm 10.4 | Conserved-source Fierz--Pauli exchange | `PaperIII/GravityExchange` | `gauge_terms_vanish`, `dust_numerator`, `dust_cross_term`, `newton_potential`, `fundamental_solution` |
+| Lemma 10.5 | Static interaction of isolated bodies | `PaperIII/GravityExchange`, `PaperIII/VonLaueDecay` | `integral_fderiv_eq_zero`, `von_laue`, `dust_numerator`, `newton_potential`, `exists_cutoff`, `cutoff_parts`, `von_laue_decay` |
+| Thm 10.7 | Quotient comparison and stage-stability of the calibration | `PaperIII/StoragePort`, `PaperIII/PartialCompletions` | `quotient_lift`, `schur_phase_elimination`, `schur_scalarization`, `iterated_least`, `symm_eq_of_quad` |
+| Cor 10.8 | Canonical tensor comparison | `PaperIII/GravityExchange` | `canonical_chart` |
+| Thm 10.9 | Boundary-channel derivation of the transport--static identity | `PaperIII/StoragePort` | `boundary_susceptibility` |
+| Thm 10.11 | The storage port and its undressed normalization | `PaperIII/StoragePort` | `rank_one_port`, `storage_residue`, `shape_moment` |
+| Lemma 10.12 | Normalized storage compliance and the unwhitened source Gram | `PaperIII/StoragePort` | `source_gram` |
+| Lemma 10.13 | Completed phase-line boundary determination | `PaperIII/StoragePort` | `boundary_susceptibility` |
+| Thm 10.14 | Exact homogeneous longitudinal compliance | `PaperIII/ExchangeGram` | `longitudinal_average`, `longitudinal_compliance` |
+| Thm 10.15 | One pre-addressing residue in four channel readings | `PaperIII/GravityExchange` | `storage_readings`, `primitive_storage`, `four_readings` |
+| Cor 10.16 | Dressing ledger and channel series | `PaperIII/ClosureAssembly` | `dressing_ledger`, `dressing_series`, `completed_masters` |
+| Lemma 10.17 | Typed separation of the direct metric contact and the exchange calibration | `PaperIII/MetricContact` | `tt_projector`, `no_scalar_contact` |
+| Lemma 10.18 | Exact isotropic Hilbert-source exchange | `PaperIII/ExchangeGram` | `isotropic_exchange` |
+| Lemma 10.19 | Record--source splitting of the stationary contact | `PaperIII/MetricContact`, `PaperIII/ReturnClock` | `record_source_splitting`, `stationary_blocks`, `inverse_neumann`, `clock_square_expansion`, `clock_expansion` |
+| Lemma 10.20 | Two origins of the shape moment $3/5$ | `PaperIII/ExchangeGram` | `exchange_quadratic_form`, `shape_moment` |
+| Lemma 10.22 | Directional record comparison of a spatial strain | `PaperIII/ExchangeGram`, `PaperIII/SphereMoments`, `PaperIII/UniformDirections` | `directional_comparison`, `exchange_quadratic_form`, `uniform_isotropic`, `uniform_moments` |
+| Lemma 10.23 | The unit phase is the unit shear angle | `PaperIII/ExchangeGram` | `unit_shear` |
+| Lemma 10.24 | Rest energy is a trace source |  | `virial_zero`, `virial_first` |
+| Lemma 10.25 | The unit energy is the unit relative volume change | `PaperIII/ExchangeGram` | `unit_volume` |
+| Lemma 10.26 | Universal static Hooke law of the carrier | `PaperIII/ClosureAssembly` | `static_hooke`, `block_stiffness` |
+| Lemma 10.28 | Unit-source interaction coefficients in the comparison measure | `PaperIII/StoragePort`, `PaperIII/ClosureAssembly` | `normalized_green`, `coulomb_newton_blocks`, `force_energy`, `flux_energy`, `interaction_energies`, `interaction_coefficients` |
+| Thm 10.29 | Static modal reciprocity | `PaperIII/ExchangeGram` | `modal_reciprocity` |
+| Cor 10.30 | Agreement with the constitutive storage residue | `PaperIII/ClosureAssembly` | `primitive_storage` |
+| Cor 10.32 | Static value of the carrier modulus | `PaperIII/ClosureAssembly` | `primitive_storage`, `modal_reciprocity` |
+| Lemma 10.33 | Exact stationary-graph Hessian | `PaperIII/ExchangeGram`, `PaperIII/ReturnBlock` | `stationary_hessian_invariant`, `schur_phase_elimination` |
+| Lemma 10.34 | Record contribution of the returned datum to the comparison | `PaperIII/GravityExchange` | `quarter_turn_variation`, `record_gram` |
+| Cor 10.35 | Comparison contacts are Hessian contacts | `PaperIII/GravityExchange` | `comparison_contact` |
+| Lemma 10.36 | Unit mixed vertex in the strain chart | `PaperIII/MetricContact`, `PaperIII/ReturnClock` | `mixed_vertex`, `clock_expansion` |
+| Thm 10.37 | Second metric contact: normalized scalar/TT dressing quotient | `PaperIII/ConstitutiveClosure`, `PaperIII/MetricContact`, `PaperIII/ReturnClock`, `PaperIII/ExchangeGram`, `PaperIII/ReturnBlock` | `contact_quotient`, `tt_projector`, `clock_expansion`, `isotropic_exchange`, `stationary_hessian_invariant`, `schur_phase_elimination` |
+| Prop 10.38 | Global tensor action character and rigidity of the TT comparison | `PaperIII/GravityExchange` | `squeeze_rigidity` |
+| Lemma 10.39 | Primitive metric coefficient | `PaperIII/GravityExchange` | `primitive_metric_coefficient` |
+| Prop 10.40 | Torsional cell length and bulk action cell | `PaperIII/GravityExchange` | `cell_length_ratio` |
+| Lemma 10.41 | Torsional cell length | `PaperIII/MetricContact` | `segment_stiffness`, `cell_length` |
+| Thm 10.42 | Absolute kinematic--Hilbert calibration and completed metric coupling | `PaperIII/MetricContact` | `absolute_calibration`, `storage_readings` |
+| Cor 11.1 | Intrinsic Boltzmann response through second order | `PaperIII/ConstitutiveClosure` | `boltzmann_prefactor`, `trace_factor`, `metric_thermal_rows` |
+| Thm 11.2 | Complete second-order linear constitutive closure | `PaperIII/ConstitutiveClosure` | `em_second_order_table`, `metric_thermal_rows` |
+| Prop 11.3 | Electromagnetic cubic coefficient and storage-reciprocal bookkeeping | `PaperIII/ConstitutiveClosure` | `storage_cubic_bookkeeping` |
+| Prop 11.4 | Six-channel spatial response product | `PaperIII/ConstitutiveClosure`, `PaperIII/PartialCompletions` | `contractive_evolution`, `coherent_isometric`, `nsd_kernel`, `strict_decay`, `coherent_dissipative_split` |
+| Lemma 11.5 | Scalar form of the unmarked compliance | `PaperIII/ConstitutiveClosure` | `scalar_compliance` |
+| Thm 11.6 | Ten-incidence baseline on the unmarked carrier | `PaperIII/ConstitutiveClosure` | `symmetric_fibre_dimension`, `ten_channel_determinant` |
+| Cor 11.7 | Ten-channel comparison determinant dressing | `PaperIII/ConstitutiveClosure` | `ten_channel_determinant` |
+| Cor 11.8 | Comparison-chart determinant--energy diagnostic | `PaperIII/ClosureAssembly` | `determinant_energy`, `determinant_energy_primitive` |
+| Prop 11.9 | Exact electromagnetic--thermal--gravity ladder | `PaperIII/ConstitutiveClosure` | `em_thermal_ladder`, `metric_thermal_rows`, `storage_readings` |
+| Thm 11.11 | Complete linear universal-constant closure | `PaperIII/ClosureAssembly` | `universal_closure`, `em_thermal_ladder`, `born_from_isotropy` |

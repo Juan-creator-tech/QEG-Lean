@@ -1,0 +1,24 @@
+{
+  "challenge_module": "ChallengePaperIII",
+  "solution_module": "SolutionPaperIII",
+  "theorem_names": [
+    "QEG.PaperIII.Weyl.commutant_eq_scalars",
+    "QEG.PaperIII.Weyl.bicommutant_eq_univ",
+    "QEG.PaperIII.born_from_isotropy",
+    "QEG.PaperIII.prepared_mixture",
+    "QEG.PaperIII.completed_masters",
+    "QEG.PaperIII.Cube.quarter_defect",
+    "QEG.PaperIII.Cube.second_depth_bookkeeping",
+    "QEG.PaperIII.intertwiner_invariance",
+    "QEG.PaperIII.iterated_least",
+    "QEG.PaperIII.von_laue_decay",
+    "QEG.PaperIII.strict_decay"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -35,6 +35,16 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   Heisenberg extension and one central action unit; the scalar channel (common cone,
   stability, Klein–Gordon, Schrödinger limit with error bound); the Riesz storage law and the
   exact quartic closure; the rank-one dimensional collapse; the regular locus.
+- `QEG/PaperIII/` — Paper III, *Linear modal architecture and the constitutive constants of a
+  single elastic carrier*: the degree ledger and normalized residues; the cube cochain complex,
+  its spectra and the exact master responses `F_μ, F_E, F_B`; the second-depth operators
+  (endpoint Green Gram, Wilson rotor contraction, quarter defect) and the completed masters;
+  the gluing map as the Haar conditional expectation; the Born rule from the stabilizer
+  naturality of the prepared ray, without Gleason's theorem, and the completeness of the Weyl
+  event algebra; the thermal trace and record entropy; the metric contact, von Laue's theorem
+  for stresses decaying faster than `|x|⁻³`, the Newtonian static interaction and the
+  calibration of the constants; the dissipative evolution with strict decay. All 149 numbered
+  statements of the paper are formalized.
 - `QEG/Unification/` — gravity and electromagnetism as two readings of one carrier:
   independence of the strain and phase readings (helicity weights two and one), the phase
   frame as a torsor and the global principal phase bundle (Mathlib `FiberBundle`), the
@@ -63,6 +73,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `ChallengePaperII.lean`, `SolutionPaperII.lean`, `comparator_paperII.json` — fourteen
   headline statements of Paper II, checked in the same way
   (`./scripts/verify-comparator.sh comparator_paperII.json`).
+- `ChallengePaperIII.lean`, `SolutionPaperIII.lean`, `comparator_paperIII.json` — eleven
+  headline statements of Paper III (Weyl completeness, the Born rule from isotropy, prepared
+  mixtures, the completed masters, the quarter defect, second-depth bookkeeping, universality
+  under isometric intertwiners, stage-stability of elimination, von Laue with decay, strict
+  decay), checked in the same way (`./scripts/verify-comparator.sh comparator_paperIII.json`).
 - `ChallengeUnification.lean`, `SolutionUnification.lean`, `comparator_unification.json` —
   twelve headline statements of the gravity–electromagnetism manuscript
   (`./scripts/verify-comparator.sh comparator_unification.json`).
