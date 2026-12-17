@@ -545,3 +545,23 @@ of Paper V.
 | Prop. 13.1, field energy of a ball | `ball_interior_energy`, `ball_exterior_energy`, `five_sixths` |
 | Thm. 13.2 (b), (d), readout coefficient | `ball_potential_mean`, `comoving_friedmann` |
 | Prop. 13.3, convex mixture | `coherent_coefficient`, `convex_mixture` |
+| Prop. 13.5, energy balance of the flux reading | `flux_balance` |
+| Prop. 13.7, distance-ladder rate | `ladder_rate`, `duality_eta` |
+| Prop. 13.8, aligned phase-amplitude image | `aligned_phase` |
+| Prop. 13.9, quadratic onset | `quadratic_onset` |
+| Prop. 13.10, reduced scalar-mode equation | `memory_equation` |
+| Thm. 13.11, one-pole transfer | `one_pole` |
+| Prop. 13.12 (ii), matter-era amplitude | `matter_era_amplitude` |
+| Prop. 13.13, retarded impulse kernel | `retarded_kernel` |
+| Prop. 13.14, monotone passive crossover (finite spectrum) | `passive_crossover` |
+| Cor. 13.15, Laplace form | `laplace_crossover` |
+| Thm. 13.17, Bianchi transfer | `bianchi_split`, `reservoir_bounds` |
+| Prop. 13.18, luminal tensor propagation | `tensor_speed` |
+| Thm. 13.19, two-TT infrared memory law | `record_TT_density`, `TT_pair_amplitude`, `TT_spectral_coefficient`, `TT_gamma_zero` |
+| Thm. 13.20, zero-excitation preparation | `oscillator_ground` |
+| Thm. 13.21, Einstein–Boltzmann interface | `lensing_response` |
+| Prop. 13.22, exterior one-quantum vertex | `exterior_vertex` |
+| Thm. 14.1, Prop. 14.2, gap–vacuum identity | `haar_character`, `gap_vacuum` |
+| Prop. 14.3, cosmological vacuum channel | `vacuum_channel`, `rotation_invariant_trace` |
+| Prop. 14.4, packing coordinate | `packing_coordinate` |
+| Thm. 14.5, Cor. 14.6, parity protection | `nonzero_character_odd`, `parity_selection` |

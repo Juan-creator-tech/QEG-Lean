@@ -200,5 +200,6 @@ public import QEG.PaperV.Resolution
 public import QEG.PaperV.Phenomenology
 public import QEG.PaperV.DarkSector
 public import QEG.PaperV.Cosmology
+public import QEG.PaperV.UV
 
 @[expose] public section
