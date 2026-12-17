@@ -203,5 +203,6 @@ public import QEG.PaperV.Cosmology
 public import QEG.PaperV.UV
 public import QEG.PaperV.Metrology
 public import QEG.PaperV.SupplementI
+public import QEG.PaperV.SupplementII
 
 @[expose] public section

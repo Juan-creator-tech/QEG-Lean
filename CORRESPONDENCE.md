@@ -594,3 +594,19 @@ by title. Modules `QEG/PaperV/Metrology.lean` and `QEG/PaperV/SupplementI.lean`.
 | Supp. Thm., action-chart covariance of the Maxwell charge | `charge_chart_covariance` |
 | Supp. Prop., equivalent mechanical charts of the cosmological constant | `lambda_charts` |
 | Supp. Prop., common Gauss denominator of Coulomb and Newton forces | `gauss_denominator` |
+
+## Paper V (third block): Supplemental Material, second block
+
+Module `QEG/PaperV/SupplementII.lean`.
+
+| Paper V | Lean |
+|---|---|
+| Supp. Lemma, exact spectral and symmetry properties of the block map (isospectrality, reality) | `feshbach_isospectral`, `feshbach_symmetric` |
+| Supp. Prop., masslessness of the isotropic shear term | `shear_mass_zero` |
+| Supp. Cor., local susceptibility version | `susceptibility_reversion`, `susceptibility_residual` |
+| Supp. Prop., compact block of the cube, harmonic frequencies `(2,2,2,√6,√6)` | `octLap_apply`, `octLap_const`, `octLap_odd`, `octLap_even` |
+| Supp. Lemma, spectral weight of the carrier Green function (i) | `green_weight` |
+| Supp. Lemma, static mode of the charged susceptibility (static mode, `χ₋(0) = 1/3`) | `staticP_deriv`, `staticP_second`, `moment_two`, `chi_series`, `chi_zero_integral`, `chi_minus_zero` |
+| Supp. Prop., convexity of the full trace–shear potential | `norm_sq_comb`, `srcQ_comb`, `fullV_strictConvex` |
+| Supp. Prop., energy density at the onset of saturation | `saturation_onset` |
+| Supp. Prop., least-cardinality block (ii): orthogonal Haar map, `|det| = 1` | `haar1_orth`, `haar3_orth` |
