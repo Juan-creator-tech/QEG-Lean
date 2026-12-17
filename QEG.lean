@@ -198,5 +198,7 @@ public import QEG.Principle.Compositions
 public import QEG.Principle.ReadingsForced
 public import QEG.PaperV.Resolution
 public import QEG.PaperV.Phenomenology
+public import QEG.PaperV.DarkSector
+public import QEG.PaperV.Cosmology
 
 @[expose] public section

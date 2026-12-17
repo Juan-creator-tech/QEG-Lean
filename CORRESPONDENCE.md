@@ -528,3 +528,20 @@ of Paper V.
 | Prop. 10.1, Hall and Aharonov–Bohm | `hall_field`, `ab_phase` |
 | Thm. 10.2 (iii), Compton shift | `compton` |
 | Prop. 11.1, emission–dispersion identity | `emission_dispersion` |
+| Props. 12.1–12.2, low-strain threshold and acceleration | `lowStrain_certificates`, `lowStrain_acceleration`, `lowStrain_value` |
+| Thm. 12.3, coherent bound and shear target | `coherent_bound`, `deep_shear_mass`, `deep_shear_density` |
+| Thm. 12.4 (ii)–(iii), protected fast quanta | `sector_threshold`, `level_counts`, `parity_selection` |
+| Lemma 12.6, light characters | `light_charge_equal` |
+| Prop. 12.7, primitive Green readout | `character_sums`, `light_readout` |
+| Prop. 12.8, dark-to-baryon ratio | `dark_baryon_ratio` |
+| Prop. 12.9, pair structure | `pair_structure` |
+| Prop. 12.10, connectivity rate | `connectivity_rate` |
+| Cor. 12.12, transfer strength | `transfer_strength` |
+| Prop. 12.13, cell quantum and defect scale | `cell_quantum_coupling`, `edge_energy_bound`, `defect_scale` |
+| Lemma 12.14 (i)–(ii), oriented-area port | `diagLap_walsh`, `face_area` |
+| Thm. 12.15, geometric partition | `partition_ratio`, `lepton_partition`, `lepton_ratio` |
+| Prop. 12.16, single-record channel | `axial_reading`, `trace_line_cost`, `channel_threshold` |
+| Prop. 12.17, thermal partition | `neutrality`, `visible_ratio_zero`, `partition_at_closing`, `partition_limit` |
+| Prop. 13.1, field energy of a ball | `ball_interior_energy`, `ball_exterior_energy`, `five_sixths` |
+| Thm. 13.2 (b), (d), readout coefficient | `ball_potential_mean`, `comoving_friedmann` |
+| Prop. 13.3, convex mixture | `coherent_coefficient`, `convex_mixture` |
