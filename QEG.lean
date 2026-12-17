@@ -196,5 +196,7 @@ public import QEG.Principle.ScaleSector
 public import QEG.Principle.EconomyForced
 public import QEG.Principle.Compositions
 public import QEG.Principle.ReadingsForced
+public import QEG.PaperV.Resolution
+public import QEG.PaperV.Phenomenology
 
 @[expose] public section

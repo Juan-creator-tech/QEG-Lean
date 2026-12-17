@@ -502,3 +502,29 @@ substrate.
 | Unmarked section at a stage of the port substrate | `unmarked_section_stage` | `hinv` of `unmarked_section` |
 | Localized source from the relabelling substrate | `relab_physical`, `localizedSource_of_substrate` | `hphys` of `localizedSource_of_generation` |
 | No origin: a physical coefficient is constant | `homogeneous_coefficient_stage` | `h` of `homogeneous_coefficient` |
+
+## Paper V (first block)
+
+`QEG/PaperV/Resolution.lean` and `QEG/PaperV/Phenomenology.lean` formalize Sections 1, 3 and 6–11
+of Paper V.
+
+| Paper V | Lean |
+|---|---|
+| Prop. 1.1, one dimensional coordinate | `coord_passive`, `coord_degree_zero`, `coord_ratio`, `weight_zero_relation`, `chart_identity` |
+| Thm. 3.1, sub-aperture refinement | `refinement_sum`, `refinement_transport` |
+| Prop. 3.3, cellular push-forward | `cell_action`, `omegaPerp_anti` |
+| Thm. 3.4, descent and integrality | `Jres_integer`, `Jres_add`, `Jres_neg`, `Jres_least`, `multiplicity_constant` |
+| Thm. 3.5, atomic accumulation | `atomic_sum` |
+| Lemma 3.6, fourth-jet projector | `jet_of_split`, `jet_unique`, `jet_self`, `jet_refine`, `jet_add`, `jet_smul` |
+| Thm. 3.7, refinement splitting | `refinement_splitting` |
+| Prop. 3.8, time labels | `time_chart` |
+| Prop. 3.9, Thm. 3.10 (ii), frame similarity | `relDistortion_frame`, `frame_inverse`, `holonomy_frame`, `similarity_invariants` |
+| Prop. 3.13, blocking pole | `blocking_pole` |
+| Prop. 6.1, zero-point pressure | `zero_point_pressure` |
+| Thm. 7.1, ideal plates | `zeta_neg_three`, `gamma_ratio`, `casimir_energy`, `casimir_pressure` |
+| Cor. 7.2, bulk ratio | `casimir_bulk_ratio` |
+| Thm. 8.1, Planck, Stefan–Boltzmann, Wien | `bose_integral`, `stefan_boltzmann`, `wien_condition` |
+| Prop. 9.1, photoelectric threshold | `photoelectric` |
+| Prop. 10.1, Hall and Aharonov–Bohm | `hall_field`, `ab_phase` |
+| Thm. 10.2 (iii), Compton shift | `compton` |
+| Prop. 11.1, emission–dispersion identity | `emission_dispersion` |
