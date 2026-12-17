@@ -186,5 +186,6 @@ public import QEG.Principle.EndpointForced
 public import QEG.Principle.PaperIForced
 public import QEG.Principle.Instances
 public import QEG.Principle.SelectedInstances
+public import QEG.Principle.LeviCivitaForced
 
 @[expose] public section

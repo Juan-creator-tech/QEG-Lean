@@ -16,7 +16,7 @@ listed (only `propext`, `Classical.choice`, `Quot.sound`).
 | Thm. 3.8 | Minimal physical closure | `Generation`, `ReadingsGrades`, `VacuumPrimitive` | `primitive_grade_le`, `ClosureGrading.primitive_le`, `pole_determined_iff`, `vacuum_determined_iff` |
 | §3.3 | Regularity (finite order), ℚ-structure and real extension | `Regularity`, `SimpleZero`, `Extension` | `contDiff_one_of_germs'`, `contDiff_two_of_germs'`, `symbol_quadratic`, `U_constant_simple`; `real_linear_ext`, `real_bilinear_ext` |
 | Thm. 4.1, Eqs. (4.1)–(4.3) | Quadratic comparison, metric | `Quadratic`, `Forms`, `Coeffs`, `Orbits`, `Master` | `quadratic_comparison`, `quadratic_comparison_rat`, `metric_polarization`, `quartic_dim_gt`, `not_determined_of_three_le`, `chainA_derived` |
-| Eq. (4.4) | Levi-Civita connection | `Naturality`, `NaturalityExists`, `Readings`, `Jets` | `natural_eq_levi_civita`, `exists_unique_natural`, `connection_law_iff`, `covariant_eq_levi_civita`; jet laws derived: `pullback_jet`, `vpull_jet` |
+| Eq. (4.4) | Levi-Civita connection | `Naturality`, `NaturalityExists`, `Readings`, `Jets`, `Principle/LeviCivitaForced` | `natural_eq_levi_civita`, `exists_unique_natural`, `levi_civita_forced_substrate`, `connection_law_iff`, `covariant_eq_levi_civita`; jet laws derived: `pullback_jet`, `vpull_jet` |
 | Thm. 5.1, Eqs. (5.1)–(5.5) | Reciprocal response and history action | `Reciprocity`, `Action` | `circulation_zero`, `history_action`, `history_action_unique` |
 | Prop. 6.1 | Minimal spectral content (one simple pole) | `ReadingsGrades`, `Pole`, `Master` | `one_pole_derived`, `one_zero_congruent`, `two_zeros_invariant`, `chain_one_pole` |
 | Thm. 6.2, Eqs. (6.2)–(6.4) | Primitive tensor pole, Fierz–Pauli seed, U constant | `FierzPauli`, `FPGeneral`, `SimpleZero`, `Regularity` | `fierzPauli_invariant`, `fp_unique_null`, `gauge_invariant_iff`, `U_constant_simple`, `symbol_quadratic` |
@@ -394,6 +394,7 @@ lists what defines the class of candidates; everything else comes from the princ
 
 | Paper | Identification | Substrate and stage | Clauses | Candidates | Candidate conditions | Theorem |
 |---|---|---|---|---|---|---|
+| I | Levi-Civita connection | `chartSubstrate`: the chart presentation at a point records no chart; the second-order changes of chart `ChartJet ι` form a group acting on metric 1-jets, connection coefficients and connection rules; reversal the point reflection, dilations the scalar charts | (a), (b), (e) | first-order connection rules on nondegenerate metric jets | none | `levi_civita_forced_substrate`, `rule_eq_lc` |
 | I | Pair grade | `uniformSubstrate n`: nothing recorded; every invertible substitution is an automorphism | (a) uniformity, (c) finite records | grades `d ≥ 2` | forms of every number of increments determined by records at the stage (clause (c)) | `pair_grade_selected_substrate` |
 | I | Metric | any `SingleSubstrate` on recorded increments with reversal `-1`; `incrementSubstrate` | (b), (e) reversal | symmetric bilinear forms | diagonal equal to the physical pair response (definition of the metric of a response) | `metric_forced_substrate` |
 | I | One pole | `poleSubstrate`: zeros carry no recorded scale | (a), (f) | grades of nonzero zeros | at least one zero, determined by records at the stage | `one_pole_selected_substrate` |
