@@ -6,6 +6,8 @@ public import QEG.PaperIII.GravityExchange
 public import QEG.PaperIII.StoragePort
 public import QEG.PaperIII.DualResponse
 public import QEG.Gravity.AlphaReturn
+public import QEG.Gravity.AlphaStructure
+public import QEG.Gravity.CayleyReturn
 
 /-!
 # The residue chain of Paper III, derived
@@ -31,6 +33,9 @@ module derives each of them and discharges those hypotheses.
 * `primitive_storage_derived`, `determinant_energy_primitive_derived`, `four_readings_derived`,
   `torsional_modulus_factor_derived`, `pullback_identities_derived`, `alpha_window_derived`,
   `lambda_from_return_derived`: the constitutive statements with these hypotheses discharged.
+* `cayley_moment_eq`, `alpha_window_structural`: the Cayley moment `q = 1 + ‖w‖²`, the Gram norm
+  of the fast image over the bubble of the eliminated characters, is `1 + (86/9) R(ε)`, and the
+  fine-structure window follows from the structural data alone.
 -/
 
 @[expose] public section
@@ -265,5 +270,59 @@ theorem lambda_from_return_derived :
   intro z ε q a
   have h := alpha_window_derived
   exact QEG.Gravity.Alpha.lambda_from_return (1 / a) h.2.2.1 h.2.2.2
+
+/-! ## The Cayley moment from the structural data -/
+
+section Moment
+
+open QEG.Gravity.Alpha Finset
+
+/-- The bubble over the eliminated characters of `{0,1}³`, with frequencies `√|σ|`. -/
+noncomputable def bubble (ε : ℝ) : ℝ :=
+  ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0), 1 / ((wt σ : ℝ) * (2 * √(wt σ) - ε))
+
+theorem bubble_zero_pos : 0 < bubble 0 := by
+  rw [bubble, atlas_sum (fun k => 1 / ((k : ℝ) * (2 * √(k : ℝ) - 0)))]
+  simp only [Nat.cast_one, Nat.cast_ofNat, Real.sqrt_one, sub_zero]
+  positivity
+
+/-- The ray of the source: the cross coefficient of `Q₂² = (3τ² + |S|²)²` over its `τ⁴`
+coefficient. -/
+noncomputable def sourceRay : ℝ := 6 / 9
+
+theorem sourceRay_eq : sourceRay = 2 / 3 := (source_ray 0 0).2
+
+/-- The normalized fast image `‖w‖²`: the trace vertex three times the unit one and the shear vertex
+on the source ray, over the zero-energy normalization. -/
+noncomputable def gramMoment (ε : ℝ) : ℝ :=
+  (9 * (1 ^ 2 / 2 * bubble ε) + 5 * (sourceRay * 1) ^ 2 / 8 * bubble ε) / (1 ^ 2 / 2 * bubble 0)
+
+/-- **The Cayley moment from the structural data.** `q = 1 + ‖w‖² = 1 + (86/9) R(ε)`. -/
+theorem cayley_moment_eq (ε : ℝ) :
+    1 + gramMoment ε = 1 + 86 / 9 * ((3 / (2 - ε) + 3 / (2 * (2 * √2 - ε)) +
+      1 / (3 * (2 * √3 - ε))) / (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3))) := by
+  have h0 := bubble_zero_pos.ne'
+  have hg := QEG.Gravity.Cayley.gram_moment 1 (sourceRay * 1) (bubble ε) (bubble ε) (bubble 0)
+    (bubble ε) (bubble 0) one_ne_zero h0 h0
+  have hr : sourceRay * 1 / 1 = 2 / 3 := by rw [sourceRay_eq]; ring
+  have hR : bubble ε / bubble 0 = (3 / (2 - ε) + 3 / (2 * (2 * √2 - ε)) +
+      1 / (3 * (2 * √3 - ε))) / (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3)) := bubble_ratio ε
+  rw [gramMoment, hg.1, hr, ← hR]
+  have h2 := hg.2
+  linarith
+
+/-- **The fine-structure window from the structural data alone.** The seed is the derived
+`α_prim`, the finite-history load is its integral, and the moment is the Gram norm of the fast
+image over the bubble of the eliminated characters. -/
+theorem alpha_window_structural :
+    let z := alphaPrim
+    let ε := ∫ t in (0 : ℝ)..1, 4 * π ^ 2 * z * Real.exp (-z * t)
+    let q := 1 + gramMoment ε
+    let a := 1 / z - 1 + 2 * z / (1 + z * q)
+    137.035998 ≤ a ∧ a ≤ 137.036 ∧ 7.2973e-3 ≤ 1 / a ∧ 1 / a ≤ 7.2974e-3 := by
+  intro z ε q a
+  exact alpha_window z ε q a alphaPrim_eq (history_load z) (cayley_moment_eq ε) rfl
+
+end Moment
 
 end QEG.Principle

@@ -3,6 +3,7 @@ module
 public import QEG.Principle.Sectors
 public import QEG.Principle.LeviCivitaForced
 public import QEG.Reciprocity
+public import QEG.Principle.FrameSectors
 
 /-!
 # One substrate: the identifications of Papers I–III at the stages of a single substrate
@@ -11,7 +12,8 @@ public import QEG.Reciprocity
 the charts at a point, the recorded increments, the uniform presentations of increments in every
 number, the zeros of a primitive response, the phase plane with its flow and polarization, the
 transverse block in every dimension, the regions of one carrier, a prepared sector, the phase
-cell, the primitive cube, the closed histories and the labels of any number of slots. Each sector
+cell, the primitive cube, the closed histories, the labels of any number of slots, spacetime
+frames, spatial directions and regions of space. Each sector
 is read through the homomorphism of relabellings it induces, and its stages are the stages of the
 one substrate read in that sector (`Sector.stage_eq`).
 
@@ -82,7 +84,8 @@ noncomputable abbrev qegSubstrate :=
       ((SingleSubstrate.pi transverseSubstrate).prod ((regionSubstrate ρ).prod
         ((preparedSubstrate ψ).prod (phaseSubstrate.prod
           (cubeSubstrate.prod ((historySubstrate rev).prod
-            (SingleSubstrate.pi fun m => regionSubstrate (Fin m))))))))))))
+            ((SingleSubstrate.pi fun m => regionSubstrate (Fin m)).prod (frameSubstrate.prod
+              (directionSubstrate.prod regionSpaceSubstrate)))))))))))))
 
 /-! ### Its sectors -/
 
@@ -144,7 +147,29 @@ noncomputable def sHist : Sector (qegSubstrate ι W k ρ ψ rev) (historySubstra
 noncomputable def sLabels (m : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev) (regionSubstrate (Fin m)) :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-    ((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorEval _ m))
+    (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorFst _ _)).comp
+      (sectorEval _ m))
+
+/-- Spacetime frames. -/
+noncomputable def sFrame : Sector (qegSubstrate ι W k ρ ψ rev) frameSubstrate :=
+  ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+      (sectorFst _ _))
+
+/-- Spatial directions. -/
+noncomputable def sDir : Sector (qegSubstrate ι W k ρ ψ rev) directionSubstrate :=
+  ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+      (sectorSnd _ _)).comp (sectorFst _ _))
+
+/-- Regions of space. -/
+noncomputable def sSpace : Sector (qegSubstrate ι W k ρ ψ rev) regionSpaceSubstrate :=
+  ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+      ((sectorSnd _ _).comp (sectorSnd _ _)))
 
 end Global
 

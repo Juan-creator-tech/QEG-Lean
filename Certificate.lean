@@ -1163,3 +1163,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.pullback_identities_derived
 #print axioms QEG.Principle.alpha_window_derived
 #print axioms QEG.Principle.lambda_from_return_derived
+#print axioms QEG.Principle.alpha_window_structural
+#print axioms QEG.Principle.qeg_scalar_principal
+#print axioms QEG.Principle.qeg_no_linear_invariant
+#print axioms QEG.Principle.qeg_phase_quadratic
+#print axioms QEG.Principle.qeg_isotropic_directions
+#print axioms QEG.Principle.qeg_storage_domain

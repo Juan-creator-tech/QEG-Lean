@@ -434,6 +434,9 @@ corresponding sector. The stage hypotheses of the metric chain and of the zero-c
 | closed histories | `historySubstrate rev` | `qeg_circulation`, `qeg_history_action` (Thm. 5.1 of Paper I, with `accumulated_reverse`) |
 | labels of `m` slots | `SingleSubstrate.pi (regionSubstrate ∘ Fin)` | `qeg_atlas_generator`, `qeg_ultralocal_storage` (Paper III) |
 | zeros (scale) | `poleSubstrate` | `qeg_scalar_zero`, `qeg_stationary_flat` (Prop. 3.7 of Paper I) |
+| spacetime frames | `frameSubstrate`: light cone of `η` after the first change | `qeg_scalar_principal`, `qeg_no_linear_invariant`, `qeg_phase_quadratic` (Paper II) |
+| spatial directions | `directionSubstrate` | `qeg_isotropic_directions` (Paper III, `IsotropicDirections`) |
+| regions of space | `regionSpaceSubstrate` | `qeg_storage_domain` (Paper III, storage domain) |
 
 `single_substrate_master` collects all of them, with the second-depth defect, at every stage after
 the first change; `master_hypotheses_met` shows that its hypotheses are met.
@@ -454,4 +457,5 @@ of Paper III use, and discharges them.
 | `‖V‖²` | `4`, entries of the transverse projector and its square | `torsionalV_norm` | `hV` in `torsional_modulus_factor` |
 | Finite-history load `ε` | its integral | `alpha_window_derived` | `hε` in `alpha_window` |
 | Fine-structure window | from the derived seed and load | `alpha_window_derived`, `lambda_from_return_derived` | the window hypotheses of `lambda_from_return` |
+| Cayley moment `q` | `1 + ‖w‖²`, Gram norm of the fast image over the bubble of the eliminated characters, `= 1 + (86/9) R(ε)` | `cayley_moment_eq`, `alpha_window_structural` | `hq` in `alpha_window` |
 

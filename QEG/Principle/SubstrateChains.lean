@@ -20,6 +20,10 @@ recorded labels) are discharged by the sectors of `qegSubstrate`.
   flat.
 * `qeg_atlas_generator`, `qeg_ultralocal_storage` (Paper III): weights physical in the sector of
   labels are constant.
+* `qeg_scalar_principal`, `qeg_no_linear_invariant`, `qeg_phase_quadratic` (Paper II): frame
+  invariance in the sector of spacetime frames.
+* `qeg_isotropic_directions`, `qeg_storage_domain` (Paper III): isotropy of directions and the
+  ball domain in the sectors of directions and of regions of space.
 -/
 
 @[expose] public section
@@ -145,6 +149,52 @@ theorem qeg_ultralocal_storage (n m : ℕ) (M : Matrix (Fin m) (Fin m) ℝ)
     ∑ i, ∑ j, f i * M i j * f j = M i₀ i₀ * ∑ i, f i ^ 2 := by
   rw [(sLabels ι W k ρ ψ rev m).stage_eq, label_stage] at hphys
   exact QEG.Gravity.StorageDomain.ultralocal_storage m M hdiag hphys i₀ f
+
+/-- **The principal tensor at the stages of the one substrate.** A symmetric tensor physical in
+the sector of spacetime frames is a multiple of `η`. -/
+theorem qeg_scalar_principal {n : ℕ} (hn : 1 ≤ n) (A : QEG.Readings.M4) (hs : ∀ i j, A i j = A j i)
+    (hA : Physical (stageMap (sFrame ι W k ρ ψ rev).proj ((qegSubstrate ι W k ρ ψ rev).stage n))
+      (⟨A⟩ : Tensor2)) : A = A 0 0 • QEG.PaperII.gmat := by
+  rw [(sFrame ι W k ρ ψ rev).stage_eq] at hA
+  exact frame_scalar_principal hn A hs hA
+
+/-- **No linear invariant of the phase two-form at the stages of the one substrate.** -/
+theorem qeg_no_linear_invariant {n : ℕ} (hn : 1 ≤ n) (L : QEG.Readings.M4 →ₗ[ℝ] ℝ)
+    (hinv : InvariantFun (stageMap (sFrame ι W k ρ ψ rev).proj
+      ((qegSubstrate ι W k ρ ψ rev).stage n)) (fun t : Tensor2 => L t.A))
+    (f : QEG.Readings.M4) (hf : fᵀ = -f) : L f = 0 := by
+  rw [(sFrame ι W k ρ ψ rev).stage_eq] at hinv
+  exact frame_no_linear_invariant hn L hinv f hf
+
+/-- **The quadratic invariants of the phase two-form at the stages of the one substrate.** -/
+theorem qeg_phase_quadratic {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
+    (hs : ∀ a b, q a b = q b a)
+    (hinv : InvariantFun (stageMap (sFrame ι W k ρ ψ rev).proj
+      ((qegSubstrate ι W k ρ ψ rev).stage n))
+      (fun t : Tensor2 => QEG.PaperII.quad q (QEG.PaperII.coords t.A)))
+    (f : QEG.Readings.M4) (hf : fᵀ = -f) :
+    QEG.PaperII.quad q (QEG.PaperII.coords f) = q 3 3 * (f 2 3 ^ 2 + f 3 1 ^ 2 + f 1 2 ^ 2 -
+      f 0 1 ^ 2 - f 0 2 ^ 2 - f 0 3 ^ 2) + 2 * q 0 3 * (f 0 1 * f 2 3 + f 0 2 * f 3 1 +
+        f 0 3 * f 1 2) := by
+  rw [(sFrame ι W k ρ ψ rev).stage_eq] at hinv
+  exact frame_phase_quadratic hn q hs hinv f hf
+
+/-- **Isotropy of directions at the stages of the one substrate.** -/
+theorem qeg_isotropic_directions (n : ℕ) (μ : MeasureTheory.Measure (Fin 3 → ℝ))
+    (hprob : MeasureTheory.IsProbabilityMeasure μ) (hsph : ∀ᵐ v ∂μ, ∑ i, v i ^ 2 = 1)
+    (hphys : Physical (stageMap (sDir ι W k ρ ψ rev).proj ((qegSubstrate ι W k ρ ψ rev).stage n))
+      (⟨μ⟩ : DirMeasure)) : QEG.PaperIII.IsotropicDirections μ := by
+  rw [(sDir ι W k ρ ψ rev).stage_eq] at hphys
+  exact direction_isotropic n μ hprob hsph hphys
+
+/-- **The storage domain at the stages of the one substrate.** -/
+theorem qeg_storage_domain (n : ℕ) (D : Set QEG.Green.E3) (hopen : IsOpen D)
+    (hbdd : Bornology.IsBounded D) (hconn : IsPreconnected D) (h0 : (0 : QEG.Green.E3) ∈ D)
+    (hphys : Physical (stageMap (sSpace ι W k ρ ψ rev).proj
+      ((qegSubstrate ι W k ρ ψ rev).stage n)) (⟨D⟩ : Domain)) :
+    ∃ R : ℝ, 0 < R ∧ D = Metric.ball 0 R := by
+  rw [(sSpace ι W k ρ ψ rev).stage_eq] at hphys
+  exact storage_domain_stage n D hopen hbdd hconn h0 hphys
 
 end OnSubstrate
 
