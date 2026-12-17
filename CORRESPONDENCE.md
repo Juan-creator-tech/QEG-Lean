@@ -431,7 +431,9 @@ corresponding sector. The stage hypotheses of the metric chain and of the zero-c
 | prepared sector | `preparedSubstrate ψ` | `qeg_born` |
 | phase cell | `phaseSubstrate` | `qeg_gluing` |
 | primitive cube | `cubeSubstrate` | `qeg_endpoint` |
-| closed histories | `historySubstrate rev` | `qeg_circulation` (Thm. 5.1 of Paper I) |
+| closed histories | `historySubstrate rev` | `qeg_circulation`, `qeg_history_action` (Thm. 5.1 of Paper I, with `accumulated_reverse`) |
+| labels of `m` slots | `SingleSubstrate.pi (regionSubstrate ∘ Fin)` | `qeg_atlas_generator`, `qeg_ultralocal_storage` (Paper III) |
+| zeros (scale) | `poleSubstrate` | `qeg_scalar_zero`, `qeg_stationary_flat` (Prop. 3.7 of Paper I) |
 
 `single_substrate_master` collects all of them, with the second-depth defect, at every stage after
 the first change; `master_hypotheses_met` shows that its hypotheses are met.

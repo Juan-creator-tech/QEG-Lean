@@ -1151,3 +1151,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.levi_civita_forced_substrate
 #print axioms QEG.Principle.single_substrate_master
 #print axioms QEG.Principle.qeg_metric_closed
+#print axioms QEG.Principle.qeg_history_action
+#print axioms QEG.Principle.qeg_stationary_flat
+#print axioms QEG.Principle.qeg_atlas_generator
+#print axioms QEG.Principle.qeg_ultralocal_storage

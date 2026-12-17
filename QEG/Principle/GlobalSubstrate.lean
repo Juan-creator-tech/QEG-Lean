@@ -10,9 +10,10 @@ public import QEG.Reciprocity
 `qegSubstrate` is one single substrate whose sectors are the aspects used across Papers I–III:
 the charts at a point, the recorded increments, the uniform presentations of increments in every
 number, the zeros of a primitive response, the phase plane with its flow and polarization, the
-transverse block in every dimension, the regions of one carrier, a prepared sector, the phase cell
-and the primitive cube. Each sector is read through the homomorphism of relabellings it induces,
-and its stages are the stages of the one substrate read in that sector (`Sector.stage_eq`).
+transverse block in every dimension, the regions of one carrier, a prepared sector, the phase
+cell, the primitive cube, the closed histories and the labels of any number of slots. Each sector
+is read through the homomorphism of relabellings it induces, and its stages are the stages of the
+one substrate read in that sector (`Sector.stage_eq`).
 
 `single_substrate_master` states, at every stage after the first change of this one substrate,
 all the identifications of Papers I–III: the Levi-Civita connection, the metric, the pair grade,
@@ -80,7 +81,8 @@ noncomputable abbrev qegSubstrate :=
     ((SingleSubstrate.pi uniformSubstrate).prod (poleSubstrate.prod ((vacuumSubstrate k).prod
       ((SingleSubstrate.pi transverseSubstrate).prod ((regionSubstrate ρ).prod
         ((preparedSubstrate ψ).prod (phaseSubstrate.prod
-          (cubeSubstrate.prod (historySubstrate rev))))))))))
+          (cubeSubstrate.prod ((historySubstrate rev).prod
+            (SingleSubstrate.pi fun m => regionSubstrate (Fin m))))))))))))
 
 /-! ### Its sectors -/
 
@@ -136,7 +138,13 @@ noncomputable def sCube : Sector (qegSubstrate ι W k ρ ψ rev) cubeSubstrate :
 noncomputable def sHist : Sector (qegSubstrate ι W k ρ ψ rev) (historySubstrate rev) :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-    ((sectorSnd _ _).comp (sectorSnd _ _))
+    (((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorFst _ _))
+
+/-- The labels of `m` slots. -/
+noncomputable def sLabels (m : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev) (regionSubstrate (Fin m)) :=
+  ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    ((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorEval _ m))
 
 end Global
 

@@ -189,5 +189,6 @@ public import QEG.Principle.SelectedInstances
 public import QEG.Principle.LeviCivitaForced
 public import QEG.Principle.Sectors
 public import QEG.Principle.GlobalSubstrate
+public import QEG.Principle.SubstrateChains
 
 @[expose] public section
