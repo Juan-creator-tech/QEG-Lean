@@ -109,3 +109,12 @@ theorem symplectic_current_conserved {n : Type*} [Fintype n] (M K : Matrix n n �
   ring
 
 end QEG.Frames
+
+namespace QEG.Foundations
+
+/-- The time index of the carrier coordinates. -/
+def t0 : Fin 4 := ⟨0, by decide⟩
+
+@[simp] theorem t0_eq : t0 = 0 := rfl
+
+end QEG.Foundations
