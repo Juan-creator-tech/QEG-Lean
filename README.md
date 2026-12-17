@@ -38,9 +38,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/Principle/` — the single-substrate principle of Paper I as a Lean structure, with its
   clauses (a)–(f), stages as stabilizers of complete records, and the notions `Forced`,
   `Selected` and `MinimallyForced`. Eleven physical identifications of Papers I–III are stated
-  as the unique candidate the principle leaves: the pair grade, the metric, one pole, the
-  vacuum, `D = 4`, no cosmological term, one action unit, the Born rule, the Haar conditional
-  expectation, the endpoint determination and the second-depth defect.
+  at the stages of single substrates (prepared sector, phase cell, primitive cube, uniform
+  increments, zeros, phase plane, transverse block, regions of a carrier) as the unique
+  candidate the principle leaves: the pair grade, the metric, one pole, the vacuum, `D = 4`,
+  no cosmological term, one action unit, the Born rule, the Haar conditional expectation, the
+  endpoint determination and the second-depth defect.
 - `QEG/PaperIII/` — Paper III, *Linear modal architecture and the constitutive constants of a
   single elastic carrier*: the degree ledger and normalized residues; the cube cochain complex,
   its spectra and the exact master responses `F_μ, F_E, F_B`; the second-depth operators

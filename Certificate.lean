@@ -1137,3 +1137,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.gluing_forced
 #print axioms QEG.Principle.endpoint_forced_cube
 #print axioms QEG.Principle.quarter_defect_selected
+-- The identifications at the stages of single substrates
+#print axioms QEG.Principle.born_forced_substrate
+#print axioms QEG.Principle.gluing_forced_substrate
+#print axioms QEG.Principle.endpoint_forced_substrate
+#print axioms QEG.Principle.cosmological_forced_substrate
+#print axioms QEG.Principle.metric_forced_substrate
+#print axioms QEG.Principle.pair_grade_selected_substrate
+#print axioms QEG.Principle.one_pole_selected_substrate
+#print axioms QEG.Principle.vacuum_selected_substrate
+#print axioms QEG.Principle.return_selected_substrate
+#print axioms QEG.Principle.action_unit_forced_substrate

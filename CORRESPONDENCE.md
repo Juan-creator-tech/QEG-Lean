@@ -379,25 +379,29 @@ All 149 numbered statements of Paper III (`III_v20261127b_citas`, with the Born-
 ## The single-substrate principle and the forced identifications
 
 `QEG/Principle/SingleSubstrate.lean` formalizes the postulate of Paper I through the clauses
-(a)–(f) of its consequences. These form the structure `SingleSubstrate`: complete records ordered
-by changes, uniformity, accumulation of records, unmarked reversal and dilation without a ruler.
-Stages are stabilizers of complete records, and *physical* means fixed by every automorphism of
-the stage (clause (b)).
+(a)–(f) of its consequences, as the structure `SingleSubstrate`. Its fields are complete records
+ordered by changes, uniformity, accumulation of records, the unmarked reversal, and dilation by
+rational factors without a ruler. Stages are stabilizers of complete records, and *physical*
+means fixed by every automorphism of the stage (clause (b)).
 
 An identification is `Forced` when exactly one candidate is physical and compatible, and
-`Selected` when exactly one candidate satisfies a closure predicate already derived from the
-principle; `MinimallyForced` adds the grade of clause (c).
+`Selected` when exactly one candidate satisfies a predicate read at a stage; `MinimallyForced`
+adds the grade of clause (c).
 
-| Paper | Identification | Clause | Candidates | Compatibility | Theorem |
-|---|---|---|---|---|---|
-| Paper I | Pair grade of the primitive comparison | (c), (d), (f): minimal closure | grades `d ≥ 2` | classes determined by countable records | `pair_grade_selected` |
-| Paper I | Metric | (b), (e), (c) | symmetric bilinear forms | diagonal equal to the generated pair response | `metric_forced` |
-| Paper I | One pole | (c), (f): minimal closure on dilations | lengths of primitive realizations with a zero | primitive in the derived pole grading | `one_pole_selected` |
-| Paper I | Vacuum state | (a), (b), (c) | covariances | candidate and primitive at a stage preserving the recorded data | `vacuum_selected` |
-| Paper I | Spacetime dimension `D = 4` | (e): persistent return | transverse dimensions | a persistent return exists | `return_selected` |
-| Paper II | No cosmological term | (f): no dimensional ruler | cosmological coefficients | physical at the stage of a dilation-invariant record | `cosmological_forced` |
-| Paper II | One action unit | (a): one carrier | nonzero action units | central character agreeing near the identity | `action_unit_selected` |
-| Paper III | Born rule (Thm. 5.5) | (a), (b): stage of the prepared ray | outcome weights on projectors | nonnegative, additive, normalized, certain on the ray | `born_forced`, `born_generated` |
-| Paper III | Haar conditional expectation (Lemma 6.4) | (a), (b): stage of the phase cell | gluing rules | real-linear, identity on the unitary commutant | `stage_phase_top`, `gluing_forced` |
-| Paper III | Endpoint determination `J_∂` (Lemma S.endpoint-Green) | (a), (b): stage of the cube | 3 × 3 endpoint factors | positive, Green-normalized | `quarter_turns_mem`, `endpoint_forced_cube` |
-| Paper III | Second-depth torsional defect `15/16` (Thm. 8.28) | (e): conservative completion | aggregate Grams | Gram of a conservative completion of `T_g = I/4` | `quarter_defect_selected` |
+Every identification below is stated at the stages of a single substrate, so that the properties
+of the record it uses come from the fields of the structure. The column *candidate conditions*
+lists what defines the class of candidates; everything else comes from the principle.
+
+| Paper | Identification | Substrate and stage | Clauses | Candidates | Candidate conditions | Theorem |
+|---|---|---|---|---|---|---|
+| I | Pair grade | `uniformSubstrate n`: nothing recorded; every invertible substitution is an automorphism | (a) uniformity, (c) finite records | grades `d ≥ 2` | forms of every number of increments determined by records at the stage (clause (c)) | `pair_grade_selected_substrate` |
+| I | Metric | any `SingleSubstrate` on recorded increments with reversal `-1`; `incrementSubstrate` | (b), (e) reversal | symmetric bilinear forms | diagonal equal to the physical pair response (definition of the metric of a response) | `metric_forced_substrate` |
+| I | One pole | `poleSubstrate`: zeros carry no recorded scale | (a), (f) | grades of nonzero zeros | at least one zero, determined by records at the stage | `one_pole_selected_substrate` |
+| I | Vacuum | `vacuumSubstrate k`: nothing, then the flow and polarization | (a), (b), (c) | covariances | candidate state, primitive at the stage | `vacuum_selected_substrate` |
+| I | `D = 4` | `transverseSubstrate n`: the transverse block records no direction | (a), (b) | return operators | persistent return: preserves traceless tensors, squares to `-1`, skew, nonzero block (definition of a reflexive return, clause (e)) | `return_selected_substrate` |
+| II | No cosmological term | any `SingleSubstrate` whose relabellings act on the coefficient by a character of dilation weight `-1` | (f) | cosmological coefficients | none | `cosmological_forced_substrate` |
+| II | One action unit | `regionSubstrate ι`: regions of one carrier | (a), (b) | assignments of units to regions | the unit of one region (definition of the unit) | `action_unit_forced_substrate`, `action_unit_overlap` |
+| III | Born rule | `preparedSubstrate ψ`: nothing, then the prepared ray; or any substrate whose record is the ray | (a), (b) | weights on projectors | nonnegative, additive, normalized, certain on the ray (definition of an outcome weight of a preparation) | `born_forced_substrate`, `born_forced_of_record` |
+| III | Haar conditional expectation | `phaseSubstrate`: the complex structure | (a), (b), (e) reversal `-1` | gluing rules | real-linear, identity on the commutant (definition of a gluing rule) | `gluing_forced_substrate` |
+| III | Endpoint determination `J_∂` | `cubeSubstrate`: nothing, then the face directions; reversal the point reflection, dilations the scalar frames | (a), (b), (e), (f) | endpoint factors | positive, Green-normalized (definition of the endpoint normalization) | `endpoint_forced_substrate` |
+| III | Second-depth defect `15/16` | no record involved: holds on every sector | (e) conservative completion | aggregate Grams | Gram of a conservative completion of `T_g = I/4` | `quarter_defect_selected` |

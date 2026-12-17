@@ -101,10 +101,10 @@ theorem endpoint_forced (S : Stage M3ˣ) (hx : unitRx ∈ S.Aut)
 
 /-! ## The quarter-turns from the record of the cube -/
 
-/-- The recorded face normals of the primitive cube: the vectors with one coordinate `±1` and
-the others `0`. -/
+/-- The recorded face directions of the primitive cube: the nonzero vectors along a coordinate
+axis. The record keeps directions, not lengths, since no dimensional ruler is recorded. -/
 def cubeNormals : Set (Fin 3 → ℝ) :=
-  {v | ∃ i, (v i = 1 ∨ v i = -1) ∧ ∀ j, j ≠ i → v j = 0}
+  {v | ∃ i, v i ≠ 0 ∧ ∀ j, j ≠ i → v j = 0}
 
 /-- The complete record of the cube: its set of face normals. -/
 @[ext]
@@ -150,7 +150,8 @@ theorem signed_perm_normals (σ : Equiv.Perm (Fin 3)) (ε : Fin 3 → ℝ)
   obtain ⟨i, hi, h0⟩ := hv
   refine ⟨σ.symm i, ?_, fun j hj => ?_⟩
   · simp only [Equiv.apply_symm_apply]
-    rcases hε (σ.symm i) with he | he <;> rcases hi with hi | hi <;> simp [he, hi]
+    refine mul_ne_zero ?_ hi
+    rcases hε (σ.symm i) with he | he <;> rw [he] <;> norm_num
   · have : σ j ≠ i := fun h => hj (by rw [← h, Equiv.symm_apply_apply])
     simp [h0 _ this]
 

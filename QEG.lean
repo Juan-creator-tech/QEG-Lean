@@ -184,5 +184,7 @@ public import QEG.Principle.BornForced
 public import QEG.Principle.GluingForced
 public import QEG.Principle.EndpointForced
 public import QEG.Principle.PaperIForced
+public import QEG.Principle.Instances
+public import QEG.Principle.SelectedInstances
 
 @[expose] public section

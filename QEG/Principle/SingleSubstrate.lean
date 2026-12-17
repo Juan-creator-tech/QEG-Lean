@@ -52,8 +52,8 @@ structure SingleSubstrate (G : Type*) [Group G] (R : Type*) [MulAction G R] wher
   reversal : G
   /-- (e) The order of changes counts distinctions and does not orient histories. -/
   reversal_fixes : ∀ n, reversal • record n = record n
-  /-- (f) The common dilation of increments. -/
-  dilation : ℝˣ →* G
+  /-- (f) The common dilation of increments by a nonzero rational factor. -/
+  dilation : ℚˣ →* G
   /-- (f) No dimensional ruler: a common dilation changes no recorded relation. -/
   dilation_fixes : ∀ n c, dilation c • record n = record n
 
@@ -110,17 +110,19 @@ theorem reversal_odd_zero {V : Type*} [AddCommGroup V] [Module ℝ V] [MulAction
 /-- (f) No dimensional ruler: an object on which dilations act with weight `k ≠ 0` is not
 physical unless it is `0`. -/
 theorem dilation_weight_zero {V : Type*} [AddCommGroup V] [Module ℝ V] [MulAction G V] (n : ℕ)
-    {k : ℤ} (hk : k ≠ 0) (hdil : ∀ (c : ℝˣ) (v : V), U.dilation c • v = ((c : ℝ) ^ k) • v)
+    {k : ℤ} (hk : k ≠ 0)
+    (hdil : ∀ (c : ℚˣ) (v : V), U.dilation c • v = (((c : ℚ) : ℝ) ^ k) • v)
     {v : V} (hv : Physical (U.stage n) v) : v = 0 := by
-  let c : ℝˣ := Units.mk0 2 two_ne_zero
+  let c : ℚˣ := Units.mk0 2 two_ne_zero
   have h := hv (U.dilation c) ((U.mem_stage n _).mpr (U.dilation_fixes n c))
   rw [hdil] at h
-  have hne : ((c : ℝ) ^ k) ≠ 1 := by
+  have hne : (((c : ℚ) : ℝ) ^ k) ≠ 1 := by
     simp only [c, Units.val_mk0]
+    push_cast
     intro h1
     have := (zpow_eq_one_iff_right₀ (by norm_num : (0 : ℝ) ≤ 2) (by norm_num)).mp h1
     exact hk this
-  have : ((c : ℝ) ^ k - 1) • v = 0 := by rw [sub_smul, h, one_smul, sub_self]
+  have : (((c : ℚ) : ℝ) ^ k - 1) • v = 0 := by rw [sub_smul, h, one_smul, sub_self]
   exact (smul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hne)
 
 end SingleSubstrate
