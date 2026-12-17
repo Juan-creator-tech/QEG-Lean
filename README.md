@@ -44,6 +44,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   grade, the metric, one pole, the vacuum, `D = 4`,
   no cosmological term, one action unit, the Born rule, the Haar conditional expectation, the
   endpoint determination and the second-depth defect.
+  `single_substrate_master` states all of them at the stages of one single substrate,
+  `qegSubstrate`, whose sectors are those aspects (`Principle/Sectors`,
+  `Principle/GlobalSubstrate`).
 - `QEG/PaperIII/` — Paper III, *Linear modal architecture and the constitutive constants of a
   single elastic carrier*: the degree ledger and normalized residues; the cube cochain complex,
   its spectra and the exact master responses `F_μ, F_E, F_B`; the second-depth operators

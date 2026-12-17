@@ -1149,3 +1149,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.return_selected_substrate
 #print axioms QEG.Principle.action_unit_forced_substrate
 #print axioms QEG.Principle.levi_civita_forced_substrate
+#print axioms QEG.Principle.single_substrate_master
+#print axioms QEG.Principle.qeg_metric_closed

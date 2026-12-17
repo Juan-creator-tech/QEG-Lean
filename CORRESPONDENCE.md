@@ -406,3 +406,32 @@ lists what defines the class of candidates; everything else comes from the princ
 | III | Haar conditional expectation | `phaseSubstrate`: the complex structure | (a), (b), (e) reversal `-1` | gluing rules | real-linear, identity on the commutant (definition of a gluing rule) | `gluing_forced_substrate` |
 | III | Endpoint determination `J_∂` | `cubeSubstrate`: nothing, then the face directions; reversal the point reflection, dilations the scalar frames | (a), (b), (e), (f) | endpoint factors | positive, Green-normalized (definition of the endpoint normalization) | `endpoint_forced_substrate` |
 | III | Second-depth defect `15/16` | no record involved: holds on every sector | (e) conservative completion | aggregate Grams | Gram of a conservative completion of `T_g = I/4` | `quarter_defect_selected` |
+
+## One substrate: the master theorem
+
+`QEG/Principle/Sectors.lean` defines a *sector* of a single substrate: a homomorphism of
+relabellings that carries every stage, the reversal and the dilations of the substrate onto those
+of the sector. Products of single substrates (`SingleSubstrate.prod`, `SingleSubstrate.pi`) are
+single substrates whose factors are sectors, and sectors compose.
+
+`QEG/Principle/GlobalSubstrate.lean` builds one single substrate, `qegSubstrate`, whose sectors
+are the aspects used in Papers I–III, and states every identification at its stages, read in the
+corresponding sector. The stage hypotheses of the metric chain and of the zero-circulation theorem
+(the reversal belongs to the stage) are discharged by the reversal of the substrate.
+
+| Sector | Substrate | Results at the stages of `qegSubstrate` |
+|---|---|---|
+| charts at a point | `chartSubstrate` | `qeg_levi_civita` |
+| recorded increments | `incrementSubstrate` | `qeg_reversal_increments`, `qeg_metric`, `qeg_metric_closed` (chain A of Paper I) |
+| uniform increments, every number | `SingleSubstrate.pi uniformSubstrate` | `qeg_pair_grade` |
+| zeros of a primitive response | `poleSubstrate` | `qeg_one_pole`; scale character `cosmoChar` for `qeg_cosmological` |
+| phase plane | `vacuumSubstrate k` | `qeg_vacuum_preserves`, `qeg_vacuum` |
+| transverse block, every dimension | `SingleSubstrate.pi transverseSubstrate` | `qeg_dimension` |
+| regions of one carrier | `regionSubstrate` | `qeg_action_unit` |
+| prepared sector | `preparedSubstrate ψ` | `qeg_born` |
+| phase cell | `phaseSubstrate` | `qeg_gluing` |
+| primitive cube | `cubeSubstrate` | `qeg_endpoint` |
+| closed histories | `historySubstrate rev` | `qeg_circulation` (Thm. 5.1 of Paper I) |
+
+`single_substrate_master` collects all of them, with the second-depth defect, at every stage after
+the first change; `master_hypotheses_met` shows that its hypotheses are met.
