@@ -1204,3 +1204,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.relab_physical
 #print axioms QEG.Principle.localizedSource_of_substrate
 #print axioms QEG.Principle.homogeneous_coefficient_stage
+#print axioms QEG.Principle.qeg_unmarked_section
+#print axioms QEG.Principle.qeg_localizedSource
+#print axioms QEG.Principle.qeg_homogeneous_coefficient

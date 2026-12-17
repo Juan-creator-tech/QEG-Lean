@@ -414,7 +414,9 @@ relabellings that carries every stage, the reversal and the dilations of the sub
 of the sector. Products of single substrates (`SingleSubstrate.prod`, `SingleSubstrate.pi`) are
 single substrates whose factors are sectors, and sectors compose.
 
-`QEG/Principle/GlobalSubstrate.lean` builds one single substrate, `qegSubstrate`, whose sectors
+`QEG/Principle/GlobalSubstrate.lean` builds one single substrate, `qegSubstrate` (parameters: the
+chart index, the increments, the vacuum scale, a carrier, a prepared vector, the reversal of
+histories and the storage port), whose sectors
 are the aspects used in Papers I–III, and states every identification at its stages, read in the
 corresponding sector. The stage hypotheses of the metric chain and of the zero-circulation theorem
 (the reversal belongs to the stage) are discharged by the reversal of the substrate.
@@ -438,6 +440,10 @@ corresponding sector. The stage hypotheses of the metric chain and of the zero-c
 | spatial directions | `directionSubstrate` | `qeg_isotropic_directions` (Paper III, `IsotropicDirections`) |
 | regions of space | `regionSpaceSubstrate` | `qeg_storage_domain` (Paper III, storage domain) |
 | common scale | `scaleSubstrate`: the dilations `ℚˣ`, nothing else recorded | `qeg_symbol_quadratic` (Paper II, tensor symbol), `qeg_U_constant` (Thm. 6.2 of Paper I) |
+| storage port, one factor per determination `D` | `SingleSubstrate.pi portSubstrate`: isometries of the port; after the first change, `D` | `qeg_unmarked_section` (Paper II, quartic closure) |
+| spacetime configurations up to relabelling | `relabSubstrate relabModes` | `qeg_localizedSource` (Cor. 7.5 of Paper I) |
+| positions of space, no origin | `originSubstrate` | `qeg_homogeneous_coefficient` (Thm. 7.16 of Paper III) |
+| spacetime frames (four-index tensors) | `frameSubstrate`, action `C ↦ act4 gᵀ C` | `qeg_linear_curvature_response` (Paper II) |
 
 `single_substrate_master` collects all of them, with the second-depth defect, at every stage after
 the first change; `master_hypotheses_met` shows that its hypotheses are met.

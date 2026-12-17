@@ -5,6 +5,7 @@ public import QEG.Principle.LeviCivitaForced
 public import QEG.Reciprocity
 public import QEG.Principle.FrameSectors
 public import QEG.Principle.ScaleSector
+public import QEG.Principle.PortSectors
 
 /-!
 # One substrate: the identifications of Papers I–III at the stages of a single substrate
@@ -14,7 +15,8 @@ the charts at a point, the recorded increments, the uniform presentations of inc
 number, the zeros of a primitive response, the phase plane with its flow and polarization, the
 transverse block in every dimension, the regions of one carrier, a prepared sector, the phase
 cell, the primitive cube, the closed histories, the labels of any number of slots, spacetime
-frames, spatial directions, regions of space and the common scale. Each sector
+frames, spatial directions, regions of space, the common scale, the storage port, spacetime
+configurations up to relabelling and positions of space with no origin. Each sector
 is read through the homomorphism of relabellings it induces, and its stages are the stages of the
 one substrate read in that sector (`Sector.stage_eq`).
 
@@ -70,13 +72,20 @@ def historySubstrate {Γ : Type} (rev : Equiv.Perm Γ) : SingleSubstrate (Equiv.
   dilation := 1
   dilation_fixes _ _ := rfl
 
+/-- The relabelling modes of spacetime configurations at `D = 4`. -/
+noncomputable def relabModes : AddSubgroup (QEG.Coupling.Config 4) :=
+  AddSubgroup.closure (Set.range fun ξ : QEG.Coupling.TestParam 4 => QEG.Coupling.relabMode ξ.val)
+
+/-- Positions of space with no origin: every translation is a relabelling. -/
+def originSubstrate := relabSubstrate (⊤ : AddSubgroup (Fin 3 → ℝ))
+
 /-! ## The substrate -/
 
 section Global
 
 variable (ι : Type) [Fintype ι] [DecidableEq ι] (W : Type) [AddCommGroup W] [Module ℚ W]
   (k : ℝ) (ρ : Type) {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (ψ : E)
-  {Γ : Type} (rev : Equiv.Perm Γ)
+  {Γ : Type} (rev : Equiv.Perm Γ) (Hp : Type) [NormedAddCommGroup Hp] [InnerProductSpace ℝ Hp] [CompleteSpace Hp]
 
 /-- **The single substrate of Papers I–III.** -/
 noncomputable abbrev qegSubstrate :=
@@ -86,98 +95,116 @@ noncomputable abbrev qegSubstrate :=
         ((preparedSubstrate ψ).prod (phaseSubstrate.prod
           (cubeSubstrate.prod ((historySubstrate rev).prod
             ((SingleSubstrate.pi fun m => regionSubstrate (Fin m)).prod (frameSubstrate.prod
-              (directionSubstrate.prod (regionSpaceSubstrate.prod scaleSubstrate))))))))))))))
+              (directionSubstrate.prod (regionSpaceSubstrate.prod (scaleSubstrate.prod ((SingleSubstrate.pi (portSubstrate (H := Hp))).prod ((relabSubstrate relabModes).prod originSubstrate)))))))))))))))))
 
 /-! ### Its sectors -/
 
 /-- The charts at a point. -/
-noncomputable def sChart : Sector (qegSubstrate ι W k ρ ψ rev) (chartSubstrate (ι := ι)) :=
+noncomputable def sChart : Sector (qegSubstrate ι W k ρ ψ rev Hp) (chartSubstrate (ι := ι)) :=
   sectorFst _ _
 
 /-- The recorded increments. -/
-noncomputable def sInc : Sector (qegSubstrate ι W k ρ ψ rev) (incrementSubstrate W) :=
+noncomputable def sInc : Sector (qegSubstrate ι W k ρ ψ rev Hp) (incrementSubstrate W) :=
   (sectorSnd _ _).comp (sectorFst _ _)
 
 /-- The uniform presentation of `n` increments. -/
-noncomputable def sUnif (n : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev) (uniformSubstrate n) :=
+noncomputable def sUnif (n : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev Hp) (uniformSubstrate n) :=
   (((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorFst _ _)).comp (sectorEval _ n)
 
 /-- The zeros of a primitive response. -/
-noncomputable def sPole : Sector (qegSubstrate ι W k ρ ψ rev) poleSubstrate :=
+noncomputable def sPole : Sector (qegSubstrate ι W k ρ ψ rev Hp) poleSubstrate :=
   ((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _))).comp (sectorFst _ _)
 
 /-- The phase plane with its flow and polarization. -/
-noncomputable def sVac : Sector (qegSubstrate ι W k ρ ψ rev) (vacuumSubstrate k) :=
+noncomputable def sVac : Sector (qegSubstrate ι W k ρ ψ rev Hp) (vacuumSubstrate k) :=
   ((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorFst _ _)
 
 /-- The transverse block in dimension `n`. -/
-noncomputable def sRet (n : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev) (transverseSubstrate n) :=
+noncomputable def sRet (n : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev Hp) (transverseSubstrate n) :=
   (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp ((sectorFst _ _).comp (sectorEval _ n))
 
 /-- The regions of one carrier. -/
-noncomputable def sReg : Sector (qegSubstrate ι W k ρ ψ rev) (regionSubstrate ρ) :=
+noncomputable def sReg : Sector (qegSubstrate ι W k ρ ψ rev Hp) (regionSubstrate ρ) :=
   ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorFst _ _)
 
 /-- The prepared sector. -/
-noncomputable def sBorn : Sector (qegSubstrate ι W k ρ ψ rev) (preparedSubstrate ψ) :=
+noncomputable def sBorn : Sector (qegSubstrate ι W k ρ ψ rev Hp) (preparedSubstrate ψ) :=
   (((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorFst _ _)
 
 /-- The phase cell. -/
-noncomputable def sPhase : Sector (qegSubstrate ι W k ρ ψ rev) phaseSubstrate :=
+noncomputable def sPhase : Sector (qegSubstrate ι W k ρ ψ rev Hp) phaseSubstrate :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorFst _ _)
 
 /-- The primitive cube. -/
-noncomputable def sCube : Sector (qegSubstrate ι W k ρ ψ rev) cubeSubstrate :=
+noncomputable def sCube : Sector (qegSubstrate ι W k ρ ψ rev Hp) cubeSubstrate :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     ((sectorSnd _ _).comp (sectorFst _ _))
 
 /-- Closed histories. -/
-noncomputable def sHist : Sector (qegSubstrate ι W k ρ ψ rev) (historySubstrate rev) :=
+noncomputable def sHist : Sector (qegSubstrate ι W k ρ ψ rev Hp) (historySubstrate rev) :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorFst _ _))
 
 /-- The labels of `m` slots. -/
-noncomputable def sLabels (m : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev) (regionSubstrate (Fin m)) :=
+noncomputable def sLabels (m : ℕ) : Sector (qegSubstrate ι W k ρ ψ rev Hp) (regionSubstrate (Fin m)) :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorFst _ _)).comp
       (sectorEval _ m))
 
 /-- Spacetime frames. -/
-noncomputable def sFrame : Sector (qegSubstrate ι W k ρ ψ rev) frameSubstrate :=
+noncomputable def sFrame : Sector (qegSubstrate ι W k ρ ψ rev Hp) frameSubstrate :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
       (sectorFst _ _))
 
 /-- Spatial directions. -/
-noncomputable def sDir : Sector (qegSubstrate ι W k ρ ψ rev) directionSubstrate :=
+noncomputable def sDir : Sector (qegSubstrate ι W k ρ ψ rev Hp) directionSubstrate :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
       (sectorSnd _ _)).comp (sectorFst _ _))
 
-/-- Regions of space. -/
-noncomputable def sSpace : Sector (qegSubstrate ι W k ρ ψ rev) regionSpaceSubstrate :=
+/-- The tail of the substrate after the spatial directions. -/
+noncomputable def sTail : Sector (qegSubstrate ι W k ρ ψ rev Hp)
+    (regionSpaceSubstrate.prod (scaleSubstrate.prod ((SingleSubstrate.pi (portSubstrate (H := Hp))).prod
+      ((relabSubstrate relabModes).prod originSubstrate)))) :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-    ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-      ((sectorSnd _ _).comp (sectorSnd _ _))).comp (sectorFst _ _))
+    (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+      ((sectorSnd _ _).comp (sectorSnd _ _)))
+
+/-- Regions of space. -/
+noncomputable def sSpace : Sector (qegSubstrate ι W k ρ ψ rev Hp) regionSpaceSubstrate :=
+  (sTail ι W k ρ ψ rev Hp).comp (sectorFst _ _)
 
 /-- The common scale. -/
-noncomputable def sScale : Sector (qegSubstrate ι W k ρ ψ rev) scaleSubstrate :=
-  ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-    (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-    ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-      ((sectorSnd _ _).comp (sectorSnd _ _))).comp (sectorSnd _ _))
+noncomputable def sScale : Sector (qegSubstrate ι W k ρ ψ rev Hp) scaleSubstrate :=
+  ((sTail ι W k ρ ψ rev Hp).comp (sectorSnd _ _)).comp (sectorFst _ _)
+
+/-- The storage port, one factor for each determination. -/
+noncomputable def sPort : Sector (qegSubstrate ι W k ρ ψ rev Hp)
+    (SingleSubstrate.pi (portSubstrate (H := Hp))) :=
+  (((sTail ι W k ρ ψ rev Hp).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorFst _ _)
+
+/-- Spacetime configurations up to relabelling. -/
+noncomputable def sRelab : Sector (qegSubstrate ι W k ρ ψ rev Hp) (relabSubstrate relabModes) :=
+  ((((sTail ι W k ρ ψ rev Hp).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorFst _ _)
+
+/-- Positions of space with no origin. -/
+noncomputable def sOrigin : Sector (qegSubstrate ι W k ρ ψ rev Hp) originSubstrate :=
+  ((((sTail ι W k ρ ψ rev Hp).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorSnd _ _)
 
 end Global
 
@@ -187,21 +214,21 @@ section Identifications
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {W : Type} [AddCommGroup W] [Module ℚ W]
   {k : ℝ} {ρ : Type} {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {ψ : E}
-  {Γ : Type} {rev : Equiv.Perm Γ}
+  {Γ : Type} {rev : Equiv.Perm Γ} {Hp : Type} [NormedAddCommGroup Hp] [InnerProductSpace ℝ Hp] [CompleteSpace Hp]
 
-local notation "Q" => qegSubstrate ι W k ρ ψ rev
+local notation "Q" => qegSubstrate ι W k ρ ψ rev Hp
 
 theorem qeg_levi_civita (n : ℕ) :
-    Forced (stageMap (sChart ι W k ρ ψ rev).proj ((Q).stage n)) (fun _ : ConnRule ι => True)
+    Forced (stageMap (sChart ι W k ρ ψ rev Hp).proj ((Q).stage n)) (fun _ : ConnRule ι => True)
       lcRule := by
-  rw [(sChart ι W k ρ ψ rev).stage_eq]; exact levi_civita_forced_substrate n
+  rw [(sChart ι W k ρ ψ rev Hp).stage_eq]; exact levi_civita_forced_substrate n
 
 theorem qeg_reversal_increments (n : ℕ) :
-    (LinearEquiv.neg ℚ : W ≃ₗ[ℚ] W) ∈ (stageMap (sInc ι W k ρ ψ rev).proj ((Q).stage n)).Aut := by
-  rw [(sInc ι W k ρ ψ rev).stage_eq]; exact (sInc ι W k ρ ψ rev).reversal_mem n
+    (LinearEquiv.neg ℚ : W ≃ₗ[ℚ] W) ∈ (stageMap (sInc ι W k ρ ψ rev Hp).proj ((Q).stage n)).Aut := by
+  rw [(sInc ι W k ρ ψ rev Hp).stage_eq]; exact (sInc ι W k ρ ψ rev Hp).reversal_mem n
 
 theorem qeg_metric (n : ℕ) (F : W → ℝ)
-    (hF : Physical (stageMap (sInc ι W k ρ ψ rev).proj ((Q).stage n)) F) (h0 : F 0 = 0)
+    (hF : Physical (stageMap (sInc ι W k ρ ψ rev Hp).proj ((Q).stage n)) F) (h0 : F 0 = 0)
     (h3 : ∀ z u v w, thirdDiffQ F z u v w = 0) :
     ∃ B₀ : W →ₗ[ℚ] W →ₗ[ℚ] ℝ,
       Selected (fun B : W →ₗ[ℚ] W →ₗ[ℚ] ℝ => (∀ u v, B u v = B v u) ∧ ∀ v, F v = B v v) B₀ :=
@@ -209,28 +236,28 @@ theorem qeg_metric (n : ℕ) (F : W → ℝ)
 
 theorem qeg_pair_grade (n : ℕ) :
     Selected (fun d => 2 ≤ d ∧ ∀ m, DeterminedByRecords
-      (stageMap (sUnif ι W k ρ ψ rev m).proj ((Q).stage n)) (Set.univ : Set (Form m d))) 2 := by
+      (stageMap (sUnif ι W k ρ ψ rev Hp m).proj ((Q).stage n)) (Set.univ : Set (Form m d))) 2 := by
   simp only [Sector.stage_eq]
   exact pair_grade_selected_substrate n
 
 theorem qeg_one_pole (n : ℕ) :
     Selected (fun m => 1 ≤ m ∧
-      DeterminedByRecords (stageMap (sPole ι W k ρ ψ rev).proj ((Q).stage n)) (poleCand m)) 1 := by
-  rw [(sPole ι W k ρ ψ rev).stage_eq]; exact one_pole_selected_substrate n
+      DeterminedByRecords (stageMap (sPole ι W k ρ ψ rev Hp).proj ((Q).stage n)) (poleCand m)) 1 := by
+  rw [(sPole ι W k ρ ψ rev Hp).stage_eq]; exact one_pole_selected_substrate n
 
 theorem qeg_vacuum_preserves {n : ℕ} (hn : 1 ≤ n) :
-    PreservesData k (stageMap (sVac ι W k ρ ψ rev).proj ((Q).stage n)) := by
-  rw [(sVac ι W k ρ ψ rev).stage_eq]; exact vacuumSubstrate_preserves k hn
+    PreservesData k (stageMap (sVac ι W k ρ ψ rev Hp).proj ((Q).stage n)) := by
+  rw [(sVac ι W k ρ ψ rev Hp).stage_eq]; exact vacuumSubstrate_preserves k hn
 
 theorem qeg_vacuum (hk : k ≠ 0) {n : ℕ} (hn : 1 ≤ n) :
     Selected (fun m : M4 => ∃ N : Cov, N.m = m ∧ QEG.VacuumPrimitive.Candidate k m ∧
       (vacuumClosureDerived k hk _ (qeg_vacuum_preserves (ι := ι) (W := W) (ρ := ρ) (ψ := ψ)
-        (rev := rev) hn)).Primitive N) 0 :=
+        (rev := rev) (Hp := Hp) hn)).Primitive N) 0 :=
   vacuum_selected hk _
 
 theorem qeg_dimension (n : ℕ) :
     Selected (fun m => ∃ A : ReturnOp m,
-      Physical (stageMap (sRet ι W k ρ ψ rev m).proj ((Q).stage n)) A ∧ ReturnConditions A) 2 := by
+      Physical (stageMap (sRet ι W k ρ ψ rev Hp m).proj ((Q).stage n)) A ∧ ReturnConditions A) 2 := by
   simp only [Sector.stage_eq]
   exact return_selected_substrate n
 
@@ -241,50 +268,50 @@ set_option synthInstance.maxHeartbeats 200000 in
 coefficient: the inverse of the scale read in the zeros. -/
 noncomputable def cosmoChar (ι : Type) [Fintype ι] [DecidableEq ι] (W : Type) [AddCommGroup W]
     [Module ℚ W] (k : ℝ) (ρ : Type) {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (ψ : E) {Γ : Type} (rev : Equiv.Perm Γ) :=
-  (invMonoidHom : ℝˣ →* ℝˣ).comp (sPole ι W k ρ ψ rev).proj
+    (ψ : E) {Γ : Type} (rev : Equiv.Perm Γ) (Hp : Type) [NormedAddCommGroup Hp] [InnerProductSpace ℝ Hp] [CompleteSpace Hp] :=
+  (invMonoidHom : ℝˣ →* ℝˣ).comp (sPole ι W k ρ ψ rev Hp).proj
 
 theorem cosmoChar_dilation (c : ℚˣ) :
-    (cosmoChar ι W k ρ ψ rev ((Q).dilation c) : ℝ) = ((c : ℚ) : ℝ)⁻¹ := by
+    (cosmoChar ι W k ρ ψ rev Hp ((Q).dilation c) : ℝ) = ((c : ℚ) : ℝ)⁻¹ := by
   simp [cosmoChar, Sector.dilation_apply, poleSubstrate]
 
 theorem qeg_cosmological (n : ℕ) :
-    @Forced _ _ QEG.PaperII.Cosmo (cosmoAction (cosmoChar ι W k ρ ψ rev)) ((Q).stage n)
+    @Forced _ _ QEG.PaperII.Cosmo (cosmoAction (cosmoChar ι W k ρ ψ rev Hp)) ((Q).stage n)
       (fun _ => True) ⟨0⟩ :=
   cosmological_forced_substrate _ _ cosmoChar_dilation n
 
 theorem qeg_action_unit (i₀ : ρ) (ħ : ℝ) (n : ℕ) :
-    Forced (stageMap (sReg ι W k ρ ψ rev).proj ((Q).stage n))
+    Forced (stageMap (sReg ι W k ρ ψ rev Hp).proj ((Q).stage n))
       (fun a : UnitAssignment ρ => a.unit i₀ = ħ) ⟨fun _ => ħ⟩ := by
-  rw [(sReg ι W k ρ ψ rev).stage_eq]; exact action_unit_forced_substrate i₀ ħ n
+  rw [(sReg ι W k ρ ψ rev Hp).stage_eq]; exact action_unit_forced_substrate i₀ ħ n
 
 theorem qeg_born [FiniteDimensional ℂ E] (hψ : ‖ψ‖ = 1) (hdim : 3 ≤ Module.finrank ℂ E)
     {n : ℕ} (hn : 1 ≤ n) :
-    Forced (stageMap (sBorn ι W k ρ ψ rev).proj ((Q).stage n)) (BornCompat ψ hψ)
+    Forced (stageMap (sBorn ι W k ρ ψ rev Hp).proj ((Q).stage n)) (BornCompat ψ hψ)
       (bornWeight ψ) := by
-  rw [(sBorn ι W k ρ ψ rev).stage_eq]; exact born_forced_substrate ψ hψ hdim hn
+  rw [(sBorn ι W k ρ ψ rev Hp).stage_eq]; exact born_forced_substrate ψ hψ hdim hn
 
 theorem qeg_gluing (n : ℕ) :
-    Forced (stageMap (sPhase ι W k ρ ψ rev).proj ((Q).stage n)) GluingCompat
+    Forced (stageMap (sPhase ι W k ρ ψ rev Hp).proj ((Q).stage n)) GluingCompat
       ⟨⇑QEG.PaperIII.Phase.gluingMap⟩ := by
-  rw [(sPhase ι W k ρ ψ rev).stage_eq]; exact gluing_forced_substrate n
+  rw [(sPhase ι W k ρ ψ rev Hp).stage_eq]; exact gluing_forced_substrate n
 
 theorem qeg_endpoint {n : ℕ} (hn : 1 ≤ n) :
-    Forced (stageMap (sCube ι W k ρ ψ rev).proj ((Q).stage n)) EndpointCompat
+    Forced (stageMap (sCube ι W k ρ ψ rev Hp).proj ((Q).stage n)) EndpointCompat
       ⟨Real.sqrt (4 * Real.pi) • 1⟩ := by
-  rw [(sCube ι W k ρ ψ rev).stage_eq]; exact endpoint_forced_substrate hn
+  rw [(sCube ι W k ρ ψ rev Hp).stage_eq]; exact endpoint_forced_substrate hn
 
 theorem qeg_metric_closed (n : ℕ) (F : W → ℝ) (hprim : (QEG.Forms.formClosure W).Primitive F)
-    (hF : Physical (stageMap (sInc ι W k ρ ψ rev).proj ((Q).stage n)) F) (h0 : F 0 = 0) :
+    (hF : Physical (stageMap (sInc ι W k ρ ψ rev Hp).proj ((Q).stage n)) F) (h0 : F 0 = 0) :
     ∃ B : W →ₗ[ℚ] W →ₗ[ℚ] ℝ, (∀ u v, B u v = B v u) ∧ (∀ v, F v = B v v) ∧
       (∀ u v, (F (u + v) - F (u - v)) / 4 = B u v) :=
   QEG.Forms.chainA_closed _ (qeg_reversal_increments n) F hprim hF h0
 
 theorem qeg_circulation (n : ℕ) (A : Γ → ℝ) (hodd : ∀ γ, A (rev γ) = -A γ)
-    (hphys : InvariantFun (stageMap (sHist ι W k ρ ψ rev).proj ((Q).stage n)) A) (γ : Γ) :
+    (hphys : InvariantFun (stageMap (sHist ι W k ρ ψ rev Hp).proj ((Q).stage n)) A) (γ : Γ) :
     A γ = 0 := by
-  have hrev : rev ∈ (stageMap (sHist ι W k ρ ψ rev).proj ((Q).stage n)).Aut := by
-    rw [(sHist ι W k ρ ψ rev).stage_eq]; exact (sHist ι W k ρ ψ rev).reversal_mem n
+  have hrev : rev ∈ (stageMap (sHist ι W k ρ ψ rev Hp).proj ((Q).stage n)).Aut := by
+    rw [(sHist ι W k ρ ψ rev Hp).stage_eq]; exact (sHist ι W k ρ ψ rev Hp).reversal_mem n
   exact circulation_zero _ rev hrev A hodd hphys γ
 
 /-- **The single-substrate master theorem.** At every stage after the first change of the one
@@ -293,43 +320,43 @@ candidates the principle leaves. -/
 theorem single_substrate_master [FiniteDimensional ℂ E] (hψ : ‖ψ‖ = 1)
     (hdim : 3 ≤ Module.finrank ℂ E) (hk : k ≠ 0) (i₀ : ρ) (ħ : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     -- Paper I: the Levi-Civita connection
-    Forced (stageMap (sChart ι W k ρ ψ rev).proj ((Q).stage n)) (fun _ : ConnRule ι => True)
+    Forced (stageMap (sChart ι W k ρ ψ rev Hp).proj ((Q).stage n)) (fun _ : ConnRule ι => True)
       lcRule ∧
     -- Paper I: the metric
-    (∀ F : W → ℝ, Physical (stageMap (sInc ι W k ρ ψ rev).proj ((Q).stage n)) F → F 0 = 0 →
+    (∀ F : W → ℝ, Physical (stageMap (sInc ι W k ρ ψ rev Hp).proj ((Q).stage n)) F → F 0 = 0 →
       (∀ z u v w, thirdDiffQ F z u v w = 0) →
       ∃ B₀ : W →ₗ[ℚ] W →ₗ[ℚ] ℝ,
         Selected (fun B : W →ₗ[ℚ] W →ₗ[ℚ] ℝ => (∀ u v, B u v = B v u) ∧ ∀ v, F v = B v v)
           B₀) ∧
     -- Paper I: the pair grade
     Selected (fun d => 2 ≤ d ∧ ∀ m, DeterminedByRecords
-      (stageMap (sUnif ι W k ρ ψ rev m).proj ((Q).stage n)) (Set.univ : Set (Form m d))) 2 ∧
+      (stageMap (sUnif ι W k ρ ψ rev Hp m).proj ((Q).stage n)) (Set.univ : Set (Form m d))) 2 ∧
     -- Paper I: one pole
     Selected (fun m => 1 ≤ m ∧
-      DeterminedByRecords (stageMap (sPole ι W k ρ ψ rev).proj ((Q).stage n)) (poleCand m)) 1 ∧
+      DeterminedByRecords (stageMap (sPole ι W k ρ ψ rev Hp).proj ((Q).stage n)) (poleCand m)) 1 ∧
     -- Paper I: the vacuum
     Selected (fun m : M4 => ∃ N : Cov, N.m = m ∧ QEG.VacuumPrimitive.Candidate k m ∧
       (vacuumClosureDerived k hk _ (qeg_vacuum_preserves (ι := ι) (W := W) (ρ := ρ) (ψ := ψ)
-        (rev := rev) hn)).Primitive N) 0 ∧
+        (rev := rev) (Hp := Hp) hn)).Primitive N) 0 ∧
     -- Paper I: `D = 4`
     Selected (fun m => ∃ A : ReturnOp m,
-      Physical (stageMap (sRet ι W k ρ ψ rev m).proj ((Q).stage n)) A ∧ ReturnConditions A) 2 ∧
+      Physical (stageMap (sRet ι W k ρ ψ rev Hp m).proj ((Q).stage n)) A ∧ ReturnConditions A) 2 ∧
     -- Paper I: zero circulation of an odd accumulated response
     (∀ A : Γ → ℝ, (∀ γ, A (rev γ) = -A γ) →
-      InvariantFun (stageMap (sHist ι W k ρ ψ rev).proj ((Q).stage n)) A → ∀ γ, A γ = 0) ∧
+      InvariantFun (stageMap (sHist ι W k ρ ψ rev Hp).proj ((Q).stage n)) A → ∀ γ, A γ = 0) ∧
     -- Paper II: no cosmological term
-    @Forced _ _ QEG.PaperII.Cosmo (cosmoAction (cosmoChar ι W k ρ ψ rev)) ((Q).stage n)
+    @Forced _ _ QEG.PaperII.Cosmo (cosmoAction (cosmoChar ι W k ρ ψ rev Hp)) ((Q).stage n)
       (fun _ => True) ⟨0⟩ ∧
     -- Paper II: one action unit
-    Forced (stageMap (sReg ι W k ρ ψ rev).proj ((Q).stage n))
+    Forced (stageMap (sReg ι W k ρ ψ rev Hp).proj ((Q).stage n))
       (fun a : UnitAssignment ρ => a.unit i₀ = ħ) ⟨fun _ => ħ⟩ ∧
     -- Paper III: the Born rule
-    Forced (stageMap (sBorn ι W k ρ ψ rev).proj ((Q).stage n)) (BornCompat ψ hψ) (bornWeight ψ) ∧
+    Forced (stageMap (sBorn ι W k ρ ψ rev Hp).proj ((Q).stage n)) (BornCompat ψ hψ) (bornWeight ψ) ∧
     -- Paper III: the Haar conditional expectation
-    Forced (stageMap (sPhase ι W k ρ ψ rev).proj ((Q).stage n)) GluingCompat
+    Forced (stageMap (sPhase ι W k ρ ψ rev Hp).proj ((Q).stage n)) GluingCompat
       ⟨⇑QEG.PaperIII.Phase.gluingMap⟩ ∧
     -- Paper III: the endpoint determination
-    Forced (stageMap (sCube ι W k ρ ψ rev).proj ((Q).stage n)) EndpointCompat
+    Forced (stageMap (sCube ι W k ρ ψ rev Hp).proj ((Q).stage n)) EndpointCompat
       ⟨Real.sqrt (4 * Real.pi) • 1⟩ ∧
     -- Paper III: the second-depth defect, on every nonzero sector
     (∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Nontrivial V],

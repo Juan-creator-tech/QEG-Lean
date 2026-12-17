@@ -226,14 +226,14 @@ section Global
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {W : Type} [AddCommGroup W] [Module ℚ W] {k : ℝ}
   {ρ : Type} {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {ψ : E} {Γ : Type}
-  {rev : Equiv.Perm Γ}
+  {rev : Equiv.Perm Γ} {Hp : Type} [NormedAddCommGroup Hp] [InnerProductSpace ℝ Hp] [CompleteSpace Hp]
 
-local notation "Q" => qegSubstrate ι W k ρ ψ rev
+local notation "Q" => qegSubstrate ι W k ρ ψ rev Hp
 
 /-- Every common dilation belongs to every stage of the scale sector. -/
 theorem qeg_scale_mem (n : ℕ) (c : ℚˣ) :
-    c ∈ (stageMap (sScale ι W k ρ ψ rev).proj ((Q).stage n)).Aut := by
-  rw [(sScale ι W k ρ ψ rev).stage_eq, scale_stage_top]; exact Subgroup.mem_top c
+    c ∈ (stageMap (sScale ι W k ρ ψ rev Hp).proj ((Q).stage n)).Aut := by
+  rw [(sScale ι W k ρ ψ rev Hp).stage_eq, scale_stage_top]; exact Subgroup.mem_top c
 
 /-- **Economy on the substrate of Papers I–III.** -/
 theorem qeg_economy {D A : Type*} [MulAction (type_of% (Q).reversal) D] (Φ : QEG.Operation D A)
@@ -261,7 +261,7 @@ theorem qeg_primitive {H : Type} (opsH : H → ℕ) (implH : H → Prop) (hops :
 /-- **The tensor symbol is quadratic on the substrate.** Its homogeneity is the scale sector. -/
 theorem qeg_symbol_quadratic {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (n : ℕ)
     {f : V → ℝ}
-    (hrel : InvariantFun (stageMap (sScale ι W k ρ ψ rev).proj ((Q).stage n)) (projRel f))
+    (hrel : InvariantFun (stageMap (sScale ι W k ρ ψ rev Hp).proj ((Q).stage n)) (projRel f))
     {Df : V → V →L[ℝ] ℝ} (hDf : ∀ x, HasFDerivAt f (Df x) x) {D2 : V →L[ℝ] V →L[ℝ] ℝ}
     (hD2 : HasFDerivAt Df D2 0) (hne : ∃ v, D2 v v ≠ 0) :
     ∃ r, r = 2 ∧ QEG.AnalyticU.HomogeneousOn f r ∧ ∀ x, f x = 1 / 2 * D2 x x :=
@@ -269,7 +269,7 @@ theorem qeg_symbol_quadratic {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ
 
 /-- **`U` is constant on the substrate (Thm. 6.2).** -/
 theorem qeg_U_constant (n : ℕ) (U : ℝ → ℝ) (hU : ContinuousAt U 0) (hU0 : U 0 ≠ 0)
-    (hrel : InvariantFun (stageMap (sScale ι W k ρ ψ rev).proj ((Q).stage n))
+    (hrel : InvariantFun (stageMap (sScale ι W k ρ ψ rev Hp).proj ((Q).stage n))
       (projRel (fun q : ℝ => q * U q))) : ∀ q, U q = U 0 :=
   U_constant_of_relation (qeg_scale_mem n) U hU hU0 hrel
 

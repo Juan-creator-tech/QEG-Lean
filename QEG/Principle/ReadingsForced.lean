@@ -2,8 +2,6 @@ module
 
 public import QEG.Principle.GlobalSubstrate
 public import QEG.PaperII.CurvatureResponse
-public import QEG.PaperII.Quartic
-public import QEG.Coupling
 
 /-!
 # Three more readings of the principle on single substrates
@@ -106,18 +104,18 @@ section Global
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {W : Type} [AddCommGroup W] [Module ℚ W] {k : ℝ}
   {ρ : Type} {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {ψ : E} {Γ : Type}
-  {rev : Equiv.Perm Γ}
+  {rev : Equiv.Perm Γ} {Hp : Type} [NormedAddCommGroup Hp] [InnerProductSpace ℝ Hp] [CompleteSpace Hp]
 
 /-- **The first curvature response on the substrate.** A coefficient tensor physical in the
 frame sector of `qegSubstrate` after the first change pairs with every curvature as a multiple of
 the scalar curvature. -/
 theorem qeg_linear_curvature_response {n : ℕ} (hn : 1 ≤ n) (C : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hC : Physical (stageMap (sFrame ι W k ρ ψ rev).proj ((qegSubstrate ι W k ρ ψ rev).stage n))
+    (hC : Physical (stageMap (sFrame ι W k ρ ψ rev Hp).proj ((qegSubstrate ι W k ρ ψ rev Hp).stage n))
       (⟨C⟩ : Tensor4)) :
     ∃ K : ℝ, ∀ R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ, PairAntisymm R →
       QEG.PaperII.pairing C R =
         K * ∑ a, ∑ b, (![1, -1, -1, -1] : Fin 4 → ℝ) a * ![1, -1, -1, -1] b * R a b a b := by
-  rw [(sFrame ι W k ρ ψ rev).stage_eq] at hC
+  rw [(sFrame ι W k ρ ψ rev Hp).stage_eq] at hC
   exact QEG.PaperII.linear_curvature_response _ (fun i => by fin_cases i <;> simp)
     C (frame_isotropic hn C hC)
 
@@ -130,32 +128,6 @@ section Port
 open QEG.PaperII.Quartic
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
-
-/-- Vectors of the port, moved by its isometries. -/
-@[ext] structure PortVec (H : Type*) where
-  /-- The vector. -/
-  v : H
-
-instance : MulAction (H ≃ₗᵢ[ℝ] H) (PortVec H) where
-  smul R x := ⟨R x.v⟩
-  one_smul x := rfl
-  mul_smul R S x := rfl
-
-theorem portVec_smul (R : H ≃ₗᵢ[ℝ] H) (x : PortVec H) : (R • x).v = R x.v := rfl
-
-/-- The port substrate: before any change nothing is recorded (the zero vector), afterwards the
-determination `D`, read as its Riesz vector. -/
-noncomputable def portSubstrate (D : StrongDual ℝ H) : SingleSubstrate (H ≃ₗᵢ[ℝ] H) (PortVec H) where
-  record n := if n = 0 then ⟨0⟩ else ⟨rieszVec D⟩
-  uniform g := by ext; simp [portVec_smul]
-  accumulate n g _ := by
-    by_cases h0 : n = 0
-    · simp only [h0, ↓reduceIte]; ext; simp [portVec_smul]
-    · simpa [h0] using ‹g • _ = _›
-  reversal := 1
-  reversal_fixes _ := one_smul _ _
-  dilation := 1
-  dilation_fixes _ _ := one_smul _ _
 
 /-- **Unmarked section from the substrate.** A preparation of the datum `a` physical at a stage
 after the first change of the port substrate is `B D a`. -/
@@ -172,59 +144,8 @@ theorem unmarked_section_stage {D : StrongDual ℝ H} (hD : D ≠ 0) {a : ℝ} {
 
 end Port
 
+
 /-! ## Configurations modulo relabelling -/
-
-section Relabelling
-
-variable {V : Type*} [AddCommGroup V]
-
-/-- A predicate on configurations, moved by translations. -/
-@[ext] structure ConfigPred (V : Type*) where
-  /-- Membership. -/
-  mem : V → Prop
-
-instance : MulAction (Multiplicative V) (ConfigPred V) where
-  smul g P := ⟨fun h => P.mem (h - Multiplicative.toAdd g)⟩
-  one_smul P := by
-    ext h
-    show P.mem (h - Multiplicative.toAdd 1) ↔ P.mem h
-    simp
-  mul_smul g g' P := by
-    ext h
-    show P.mem (h - Multiplicative.toAdd (g * g')) ↔
-      P.mem (h - Multiplicative.toAdd g - Multiplicative.toAdd g')
-    rw [toAdd_mul, sub_sub]
-
-theorem configPred_smul (g : Multiplicative V) (P : ConfigPred V) (h : V) :
-    (g • P).mem h = P.mem (h - Multiplicative.toAdd g) := rfl
-
-/-- The relabelling substrate: before any change nothing is recorded, afterwards the class of
-configurations modulo the subgroup `M` of relabellings. -/
-def relabSubstrate (M : AddSubgroup V) : SingleSubstrate (Multiplicative V) (ConfigPred V) where
-  record n := if n = 0 then ⟨fun _ => True⟩ else ⟨fun h => h ∈ M⟩
-  uniform g := by ext h; simp [configPred_smul]
-  accumulate n g _ := by
-    by_cases h0 : n = 0
-    · simp only [h0, ↓reduceIte]; ext h; simp [configPred_smul]
-    · simpa [h0] using ‹g • _ = _›
-  reversal := 1
-  reversal_fixes _ := one_smul _ _
-  dilation := 1
-  dilation_fixes _ _ := one_smul _ _
-
-/-- A translation by an element of `M` belongs to every stage after the first change. -/
-theorem relab_mem_stage (M : AddSubgroup V) {n : ℕ} (hn : 1 ≤ n) {v : V} (hv : v ∈ M) :
-    Multiplicative.ofAdd v ∈ ((relabSubstrate M).stage n).Aut := by
-  have hn0 : n ≠ 0 := by omega
-  rw [SingleSubstrate.mem_stage]
-  simp only [relabSubstrate, hn0, ↓reduceIte]
-  ext h
-  simp only [configPred_smul, toAdd_ofAdd]
-  constructor
-  · intro hh; simpa using M.add_mem hh hv
-  · intro hh; exact M.sub_mem hh hv
-
-end Relabelling
 
 section Relab
 
@@ -287,5 +208,59 @@ theorem localizedSource_of_substrate {K : Set (Fin D → ℝ)} (hK : IsCompact K
     (relab_physical _ hn _ hphys) h hsrc
 
 end Source
+
+
+/-! ## On the single substrate -/
+
+section GlobalReadings
+
+open QEG.Coupling QEG.Moments QEG.Conservation Function MeasureTheory QEG.PaperII.Quartic
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι] {W : Type} [AddCommGroup W] [Module ℚ W] {k : ℝ}
+  {ρ : Type} {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {ψ : E} {Γ : Type}
+  {rev : Equiv.Perm Γ} {Hp : Type} [NormedAddCommGroup Hp] [InnerProductSpace ℝ Hp] [CompleteSpace Hp]
+
+local notation "Q" => qegSubstrate ι W k ρ ψ rev Hp
+
+open Classical in
+/-- The port of the determination `D` inside `qegSubstrate`. -/
+noncomputable def sPortAt (D : StrongDual ℝ Hp) :
+    Sector (qegSubstrate ι W k ρ ψ rev Hp) (portSubstrate D) :=
+  (sPort ι W k ρ ψ rev Hp).comp (sectorEval _ D)
+
+/-- **Unmarked section on the substrate.** -/
+theorem qeg_unmarked_section {D : StrongDual ℝ Hp} (hD : D ≠ 0) {a : ℝ} {v : Hp} (hv : D v = a)
+    {n : ℕ} (hn : 1 ≤ n)
+    (hphys : Physical (stageMap (sPortAt (ι := ι) (W := W) (k := k) (ρ := ρ) (ψ := ψ) (rev := rev)
+      D).proj ((Q).stage n)) (⟨v⟩ : PortVec Hp)) : v = B D a := by
+  rw [Sector.stage_eq] at hphys
+  exact unmarked_section_stage hD hv hn hphys
+
+/-- **Corollary 7.5 on the substrate.** -/
+theorem qeg_localizedSource {K : Set (Fin 4 → ℝ)} (hK : IsCompact K)
+    (ρ' : ℝ → (Fin 4 → ℝ) → ℝ) (P : ℝ → (Fin 4 → ℝ) → Fin 4 → ℝ)
+    (S : ℝ → (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ)
+    (hρ : ContDiff ℝ 1 (uncurry ρ')) (hP : ∀ i, ContDiff ℝ 1 (fun p : ℝ × (Fin 4 → ℝ) => P p.1 p.2 i))
+    (hS : ∀ j i, ContDiff ℝ 1 (fun p : ℝ × (Fin 4 → ℝ) => S p.1 p.2 j i))
+    (hSsym : ∀ t x j i, S t x j i = S t x i j)
+    (hρs : ∀ t x, x ∉ K → ρ' t x = 0) (hPs : ∀ t x i, x ∉ K → P t x i = 0)
+    (hSs : ∀ t x j i, x ∉ K → S t x j i = 0)
+    (B : LinearMap.BilinForm ℝ (Config 4)) (hB : ∀ x y, B x y = B y x) {n : ℕ} (hn : 1 ≤ n)
+    (hphys : Physical (stageMap (sRelab ι W k ρ ψ rev Hp).proj ((Q).stage n)) (fun h => B h h))
+    (h : Config 4)
+    (hsrc : ∀ ξ : TestParam 4, B h (relabMode ξ.1) +
+      ∫ p, ∑ μ, ∑ ν, stSource ρ' P S p μ ν * relabMode ξ.1 p μ ν = 0) :
+    LocalizedSource K ρ' P S (fun _ _ _ => 0) := by
+  rw [Sector.stage_eq] at hphys
+  exact localizedSource_of_substrate hK ρ' P S hρ hP hS hSsym hρs hPs hSs B hB hn hphys h hsrc
+
+/-- **No origin on the substrate (Paper III, Thm. 7.16).** -/
+theorem qeg_homogeneous_coefficient (n : ℕ) (c : (Fin 3 → ℝ) → ℝ)
+    (hc : Physical (stageMap (sOrigin ι W k ρ ψ rev Hp).proj ((Q).stage n)) c) :
+    ∀ x, c x = c 0 := by
+  rw [Sector.stage_eq] at hc
+  exact homogeneous_coefficient_stage n c hc
+
+end GlobalReadings
 
 end QEG.Principle
