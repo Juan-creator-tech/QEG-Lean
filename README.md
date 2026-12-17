@@ -46,7 +46,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   endpoint determination and the second-depth defect.
   `single_substrate_master` states all of them at the stages of one single substrate,
   `qegSubstrate`, whose sectors are those aspects (`Principle/Sectors`,
-  `Principle/GlobalSubstrate`).
+  `Principle/GlobalSubstrate`). Economy is read on its stages and selects the noncommutative
+  product with `ħ ≠ 0` as the primitive realization; the homogeneity of the symbols comes from
+  its scale sector (`Principle/EconomyForced`, `Principle/ScaleSector`).
 - `QEG/PaperIII/` — Paper III, *Linear modal architecture and the constitutive constants of a
   single elastic carrier*: the degree ledger and normalized residues; the cube cochain complex,
   its spectra and the exact master responses `F_μ, F_E, F_B`; the second-depth operators

@@ -4,6 +4,7 @@ public import QEG.Principle.Sectors
 public import QEG.Principle.LeviCivitaForced
 public import QEG.Reciprocity
 public import QEG.Principle.FrameSectors
+public import QEG.Principle.ScaleSector
 
 /-!
 # One substrate: the identifications of Papers I–III at the stages of a single substrate
@@ -13,7 +14,7 @@ the charts at a point, the recorded increments, the uniform presentations of inc
 number, the zeros of a primitive response, the phase plane with its flow and polarization, the
 transverse block in every dimension, the regions of one carrier, a prepared sector, the phase
 cell, the primitive cube, the closed histories, the labels of any number of slots, spacetime
-frames, spatial directions and regions of space. Each sector
+frames, spatial directions, regions of space and the common scale. Each sector
 is read through the homomorphism of relabellings it induces, and its stages are the stages of the
 one substrate read in that sector (`Sector.stage_eq`).
 
@@ -85,7 +86,7 @@ noncomputable abbrev qegSubstrate :=
         ((preparedSubstrate ψ).prod (phaseSubstrate.prod
           (cubeSubstrate.prod ((historySubstrate rev).prod
             ((SingleSubstrate.pi fun m => regionSubstrate (Fin m)).prod (frameSubstrate.prod
-              (directionSubstrate.prod regionSpaceSubstrate)))))))))))))
+              (directionSubstrate.prod (regionSpaceSubstrate.prod scaleSubstrate))))))))))))))
 
 /-! ### Its sectors -/
 
@@ -168,8 +169,15 @@ noncomputable def sDir : Sector (qegSubstrate ι W k ρ ψ rev) directionSubstra
 noncomputable def sSpace : Sector (qegSubstrate ι W k ρ ψ rev) regionSpaceSubstrate :=
   ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
     (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-    (((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
-      ((sectorSnd _ _).comp (sectorSnd _ _)))
+    ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+      ((sectorSnd _ _).comp (sectorSnd _ _))).comp (sectorFst _ _))
+
+/-- The common scale. -/
+noncomputable def sScale : Sector (qegSubstrate ι W k ρ ψ rev) scaleSubstrate :=
+  ((((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+    ((((((sectorSnd _ _).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp (sectorSnd _ _)).comp
+      ((sectorSnd _ _).comp (sectorSnd _ _))).comp (sectorSnd _ _))
 
 end Global
 
@@ -227,6 +235,8 @@ theorem qeg_dimension (n : ℕ) :
   exact return_selected_substrate n
 
 
+-- The group of the substrate is a product of sixteen factors; instance search needs room.
+set_option synthInstance.maxHeartbeats 200000 in
 /-- The character by which the relabellings of the substrate act on the cosmological
 coefficient: the inverse of the scale read in the zeros. -/
 noncomputable def cosmoChar (ι : Type) [Fintype ι] [DecidableEq ι] (W : Type) [AddCommGroup W]

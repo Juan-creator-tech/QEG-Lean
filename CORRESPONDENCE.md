@@ -437,6 +437,7 @@ corresponding sector. The stage hypotheses of the metric chain and of the zero-c
 | spacetime frames | `frameSubstrate`: light cone of `η` after the first change | `qeg_scalar_principal`, `qeg_no_linear_invariant`, `qeg_phase_quadratic` (Paper II) |
 | spatial directions | `directionSubstrate` | `qeg_isotropic_directions` (Paper III, `IsotropicDirections`) |
 | regions of space | `regionSpaceSubstrate` | `qeg_storage_domain` (Paper III, storage domain) |
+| common scale | `scaleSubstrate`: the dilations `ℚˣ`, nothing else recorded | `qeg_symbol_quadratic` (Paper II, tensor symbol), `qeg_U_constant` (Thm. 6.2 of Paper I) |
 
 `single_substrate_master` collects all of them, with the second-depth defect, at every stage after
 the first change; `master_hypotheses_met` shows that its hypotheses are met.
@@ -459,3 +460,19 @@ of Paper III use, and discharges them.
 | Fine-structure window | from the derived seed and load | `alpha_window_derived`, `lambda_from_return_derived` | the window hypotheses of `lambda_from_return` |
 | Cayley moment `q` | `1 + ‖w‖²`, Gram norm of the fast image over the bubble of the eliminated characters, `= 1 + (86/9) R(ε)` | `cayley_moment_eq`, `alpha_window_structural` | `hq` in `alpha_window` |
 
+## Economy and homogeneity on the substrate
+
+`QEG/Principle/EconomyForced.lean` and `QEG/Principle/ScaleSector.lean` read Proposition 3.4
+(economy), Proposition 8.1 (`ħ ≠ 0`) and the homogeneity of the symbols on the stages of the
+substrate.
+
+| Statement | Theorem | Hypotheses discharged |
+|---|---|---|
+| Economy: first stage at which the inputs of an operation are physical | `substrate_economy`, `qeg_economy` | `History` built from the stages (`SingleSubstrate.history`) |
+| Economy, stability | `substrate_economy_stable`, `qeg_economy_stable` | as above |
+| Returns of a response | `curvatureForm` | biadditivity and antisymmetry of `Ω` in `prop81`, `chainB` |
+| Primitive realization: one operation, Weyl product, `ħ ≠ 0`, not commutative | `primitive_structure` | `hpos`, `hcomm1` of `primitive_noncommutative` |
+| The kind of every primitive realization is the quantum product | `primitive_selected`, `primitive_selected_of_response`, `qeg_primitive` | — |
+| Homogeneity of a reading from the dilations (a continuous character of `ℝ₊` is a power) | `homogeneous_of_relation`, `char_rpow` | — |
+| Tensor symbol quadratic | `symbol_quadratic_of_relation`, `qeg_symbol_quadratic` | `hf` of `symbol_quadratic` |
+| `U` constant | `U_constant_of_relation`, `qeg_U_constant` | `hhom` of `U_constant_simple` (only rational dilations and continuity at the primitive zero are used) |

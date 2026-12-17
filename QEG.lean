@@ -192,5 +192,7 @@ public import QEG.Principle.FrameSectors
 public import QEG.Principle.GlobalSubstrate
 public import QEG.Principle.SubstrateChains
 public import QEG.Principle.ResidueForced
+public import QEG.Principle.ScaleSector
+public import QEG.Principle.EconomyForced
 
 @[expose] public section
