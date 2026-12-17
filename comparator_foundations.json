@@ -1,0 +1,22 @@
+{
+  "challenge_module": "ChallengeFoundations",
+  "solution_module": "SolutionFoundations",
+  "theorem_names": [
+    "QEG.Foundations.hadamard_param",
+    "QEG.Foundations.lorentz_generation",
+    "QEG.Foundations.conserved_charge",
+    "QEG.Foundations.harmonic_decay_eq_zero",
+    "QEG.Foundations.static_unique",
+    "QEG.Foundations.Lovelock.lovelock_linear",
+    "QEG.Foundations.LiebRobinson.lieb_robinson_exp",
+    "QEG.Foundations.Kay.kay_unique",
+    "QEG.Foundations.Kay.mode_unique"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

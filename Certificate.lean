@@ -1090,3 +1090,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.DirectStability.canonical_size
 #print axioms QEG.Gravity.DirectStability.canonical_carrier
 #print axioms QEG.Gravity.DirectStability.block_commute
+#print axioms QEG.Foundations.hadamard_param
+#print axioms QEG.Foundations.conj_exp_eq_exp_ad
+#print axioms QEG.Foundations.boost_det
+#print axioms QEG.Foundations.lorentz_decomposition_proper
+#print axioms QEG.Foundations.lorentz_generation
+#print axioms QEG.Foundations.conserved_charge
+#print axioms QEG.Foundations.harmonic_decay_eq_zero
+#print axioms QEG.Foundations.static_unique
+#print axioms QEG.Foundations.Lovelock.lovelock_linear
+#print axioms QEG.Foundations.LiebRobinson.lieb_robinson_exp
+#print axioms QEG.Foundations.Kay.sq_root_unique
+#print axioms QEG.Foundations.Kay.kay_unique
+#print axioms QEG.Foundations.Kay.mode_unique

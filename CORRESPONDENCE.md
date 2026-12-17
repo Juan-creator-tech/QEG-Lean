@@ -31,9 +31,12 @@ listed (only `propext`, `Classical.choice`, `Quot.sound`).
 | Eqs. (8.1)–(8.3) | Symplectic carrier, helicity | `Helicity`, `Fock`, `Vacuum` | `helicity_split`, `helicity_orthogonal`, `flow_helicity`, `vacuum_unique`, `circular_ccr` |
 | Prop. 8.1, Eq. (8.4) | Nonzero central action element (ħ ≠ 0) | `Quantum`, `HbarConcrete`, `StandardResults` | `comm_not_implements`, `primitive_noncommutative`, `hbar_ne_zero_of_implements`, `prop81`, `weyl_exists` |
 
-Cited and not formalized: the passage from modes to fields in Sec. 8 (Lee–Wald, Kay, Fock space,
-`T = I + 2N`), and the uniqueness of the decaying static solution (Liouville/Weyl). The real
-continuum `V = ℝ ⊗ W` is the paper's modelling (uniqueness of the real extension proved).
+Formalized in `QEG/Foundations` (table below): the uniqueness of the decaying static solution
+(Liouville/Weyl), the generation of the proper orthochronous Lorentz group by coordinate
+rotations and boosts, and Kay's uniqueness of the positive-frequency complex structure on every
+finite family of modes. Cited: the completion to the full field space and the Fock functor
+(Kay 1979, Bratteli–Robinson). The real continuum `V = ℝ ⊗ W` is the paper's modelling
+(uniqueness of the real extension proved).
 
 From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm. 3.8 with Prop. 3.5), `metric_of_generation` (Thm. 4.1 from Principle 3.1), `return_iff` (Lemma 7.1 and Thm. 7.3: a persistent return exists exactly for `D = 4`).
 
@@ -66,9 +69,9 @@ From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm
 | §8 | Scalar channel: common cone, stability, Klein–Gordon, Schrödinger limit | `PaperII/ScalarConditions`, `PaperII/ScalarChannel` | `scalar_principal_tensor`, `scalar_stable_of_return`, `common_cone`, `kg_dispersion`, `schrodinger_identity`, `schrodinger_bound` |
 | §9 | Riesz storage law and exact quartic closure | `PaperII/Quartic` | `unmarked_section`, `min_storage`, `storage_law`, `exact_quartic_closure` |
 
-Cited in Paper II and not formalized: the global principal `U(1)` bundle (local charts are
-formalized), Noether identities in integral form (the local identities are proved), the
-field-level Lee–Wald construction, and the Ward–Deser and Lovelock theorems.
+The global principal `U(1)` bundle is formalized in `Unification/PhaseBundleGlobal`; the Noether
+identities in integral form and Lovelock's theorem at linear order are formalized in
+`QEG/Foundations` (table below). Cited: the field-level Lee–Wald construction.
 
 ## Gravity and electromagnetism as the strain and the phase twist of one carrier
 
@@ -170,9 +173,9 @@ Numbering of the gravity–electromagnetism manuscript as in its version 6 (Anna
 
 The challenge file `ChallengeGravity.lean` contains two hundred and thirty-one of these statements;
 `./scripts/verify-comparator.sh comparator_gravity.json` checks them with three kernels.
-Cited and not formalized: the Lieb–Robinson bound uniform in the size of the complex
-(Lieb–Robinson 1972, Nachtergaele–Sims 2006), Stokes' theorem (surface independence of the symplectic form) and
-the Hadamard expansion identifying the commutator series with the conjugation `e^{itH} x e^{-itH}`.
+The Lieb–Robinson bound for the quadratic dynamics, uniform in the size of the complex, the
+slice independence of the symplectic form and the Hadamard expansion identifying the commutator
+series with the conjugation `e^{itH} x e^{-itH}` are formalized in `QEG/Foundations` (table below).
 Computed in the fixed-connectivity analysis and entering through bounds with wide margins: the
 input values `B₀,₀`, `μ_τ,₀`, `U₀` at the carrier point, and the anharmonic first excitation of
 the compact block of the cube. Remaining inputs of `master_flow_v3`, each tagged in the
@@ -200,3 +203,18 @@ equal-weighted antipodal shell, its least cardinality (`shell_card`, six lines) 
 dilation invariance of the scale density; `lambda_range_robust` shows that the quartic window does not
 depend on the order at which the returned factor `1 - 7α²` is truncated.
 
+## Cited foundations, formalized
+
+Module paths are under `QEG/Foundations/`. The challenge file `ChallengeFoundations.lean` contains
+nine of these statements; `./scripts/verify-comparator.sh comparator_foundations.json` checks them
+with three kernels.
+
+| Result | Statement | Lean file | Main theorems |
+|---|---|---|---|
+| Hadamard expansion | `exp(tA) X exp(-tA) = Σ tⁿ/n! adₐⁿ X` in a complete normed algebra over `ℝ` or `ℂ` | `Hadamard` | `conj_exp_eq_exp_ad`, `hadamard`, `hadamard_param` |
+| Lorentz group | Pure boost preserves the pairing, has determinant one; boost–rotation decomposition; generation of the proper orthochronous group by coordinate rotations and boosts (`ch > 0`) | `LorentzDecomposition`, `LorentzGenerators`, `LorentzGeneration` | `boost_preserves`, `boost_det`, `lorentz_decomposition_proper`, `rot_det`, `bst_det`, `givens`, `lorentz_generation` |
+| Lovelock, linear order | The covariant ansatz is divergence free and gauge invariant iff it is a multiple of the linearized Einstein tensor | `LovelockLinear` | `lovelock_linear` |
+| Noether, integral form | Divergence-free current vanishing on the spatial faces: equal flux through initial and final slices (slice independence of the symplectic form) | `ConservedCharge` | `conserved_charge` |
+| Liouville/Weyl | Harmonic `C²` function on `ℝ³` tending to zero at infinity vanishes; uniqueness of the static solution | `Liouville` | `second_deriv_nonpos_of_localMax`, `nonpos_of_harmonic_decay`, `harmonic_decay_eq_zero`, `static_unique` |
+| Lieb–Robinson | Locality of powers; `|exp(tA)ₓᵧ| ≤ (|t|M)^d/d! · e^{|t|M}`, uniform in the size | `LiebRobinson` | `pow_far`, `rowsum_pow`, `tail_bound`, `lieb_robinson`, `lieb_robinson_exp` |
+| Kay | Uniqueness of positive square roots; uniqueness of the positive-frequency complex structure on a finite family of modes; on a mode it is `J_freq` | `KayUniqueness` | `sq_root_unique`, `kay_unique`, `mode_unique` |

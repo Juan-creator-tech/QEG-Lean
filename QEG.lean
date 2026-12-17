@@ -142,5 +142,14 @@ public import QEG.Gravity.WindowSuppression
 public import QEG.Gravity.CanonicalBridge
 public import QEG.Gravity.DirectStability
 public import QEG.Gravity.Master
+public import QEG.Foundations.Hadamard
+public import QEG.Foundations.LorentzDecomposition
+public import QEG.Foundations.LorentzGenerators
+public import QEG.Foundations.LorentzGeneration
+public import QEG.Foundations.LovelockLinear
+public import QEG.Foundations.ConservedCharge
+public import QEG.Foundations.Liouville
+public import QEG.Foundations.LiebRobinson
+public import QEG.Foundations.KayUniqueness
 
 @[expose] public section

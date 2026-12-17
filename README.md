@@ -81,12 +81,18 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   Schur sandwich, mixing bound, irrelevant contraction) and the master theorems
   (`./scripts/verify-comparator.sh comparator_gravity.json`).
 
-Cited and not formalized: the passage from modes to fields (Lee–Wald, Kay, Fock space), the
-uniqueness of the static solution vanishing at infinity (Liouville/Weyl), the first variation
-of the Einstein–Hilbert action beyond linear order (the linearized field equations are
-proved at field level), the Ward–Deser and Lovelock theorems, which Paper II uses as
-independent checks, and the generation of the proper orthochronous Lorentz group by the
-coordinate rotations and boosts (Euler decomposition).
+- `ChallengeFoundations.lean`, `SolutionFoundations.lean`, `comparator_foundations.json` — nine
+  statements of results the papers cited from the literature, now proved: the Hadamard
+  expansion, the generation of the proper orthochronous Lorentz group by coordinate rotations
+  and boosts, Lovelock's theorem at linear order, the conserved charge in integral form,
+  the uniqueness of the static solution vanishing at infinity (Liouville), the Lieb–Robinson
+  bound uniform in the size of the complex, and Kay's uniqueness of the positive-frequency
+  structure on finite families of modes (`./scripts/verify-comparator.sh comparator_foundations.json`).
+
+Cited: the completion to the full field space and the Fock functor (Kay 1979,
+Bratteli–Robinson), the field-level Lee–Wald construction, the first variation of the
+Einstein–Hilbert action beyond linear order (the linearized field equations are proved at
+field level) and the Ward–Deser theorem, which Paper II uses as an independent check.
 The real continuum of increments is the manuscript's modelling; the uniqueness of the real
 extension is proved.
 
@@ -101,6 +107,7 @@ lake env lean Certificate.lean
 ./scripts/verify-comparator.sh comparator_unification.json
 ./scripts/verify-comparator.sh comparator_unification2.json
 ./scripts/verify-comparator.sh comparator_gravity.json
+./scripts/verify-comparator.sh comparator_foundations.json
 ```
 
 ## Licence and citation
