@@ -1155,3 +1155,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.qeg_stationary_flat
 #print axioms QEG.Principle.qeg_atlas_generator
 #print axioms QEG.Principle.qeg_ultralocal_storage
+#print axioms QEG.Principle.residue_chain
+#print axioms QEG.Principle.primitive_storage_derived
+#print axioms QEG.Principle.determinant_energy_primitive_derived
+#print axioms QEG.Principle.four_readings_derived
+#print axioms QEG.Principle.torsional_modulus_factor_derived
+#print axioms QEG.Principle.pullback_identities_derived
+#print axioms QEG.Principle.alpha_window_derived
+#print axioms QEG.Principle.lambda_from_return_derived

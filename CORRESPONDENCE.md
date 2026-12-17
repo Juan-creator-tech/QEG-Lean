@@ -437,3 +437,21 @@ corresponding sector. The stage hypotheses of the metric chain and of the zero-c
 
 `single_substrate_master` collects all of them, with the second-depth defect, at every stage after
 the first change; `master_hypotheses_met` shows that its hypotheses are met.
+
+## The residue chain of Paper III, derived
+
+`QEG/Principle/ResidueForced.lean` derives the normalizations that the constitutive statements
+of Paper III use, and discharges them.
+
+| Quantity | Value | Theorem | Hypotheses discharged |
+|---|---|---|---|
+| Shape moment `σ_C` | `3/5`, only coefficient of the shell-assembly work | `shape_moment_selected` | — |
+| Flux residue `N_Δ` | `1/(4π)`, only normalization of the unit kernel | `flux_residue_selected` | — |
+| Gauge factor `N_g` | `1/4`, only scalar of the forced gluing map on a line projector | `gauge_quarter_selected` | — |
+| Reading weight `λ` | `1`, fewest inserted or removed recorded factors (clause (c)) | `reading_weight_selected` | — |
+| `N_C`, `K_Z`, `α_prim` | `12π/5`, `√N_C`, `16π K_Z α_prim = 1`, seed `(1/16π)√(5/12π)` | `residue_chain` | `KZ ^ 2 = 12π/5` in `primitive_storage`, `determinant_energy_primitive`, `four_readings`; `hprim` in `four_readings`; `hz` in `alpha_window` |
+| `K_μ` | `π`, quarter-orbit Jacobi factor times transverse trace | `Kmu_eq` | `Kμ = π` in `pullback_identities` |
+| `‖V‖²` | `4`, entries of the transverse projector and its square | `torsionalV_norm` | `hV` in `torsional_modulus_factor` |
+| Finite-history load `ε` | its integral | `alpha_window_derived` | `hε` in `alpha_window` |
+| Fine-structure window | from the derived seed and load | `alpha_window_derived`, `lambda_from_return_derived` | the window hypotheses of `lambda_from_return` |
+
