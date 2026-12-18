@@ -111,7 +111,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   quadratic term of the literal carrier as a forced identification of the single-substrate
   principle (`onsite_forced`: `c₂I₁²` at every stage of the rotation substrate), the literal
   potential and its Hessian at the origin; the reading rules of a marked construction (orbit
-  measures, primitive ladder, polarity) and the selected traversal factor `e^α`.
+  measures, primitive ladder, polarity) and the selected traversal factor `e^α` and node
+  impedance `α/5`; `QEG/PaperIV/VortexEnergy.lean`: the energy shift of the critical vortex by
+  the norm multiplier and the subunit norm (Jaffe–Taubes, cited).
+- `QEG/PaperV/UnitWeights.lean` — the unit comparison weights of the vacuum cell built on the
+  forced on-site term: carrier `(1, 0)`, record `(1, 1)`, `κ_V = 1`, record ≠ volume term.
 - `QEG/PaperV/RelativeForm.lean`, `QEG/PaperV/WindowMargin.lean`, `QEG/PaperV/CubeBlock.lean` —
   the first-block bound `η_{2,N} ≤ B_N` derived from the quartic decomposition and the retained
   confinement, its window margin `N ≤ 9·10⁸⁸`, the open Einstein basin, and the compact block of

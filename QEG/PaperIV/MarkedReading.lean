@@ -15,7 +15,10 @@ Lemma `lem:qegIVmeasureroles` and the reading rules (P3)–(P5) of Proposition
 * `primitive_ladder` (P3): `r^q` is the product of `|q|` primitive characters `r^{±1}`;
 * `polarity` (P4): `g^{1/2} g^{-1/2} = 1`;
 * `traversal_selected` (C3): the traversed orbit gives `e^α`; the orientation average `e^{α/3}`
-  is excluded for `α ≠ 0`.
+  is excluded for `α ≠ 0`;
+* `cayley`, `hasDerivAt_sqrt_cayley`, `node_impedance` (C2): the one-way amplitude `f(z)^{1/2}` of
+  the radial node has first-order term `1 - z`, so matching the first-order reciprocal amplitude
+  `1 - α/5` of the radial channel gives `z_Σ = α/5`.
 -/
 
 @[expose] public section
@@ -61,5 +64,42 @@ theorem primitive_ladder (r : ℝ) (q : ℤ) :
 the identity, and the reciprocal of a square-root amplitude is the square root of the reciprocal. -/
 theorem polarity {g : ℝ} (hg : 0 < g) : g ^ ((1 : ℝ) / 2) * g ^ (-(1 : ℝ) / 2) = 1 := by
   rw [← Real.rpow_add hg]; norm_num
+
+
+/-- The Cayley transfer of a rank-one node of impedance `z`. -/
+noncomputable def cayley (z : ℝ) : ℝ := (1 - z) / (1 + z)
+
+theorem hasDerivAt_cayley : HasDerivAt cayley (-2) 0 := by
+  have h := ((hasDerivAt_id (0 : ℝ)).const_sub 1).div ((hasDerivAt_id (0 : ℝ)).const_add 1)
+    (by norm_num)
+  convert h using 1
+  · funext z; simp [cayley]
+  · simp; norm_num
+
+/-- **One-way amplitude of the radial node** ((C2) of Prop. `prop:chargedfactors`): the reciprocal
+branch carries `f(z)^{1/2}`, whose first-order term is `1 - z`, while the full transfer `f(z)` has
+first-order term `1 - 2z`. -/
+theorem hasDerivAt_sqrt_cayley : HasDerivAt (fun z => Real.sqrt (cayley z)) (-1) 0 := by
+  have h1 : cayley 0 = 1 := by simp [cayley]
+  have h := (hasDerivAt_cayley).sqrt (by rw [h1]; norm_num)
+  convert h using 1
+  rw [h1]; simp
+
+/-- **The node impedance is `α/5`**: if the impedance is linear in the gate, `z = kα`, and the
+first-order term of the one-way amplitude `f(z)^{1/2}` is the first-order reciprocal amplitude of
+the radial cochain channel, `-α/5`, then `k = 1/5`. The full transfer would give `k = 1/10`,
+excluded by the polarity rule (P4). -/
+theorem node_impedance {k : ℝ}
+    (h : HasDerivAt (fun α => Real.sqrt (cayley (k * α))) (-(1 / 5)) 0) : k = 1 / 5 := by
+  have h2 : HasDerivAt (fun α => Real.sqrt (cayley (k * α))) (-1 * k) 0 := by
+    have hk : HasDerivAt (fun α : ℝ => k * α) k 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).const_mul k
+    have h0 : HasDerivAt (fun z => Real.sqrt (cayley z)) (-1) (k * 0) := by
+      rw [mul_zero]; exact hasDerivAt_sqrt_cayley
+    have := h0.comp (0 : ℝ) hk
+    convert this using 1
+    rfl
+  have := h.unique h2
+  linarith
 
 end QEG.PaperIV.MarkedReading

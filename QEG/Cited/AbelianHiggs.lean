@@ -1061,4 +1061,13 @@ def JaffeTaubesDecay : Prop :=
       |F.B x| ≤ C * Real.exp (-(1 - ε) * ‖x‖) ∧
       F.D1r x ^ 2 + F.D1i x ^ 2 + F.D2r x ^ 2 + F.D2i x ^ 2 ≤ (C * Real.exp (-(1 - ε) * ‖x‖)) ^ 2
 
+
+/-- **Subunitarity of Bogomolny vortices** (cited: Jaffe–Taubes, *Vortices and Monopoles*,
+Thm. III.8.1 and the maximum principle for `Δ log|Φ|² = |Φ|² - 1` off the zeros): a smooth
+finite-energy Bogomolny solution with nonzero flux has `|Φ| < 1` everywhere. -/
+def JaffeTaubesSubunit : Prop :=
+  ∀ F : AHField, F.Smooth → F.FiniteEnergy → F.BogomolnyPlus → ∀ n : ℤ, n ≠ 0 →
+    F.FluxQuantized n → ∀ x, F.q x < 1
+
+
 end QEG.Cited

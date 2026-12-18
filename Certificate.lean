@@ -1847,3 +1847,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.MarkedReading.traversal_selected
 #print axioms QEG.PaperIV.MarkedReading.primitive_ladder
 #print axioms QEG.PaperIV.MarkedReading.polarity
+#print axioms QEG.PaperV.UnitWeights.inv1_traceDir
+#print axioms QEG.PaperV.UnitWeights.carrier_weights
+#print axioms QEG.PaperV.UnitWeights.record_weights
+#print axioms QEG.PaperV.UnitWeights.kappa_ray
+#print axioms QEG.PaperV.UnitWeights.kappa_unit_iff
+#print axioms QEG.PaperV.UnitWeights.volume_term_second
+#print axioms QEG.PaperV.UnitWeights.record_ne_volume
+#print axioms QEG.PaperIV.VortexEnergy.augmented_split
+#print axioms QEG.PaperIV.VortexEnergy.multiplier_shift
+#print axioms QEG.PaperIV.VortexEnergy.norm_below
+#print axioms QEG.PaperIV.MarkedReading.hasDerivAt_cayley
+#print axioms QEG.PaperIV.MarkedReading.hasDerivAt_sqrt_cayley
+#print axioms QEG.PaperIV.MarkedReading.node_impedance
