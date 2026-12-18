@@ -210,5 +210,8 @@ public import QEG.PaperV.SupplementV
 public import QEG.PaperIV.Carrier
 public import QEG.PaperIV.ChargedPlane
 public import QEG.PaperIV.Topology
+public import QEG.PaperIV.Spin
+public import QEG.PaperIV.Shear
+public import QEG.PaperIV.Scalar
 
 @[expose] public section

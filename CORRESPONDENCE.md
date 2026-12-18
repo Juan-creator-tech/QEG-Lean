@@ -678,3 +678,35 @@ Modules `QEG/PaperIV/Carrier.lean`, `QEG/PaperIV/ChargedPlane.lean`, `QEG/PaperI
 | Thm., norm deficit of a critical vortex (scaling) | `norm_deficit_scaling` |
 | Prop., the orbit of an unoriented axis | `director_charged_coordinate` |
 | Lemma, flat unitary characters of a `ℤ₂` fundamental group | `z2_characters` |
+
+## Paper IV (second block): spin, shear multiplets, flux tubes and the scalar sector
+
+Modules `QEG/PaperIV/Spin.lean`, `QEG/PaperIV/Shear.lean`, `QEG/PaperIV/Scalar.lean`.
+
+| Paper IV | Lean |
+|---|---|
+| Prop., contractibility of the physical rotation loop (tensor action at `2π`) | `tensor_two_pi` |
+| Prop., spinorial matter (`2π` acts by `−1` on the spin lift) | `spinU_two_pi`, `spinU_add`, `spinU_zero` |
+| Prop., Clifford square root of the Lorentzian scalar symbol | `pauli_anticomm`, `clifford`, `symbol_square_general`, `symbol_square`, `dirac_factor` |
+| Cor., minimal Pauli magnetic moment `g = 2` | `pauli_square`, `gyromagnetic` |
+| Prop., vector Ward identity (covariance, invariance, current) | `gauge_covariance`, `gauge_bilinear`, `vector_current` |
+| Lemma, exact reconstruction, norm and little-group weights | `recon`, `shear_reconstruction`, `shear_coordinates`, `shear_weights`, `shear_axis_flip` |
+| Thm., neutral completion at fixed source record | `neutral_completion` |
+| Prop., shell-locked Hessian at the neutral exterior | `shell_locked_hessian`, `shell_locked_kernel` |
+| Lemma, generated source quartic in the marked splitting | `trace_shear_norm`, `triplet_quartic_split` |
+| Thm., exact little-group multiplicities and the mass pencil | `triplet_equivariant`, `triplet_invariant`, `triplet_pencil_det`, `triplet_spectrum`, `triplet_stability`, `triplet_degeneracy` |
+| Lemma, equivariant elimination retains the `1+2` decomposition | `schur_elimination` |
+| Thm., spin lifts of the oriented triplet bundle (`Ad U(φ)`, `U(2π) = −1`) | `spinU_adjoint_core`, `spinU_adjoint`, `spinU_two_pi` |
+| Prop., virial identity for the three-term functional | `virial`, `virial_two`, `virial_three` |
+| Thm., linear tube-energy laws (a) | `tube_energy_bound` |
+| Prop., conserved flux on a source-free tube (ii) | `winding_flux` |
+| Prop., Yukawa cross-energy | `yukawa_radial`, `source_energy`, `cross_energy`, `yukawa_dominance` |
+| Prop., spherical zero-point pressure | `zero_point_pressure`, `dirichlet_first_zero` |
+| Lemma, first and second differentials of relative volume | `det_one_add_smul_three`, `relative_volume_factor`, `logdet_differentials`, `logdet_local`, `second_deriv_comp`, `scalar_port_hessian` |
+| Prop., the spatial trace channel | `trace_channel`, `invariant_trace_line` |
+| Lemma, trace eigenline criterion on the scalar plane | `trace_eigenline` |
+| Thm., triplet, scalar-port and gauge squared inverse ranges (iv) | `triplet_gauge_masses` |
+| Thm., generalized spectrum of the scalar plane | `two_scalar_spectrum` |
+| Prop., inclusion and Schur reduction of the scalar pencil | `scalar_schur_static`, `scalar_quadratic_pencil`, `pencil_transpose` |
+| Prop., gauge-invariant vector mass terms | `no_proca`, `higgs_vector_mass` |
+| Prop., stationary defect–trace coupling and scalar exchange | `trace_coupling`, `channel_decomposition` |
