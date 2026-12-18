@@ -875,4 +875,190 @@ theorem flux_constant (hJT : JaffeTaubesFlux) {F H : AHField}
 
 end AHField
 
+
+namespace AHField
+
+/-! ### Translation zero modes -/
+
+/-- The covariant translation modes `(D_wΦ, ι_w F)` for `w = e₁, e₂`. -/
+noncomputable def transMode1 (F : AHField) : Variation := fun x => ![F.D1r x, F.D1i x, 0, F.B x]
+noncomputable def transMode2 (F : AHField) : Variation := fun x => ![F.D2r x, F.D2i x, -F.B x, 0]
+
+/-- The Bogomolny defects. -/
+noncomputable def Ebog1 (F : AHField) (x : E2) : ℝ := F.D1r x - F.D2i x
+noncomputable def Ebog2 (F : AHField) (x : E2) : ℝ := F.D1i x + F.D2r x
+noncomputable def Ebog3 (F : AHField) (x : E2) : ℝ := F.B x - (1 - F.q x) / 2
+
+lemma pd_div_const {w : E2} {f : E2 → ℝ} {x : E2} (hf : DifferentiableAt ℝ f x) (k : ℝ) :
+    pd w (fun y => f y / k) x = pd w f x / k := by
+  have h : HasFDerivAt (fun y => f y / k) (k⁻¹ • fderiv ℝ f x) x := by
+    simpa [div_eq_mul_inv, mul_comm] using hf.hasFDerivAt.const_mul k⁻¹
+  unfold pd; rw [h.fderiv]; simp [div_eq_mul_inv, mul_comm]
+
+lemma pd_const' (w : E2) (c : ℝ) (x : E2) : pd w (fun _ => c) x = 0 := by simp [pd]
+
+lemma pd_sq {w : E2} {f : E2 → ℝ} {x : E2} (hf : DifferentiableAt ℝ f x) :
+    pd w (fun y => f y ^ 2) x = 2 * f x * pd w f x := by
+  have h : HasFDerivAt (fun y => f y ^ 2) ((2 * f x) • fderiv ℝ f x) x := by
+    simpa using hf.hasFDerivAt.pow 2
+  unfold pd; rw [h.fderiv]; simp
+
+lemma pd_zero_fun {f : E2 → ℝ} (h : ∀ x, f x = 0) (w x : E2) : pd w f x = 0 := by
+  have : f = fun _ => 0 := funext h
+  subst this; simp [pd]
+
+/-- **Translation modes are zero modes** of the gauge-fixed linearized Bogomolny system: each
+equation is a derivative of a Bogomolny defect (identities with commuting mixed partials). -/
+theorem transModes_linBogomolny {F : AHField} (hF : F.Smooth) (hB : F.BogomolnyPlus) (x : E2) :
+    F.LinBogomolny F.transMode1 x ∧ F.LinBogomolny F.transMode2 x := by
+  have hr := hF.regular
+  obtain ⟨h1, h2, h3, h4⟩ := hr
+  have z1 : ∀ y, F.Ebog1 y = 0 := fun y => (hB y).1
+  have z2 : ∀ y, F.Ebog2 y = 0 := fun y => (hB y).2.1
+  have z3 : ∀ y, F.Ebog3 y = 0 := fun y => by unfold Ebog3; linarith [(hB y).2.2]
+  have d1 := h1.differentiable (by norm_num); have d2 := h2.differentiable (by norm_num)
+  have d3 := h3.differentiable (by norm_num); have d4 := h4.differentiable (by norm_num)
+  have p11 := differentiable_pd h1 e₁; have p12 := differentiable_pd h1 e₂
+  have p21 := differentiable_pd h2 e₁; have p22 := differentiable_pd h2 e₂
+  have p31 := differentiable_pd h3 e₁; have p32 := differentiable_pd h3 e₂
+  have p41 := differentiable_pd h4 e₁; have p42 := differentiable_pd h4 e₂
+  have c1 := pd_comm h1 e₁ e₂ x; have c2 := pd_comm h2 e₁ e₂ x
+  have c3 := pd_comm h3 e₁ e₂ x; have c4 := pd_comm h4 e₁ e₂ x
+  have E1f : ∀ w, pd w (fun y => (pd e₁ F.y₁ y + F.a₁ y * F.y₂ y) -
+      (pd e₂ F.y₂ y - F.a₂ y * F.y₁ y)) x = 0 := fun w => pd_zero_fun z1 w x
+  have E2f : ∀ w, pd w (fun y => (pd e₁ F.y₂ y - F.a₁ y * F.y₁ y) +
+      (pd e₂ F.y₁ y + F.a₂ y * F.y₂ y)) x = 0 := fun w => pd_zero_fun z2 w x
+  have E3f : ∀ w, pd w (fun y => (pd e₁ F.a₂ y - pd e₂ F.a₁ y) -
+      (1 - (F.y₁ y ^ 2 + F.y₂ y ^ 2)) / 2) x = 0 := fun w => pd_zero_fun z3 w x
+  have g11 := E1f e₁; have g12 := E1f e₂
+  have g21 := E2f e₁; have g22 := E2f e₂
+  have g31 := E3f e₁; have g32 := E3f e₂
+  simp (disch := fun_prop) only [pd_sub, pd_add, pd_mul, pd_neg, pd_div_const, pd_sq, pd_const']
+    at g11 g12 g21 g22 g31 g32
+  have e1 := z1 x; have e2 := z2 x
+  simp only [Ebog1, Ebog2, D1r, D1i, D2r, D2i] at e1 e2
+  simp only [LinBogomolny, transMode1, transMode2, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+  simp only [D1r, D1i, D2r, D2i, B]
+  simp (disch := fun_prop) only [pd_sub, pd_add, pd_mul, pd_neg, pd_div_const, pd_sq, pd_const']
+  rw [c1, c2, c3, c4] at *
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩⟩
+  · linear_combination g11 + F.a₁ x * e2
+  · linear_combination g21 - F.a₁ x * e1
+  · linear_combination g31
+  · linear_combination F.y₂ x * e1 - F.y₁ x * e2 + g32
+  · linear_combination g12 + F.a₂ x * e2
+  · linear_combination g22 - F.a₂ x * e1
+  · linear_combination g32
+  · linear_combination F.y₁ x * e1 + F.y₂ x * e2 - g31
+
+end AHField
+
+
+namespace AHField
+
+lemma contDiff_pd_top {f : E2 → ℝ} (hf : ContDiff ℝ ∞ f) (w : E2) : ContDiff ℝ ∞ (pd w f) :=
+  (hf.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
+
+lemma smooth_parts {F : AHField} (hF : F.Smooth) :
+    ContDiff ℝ ∞ F.D1r ∧ ContDiff ℝ ∞ F.D1i ∧ ContDiff ℝ ∞ F.D2r ∧ ContDiff ℝ ∞ F.D2i ∧
+      ContDiff ℝ ∞ F.B := by
+  obtain ⟨h1, h2, h3, h4⟩ := hF
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact (contDiff_pd_top h1 e₁).add (h3.mul h2)
+  · exact (contDiff_pd_top h2 e₁).sub (h3.mul h1)
+  · exact (contDiff_pd_top h1 e₂).add (h4.mul h2)
+  · exact (contDiff_pd_top h2 e₂).sub (h4.mul h1)
+  · exact (contDiff_pd_top h4 e₁).sub (contDiff_pd_top h3 e₂)
+
+lemma memLp_of_sq_le {f g : E2 → ℝ} (hf : Continuous f) (hg : Integrable g)
+    (hle : ∀ x, f x ^ 2 ≤ g x) : MemLp f 2 := by
+  rw [memLp_two_iff_integrable_sq hf.aestronglyMeasurable]
+  exact hg.mono' (hf.pow 2).aestronglyMeasurable (Filter.Eventually.of_forall fun x => by
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hle x)
+
+/-- The two translation modes lie in the space of zero modes. -/
+theorem transModes_mem {F : AHField} (hF : F.Smooth) (hE : F.FiniteEnergy) (hB : F.BogomolnyPlus) :
+    F.transMode1 ∈ F.zeroModes ∧ F.transMode2 ∈ F.zeroModes := by
+  obtain ⟨s1, s2, s3, s4, s5⟩ := smooth_parts hF
+  have hr := hF.regular
+  obtain ⟨c1, c2, c3, c4, c5, -⟩ := F.continuous_parts hr
+  have dle : ∀ x, F.D1r x ^ 2 ≤ F.density 1 x ∧ F.D1i x ^ 2 ≤ F.density 1 x ∧
+      F.D2r x ^ 2 ≤ F.density 1 x ∧ F.D2i x ^ 2 ≤ F.density 1 x ∧ F.B x ^ 2 ≤ F.density 1 x := by
+    intro x
+    have := sq_nonneg (F.D1r x); have := sq_nonneg (F.D1i x); have := sq_nonneg (F.D2r x)
+    have := sq_nonneg (F.D2i x); have := sq_nonneg (F.B x); have := sq_nonneg (1 - F.q x)
+    unfold density; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> nlinarith
+  have l1 := memLp_of_sq_le c1 hE fun x => (dle x).1
+  have l2 := memLp_of_sq_le c2 hE fun x => (dle x).2.1
+  have l3 := memLp_of_sq_le c3 hE fun x => (dle x).2.2.1
+  have l4 := memLp_of_sq_le c4 hE fun x => (dle x).2.2.2.1
+  have l5 := memLp_of_sq_le c5 hE fun x => (dle x).2.2.2.2
+  refine ⟨⟨?_, fun i => ?_, fun x => (transModes_linBogomolny hF hB x).1⟩,
+    ⟨?_, fun i => ?_, fun x => (transModes_linBogomolny hF hB x).2⟩⟩
+  · refine contDiff_pi.mpr fun i => ?_
+    fin_cases i <;> simp [transMode1]
+    · exact s1
+    · exact s2
+    · exact contDiff_const
+    · exact s5
+  · fin_cases i <;> simp [transMode1]
+    · exact l1
+    · exact l2
+    · exact l5
+  · refine contDiff_pi.mpr fun i => ?_
+    fin_cases i <;> simp [transMode2]
+    · exact s3
+    · exact s4
+    · exact s5.neg
+    · exact contDiff_const
+  · fin_cases i <;> simp [transMode2]
+    · exact l3
+    · exact l4
+    · exact l5.neg
+
+/-- **The kernel of the unit vortex is spanned by the two translations** (Paper IV, Thm.
+`defectexistence`, `n = 1`), applying Weinberg's index theorem: the two covariant translation
+modes are independent zero modes (the magnetic field of a vortex of nonzero flux is not
+identically zero) and the zero-mode space has dimension two. -/
+theorem transModes_span (hW : WeinbergIndex) {F : AHField} {p : E2} (hF : F.Smooth)
+    (hE : F.FiniteEnergy) (hB : F.BogomolnyPlus) (hd : F.HasDivisor {p}) (hfl : F.flux ≠ 0) :
+    Submodule.span ℝ (Set.range ![(⟨F.transMode1, (transModes_mem hF hE hB).1⟩ : F.zeroModes),
+      ⟨F.transMode2, (transModes_mem hF hE hB).2⟩]) = ⊤ := by
+  have hdim : Module.finrank ℝ F.zeroModes = 2 := by
+    have := hW {p} F hF hE hB hd; simpa using this
+  obtain ⟨x0, hx0⟩ : ∃ x0, F.B x0 ≠ 0 := by
+    by_contra h
+    push_neg at h
+    apply hfl
+    simp [flux, h]
+  have hli : LinearIndependent ℝ ![(⟨F.transMode1, (transModes_mem hF hE hB).1⟩ : F.zeroModes),
+      ⟨F.transMode2, (transModes_mem hF hE hB).2⟩] := by
+    rw [LinearIndependent.pair_iff]
+    intro s t hst
+    have h := congrArg (fun m : F.zeroModes => (m : Variation) x0) hst
+    simp only [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_zero, Pi.add_apply,
+      Pi.smul_apply, Pi.zero_apply] at h
+    have h2 := congrFun h 2
+    have h3 := congrFun h 3
+    simp [transMode1, transMode2] at h2 h3
+    rcases h3 with h3 | h3
+    · rcases h2 with h2 | h2
+      · exact ⟨h3, h2⟩
+      · exact absurd h2 hx0
+    · exact absurd h3 hx0
+  exact hli.span_eq_top_of_card_eq_finrank (by simp [hdim])
+
+end AHField
+
+
+/-- **Exponential approach to the vacuum** (Jaffe–Taubes, *Vortices and Monopoles*, Thm. III.8.1):
+a smooth finite-energy solution of the Bogomolny equations approaches the vacuum with every rate
+`1 - ε < 1`: `|1 - |Φ|²|`, `|B|` and `|DΦ|` are `O(e^{-(1-ε)|x|})`. -/
+def JaffeTaubesDecay : Prop :=
+  ∀ F : AHField, F.Smooth → F.FiniteEnergy → F.BogomolnyPlus → ∀ ε : ℝ, 0 < ε → ε < 1 →
+    ∃ C : ℝ, ∀ x : E2, |1 - F.q x| ≤ C * Real.exp (-(1 - ε) * ‖x‖) ∧
+      |F.B x| ≤ C * Real.exp (-(1 - ε) * ‖x‖) ∧
+      F.D1r x ^ 2 + F.D1i x ^ 2 + F.D2r x ^ 2 + F.D2i x ^ 2 ≤ (C * Real.exp (-(1 - ε) * ‖x‖)) ^ 2
+
 end QEG.Cited

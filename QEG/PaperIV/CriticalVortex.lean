@@ -723,6 +723,74 @@ noncomputable def ofStaticReturn {Γ : Type*} [Group Γ] [MulAction Γ ℝ] (S :
   hscale := by rw [Real.sq_sqrt (by positivity)]; field_simp
   hcrit := (critical_from_static_return S hK hκ hc hrec hbare).1
 
+/-- **The kernel of the unit critical vortex is spanned by its two translations** (Paper IV, Thm.
+`defectexistence`, `n = 1`), applying Weinberg's index theorem in the normalized chart. -/
+theorem translation_modes_span (hW : WeinbergIndex) {G : AHField} (hG : G.Smooth)
+    (hE : Integrable (P.density G)) (hB : P.BogomolnyPlus G) {p : E2}
+    (hd : (P.unscale G).HasDivisor {p}) (hfl : G.flux ≠ 0) :
+    P.zeroModes G = Submodule.span ℝ
+      {P.scaleVar (P.unscale G).transMode1, P.scaleVar (P.unscale G).transMode2} := by
+  set F := P.unscale G
+  have hFs : F.Smooth := P.smooth_unscale hG
+  have hFr := hFs.regular
+  have hGF : scale P.c P.v F = G := P.scale_unscale G
+  have hFE : F.FiniteEnergy := (P.integrable_scale_iff hFr).mp (by rw [hGF]; exact hE)
+  have hFB : F.BogomolnyPlus := (P.bogomolny_scale hFr).mp (by rw [hGF]; exact hB)
+  have hFfl : F.flux ≠ 0 := by rw [← P.flux_scale hFr, hGF]; exact hfl
+  have hspan := AHField.transModes_span hW hFs hFE hFB hd hFfl
+  have hF : F.zeroModes = Submodule.span ℝ {F.transMode1, F.transMode2} := by
+    have := congrArg (Submodule.map F.zeroModes.subtype) hspan
+    rw [Submodule.map_span, Submodule.map_top, Submodule.range_subtype] at this
+    rw [← this]
+    congr 1
+    rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
+      Set.singleton_union, Set.image_pair]
+    rfl
+  rw [← hGF, P.zeroModes_scale hFs, hF, Submodule.map_span, Set.image_pair]
+  rfl
+
+/-- **The critical vortex approaches the vacuum exponentially** (Paper IV, Thm.
+`defectexistence`), applying the cited decay of Jaffe–Taubes: in the QEG chart
+`|v² - |Y|²| ≤ v²C e^{-(1-ε)c|x|}`, `|B| ≤ c²C e^{-(1-ε)c|x|}` and
+`|DY|² ≤ v²c²(C e^{-(1-ε)c|x|})²`, i.e. every rate below `c = μ_b`. -/
+theorem vortex_decay (hJD : JaffeTaubesDecay) {G : AHField} (hG : G.Smooth)
+    (hE : Integrable (P.density G)) (hB : P.BogomolnyPlus G) {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
+    ∃ C : ℝ, ∀ x : E2,
+      |P.v ^ 2 - G.q x| ≤ P.v ^ 2 * C * Real.exp (-(1 - ε) * P.c * ‖x‖) ∧
+      |G.B x| ≤ P.c ^ 2 * C * Real.exp (-(1 - ε) * P.c * ‖x‖) ∧
+      G.D1r x ^ 2 + G.D1i x ^ 2 + G.D2r x ^ 2 + G.D2i x ^ 2 ≤
+        P.v ^ 2 * P.c ^ 2 * (C * Real.exp (-(1 - ε) * P.c * ‖x‖)) ^ 2 := by
+  set F := P.unscale G
+  have hFs : F.Smooth := P.smooth_unscale hG
+  have hFr := hFs.regular
+  have hGF : scale P.c P.v F = G := P.scale_unscale G
+  have hFE : F.FiniteEnergy := (P.integrable_scale_iff hFr).mp (by rw [hGF]; exact hE)
+  have hFB : F.BogomolnyPlus := (P.bogomolny_scale hFr).mp (by rw [hGF]; exact hB)
+  obtain ⟨C, hC⟩ := hJD F hFs hFE hFB ε hε hε1
+  refine ⟨C, fun x => ?_⟩
+  obtain ⟨e1, e2, e3, e4, e5, e6⟩ := scale_parts P.c P.v F hFr x
+  rw [hGF] at e1 e2 e3 e4 e5 e6
+  obtain ⟨h1, h2, h3⟩ := hC (P.c • x)
+  have hn : ‖P.c • x‖ = P.c * ‖x‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos P.hc]
+  rw [hn] at h1 h2 h3
+  have ex : Real.exp (-(1 - ε) * (P.c * ‖x‖)) = Real.exp (-(1 - ε) * P.c * ‖x‖) := by ring_nf
+  rw [ex] at h1 h2 h3
+  have hv2 : 0 < P.v ^ 2 := by have := P.hv; positivity
+  have hc2 : 0 < P.c ^ 2 := by have := P.hc; positivity
+  refine ⟨?_, ?_, ?_⟩
+  · rw [e6, show P.v ^ 2 - P.v ^ 2 * F.q (P.c • x) = P.v ^ 2 * (1 - F.q (P.c • x)) by ring,
+      abs_mul, abs_of_pos hv2, mul_assoc]
+    exact mul_le_mul_of_nonneg_left h1 hv2.le
+  · rw [e5, abs_mul, abs_of_pos hc2, mul_assoc]
+    exact mul_le_mul_of_nonneg_left h2 hc2.le
+  · rw [e1, e2, e3, e4]
+    have : (P.v * P.c * F.D1r (P.c • x)) ^ 2 + (P.v * P.c * F.D1i (P.c • x)) ^ 2 +
+        (P.v * P.c * F.D2r (P.c • x)) ^ 2 + (P.v * P.c * F.D2i (P.c • x)) ^ 2 =
+        P.v ^ 2 * P.c ^ 2 * (F.D1r (P.c • x) ^ 2 + F.D1i (P.c • x) ^ 2 + F.D2r (P.c • x) ^ 2 +
+          F.D2i (P.c • x) ^ 2) := by ring
+    rw [this]
+    exact mul_le_mul_of_nonneg_left h3 (by positivity)
+
 end CriticalData
 
 end Vortex

@@ -231,6 +231,10 @@ public import QEG.PaperIV.ChargedVacuum
 public import QEG.PaperIV.SpectralCalculus
 public import QEG.Cited.AbelianHiggs
 public import QEG.PaperIV.CriticalVortex
+public import QEG.Cited.QuantumLattice
+public import QEG.PaperV.Quasilocality
+public import QEG.Cited.SelfAdjoint
+public import QEG.PaperV.OperatorDynamics
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 

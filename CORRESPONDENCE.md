@@ -839,6 +839,7 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Thm., existence and stability of the critical vortex (cited: Taubes, Jaffe–Taubes, Weinberg) | `Vortex.CriticalData.critical_vortex`, `critical_points_bogomolny`, `zero_modes_dim`, `zeroModes_scale` |
 | Cor., charge conjugation | `Vortex.CriticalData.charge_conjugation_vortex`, `QEG.Cited.AHField.conj_bogomolny`, `conj_fluxQuantized` |
 | Cor., the shape mode lies in the unit-flux class (partial: flux constancy) | `Vortex.CriticalData.flux_constant_path`, `QEG.Cited.AHField.flux_constant` |
+| Thm., existence and stability: exponential approach and translation modes (`n = 1`) | `Vortex.CriticalData.vortex_decay`, `translation_modes_span`; `QEG.Cited.AHField.transModes_linBogomolny`, `transModes_mem`, `transModes_span` |
 
 ## Paper V: certified values from the shared infrastructure
 
@@ -853,3 +854,8 @@ Module `QEG/PaperV/Certified.lean`.
 | Supp. Thm., exact Walsh diagonalization and quadratic character gap | `character_gap`, `walsh_shells` |
 | Supp. Thm., self-adjoint fixed-connectivity dynamics (finite realization, (iv)) | `direct_sum_hermitian` |
 | Supp. Thm., exact Lorentzian finite-resolution evolution (finite realization) | `moves_hermitian`, `evo_add`, `evo_unitary`, `evo_neg`, `duhamel` |
+| Thm., uniform causal locality (Lieb–Robinson, cited) | `uniform_causal_locality`, `FiniteRange`, `QEG.Cited.QLS.uniformlyQuasilocal_of_finiteRange` (module `Quasilocality`) |
+| Prop., thermodynamic real-time limit; Supp. Lemma, quasilocal thermodynamic-limit input | `thermodynamic_real_time_limit` |
+| Supp. Thm., self-adjoint fixed-connectivity dynamics ((i)–(ii), Friedrichs cited) | `fixed_connectivity_selfadjoint`, `QEG.Cited.symmetric_semibounded_of_kinetic` (module `OperatorDynamics`) |
+| Supp. Thm., exact Lorentzian evolution ((i)–(iii), Kato–Rellich and Stone cited) | `lorentzian_evolution`, `QEG.Cited.moves_selfAdjoint`, `orientation_reversal` |
+| Prop., quasilocality and the generated-operator bound (partial) | `resolvent_series`, `animal_weighted_summable` |

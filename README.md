@@ -89,6 +89,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   the critical Abelian–Higgs model (Jaffe–Taubes flux quantization, Taubes' existence and
   equivalence theorems, Weinberg's index), with the Bogomolny identity, bound, conjugation,
   second variation and flux constancy proved.
+- `QEG/Cited/QuantumLattice.lean`, `QEG/Cited/SelfAdjoint.lean` — quantum lattice systems
+  (Lieb–Robinson, thermodynamic limit) and unbounded self-adjoint operators (Friedrichs, bounded
+  Kato–Rellich, Stone), cited; with `QEG/PaperV/Quasilocality.lean` and
+  `QEG/PaperV/OperatorDynamics.lean`: uniform causal locality, thermodynamic real-time limit,
+  self-adjoint fixed-connectivity dynamics, Lorentzian evolution and the block resolvent series.
 - `QEG/PaperIV/CriticalVortex.lean` — the critical vortex of the charged plane: criticality from
   Paper I's static reflexive return, exact rescaling to the normalized model, Bogomolny bound,
   existence/uniqueness/minimality, critical points, conjugation, zero modes and second variation.

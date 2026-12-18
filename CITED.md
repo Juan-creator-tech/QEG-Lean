@@ -15,9 +15,20 @@ theorems are applied.
 | `QEG.Cited.JaffeTaubesFlux` | Smooth finite-energy configurations of the critical Abelian–Higgs model have integral flux `2πn` and vanishing boundary current | Jaffe–Taubes, *Vortices and Monopoles* (1980), Ch. III | `Vortex.CriticalData.bogomolny_bound`, `critical_vortex`, `flux_constant_path` |
 | `QEG.Cited.TaubesVortices` | For every divisor there is a smooth finite-energy solution of the Bogomolny equations, unique up to gauge | Taubes, CMP 72 (1980); Jaffe–Taubes, Thm. III.1.1 | `Vortex.CriticalData.critical_vortex` |
 | `QEG.Cited.TaubesEquivalence` | Finite-energy critical points at critical coupling solve the Bogomolny equations | Taubes, CMP 75 (1980) | `Vortex.CriticalData.critical_points_bogomolny` |
-| `QEG.Cited.WeinbergIndex` | The gauge-fixed linearized Bogomolny system at an `n`-vortex has `2n` zero modes | E. Weinberg, Phys. Rev. D 19 (1979) 3008 | `Vortex.CriticalData.zero_modes_dim` |
+| `QEG.Cited.WeinbergIndex` | The gauge-fixed linearized Bogomolny system at an `n`-vortex has `2n` zero modes | E. Weinberg, Phys. Rev. D 19 (1979) 3008 | `Vortex.CriticalData.zero_modes_dim`, `translation_modes_span` |
+| `QEG.Cited.JaffeTaubesDecay` | Bogomolny solutions approach the vacuum with every rate `1 - ε` | Jaffe–Taubes, Thm. III.8.1 | `Vortex.CriticalData.vortex_decay` |
+| `QEG.Cited.LiebRobinson` | `‖[τ_t^Λ(a), b]‖ ≤ 2‖a‖‖b‖|X| e^{-μ(d(X,Y) - (2J/μ)|t|)}` for uniformly quasilocal interactions | Lieb–Robinson, CMP 28 (1972); Nachtergaele–Ogata–Sims, J. Stat. Phys. 124 (2006), Thm. 2.1 | `PaperV.uniform_causal_locality` |
+| `QEG.Cited.ThermodynamicLimit` | The finite-region dynamics converge to a strongly continuous group of `*`-automorphisms | Bratteli–Robinson II, Thm. 6.2.11; Nachtergaele–Ogata–Sims 2006, Thm. 3.1 | `PaperV.thermodynamic_real_time_limit` |
+| `QEG.Cited.Friedrichs` | A densely defined symmetric operator bounded below has a self-adjoint extension with the same bound | Kato, Thm. VI.2.11; Reed–Simon II, Thm. X.23 | `PaperV.fixed_connectivity_selfadjoint` |
+| `QEG.Cited.BoundedPerturbation` | Self-adjoint plus bounded self-adjoint is self-adjoint on the same domain | Kato, Thm. V.4.3 | `PaperV.lorentzian_evolution` |
+| `QEG.Cited.Stone` | A self-adjoint operator generates a unique strongly continuous unitary group | Reed–Simon I, Thms. VIII.7–8 | `PaperV.lorentzian_evolution` |
 
-Proved in the same module without citation: the field-level Bogomolny identity, the bound
+Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound
 `T ≥ π|n|` with its equality case, charge conjugation, the second variation
 `T(F + tH) = T(F) + t²/2‖LH‖² + O(t³)` at a Bogomolny solution with `‖LH‖² ≥ 0`, the
 intertwining of `D*D` and `DD*`, and the constancy of the flux along paths.
+Also proved: the covariant translation modes are zero modes (identities with commuting mixed
+partials) and, for a unit vortex, span them; finite-range interactions with bounded terms are
+uniformly quasilocal; a kinetic-plus-potential operator is symmetric and bounded below; a finite
+sum of moves with `J_{m⁻¹} = J_m†` is self-adjoint; `U(-T) = U(T)†`; the Neumann resolvent series of
+an eliminated block with its norm bounds.
