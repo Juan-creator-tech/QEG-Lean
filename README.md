@@ -120,6 +120,13 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   identification at every stage of the rotation substrate), (P2) no transported factor, (P4)
   Legendre polarity, and the selected return factors (C1) `3/(2α)`, (C4) `1 + α²`, (C5) `8π e^{(4/3)α}`
   with their excluded alternatives; the muon and tau ratios assembled factor by factor.
+- `QEG/PaperIV/StoragePort.lean`, `QEG/PaperIV/GenerationCensus.lean`, `QEG/PaperIV/MassiveBranch.lean`
+  — the minimum-norm storage port and its rank-one Gram; the one-generation census
+  `n_Q = n_L = 1` as a `MinimallyForced` identification, the spinorial lepton block `2κ` with no
+  mixed vertex; the weight types of the massive transport branch selected by `m_W < m_Z`.
+- `QEG/PaperIV/ElectronSector.lean`, `QEG/PaperIV/NeutralDescendant.lean` — the electron ground
+  closure (boundary datum, two pair orbits, `D_e = 1 + α/(18π) + α²/(162π²)`, order-zero weight
+  `18/5`, electron–action relation) and the neutral descendant (`m_ν = ¼m_eα³(1 + α)`).
 - `QEG/PaperIV/MixedMetric.lean` — the mixed metric–phase response of the Maxwell action
   (variation of `f♯`, no Christoffel term, zero response to conformal variations).
 - `QEG/PaperV/MoveStrength.lean` — the strength of the connectivity moves selected by the reading

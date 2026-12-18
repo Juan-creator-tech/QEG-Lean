@@ -243,6 +243,11 @@ public import QEG.PaperIV.LiteralCarrier
 public import QEG.PaperIV.MarkedReading
 public import QEG.PaperIV.ChargedFactors
 public import QEG.PaperIV.MixedMetric
+public import QEG.PaperIV.ElectronSector
+public import QEG.PaperIV.NeutralDescendant
+public import QEG.PaperIV.MassiveBranch
+public import QEG.PaperIV.GenerationCensus
+public import QEG.PaperIV.StoragePort
 public import QEG.PaperIV.VortexEnergy
 public import QEG.Cited.QuantumLattice
 public import QEG.PaperV.Quasilocality

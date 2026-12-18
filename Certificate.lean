@@ -1892,3 +1892,31 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.MoveStrength.strength_selected
 #print axioms QEG.PaperV.MoveStrength.record_ne_photon_pair
 #print axioms QEG.PaperV.MoveStrength.unit_quantum
+
+-- v1.50.0: storage port Gram; generation census (minimally forced) and lepton block; massive
+-- branch weight types; electron ground closure; neutral descendant
+#print axioms QEG.PaperIV.StoragePort.min_norm
+#print axioms QEG.PaperIV.StoragePort.stored_energy
+#print axioms QEG.PaperIV.StoragePort.gram
+#print axioms QEG.PaperIV.StoragePort.gram_rank_le_one
+#print axioms QEG.PaperIV.GenerationCensus.pairing_square
+#print axioms QEG.PaperIV.GenerationCensus.census_minimal
+#print axioms QEG.PaperIV.GenerationCensus.lepton_block
+#print axioms QEG.PaperIV.GenerationCensus.no_mixed_vertex
+#print axioms QEG.PaperIV.MassiveBranch.parity_trace
+#print axioms QEG.PaperIV.MassiveBranch.PiW_idem
+#print axioms QEG.PaperIV.MassiveBranch.etaW
+#print axioms QEG.PaperIV.MassiveBranch.mass_ratio_sq
+#print axioms QEG.PaperIV.MassiveBranch.weight_types_selected
+#print axioms QEG.PaperIV.MassiveBranch.interchanged
+#print axioms QEG.PaperIV.ElectronSector.envelope
+#print axioms QEG.PaperIV.ElectronSector.pair_invariant
+#print axioms QEG.PaperIV.ElectronSector.pair_counts
+#print axioms QEG.PaperIV.ElectronSector.electron_envelope
+#print axioms QEG.PaperIV.ElectronSector.shape_factor
+#print axioms QEG.PaperIV.ElectronSector.incidence_sum
+#print axioms QEG.PaperIV.ElectronSector.excluded_readings
+#print axioms QEG.PaperIV.ElectronSector.action_relation
+#print axioms QEG.PaperIV.NeutralDescendant.invariant_projector
+#print axioms QEG.PaperIV.NeutralDescendant.neutrino_mass
+#print axioms QEG.PaperIV.NeutralDescendant.neutral_alternatives
