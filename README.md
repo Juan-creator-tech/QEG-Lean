@@ -113,7 +113,17 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   potential and its Hessian at the origin; the reading rules of a marked construction (orbit
   measures, primitive ladder, polarity) and the selected traversal factor `e^α` and node
   impedance `α/5`; `QEG/PaperIV/VortexEnergy.lean`: the energy shift of the critical vortex by
-  the norm multiplier and the subunit norm (Jaffe–Taubes, cited).
+  the norm multiplier, the subunit norm (Jaffe–Taubes, cited) and, for the quartic reduced
+  potential, `T_{V_Π} = -4πnKc_{2,Π}/κ_Π`. The on-site trace weight is itself selected
+  (`onsite_weight_forced`): among the generated candidates `c_Q/3`, `0`, `c₂` only `c₂` survives.
+- `QEG/PaperIV/ChargedFactors.lean` — the reading rules (P1) unit weights (a `Forced`
+  identification at every stage of the rotation substrate), (P2) no transported factor, (P4)
+  Legendre polarity, and the selected return factors (C1) `3/(2α)`, (C4) `1 + α²`, (C5) `8π e^{(4/3)α}`
+  with their excluded alternatives; the muon and tau ratios assembled factor by factor.
+- `QEG/PaperIV/MixedMetric.lean` — the mixed metric–phase response of the Maxwell action
+  (variation of `f♯`, no Christoffel term, zero response to conformal variations).
+- `QEG/PaperV/MoveStrength.lean` — the strength of the connectivity moves selected by the reading
+  rules: `N_Δ^t (8πα³)^h κ_g^τ g^p`, unit strength of each quantum from the forced unit weight.
 - `QEG/PaperV/UnitWeights.lean` — the unit comparison weights of the vacuum cell built on the
   forced on-site term: carrier `(1, 0)`, record `(1, 1)`, `κ_V = 1`, record ≠ volume term.
 - `QEG/PaperV/RelativeForm.lean`, `QEG/PaperV/WindowMargin.lean`, `QEG/PaperV/CubeBlock.lean` —

@@ -20,6 +20,10 @@ principle of Paper I.
   `c₂` is `c₂ I₁²`: a `Forced` identification in the sense of `QEG.Principle`, proved by
   contradiction through the classification of invariant quadratic forms
   (`QEG.PaperIV.Volumetric.so3_invariant_volumetric`).
+* `TraceData`, `TraceCandidate`, `trace_weight_selected`, `onsite_weight_forced`: the trace weight
+  is itself selected: among the generated candidates `c_Q/3` (comparison, read on site), `0`
+  (primitive law) and `c₂` (vacuum cell), only `c₂` is nonzero with the vacuum cell present and below
+  the fast window, so `c₂I₁²` is `Forced` with no input weight.
 * `Vlit`, `pure_trace`, `ray`, `hessian_origin`, `hessian_traceless`: the literal potential
   `V₀ + c₂I₁² + c₄Q_src²` restricts on pure-trace strains to `V₀ + c₂I₁² + c₄I₁⁴`, and its Hessian
   at the homogeneous origin is `2c₂I₁²`, zero on every traceless direction.
@@ -172,5 +176,55 @@ theorem hessian_traceless (V₀ c₂ c₄ : ℝ) (h : Volumetric.M3) (hh : h.tra
     HasDerivAt (fun t : ℝ => deriv (fun s : ℝ => Vlit V₀ c₂ c₄ (s • h)) t) 0 (0 : ℝ) := by
   have := hessian_origin V₀ c₂ c₄ h
   rwa [show inv1 h = 0 from hh, sq, mul_zero, mul_zero] at this
+
+/-! ### The trace weight selected among the generated candidates -/
+
+/-- The generated data that fix the on-site trace weight (Prop. `cor:linearconsistency`(ii)):
+the comparison stiffness `c_Q`, the vacuum-cell weight `c₂ = ρ_vac/2 > 0` and the fast edge gap
+`E_*`. The homogeneous trace is a retained zero character, below the fast window (`c₂ < E_*`),
+while the trace restriction `c_Q/3` of the comparison, read on site, is at the fast edge
+(`E_* ≤ c_Q/3`). -/
+structure TraceData where
+  cQ : ℝ
+  c₂ : ℝ
+  Estar : ℝ
+  hvac : 0 < c₂
+  hwindow : c₂ < Estar
+  hfast : Estar ≤ cQ / 3
+
+/-- The candidates for the trace weight are the values of the available constructions: the trace
+restriction `c_Q/3` of the comparison, the primitive law (no on-site value, `0`) and the vacuum
+cell `c₂`. -/
+def TraceCandidate (D : TraceData) (a : ℝ) : Prop := a = D.cQ / 3 ∨ a = 0 ∨ a = D.c₂
+
+/-- The conditions on the on-site term with an unspecified generated trace weight `a`: a quadratic
+form with no TT mass, whose trace weight is a generated candidate, nonzero in the presence of the
+vacuum cell, and below the fast window (the homogeneous trace is a retained zero character). -/
+def OnSiteCompatGen (D : TraceData) (Q : OnSite) : Prop :=
+  ∃ a, TraceCandidate D a ∧ 0 < a ∧ a < D.Estar ∧ OnSiteCompat a Q
+
+/-- Only the vacuum-cell value survives among the generated candidates. -/
+theorem trace_weight_selected (D : TraceData) {a : ℝ} (hc : TraceCandidate D a) (hpos : 0 < a)
+    (hwin : a < D.Estar) : a = D.c₂ := by
+  have := D.hfast
+  rcases hc with h | h | h
+  · exfalso; linarith
+  · exfalso; linarith
+  · exact h
+
+/-- **The on-site term with its trace weight selected** (Prop. `cor:linearconsistency`(ii), the
+weight `c₂` no longer an input): at every stage of the rotation substrate the only physical on-site
+quadratic term with no TT mass whose trace weight is a generated candidate, nonzero in the presence
+of the vacuum cell and below the fast window, is `c₂I₁²` with the vacuum-cell weight. The
+alternatives `c_Q/3` (a fast trace gap, against the retained zero character) and `0` (against the
+vacuum-cell value) are excluded by contradiction. -/
+theorem onsite_weight_forced (D : TraceData) (k : ℕ) :
+    Forced ((transverseSubstrate 3).stage k) (OnSiteCompatGen D) (volForm D.c₂) := by
+  have h₀ := onsite_forced D.c₂ k
+  refine forced_of_contradiction h₀.1 ⟨D.c₂, Or.inr (Or.inr rfl), D.hvac, D.hwindow, h₀.2.1⟩ ?_
+  rintro Q hQ ⟨a, hc, hpos, hwin, hcomp⟩ hne
+  have ha := trace_weight_selected D hc hpos hwin
+  subst ha
+  exact hne (h₀.2.2 Q hQ hcomp)
 
 end QEG.PaperIV.LiteralCarrier

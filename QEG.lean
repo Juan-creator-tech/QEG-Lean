@@ -241,6 +241,8 @@ public import QEG.PaperIV.GeneralizedMasses
 public import QEG.PaperIV.OneEnergy
 public import QEG.PaperIV.LiteralCarrier
 public import QEG.PaperIV.MarkedReading
+public import QEG.PaperIV.ChargedFactors
+public import QEG.PaperIV.MixedMetric
 public import QEG.PaperIV.VortexEnergy
 public import QEG.Cited.QuantumLattice
 public import QEG.PaperV.Quasilocality
@@ -254,6 +256,7 @@ public import QEG.PaperV.WindowMargin
 public import QEG.PaperV.TransitionCount
 public import QEG.PaperV.ConstraintInvariance
 public import QEG.PaperV.UnitWeights
+public import QEG.PaperV.MoveStrength
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 

@@ -1862,3 +1862,33 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.MarkedReading.hasDerivAt_cayley
 #print axioms QEG.PaperIV.MarkedReading.hasDerivAt_sqrt_cayley
 #print axioms QEG.PaperIV.MarkedReading.node_impedance
+
+-- v1.49.0: reading rules and return factors; quartic vortex energy; trace weight selected;
+-- charged-sector bounds on the cube; mixed metric–phase response; strength of connectivity moves
+#print axioms QEG.PaperIV.ChargedFactors.invariant_weight_const
+#print axioms QEG.PaperIV.ChargedFactors.self_return_weight
+#print axioms QEG.PaperIV.ChargedFactors.no_transported_factor
+#print axioms QEG.PaperIV.ChargedFactors.legendre_quadratic
+#print axioms QEG.PaperIV.ChargedFactors.localization_weight
+#print axioms QEG.PaperIV.ChargedFactors.closed_return
+#print axioms QEG.PaperIV.ChargedFactors.terminal_return
+#print axioms QEG.PaperIV.ChargedFactors.muon_from_factors
+#print axioms QEG.PaperIV.ChargedFactors.tau_from_factors
+#print axioms QEG.PaperIV.ChargedFactors.unit_weight_forced
+#print axioms QEG.PaperIV.ChargedFactors.unit_incidence_forced
+#print axioms QEG.PaperIV.VortexEnergy.quartic_relative
+#print axioms QEG.PaperIV.VortexEnergy.quartic_multiplier
+#print axioms QEG.PaperIV.VortexEnergy.quartic_vortex_energy
+#print axioms QEG.PaperIV.LiteralCarrier.trace_weight_selected
+#print axioms QEG.PaperIV.LiteralCarrier.onsite_weight_forced
+#print axioms QEG.PaperIV.CubeGauss.real_flux_zero
+#print axioms QEG.PaperIV.CubeGauss.electric_shift
+#print axioms QEG.PaperIV.CubeGauss.charged_bound
+#print axioms QEG.PaperIV.CubeGauss.sector_gap
+#print axioms QEG.PaperIV.MixedMetric.raise_deriv
+#print axioms QEG.PaperIV.MixedMetric.conformal_bracket
+#print axioms QEG.PaperIV.MixedMetric.christoffel_free
+#print axioms QEG.PaperIV.MixedMetric.raise_zero
+#print axioms QEG.PaperV.MoveStrength.strength_selected
+#print axioms QEG.PaperV.MoveStrength.record_ne_photon_pair
+#print axioms QEG.PaperV.MoveStrength.unit_quantum

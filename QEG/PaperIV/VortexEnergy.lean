@@ -11,6 +11,9 @@ public import QEG.PaperIV.LimitingFlux
 * `multiplier_shift`: for the physical critical vortex the multiplier term is
   `-4πnK V'(v²)/κ_Π`, from the total deficit `4πnK/κ_Π`
   (`QEG.PaperIV.LimitingFlux.total_deficit`);
+* `quartic_relative`, `quartic_multiplier`, `quartic_vortex_energy` (Thm. `thm:qegIVv46BPSRigidity`(iv)):
+  for the quartic `V_Π` the multiplier is `c_{2,Π} + 2c_{4,Π}v²`, `V̂ = c_{4,Π}(q - v²)²`, and on the
+  critical vortex `T_{V_Π} = -4πnKc_{2,Π}/κ_Π`;
 * `norm_below` (Thm. `thm:qegIVv33normdeficit`): `|Y_*|² < v²` everywhere, under the cited
   subunitarity of Bogomolny vortices (`QEG.Cited.JaffeTaubesSubunit`).
 -/
@@ -41,6 +44,39 @@ theorem multiplier_shift (P : CriticalData) (F : AHField) (hB : F.BogomolnyPlus)
   have e : (fun x => (scale P.c P.v F).q x - P.v ^ 2) = fun x => -(P.v ^ 2 - (scale P.c P.v F).q x) := by
     funext x; ring
   rw [e, integral_neg, h]; ring
+
+
+/-- **The quartic reduced potential** (Thm. `thm:qegIVv46BPSRigidity`(iv)): for
+`V_Π(q) = V₀ + c₂q + c₄q²` the norm multiplier is `V_Π'(v²) = c₂ + 2c₄v²` and the augmented
+potential is exactly `V̂ = c₄(q - v²)²`. -/
+theorem quartic_relative (V₀ c₂ c₄ v2 q : ℝ) :
+    (V₀ + c₂ * q + c₄ * q ^ 2) - (V₀ + c₂ * v2 + c₄ * v2 ^ 2) - (c₂ + 2 * c₄ * v2) * (q - v2) =
+      c₄ * (q - v2) ^ 2 := by ring
+
+theorem quartic_multiplier (V₀ c₂ c₄ v2 : ℝ) :
+    HasDerivAt (fun q => V₀ + c₂ * q + c₄ * q ^ 2) (c₂ + 2 * c₄ * v2) v2 := by
+  have := ((hasDerivAt_id v2).const_mul c₂).const_add V₀ |>.add ((hasDerivAt_pow 2 v2).const_mul c₄)
+  convert this using 1
+  · funext q; simp [Pi.add_apply]
+  · norm_num; ring
+
+/-- **Energy of the critical vortex with the quartic reduced potential**
+(Thm. `thm:qegIVv46BPSRigidity`(iv)): on the physical critical vortex `Y_* = vΦ(cx)` of flux
+`2πn` the energy of `V_Π` relative to its vacuum is the Bogomolny energy `πκ_Πv²n` plus the
+multiplier term `-4πnK(c_{2,Π} + 2c_{4,Π}v²)/κ_Π`; at the critical coupling `8c_{4,Π}K = κ_Π²`
+the two `v²` terms cancel and `T_{V_Π} = -4πnKc_{2,Π}/κ_Π`. -/
+theorem quartic_vortex_energy (P : CriticalData) (F : AHField) (hs : F.Smooth)
+    (hE : F.FiniteEnergy) (hB : F.BogomolnyPlus) (n : ℤ) (hq : F.FluxQuantized n) (c₂ : ℝ) :
+    P.energy (scale P.c P.v F) + (c₂ + 2 * P.c₄ * P.v ^ 2) *
+        ∫ x, ((scale P.c P.v F).q x - P.v ^ 2) = -(4 * Real.pi * n * P.K * c₂ / P.κ) := by
+  have hFr := hs.regular
+  obtain ⟨-, b2, -⟩ := F.bogomolny_bound hFr hE hq
+  rw [P.energy_scale hFr, b2.mpr hB, multiplier_shift P F hB n hq]
+  have hK := P.hK.ne'; have hκ := P.hκ.ne'
+  have hc := P.hcrit
+  field_simp
+  have : P.c₄ = P.κ ^ 2 / (8 * P.K) := by field_simp; linarith
+  rw [this]; field_simp; ring
 
 end QEG.PaperIV.VortexEnergy
 

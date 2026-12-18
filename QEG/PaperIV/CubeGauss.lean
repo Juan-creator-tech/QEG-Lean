@@ -15,7 +15,12 @@ Theorem `thm:qegIVR0CubeGauss` (nonempty conserved charged sectors on the cube):
   `ker(Ĝ - N)` is nonempty exactly when `N ∈ ℤ⁸` and `Σ_v N_v = 0` (a spanning-tree flow realizes
   every neutral integral charge);
 * `path_norm`, `path_energy`: (iii) a unit source and sink joined by a simple path of length `ℓ`
-  has trial cost `½E_*e²ℓ = 2παE_*ℓ`.
+  has trial cost `½E_*e²ℓ = 2παE_*ℓ`;
+* `real_flux_zero`, `electric_shift`, `charged_bound`: (iii) a real state has zero mean flux, the
+  translated neutral ground state gains exactly the electric energy `c‖m‖²`, and the variational
+  principle on the charged sector gives `E_N - E₀ ≤ ½E_*e²‖m‖²`;
+* `sector_gap`: (ii) with a simple ground state in `ℋ₀` (Perron–Frobenius, cited in
+  `QEG.Cited.PerronFrobeniusGround`), no charged state has the vacuum energy, so `E_N > E₀`.
 -/
 
 @[expose] public section
@@ -88,4 +93,75 @@ theorem path_norm (m : Fin 12 → ℤ) (S : Finset (Fin 12)) (hS : ∀ e ∈ S, 
 theorem path_energy (E α ℓ : ℝ) : 1 / 2 * E * (4 * Real.pi * α) * ℓ = 2 * Real.pi * α * E * ℓ := by
   ring
 
+end QEG.PaperIV.CubeGauss
+
+namespace QEG.PaperIV.CubeGauss
+open scoped InnerProductSpace ComplexConjugate
+
+section Variational
+variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
+
+/-- A real state has zero mean electric flux (Thm. `thm:qegIVR0CubeGauss`, proof of (iii)): if the
+antiunitary conjugation `J` fixes `ψ` and reverses the self-adjoint flux operator `n`, then
+`⟨ψ, n ψ⟩ = 0`. -/
+theorem real_flux_zero (n : 𝓗 →ₗ[ℂ] 𝓗) (J : 𝓗 → 𝓗)
+    (hJ : ∀ x y, ⟪J x, J y⟫_ℂ = conj ⟪x, y⟫_ℂ) (hnJ : ∀ x, n (J x) = -J (n x))
+    (hsa : ∀ x y, ⟪n x, y⟫_ℂ = ⟪x, n y⟫_ℂ) {ψ : 𝓗} (hψ : J ψ = ψ) : ⟪ψ, n ψ⟫_ℂ = 0 := by
+  have h1 : ⟪ψ, n ψ⟫_ℂ = -conj ⟪ψ, n ψ⟫_ℂ := by
+    have := hJ ψ (n ψ)
+    rw [hψ, ← neg_neg (J (n ψ)), ← hnJ, hψ, inner_neg_right] at this
+    rw [← this]; ring
+  have h2 : ⟪ψ, n ψ⟫_ℂ = conj ⟪ψ, n ψ⟫_ℂ := by
+    rw [inner_conj_symm, hsa]
+  have : (2 : ℂ) * ⟪ψ, n ψ⟫_ℂ = 0 := by
+    calc (2 : ℂ) * ⟪ψ, n ψ⟫_ℂ = ⟪ψ, n ψ⟫_ℂ + ⟪ψ, n ψ⟫_ℂ := by ring
+      _ = conj ⟪ψ, n ψ⟫_ℂ + -conj ⟪ψ, n ψ⟫_ℂ := by nth_rewrite 1 [h2]; nth_rewrite 2 [h1]; rfl
+      _ = 0 := by ring
+  simpa using this
+
+/-- **Electric shift of a translated state** (Thm. `thm:qegIVR0CubeGauss`(iii)): if the isometry
+`U` shifts the self-adjoint fluxes by the integer flow `m`, `n_e U = U(n_e + m_e)`, and the state has
+zero mean flux, the electric energy increases by exactly `‖m‖²‖ψ‖²`. -/
+theorem electric_shift {ι : Type*} [Fintype ι] (n : ι → 𝓗 →ₗ[ℂ] 𝓗) (U : 𝓗 →ₗ[ℂ] 𝓗)
+    (m : ι → ℤ) (hU : ∀ x y, ⟪U x, U y⟫_ℂ = ⟪x, y⟫_ℂ)
+    (hn : ∀ e x, n e (U x) = U (n e x + (m e : ℂ) • x))
+    (hsa : ∀ e x y, ⟪n e x, y⟫_ℂ = ⟪x, n e y⟫_ℂ) (ψ : 𝓗) (h0 : ∀ e, ⟪ψ, n e ψ⟫_ℂ = 0) :
+    ∑ e, ‖n e (U ψ)‖ ^ 2 = ∑ e, ‖n e ψ‖ ^ 2 + (∑ e, ((m e : ℝ)) ^ 2) * ‖ψ‖ ^ 2 := by
+  rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  have hnorm : ∀ x, ‖U x‖ = ‖x‖ := fun x => by
+    rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), norm_eq_sqrt_re_inner (𝕜 := ℂ), hU]
+  rw [hn, hnorm, @norm_add_sq ℂ, inner_smul_right, hsa, h0 e, mul_zero, norm_smul]
+  simp only [map_zero, mul_zero, add_zero, Complex.norm_intCast]
+  rw [mul_pow, sq_abs]
+
+/-- **Variational bound on a charged sector** (Thm. `thm:qegIVR0CubeGauss`(iii)): for
+`H = c Σ n_e² + P` with a plaquette part `P` commuting with `U`, the translated neutral ground state
+has energy `E₀ + c‖m‖²`; if `E_N` is a lower bound of the energy on unit states of the sector that
+contains `Uψ₀`, then `E_N - E₀ ≤ c‖m‖²`. -/
+theorem charged_bound {ι : Type*} [Fintype ι] (n : ι → 𝓗 →ₗ[ℂ] 𝓗) (P U : 𝓗 →ₗ[ℂ] 𝓗)
+    (m : ι → ℤ) (c E₀ EN : ℝ) (hU : ∀ x y, ⟪U x, U y⟫_ℂ = ⟪x, y⟫_ℂ)
+    (hn : ∀ e x, n e (U x) = U (n e x + (m e : ℂ) • x))
+    (hsa : ∀ e x y, ⟪n e x, y⟫_ℂ = ⟪x, n e y⟫_ℂ) (hP : ∀ x, P (U x) = U (P x))
+    (ψ : 𝓗) (hψ : ‖ψ‖ = 1) (h0 : ∀ e, ⟪ψ, n e ψ⟫_ℂ = 0)
+    (hE₀ : E₀ = c * ∑ e, ‖n e ψ‖ ^ 2 + (⟪ψ, P ψ⟫_ℂ).re)
+    (hvar : EN ≤ c * ∑ e, ‖n e (U ψ)‖ ^ 2 + (⟪U ψ, P (U ψ)⟫_ℂ).re) :
+    EN - E₀ ≤ c * ∑ e, ((m e : ℝ)) ^ 2 := by
+  rw [electric_shift n U m hU hn hsa ψ h0, hP, hU, hψ] at hvar
+  rw [hE₀]; nlinarith
+
+/-- **A charged sector lies strictly above the vacuum** (Thm. `thm:qegIVR0CubeGauss`(ii)): if the
+ground eigenspace is spanned by `ψ₀ ∈ ℋ₀` and `N ≠ 0`, no nonzero state of `ℋ_N` has energy `E₀`. -/
+theorem sector_gap {ι : Type*} (G : ι → 𝓗 →ₗ[ℂ] 𝓗) (H : 𝓗 →ₗ[ℂ] 𝓗) (E₀ : ℂ) (ψ₀ : 𝓗)
+    (hψ₀ : ∀ v, G v ψ₀ = 0) (hsimple : ∀ φ, H φ = E₀ • φ → ∃ a : ℂ, φ = a • ψ₀)
+    (N : ι → ℤ) (hN : N ≠ 0) (φ : 𝓗) (hφ : ∀ v, G v φ = (N v : ℂ) • φ) (hE : H φ = E₀ • φ) :
+    φ = 0 := by
+  obtain ⟨a, rfl⟩ := hsimple φ hE
+  obtain ⟨v, hv⟩ : ∃ v, N v ≠ 0 := by
+    by_contra h; push Not at h; exact hN (funext h)
+  have := hφ v
+  rw [map_smul, hψ₀, smul_zero] at this
+  have hz : (N v : ℂ) ≠ 0 := by exact_mod_cast hv
+  exact (smul_eq_zero.mp this.symm).resolve_left hz
+end Variational
 end QEG.PaperIV.CubeGauss
