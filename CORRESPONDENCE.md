@@ -821,9 +821,10 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Supp. Thm., longitudinal projector identity for the frequency slope | `projector_slope` |
 | Supp. Cor., affine scalar-port curvature at anisotropic points (positivity) | `affine_port_positive` |
 | Thm., photon sphere and shadow of the regular metric (outer root, extremal values) | `photon_outer_root`, `photon_endpoint` |
-| Prop., Yukawa cross-energy and the regulated point-source limit | `yukawa_fundamental_solution`, `yukawa_potential_weak`, `yukawa_helmholtz`, `point_source_limit`, `yukawa_point_source`, `yukawa_tail` |
+| Prop., Yukawa cross-energy and the regulated point-source limit | `selfE_scaling`, `tendsto_selfE`, `coulomb_self_pos`, `yukawa_fundamental_solution`, `yukawa_potential_weak`, `yukawa_helmholtz`, `point_source_limit`, `yukawa_point_source`, `yukawa_tail` |
 | Prop., stationary defect–trace coupling and scalar exchange (spatial Yukawa kernels) | `yukawa_fundamental_solution_at`, `yukawa_potential_weak`, `yukawa_symbol` |
 | Supp. Prop., source projections for a mixed two-scalar exchange (spatial transform) | `yukawa_potential_weak`, `yukawa_symbol` |
+| Thm., photon sphere and shadow (series and monotonicity of the root) | `photon_series`, `shadow_series`, `photon_root_anti` |
 
 ## Paper V: certified values from the shared infrastructure
 
@@ -836,3 +837,5 @@ Module `QEG/PaperV/Certified.lean`.
 | Prop., cosmological vacuum-density and packing-coordinate checks | `rho_vac_value`, `log_one_add_sqrt5`, `localized_actions` |
 | Supp. Cor., shear Hessian and cosmological curvature (`16πGc`) | `b_lambda_value` |
 | Supp. Thm., exact Walsh diagonalization and quadratic character gap | `character_gap`, `walsh_shells` |
+| Supp. Thm., self-adjoint fixed-connectivity dynamics (finite realization, (iv)) | `direct_sum_hermitian` |
+| Supp. Thm., exact Lorentzian finite-resolution evolution (finite realization) | `moves_hermitian`, `evo_add`, `evo_unitary`, `evo_neg`, `duhamel` |

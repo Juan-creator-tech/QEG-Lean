@@ -77,10 +77,14 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   slope formula, the affine scalar-port positivity, and the outer photon sphere with its
   certified extremal values; the Yukawa kernel in `ℝ³`: `e^{-m r}/(4π r)` is the fundamental
   solution of `-Δ + m²` (Paper I's regularization extended), the Yukawa potential solves the
-  equation weakly, its symbol is `1/(k² + m²)`, and the regulated point-source limit.
+  equation weakly, its symbol is `1/(k² + m²)`, the regulated point-source limit and the
+  `ε⁻¹` growth of the self-energy; the photon-sphere and shadow series with explicit constants.
 - `QEG/PaperV/Certified.lean` — Paper V applications of that infrastructure: the Planck
   spectrum per unit frequency and `σ`, `S_pack = log(1 + √5)`, the localized actions
   `ħ_loc`, `ħ_ch`, the vacuum-density coordinate, `16πGc`, and the quadratic character gap.
+- `QEG/PaperV/FiniteEvolution.lean` — the finite-resolution evolution in a finite-dimensional
+  realization: self-adjoint sector sum and move operator, unitary group, orientation reversal,
+  Duhamel formula.
 - `QEG/PaperV/` — Paper V: the dimensional chart, the finite-resolution
   kinematics (refinement invariance, integral resolved action, fourth-jet projector, time charts,
   frame similarity, blocking pole), the vacuum and thermal laws (Casimir with `ζ(-3)`,

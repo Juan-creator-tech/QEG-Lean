@@ -1671,6 +1671,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.yukawa_fundamental_solution
 #print axioms QEG.PaperIV.yukawa_fundamental_solution_at
 #print axioms QEG.PaperIV.yukawa_potential_weak
+#print axioms QEG.PaperIV.selfE_scaling
+#print axioms QEG.PaperIV.tendsto_selfE
+#print axioms QEG.PaperIV.coulomb_self_pos
+#print axioms QEG.PaperIV.photon_series
+#print axioms QEG.PaperIV.shadow_series
+#print axioms QEG.PaperIV.photon_root_anti
 #print axioms QEG.PaperIV.tf_invariants
 #print axioms QEG.PaperIV.power_sums_of_invariants
 #print axioms QEG.PaperIV.newton_three
@@ -1689,3 +1695,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.rho_vac_value
 #print axioms QEG.PaperV.localized_actions
 #print axioms QEG.PaperV.localized_actions_substrate
+#print axioms QEG.PaperV.evo_add
+#print axioms QEG.PaperV.evo_unitary
+#print axioms QEG.PaperV.evo_neg
+#print axioms QEG.PaperV.moves_hermitian
+#print axioms QEG.PaperV.duhamel
+#print axioms QEG.PaperV.direct_sum_hermitian

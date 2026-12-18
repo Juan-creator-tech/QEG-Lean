@@ -224,6 +224,9 @@ public import QEG.PaperIV.MatrixFunctions
 public import QEG.PaperIV.Numerics
 public import QEG.PaperIV.Yukawa3D
 public import QEG.PaperIV.YukawaGreen
+public import QEG.PaperIV.YukawaSelf
+public import QEG.PaperIV.PhotonSeries
 public import QEG.PaperV.Certified
+public import QEG.PaperV.FiniteEvolution
 
 @[expose] public section
