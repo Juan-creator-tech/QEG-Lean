@@ -744,3 +744,37 @@ Modules `QEG/PaperIV/Generations.lean`, `QEG/PaperIV/Thermo.lean`, `QEG/PaperIV/
 | Prop., core constitutive characters (rational form) | `core_character` |
 | Prop., trace and amplitude weights of the eight-sector representation | `partition_weights` |
 | Thm., electroweak couplings from the core masses (bijection) | `ewFwd`, `ewInv`, `ew_matching_left`, `ew_matching_right` |
+
+## Paper IV (fourth block): series in the fine-structure coupling and the Supplemental Material
+
+Modules `QEG/PaperIV/Series.lean`, `QEG/PaperIV/Supplement.lean`.
+
+| Paper IV | Lean |
+|---|---|
+| Expansion toolkit (`O(α³)` calculus) | `bigO_cube_of_eq`, `sqrt_expansion`, `mul_expansion`, `exp_expansion`, `frac_identity`, `pow_bigO`, `log_expansion`, `log_comp`, `lin_bigO` |
+| Lemma, Cayley node transfer (series) | `node_series` |
+| Prop., core and Cayley interface characters | `FZ_series`, `FZinv_series`, `interface_characters` |
+| Thm., muon/electron return ratio | `muon_ratio_series` |
+| Cor., logarithmic form of the charged-family ratios | `muon_log_series`, `tau_log_series` |
+| Prop., core constitutive characters | `coreR`, `core_characters_exact` |
+| Thm., core weak-boson characters and mixing angle | `zw_dressing`, `core_mixing_angle`, `sw2_series` |
+| Thm., scalar-to-`Z` character ratio | `higgs_character`, `higgs_ratio` |
+| Supp. Thm., one-mode symplectic frequency | `symplectic_frequency`, `symplectic_energy_ratio` |
+| Supp. Prop., stored Riesz energy of an orthonormal source frame | `riesz_frame` |
+| Supp. Lemma, projective self-return average on the electron incidence block | `electron_mean` |
+| Supp. Lemma, rigidity of a positive Hessian-isometric return | `return_rigidity` |
+| Supp. Thm., second-order weight of a rank-one unit return (i) | `unit_return_weights` |
+| Supp. Lemma, matrix mass gap at infinity (symbol) | `vortex_symbol` |
+| Supp. Prop., scalar-port triplet coefficient | `triplet_scalar_port`, `triplet_port_sign` |
+| Supp. Prop., adjoint mass pattern of a triplet expectation | `triplet_gauge_masses`, `shear_plane_no_triplet` |
+| Supp. Prop., two-zone surrogate; Cor., radius–tension identity | `tube_surrogate` |
+| Supp. Prop., affine compression (expansion) | `affine_compression` |
+| Supp. Prop., a convex trace–shear family (i) | `second_deriv_quartic`, `convex_trace_shear` |
+| Supp. Prop., stationary value and Hessian as separate data | `stationary_value_shift` |
+| Supp. Prop., upper electric-shell trace | `upper_shell_trace` |
+| Supp. Lemma, groupoid holonomy of returned edges | `hol`, `hol_frame` |
+| Supp. Prop., Haar zero mode of the primitive cell energy | `haar_cell` |
+| Supp. Prop., unique lowest-bidegree rational profile | `minimal_rational_profile` |
+| Supp. Prop., decomposition of the residual of a truncated character | `truncation_residual` |
+| Supp. Lemma, rigidity of the deviatoric projector | `deviatoric_rigidity` |
+| Supp. Lemma, exterior fraction of a spherical storage | `exterior_fraction` |
