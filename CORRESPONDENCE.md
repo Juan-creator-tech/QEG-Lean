@@ -710,3 +710,37 @@ Modules `QEG/PaperIV/Spin.lean`, `QEG/PaperIV/Shear.lean`, `QEG/PaperIV/Scalar.l
 | Prop., inclusion and Schur reduction of the scalar pencil | `scalar_schur_static`, `scalar_quadratic_pencil`, `pencil_transpose` |
 | Prop., gauge-invariant vector mass terms | `no_proca`, `higgs_vector_mass` |
 | Prop., stationary defect–trace coupling and scalar exchange | `trace_coupling`, `channel_decomposition` |
+
+## Paper IV (third block): generational spectra, gauge structures, thermodynamics and compact objects
+
+Modules `QEG/PaperIV/Generations.lean`, `QEG/PaperIV/Thermo.lean`, `QEG/PaperIV/Compact.lean`.
+
+| Paper IV | Lean |
+|---|---|
+| Prop., isotropic incidence trace | `incidence_trace`, `transverse_trace` |
+| Lemma, continuous positive character on a lifted path | `positive_character` |
+| Lemma, rank-one boundary Cayley transfer | `cayley_transfer` |
+| Lemma, constitutive polarity | `constitutive_polarity` |
+| Lemma, Cayley node transfer (closed form) | `node_transfer` |
+| Lemma, frame change of interface comparisons | `face_frame` |
+| Prop., composite doublet of a nowhere-vanishing triplet (local) | `hopf_section`, `doublet_norm` |
+| Thm., vector mass matrix of the stationary doublet | `ew_mass_form`, `ew_neutral` |
+| Thm., hypercharges fixed by Dirac pairings and anomaly freedom | `hypercharges` |
+| Prop., defect masses and Yukawa matrices (unitarity of mixing) | `mixing_unitary` |
+| Prop., natural-volume trace and temperature source | `natural_volume_covector` |
+| Thm., oscillatory memory of a finite eliminated block | `memory_selfadjoint` |
+| Thm., telegrapher equation of the absorbing trace channel | `telegrapher_roots`, `telegrapher_decay`, `telegrapher_phase_speed` |
+| Thm., Planck, Stefan–Boltzmann and Wien laws | `moment_three`, `bose_series`, `bose_integral`, `stefan_boltzmann`, `wien_condition` |
+| Thm., Unruh temperature (zero-point identity) | `unruh_zero_point` |
+| Prop., horizon entropy (area law) | `horizon_entropy` |
+| Thm., Schwarzschild boundary identities | `schwarzschild_identities` |
+| Thm., unique minimum of the fixed-charge radial energy | `cavE`, `cavity_derivs`, `cavity_convex`, `cavity_stationary_exists`, `cavity_minimum` |
+| Prop., yield radius and stationary charge scaling | `yield_radius`, `yield_stationary`, `yield_unique_root`, `yield_bounds`, `yield_density_scaling` |
+| Thm., two-reservoir compliance law | `compliance_split`, `compliance_ratio`, `compliance_profile` |
+| Thm., regular static metric (core, curvature profile, horizons, thermodynamics) | `regular_core`, `regular_curvature_profile`, `horizon_cubic_shift`, `horizons_none`, `horizons_extremal`, `horizons_two`, `regular_surface_gravity`, `regular_horizon_thermo` |
+| Cor., first-law residue at fixed shape; Cor., one shape coordinate | `regular_horizon_thermo` |
+| Prop., energy conditions | `regular_energy_conditions` |
+| Thm., photon sphere (defining equation) | `photon_sphere` |
+| Prop., core constitutive characters (rational form) | `core_character` |
+| Prop., trace and amplitude weights of the eight-sector representation | `partition_weights` |
+| Thm., electroweak couplings from the core masses (bijection) | `ewFwd`, `ewInv`, `ew_matching_left`, `ew_matching_right` |

@@ -213,5 +213,8 @@ public import QEG.PaperIV.Topology
 public import QEG.PaperIV.Spin
 public import QEG.PaperIV.Shear
 public import QEG.PaperIV.Scalar
+public import QEG.PaperIV.Generations
+public import QEG.PaperIV.Thermo
+public import QEG.PaperIV.Compact
 
 @[expose] public section
