@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# Quantum gravity, tanda 37: coefficient-level sources
+# Quantum gravity: coefficient-level sources
 
 The couplings of the block map are coefficients of normalized local monomials. The sources they
 receive from one elimination of the fast block are bounded by the coefficient-level mixing
