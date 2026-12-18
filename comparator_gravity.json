@@ -232,7 +232,10 @@
     "QEG.Gravity.DirectStability.direct_carrier",
     "QEG.Gravity.DirectStability.block_commute",
     "QEG.Gravity.DirectStability.canonical_size",
-    "QEG.Gravity.DirectStability.canonical_carrier"
+    "QEG.Gravity.DirectStability.canonical_carrier",
+    "QEG.Gravity.CoeffSource.beta0_range",
+    "QEG.Gravity.CoeffSource.coeff_constant",
+    "QEG.Gravity.CoeffSource.canonical_coeff_carrier"
   ],
   "definition_names": [],
   "permitted_axioms": [

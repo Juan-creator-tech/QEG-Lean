@@ -2667,3 +2667,24 @@ end Ring
 
 end QEG.Gravity.DirectStability
 
+namespace QEG.Gravity.CoeffSource
+
+/-- **Coefficient-level mixing at the carrier point.** `𝒦_q γ Y₄/4 ≤ 5.95·10⁻⁹³`. -/
+theorem beta0_range (γ K Y4 : ℝ) (hγ0 : 0 ≤ γ) (hγ : γ ≤ 5.228e-96) (_hK0 : 0 ≤ K)
+    (hK : K ≤ 9.0001) (hY0 : 0 ≤ Y4) (hY : Y4 ≤ 505) : K * γ * (Y4 / 4) ≤ 5.95e-93 := by
+  sorry
+
+/-- **The constant of the generated coefficients.** For a fast gap `Δ ≥ 2`,
+`6 (1/Δ + 4/Δ³ + 16/Δ⁵ + 64/Δ⁷) ≤ 12`. -/
+theorem coeff_constant (Δ : ℝ) (hΔ : 2 ≤ Δ) :
+    6 * (1 / Δ + 4 / Δ ^ 3 + 16 / Δ ^ 5 + 64 / Δ ^ 7) ≤ 12 := by
+  sorry
+
+/-- **Carrier-point bounds with `C_g = 13`.** For `β₀ ≤ 5.95·10⁻⁹³`:
+`(16/3)·13·β₀² < 2.5·10⁻¹⁸³`, `(32/3)·13·β₀² < 5·10⁻¹⁸³` and `8·13·β₀² < 6.5·10⁻⁵²`. -/
+theorem canonical_coeff_carrier (β : ℝ) (hβ0 : 0 ≤ β) (hβ : β ≤ 5.95e-93) :
+    16 / 3 * 13 * β ^ 2 < 2.5e-183 ∧ 32 / 3 * 13 * β ^ 2 < 5e-183 ∧
+      8 * 13 * β ^ 2 < 6.5e-52 := by
+  sorry
+
+end QEG.Gravity.CoeffSource

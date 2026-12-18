@@ -142,6 +142,7 @@ public import QEG.Gravity.WindowSuppression
 public import QEG.Gravity.CanonicalBridge
 public import QEG.Gravity.DirectStability
 public import QEG.Gravity.Master
+public import QEG.Gravity.CoeffSource
 public import QEG.Foundations.Hadamard
 public import QEG.Foundations.LorentzDecomposition
 public import QEG.Foundations.LorentzGenerators
