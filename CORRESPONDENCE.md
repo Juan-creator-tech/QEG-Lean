@@ -778,3 +778,25 @@ Modules `QEG/PaperIV/Series.lean`, `QEG/PaperIV/Supplement.lean`.
 | Supp. Prop., decomposition of the residual of a truncated character | `truncation_residual` |
 | Supp. Lemma, rigidity of the deviatoric projector | `deviatoric_rigidity` |
 | Supp. Lemma, exterior fraction of a spherical storage | `exterior_fraction` |
+
+## Paper IV (fifth block): Supplemental Material, second part
+
+Module `QEG/PaperIV/Supplement2.lean`.
+
+| Paper IV | Lean |
+|---|---|
+| Supp. Thm., stationary-energy curvature after elimination (Schur correction) | `stationary_schur` |
+| Supp. Cor., reducing modes and two-mode dynamical elimination | `two_mode_elimination`, `frequency_quotient` |
+| Supp. Prop., first-order frequency derivative | `eigen_first_order`, `log_frequency_slope` |
+| Supp. Cor., second-order return condition for a canonical muon mode | `inv_expansion`, `sqrt_expansion'`, `muon_second_gate`, `muon_gate_fixed_action` |
+| Supp. Thm., longitudinal projector identity (stiffness slope) | `interface_K_derivative` |
+| Supp. Cor., aligned bound mode | `aligned_mode`, `interface_characters` |
+| Supp. Cor., electron normalization in the relative coefficients | `coeff_unique`, `electron_normalization` |
+| Supp. Prop., overlap algebra and spectral index | `overlap_gw` |
+| Supp. Cor., affine scalar-port curvature at anisotropic points | `anisotropic_shear_curvature`, `anisotropic_sign` |
+| Supp. Prop., source projections for a mixed two-scalar exchange | `channel_decomposition` |
+| Supp. Cor., primitive action and the action of a marked mode | `marked_action` |
+| Supp. Prop., stationary-state counts as global data | `stationary_counts` |
+| Supp. Prop., primitive director and the electric upper shell | `director_weight`, `director_resolvent` |
+| Supp. Prop., common centre of the matter representations | `common_centre` |
+| Supp. Cor., Legendre, Maxwell and Gibbs–Duhem relations (Euler relation) | `euler_homogeneous` |

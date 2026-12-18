@@ -218,5 +218,6 @@ public import QEG.PaperIV.Thermo
 public import QEG.PaperIV.Compact
 public import QEG.PaperIV.Series
 public import QEG.PaperIV.Supplement
+public import QEG.PaperIV.Supplement2
 
 @[expose] public section
