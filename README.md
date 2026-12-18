@@ -75,7 +75,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   `v/M`, `λ_Φ` from the substrate window of `α`), the complete isotropic invariants (Newton
   identities, factorization of symmetric scalars, reversal, `I₁ = log det R`), the projector
   slope formula, the affine scalar-port positivity, and the outer photon sphere with its
-  certified extremal values.
+  certified extremal values; the Yukawa kernel in `ℝ³`: `e^{-m r}/(4π r)` is the fundamental
+  solution of `-Δ + m²` (Paper I's regularization extended), the Yukawa potential solves the
+  equation weakly, its symbol is `1/(k² + m²)`, and the regulated point-source limit.
 - `QEG/PaperV/Certified.lean` — Paper V applications of that infrastructure: the Planck
   spectrum per unit frequency and `σ`, `S_pack = log(1 + √5)`, the localized actions
   `ħ_loc`, `ħ_ch`, the vacuum-density coordinate, `16πGc`, and the quadratic character gap.

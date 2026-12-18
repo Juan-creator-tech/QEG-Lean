@@ -821,6 +821,9 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Supp. Thm., longitudinal projector identity for the frequency slope | `projector_slope` |
 | Supp. Cor., affine scalar-port curvature at anisotropic points (positivity) | `affine_port_positive` |
 | Thm., photon sphere and shadow of the regular metric (outer root, extremal values) | `photon_outer_root`, `photon_endpoint` |
+| Prop., Yukawa cross-energy and the regulated point-source limit | `yukawa_fundamental_solution`, `yukawa_potential_weak`, `yukawa_helmholtz`, `point_source_limit`, `yukawa_point_source`, `yukawa_tail` |
+| Prop., stationary defect–trace coupling and scalar exchange (spatial Yukawa kernels) | `yukawa_fundamental_solution_at`, `yukawa_potential_weak`, `yukawa_symbol` |
+| Supp. Prop., source projections for a mixed two-scalar exchange (spatial transform) | `yukawa_potential_weak`, `yukawa_symbol` |
 
 ## Paper V: certified values from the shared infrastructure
 

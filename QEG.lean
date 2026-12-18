@@ -222,6 +222,8 @@ public import QEG.PaperIV.Supplement2
 public import QEG.PaperIV.Isotropy
 public import QEG.PaperIV.MatrixFunctions
 public import QEG.PaperIV.Numerics
+public import QEG.PaperIV.Yukawa3D
+public import QEG.PaperIV.YukawaGreen
 public import QEG.PaperV.Certified
 
 @[expose] public section
