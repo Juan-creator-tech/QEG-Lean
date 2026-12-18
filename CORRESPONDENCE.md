@@ -800,3 +800,20 @@ Module `QEG/PaperIV/Supplement2.lean`.
 | Supp. Prop., primitive director and the electric upper shell | `director_weight`, `director_resolvent` |
 | Supp. Prop., common centre of the matter representations | `common_centre` |
 | Supp. Cor., Legendre, Maxwell and Gibbs–Duhem relations (Euler relation) | `euler_homogeneous` |
+
+## Paper IV (sixth block): shared infrastructure — isotropic averages, matrix functions, certified numbers
+
+Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/PaperIV/Numerics.lean`.
+
+| Paper IV | Lean |
+|---|---|
+| Orientation average on `S²` (moments `⟨nᵢnⱼ⟩ = δᵢⱼ/3`, `⟨nᵢ⁴⟩ = 1/5`) | `sphAvg`, `sph_second`, `sph_fourth`, `sphAvg_sub`, `sphAvg_add`, `sphAvg_const_mul` |
+| Lemma, isotropic transverse retention | `transverse_retention`, `retention_trace` |
+| Prop., localization weight of the isotropic closure | `localization_weight` |
+| Thm., Planck, Stefan–Boltzmann and Wien laws (flux, mode count, Wien's constant) | `hemisphere_flux`, `mode_count`, `wien_root_unique`, `wien_constant` |
+| Thm., core weak-boson characters and mixing angle (value) | `sw2_value`, `electroweak_from_substrate` |
+| Thm., scalar-to-`Z` character ratio (value) | `higgs_value`, `electroweak_from_substrate` |
+| Thm., electroweak couplings from the core masses (values) | `electroweak_values`, `couplings_from_substrate` |
+| Supp. Prop., affine compression and the isochoric exponential path | `det_exp_symm`, `exp_path_isochoric`, `affine_strict_compression`, `exp_affine_paths` |
+| Supp. Prop., spectral-gap denominators (second-order coefficient) | `second_order_eigenvalue`, `lowest_mode_mixing_sign`, `half_slope` |
+| Supp. Prop., primitive director (isotropic mean and extremes) | `director_isotropic_mean`, `director_extremes` |

@@ -49,7 +49,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   `Principle/GlobalSubstrate`). Economy is read on its stages and selects the noncommutative
   product with `ħ ≠ 0` as the primitive realization; the homogeneity of the symbols comes from
   its scale sector (`Principle/EconomyForced`, `Principle/ScaleSector`).
-- `QEG/PaperIV/` — Paper IV (five blocks): congruence invariants and finite-strain invariants,
+- `QEG/PaperIV/` — Paper IV (six blocks): congruence invariants and finite-strain invariants,
   the `(9,6,1)` source quartic and its Hessian, Schur reduction and polarization, the weight-two
   charged plane (norm, rotation, `log det`), the prescribed-norm completed square, the
   Abelian–Higgs masses and critical coupling, the Bogomolny completion, charge conjugation,
@@ -67,7 +67,12 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   holonomy, minimal rational profile, exterior fraction); fifth block: two-mode elimination,
   the muon return gate and electron normalization (with uniqueness of expansion coefficients),
   first-order eigenvalue slopes, the Schur correction, the overlap algebra, the director shell,
-  the common centre and the Euler relation.
+  the common centre and the Euler relation; sixth block (shared infrastructure): isotropic
+  averages on `S²` (moments, transverse retention `2/3`, director mean `2/5` and its extremes,
+  flux factor `1/4`), `det e^A = e^{tr A}` with the isochoric exponential path and the strict
+  affine compression, the second-order eigenvalue coefficient with spectral-gap denominators,
+  and certified numerical values (Wien's constant `4.965114…`, and `s_W²`, `m_H/m_Z`, `g`, `g'`,
+  `v/M`, `λ_Φ` from the substrate window of `α`).
 - `QEG/PaperV/` — Paper V: the dimensional chart, the finite-resolution
   kinematics (refinement invariance, integral resolved action, fourth-jet projector, time charts,
   frame similarity, blocking pole), the vacuum and thermal laws (Casimir with `ζ(-3)`,

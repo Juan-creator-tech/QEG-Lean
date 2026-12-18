@@ -219,5 +219,8 @@ public import QEG.PaperIV.Compact
 public import QEG.PaperIV.Series
 public import QEG.PaperIV.Supplement
 public import QEG.PaperIV.Supplement2
+public import QEG.PaperIV.Isotropy
+public import QEG.PaperIV.MatrixFunctions
+public import QEG.PaperIV.Numerics
 
 @[expose] public section
