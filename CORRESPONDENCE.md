@@ -842,6 +842,10 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Cor., the shape mode lies in the unit-flux class | `Vortex.CriticalData.flux_constant_path`, `QEG.Cited.AHField.flux_constant`; `ShapeMode.amplitude_limit`, `perturbed_lift`, `winding_stable`, `circulation_limit` (module `ShapeModeClass`) |
 | Prop., charge-one connection and limiting flux | `LimitingFlux.flux_finite`, `covariant_bound`, `defect_of_covariant`, `flux_limit` (module `LimitingFlux`) |
 | Thm., fixed-norm recovery of the critical vortex (partial: total deficit, norm-restoring scale) | `LimitingFlux.deficit_normalized`, `deficit_normalized_minus`, `total_deficit`, `norm_scale_unique` |
+| Thm., nonempty conserved charged sectors on the cube ((i); path norm of (iii)) | `CubeGauss.incidence`, `gauss`, `boundary_boundary`, `gauss_sum_zero`, `gauss_treeFlow`, `sector_nonempty_iff`, `path_norm`, `path_energy` (module `CubeGauss`) |
+| Cor., algebraic quadratic terms on the literal carrier | `Volumetric.invariant_quadratic_volumetric`, `fd_expand`, `conj01`, `conj12` (module `Volumetric`) |
+| Thm., generalized masses of a reducing block (partial) | `GeneralizedMasses.generalized_det`, `generalized_eigen_iff`, `mass_psd_iff`, `coordinate_invariance` (module `GeneralizedMasses`), `green_lap_Ym` |
+| Prop., one energy for all state classes | `OneEnergy.stationary_rescale`, `ratio_rescale` (module `OneEnergy`) |
 | Lemma, phase charge and amplitude norm (converse: the rotor by ODE uniqueness) | `autonomous_unique`, `rotorField`, `rotorField_contDiff`, `rotor_of_initial` (module `RotorUniqueness`) |
 | Thm., existence and stability: exponential approach and translation modes (`n = 1`) | `Vortex.CriticalData.vortex_decay`, `translation_modes_span`; `QEG.Cited.AHField.transModes_linBogomolny`, `transModes_mem`, `transModes_span` |
 
@@ -873,3 +877,6 @@ Module `QEG/PaperV/Certified.lean`.
 | Supp. Prop., compact block of the cube ((i)–(iii); Perron–Frobenius cited) | `CubeBlock.boundary_gram`, `closed_surface`, `sixth_face`, `hoppings_generate`, `ground_even`, `ground_state_even` (module `CubeBlock`), `QEG.Gravity.octahedron_spectrum` |
 | Supp. Prop., UV validation of the scalar remainder (partial) | `QEG.Gravity.Feshbach.feshbach_higher_order`, `QEG.Gravity.RemainderTransfer.eta3_carrier`, `moment_carrier`, `alpha_remainder_carrier` |
 | Supp. Cor., numerical margin at the carrier point (certified bounds); RG closure | `QEG.Gravity.small_cell_margin`, `scale_range_margin`, `QEG.Gravity.Master.master_carrier_point`, `master_flow_v3`, `QEG.Gravity.DirectStability.block_commute` |
+| Prop., quasilocality and the generated-operator bound (transition counting, insertion sum) | `TransitionCount.reach_card_le`, `transitions_ge`, `slot_count`, `insertion_sum`, `generated_bound` (module `TransitionCount`) |
+| Supp. Thm., exact two-step Gaussian composition (constraint invariance) | `ConstraintInvariance.inv_commute`, `block_step_invariant`, `two_step_invariant` (module `ConstraintInvariance`), `two_step_composition` |
+| Supp. Prop., pole conditions (higher-order part `|r_{A,n}| < 3.1·10⁻⁹⁰`) | `WindowMargin.higher_order_part` |

@@ -144,4 +144,26 @@ theorem window_margin (γ K : ℝ) (hγ1 : 5.227e-96 ≤ γ) (hγ2 : γ ≤ 5.22
     have : Real.sqrt (N + 1) ≤ 3.0000001e44 := Real.sqrt_le_iff.mpr ⟨by norm_num, by nlinarith⟩
     nlinarith
 
+/-- **Higher-order part of the coefficient map** (Supp. Prop. `qeguvpoleconditions`, proof): with
+`‖H'|0⟩‖ ≤ 160γ₄`, `‖H''|0⟩‖ ≤ 81γ₄`, `‖V|0⟩‖ ≤ 255γ₄` and fast gap `Δ₂ ≥ 0.999` (units of `E_*`),
+second-order perturbation theory gives
+`γ₄|r| ≤ (16‖H'|0⟩‖² + 8‖H''|0⟩‖‖V|0⟩‖)/Δ₂ < 5.8·10⁵ γ₄²`, hence `|r_{A,n}| < 3.1·10⁻⁹⁰` at
+`γ₄ ≤ 5.228·10⁻⁹⁶`. -/
+theorem higher_order_part {γ h1 h2 v Δ r : ℝ} (hγ : 0 < γ) (hγ2 : γ ≤ 5.228e-96)
+    (h1n : 0 ≤ h1) (h1b : h1 ≤ 160 * γ) (h2n : 0 ≤ h2) (h2b : h2 ≤ 81 * γ) (vn : 0 ≤ v)
+    (vb : v ≤ 255 * γ) (hΔ : 0.999 ≤ Δ) (hr : γ * |r| ≤ (16 * h1 ^ 2 + 8 * h2 * v) / Δ) :
+    γ * |r| < 5.8e5 * γ ^ 2 ∧ |r| < 3.1e-90 := by
+  have hnum : 16 * h1 ^ 2 + 8 * h2 * v ≤ 574840 * γ ^ 2 := by
+    have := mul_le_mul h2b vb vn (by positivity)
+    nlinarith [pow_le_pow_left₀ h1n h1b 2]
+  have hΔ0 : 0 < Δ := by linarith
+  have hlt : (16 * h1 ^ 2 + 8 * h2 * v) / Δ < 5.8e5 * γ ^ 2 := by
+    rw [div_lt_iff₀ hΔ0]; nlinarith [sq_nonneg γ, pow_pos hγ 2]
+  have h1' := hr.trans_lt hlt
+  refine ⟨h1', ?_⟩
+  have : |r| < 5.8e5 * γ := by
+    have h := h1'; rw [show 5.8e5 * γ ^ 2 = γ * (5.8e5 * γ) by ring] at h
+    exact lt_of_mul_lt_mul_left h hγ.le
+  linarith
+
 end QEG.PaperV.WindowMargin

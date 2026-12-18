@@ -235,6 +235,10 @@ public import QEG.PaperIV.CriticalVortex
 public import QEG.PaperIV.LimitingFlux
 public import QEG.PaperIV.ShapeModeClass
 public import QEG.PaperIV.RotorUniqueness
+public import QEG.PaperIV.CubeGauss
+public import QEG.PaperIV.Volumetric
+public import QEG.PaperIV.GeneralizedMasses
+public import QEG.PaperIV.OneEnergy
 public import QEG.Cited.QuantumLattice
 public import QEG.PaperV.Quasilocality
 public import QEG.Cited.SelfAdjoint
@@ -244,6 +248,8 @@ public import QEG.PaperV.FastGap
 public import QEG.PaperV.RelativeForm
 public import QEG.PaperV.CubeBlock
 public import QEG.PaperV.WindowMargin
+public import QEG.PaperV.TransitionCount
+public import QEG.PaperV.ConstraintInvariance
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 
