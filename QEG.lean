@@ -235,6 +235,7 @@ public import QEG.Cited.QuantumLattice
 public import QEG.PaperV.Quasilocality
 public import QEG.Cited.SelfAdjoint
 public import QEG.PaperV.OperatorDynamics
+public import QEG.PaperV.FastGap
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 

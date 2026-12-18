@@ -859,3 +859,6 @@ Module `QEG/PaperV/Certified.lean`.
 | Supp. Thm., self-adjoint fixed-connectivity dynamics ((i)–(ii), Friedrichs cited) | `fixed_connectivity_selfadjoint`, `QEG.Cited.symmetric_semibounded_of_kinetic` (module `OperatorDynamics`) |
 | Supp. Thm., exact Lorentzian evolution ((i)–(iii), Kato–Rellich and Stone cited) | `lorentzian_evolution`, `QEG.Cited.moves_selfAdjoint`, `orientation_reversal` |
 | Prop., quasilocality and the generated-operator bound (partial) | `resolvent_series`, `animal_weighted_summable` |
+| Supp. Prop., exact kinetic floor and first eliminated gap | `kinetic_floor`, `fast_frequency_floor`, `eliminated_gap` (module `FastGap`), `si_cell_representative` |
+| Supp. Cor., finite Einstein-pole data | `einstein_pole_data`, `einstein_pole_gap`, `QEG.TT.finrank_traceless` |
+| Supp. Cor., linearized one-step Jacobian (partial: triangular spectrum and Gaussian diagonal) | `triangular_jacobian`, `gaussian_diagonal`, `engineering_factor` |

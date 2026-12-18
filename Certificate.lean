@@ -1766,3 +1766,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.lorentzian_evolution
 #print axioms QEG.PaperV.resolvent_series
 #print axioms QEG.PaperV.animal_weighted_summable
+#print axioms QEG.PaperV.kinetic_floor
+#print axioms QEG.PaperV.fast_frequency_floor
+#print axioms QEG.PaperV.eliminated_gap
+#print axioms QEG.PaperV.einstein_pole_data
+#print axioms QEG.PaperV.triangular_jacobian
+#print axioms QEG.PaperV.gaussian_diagonal
