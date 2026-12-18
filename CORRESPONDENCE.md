@@ -610,3 +610,18 @@ Module `QEG/PaperV/SupplementII.lean`.
 | Supp. Prop., convexity of the full trace–shear potential | `norm_sq_comb`, `srcQ_comb`, `fullV_strictConvex` |
 | Supp. Prop., energy density at the onset of saturation | `saturation_onset` |
 | Supp. Prop., least-cardinality block (ii): orthogonal Haar map, `|det| = 1` | `haar1_orth`, `haar3_orth` |
+
+## Paper V (fourth block): Supplemental Material, third block
+
+Module `QEG/PaperV/SupplementIII.lean`.
+
+| Paper V | Lean |
+|---|---|
+| Supp. Thm., one-step trace–shear coupling map (quartic source ray, Schur window bound) | `quartic_source_ray`, `schur_remainder` |
+| Supp. Prop., pole conditions fix the cell quadratic coefficients | `flow_closed`, `flow_limit`, `pole_condition`, `compensated_flow_bounds` |
+| Supp. Thm., explicit first-block relative-form bound (contractive window, quarter contraction) | `contractive_window`, `quarter_contraction` |
+| Supp. Cor., concrete QEG margin `ν < 2.3·10⁻⁵²` | `nu_margin` |
+| Supp. Cor., linearized one-step Jacobian (engineering factor) | `engineering_factor` |
+| Supp. Prop., collapsed-dimensional covariance of the causal cell | `collapsed_covariance` |
+| Supp. Prop., coercivity of the full trace–shear potential | `fullV_coercive` |
+| Supp. Thm., uniform iteration and Einstein attraction (i), (v) | `mass_growth`, `irrelevant_recursion`, `mixing_factor` |
