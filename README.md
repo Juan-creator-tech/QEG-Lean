@@ -97,6 +97,16 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/CriticalVortex.lean` — the critical vortex of the charged plane: criticality from
   Paper I's static reflexive return, exact rescaling to the normalized model, Bogomolny bound,
   existence/uniqueness/minimality, critical points, conjugation, zero modes and second variation.
+- `QEG/PaperIV/LimitingFlux.lean`, `QEG/PaperIV/ShapeModeClass.lean`,
+  `QEG/PaperIV/RotorUniqueness.lean` — the limiting flux `∮a → 2πn`, the vortex deficit
+  `4π|n|K/κ_Π` and the norm-restoring scale, the shape mode in the unit-flux class (amplitude,
+  winding by a perturbed phase lift, flux), and the uniform charged rotor as the unique
+  constant-norm solution (Picard–Lindelöf).
+- `QEG/PaperV/RelativeForm.lean`, `QEG/PaperV/WindowMargin.lean`, `QEG/PaperV/CubeBlock.lean` —
+  the first-block bound `η_{2,N} ≤ B_N` derived from the quartic decomposition and the retained
+  confinement, its window margin `N ≤ 9·10⁸⁸`, the open Einstein basin, and the compact block of
+  the cube (Gram matrix from the cube's incidence, even ground state under Perron–Frobenius,
+  cited in `QEG/Cited/PerronFrobenius.lean`).
 - `QEG/PaperV/Certified.lean` — Paper V applications of that infrastructure: the Planck
   spectrum per unit frequency and `σ`, `S_pack = log(1 + √5)`, the localized actions
   `ħ_loc`, `ħ_ch`, the vacuum-density coordinate, `16πGc`, and the quadratic character gap.

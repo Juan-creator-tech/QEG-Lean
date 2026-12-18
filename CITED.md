@@ -22,6 +22,7 @@ theorems are applied.
 | `QEG.Cited.Friedrichs` | A densely defined symmetric operator bounded below has a self-adjoint extension with the same bound | Kato, Thm. VI.2.11; Reed–Simon II, Thm. X.23 | `PaperV.fixed_connectivity_selfadjoint` |
 | `QEG.Cited.BoundedPerturbation` | Self-adjoint plus bounded self-adjoint is self-adjoint on the same domain | Kato, Thm. V.4.3 | `PaperV.lorentzian_evolution` |
 | `QEG.Cited.Stone` | A self-adjoint operator generates a unique strongly continuous unitary group | Reed–Simon I, Thms. VIII.7–8 | `PaperV.lorentzian_evolution` |
+| `QEG.Cited.PerronFrobeniusGround` | A real symmetric operator with nonpositive connecting hoppings has a simple, strictly positive ground state | Reed–Simon IV, Thm. XIII.43; Glimm–Jaffe, *Quantum Physics*, Thm. 3.3.2 | `PaperV.CubeBlock.ground_state_even` |
 
 Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound
 `T ≥ π|n|` with its equality case, charge conjugation, the second variation
@@ -31,4 +32,9 @@ Also proved: the covariant translation modes are zero modes (identities with com
 partials) and, for a unit vortex, span them; finite-range interactions with bounded terms are
 uniformly quasilocal; a kinetic-plus-potential operator is symmetric and bounded below; a finite
 sum of moves with `J_{m⁻¹} = J_m†` is self-adjoint; `U(-T) = U(T)†`; the Neumann resolvent series of
-an eliminated block with its norm bounds.
+an eliminated block with its norm bounds. The electric hoppings of the
+compact cube block generate `ℤ⁵` and a simple positive ground state is even under every commuting
+basis involution (applicability of Perron–Frobenius). The first-block bound `η_{2,N} ≤ B_N` is
+derived from the quartic decomposition and the retained confinement; the fast Gaussian moments
+`Y_k` (chi-square moments) enter as hypotheses. ODE uniqueness for the charged rotor uses
+Mathlib's Picard–Lindelöf (`ODE_solution_unique_of_mem_Icc`), not a citation.

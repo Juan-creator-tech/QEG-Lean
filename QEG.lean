@@ -232,11 +232,18 @@ public import QEG.PaperIV.ChargedVacuum
 public import QEG.PaperIV.SpectralCalculus
 public import QEG.Cited.AbelianHiggs
 public import QEG.PaperIV.CriticalVortex
+public import QEG.PaperIV.LimitingFlux
+public import QEG.PaperIV.ShapeModeClass
+public import QEG.PaperIV.RotorUniqueness
 public import QEG.Cited.QuantumLattice
 public import QEG.PaperV.Quasilocality
 public import QEG.Cited.SelfAdjoint
+public import QEG.Cited.PerronFrobenius
 public import QEG.PaperV.OperatorDynamics
 public import QEG.PaperV.FastGap
+public import QEG.PaperV.RelativeForm
+public import QEG.PaperV.CubeBlock
+public import QEG.PaperV.WindowMargin
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 

@@ -839,7 +839,10 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Thm., Bogomolny bound, factorization and spectrum (partial: (i); second variation; intertwining) | `Vortex.CriticalData.bogomolny_bound`, `second_variation`; `QEG.Cited.AHField.bogomolny_identity`, `bogomolny_bound`, `second_variation`, `hessian_form`, `intertwining` |
 | Thm., existence and stability of the critical vortex (cited: Taubes, Jaffe–Taubes, Weinberg) | `Vortex.CriticalData.critical_vortex`, `critical_points_bogomolny`, `zero_modes_dim`, `zeroModes_scale` |
 | Cor., charge conjugation | `Vortex.CriticalData.charge_conjugation_vortex`, `QEG.Cited.AHField.conj_bogomolny`, `conj_fluxQuantized` |
-| Cor., the shape mode lies in the unit-flux class (partial: flux constancy) | `Vortex.CriticalData.flux_constant_path`, `QEG.Cited.AHField.flux_constant` |
+| Cor., the shape mode lies in the unit-flux class | `Vortex.CriticalData.flux_constant_path`, `QEG.Cited.AHField.flux_constant`; `ShapeMode.amplitude_limit`, `perturbed_lift`, `winding_stable`, `circulation_limit` (module `ShapeModeClass`) |
+| Prop., charge-one connection and limiting flux | `LimitingFlux.flux_finite`, `covariant_bound`, `defect_of_covariant`, `flux_limit` (module `LimitingFlux`) |
+| Thm., fixed-norm recovery of the critical vortex (partial: total deficit, norm-restoring scale) | `LimitingFlux.deficit_normalized`, `deficit_normalized_minus`, `total_deficit`, `norm_scale_unique` |
+| Lemma, phase charge and amplitude norm (converse: the rotor by ODE uniqueness) | `autonomous_unique`, `rotorField`, `rotorField_contDiff`, `rotor_of_initial` (module `RotorUniqueness`) |
 | Thm., existence and stability: exponential approach and translation modes (`n = 1`) | `Vortex.CriticalData.vortex_decay`, `translation_modes_span`; `QEG.Cited.AHField.transModes_linBogomolny`, `transModes_mem`, `transModes_span` |
 
 ## Paper V: certified values from the shared infrastructure
@@ -863,3 +866,10 @@ Module `QEG/PaperV/Certified.lean`.
 | Supp. Prop., exact kinetic floor and first eliminated gap | `kinetic_floor`, `fast_frequency_floor`, `eliminated_gap` (module `FastGap`), `si_cell_representative` |
 | Supp. Cor., finite Einstein-pole data | `einstein_pole_data`, `einstein_pole_gap`, `QEG.TT.finrank_traceless` |
 | Supp. Cor., linearized one-step Jacobian (partial: triangular spectrum and Gaussian diagonal) | `triangular_jacobian`, `gaussian_diagonal`, `engineering_factor` |
+| Supp. Thm., explicit first-block relative-form bound | `RelativeForm.quartic_decomposition`, `quartic_remainder_bound`, `retained_lower`, `slow_moments`, `relative_form_bound` (module `RelativeForm`), `QEG.Gravity.Mixing.BN` |
+| Supp. Cor., first-block spectral closure | `kinetic_floor`, `fast_frequency_floor`, `RelativeForm.relative_form_bound` |
+| Supp. Cor., concrete QEG margin (`B₀`, `B₁`, `B_{10⁶}`, window `N ≤ 9·10⁸⁸`) | `WindowMargin.BN_scale`, `B0_sharp`, `window_margin` (module `WindowMargin`), `QEG.Gravity.CarrierInputs.B0_range` |
+| Supp. Cor., open fixed-connectivity Einstein basin; Thm., open Einstein basin and shear–curvature matching | `RelativeForm.strict_persist`, `open_einstein_basin`, `floor_gap_continuous`; `QEG.Gravity.Master.master_flow_v3`; `b_lambda_value` |
+| Supp. Prop., compact block of the cube ((i)–(iii); Perron–Frobenius cited) | `CubeBlock.boundary_gram`, `closed_surface`, `sixth_face`, `hoppings_generate`, `ground_even`, `ground_state_even` (module `CubeBlock`), `QEG.Gravity.octahedron_spectrum` |
+| Supp. Prop., UV validation of the scalar remainder (partial) | `QEG.Gravity.Feshbach.feshbach_higher_order`, `QEG.Gravity.RemainderTransfer.eta3_carrier`, `moment_carrier`, `alpha_remainder_carrier` |
+| Supp. Cor., numerical margin at the carrier point (certified bounds); RG closure | `QEG.Gravity.small_cell_margin`, `scale_range_margin`, `QEG.Gravity.Master.master_carrier_point`, `master_flow_v3`, `QEG.Gravity.DirectStability.block_commute` |
