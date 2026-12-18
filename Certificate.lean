@@ -1832,3 +1832,17 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.ConstraintInvariance.block_step_invariant
 #print axioms QEG.PaperV.ConstraintInvariance.two_step_invariant
 #print axioms QEG.PaperV.WindowMargin.higher_order_part
+#print axioms QEG.PaperIV.LiteralCarrier.physical_invariant
+#print axioms QEG.PaperIV.LiteralCarrier.onsite_forced
+#print axioms QEG.PaperIV.LiteralCarrier.pure_trace
+#print axioms QEG.PaperIV.LiteralCarrier.ray
+#print axioms QEG.PaperIV.LiteralCarrier.hessian_origin
+#print axioms QEG.PaperIV.LiteralCarrier.hessian_traceless
+#print axioms QEG.PaperIV.Volumetric.orthogonal_of_special
+#print axioms QEG.PaperIV.Volumetric.so3_invariant_volumetric
+#print axioms QEG.PaperIV.MarkedReading.sequential_composition
+#print axioms QEG.PaperIV.MarkedReading.normalized_mean_invariant
+#print axioms QEG.PaperIV.MarkedReading.single_insertion_weight
+#print axioms QEG.PaperIV.MarkedReading.traversal_selected
+#print axioms QEG.PaperIV.MarkedReading.primitive_ladder
+#print axioms QEG.PaperIV.MarkedReading.polarity

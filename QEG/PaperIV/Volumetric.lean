@@ -66,7 +66,8 @@ strain (`diag(1, -1, 0)`, TT with respect to `e₃`) is a multiple of the square
 `Q(E) = q_V I₁²`. -/
 theorem invariant_quadratic_volumetric (B : LinearMap.BilinForm ℝ M3)
     (hB : ∀ E F, B E F = B F E)
-    (hinv : ∀ U ∈ unitaryGroup (Fin 3) ℝ, ∀ E, B (U * E * star U) (U * E * star U) = B E E)
+    (hinv : ∀ U ∈ unitaryGroup (Fin 3) ℝ, ∀ E : M3, Eᵀ = E →
+      B (U * E * star U) (U * E * star U) = B E E)
     (hTT : fd B 1 (-1) 0 = 0) :
     ∃ q : ℝ, ∀ E : M3, E.IsHermitian → B E E = q * E.trace ^ 2 := by
   have hx : ∀ a b c, fd B a b c = a ^ 2 * B (ee 0) (ee 0) + b ^ 2 * B (ee 1) (ee 1)
@@ -74,9 +75,9 @@ theorem invariant_quadratic_volumetric (B : LinearMap.BilinForm ℝ M3)
       + 2 * a * c * B (ee 0) (ee 2) := fun a b c => fd_expand B hB a b c
   -- permutation symmetry of the diagonal form
   have s01 : ∀ a b c, fd B a b c = fd B b a c := fun a b c => by
-    unfold fd; rw [← conj01, hinv _ P01_mem]
+    unfold fd; rw [← conj01, hinv _ P01_mem _ (diagonal_transpose _)]
   have s12 : ∀ a b c, fd B a b c = fd B a c b := fun a b c => by
-    unfold fd; rw [← conj12, hinv _ P12_mem]
+    unfold fd; rw [← conj12, hinv _ P12_mem _ (diagonal_transpose _)]
   have h1 := s01 1 0 0; have h2 := s12 0 1 0
   have h3 := s01 0 1 1; have h4 := s12 1 1 0
   rw [hx, hx] at h1 h2 h3 h4
@@ -94,7 +95,7 @@ theorem invariant_quadratic_volumetric (B : LinearMap.BilinForm ℝ M3)
     rw [hEq, Matrix.trace_mul_cycle, Unitary.coe_star_mul_self, Matrix.one_mul, hD]
     simp [Matrix.trace, Fin.sum_univ_three]
   have hBE : B E E = fd B (ev 0) (ev 1) (ev 2) := by
-    rw [hEq, hinv _ U.2, hD]; rfl
+    rw [hEq, hinv _ U.2 _ (diagonal_transpose _), hD]; rfl
   rw [hBE, hx, htr]
   have e1 : B (ee 1) (ee 1) = B (ee 0) (ee 0) := by linarith
   have e2 : B (ee 2) (ee 2) = B (ee 0) (ee 0) := by linarith
@@ -102,5 +103,42 @@ theorem invariant_quadratic_volumetric (B : LinearMap.BilinForm ℝ M3)
   have e4 : B (ee 1) (ee 2) = B (ee 0) (ee 0) := by linarith
   have e5 : B (ee 0) (ee 2) = B (ee 0) (ee 0) := by linarith
   rw [e1, e2, e3, e4, e5]; ring
+
+
+/-- Invariance under rotations gives invariance under the full orthogonal group: `-1` acts
+trivially on strains, and `-U ∈ SO(3)` when `det U = -1`. -/
+theorem orthogonal_of_special (B : LinearMap.BilinForm ℝ M3)
+    (hinv : ∀ R ∈ specialOrthogonalGroup (Fin 3) ℝ, ∀ E : M3, Eᵀ = E →
+      B (R * E * Rᵀ) (R * E * Rᵀ) = B E E) :
+    ∀ U ∈ unitaryGroup (Fin 3) ℝ, ∀ E : M3, Eᵀ = E →
+      B (U * E * star U) (U * E * star U) = B E E := by
+  intro U hU E hE
+  have hst : star U = Uᵀ := by rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
+  have hO : U ∈ orthogonalGroup (Fin 3) ℝ := hU
+  have hdet : U.det = 1 ∨ U.det = -1 := by
+    have h := congrArg Matrix.det ((mem_orthogonalGroup_iff (Fin 3) ℝ).mp hO)
+    rw [det_mul, det_transpose, det_one] at h
+    rcases mul_self_eq_one_iff.mp h with h1 | h1
+    · exact Or.inl h1
+    · exact Or.inr h1
+  rw [hst]
+  rcases hdet with h1 | h1
+  · exact hinv U (mem_specialOrthogonalGroup_iff.mpr ⟨hO, h1⟩) E hE
+  · have hm : -U ∈ specialOrthogonalGroup (Fin 3) ℝ := by
+      refine mem_specialOrthogonalGroup_iff.mpr ⟨(mem_orthogonalGroup_iff (Fin 3) ℝ).mpr ?_, ?_⟩
+      · have := (mem_orthogonalGroup_iff (Fin 3) ℝ).mp hO
+        simpa [transpose_neg] using this
+      · rw [det_neg]; simp [h1]; norm_num
+    have := hinv (-U) hm E hE
+    simpa [transpose_neg] using this
+
+/-- **Volumetric form under rotations**: an `SO(3)`-invariant quadratic form on strains vanishing
+on the TT strain `diag(1, -1, 0)` is `q_V I₁²`. -/
+theorem so3_invariant_volumetric (B : LinearMap.BilinForm ℝ M3) (hB : ∀ E F, B E F = B F E)
+    (hinv : ∀ R ∈ specialOrthogonalGroup (Fin 3) ℝ, ∀ E : M3, Eᵀ = E →
+      B (R * E * Rᵀ) (R * E * Rᵀ) = B E E)
+    (hTT : fd B 1 (-1) 0 = 0) :
+    ∃ q : ℝ, ∀ E : M3, E.IsHermitian → B E E = q * E.trace ^ 2 :=
+  invariant_quadratic_volumetric B hB (orthogonal_of_special B hinv) hTT
 
 end QEG.PaperIV.Volumetric

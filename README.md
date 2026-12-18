@@ -107,6 +107,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   `d₁d₀ = 0`), invariant quadratic terms vanishing on TT planes are volumetric, the generalized
   masses `det(H - μ²K) = 0` with stability and coordinate invariance, and one energy for all
   state classes.
+- `QEG/PaperIV/LiteralCarrier.lean`, `QEG/PaperIV/MarkedReading.lean` — the bare on-site
+  quadratic term of the literal carrier as a forced identification of the single-substrate
+  principle (`onsite_forced`: `c₂I₁²` at every stage of the rotation substrate), the literal
+  potential and its Hessian at the origin; the reading rules of a marked construction (orbit
+  measures, primitive ladder, polarity) and the selected traversal factor `e^α`.
 - `QEG/PaperV/RelativeForm.lean`, `QEG/PaperV/WindowMargin.lean`, `QEG/PaperV/CubeBlock.lean` —
   the first-block bound `η_{2,N} ≤ B_N` derived from the quartic decomposition and the retained
   confinement, its window margin `N ≤ 9·10⁸⁸`, the open Einstein basin, and the compact block of

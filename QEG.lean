@@ -239,6 +239,8 @@ public import QEG.PaperIV.CubeGauss
 public import QEG.PaperIV.Volumetric
 public import QEG.PaperIV.GeneralizedMasses
 public import QEG.PaperIV.OneEnergy
+public import QEG.PaperIV.LiteralCarrier
+public import QEG.PaperIV.MarkedReading
 public import QEG.Cited.QuantumLattice
 public import QEG.PaperV.Quasilocality
 public import QEG.Cited.SelfAdjoint

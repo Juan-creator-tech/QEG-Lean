@@ -843,7 +843,9 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Prop., charge-one connection and limiting flux | `LimitingFlux.flux_finite`, `covariant_bound`, `defect_of_covariant`, `flux_limit` (module `LimitingFlux`) |
 | Thm., fixed-norm recovery of the critical vortex (partial: total deficit, norm-restoring scale) | `LimitingFlux.deficit_normalized`, `deficit_normalized_minus`, `total_deficit`, `norm_scale_unique` |
 | Thm., nonempty conserved charged sectors on the cube ((i); path norm of (iii)) | `CubeGauss.incidence`, `gauss`, `boundary_boundary`, `gauss_sum_zero`, `gauss_treeFlow`, `sector_nonempty_iff`, `path_norm`, `path_energy` (module `CubeGauss`) |
-| Cor., algebraic quadratic terms on the literal carrier | `Volumetric.invariant_quadratic_volumetric`, `fd_expand`, `conj01`, `conj12` (module `Volumetric`) |
+| Cor., algebraic quadratic terms on the literal carrier | `Volumetric.invariant_quadratic_volumetric`, `so3_invariant_volumetric`, `orthogonal_of_special`, `fd_expand`, `conj01`, `conj12` (module `Volumetric`); `LiteralCarrier.onsite_forced` |
+| Prop., primitive potential of the literal spatial carrier (forced by the principle) | `LiteralCarrier.OnSite`, `physical_invariant`, `onsite_forced`, `Vlit`, `pure_trace`, `ray`, `hessian_origin`, `hessian_traceless` (module `LiteralCarrier`) |
+| Lemma, sequential and averaged orbit measures; Prop., forced reading (partial: P3–P5); Prop., return factors (partial: C3) | `MarkedReading.sequential_composition`, `normalized_mean_invariant`, `single_insertion_weight`, `primitive_ladder`, `polarity`, `traversal_selected` (module `MarkedReading`) |
 | Thm., generalized masses of a reducing block (partial) | `GeneralizedMasses.generalized_det`, `generalized_eigen_iff`, `mass_psd_iff`, `coordinate_invariance` (module `GeneralizedMasses`), `green_lap_Ym` |
 | Prop., one energy for all state classes | `OneEnergy.stationary_rescale`, `ratio_rescale` (module `OneEnergy`) |
 | Lemma, phase charge and amplitude norm (converse: the rotor by ODE uniqueness) | `autonomous_unique`, `rotorField`, `rotorField_contDiff`, `rotor_of_initial` (module `RotorUniqueness`) |
