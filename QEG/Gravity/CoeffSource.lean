@@ -14,10 +14,12 @@ factor of the retained–fast vertex, attained by the cubic factor.
 
 * `beta0_range`: at the carrier point `β₀ ≤ 1.72·10⁻⁹³`;
 * `coeff_constant`: the second-order term of order `j ≤ 3` contributes at most
-  `6·4^j/Δ^{2j+1} ≤ 384.0001` for a fast gap `Δ ≥ 1 - 10⁻⁸⁰`, and with the orders three to six
+  `6·4^j/Δ^{2j+1} ≤ 384.0001` for a fast gap `Δ ≥ 1 - 10⁻²⁰`, and with the orders three to six
   below `10⁻²⁶` the constant is `C_g = 385`;
 * `canonical_coeff_carrier`: with `C_g = 385`, the canonical coefficients stay below
   `6.1·10⁻¹⁸³`, the residual below `1.3·10⁻¹⁸²`, and `8 C_g β₀² < μ₀`;
+* `quartic_two_sided`, `beta_window`: the two-sided quartic relation over the window and
+  `β_n ≤ ϑ β₀`;
 * `drift_window`: the relative changes of the quartics, `δ < 5.3·10⁻⁸⁸` and `χ < 1.4·10⁻¹¹⁶`,
   and the scale window for every `N ≤ 10⁸⁵`.
 -/
@@ -46,31 +48,31 @@ theorem beta0_range (γ K Y3 : ℝ) (hγ0 : 0 ≤ γ) (hγ : γ ≤ 5.228e-96) (
         mul_le_mul h1 h2 (by positivity) (by norm_num)
     _ ≤ 1.72e-93 := by norm_num
 
-/-- **The constant of the generated coefficients.** For a fast gap `Δ ≥ 1 - 10⁻⁸⁰` and an
+/-- **The constant of the generated coefficients.** For a fast gap `Δ ≥ 1 - 10⁻²⁰` and an
 order `j ≤ 3` of the imaginary-time expansion (Leibniz weight `4^j`, six factorizations),
 `6·4^j/Δ^{2j+1} ≤ 384.0001`; with the orders three to six below `10⁻²⁶` the constant is
 `C_g = 385`. -/
-theorem coeff_constant (Δ : ℝ) (hΔ : 1 - 1 / 10 ^ 80 ≤ Δ) (j : ℕ) (hj : j ≤ 3) :
+theorem coeff_constant (Δ : ℝ) (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ) (j : ℕ) (hj : j ≤ 3) :
     6 * 4 ^ j / Δ ^ (2 * j + 1) ≤ 384.0001 ∧ (384.0001 : ℝ) + 1 / 10 ^ 26 ≤ 385 := by
   refine ⟨?_, by norm_num⟩
-  set d : ℝ := 1 - 1 / 10 ^ 80 with hd
+  set d : ℝ := 1 - 1 / 10 ^ 20 with hd
   have hd0 : 0 ≤ d := by norm_num [hd]
   have hd1 : d ≤ 1 := by norm_num [hd]
   have hΔ0 : 0 ≤ Δ := le_trans hd0 hΔ
   have hpow : d ^ (2 * j + 1) ≤ Δ ^ (2 * j + 1) := pow_le_pow_left₀ hd0 hΔ _
   have h7 : d ^ 7 ≤ d ^ (2 * j + 1) := pow_le_pow_of_le_one hd0 hd1 (by omega)
-  have hb : 1 + (7 : ℕ) * (-(1 / 10 ^ 80 : ℝ)) ≤ (1 + (-(1 / 10 ^ 80 : ℝ))) ^ 7 :=
+  have hb : 1 + (7 : ℕ) * (-(1 / 10 ^ 20 : ℝ)) ≤ (1 + (-(1 / 10 ^ 20 : ℝ))) ^ 7 :=
     one_add_mul_le_pow (by norm_num) 7
-  have hb' : (1 : ℝ) - 7 / 10 ^ 80 ≤ d ^ 7 := by
-    have e : (1 + (-(1 / 10 ^ 80 : ℝ))) = d := by rw [hd]; ring
+  have hb' : (1 : ℝ) - 7 / 10 ^ 20 ≤ d ^ 7 := by
+    have e : (1 + (-(1 / 10 ^ 20 : ℝ))) = d := by rw [hd]; ring
     rw [e] at hb; push_cast at hb; linarith
-  have hlow : (1 : ℝ) - 7 / 10 ^ 80 ≤ Δ ^ (2 * j + 1) := le_trans hb' (le_trans h7 hpow)
+  have hlow : (1 : ℝ) - 7 / 10 ^ 20 ≤ Δ ^ (2 * j + 1) := le_trans hb' (le_trans h7 hpow)
   have hpos : 0 < Δ ^ (2 * j + 1) := lt_of_lt_of_le (by norm_num) hlow
   have h4 : (4 : ℝ) ^ j ≤ 4 ^ 3 := pow_le_pow_right₀ (by norm_num) hj
   rw [div_le_iff₀ hpos]
-  have : (384.0001 : ℝ) * (1 - 7 / 10 ^ 80) ≤ 384.0001 * Δ ^ (2 * j + 1) :=
+  have : (384.0001 : ℝ) * (1 - 7 / 10 ^ 20) ≤ 384.0001 * Δ ^ (2 * j + 1) :=
     mul_le_mul_of_nonneg_left hlow (by norm_num)
-  have e2 : (384 : ℝ) ≤ 384.0001 * (1 - 7 / 10 ^ 80) := by norm_num
+  have e2 : (384 : ℝ) ≤ 384.0001 * (1 - 7 / 10 ^ 20) := by norm_num
   norm_num at h4
   linarith
 
@@ -126,5 +128,64 @@ theorem drift_window (β γ : ℝ) (N : ℕ) (hβ0 : 0 ≤ β) (hβ : β ≤ 1.7
     (2 * 385 * (11 / 10) ^ 2 * β ^ 2 / γ + 2 * (11 / 10) ^ 2 * β ^ 2 * (1 / 10 ^ 26) / γ)
     (N + 1) (by positivity) (by push_cast; exact hsum)
   exact this
+
+/-- **Two-sided quartic relation.** If every step changes a positive quartic by a relative
+amount at most `η` in either direction and `n η ≤ 1/2`, then `λ₀/2 ≤ λₙ ≤ (1+η)ⁿ λ₀`. -/
+theorem quartic_two_sided (lam : ℕ → ℝ) (η : ℝ) (n : ℕ) (hη : 0 ≤ η) (h0 : 0 < lam 0)
+    (hlo : ∀ k, lam k * (1 - η) ≤ lam (k + 1)) (hhi : ∀ k, lam (k + 1) ≤ lam k * (1 + η))
+    (hn : (n : ℝ) * η ≤ 1 / 2) :
+    lam 0 / 2 ≤ lam n ∧ lam n ≤ (1 + η) ^ n * lam 0 := by
+  have hη1 : η ≤ 1 / 2 ∨ n = 0 := by
+    rcases Nat.eq_zero_or_pos n with h | h
+    · exact Or.inr h
+    · left
+      have : (1 : ℝ) ≤ n := by exact_mod_cast h
+      nlinarith
+  have hup : ∀ k, lam k ≤ (1 + η) ^ k * lam 0 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have := hhi k
+      calc lam (k + 1) ≤ lam k * (1 + η) := this
+        _ ≤ (1 + η) ^ k * lam 0 * (1 + η) := by
+          apply mul_le_mul_of_nonneg_right ih; linarith
+        _ = (1 + η) ^ (k + 1) * lam 0 := by ring
+  have hlow : ∀ k, k ≤ n → lam 0 * (1 - k * η) ≤ lam k ∧ 0 < lam k := by
+    intro k
+    induction k with
+    | zero => intro _; simp [h0]
+    | succ k ih =>
+      intro hk
+      obtain ⟨ih1, ih2⟩ := ih (by omega)
+      have hk' : ((k : ℝ) + 1) * η ≤ 1 / 2 := by
+        have : ((k : ℝ) + 1) ≤ n := by exact_mod_cast hk
+        nlinarith
+      have hηle : η ≤ 1 / 2 := by nlinarith [show (0 : ℝ) ≤ k by positivity]
+      have step := hlo k
+      have h1 : 0 ≤ 1 - η := by linarith
+      have a : lam 0 * (1 - k * η) * (1 - η) ≤ lam k * (1 - η) :=
+        mul_le_mul_of_nonneg_right ih1 h1
+      have b : lam 0 * (1 - ((k : ℝ) + 1) * η) ≤ lam 0 * (1 - k * η) * (1 - η) := by
+        have : 0 ≤ lam 0 * (k * η * η) := by positivity
+        nlinarith
+      constructor
+      · push_cast; linarith
+      · have : 0 < lam 0 * (1 - ((k : ℝ) + 1) * η) := by
+          apply mul_pos h0; linarith
+        linarith
+  obtain ⟨l1, _⟩ := hlow n le_rfl
+  refine ⟨?_, hup n⟩
+  have : lam 0 / 2 ≤ lam 0 * (1 - n * η) := by nlinarith
+  linarith
+
+/-- **Coefficient-level mixing under the window.** `β_n = 𝒦_q κₙ⁺ c` with `κₙ⁺ ≤ ϑ γ₄` obeys
+`β_n ≤ ϑ β₀`. -/
+theorem beta_window (K c γ κ ϑ : ℝ) (hK : 0 ≤ K) (hc : 0 ≤ c) (hκ : κ ≤ ϑ * γ) :
+    K * κ * c ≤ ϑ * (K * γ * c) := by
+  have := mul_le_mul_of_nonneg_left hκ hK
+  have h2 := mul_le_mul_of_nonneg_right this hc
+  calc K * κ * c ≤ K * (ϑ * γ) * c := h2
+    _ = ϑ * (K * γ * c) := by ring
 
 end QEG.Gravity.CoeffSource

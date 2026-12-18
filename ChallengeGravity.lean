@@ -2676,11 +2676,11 @@ theorem beta0_range (γ K Y3 : ℝ) (hγ0 : 0 ≤ γ) (hγ : γ ≤ 5.228e-96) (
     K * γ * (Y3 / Real.sqrt 8) ≤ 1.72e-93 := by
   sorry
 
-/-- **The constant of the generated coefficients.** For a fast gap `Δ ≥ 1 - 10⁻⁸⁰` and an
+/-- **The constant of the generated coefficients.** For a fast gap `Δ ≥ 1 - 10⁻²⁰` and an
 order `j ≤ 3` of the imaginary-time expansion (Leibniz weight `4^j`, six factorizations),
 `6·4^j/Δ^{2j+1} ≤ 384.0001`; with the orders three to six below `10⁻²⁶` the constant is
 `C_g = 385`. -/
-theorem coeff_constant (Δ : ℝ) (hΔ : 1 - 1 / 10 ^ 80 ≤ Δ) (j : ℕ) (hj : j ≤ 3) :
+theorem coeff_constant (Δ : ℝ) (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ) (j : ℕ) (hj : j ≤ 3) :
     6 * 4 ^ j / Δ ^ (2 * j + 1) ≤ 384.0001 ∧ (384.0001 : ℝ) + 1 / 10 ^ 26 ≤ 385 := by
   sorry
 
@@ -2703,6 +2703,20 @@ theorem drift_window (β γ : ℝ) (N : ℕ) (hβ0 : 0 ≤ β) (hβ : β ≤ 1.7
         2 * (11 / 10) ^ 2 * β ^ 2 * (1 / 10 ^ 26) / γ) ≤ 1 / 2 ∧
       (1 + (2 * 385 * (11 / 10) ^ 2 * β ^ 2 / γ +
         2 * (11 / 10) ^ 2 * β ^ 2 * (1 / 10 ^ 26) / γ)) ^ (N + 1) ≤ 11 / 10 := by
+  sorry
+
+/-- **Two-sided quartic relation.** If every step changes a positive quartic by a relative
+amount at most `η` in either direction and `n η ≤ 1/2`, then `λ₀/2 ≤ λₙ ≤ (1+η)ⁿ λ₀`. -/
+theorem quartic_two_sided (lam : ℕ → ℝ) (η : ℝ) (n : ℕ) (hη : 0 ≤ η) (h0 : 0 < lam 0)
+    (hlo : ∀ k, lam k * (1 - η) ≤ lam (k + 1)) (hhi : ∀ k, lam (k + 1) ≤ lam k * (1 + η))
+    (hn : (n : ℝ) * η ≤ 1 / 2) :
+    lam 0 / 2 ≤ lam n ∧ lam n ≤ (1 + η) ^ n * lam 0 := by
+  sorry
+
+/-- **Coefficient-level mixing under the window.** `β_n = 𝒦_q κₙ⁺ c` with `κₙ⁺ ≤ ϑ γ₄` obeys
+`β_n ≤ ϑ β₀`. -/
+theorem beta_window (K c γ κ ϑ : ℝ) (hK : 0 ≤ K) (hc : 0 ≤ c) (hκ : κ ≤ ϑ * γ) :
+    K * κ * c ≤ ϑ * (K * γ * c) := by
   sorry
 
 end QEG.Gravity.CoeffSource
