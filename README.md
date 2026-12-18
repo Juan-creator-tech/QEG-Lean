@@ -78,7 +78,12 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   certified extremal values; the Yukawa kernel in `ℝ³`: `e^{-m r}/(4π r)` is the fundamental
   solution of `-Δ + m²` (Paper I's regularization extended), the Yukawa potential solves the
   equation weakly, its symbol is `1/(k² + m²)`, the regulated point-source limit and the
-  `ε⁻¹` growth of the self-energy; the photon-sphere and shadow series with explicit constants.
+  `ε⁻¹` growth of the self-energy; the photon-sphere and shadow series with explicit constants,
+  the analytic photon branch, the strictly decreasing shadow and the range of `Δ`, the muon
+  ratio (third-order coefficient `-794/375`, certified closed form) and the tau ratio; the
+  charged-plane vacuum, the phase moment and the co-rotating condensate; the conservation of
+  the fine-grained entropy under unitary evolution and the scale invariance of the compact
+  return, both through the continuous functional calculus.
 - `QEG/PaperV/Certified.lean` — Paper V applications of that infrastructure: the Planck
   spectrum per unit frequency and `σ`, `S_pack = log(1 + √5)`, the localized actions
   `ħ_loc`, `ħ_ch`, the vacuum-density coordinate, `16πGc`, and the quadratic character gap.

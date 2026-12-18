@@ -825,6 +825,15 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Prop., stationary defect–trace coupling and scalar exchange (spatial Yukawa kernels) | `yukawa_fundamental_solution_at`, `yukawa_potential_weak`, `yukawa_symbol` |
 | Supp. Prop., source projections for a mixed two-scalar exchange (spatial transform) | `yukawa_potential_weak`, `yukawa_symbol` |
 | Thm., photon sphere and shadow (series and monotonicity of the root) | `photon_series`, `shadow_series`, `photon_root_anti` |
+| Thm., photon sphere and shadow (analytic branch, decreasing `b(u)`, range of `Δ`) | `photon_branch_analytic`, `shadow_anti`, `shadow_b_eq`, `shadow_range` (module `ShadowRange`) |
+| Prop., horizon and shadow ranges of the regular metric | `eta_ext_value`, `shadow_range`, `shadow_anti` |
+| Prop., values of the muon ratio | `muon_ratio_value`, `exp_cubic`, `rho_half_cubic`, `muon_bracket_cubic`, `muon_closed_value` |
+| Prop., value of the tau ratio | `tau_ratio_value` |
+| Cor., positive charged potential has the unique vacuum `Y = 0` | `charged_vacuum_unique`, `vacuum_circle` (module `ChargedVacuum`) |
+| Prop., prescribed norm as charge of a co-rotating condensate | `corotating`, `charge_strictMono` |
+| Lemma, phase charge and amplitude norm (partial: conservation, norm equation, constant-norm rotor) | `phase_moment_conserved`, `norm_second_derivative`, `constant_norm_rotor` |
+| Prop., conservation of fine-grained entropy in a closed finite realization | `vnEntropy_eq`, `vnEntropy_unitary_conj`, `entropy_conserved` (module `SpectralCalculus`) |
+| Lemma, compact return invariant under volume scaling | `matLog_smul`, `compactReturn_scale`, `logdet_scale` |
 
 ## Paper V: certified values from the shared infrastructure
 

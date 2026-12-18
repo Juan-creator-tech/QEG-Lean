@@ -226,6 +226,9 @@ public import QEG.PaperIV.Yukawa3D
 public import QEG.PaperIV.YukawaGreen
 public import QEG.PaperIV.YukawaSelf
 public import QEG.PaperIV.PhotonSeries
+public import QEG.PaperIV.ShadowRange
+public import QEG.PaperIV.ChargedVacuum
+public import QEG.PaperIV.SpectralCalculus
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 
