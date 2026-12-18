@@ -834,6 +834,11 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Lemma, phase charge and amplitude norm (partial: conservation, norm equation, constant-norm rotor) | `phase_moment_conserved`, `norm_second_derivative`, `constant_norm_rotor` |
 | Prop., conservation of fine-grained entropy in a closed finite realization | `vnEntropy_eq`, `vnEntropy_unitary_conj`, `entropy_conserved` (module `SpectralCalculus`) |
 | Lemma, compact return invariant under volume scaling | `matLog_smul`, `compactReturn_scale`, `logdet_scale` |
+| Prop., critical charged defect (`λ_AH = 1` from the static reflexive return) | `Vortex.CriticalData.critical_from_static_return`, `rieszMag_min`, `portRead_min`, `ofStaticReturn` (module `CriticalVortex`) |
+| Thm., Bogomolny bound, factorization and spectrum (partial: (i); second variation; intertwining) | `Vortex.CriticalData.bogomolny_bound`, `second_variation`; `QEG.Cited.AHField.bogomolny_identity`, `bogomolny_bound`, `second_variation`, `hessian_form`, `intertwining` |
+| Thm., existence and stability of the critical vortex (cited: Taubes, Jaffe–Taubes, Weinberg) | `Vortex.CriticalData.critical_vortex`, `critical_points_bogomolny`, `zero_modes_dim`, `zeroModes_scale` |
+| Cor., charge conjugation | `Vortex.CriticalData.charge_conjugation_vortex`, `QEG.Cited.AHField.conj_bogomolny`, `conj_fluxQuantized` |
+| Cor., the shape mode lies in the unit-flux class (partial: flux constancy) | `Vortex.CriticalData.flux_constant_path`, `QEG.Cited.AHField.flux_constant` |
 
 ## Paper V: certified values from the shared infrastructure
 

@@ -229,6 +229,8 @@ public import QEG.PaperIV.PhotonSeries
 public import QEG.PaperIV.ShadowRange
 public import QEG.PaperIV.ChargedVacuum
 public import QEG.PaperIV.SpectralCalculus
+public import QEG.Cited.AbelianHiggs
+public import QEG.PaperIV.CriticalVortex
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 

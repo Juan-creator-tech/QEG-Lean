@@ -84,6 +84,14 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   charged-plane vacuum, the phase moment and the co-rotating condensate; the conservation of
   the fine-grained entropy under unitary evolution and the scale invariance of the compact
   return, both through the continuous functional calculus.
+- `QEG/Cited/` — cited classical theorems stated as propositions (see `CITED.md`): they enter
+  QEG theorems only as explicit hypotheses; Lean proves their applicability. First module:
+  the critical Abelian–Higgs model (Jaffe–Taubes flux quantization, Taubes' existence and
+  equivalence theorems, Weinberg's index), with the Bogomolny identity, bound, conjugation,
+  second variation and flux constancy proved.
+- `QEG/PaperIV/CriticalVortex.lean` — the critical vortex of the charged plane: criticality from
+  Paper I's static reflexive return, exact rescaling to the normalized model, Bogomolny bound,
+  existence/uniqueness/minimality, critical points, conjugation, zero modes and second variation.
 - `QEG/PaperV/Certified.lean` — Paper V applications of that infrastructure: the Planck
   spectrum per unit frequency and `σ`, `S_pack = log(1 + √5)`, the localized actions
   `ħ_loc`, `ħ_ch`, the vacuum-density coordinate, `16πGc`, and the quadratic character gap.
