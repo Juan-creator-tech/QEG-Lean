@@ -640,3 +640,15 @@ Module `QEG/PaperV/SupplementIV.lean`.
 | Supp. Cor., oriented fine-structure amplitude of one primitive record | `oriented_amplitude` |
 | Supp. Cor., localized and returned Maxwell triples | `maxwell_triples` |
 | Supp. Cor., finite Einstein-pole data (physical gap) | `einstein_pole_gap` |
+
+## Paper V (sixth block): Supplemental Material, fifth block
+
+Module `QEG/PaperV/SupplementV.lean`.
+
+| Paper V | Lean |
+|---|---|
+| Supp. Thm., exact propagation chart of one symmetric carrier | `propChart`, `propChartInv`, `propChart_isometry`, `propChart_left_inv`, `propChart_right_inv`, `propChart_symm`, `propChart_dims` |
+| Supp. Cor., compatibility of the propagation and trace–shear charts | `tt_in_spatial_traceless` |
+| Supp. Prop., second-order quartic block beta | `quarticTensor`, `quartic_tensor_potential`, `deltaQuartic`, `quartic_beta`, `quartic_beta_sign` |
+| Supp. Thm., unique massless TT representation (mode count, retained trace level) | `tt_mode_count`, `retained_trace_gap` |
+| Supp. Lemma, exact spatial–temporal factorization | `spatial_temporal_split`, `temporal_gap` |

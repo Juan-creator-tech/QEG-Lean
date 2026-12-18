@@ -1395,3 +1395,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.oriented_amplitude
 #print axioms QEG.PaperV.maxwell_triples
 #print axioms QEG.PaperV.einstein_pole_gap
+#print axioms QEG.PaperV.propChart_isometry
+#print axioms QEG.PaperV.propChart_left_inv
+#print axioms QEG.PaperV.propChart_right_inv
+#print axioms QEG.PaperV.propChart_symm
+#print axioms QEG.PaperV.propChart_dims
+#print axioms QEG.PaperV.tt_in_spatial_traceless
+#print axioms QEG.PaperV.quartic_beta
+#print axioms QEG.PaperV.quartic_beta_sign
+#print axioms QEG.PaperV.quartic_tensor_potential
+#print axioms QEG.PaperV.tt_mode_count
+#print axioms QEG.PaperV.retained_trace_gap
+#print axioms QEG.PaperV.spatial_temporal_split
+#print axioms QEG.PaperV.temporal_gap
