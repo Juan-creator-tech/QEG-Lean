@@ -72,7 +72,13 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   flux factor `1/4`), `det e^A = e^{tr A}` with the isochoric exponential path and the strict
   affine compression, the second-order eigenvalue coefficient with spectral-gap denominators,
   and certified numerical values (Wien's constant `4.965114…`, and `s_W²`, `m_H/m_Z`, `g`, `g'`,
-  `v/M`, `λ_Φ` from the substrate window of `α`).
+  `v/M`, `λ_Φ` from the substrate window of `α`), the complete isotropic invariants (Newton
+  identities, factorization of symmetric scalars, reversal, `I₁ = log det R`), the projector
+  slope formula, the affine scalar-port positivity, and the outer photon sphere with its
+  certified extremal values.
+- `QEG/PaperV/Certified.lean` — Paper V applications of that infrastructure: the Planck
+  spectrum per unit frequency and `σ`, `S_pack = log(1 + √5)`, the localized actions
+  `ħ_loc`, `ħ_ch`, the vacuum-density coordinate, `16πGc`, and the quadratic character gap.
 - `QEG/PaperV/` — Paper V: the dimensional chart, the finite-resolution
   kinematics (refinement invariance, integral resolved action, fourth-jet projector, time charts,
   frame similarity, blocking pole), the vacuum and thermal laws (Casimir with `ζ(-3)`,

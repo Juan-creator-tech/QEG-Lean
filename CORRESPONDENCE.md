@@ -817,3 +817,19 @@ Modules `QEG/PaperIV/Isotropy.lean`, `QEG/PaperIV/MatrixFunctions.lean`, `QEG/Pa
 | Supp. Prop., affine compression and the isochoric exponential path | `det_exp_symm`, `exp_path_isochoric`, `affine_strict_compression`, `exp_affine_paths` |
 | Supp. Prop., spectral-gap denominators (second-order coefficient) | `second_order_eigenvalue`, `lowest_mode_mixing_sign`, `half_slope` |
 | Supp. Prop., primitive director (isotropic mean and extremes) | `director_isotropic_mean`, `director_extremes` |
+| Prop., complete isotropic scalar invariants | `tf_invariants`, `power_sums_of_invariants`, `newton_three`, `eigen_multiset`, `symmetric_factor`, `factor_through_invariants`, `reversal_invariants`, `volume_invariant` |
+| Supp. Thm., longitudinal projector identity for the frequency slope | `projector_slope` |
+| Supp. Cor., affine scalar-port curvature at anisotropic points (positivity) | `affine_port_positive` |
+| Thm., photon sphere and shadow of the regular metric (outer root, extremal values) | `photon_outer_root`, `photon_endpoint` |
+
+## Paper V: certified values from the shared infrastructure
+
+Module `QEG/PaperV/Certified.lean`.
+
+| Paper V | Lean |
+|---|---|
+| Thm., Planck spectrum and Stefan–Boltzmann flux on the QEG Maxwell state | `planck_nu_sigma`, `QEG.PaperIV.mode_count`, `QEG.PaperIV.hemisphere_flux`, `QEG.PaperIV.wien_constant` |
+| Supp. Prop., SI representative of the causal cell (`ħ_loc`, `ħ_ch`) | `log_one_add_sqrt5`, `localized_actions`, `localized_actions_substrate` |
+| Prop., cosmological vacuum-density and packing-coordinate checks | `rho_vac_value`, `log_one_add_sqrt5`, `localized_actions` |
+| Supp. Cor., shear Hessian and cosmological curvature (`16πGc`) | `b_lambda_value` |
+| Supp. Thm., exact Walsh diagonalization and quadratic character gap | `character_gap`, `walsh_shells` |

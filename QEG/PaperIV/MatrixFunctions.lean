@@ -11,6 +11,12 @@ public import Mathlib
   `affine_strict_compression`, `exp_affine_paths` (same tangent, second-order gap `S A² S`).
 * Second-order eigenvalue coefficient with spectral-gap denominators (Supplement):
   `second_order_eigenvalue`, `lowest_mode_mixing_sign`, `half_slope`.
+* Complete isotropic scalar invariants (main text): `tf_invariants`, `power_sums_of_invariants`,
+  `newton_three`, `eigen_multiset`, `reversal_invariants`, `volume_invariant`, `symmetric_factor`,
+  `factor_through_invariants`.
+* Longitudinal projector identity, frequency slope (Supplement): `projector_slope`.
+* Affine scalar-port curvature, positivity on symmetric variations (Supplement):
+  `affine_port_positive`.
 -/
 
 @[expose] public section
@@ -184,5 +190,251 @@ theorem lowest_mode_mixing_sign (b : ι → ℝ) (ev : ι → ℝ) (i₀ : ι)
 /-- Half-slope of the square root: a relative stiffness derivative `8/5` with vanishing rate
 derivative gives the frequency slope `4/5`. -/
 theorem half_slope : (1 / 2 : ℝ) * (8 / 5) = 4 / 5 := by norm_num
+
+
+/-- Trace-free invariants in terms of power sums: `I₂ = p₂ - p₁²/3`, `I₃ = p₃ - p₁p₂ + 2p₁³/9`. -/
+theorem tf_invariants (E : Matrix (Fin 3) (Fin 3) ℝ) :
+    let F := E - (E.trace / 3) • (1 : Matrix (Fin 3) (Fin 3) ℝ)
+    (F * F).trace = (E * E).trace - E.trace ^ 2 / 3 ∧
+    (F * F * F).trace = (E * E * E).trace - E.trace * (E * E).trace + 2 * E.trace ^ 3 / 9 := by
+  intro F
+  simp only [F, Matrix.trace, Fin.sum_univ_three, Matrix.mul_apply, Matrix.sub_apply,
+    Matrix.smul_apply, Matrix.one_apply, Matrix.diag]
+  simp
+  constructor <;> ring
+
+/-- The invariants determine the power sums back: the change `(p₁,p₂,p₃) ↔ (I₁,I₂,I₃)` is a
+polynomial bijection. -/
+theorem power_sums_of_invariants (p1 p2 p3 : ℝ) :
+    let I1 := p1
+    let I2 := p2 - p1 ^ 2 / 3
+    let I3 := p3 - p1 * p2 + 2 * p1 ^ 3 / 9
+    p1 = I1 ∧ p2 = I2 + I1 ^ 2 / 3 ∧ p3 = I3 + I1 * (I2 + I1 ^ 2 / 3) - 2 * I1 ^ 3 / 9 := by
+  intro I1 I2 I3
+  refine ⟨rfl, by simp only [I1, I2]; ring, by simp only [I1, I2, I3]; ring⟩
+
+/-- Newton's identities in three variables: equal power sums give equal characteristic
+polynomials, hence the same multiset of eigenvalues. -/
+theorem newton_three {a b c a' b' c' : ℝ}
+    (h1 : a + b + c = a' + b' + c') (h2 : a ^ 2 + b ^ 2 + c ^ 2 = a' ^ 2 + b' ^ 2 + c' ^ 2)
+    (h3 : a ^ 3 + b ^ 3 + c ^ 3 = a' ^ 3 + b' ^ 3 + c' ^ 3) :
+    ∀ x : ℝ, (x - a) * (x - b) * (x - c) = (x - a') * (x - b') * (x - c') := by
+  intro x
+  have e2 : a * b + b * c + c * a = a' * b' + b' * c' + c' * a' := by
+    have k1 : 2 * (a * b + b * c + c * a) = (a + b + c) ^ 2 - (a ^ 2 + b ^ 2 + c ^ 2) := by ring
+    have k2 : 2 * (a' * b' + b' * c' + c' * a') = (a' + b' + c') ^ 2 - (a' ^ 2 + b' ^ 2 + c' ^ 2) := by
+      ring
+    rw [h1, h2] at k1; linarith
+  have e3 : a * b * c = a' * b' * c' := by
+    have : 3 * (a * b * c) = 3 * (a' * b' * c') := by
+      have k : ∀ u v w : ℝ, 3 * (u * v * w) = u ^ 3 + v ^ 3 + w ^ 3 -
+          (u + v + w) * (u ^ 2 + v ^ 2 + w ^ 2) + (u + v + w) * (u * v + v * w + w * u) := by
+        intros; ring
+      rw [k, k, h1, h2, h3, e2]
+    linarith
+  have hx : ∀ u v w : ℝ, (x - u) * (x - v) * (x - w) =
+      x ^ 3 - (u + v + w) * x ^ 2 + (u * v + v * w + w * u) * x - u * v * w := by intros; ring
+  rw [hx, hx, h1, e2, e3]
+
+/-- Equal invariants force a permutation of the eigenvalues; hence a permutation-symmetric scalar
+of the eigenvalue triple is a function of `(I₁, I₂, I₃)`. -/
+theorem eigen_multiset {a b c a' b' c' : ℝ}
+    (h1 : a + b + c = a' + b' + c') (h2 : a ^ 2 + b ^ 2 + c ^ 2 = a' ^ 2 + b' ^ 2 + c' ^ 2)
+    (h3 : a ^ 3 + b ^ 3 + c ^ 3 = a' ^ 3 + b' ^ 3 + c' ^ 3) :
+    (a = a' ∨ a = b' ∨ a = c') ∧ (a' = a ∨ a' = b ∨ a' = c) := by
+  have hp := newton_three h1 h2 h3
+  constructor
+  · have := hp a; simp at this
+    rcases this with ((h | h) | h) <;> [left; (right; left); (right; right)] <;> linarith
+  · have := (hp a').symm; simp at this
+    rcases this with ((h | h) | h) <;> [left; (right; left); (right; right)] <;> linarith
+
+/-- Reversal acts as `(I₁, I₂, I₃) ↦ (-I₁, I₂, -I₃)` under `E ↦ -O E Oᵀ` with `O` orthogonal. -/
+theorem reversal_invariants (E O : Matrix (Fin 3) (Fin 3) ℝ) (hO : Oᵀ * O = 1) :
+    let E' := -(O * E * Oᵀ)
+    E'.trace = -E.trace ∧ (E' * E').trace = (E * E).trace ∧
+    (E' * E' * E').trace = -(E * E * E).trace := by
+  intro E'
+  have hc : ∀ M : Matrix (Fin 3) (Fin 3) ℝ, (O * M * Oᵀ).trace = M.trace := by
+    intro M; rw [Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, hO, Matrix.mul_one]
+  have hm : ∀ X Y : Matrix (Fin 3) (Fin 3) ℝ, (O * X * Oᵀ) * (O * Y * Oᵀ) = O * (X * Y) * Oᵀ := by
+    intro X Y
+    rw [show O * X * Oᵀ * (O * Y * Oᵀ) = O * X * (Oᵀ * O) * Y * Oᵀ by simp only [Matrix.mul_assoc],
+      hO, Matrix.mul_one, Matrix.mul_assoc O X Y]
+  have m2 := hm E E
+  have m3 : (O * E * Oᵀ) * (O * E * Oᵀ) * (O * E * Oᵀ) = O * (E * E * E) * Oᵀ := by
+    rw [hm, hm]
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [E', trace_neg, hc]
+  · simp only [E', neg_mul_neg]; rw [m2, hc]
+  · have : E' * E' * E' = -(O * (E * E * E) * Oᵀ) := by
+      simp only [E']; rw [neg_mul_neg, mul_neg, m3]
+    rw [this, trace_neg, hc]
+
+/-- `I₁ = tr E = log det R` for `R = e^E`, and `2 log (dμ_G/dμ_Ḡ) = log det R` for volumes
+proportional to `√det`. -/
+theorem volume_invariant {k : Type*} [Fintype k] [DecidableEq k] (E : Matrix k k ℝ)
+    (hE : E.IsHermitian) {dG dGb : ℝ} (h1 : 0 < dG) (h2 : 0 < dGb) :
+    Real.log (NormedSpace.exp E).det = E.trace ∧
+    2 * Real.log (√dG / √dGb) = Real.log (dG / dGb) := by
+  refine ⟨by rw [det_exp_symm E hE, Real.log_exp], ?_⟩
+  rw [← Real.sqrt_div h1.le, Real.log_sqrt (div_pos h1 h2).le]; ring
+
+
+lemma two_var_roots {b c b' c' : ℝ} (h1 : b + c = b' + c') (h2 : b ^ 2 + c ^ 2 = b' ^ 2 + c' ^ 2) :
+    (b = b' ∧ c = c') ∨ (b = c' ∧ c = b') := by
+  have hp : b * c = b' * c' := by
+    have k1 : 2 * (b * c) = (b + c) ^ 2 - (b ^ 2 + c ^ 2) := by ring
+    have k2 : 2 * (b' * c') = (b' + c') ^ 2 - (b' ^ 2 + c' ^ 2) := by ring
+    rw [h1, h2] at k1; linarith
+  have : (b - b') * (b - c') = 0 := by
+    have : (b - b') * (b - c') = b ^ 2 - b * (b' + c') + b' * c' := by ring
+    rw [this, ← h1, ← hp]; ring
+  rcases mul_eq_zero.mp this with h | h
+  · left; constructor <;> linarith
+  · right; constructor <;> linarith
+
+/-- A permutation-symmetric scalar of the eigenvalue triple takes equal values on triples with equal
+power sums, hence factors through `(I₁, I₂, I₃)`. -/
+theorem symmetric_factor (f : ℝ → ℝ → ℝ → ℝ) (hs12 : ∀ x y z, f x y z = f y x z)
+    (hs23 : ∀ x y z, f x y z = f x z y) {a b c a' b' c' : ℝ}
+    (h1 : a + b + c = a' + b' + c') (h2 : a ^ 2 + b ^ 2 + c ^ 2 = a' ^ 2 + b' ^ 2 + c' ^ 2)
+    (h3 : a ^ 3 + b ^ 3 + c ^ 3 = a' ^ 3 + b' ^ 3 + c' ^ 3) : f a b c = f a' b' c' := by
+  have e2 : a * b + b * c + c * a = a' * b' + b' * c' + c' * a' := by
+    have k1 : 2 * (a * b + b * c + c * a) = (a + b + c) ^ 2 - (a ^ 2 + b ^ 2 + c ^ 2) := by ring
+    have k2 : 2 * (a' * b' + b' * c' + c' * a') = (a' + b' + c') ^ 2 - (a' ^ 2 + b' ^ 2 + c' ^ 2) := by
+      ring
+    rw [h1, h2] at k1; linarith
+  have e3 : a * b * c = a' * b' * c' := by
+    have k : ∀ u v w : ℝ, 3 * (u * v * w) = u ^ 3 + v ^ 3 + w ^ 3 -
+        (u + v + w) * (u ^ 2 + v ^ 2 + w ^ 2) + (u + v + w) * (u * v + v * w + w * u) := by
+      intros; ring
+    have := k a b c; rw [h1, h2, h3, e2, ← k] at this; linarith
+  -- a is a root of the primed cubic
+  have hroot : (a - a') * (a - b') * (a - c') = 0 := by
+    have : (a - a') * (a - b') * (a - c') = a ^ 3 - (a' + b' + c') * a ^ 2 +
+        (a' * b' + b' * c' + c' * a') * a - a' * b' * c' := by ring
+    rw [this, ← h1, ← e2, ← e3]; ring
+  rcases mul_eq_zero.mp hroot with h | h
+  · rcases mul_eq_zero.mp h with h | h
+    · have ha : a = a' := by linarith
+      subst ha
+      rcases two_var_roots (b := b) (c := c) (b' := b') (c' := c') (by linarith) (by nlinarith) with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · rfl
+      · exact hs23 _ _ _
+    · have ha : a = b' := by linarith
+      subst ha
+      rw [hs12 a' a c']
+      rcases two_var_roots (b := b) (c := c) (b' := a') (c' := c') (by linarith) (by nlinarith) with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · rfl
+      · exact hs23 _ _ _
+  · have ha : a = c' := by linarith
+    subst ha
+    rw [hs23 a' b' a, hs12 a' a b']
+    rcases two_var_roots (b := b) (c := c) (b' := a') (c' := b') (by linarith) (by nlinarith) with
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rfl
+    · exact hs23 _ _ _
+
+/-- Factorization through the invariants: there is `F` with `f a b c = F (I₁, I₂, I₃)`. -/
+theorem factor_through_invariants (f : ℝ → ℝ → ℝ → ℝ) (hs12 : ∀ x y z, f x y z = f y x z)
+    (hs23 : ∀ x y z, f x y z = f x z y) :
+    ∃ F : ℝ × ℝ × ℝ → ℝ, ∀ a b c, f a b c =
+      F (a + b + c, (a ^ 2 + b ^ 2 + c ^ 2) - (a + b + c) ^ 2 / 3,
+        (a ^ 3 + b ^ 3 + c ^ 3) - (a + b + c) * (a ^ 2 + b ^ 2 + c ^ 2) + 2 * (a + b + c) ^ 3 / 9) := by
+  classical
+  let I : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ := fun t =>
+    (t.1 + t.2.1 + t.2.2, (t.1 ^ 2 + t.2.1 ^ 2 + t.2.2 ^ 2) - (t.1 + t.2.1 + t.2.2) ^ 2 / 3,
+      (t.1 ^ 3 + t.2.1 ^ 3 + t.2.2 ^ 3) - (t.1 + t.2.1 + t.2.2) * (t.1 ^ 2 + t.2.1 ^ 2 + t.2.2 ^ 2) +
+        2 * (t.1 + t.2.1 + t.2.2) ^ 3 / 9)
+  refine ⟨fun J => if h : ∃ t, I t = J then f h.choose.1 h.choose.2.1 h.choose.2.2 else 0, ?_⟩
+  intro a b c
+  have hex : ∃ t, I t = I (a, b, c) := ⟨_, rfl⟩
+  show f a b c = (if h : ∃ t, I t = I (a, b, c) then f h.choose.1 h.choose.2.1 h.choose.2.2 else 0)
+  rw [dif_pos hex]
+  have hspec := hex.choose_spec
+  set t := hex.choose
+  simp only [I, Prod.mk.injEq] at hspec
+  obtain ⟨p1, p2, p3⟩ := hspec
+  have q2 : t.1 ^ 2 + t.2.1 ^ 2 + t.2.2 ^ 2 = a ^ 2 + b ^ 2 + c ^ 2 := by rw [p1] at p2; linarith
+  have q3 : t.1 ^ 3 + t.2.1 ^ 3 + t.2.2 ^ 3 = a ^ 3 + b ^ 3 + c ^ 3 := by
+    rw [p1, q2] at p3; linarith
+  exact (symmetric_factor f hs12 hs23 p1.symm q2.symm q3.symm)
+
+
+/-- Longitudinal projector identity, frequency slope: with `H₀^{1/2} ψ = s ψ`, `K_Σ'(0) = -2/5 + 2P`
+and a residual `r = ⟨ψ,(R₀' - λ₀N₀')ψ⟩`, the logarithmic slope is `-1/5 + ‖Pψ‖² + r/(2λ₀)`; the
+quotient has slope `4/5` iff `‖Pψ‖² + r/(2λ₀) = 1`, and with `r = 0` iff `Pψ = ψ`. -/
+theorem projector_slope (T P : E →ₗ[ℝ] E) (hT : T.IsSymmetric) (hP : P.IsSymmetric)
+    (hP2 : ∀ x, P (P x) = P x) (ψ : E) (hψ : ‖ψ‖ = 1) {s r : ℝ} (hs : 0 < s)
+    (hTψ : T ψ = s • ψ) :
+    let Kp : E → E := fun x => (-(2 / 5 : ℝ)) • x + (2 : ℝ) • P x
+    let slope := (⟪ψ, T (Kp (T ψ))⟫_ℝ + r) / (2 * s ^ 2)
+    slope = -1 / 5 + ‖P ψ‖ ^ 2 + r / (2 * s ^ 2) ∧
+    (slope = 4 / 5 ↔ ‖P ψ‖ ^ 2 + r / (2 * s ^ 2) = 1) ∧
+    (r = 0 → (slope = 4 / 5 ↔ P ψ = ψ)) := by
+  intro Kp slope
+  have hn : ⟪ψ, ψ⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hψ]; norm_num
+  have hPP : ⟪ψ, P ψ⟫_ℝ = ‖P ψ‖ ^ 2 := by
+    rw [← hP2 ψ, ← hP, hP2, real_inner_self_eq_norm_sq]
+  have hmain : ⟪ψ, T (Kp (T ψ))⟫_ℝ = s ^ 2 * (-(2 / 5) + 2 * ‖P ψ‖ ^ 2) := by
+    rw [← hT, hTψ]
+    simp only [Kp, hTψ, map_smul, inner_smul_left, inner_smul_right, inner_add_right, hn, hPP]
+    simp; ring
+  have h1 : slope = -1 / 5 + ‖P ψ‖ ^ 2 + r / (2 * s ^ 2) := by
+    simp only [slope]; rw [hmain]; field_simp
+  refine ⟨h1, ?_, ?_⟩
+  · rw [h1]; constructor <;> intro h <;> linarith
+  · intro hr
+    rw [h1, hr, zero_div, add_zero]
+    have hpy : ‖ψ‖ ^ 2 = ‖P ψ‖ ^ 2 + ‖ψ - P ψ‖ ^ 2 := by
+      have horth : ⟪P ψ, ψ - P ψ⟫_ℝ = 0 := by
+        rw [inner_sub_right, hP ψ ψ, hP ψ (P ψ), hP2, sub_self]
+      have := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (P ψ) (ψ - P ψ) horth
+      rw [add_sub_cancel] at this
+      rw [sq, sq, sq]; exact this
+    rw [hψ] at hpy
+    constructor
+    · intro h
+      have : ‖ψ - P ψ‖ ^ 2 = 0 := by linarith
+      have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
+      rw [norm_eq_zero, sub_eq_zero] at this; exact this.symm
+    · intro h; rw [h, hψ]; norm_num
+
+/-- Affine scalar-port curvature: for `f'' > 0`, `-f' > 0`, an invertible symmetric whitening `S`
+(`S² = G⁻¹`) and a nonzero symmetric variation `h`, the Hessian form
+`f'' (tr(S h S))² - f' tr((S h S)²)` is positive. -/
+theorem affine_port_positive {n : Type*} [Fintype n] [DecidableEq n] (S h : Matrix n n ℝ)
+    (hS : Sᵀ = S) (hSi : IsUnit S.det) (hh : hᵀ = h) (h0 : h ≠ 0) {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) : 0 < a * (S * h * S).trace ^ 2 + b * ((S * h * S) * (S * h * S)).trace := by
+  set M := S * h * S
+  have hM : Mᵀ = M := by simp only [M, transpose_mul, hS, hh, Matrix.mul_assoc]
+  have hM0 : M ≠ 0 := by
+    intro hz
+    apply h0
+    have e : h = S⁻¹ * M * S⁻¹ := by
+      simp only [M, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul S hSi, Matrix.one_mul]
+      rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv S hSi, Matrix.mul_one]
+    rw [e, hz]; simp
+  have htr : (M * M).trace = ∑ i, ∑ j, M i j ^ 2 := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    have : M j i = M i j := by have := congr_fun (congr_fun hM i) j; simpa using this
+    rw [this]; ring
+  have hpos : 0 < (M * M).trace := by
+    rw [htr]
+    obtain ⟨i, j, hij⟩ : ∃ i j, M i j ≠ 0 := by
+      by_contra hc; push Not at hc; exact hM0 (Matrix.ext hc)
+    have hle : M i j ^ 2 ≤ ∑ j, M i j ^ 2 :=
+      Finset.single_le_sum (f := fun j => M i j ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+    have hle2 : ∑ j, M i j ^ 2 ≤ ∑ i, ∑ j, M i j ^ 2 :=
+      Finset.single_le_sum (f := fun i => ∑ j, M i j ^ 2)
+        (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+    have := pow_pos (abs_pos.mpr hij) 2
+    rw [sq_abs] at this; linarith
+  have := sq_nonneg M.trace
+  positivity
 
 end QEG.PaperIV
