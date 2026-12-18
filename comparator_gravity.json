@@ -235,7 +235,8 @@
     "QEG.Gravity.DirectStability.canonical_carrier",
     "QEG.Gravity.CoeffSource.beta0_range",
     "QEG.Gravity.CoeffSource.coeff_constant",
-    "QEG.Gravity.CoeffSource.canonical_coeff_carrier"
+    "QEG.Gravity.CoeffSource.canonical_coeff_carrier",
+    "QEG.Gravity.CoeffSource.drift_window"
   ],
   "definition_names": [],
   "permitted_axioms": [
