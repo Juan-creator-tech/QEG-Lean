@@ -652,3 +652,29 @@ Module `QEG/PaperV/SupplementV.lean`.
 | Supp. Prop., second-order quartic block beta | `quarticTensor`, `quartic_tensor_potential`, `deltaQuartic`, `quartic_beta`, `quartic_beta_sign` |
 | Supp. Thm., unique massless TT representation (mode count, retained trace level) | `tt_mode_count`, `retained_trace_gap` |
 | Supp. Lemma, exact spatial–temporal factorization | `spatial_temporal_split`, `temporal_gap` |
+
+## Paper IV (first block): nonlinear carrier and the populated charged plane
+
+Modules `QEG/PaperIV/Carrier.lean`, `QEG/PaperIV/ChargedPlane.lean`, `QEG/PaperIV/Topology.lean`.
+
+| Paper IV | Lean |
+|---|---|
+| Lemma, congruence invariants of a single positive form are constant | `posDef_factor`, `congruence_invariant_const` |
+| Prop., complete isotropic scalar invariants (scaling, reversal) | `inv1`, `inv2`, `inv3`, `tracefree`, `invariants_scaling` |
+| Thm., stored quartic of the generated record at finite strain | `strain_record_homogeneous` |
+| Prop., the `(9,6,1)` source quartic and its Hessian | `source_ray`, `source_quartic_hessian`, `source_quartic_posdef` |
+| Prop., chain rule, Schur complement and mixed vertices (ii), (iii) | `schur_completed_square`, `polarization_vertex` |
+| Lemma, the weight-two plane and its exact norm | `wS`, `rotZ`, `weight_two_plane` |
+| Lemma, exact quartic storage on the source plane | `plane_storage` |
+| Prop., trace coordinate in the affine marked chart | `plane_logdet`, `plane_affine_posdef` |
+| Thm., phase moment, charge lattice and flux (i), (ii) | `phase_moment` |
+| Prop., Gauss variational principle (radial charge) | `gauss_radial` |
+| Thm., prescribed-norm multiplier and completed square | `prescribed_norm`, `prescribed_norm_curvature` |
+| Prop., logarithmic cost of an unscreened winding | `unscreened_log` |
+| Prop., radial and vector masses; Lemma, critical-coupling criterion | `critical_coupling` |
+| Thm., vacuum masses and the global Bogomolny completion | `bogomolny_potential`, `bogomolny_gradient`, `bps_condition` |
+| Cor., charge conjugation | `charge_conjugation` |
+| Lemma, relative energy on the prescribed-norm shell | `shell_relative_energy` |
+| Thm., norm deficit of a critical vortex (scaling) | `norm_deficit_scaling` |
+| Prop., the orbit of an unoriented axis | `director_charged_coordinate` |
+| Lemma, flat unitary characters of a `ℤ₂` fundamental group | `z2_characters` |

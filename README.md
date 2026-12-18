@@ -49,6 +49,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   `Principle/GlobalSubstrate`). Economy is read on its stages and selects the noncommutative
   product with `ħ ≠ 0` as the primitive realization; the homogeneity of the symbols comes from
   its scale sector (`Principle/EconomyForced`, `Principle/ScaleSector`).
+- `QEG/PaperIV/` — Paper IV (first block): congruence invariants and finite-strain invariants,
+  the `(9,6,1)` source quartic and its Hessian, Schur reduction and polarization, the weight-two
+  charged plane (norm, rotation, `log det`), the prescribed-norm completed square, the
+  Abelian–Higgs masses and critical coupling, the Bogomolny completion, charge conjugation,
+  and the flat `ℤ₂` characters of the director orbit.
 - `QEG/PaperV/` — Paper V: the dimensional chart, the finite-resolution
   kinematics (refinement invariance, integral resolved action, fourth-jet projector, time charts,
   frame similarity, blocking pole), the vacuum and thermal laws (Casimir with `ζ(-3)`,

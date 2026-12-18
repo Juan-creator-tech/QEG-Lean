@@ -207,5 +207,8 @@ public import QEG.PaperV.SupplementII
 public import QEG.PaperV.SupplementIII
 public import QEG.PaperV.SupplementIV
 public import QEG.PaperV.SupplementV
+public import QEG.PaperIV.Carrier
+public import QEG.PaperIV.ChargedPlane
+public import QEG.PaperIV.Topology
 
 @[expose] public section
