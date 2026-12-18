@@ -1381,3 +1381,17 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.mass_growth
 #print axioms QEG.PaperV.irrelevant_recursion
 #print axioms QEG.PaperV.mixing_factor
+#print axioms QEG.PaperV.feshbach_nested
+#print axioms QEG.PaperV.feshbach_gauge
+#print axioms QEG.PaperV.radW_partials
+#print axioms QEG.PaperV.radial_hessian_floor
+#print axioms QEG.PaperV.directional_hessian_floor
+#print axioms QEG.PaperV.hasSum_alt_zeta_two
+#print axioms QEG.PaperV.chiPlus_series
+#print axioms QEG.PaperV.chiPlus_integral
+#print axioms QEG.PaperV.chi_plus_zero
+#print axioms QEG.PaperV.si_cell_representative
+#print axioms QEG.PaperV.shear_hessian_matching
+#print axioms QEG.PaperV.oriented_amplitude
+#print axioms QEG.PaperV.maxwell_triples
+#print axioms QEG.PaperV.einstein_pole_gap

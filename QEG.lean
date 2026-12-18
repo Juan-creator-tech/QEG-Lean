@@ -205,5 +205,6 @@ public import QEG.PaperV.Metrology
 public import QEG.PaperV.SupplementI
 public import QEG.PaperV.SupplementII
 public import QEG.PaperV.SupplementIII
+public import QEG.PaperV.SupplementIV
 
 @[expose] public section

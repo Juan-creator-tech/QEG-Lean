@@ -625,3 +625,18 @@ Module `QEG/PaperV/SupplementIII.lean`.
 | Supp. Prop., collapsed-dimensional covariance of the causal cell | `collapsed_covariance` |
 | Supp. Prop., coercivity of the full trace–shear potential | `fullV_coercive` |
 | Supp. Thm., uniform iteration and Einstein attraction (i), (v) | `mass_growth`, `irrelevant_recursion`, `mixing_factor` |
+
+## Paper V (fifth block): Supplemental Material, fourth block
+
+Module `QEG/PaperV/SupplementIV.lean`.
+
+| Paper V | Lean |
+|---|---|
+| Supp. Lemma, exact spectral, symmetry, and nesting properties (iii) gauge preservation, (iv) nested blocking | `feshbach_gauge`, `feshbach_nested` |
+| Supp. Prop., exact local Hessian and local admissibility | `radW_partials`, `radial_hessian_floor`, `directional_hessian_floor` |
+| Supp. Prop., equilibrium asymmetry ratio: `χ₊(0) = 1/6` | `hasSum_alt_zeta_two`, `chiPlus_series`, `chiPlus_integral`, `chi_plus_zero` |
+| Supp. Prop., SI representative of the causal cell (`ℓ_UV`, `ħ_bulk`, `E_*`) | `si_cell_representative` |
+| Supp. Cor., shear Hessian and cosmological curvature (`1/(16πGc)`) | `shear_hessian_matching` |
+| Supp. Cor., oriented fine-structure amplitude of one primitive record | `oriented_amplitude` |
+| Supp. Cor., localized and returned Maxwell triples | `maxwell_triples` |
+| Supp. Cor., finite Einstein-pole data (physical gap) | `einstein_pole_gap` |
