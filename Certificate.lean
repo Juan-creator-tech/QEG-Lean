@@ -1954,3 +1954,26 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.LightFlavour.nucleon_scale
 #print axioms QEG.PaperV.MoveStrength.strength_ne_zero
 #print axioms QEG.PaperV.MoveStrength.multi_record_small
+
+-- v1.52.0: Paper V record amplitude, action descendants (on Paper IV closures), activation and
+-- expansion rate, memory pole, scalar port, glued amplitude rank
+#print axioms QEG.PaperV.RecordAmplitude.readout_unique
+#print axioms QEG.PaperV.RecordAmplitude.pure_sector
+#print axioms QEG.PaperV.RecordAmplitude.record_amplitude
+#print axioms QEG.PaperV.ActionDescendants.chart_invariance
+#print axioms QEG.PaperV.ActionDescendants.electron_relation
+#print axioms QEG.PaperV.ActionDescendants.cavity_relation
+#print axioms QEG.PaperV.ActionDescendants.descendant_ratio
+#print axioms QEG.PaperV.ActionDescendants.port_norm
+#print axioms QEG.PaperV.ActionDescendants.localized_coupling
+#print axioms QEG.PaperV.ActionDescendants.quartic_coupling
+#print axioms QEG.PaperV.Activation.readout_window
+#print axioms QEG.PaperV.Activation.negative_excluded
+#print axioms QEG.PaperV.Activation.unnormalized_excluded
+#print axioms QEG.PaperV.Activation.growth_coupling
+#print axioms QEG.PaperV.Activation.expansion_rate
+#print axioms QEG.PaperV.Activation.chi_squares
+#print axioms QEG.PaperV.Activation.memory_pole
+#print axioms QEG.PaperV.Activation.memory_frequency
+#print axioms QEG.PaperV.Activation.memory_frequency_value
+#print axioms QEG.PaperV.Gluing.glued_rank

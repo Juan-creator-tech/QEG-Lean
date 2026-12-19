@@ -264,6 +264,10 @@ public import QEG.PaperV.TransitionCount
 public import QEG.PaperV.ConstraintInvariance
 public import QEG.PaperV.UnitWeights
 public import QEG.PaperV.MoveStrength
+public import QEG.PaperV.Gluing
+public import QEG.PaperV.Activation
+public import QEG.PaperV.ActionDescendants
+public import QEG.PaperV.RecordAmplitude
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 

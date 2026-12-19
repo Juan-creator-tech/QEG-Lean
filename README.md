@@ -133,6 +133,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   hierarchy `(R_p/R_e)⁴ = 3/(10πα²F_L)` and the electroweak core values on the nucleon scale.
 - `QEG/PaperIV/MixedMetric.lean` — the mixed metric–phase response of the Maxwell action
   (variation of `f♯`, no Christoffel term, zero response to conformal variations).
+- `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
+  `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
+  element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
+  scalar port); the activation readout window, growth coupling, memory pole and expansion rate; the
+  rank of the glued carrier amplitude.
 - `QEG/PaperV/MoveStrength.lean` — the strength of the connectivity moves selected by the reading
   rules: `N_Δ^t (8πα³)^h κ_g^τ g^p`, unit strength of each quantum from the forced unit weight.
 - `QEG/PaperV/UnitWeights.lean` — the unit comparison weights of the vacuum cell built on the
