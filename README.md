@@ -169,6 +169,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   the separation density of a ball (`⟨1/u⟩ = 6/(5r)`, pair energy `(3/5)GM²/r`), the common resolvent
   and the metrological invariance of descendant ratios; the fixed-charge Gauss projection of Paper IV
   is in `LatticeAndVortex`.
+- `QEG/PaperV/Admissibility.lean` — the two-cell quartic bound, the inner Hessian admissibility
+  regions (`η < 1/2`, `η ≤ 1/3`, contraction `≤ 1/2`), the relative determinant `Π(1 + δ_a)`, the
+  passive bound and the Feshbach reconstruction of the retained resolvent.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,

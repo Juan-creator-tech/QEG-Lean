@@ -2109,3 +2109,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.BlockFlow.ratio_invariant
 #print axioms QEG.PaperIV.LatticeAndVortex.gauss_projection
 #print axioms QEG.PaperIV.LatticeAndVortex.gauss_unique
+#print axioms QEG.PaperV.Admissibility.two_cell_quartic
+#print axioms QEG.PaperV.Admissibility.quadratic_part_bound
+#print axioms QEG.PaperV.Admissibility.admissibility
+#print axioms QEG.PaperV.Admissibility.relative_determinant
+#print axioms QEG.PaperV.Admissibility.passive_bound
+#print axioms QEG.PaperV.Admissibility.feshbach_retained
