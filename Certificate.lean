@@ -2085,3 +2085,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.LeptonTests.ground_closure_coefficient
 #print axioms QEG.PaperIV.FrameAndWorldsheet.worldsheet_mode
 #print axioms QEG.PaperIV.FrameAndWorldsheet.projector_parallel
+#print axioms QEG.PaperIV.IncidenceAndFrames.incidence_dim
+#print axioms QEG.PaperIV.IncidenceAndFrames.uniform_mean
+#print axioms QEG.PaperIV.IncidenceAndFrames.orbit_haar
+#print axioms QEG.PaperIV.IncidenceAndFrames.frame_change
+#print axioms QEG.PaperIV.IncidenceAndFrames.cube_coupling
+#print axioms QEG.PaperIV.IncidenceAndFrames.onshell_angle
+#print axioms QEG.PaperIV.IncidenceAndFrames.spectral_moments

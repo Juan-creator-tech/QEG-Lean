@@ -158,6 +158,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   lepton characters (envelope slope, electron coefficient `1/(18π)` exactly when `R₀ = 0`, the muon
   gate `L(0) = 0, L' = 4/5, L'' = 2`, the tau gate and `L_τ'' = −1/(108π²)`, relative slopes and
   normalizations `3/2`, `8π`), worldsheet zero modes and the parallel spatial projector.
+- `QEG/PaperIV/IncidenceAndFrames.lean` — the electron incidence space (dimension `18`, uniform
+  `S₁₈`-invariant mean, Haar normalization `dϑ/π`), frame changes of the projected connection, the
+  cube coupling `e_ph² = 4πα`, the on-shell angle and the spectral moments of a memory direction.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
