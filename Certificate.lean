@@ -1920,3 +1920,37 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.NeutralDescendant.invariant_projector
 #print axioms QEG.PaperIV.NeutralDescendant.neutrino_mass
 #print axioms QEG.PaperIV.NeutralDescendant.neutral_alternatives
+
+-- v1.51.0: nucleonic cavity; light flavours, isostasy, nucleon scale; cogenesis moves
+#print axioms QEG.PaperIV.NucleonCavity.orbit_character
+#print axioms QEG.PaperIV.NucleonCavity.mixed_terms
+#print axioms QEG.PaperIV.NucleonCavity.cubic_characters
+#print axioms QEG.PaperIV.NucleonCavity.shell_pullback
+#print axioms QEG.PaperIV.NucleonCavity.q3_expansion
+#print axioms QEG.PaperIV.NucleonCavity.gamma_reduction
+#print axioms QEG.PaperIV.NucleonCavity.cavity_dressing
+#print axioms QEG.PaperIV.NucleonCavity.cavity_scale
+#print axioms QEG.PaperIV.NucleonCavity.haar_mean
+#print axioms QEG.PaperIV.NucleonCavity.scale_alternatives
+#print axioms QEG.PaperIV.NucleonCavity.nucleon_electron_ratio
+#print axioms QEG.PaperIV.NucleonCavity.stabilizer_multiplicities
+#print axioms QEG.PaperIV.NucleonCavity.q3_single_mode
+#print axioms QEG.PaperIV.NucleonCavity.cubic_invariant
+#print axioms QEG.PaperIV.NucleonCavity.cubic_mean_zero
+#print axioms QEG.PaperIV.NucleonCavity.depth_cancels
+#print axioms QEG.PaperIV.LightFlavour.cell_stiffness
+#print axioms QEG.PaperIV.LightFlavour.down_mass
+#print axioms QEG.PaperIV.LightFlavour.stiffness_alternatives
+#print axioms QEG.PaperIV.LightFlavour.weight_alternatives
+#print axioms QEG.PaperIV.LightFlavour.leading_ratio
+#print axioms QEG.PaperIV.LightFlavour.impedance_inverse
+#print axioms QEG.PaperIV.LightFlavour.equal_pressure
+#print axioms QEG.PaperIV.LightFlavour.isostatic_ratio
+#print axioms QEG.PaperIV.LightFlavour.longitudinal_compliance
+#print axioms QEG.PaperIV.LightFlavour.fourth_root_slope
+#print axioms QEG.PaperIV.LightFlavour.uniform_ball_msr
+#print axioms QEG.PaperIV.LightFlavour.proton_core_radius
+#print axioms QEG.PaperIV.LightFlavour.interchanged_ratio
+#print axioms QEG.PaperIV.LightFlavour.nucleon_scale
+#print axioms QEG.PaperV.MoveStrength.strength_ne_zero
+#print axioms QEG.PaperV.MoveStrength.multi_record_small

@@ -127,6 +127,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/ElectronSector.lean`, `QEG/PaperIV/NeutralDescendant.lean` — the electron ground
   closure (boundary datum, two pair orbits, `D_e = 1 + α/(18π) + α²/(162π²)`, order-zero weight
   `18/5`, electron–action relation) and the neutral descendant (`m_ν = ¼m_eα³(1 + α)`).
+- `QEG/PaperIV/NucleonCavity.lean`, `QEG/PaperIV/LightFlavour.lean` — the nucleonic cavity (orbit
+  character `e^{2πα}`, `γ_N = -21`, order-zero scale `ħc/(2π²ℓ_ap)`, axial-core exchange and returned
+  depth) and the light flavours (`g = e^{9α}`, `m_d = (2/3)αm_N e^{9α/2}`), the isostatic size
+  hierarchy `(R_p/R_e)⁴ = 3/(10πα²F_L)` and the electroweak core values on the nucleon scale.
 - `QEG/PaperIV/MixedMetric.lean` — the mixed metric–phase response of the Maxwell action
   (variation of `f♯`, no Christoffel term, zero response to conformal variations).
 - `QEG/PaperV/MoveStrength.lean` — the strength of the connectivity moves selected by the reading

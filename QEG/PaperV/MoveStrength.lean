@@ -15,7 +15,10 @@ product of the primitive factors it reads, each read once, by the reading rules 
   empty move and the primitive values `N_Δ`, `8πα³`, `κ_g`, `g` is `N_Δ^t (8πα³)^h κ_g^τ g^p`;
 * `record_value`, `photon_pair`: the record `8·πα³` (octant coefficient times torsional coefficient)
   and the photon pair `g² = 4πα`;
-* `record_ne_photon_pair`: a photon pair carrying a record in place of `g²` is excluded.
+* `record_ne_photon_pair`: a photon pair carrying a record in place of `g²` is excluded;
+* `strength_ne_zero`, `multi_record_suppressed`, `multi_record_small` (Prop. `prop:v63cogenesis`(i),
+  (iii)): every move has a nonzero kernel, and a transfer reading `k + 1` records is suppressed by
+  `(8πα³)^k`.
 -/
 
 @[expose] public section
@@ -86,5 +89,30 @@ theorem unit_quantum (hT : QEG.PaperIV.ChargedFactors.SphereTransitive) (k : ℕ
     (u : QEG.PaperIV.ChargedFactors.UnitInc) : W.w u = 1 := by
   have := (QEG.PaperIV.ChargedFactors.unit_incidence_forced hT k).2.2 W hW hc
   rw [this]
+
+/-! ### Connectivity moves of the cogenesis (Prop. `prop:v63cogenesis`) -/
+
+/-- **(i) Nonvanishing kernels**: the strength of every move is nonzero when the primitive factors
+(residue, record, TT coupling, photon coupling) are nonzero; a further vanishing factor would be a
+selection rule beyond the automorphisms. -/
+theorem strength_ne_zero {NΔ α κg g : ℝ} (h1 : NΔ ≠ 0) (h2 : α ≠ 0) (h3 : κg ≠ 0) (h4 : g ≠ 0)
+    (d : MoveData) : strength NΔ α κg g d ≠ 0 := by
+  have : 8 * π * α ^ 3 ≠ 0 := by have := pi_pos.ne'; positivity
+  unfold strength; positivity
+
+/-- **(iii) Multi-character transfers**: a transfer that reads `k ≥ 2` records (two different light
+characters, or a heavier one) has strength `(8πα³)^{k-1}` times that of a transfer of one light
+character, negligible when `8πα³ < 1`. -/
+theorem multi_record_suppressed {NΔ α κg g : ℝ} (t τ p k : ℕ) :
+    strength NΔ α κg g (t, k + 1, τ, p) =
+      (8 * π * α ^ 3) ^ k * strength NΔ α κg g (t, 1, τ, p) := by
+  unfold strength; ring
+
+theorem multi_record_small {NΔ α κg g : ℝ} (hr0 : 0 < 8 * π * α ^ 3) (hr : 8 * π * α ^ 3 < 1)
+    (t τ p k : ℕ) (hk : 1 ≤ k) (hpos : 0 < strength NΔ α κg g (t, 1, τ, p)) :
+    strength NΔ α κg g (t, k + 1, τ, p) < strength NΔ α κg g (t, 1, τ, p) := by
+  rw [multi_record_suppressed]
+  have : (8 * π * α ^ 3) ^ k < 1 := pow_lt_one₀ hr0.le hr (by omega)
+  nlinarith
 
 end QEG.PaperV.MoveStrength
