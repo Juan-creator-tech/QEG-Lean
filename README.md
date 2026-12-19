@@ -138,6 +138,11 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
   scalar port); the activation readout window, growth coupling, memory pole and expansion rate; the
   rank of the glued carrier amplitude.
+- `QEG/PaperV/PrincipalHamiltonian.lean`, `QEG/PaperV/FiniteSelfEnergy.lean`,
+  `QEG/PaperV/ConstitutiveCovariance.lean`, `QEG/PaperV/Icosahedron.lean` — the fixed principal
+  Hamiltonian with the forced on-site term of Paper IV, kernel composition and no-signalling; the
+  spectral form of the finite-cell self-energy; the Maxwell syzygies and the diagonal metrological
+  character; the three distances of the icosahedral shell.
 - `QEG/PaperV/MoveStrength.lean` — the strength of the connectivity moves selected by the reading
   rules: `N_Δ^t (8πα³)^h κ_g^τ g^p`, unit strength of each quantum from the forced unit weight.
 - `QEG/PaperV/UnitWeights.lean` — the unit comparison weights of the vacuum cell built on the

@@ -1977,3 +1977,20 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Activation.memory_frequency
 #print axioms QEG.PaperV.Activation.memory_frequency_value
 #print axioms QEG.PaperV.Gluing.glued_rank
+
+-- v1.53.0: Paper V principal Hamiltonian (forced on-site term), kernel composition, no-signalling,
+-- finite-cell self-energy, constitutive covariance, icosahedral distances
+#print axioms QEG.PaperV.PrincipalHamiltonian.onsite_term
+#print axioms QEG.PaperV.PrincipalHamiltonian.incidence_coefficient
+#print axioms QEG.PaperV.PrincipalHamiltonian.homogeneous_potential
+#print axioms QEG.PaperV.PrincipalHamiltonian.transfer_semigroup
+#print axioms QEG.PaperV.PrincipalHamiltonian.kernel_gluing
+#print axioms QEG.PaperV.PrincipalHamiltonian.no_signalling
+#print axioms QEG.PaperV.FiniteSelfEnergy.resolvent_sum
+#print axioms QEG.PaperV.FiniteSelfEnergy.selfenergy_spectral
+#print axioms QEG.PaperV.FiniteSelfEnergy.selfenergy_symmetric
+#print axioms QEG.PaperV.ConstitutiveCovariance.maxwell_syzygies
+#print axioms QEG.PaperV.ConstitutiveCovariance.character_diagonal
+#print axioms QEG.PaperV.ConstitutiveCovariance.gravity_from_Ke
+#print axioms QEG.PaperV.Icosahedron.three_distances
+#print axioms QEG.PaperV.Icosahedron.on_sphere

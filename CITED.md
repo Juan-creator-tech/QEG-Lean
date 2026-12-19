@@ -19,6 +19,7 @@ theorems are applied.
 | `QEG.Cited.JaffeTaubesSubunit` | Smooth finite-energy Bogomolny solutions with nonzero flux have `|Φ| < 1` everywhere | Jaffe–Taubes, Thm. III.8.1 (maximum principle) | `PaperIV.VortexEnergy.norm_below` |
 | `QEG.PaperIV.ChargedFactors.SphereTransitive` | `SO(3)` acts transitively on the unit sphere of `ℝ³` | standard (e.g. a rotation by `π` about `u + v`) | `PaperIV.ChargedFactors.unit_incidence_forced`, `PaperV.MoveStrength.unit_quantum` |
 | hypothesis `hinv` of `PaperIV.MixedMetric.raise_deriv` | `δ(G⁻¹) = -G⁻¹ h G⁻¹`; with Jacobi's formula `δμ_G = ½tr_G(h)μ_G` | standard matrix calculus | `PaperIV.MixedMetric.raise_deriv` |
+| Cohn–Kumar universal optimality | a sharp spherical code minimizes every completely monotone pair energy | Cohn–Kumar 2007 | `PaperV.Icosahedron` (three distances and `5`-design are proved) |
 | `QEG.Cited.JaffeTaubesDecay` | Bogomolny solutions approach the vacuum with every rate `1 - ε` | Jaffe–Taubes, Thm. III.8.1 | `Vortex.CriticalData.vortex_decay` |
 | `QEG.Cited.LiebRobinson` | `‖[τ_t^Λ(a), b]‖ ≤ 2‖a‖‖b‖|X| e^{-μ(d(X,Y) - (2J/μ)|t|)}` for uniformly quasilocal interactions | Lieb–Robinson, CMP 28 (1972); Nachtergaele–Ogata–Sims, J. Stat. Phys. 124 (2006), Thm. 2.1 | `PaperV.uniform_causal_locality` |
 | `QEG.Cited.ThermodynamicLimit` | The finite-region dynamics converge to a strongly continuous group of `*`-automorphisms | Bratteli–Robinson II, Thm. 6.2.11; Nachtergaele–Ogata–Sims 2006, Thm. 3.1 | `PaperV.thermodynamic_real_time_limit` |

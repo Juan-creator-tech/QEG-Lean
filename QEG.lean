@@ -265,6 +265,10 @@ public import QEG.PaperV.ConstraintInvariance
 public import QEG.PaperV.UnitWeights
 public import QEG.PaperV.MoveStrength
 public import QEG.PaperV.Gluing
+public import QEG.PaperV.Icosahedron
+public import QEG.PaperV.ConstitutiveCovariance
+public import QEG.PaperV.FiniteSelfEnergy
+public import QEG.PaperV.PrincipalHamiltonian
 public import QEG.PaperV.Activation
 public import QEG.PaperV.ActionDescendants
 public import QEG.PaperV.RecordAmplitude
