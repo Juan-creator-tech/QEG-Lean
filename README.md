@@ -140,6 +140,12 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   chart, Schur elimination, quartic feedback, pencil slope, constrained Hessian, moving Riesz port,
   effort matching and the one-elimination mixed response, the source record that fixes only the
   radius) and the prescribed-norm shell (multiplier, `8c₄⟨Y,h⟩²`, phase zero modes).
+- `QEG/PaperIV/ChargedJet.lean`, `QEG/PaperIV/TripletClasses.lean`, `QEG/PaperIV/GaugeAlgebra.lean` —
+  the charged jet (moving stored quartic `c₄/4`, Schur's lemma for the weight-one block, even
+  reduced energy, sign of the feedback, common cone `κ⁽⁰⁾ = κ_∥ = κ_Π`), the characteristic classes
+  of the triplet bundle (`w(E₃) = 1 + a + a²`, two `Pin⁻(3)` structures, no `Pin⁺(3)`, `w(Π) = 1 + a`)
+  and the gauge algebra (vanishing axial phase `θ̄ = 0` with every CKM matrix, `𝔰𝔲(3) = 𝔰𝔬(3) ⊕
+  i Sym₀`, the `U(2)` cocycle of the weak quotient).
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
