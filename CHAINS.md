@@ -1,0 +1,72 @@
+# Chains to the single principle
+
+Every result of the formalization hangs from the one postulate of Paper I, *there is exactly one
+substrate, prior to everything*. The postulate is the structure `QEG.Principle.SingleSubstrate`,
+whose clauses (a)–(f) are the clauses of Paper I's proposition on the consequences of the single
+substrate. There is one substrate, `QEG.Principle.qegSubstrate`. Its sectors are the aspects used
+across the papers, and its stages are read in each sector through `Sector.stage_eq`.
+
+The two roots are:
+
+* `QEG.Principle.single_substrate_master` (Papers I–III), at every stage of `qegSubstrate`. It
+  covers the Levi-Civita connection, the metric, the pair grade, one pole, the vacuum, `D = 4`, the
+  absence of a cosmological term, one action unit, the Born rule, the Haar gluing, the endpoint
+  `√(4π)` and the defect `15/16`.
+* `QEG.Principle.later_papers_master` (Papers IV–V), at every stage of the same substrate. It
+  covers the unit weights (P1), the primitive on-site potential, the one-generation census, the
+  principal on-site term, the vanishing of physical tensorial occupancy, the invariant projectors
+  and the pair grade of the record.
+
+## Kinds of link
+
+| Kind | Meaning |
+|---|---|
+| **F** | Forced or selected identification proved at the stages of `qegSubstrate`. |
+| **C** | Consumes an F result in Lean (import and use). |
+| **S** | Its principle hypothesis (invariance under rotations, directions, reversal, scale; physicality) is discharged by a sector of `qegSubstrate`. |
+| **B** | Its input is supplied by a bridge theorem from the principle. The bridges are: the symmetric Hessian `qeg_hessian_matrix` (from `qeg_metric`); the pair-grade record `qeg_record_quadratic`; the selector chart `log_chart_of_selector`; the constants derived in Papers I–III (`α_prim`, `K_Z`, `N_Δ`, `σ_C` in `ResidueForced`; `ħ` in `qeg_action_unit`; `√(4π)` in `qeg_endpoint`; `15/16` in `quarter_defect_selected`). The lemmas are stated for every such input, and the chain is their instantiation at the input the principle selects. |
+| **K** | Applicability of a cited classical theorem (`CITED.md`) to an object already reached by one of the other kinds. The chain enters through that object. |
+
+## Papers IV and V, module by module
+
+| Module | Kind | Anchor in the chain |
+|---|---|---|
+| PaperIV.ChargedFactors | F | `qeg_unit_incidence` |
+| PaperIV.LiteralCarrier | F | `qeg_onsite_weight` |
+| PaperIV.Volumetric | C | used by `onsite_forced` (rotation invariance at `sRet 3`) |
+| PaperIV.GenerationCensus | F | `qeg_census` |
+| PaperIV.NeutralDescendant | F, S | `qeg_invariant_projector` |
+| PaperIV.EnergyReduction | S, B | `qeg_tensor_scalar`, `qeg_no_tensorial_occupancy`; Schur, feedback and pencil on `qeg_hessian_matrix` |
+| PaperIV.LogStrain | B | `log_chart_of_selector`, `qeg_record_quadratic` |
+| PaperIV.ThermalChannel | B | `qeg_energy_decay` |
+| PaperIV.LatticeAndVortex | B, K | `qeg_gauss_projection`; plaquette term (Kogut–Susskind cited) |
+| PaperIV.IncidenceAndFrames | C | `ChargedFactors.invariant_weight_const`; frame changes on the rotation stage |
+| PaperIV.Isotropy | S | `qeg_isotropic_directions` (sector `sDir`) |
+| PaperIV.DirectorPlane | S | rotations of the transverse plane (`qeg_rotation_stage`) |
+| PaperIV.TripletClasses | S, K | director orbit of the rotation stage; Whitney and Pin criteria cited |
+| PaperIV.LineIdentification | B, K | unit-character line of Paper II; line classification cited |
+| PaperIV.ChargedJet | B | `qeg_hessian_matrix` (reduced Hessian, `H_yy`), weight-one `U(1)` of Paper II |
+| PaperIV.NormShell | B | constrained Hessian on `qeg_hessian_matrix` |
+| PaperIV.ScalarSector | B | Schur pencil of the symmetric carrier block |
+| PaperIV.WallAndSectors | B, K | sectors of the symmetric Hessian; heat-kernel `a₄` cited |
+| PaperIV.GeneralizedMasses, MatrixFunctions, SpectralCalculus, Carrier, Scalar, Supplement, Supplement2 | B | symmetric carrier Hessian `qeg_hessian_matrix` |
+| PaperIV.MarkedReading, Generations, Series, Numerics, PhotonSeries, ShadowRange | B | `α_prim` (`ResidueForced.alphaPrim_eq`, `alpha_window_structural`) |
+| PaperIV.ElectronSector, NucleonCavity, LightFlavour, LeptonTests | B, C | unit weights (`qeg_unit_incidence`), `α_prim`, `15/16`, `√(4π)` |
+| PaperIV.ChargedPlane, Shear, Spin, MassiveBranch, StoragePort, CubeGauss | B, S | quadratic action of the carrier (`qeg_metric`), rotations (`sRet`), cube endpoint (`qeg_endpoint`) |
+| PaperIV.MixedMetric | B | Maxwell action of the regional phase (Paper II) |
+| PaperIV.GaugeAlgebra | B | rigidity: an automorphism of the recorded data has equal chiral phases (Paper I Prop. 3.2(b), selector) |
+| PaperIV.Topology, Compact, Thermo, OneEnergy | B, S | one action (`qeg_metric`) and isotropy of space (`qeg_storage_domain`) |
+| PaperIV.CriticalVortex, LimitingFlux, VortexEnergy, RotorUniqueness, ChargedVacuum, ShapeModeClass, FrameAndWorldsheet | K | Abelian–Higgs vortex and ODE uniqueness, applied to the charged plane of the one action |
+| PaperIV.Yukawa3D, YukawaGreen, YukawaSelf | S, K | isotropic kernels of space (`qeg_storage_domain`); Green function cited |
+| PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
+| PaperV.MoveStrength | F | `qeg_unit_quantum` |
+| PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
+| PaperV.ActionDescendants | C | `ElectronSector.action_relation`, `NucleonCavity.cavity_scale` |
+| PaperV.RecordAmplitude, Gluing | B | Haar gluing `qeg_gluing`, record `8πα³` from `α_prim` |
+| PaperV.Admissibility, BlockFlow, FiniteEvolution, FiniteSelfEnergy, ConstraintInvariance, CubeBlock, RelativeForm, UV, FastGap, WindowMargin, SupplementI–V | B | symmetric carrier Hessian `qeg_hessian_matrix`; first-block constants from `ResidueForced` |
+| PaperV.OperatorDynamics, Quasilocality, TransitionCount | K | self-adjointness and Lieb–Robinson bounds cited, applied to the Hamiltonian of the one action |
+| PaperV.Metrology, Certified, Resolution, DarkSector, Phenomenology, Cosmology, Activation, ConstitutiveCovariance, Icosahedron | B, K | `ħ` (`qeg_action_unit`), `α_prim`, the gravity chain (`QEG.Gravity`); Cohn–Kumar cited |
+
+The F, C and S links, and the B links listed in `LaterChains`, are theorems in Lean. The other B
+links are instantiations of statements that hold for every input of the stated kind, at the input
+the principle selects. The K links rest on the classical theorems listed in `CITED.md`.

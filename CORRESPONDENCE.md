@@ -920,3 +920,17 @@ Module `QEG/PaperV/Certified.lean`.
 | Cor., energetic robustness without a chosen packing potential | `Icosahedron.vert`, `d2`, `three_distances`, `on_sphere`, `golden` (module `Icosahedron`) |
 | Supp. Prop., unit comparison weights | `UnitWeights.carrier_weights`, `record_weights`, `kappa_ray`, `kappa_unit_iff`, `volume_term_second`, `record_ne_volume` (module `UnitWeights`), `QEG.PaperIV.LiteralCarrier.onsite_forced` |
 | Supp. Thm., single-carrier invariance of the fine-structure return | `QEG.Gravity.Alpha.atlas_multiplicities`, `QEG.Gravity.Alpha.source_ray`, `QEG.Gravity.QuarticBeta.beta_trace`, `tt_in_spatial_traceless`, `QEG.Gravity.Alpha.alpha_from_atlas` |
+
+## Papers IV and V on the one substrate
+
+| Statement | Lean |
+|---|---|
+| Master theorem of Papers IV and V at every stage of the one substrate | `QEG.Principle.later_papers_master` |
+| (P1) unit weights; primitive on-site potential; one-generation census; principal on-site term; unit quantum | `qeg_unit_incidence`, `qeg_onsite_weight`, `qeg_census`, `qeg_onsite_term`, `qeg_unit_quantum` |
+| Physical spatial tensors are scalar; no tensorial occupancy; invariant projectors | `Tens3`, `qeg_rotation_stage`, `qeg_tensor_scalar`, `qeg_no_tensorial_occupancy`, `qeg_invariant_projector` |
+| Pair grade of the record | `qeg_record_quadratic` |
+| Refinement semigroup and logarithmic chart from the selector clause | `refinement_of_selector`, `log_chart_of_selector` |
+| Symmetric Hessian supplied by the principle and its consumers | `form_matrix`, `qeg_hessian_matrix`, `qeg_energy_decay`, `qeg_gauss_projection` |
+
+The module-by-module map of the chains is `CHAINS.md`.
+
