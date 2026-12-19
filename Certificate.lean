@@ -2073,3 +2073,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.DirectorPlane.character_square
 #print axioms QEG.PaperIV.DirectorPlane.multiplier_null
 #print axioms QEG.PaperIV.DirectorPlane.antipodal_degree_three
+#print axioms QEG.PaperIV.LeptonTests.envelope_log
+#print axioms QEG.PaperIV.LeptonTests.electron_coefficient
+#print axioms QEG.PaperIV.LeptonTests.electron_profile
+#print axioms QEG.PaperIV.LeptonTests.muon_gate
+#print axioms QEG.PaperIV.LeptonTests.tau_gate
+#print axioms QEG.PaperIV.LeptonTests.tau_second_order
+#print axioms QEG.PaperIV.LeptonTests.rescaling_invariant
+#print axioms QEG.PaperIV.LeptonTests.relative_slope
+#print axioms QEG.PaperIV.LeptonTests.zeroth_order
+#print axioms QEG.PaperIV.LeptonTests.ground_closure_coefficient
+#print axioms QEG.PaperIV.FrameAndWorldsheet.worldsheet_mode
+#print axioms QEG.PaperIV.FrameAndWorldsheet.projector_parallel

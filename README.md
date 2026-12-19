@@ -154,6 +154,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   the lowered stationary radius, the gradient cost `jump²/ε` of a sharp wall, unmixed equivariant
   sectors, the Dynkin index `T(R) = 2` and the induced coupling; the director-plane monodromy
   (`T_π = diag(1,−1)`, `T_πI = −IT_π`) and the flat characters on `γ_π²` and null loops.
+- `QEG/PaperIV/LeptonTests.lean`, `QEG/PaperIV/FrameAndWorldsheet.lean` — the stationary tests of the
+  lepton characters (envelope slope, electron coefficient `1/(18π)` exactly when `R₀ = 0`, the muon
+  gate `L(0) = 0, L' = 4/5, L'' = 2`, the tau gate and `L_τ'' = −1/(108π²)`, relative slopes and
+  normalizations `3/2`, `8π`), worldsheet zero modes and the parallel spatial projector.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,

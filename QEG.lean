@@ -256,6 +256,8 @@ public import QEG.PaperIV.ThermalChannel
 public import QEG.PaperIV.ScalarSector
 public import QEG.PaperIV.WallAndSectors
 public import QEG.PaperIV.DirectorPlane
+public import QEG.PaperIV.LeptonTests
+public import QEG.PaperIV.FrameAndWorldsheet
 public import QEG.PaperIV.LightFlavour
 public import QEG.PaperIV.MassiveBranch
 public import QEG.PaperIV.GenerationCensus
