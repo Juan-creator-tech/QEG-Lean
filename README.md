@@ -161,6 +161,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/IncidenceAndFrames.lean` — the electron incidence space (dimension `18`, uniform
   `S₁₈`-invariant mean, Haar normalization `dϑ/π`), frame changes of the projected connection, the
   cube coupling `e_ph² = 4πα`, the on-shell angle and the spectral moments of a memory direction.
+- `QEG/PaperIV/LineIdentification.lean`, `QEG/PaperIV/LatticeAndVortex.lean` — the identification of
+  the polarization and phase lines (gauge shift `g⁻¹dg`, trivializing gauge and holonomy condition,
+  `w₁(Π) = w₁(P)` from the determinant character, the right action on links), the nonnegative and
+  gauge-invariant plaquette term, and the radial Hessian of the critical vortex.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,

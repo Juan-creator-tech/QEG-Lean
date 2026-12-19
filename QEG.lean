@@ -259,6 +259,8 @@ public import QEG.PaperIV.DirectorPlane
 public import QEG.PaperIV.LeptonTests
 public import QEG.PaperIV.FrameAndWorldsheet
 public import QEG.PaperIV.IncidenceAndFrames
+public import QEG.PaperIV.LineIdentification
+public import QEG.PaperIV.LatticeAndVortex
 public import QEG.PaperIV.LightFlavour
 public import QEG.PaperIV.MassiveBranch
 public import QEG.PaperIV.GenerationCensus

@@ -2092,3 +2092,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.IncidenceAndFrames.cube_coupling
 #print axioms QEG.PaperIV.IncidenceAndFrames.onshell_angle
 #print axioms QEG.PaperIV.IncidenceAndFrames.spectral_moments
+#print axioms QEG.PaperIV.LineIdentification.gauge_shift
+#print axioms QEG.PaperIV.LineIdentification.trivializing_gauge
+#print axioms QEG.PaperIV.LineIdentification.holonomy_condition
+#print axioms QEG.PaperIV.LineIdentification.tensor_det_character
+#print axioms QEG.PaperIV.LineIdentification.link_right_action
+#print axioms QEG.PaperIV.LatticeAndVortex.plaquette_nonneg
+#print axioms QEG.PaperIV.LatticeAndVortex.plaquette_gauge
+#print axioms QEG.PaperIV.LatticeAndVortex.radial_second_order
+#print axioms QEG.PaperIV.LatticeAndVortex.coupling_negative
