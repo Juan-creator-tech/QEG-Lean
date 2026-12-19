@@ -10,7 +10,9 @@ Supplemental Theorem `thm:kogutsusskind` and Proposition `prop:qegIVv27vortexoff
 * `plaquette_nonneg`, `plaquette_gauge`: the plaquette term `dim 𝒱 − Re tr W_p` is nonnegative and
   gauge invariant (Peter–Weyl and essential self-adjointness are cited);
 * `radial_second_order`, `coupling_negative`: the second-order parts of the radial energy and the
-  negative off-diagonal coupling `W = −2f(1 − β)/r` (the numerical eigenvalue `ω₁²` is not formalized).
+  negative off-diagonal coupling `W = −2f(1 − β)/r` (the numerical eigenvalue `ω₁²` is not formalized);
+* `gauss_projection`, `gauss_unique`: the fixed-charge Gauss projection is the unique minimizer
+  (finite realization; Newton's theorem for the tail is cited).
 -/
 
 @[expose] public section
@@ -70,5 +72,39 @@ theorem coupling_negative {f β r u : ℝ} (hf : 0 < f) (hβ : β < 1) (hr : 0 <
   have h : -(2 * f * (1 - β)) / r < 0 :=
     div_neg_of_neg_of_pos (by nlinarith) hr
   exact ⟨h, mul_ne_zero h.ne hu⟩
+
+end QEG.PaperIV.LatticeAndVortex
+
+namespace QEG.PaperIV.LatticeAndVortex
+open Matrix
+
+/-- **Unique fixed-charge Gauss projection** (Thm. `thm:qegIVR0IntrinsicGauss`), finite realization:
+with `A = W + C` symmetric (local weight plus Coulomb kernel) and `ρ_*` satisfying the stationary
+pair `Aρ_* = Λ1` with `1ᵀρ_* = Q`, every `ρ` of the same charge has
+`E(ρ) − E(ρ_*) = ½⟨ρ − ρ_*, A(ρ − ρ_*)⟩`, so `ρ_*` is the minimizer, unique when `A` is positive
+definite. -/
+theorem gauss_projection {n : Type*} [Fintype n] (A : Matrix n n ℝ) (hA : Aᵀ = A) {ρs : n → ℝ}
+    {Λ Q : ℝ} (hst : A *ᵥ ρs = fun _ => Λ) (hQ : ∑ i, ρs i = Q) (ρ : n → ℝ) (hρ : ∑ i, ρ i = Q) :
+    1 / 2 * (ρ ⬝ᵥ (A *ᵥ ρ)) - 1 / 2 * (ρs ⬝ᵥ (A *ᵥ ρs)) =
+      1 / 2 * ((ρ - ρs) ⬝ᵥ (A *ᵥ (ρ - ρs))) := by
+  have hsym : ρs ⬝ᵥ (A *ᵥ ρ) = ρ ⬝ᵥ (A *ᵥ ρs) := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, hA, dotProduct_comm]
+  have hcross : (ρ - ρs) ⬝ᵥ (A *ᵥ ρs) = 0 := by
+    rw [hst]
+    simp only [dotProduct, Pi.sub_apply]
+    rw [← Finset.sum_mul, Finset.sum_sub_distrib, hρ, hQ, sub_self, zero_mul]
+  have e : (ρ - ρs) ⬝ᵥ (A *ᵥ (ρ - ρs)) =
+      ρ ⬝ᵥ (A *ᵥ ρ) - ρs ⬝ᵥ (A *ᵥ ρs) - 2 * ((ρ - ρs) ⬝ᵥ (A *ᵥ ρs)) := by
+    simp only [mulVec_sub, dotProduct_sub, sub_dotProduct]
+    rw [hsym]; ring
+  rw [e, hcross]; ring
+
+/-- Uniqueness: with `A` positive definite the excess energy vanishes only at `ρ = ρ_*`. -/
+theorem gauss_unique {n : Type*} [Fintype n] (A : Matrix n n ℝ) (hA : A.PosDef) {ρ ρs : n → ℝ}
+    (h : (ρ - ρs) ⬝ᵥ (A *ᵥ (ρ - ρs)) = 0) : ρ = ρs := by
+  by_contra hne
+  have := hA.dotProduct_mulVec_pos (x := ρ - ρs) (sub_ne_zero.mpr hne)
+  rw [star_trivial, h] at this
+  exact lt_irrefl _ this
 
 end QEG.PaperIV.LatticeAndVortex

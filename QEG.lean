@@ -280,6 +280,7 @@ public import QEG.PaperV.ConstraintInvariance
 public import QEG.PaperV.UnitWeights
 public import QEG.PaperV.MoveStrength
 public import QEG.PaperV.Gluing
+public import QEG.PaperV.BlockFlow
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
 public import QEG.PaperV.FiniteSelfEnergy

@@ -2101,3 +2101,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.LatticeAndVortex.plaquette_gauge
 #print axioms QEG.PaperIV.LatticeAndVortex.radial_second_order
 #print axioms QEG.PaperIV.LatticeAndVortex.coupling_negative
+#print axioms QEG.PaperV.BlockFlow.two_step
+#print axioms QEG.PaperV.BlockFlow.pole_invariant
+#print axioms QEG.PaperV.BlockFlow.shear_scale_vanishes
+#print axioms QEG.PaperV.BlockFlow.separation_density
+#print axioms QEG.PaperV.BlockFlow.common_resolvent
+#print axioms QEG.PaperV.BlockFlow.ratio_invariant
+#print axioms QEG.PaperIV.LatticeAndVortex.gauss_projection
+#print axioms QEG.PaperIV.LatticeAndVortex.gauss_unique

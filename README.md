@@ -165,6 +165,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   the polarization and phase lines (gauge shift `g⁻¹dg`, trivializing gauge and holonomy condition,
   `w₁(Π) = w₁(P)` from the determinant character, the right action on links), the nonnegative and
   gauge-invariant plaquette term, and the radial Hessian of the critical vortex.
+- `QEG/PaperV/BlockFlow.lean` — two blocking steps to `O(γ²)`, the resolution-independent trace pole,
+  the separation density of a ball (`⟨1/u⟩ = 6/(5r)`, pair energy `(3/5)GM²/r`), the common resolvent
+  and the metrological invariance of descendant ratios; the fixed-charge Gauss projection of Paper IV
+  is in `LatticeAndVortex`.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
