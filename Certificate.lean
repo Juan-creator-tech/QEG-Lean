@@ -2047,3 +2047,17 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.GaugeAlgebra.su_decomposition
 #print axioms QEG.PaperIV.GaugeAlgebra.u2_cocycle
 #print axioms QEG.PaperIV.GaugeAlgebra.u2_kernel
+#print axioms QEG.PaperIV.ThermalChannel.ohmic_coefficient
+#print axioms QEG.PaperIV.ThermalChannel.gap_no_friction
+#print axioms QEG.PaperIV.ThermalChannel.eigenchannel_range
+#print axioms QEG.PaperIV.ThermalChannel.hasDerivAt_dotProduct
+#print axioms QEG.PaperIV.ThermalChannel.hasDerivAt_mulVec
+#print axioms QEG.PaperIV.ThermalChannel.energy_decay
+#print axioms QEG.PaperIV.ThermalChannel.entropy_production
+#print axioms QEG.PaperIV.ThermalChannel.gravithermal
+#print axioms QEG.PaperIV.ThermalChannel.first_order_check
+#print axioms QEG.PaperIV.ThermalChannel.single_elimination
+#print axioms QEG.PaperIV.ScalarSector.schur_pencil
+#print axioms QEG.PaperIV.ScalarSector.flux_lower
+#print axioms QEG.PaperIV.ScalarSector.core_energy
+#print axioms QEG.PaperIV.ScalarSector.neutral_covariant

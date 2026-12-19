@@ -146,6 +146,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   of the triplet bundle (`w(E₃) = 1 + a + a²`, two `Pin⁻(3)` structures, no `Pin⁺(3)`, `w(Π) = 1 + a`)
   and the gauge algebra (vanishing axial phase `θ̄ = 0` with every CKM matrix, `𝔰𝔲(3) = 𝔰𝔬(3) ⊕
   i Sym₀`, the `U(2)` cocycle of the weak quotient).
+- `QEG/PaperIV/ThermalChannel.lean`, `QEG/PaperIV/ScalarSector.lean` — the absorbing trace channel
+  (Ohmic coefficient of a square-root threshold, energy decay `-γ|∂ₜΘ|²`, reservoir entropy production,
+  `G_* = k_B c²α² R_{GΘ}`, single elimination of the returned cochain) and the scalar sector (Schur
+  pencil determinant, disk-core bound `∫B² ≥ Φ²/|D|`, neutral volume modulus).
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,

@@ -252,6 +252,8 @@ public import QEG.PaperIV.NormShell
 public import QEG.PaperIV.ChargedJet
 public import QEG.PaperIV.TripletClasses
 public import QEG.PaperIV.GaugeAlgebra
+public import QEG.PaperIV.ThermalChannel
+public import QEG.PaperIV.ScalarSector
 public import QEG.PaperIV.LightFlavour
 public import QEG.PaperIV.MassiveBranch
 public import QEG.PaperIV.GenerationCensus
