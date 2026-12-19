@@ -246,6 +246,9 @@ public import QEG.PaperIV.MixedMetric
 public import QEG.PaperIV.ElectronSector
 public import QEG.PaperIV.NeutralDescendant
 public import QEG.PaperIV.NucleonCavity
+public import QEG.PaperIV.EnergyReduction
+public import QEG.PaperIV.LogStrain
+public import QEG.PaperIV.NormShell
 public import QEG.PaperIV.LightFlavour
 public import QEG.PaperIV.MassiveBranch
 public import QEG.PaperIV.GenerationCensus

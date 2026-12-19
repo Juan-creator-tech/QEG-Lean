@@ -133,6 +133,13 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   hierarchy `(R_p/R_e)⁴ = 3/(10πα²F_L)` and the electroweak core values on the nucleon scale.
 - `QEG/PaperIV/MixedMetric.lean` — the mixed metric–phase response of the Maxwell action
   (variation of `f♯`, no Christoffel term, zero response to conformal variations).
+- `QEG/PaperIV/LogStrain.lean`, `QEG/PaperIV/EnergyReduction.lean`, `QEG/PaperIV/NormShell.lean` —
+  the finite-strain comparison chart (stage-independent refinement is a semigroup, hence
+  `exp(tA)`; the logarithmic strain by functional calculus, unique and exactly linear on the lines;
+  the record `I₁² + tr S²` homogeneous of degree two), the reduction of the primitive energy (marked
+  chart, Schur elimination, quartic feedback, pencil slope, constrained Hessian, moving Riesz port,
+  effort matching and the one-elimination mixed response, the source record that fixes only the
+  radius) and the prescribed-norm shell (multiplier, `8c₄⟨Y,h⟩²`, phase zero modes).
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
