@@ -2061,3 +2061,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ScalarSector.flux_lower
 #print axioms QEG.PaperIV.ScalarSector.core_energy
 #print axioms QEG.PaperIV.ScalarSector.neutral_covariant
+#print axioms QEG.PaperIV.WallAndSectors.wall_energy
+#print axioms QEG.PaperIV.WallAndSectors.wall_radius
+#print axioms QEG.PaperIV.WallAndSectors.jump_energy
+#print axioms QEG.PaperIV.WallAndSectors.sector_eigenvalues
+#print axioms QEG.PaperIV.WallAndSectors.dynkin_vector
+#print axioms QEG.PaperIV.WallAndSectors.induced_coupling
+#print axioms QEG.PaperIV.DirectorPlane.halfturn_action
+#print axioms QEG.PaperIV.DirectorPlane.quarterturn_action
+#print axioms QEG.PaperIV.DirectorPlane.monodromy_anticommutes
+#print axioms QEG.PaperIV.DirectorPlane.character_square
+#print axioms QEG.PaperIV.DirectorPlane.multiplier_null
+#print axioms QEG.PaperIV.DirectorPlane.antipodal_degree_three

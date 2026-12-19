@@ -150,6 +150,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   (Ohmic coefficient of a square-root threshold, energy decay `-γ|∂ₜΘ|²`, reservoir entropy production,
   `G_* = k_B c²α² R_{GΘ}`, single elimination of the returned cochain) and the scalar sector (Schur
   pencil determinant, disk-core bound `∫B² ≥ Φ²/|D|`, neutral volume modulus).
+- `QEG/PaperIV/WallAndSectors.lean`, `QEG/PaperIV/DirectorPlane.lean` — the smooth-wall energy and
+  the lowered stationary radius, the gradient cost `jump²/ε` of a sharp wall, unmixed equivariant
+  sectors, the Dynkin index `T(R) = 2` and the induced coupling; the director-plane monodromy
+  (`T_π = diag(1,−1)`, `T_πI = −IT_π`) and the flat characters on `γ_π²` and null loops.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
