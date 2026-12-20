@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import QEG.PaperIV.Thermo
 
 /-!
 # Paper V, Sections 6–11: vacuum, thermal and low-energy phenomenology
@@ -149,75 +150,28 @@ theorem emission_dispersion (μ c L FT : ℝ) (hc : c ≠ 0) (hL : L ≠ 0) :
 /-- `∫₀^∞ x³ e^{-a x} dx = 6/a⁴`. -/
 theorem moment_three (a : ℝ) (ha : 0 < a) :
     ∫ x in Ioi (0 : ℝ), x ^ 3 * exp (-(a * x)) = 6 / a ^ 4 := by
-  have h := integral_rpow_mul_exp_neg_mul_rpow (p := 1) (q := 3) (b := a) one_pos
-    (by norm_num) ha
-  have hcongr : ∫ x in Ioi (0 : ℝ), x ^ 3 * exp (-(a * x)) =
-      ∫ x in Ioi (0 : ℝ), x ^ (3 : ℝ) * exp (-a * x ^ (1 : ℝ)) := by
-    refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
-    simp only [rpow_one, neg_mul]
-    rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, rpow_natCast]
-  rw [hcongr, h]
-  have hG : Gamma ((3 + 1) / 1) = 6 := by
-    rw [show ((3 : ℝ) + 1) / 1 = (3 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial]
-    norm_num [Nat.factorial]
-  rw [hG, show (-(3 + 1) / 1 : ℝ) = ((-4 : ℤ) : ℝ) by norm_num, rpow_intCast]
-  rw [zpow_neg, zpow_ofNat]
-  field_simp
+  first
+  | exact QEG.PaperIV.moment_three
+  | apply QEG.PaperIV.moment_three <;> assumption
 
 theorem moment_three_integrable (a : ℝ) (ha : 0 < a) :
     IntegrableOn (fun x : ℝ => x ^ 3 * exp (-(a * x))) (Ioi 0) := by
-  have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := 3) (p := 1) (b := a) (by norm_num)
-    one_pos ha
-  refine h.congr_fun (fun x hx => ?_) measurableSet_Ioi
-  simp only [rpow_one, neg_mul]
-  rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, rpow_natCast]
+  first
+  | exact QEG.PaperIV.moment_three_integrable
+  | apply QEG.PaperIV.moment_three_integrable <;> assumption
 
 /-- The Bose series: `x³/(eˣ - 1) = ∑ₙ x³ e^{-(n+1)x}` for `x > 0`. -/
 theorem bose_series (x : ℝ) (hx : 0 < x) :
     ∑' n : ℕ, x ^ 3 * exp (-(((n : ℝ) + 1) * x)) = x ^ 3 / (exp x - 1) := by
-  have hr : exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hr0 : 0 ≤ exp (-x) := (exp_pos _).le
-  have hterm : ∀ n : ℕ, x ^ 3 * exp (-(((n : ℝ) + 1) * x)) = x ^ 3 * exp (-x) * exp (-x) ^ n := by
-    intro n
-    rw [← exp_natCast_mul, mul_assoc, ← exp_add]
-    congr 2; ring
-  simp only [hterm]
-  rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hr]
-  have hex : exp x - 1 ≠ 0 := by have := add_one_lt_exp hx.ne'; linarith
-  have h1 : 1 - exp (-x) ≠ 0 := by linarith
-  rw [exp_neg]
-  field_simp
+  first
+  | exact QEG.PaperIV.bose_series
+  | apply QEG.PaperIV.bose_series <;> assumption
 
 /-- **The Bose integral** `∫₀^∞ x³/(eˣ - 1) dx = π⁴/15`. -/
 theorem bose_integral : ∫ x in Ioi (0 : ℝ), x ^ 3 / (exp x - 1) = π ^ 4 / 15 := by
-  let F : ℕ → ℝ → ℝ := fun n x => x ^ 3 * exp (-(((n : ℝ) + 1) * x))
-  have hpos : ∀ n : ℕ, (0 : ℝ) < (n : ℝ) + 1 := fun n => by positivity
-  have hint : ∀ n, Integrable (F n) (volume.restrict (Ioi 0)) := fun n =>
-    moment_three_integrable _ (hpos n)
-  have hval : ∀ n, ∫ x in Ioi (0 : ℝ), F n x = 6 / ((n : ℝ) + 1) ^ 4 := fun n =>
-    moment_three _ (hpos n)
-  have hnorm : ∀ n, ∫ x in Ioi (0 : ℝ), ‖F n x‖ = 6 / ((n : ℝ) + 1) ^ 4 := by
-    intro n
-    rw [← hval n]
-    refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
-    have : 0 ≤ F n x := by
-      simp only [F]; exact mul_nonneg (pow_nonneg (le_of_lt hx) 3) (exp_pos _).le
-    exact Real.norm_of_nonneg this
-  have hz : HasSum (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 4) (π ^ 4 / 90) := by
-    have := (hasSum_nat_add_iff' 1).mpr hasSum_zeta_four
-    simpa using this
-  have hsum6 : HasSum (fun n : ℕ => 6 / ((n : ℝ) + 1) ^ 4) (6 * (π ^ 4 / 90)) := by
-    have := hz.mul_left 6
-    convert this using 1
-    funext n; ring
-  have hS : Summable fun n => ∫ x in Ioi (0 : ℝ), ‖F n x‖ := by
-    simp only [hnorm]; exact hsum6.summable
-  have hmain := hasSum_integral_of_summable_integral_norm hint hS
-  simp only [hval] at hmain
-  have heq : ∫ x in Ioi (0 : ℝ), (∑' n, F n x) = ∫ x in Ioi (0 : ℝ), x ^ 3 / (exp x - 1) :=
-    setIntegral_congr_fun measurableSet_Ioi fun x hx => bose_series x hx
-  rw [← heq, hmain.unique hsum6]
-  ring
+  first
+  | exact QEG.PaperIV.bose_integral
+  | apply QEG.PaperIV.bose_integral <;> assumption
 
 
 /-- The Planck spectral density `u_ω = ħ ω³/(π² c³) · 1/(e^{ħω/(k_B T)} - 1)`. -/

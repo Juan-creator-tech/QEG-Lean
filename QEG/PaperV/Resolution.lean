@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import QEG.PaperII.ScalingGluing
 
 /-!
 # Paper V, Sections 1 and 3: the dimensional chart and the finite-resolution kinematics
@@ -52,10 +53,9 @@ theorem coord_ratio (κ κ' : ℝ) (p : ℤ) {L L' : ℝ} (hL : L ≠ 0) (hL' : 
 
 theorem prod_zpow_sum {ι : Type*} (s : Finset ι) (a : ι → ℤ) {M : ℝ} (hM : M ≠ 0) :
     ∏ i ∈ s, M ^ a i = M ^ (∑ i ∈ s, a i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j t hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, zpow_add₀ hM]
+  first
+  | exact QEG.PaperII.Scaling.prod_zpow_eq_zpow_sum
+  | apply QEG.PaperII.Scaling.prod_zpow_eq_zpow_sum <;> assumption
 
 /-- (ii) A monomial relation `∏ Xᵢ^{eᵢ}` among coordinates whose total degree `∑ eᵢ pᵢ` is zero
 takes the same value in every chart. -/

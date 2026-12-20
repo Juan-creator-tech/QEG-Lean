@@ -3,17 +3,15 @@ module
 public import Mathlib
 public import QEG.PaperV.RGClosure
 public import QEG.Gravity.PoleConditions
+public import QEG.Gravity.RemainderTransfer
 
 /-!
 # Paper V: the higher-order remainder and the initial trace mass at the carrier point
 
-* `term`, `neumann`, `term_hasSum`: the fast resolvent as the Neumann series
-  `(h₀+v)⁻¹ = Σ_k (-gv)^k g`, so the second Feshbach term is `Σ_k T_k`, `T_k = b(-gv)^k gc`
-  (Supp. eq. `qegfastresolventseries`);
-* `term_bound`, `tail_bound`: each further insertion costs `‖gv‖`, and the terms with three or more
-  insertions sum to at most `𝔎ε²U/(1-ε)` (Supp. eqs. `qegfeshbachtermbound`, `qegalphaeta3`);
-* `eps1`, `eps1_window`, `eta_carrier`: at the carrier point `ε₁ = 54R₀²U₀𝔍₁ < 2.82·10⁻⁹³` and the
-  relative remainder `η = 18𝔎ε₁²/(1-ε₁) ≤ 10⁻¹²⁰` for `𝔎 ≤ 10³⁰`;
+* `eps1`, `eps1_window`, `eta_carrier`: at the carrier point `ε₁ = 54R₀²U₀𝔍₁ < 2.82·10⁻⁹³` with
+  `U₀ = 9γ₄` read from `gammaQEG_window`, and the relative remainder `η = 18𝔎ε₁²/(1-ε₁) ≤ 10⁻¹²⁰`
+  for `𝔎 ≤ 10³⁰` (`RemainderTransfer.eta3_carrier` at the window of the derived `γ₄`, with the
+  factor `18 = 2U₀/min u_i(0)` that turns the absolute bound into a relative one);
 * `trace_cell_mass`: the pole condition `4^{-n}μ_{τ,n} → 3ν` of the coefficient flow fixes the
   trace cell value, `μ_{τ,0} ≥ 6.5·10⁻⁵²` (Supp. Prop. `qeguvpoleconditions`(ii));
 * `master_flow_carrier_derived`: `master_flow_carrier_point` with `η` and `μ₀` derived.
@@ -24,76 +22,6 @@ open MeasureTheory Matrix Filter Topology
 @[expose] public section
 
 namespace QEG.PaperV.Feshbach
-
-variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
-
-/-- The `k`-th term of the second Feshbach term: `T_k = b(-gv)^k gc`. -/
-def term (b g v c : A) (k : ℕ) : A := b * (-(g * v)) ^ k * (g * c)
-
-/-- **Neumann series of the fast resolvent**: for `‖gv‖ < 1`, `Σ_k (-gv)^k = (1 + gv)⁻¹`. -/
-theorem neumann (g v : A) (h : ‖g * v‖ < 1) :
-    (∑' k : ℕ, (-(g * v)) ^ k) * (1 + g * v) = 1 ∧ (1 + g * v) * ∑' k : ℕ, (-(g * v)) ^ k = 1 := by
-  have h' : ‖-(g * v)‖ < 1 := by rwa [norm_neg]
-  have e1 := geom_series_mul_neg (-(g * v)) h'
-  have e2 := mul_neg_geom_series (-(g * v)) h'
-  rw [sub_neg_eq_add] at e1 e2
-  exact ⟨e1, e2⟩
-
-/-- **The second Feshbach term is the sum of the insertion terms**: `b(1+gv)⁻¹gc = Σ_k T_k`. -/
-theorem term_hasSum (b g v c : A) (h : ‖g * v‖ < 1) :
-    HasSum (term b g v c) (b * (∑' k : ℕ, (-(g * v)) ^ k) * (g * c)) := by
-  have h' : ‖-(g * v)‖ < 1 := by rwa [norm_neg]
-  have hs := (summable_geometric_of_norm_lt_one h').hasSum
-  exact ((hs.mul_left b).mul_right (g * c))
-
-/-- **Each further quartic insertion costs one factor `‖gv‖`** (Supp. eq. `qegfeshbachtermbound`):
-`|L(T_{k+1})| ≤ ‖L‖ ‖b‖ ‖gc‖ ‖gv‖^{k+1}`. -/
-theorem term_bound (L : A →L[ℝ] ℝ) (b g v c : A) (k : ℕ) :
-    |L (term b g v c (k + 1))| ≤ ‖L‖ * (‖b‖ * ‖g * c‖) * ‖g * v‖ ^ (k + 1) := by
-  have h1 : |L (term b g v c (k + 1))| ≤ ‖L‖ * ‖term b g v c (k + 1)‖ := by
-    rw [← Real.norm_eq_abs]; exact L.le_opNorm _
-  have h2 : ‖term b g v c (k + 1)‖ ≤ ‖b‖ * ‖g * v‖ ^ (k + 1) * ‖g * c‖ := by
-    unfold term
-    calc ‖b * (-(g * v)) ^ (k + 1) * (g * c)‖
-        ≤ ‖b * (-(g * v)) ^ (k + 1)‖ * ‖g * c‖ := norm_mul_le _ _
-      _ ≤ ‖b‖ * ‖(-(g * v)) ^ (k + 1)‖ * ‖g * c‖ := by gcongr; exact norm_mul_le _ _
-      _ ≤ ‖b‖ * ‖-(g * v)‖ ^ (k + 1) * ‖g * c‖ := by
-          gcongr; exact norm_pow_le' _ (Nat.succ_pos k)
-      _ = ‖b‖ * ‖g * v‖ ^ (k + 1) * ‖g * c‖ := by rw [norm_neg]
-  calc |L (term b g v c (k + 1))| ≤ ‖L‖ * ‖term b g v c (k + 1)‖ := h1
-    _ ≤ ‖L‖ * (‖b‖ * ‖g * v‖ ^ (k + 1) * ‖g * c‖) := by gcongr
-    _ = ‖L‖ * (‖b‖ * ‖g * c‖) * ‖g * v‖ ^ (k + 1) := by ring
-
-/-- **The degree-at-least-three remainder** (Supp. eq. `qegalphaeta3`): with `‖L‖ ≤ 𝔎`,
-`‖gv‖ ≤ ε < 1` and `‖b‖‖gc‖ ≤ εU`, the terms with three or more insertions are summable and
-`|Σ_{k≥1} L(T_k)| ≤ 𝔎 ε² U / (1 - ε)`. -/
-theorem tail_bound (L : A →L[ℝ] ℝ) (b g v c : A) (K ε U : ℝ) (hK : ‖L‖ ≤ K) (hε0 : 0 ≤ ε)
-    (hε1 : ε < 1) (hgv : ‖g * v‖ ≤ ε) (hbc : ‖b‖ * ‖g * c‖ ≤ ε * U) :
-    Summable (fun k => L (term b g v c (k + 1))) ∧
-      |∑' k, L (term b g v c (k + 1))| ≤ K * ε ^ 2 * U / (1 - ε) := by
-  have hU : 0 ≤ ε * U := le_trans (by positivity) hbc
-  have hK0 : 0 ≤ K := le_trans (norm_nonneg _) hK
-  have hgeo : Summable (fun k : ℕ => K * (ε * U) * ε ^ (k + 1)) := by
-    have := (summable_geometric_of_lt_one hε0 hε1).mul_left (K * (ε * U) * ε)
-    refine this.congr fun k => by ring
-  have hbd : ∀ k, ‖L (term b g v c (k + 1))‖ ≤ K * (ε * U) * ε ^ (k + 1) := by
-    intro k
-    rw [Real.norm_eq_abs]
-    refine (term_bound L b g v c k).trans ?_
-    have hp : ‖g * v‖ ^ (k + 1) ≤ ε ^ (k + 1) := pow_le_pow_left₀ (norm_nonneg _) hgv _
-    have : 0 ≤ ‖b‖ * ‖g * c‖ := by positivity
-    exact mul_le_mul (mul_le_mul hK hbc this hK0) hp (by positivity) (by positivity)
-  have hs : Summable (fun k => L (term b g v c (k + 1))) :=
-    Summable.of_norm_bounded hgeo hbd
-  refine ⟨hs, ?_⟩
-  rw [← Real.norm_eq_abs]
-  calc ‖∑' k, L (term b g v c (k + 1))‖ ≤ ∑' k, K * (ε * U) * ε ^ (k + 1) :=
-        tsum_of_norm_bounded hgeo.hasSum hbd
-    _ = K * ε ^ 2 * U / (1 - ε) := by
-        rw [show (fun k : ℕ => K * (ε * U) * ε ^ (k + 1)) = fun k => (K * (ε * U) * ε) * ε ^ k from
-          funext fun k => by ring, tsum_mul_left, tsum_geometric_of_lt_one hε0 hε1]
-        field_simp
-
 
 /-- The relative size of one quartic insertion at the carrier point,
 `ε₁ = 54 R₀² U₀ 𝔍₁` with `R₀ = 9`, `U₀ = 9γ₄`, `𝔍₁ = 7/512`. -/
@@ -167,16 +95,17 @@ namespace QEG.PaperV.Blocking
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-open QEG.PaperV.Feshbach in
+open QEG.PaperV.Feshbach QEG.Gravity.Feshbach in
 /-- **The RG closure at the carrier point with the remainder and the initial mass derived**: as
 `master_flow_carrier_point`, but the higher-order quartic remainder is the tail of the Feshbach
 resolvent series, `ρ_{i,n} = Σ_{k≥1} L_{i,n}(b(-gv)^k gc)`, with extraction norm `‖L‖ ≤ 𝔎`, one
-insertion `‖gv‖ ≤ ε₁` and vertex pair `‖b‖‖gc‖ ≤ ε₁U₀` (`U₀ = 9γ₄`); its relative bound
-`η = 18𝔎ε₁²/(1-ε₁) ≤ 10⁻¹²⁰` follows (`tail_bound`, `eta_carrier`). The initial trace mass is the
+insertion `‖g‖‖v‖ ≤ ε₁` and vertex pair `‖b‖ ≤ β`, `‖gc‖ ≤ ε₁γ_c` with `βγ_c ≤ U₀ = 9γ₄`; its
+relative bound `η = 18𝔎ε₁²/(1-ε₁) ≤ 10⁻¹²⁰` follows (`Gravity.Feshbach.feshbach_higher_order`,
+`eta_carrier`). The initial trace mass is the
 trace cell value fixed by the pole condition `4^{-n}μ_{τ,n} → 3ν` of the coefficient flow
 (`trace_cell_mass`). -/
 theorem master_flow_carrier_derived
-    {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+    {A : Type*} [NormedRing A] [CompleteSpace A] [NormOneClass A] [NormedAlgebra ℝ A]
     (u ρ : Fin 3 → ℕ → ℝ)
     (hu0 : u 0 0 = 9 * QEG.Principle.gammaQEG) (hu1 : u 1 0 = 6 * QEG.Principle.gammaQEG)
     (hu2 : u 2 0 = QEG.Principle.gammaQEG)
@@ -188,9 +117,10 @@ theorem master_flow_carrier_derived
     (hlim : Tendsto (fun n => (1 / 4 : ℝ) ^ n * y n) atTop
       (𝓝 (3 * QEG.Gravity.CarrierInputs.nu 299792458)))
     (L : Fin 3 → ℕ → A →L[ℝ] ℝ) (b g v c : ℕ → A) (K : ℝ) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
-    (hL : ∀ i n, ‖L i n‖ ≤ K) (hgv : ∀ n, ‖g n * v n‖ ≤ eps1)
-    (hbc : ∀ n, ‖b n‖ * ‖g n * c n‖ ≤ eps1 * (9 * QEG.Principle.gammaQEG))
-    (hρF : ∀ i n, ρ i n = ∑' k, L i n (term (b n) (g n) (v n) (c n) (k + 1)))
+    (hL : ∀ i n, ‖L i n‖ ≤ K) (β γc : ℝ) (hβ : 0 ≤ β) (hγc : 0 ≤ γc)
+    (hβγ : β * γc ≤ 9 * QEG.Principle.gammaQEG)
+    (hgv : ∀ n, ‖g n‖ * ‖v n‖ ≤ eps1) (hb : ∀ n, ‖b n‖ ≤ β) (hc : ∀ n, ‖g n * c n‖ ≤ eps1 * γc)
+    (hρF : ∀ i n, ρ i n = ∑' k : ℕ, L i n (b n * ((-(g n * v n)) ^ (k + 1) * g n) * c n))
     (hqstep : ∀ n,
       u 0 (n + 1) = u 0 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
         (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 0 0 / 6 + ρ 0 n ∧
@@ -229,17 +159,21 @@ theorem master_flow_carrier_derived
   have hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
       ∀ i, |ρ i n| ≤ 18 * K * eps1 ^ 2 / (1 - eps1) * u i n := by
     intro n hw i
-    obtain ⟨-, htail⟩ := tail_bound (L i n) (b n) (g n) (v n) (c n) K eps1 (9 * γ) (hL i n)
-      e0.le (by linarith) (hgv n) (hbc n)
+    obtain ⟨-, -, htail⟩ := feshbach_higher_order (L i n) (b n) (c n) (g n) (v n) β γc eps1 hβ hγc
+      e0.le (by linarith) (hgv n) (hb n) (hc n)
     rw [hρF i n]
     have hui : 9 * γ ≤ 18 * u i n := by
       have h1 := (hw i).1
       have : γ ≤ u i 0 := by fin_cases i <;> simp [hu0, hu1, hu2] <;> linarith
       linarith
     have hd : 0 < 1 - eps1 := by linarith
-    calc |∑' k, L i n (term (b n) (g n) (v n) (c n) (k + 1))|
-        ≤ K * eps1 ^ 2 * (9 * γ) / (1 - eps1) := htail
-      _ ≤ K * eps1 ^ 2 * (18 * u i n) / (1 - eps1) := by gcongr
+    have hLK : ‖L i n‖ * β * γc ≤ K * (9 * γ) := by
+      calc ‖L i n‖ * β * γc = ‖L i n‖ * (β * γc) := by ring
+        _ ≤ K * (9 * γ) := mul_le_mul (hL i n) hβγ (by positivity) hK0
+    calc |∑' k : ℕ, L i n (b n * ((-(g n * v n)) ^ (k + 1) * g n) * c n)|
+        ≤ ‖L i n‖ * β * γc * eps1 ^ 2 / (1 - eps1) := htail
+      _ ≤ K * (9 * γ) * eps1 ^ 2 / (1 - eps1) := by gcongr
+      _ ≤ K * (18 * u i n) * eps1 ^ 2 / (1 - eps1) := by gcongr
       _ = 18 * K * eps1 ^ 2 / (1 - eps1) * u i n := by ring
   exact master_flow_carrier_point u ρ _ η0 η1 hu0 hu1 hu2 κ hκ μ μS s hm hμ0 hρ hqstep Kp hKp0
     hKp K hK0 hK Pn hP Y hsum hW hflowB hs R J rk hrk hJdef G hR C hC hG

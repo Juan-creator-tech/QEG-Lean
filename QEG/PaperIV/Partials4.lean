@@ -33,8 +33,10 @@ theorem bordered_elimination {m n : Type*} [Fintype m] [Fintype n] [DecidableEq 
     (hBi : Bd * Bi = 1) (x : m → ℝ) (z : n → ℝ) :
     x ⬝ᵥ (Hxx *ᵥ x) + 2 * (x ⬝ᵥ (Px *ᵥ (-(Bi *ᵥ (Pxᵀ *ᵥ x)) + z))) +
         (-(Bi *ᵥ (Pxᵀ *ᵥ x)) + z) ⬝ᵥ (Bd *ᵥ (-(Bi *ᵥ (Pxᵀ *ᵥ x)) + z)) =
-      x ⬝ᵥ ((Hxx - Px * Bi * Pxᵀ) *ᵥ x) + z ⬝ᵥ (Bd *ᵥ z) :=
-  QEG.PaperIV.EnergyReduction.complete_square Hxx Px Bd Bi hB hBi x z
+      x ⬝ᵥ ((Hxx - Px * Bi * Pxᵀ) *ᵥ x) + z ⬝ᵥ (Bd *ᵥ z) := by
+  first
+  | exact QEG.PaperIV.EnergyReduction.complete_square
+  | apply QEG.PaperIV.EnergyReduction.complete_square <;> assumption
 
 /-! ## Perturbed Schur complement (Supp. Thm. 2842; Thm. `thm:qegIVv46oneActionJet`(ii)) -/
 

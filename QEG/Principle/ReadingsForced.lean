@@ -52,20 +52,14 @@ theorem act4_eq (A : Matrix ι ι ℝ) (R : ι → ι → ι → ι → ℝ) (a 
 
 theorem act4_act4 (A B : Matrix ι ι ℝ) (R : ι → ι → ι → ι → ℝ) :
     act4 A (act4 B R) = act4 (B * A) R := by
-  funext a b c d
-  rw [act4_eq, act4_eq]
-  simp only [act4_eq, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  have := sum4_prod (fun p => B y.1 p * A p a) (fun q => B y.2.1 q * A q b)
-    (fun r => B y.2.2.1 r * A r c) (fun s => B y.2.2.2 s * A s d)
-  simp only [Matrix.mul_apply]
-  rw [← this, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun x _ => by ring
+  first
+  | exact QEG.Connection.act4_comp
+  | apply QEG.Connection.act4_comp <;> assumption
 
 theorem act4_one (R : ι → ι → ι → ι → ℝ) : act4 (1 : Matrix ι ι ℝ) R = R := by
-  funext a b c d
-  simp [act4, Matrix.one_apply, ite_mul, Finset.sum_ite_eq']
+  first
+  | exact QEG.Connection.act4_one
+  | apply QEG.Connection.act4_one <;> assumption
 
 end Tensor4
 

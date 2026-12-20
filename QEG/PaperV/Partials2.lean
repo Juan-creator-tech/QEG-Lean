@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import QEG.PaperV.SupplementII
 public import QEG.PaperV.Admissibility
+public import QEG.PaperV.DarkSector
 
 /-!
 # Paper V: completion of partially formalized statements (second batch)
@@ -221,7 +222,9 @@ theorem character_relations :
     (![1, 1, 0] : Fin 3 → ZMod 2) = ![1, 0, 0] + ![0, 1, 0] ∧
     (![1, 1, 1] : Fin 3 → ZMod 2) = ![1, 0, 0] + ![0, 1, 0] + ![0, 0, 1] ∧
     (![1, 1, 0] : Fin 3 → ZMod 2) + ![1, 0, 1] + ![0, 1, 1] = 0 := by
-  refine ⟨?_, ?_, ?_⟩ <;> decide
+  first
+  | exact QEG.PaperV.character_sums
+  | apply QEG.PaperV.character_sums <;> assumption
 
 /-- **The primitive readout**: one whole Green residue `N_Δ = 1/(4π)` per light character gives
 `3N_Δ = 3/(4π)`; the alternatives (all of `N_Δ` in one character, `N_Δ/3` per character, one residue

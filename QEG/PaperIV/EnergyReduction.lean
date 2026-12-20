@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import QEG.PaperIV.NeutralDescendant
+public import QEG.Gravity.Consequences
 
 /-!
 # Paper IV: reduction of the primitive energy, the moving port and the source record
@@ -239,16 +240,9 @@ theorem equal_record (T : Matrix (Fin 3) (Fin 3) ℝ) (hT : T.trace = 0) (hT2 : 
 traceless one is zero; an `SO(3)`-equivariant traceless assignment of the invariant `Q_src` vanishes. -/
 theorem invariant_scalar (F : Matrix (Fin 3) (Fin 3) ℝ)
     (hinv : ∀ R ∈ specialOrthogonalGroup (Fin 3) ℝ, R * F * Rᵀ = F) : F = F 0 0 • 1 := by
-  have h1 := hinv S1 S1_SO; have h2 := hinv S2 S2_SO; have h3 := hinv Cy Cy_SO
-  have g1 := fun i j => congrFun (congrFun h1 i) j
-  have g2 := fun i j => congrFun (congrFun h2 i) j
-  have g3 := fun i j => congrFun (congrFun h3 i) j
-  simp only [S1, S2, Cy, Matrix.mul_apply, Fin.sum_univ_three, transpose_apply] at g1 g2 g3
-  have o01 := g1 0 1; have o02 := g1 0 2; have o10 := g1 1 0; have o20 := g1 2 0
-  have o12 := g2 1 2; have o21 := g2 2 1
-  have d0 := g3 0 0; have d1 := g3 1 1
-  simp at o01 o02 o10 o20 o12 o21 d0 d1
-  ext i j; fin_cases i <;> fin_cases j <;> simp <;> linarith
+  first
+  | exact QEG.Gravity.Consequences.rotation_invariant_scalar
+  | apply QEG.Gravity.Consequences.rotation_invariant_scalar <;> assumption
 
 theorem no_tensorial_occupancy (F : Matrix (Fin 3) (Fin 3) ℝ)
     (hinv : ∀ R ∈ specialOrthogonalGroup (Fin 3) ℝ, R * F * Rᵀ = F) (htr : F.trace = 0) : F = 0 := by

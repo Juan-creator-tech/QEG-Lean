@@ -368,8 +368,10 @@ characters agree near the identity are equal (`single_action_character`). Togeth
 theorem action_unit_overlap {ħA ħB : ℝ} (hA : ħA ≠ 0) (hB : ħB ≠ 0)
     (h : ∀ᶠ s : ℝ in nhds (0 : ℝ),
       Complex.exp ((Complex.I / ħA) * (s : ℂ)) = Complex.exp ((Complex.I / ħB) * (s : ℂ))) :
-    ħA = ħB :=
-  QEG.PaperII.Scaling.single_action_character hA hB h
+    ħA = ħB := by
+  first
+  | exact QEG.PaperII.Scaling.single_action_character
+  | apply QEG.PaperII.Scaling.single_action_character <;> assumption
 
 end ActionUnit
 

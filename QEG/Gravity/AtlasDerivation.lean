@@ -2,6 +2,7 @@ module
 
 public import QEG.Generation
 public import QEG.Gravity.AlphaStructure
+public import QEG.PaperIII.CubeCochain
 
 /-!
 # Quantum gravity, tanda 31: the tensor-product atlas of the primitive incidences (Paper III)
@@ -74,21 +75,9 @@ characters are an orthogonal basis of the functions on the cube, which are the t
 the functions on the three endpoint pairs. -/
 theorem walsh_orthogonal (σ τ : Fin 3 → Bool) :
     ∑ c, walsh σ c * walsh τ c = if σ = τ then 8 else 0 := by
-  have h1 : ∀ c : Fin 3 → Bool, walsh σ c * walsh τ c = ∏ i, (chi (σ i) (c i) * chi (τ i) (c i)) := by
-    intro c; rw [walsh_factor, walsh_factor, ← Finset.prod_mul_distrib]
-  simp only [h1]
-  rw [← Fintype.piFinset_univ]
-  have hps := Finset.prod_univ_sum (fun _ : Fin 3 => (univ : Finset Bool))
-    (fun i b => chi (σ i) b * chi (τ i) b)
-  rw [← hps]
-  simp only [chi_sum, Fin.prod_univ_three]
-  have hiff : σ = τ ↔ (σ 0 = τ 0 ∧ σ 1 = τ 1 ∧ σ 2 = τ 2) := by
-    constructor
-    · intro h; subst h; exact ⟨rfl, rfl, rfl⟩
-    · rintro ⟨h0, h1, h2⟩; funext i; fin_cases i <;> assumption
-  rw [if_congr hiff rfl rfl]
-  by_cases h0 : σ 0 = τ 0 <;> by_cases h1 : σ 1 = τ 1 <;> by_cases h2 : σ 2 = τ 2 <;>
-    simp [h0, h1, h2] <;> norm_num
+  first
+  | exact QEG.PaperIII.walsh_orthogonal
+  | apply QEG.PaperIII.walsh_orthogonal <;> assumption
 
 /-- **Primitive generator on the atlas.** With incidence coefficients `κᵢ` physical before the
 directions are distinguished, `Σᵢ κᵢ (w_σ(c) - w_σ(cⁱ)) = 2κ|σ| w_σ(c)`. -/

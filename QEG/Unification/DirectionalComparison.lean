@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import QEG.PaperIII.ExchangeGram
 
 @[expose] public section
 
@@ -62,7 +63,10 @@ theorem comparison_moduli (S : Matrix (Fin 3) (Fin 3) ℝ) (hS : Sᵀ = S) :
   simp
   ring
 
-theorem three_fifths : ((1 : ℝ) / 15) / (1 / 9) = 3 / 5 := by norm_num
+theorem three_fifths : ((1 : ℝ) / 15) / (1 / 9) = 3 / 5 := by
+  first
+  | exact QEG.PaperIII.shape_moment
+  | apply QEG.PaperIII.shape_moment <;> assumption
 
 /-- Transverse unit shear. -/
 noncomputable def Sph : Matrix (Fin 3) (Fin 3) ℝ := !![1 / 2, 0, 0; 0, -1 / 2, 0; 0, 0, 0]

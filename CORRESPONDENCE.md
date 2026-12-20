@@ -1196,6 +1196,12 @@ The module-by-module map of the chains is `CHAINS.md`.
 
 | Statement | Lean |
 |---|---|
-| Supp. eqs. `qegfastresolventseries`, `qegfeshbachtermbound`, `qegalphaeta3` | `term`, `neumann`, `term_hasSum`, `term_bound`, `tail_bound`, `eps1`, `eps1_window`, `eta_carrier` |
+| Supp. eqs. `qegfastresolventseries`, `qegfeshbachtermbound`, `qegalphaeta3` | `Gravity.Feshbach.resolvent_series`, `feshbach_higher_order` (tanda 23); at the window of the derived `γ₄`: `eps1`, `eps1_window`, `eta_carrier` |
 | Supp. Prop. `prop:qeguvpoleconditions`(ii): trace cell value | `trace_cell_mass` |
 | Supp. Thm. `thm:qeguvuniformattraction` at the carrier point | `master_flow_carrier_derived` |
+
+## Paper V: the shell factor from the zero-point energy (v1.94.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Prop. `prop:qeguvquarticbeta`, proof: shell factors as second-order energy denominators | `E2`, `zero_point_eq`, `E2'`, `hasDerivAt_E2`, `hasDerivAt_E2'`, `shell_term_second_order` |

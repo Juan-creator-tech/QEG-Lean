@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.VariableQuadraticField
 public import QEG.Unification.CurvedConservation
+public import QEG.PaperII.Currents
 
 @[expose] public section
 
@@ -71,9 +72,9 @@ theorem flux2_curved (s : X → ℝ) (W : Fin 4 → Fin 4 → X → ℝ)
   ring
 
 theorem dd_neg' (f : X → ℝ) (μ : Fin 4) (x : X) : dd (fun y => - f y) μ x = - dd f μ x := by
-  unfold dd
-  rw [show (fun y => - f y) = -f from rfl, fderiv_neg]
-  rfl
+  first
+  | exact QEG.PaperII.dd_neg
+  | apply QEG.PaperII.dd_neg <;> assumption
 
 theorem vEL_curved (s : X → ℝ) (W : Fin 4 → Fin 4 → X → ℝ)
     (hW : ∀ μ ν x, W μ ν x = W ν μ x) (J a : Fin 4 → X → ℝ) (ν : Fin 4) (x : X) :

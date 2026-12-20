@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import QEG.PaperIV.ElectronSector
 public import QEG.PaperIV.NucleonCavity
+public import QEG.PaperIV.OneEnergy
 
 /-!
 # Paper V, Supplement: the intrinsic action element and the correlated mass descendants
@@ -61,9 +62,9 @@ theorem cavity_relation {ħb c ℓ S α : ℝ} (hℓ : ℓ ≠ 0) (hS : S ≠ 0)
 /-- **Items 3–4, the dimensionless descendants**: every mass ratio cancels the common dimensional
 coordinate, so a pullback `λ > 0` of the action chart leaves it unchanged. -/
 theorem descendant_ratio {m₁ m₂ lam : ℝ} (hlam : lam ≠ 0) : (lam * m₁) / (lam * m₂) = m₁ / m₂ := by
-  rcases eq_or_ne m₂ 0 with h | h
-  · simp [h]
-  · field_simp
+  first
+  | exact QEG.PaperIV.OneEnergy.ratio_rescale
+  | apply QEG.PaperIV.OneEnergy.ratio_rescale <;> assumption
 
 /-! ### Scalar port of the saturating channel (Supp. Prop. `prop:qeguvscalarport`) -/
 

@@ -2,6 +2,7 @@ module
 
 public import QEG.Gravity.QuarticBeta
 public import QEG.Gravity.Remainder
+public import QEG.Foundations.LiebRobinson
 
 /-!
 # Quantum gravity, tanda 26: the one-insertion factor on the pair block (Paper V)
@@ -76,28 +77,9 @@ theorem lam_entry (utt uts uss U : ℝ) (h1 : 0 ≤ utt) (h2 : 0 ≤ uts) (h3 : 
 /-- **Powers and row sums.** -/
 theorem row_pow_bound {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) (ρ : ℝ)
     (hρ : 0 ≤ ρ) (hM : ∀ p, ∑ q, |M p q| ≤ ρ) : ∀ k : ℕ, ∀ p, ∑ q, |(M ^ k) p q| ≤ ρ ^ k := by
-  intro k
-  induction k with
-  | zero =>
-    intro p
-    simp only [pow_zero, Matrix.one_apply]
-    have : ∀ x, |(if p = x then (1 : ℝ) else 0)| = if p = x then 1 else 0 := by
-      intro x; split_ifs <;> simp
-    simp_rw [this]
-    simp
-  | succ k ih =>
-    intro p
-    rw [pow_succ']
-    calc ∑ q, |(M * M ^ k) p q| = ∑ q, |∑ r, M p r * (M ^ k) r q| := by
-          simp [Matrix.mul_apply]
-      _ ≤ ∑ q, ∑ r, |M p r| * |(M ^ k) r q| := by
-          gcongr with q
-          exact (abs_sum_le_sum_abs _ _).trans (by simp [abs_mul])
-      _ = ∑ r, |M p r| * ∑ q, |(M ^ k) r q| := by rw [sum_comm]; simp_rw [mul_sum]
-      _ ≤ ∑ r, |M p r| * ρ ^ k := by gcongr with r; exact ih r
-      _ = (∑ r, |M p r|) * ρ ^ k := by rw [sum_mul]
-      _ ≤ ρ * ρ ^ k := by gcongr; exact hM p
-      _ = ρ ^ (k + 1) := by ring
+  first
+  | exact QEG.Foundations.LiebRobinson.rowsum_pow
+  | apply QEG.Foundations.LiebRobinson.rowsum_pow <;> assumption
 
 /-- **Triple products.** -/
 theorem triple_bound {ι : Type*} [Fintype ι] (A B C : Matrix ι ι ℝ) (α β c : ℝ) (p q : ι)
