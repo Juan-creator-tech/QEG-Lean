@@ -283,6 +283,8 @@ public import QEG.PaperV.Gluing
 public import QEG.PaperV.BlockFlow
 public import QEG.PaperV.Admissibility
 public import QEG.Principle.LaterChains
+public import QEG.Principle.HessianChains
+public import QEG.Principle.AlphaChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
 public import QEG.PaperV.FiniteSelfEnergy

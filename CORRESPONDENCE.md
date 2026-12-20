@@ -931,6 +931,13 @@ Module `QEG/PaperV/Certified.lean`.
 | Pair grade of the record | `qeg_record_quadratic` |
 | Refinement semigroup and logarithmic chart from the selector clause | `refinement_of_selector`, `log_chart_of_selector` |
 | Symmetric Hessian supplied by the principle and its consumers | `form_matrix`, `qeg_hessian_matrix`, `qeg_energy_decay`, `qeg_gauss_projection` |
+| Hessian on any finite index set; retained–eliminated blocks | `form_matrix_idx`, `qeg_hessian_idx`, `qeg_hessian_blocks`, `symm_inverse` |
+| Energy reduction on the principle's Hessian (Schur elimination, quartic feedback, pencil slope, single elimination) | `qeg_energy_reduction` |
+| Feedback sign on the stable branch | `qeg_feedback_sign` |
+| Determinant factorization and Feshbach reconstruction | `qeg_feshbach` |
+| Sourced-energy minimum, two-source interaction, `det exp = exp tr`, symmetric Feshbach complement | `qeg_carrier_responses` |
+| Derived α and its window; side conditions | `alphaQEG`, `alphaQEG_window`, `alphaQEG_pos`, `alphaQEG_lt`, `alphaQEG_sq_small`, `alphaQEG_seven`, `record_unit_interval` |
+| α-dependent results of Papers IV and V at the derived α | `qeg_charged_factors`, `qeg_terminal_return`, `qeg_electron`, `qeg_nucleon_electron`, `qeg_light_flavour`, `qeg_tau_gate`, `qeg_core_readings`, `qeg_ew_matching`, `qeg_neutral`, `qeg_move_strength`, `qeg_action_descendants`, `qeg_dark_sector` |
 
 The module-by-module map of the chains is `CHAINS.md`.
 

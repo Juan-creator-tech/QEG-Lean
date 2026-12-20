@@ -17,6 +17,19 @@ The two roots are:
   principal on-site term, the vanishing of physical tensorial occupancy, the invariant projectors
   and the pair grade of the record.
 
+Two further files make the main bridge instantiations Lean theorems:
+
+* `QEG.Principle.HessianChains` instantiates, at the symmetric Hessian of a physical response of
+  the one substrate, the Schur elimination, the quartic feedback, the pencil slope, the single
+  elimination of the returned cochain (`qeg_energy_reduction`), the feedback sign on the stable
+  branch (`qeg_feedback_sign`), the determinant factorization and Feshbach reconstruction
+  (`qeg_feshbach`), the sourced-energy minimum, the two-source interaction, `det exp = exp tr` and
+  the symmetry of the Feshbach complement (`qeg_carrier_responses`).
+* `QEG.Principle.AlphaChains` sets `alphaQEG := 1 / alphaInvRet` and instantiates at it the
+  α-dependent results of Papers IV and V (charged factors, terminal return, electron, nucleon,
+  light flavour, τ gate, core readings, electroweak matching, neutral descendant, move strength,
+  action descendants, dark sector), discharging every side condition from the derived window.
+
 ## Kinds of link
 
 | Kind | Meaning |
@@ -67,6 +80,7 @@ The two roots are:
 | PaperV.OperatorDynamics, Quasilocality, TransitionCount | K | self-adjointness and Lieb–Robinson bounds cited, applied to the Hamiltonian of the one action |
 | PaperV.Metrology, Certified, Resolution, DarkSector, Phenomenology, Cosmology, Activation, ConstitutiveCovariance, Icosahedron | B, K | `ħ` (`qeg_action_unit`), `α_prim`, the gravity chain (`QEG.Gravity`); Cohn–Kumar cited |
 
-The F, C and S links, and the B links listed in `LaterChains`, are theorems in Lean. The other B
-links are instantiations of statements that hold for every input of the stated kind, at the input
-the principle selects. The K links rest on the classical theorems listed in `CITED.md`.
+The F, C and S links, and the B links instantiated in `LaterChains`, `HessianChains` and
+`AlphaChains`, are theorems in Lean. The remaining B links are instantiations of statements that
+hold for every input of the stated kind, at the input the principle selects, by the same pattern as
+those files. The K links rest on the classical theorems listed in `CITED.md`.

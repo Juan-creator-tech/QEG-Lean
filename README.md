@@ -177,6 +177,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   sector, the pair grade of the record, the selector chart and the symmetric Hessian supplied by
   the principle, and `later_papers_master`. `CHAINS.md` maps every module of Papers IV and V to its
   link with the single principle.
+- `QEG/Principle/HessianChains.lean`, `QEG/Principle/AlphaChains.lean` — the consumers of the
+  symmetric carrier Hessian (energy reduction, feedback sign, Feshbach, sourced responses) and the
+  α-dependent results of Papers IV and V, instantiated as Lean theorems at the Hessian and the α
+  that the one substrate selects.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,
