@@ -185,6 +185,8 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   stability results, blocks, spatial Hessian, Riesz frame, relative form, constraint invariance,
   unitary evolution) and of the derived constants (lepton ratios, core characters, kinetic floor,
   `λ` and `γ₄` read from α, window margin).
+- `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at
+  `λ`, block flow at `γ₄`, mixing factor from the window margin, Einstein pole at `ν`.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,

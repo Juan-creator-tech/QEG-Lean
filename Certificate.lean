@@ -2182,3 +2182,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.qeg_window_margin
 #print axioms QEG.Principle.isHermitian_ofReal
 #print axioms QEG.Principle.qeg_hessian_evolution
+-- Coupling chains (v1.66.0)
+#print axioms QEG.Principle.lambdaQEG_pos
+#print axioms QEG.Principle.gammaQEG_pos
+#print axioms QEG.Principle.nuQEG
+#print axioms QEG.Principle.nuQEG_window
+#print axioms QEG.Principle.nuQEG_pos
+#print axioms QEG.Principle.qeg_quartic_coupling
+#print axioms QEG.Principle.qeg_carrier_flow
+#print axioms QEG.Principle.qeg_mixing_from_window
+#print axioms QEG.Principle.qeg_einstein_pole
+#print axioms QEG.Principle.qeg_block_step

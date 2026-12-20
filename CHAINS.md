@@ -35,6 +35,10 @@ Two further files make the main bridge instantiations Lean theorems:
   quartic decomposition, constraint invariance and even ground state, unitary evolution with
   conserved entropy; at the derived α the lepton ratio windows, core characters and kinetic floor;
   and the quartic coupling `λ` and carrier coupling `γ₄ = νλ` read from α, with the window margin.
+* `QEG.Principle.CouplingChains` instantiates Paper V at those couplings: the quartic potential at
+  `λ` (coercivity, shear identifiability, radial and directional Hessian floors), the block flow at
+  `γ₄` (limit, pole tuning, compensated bounds, two-step map, vanishing shear scale), the mixing
+  factor from the window margin, and the Einstein pole at the carrier's gravitational unit `ν`.
 
 ## Kinds of link
 
@@ -82,15 +86,19 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
 | PaperV.ActionDescendants | C | `ElectronSector.action_relation`, `NucleonCavity.cavity_scale` |
 | PaperV.RecordAmplitude, Gluing | B | Haar gluing `qeg_gluing`, record `8πα³` from `α_prim`; Lean: `record_unit_interval`, `qeg_move_strength` |
-| PaperV.Admissibility, BlockFlow, FiniteEvolution, FiniteSelfEnergy, ConstraintInvariance, CubeBlock, RelativeForm, UV, FastGap, WindowMargin, SupplementI–V | B | symmetric carrier Hessian `qeg_hessian_matrix`; first-block constants from `ResidueForced`; Lean: `qeg_feshbach`, `qeg_hessian_evolution`, `qeg_hessian_spectral` (self-energy residues), `qeg_block_symmetries`, `qeg_relative_form`, `qeg_spatial_hessian` (UV), `qeg_kinetic_floor`, `qeg_window_margin` (at `γ₄ = νλ` read from the derived α) |
+| PaperV.Admissibility, BlockFlow, FiniteEvolution, FiniteSelfEnergy, ConstraintInvariance, CubeBlock, RelativeForm, UV, FastGap, WindowMargin, SupplementI–V | B | symmetric carrier Hessian `qeg_hessian_matrix`; first-block constants from `ResidueForced`; Lean: `qeg_feshbach`, `qeg_hessian_evolution`, `qeg_hessian_spectral` (self-energy residues), `qeg_block_symmetries`, `qeg_relative_form`, `qeg_spatial_hessian` (UV), `qeg_kinetic_floor`, `qeg_window_margin` (at `γ₄ = νλ` read from the derived α), `qeg_quartic_coupling` (Supp. I, IV), `qeg_carrier_flow`, `qeg_mixing_from_window` (Supp. III), `qeg_block_step` (BlockFlow), `qeg_einstein_pole` (FastGap, Supp. IV) |
 | PaperV.OperatorDynamics, Quasilocality, TransitionCount | K | self-adjointness and Lieb–Robinson bounds cited, applied to the Hamiltonian of the one action |
 | PaperV.Metrology, Certified, Resolution, DarkSector, Phenomenology, Cosmology, Activation, ConstitutiveCovariance, Icosahedron | B, K | `ħ` (`qeg_action_unit`), `α_prim`, the gravity chain (`QEG.Gravity`); Cohn–Kumar cited; Lean: `localized_actions_substrate`, `qeg_dark_sector` |
 
 The F, C and S links, and the B links listed after "Lean:" (instantiated in `LaterChains`,
-`HessianChains`, `AlphaChains` and `BridgeChains`), are theorems in Lean. The other statements of
-the B modules are of two sorts. Statements quantified over the action unit, the speed of light or
-the gravitational coupling (Phenomenology, Cosmology, Activation, parts of Metrology) hold for every
-value and so for the one unit that `qeg_action_unit` forces, with no further step. Statements on
-scalar profiles, flows and moments (BlockFlow, NormShell, WallAndSectors, Resolution, Supplements
-I and III–V) hold for every input of the stated kind, and the chain is their instantiation at the
-input the principle selects, by the same pattern as those files. The K links rest on the classical theorems listed in `CITED.md`.
+`HessianChains`, `AlphaChains`, `BridgeChains` and `CouplingChains`), are theorems in Lean. Every
+constant the principle selects that a B module consumes (the Hessian, α, `λ`, `γ₄`, `ν`, the record
+`8πα³`, the endpoint and the defect) is now plugged in by a Lean theorem. The other statements of
+the B modules need no separate step, for one of three reasons. Some are about a concrete object and
+take no input (the icosahedral design and the tightness bound in Metrology, the Walsh identities,
+the TT mode count, the numerical certificates). Some are quantified over the action unit, the speed
+of light or the gravitational coupling (Phenomenology, Cosmology, Activation, parts of Metrology and
+Resolution) and so hold for the one unit that `qeg_action_unit` forces. The rest are stated for
+every profile, flow or source (wall and csch profiles, refinement jets, sector eigenvalues), which
+are variables of the physics, not constants that the principle fixes.
+The K links rest on the classical theorems listed in `CITED.md`.
