@@ -2316,3 +2316,21 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.sum_sq_diff
 #print axioms QEG.PaperV.Partials.charge_two_port
 #print axioms QEG.PaperV.Partials.dark_coupling_size
+-- Paper V partials, batch 4 (v1.74.0)
+#print axioms QEG.PaperV.Partials.phase_invariant_zero_charge
+#print axioms QEG.PaperV.Partials.phase_invariant_rank_one
+#print axioms QEG.PaperV.Partials.subtractionCost
+#print axioms QEG.PaperV.Partials.no_subtraction_selected
+#print axioms QEG.PaperV.Partials.vanishing_channel_contradiction
+#print axioms QEG.PaperV.Partials.ray_readout
+#print axioms QEG.PaperV.Partials.exterior_energy
+#print axioms QEG.PaperV.Partials.diagonal_bound
+#print axioms QEG.PaperV.Partials.diagonal_vanishes
+#print axioms QEG.PaperV.Partials.exterior_flux
+#print axioms QEG.PaperV.Partials.least_cardinality
+#print axioms QEG.PaperV.Partials.haarRetained
+#print axioms QEG.PaperV.Partials.haarRetained_idem
+#print axioms QEG.PaperV.Partials.block_constraint_commute
+#print axioms QEG.PaperV.Partials.collective_retained
+#print axioms QEG.PaperV.Partials.blocked_symbol
+#print axioms QEG.PaperV.Partials.aperture_gap_GeV

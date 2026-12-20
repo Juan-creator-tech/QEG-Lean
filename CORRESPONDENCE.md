@@ -1037,3 +1037,12 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Thm. `thm:memory`: one-pole transfer, realization by passive readout | `static_transfer`, `activation_from_readout` |
 | Prop. `prop:v54activationvalue` (ii)–(iii) | `passive_le_linear`, `constant_source_response`, `constant_source_average`, `static_factor_props` |
 | Lemma `lem:v64areaport` (ii)–(v) | `diag_blind_dark`, `diag_diff_invariant`, `charge_two_port`, `dark_coupling_size` |
+
+## Paper V: completed statements (batch 4)
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:qegtracephaseclosure`: unique rank-one invariant sector | `phase_invariant_zero_charge`, `phase_invariant_rank_one` |
+| Prop. `prop:v130vacuumchannel` (iii): no subtraction | `no_subtraction_selected`, `vanishing_channel_contradiction` |
+| Thm. `prop:v71retainedSchur` (a), (c), (e) | `ray_readout`, `exterior_energy`, `diagonal_bound`, `diagonal_vanishes`, `exterior_flux` |
+| Supp. Prop. `prop:qeguvminimalblockderivation` (i), (iii)–(vi) | `least_cardinality`, `block_constraint_commute`, `collective_retained`, `blocked_symbol`, `aperture_gap_GeV` |
