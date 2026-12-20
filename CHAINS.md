@@ -103,6 +103,9 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperIV.HypothesisClosure | B, C | `rotation_loop_null_Gm` (fixed reference from `Gm_equivariant`/`Gm_fixed`, path from path-component membership, into `rotation_loop_null`); `schur_remainder_continuous` (`schur_perturbation` with `resolvent_continuousAt`); `tube_bounds_derived` (`comparison_energy` into `tube_bounds`); `neutral_descendant_hypercharge_derived` (`closure_axial_fixed`, `weight_zero_of_trivial`, `hypercharges`) |
 | PaperIV.HypothesisClosure2 | B, C | `node_impedance_P2` (first-order term `-1/5` from `FZinv_hasDerivAt`, core characters of `Series`); `muon_ratio_closed` (`muon_ratio_series` with the closed return of `muon_from_factors`) |
 | PaperIII.GluingInstance | B | `gluingMap_complex_line` (`gluing_complex_line` with `gluingMap_quarter`) |
+| PaperIV.FixedNormGap | B, C | `fixed_norm_gap` (`recovery_cost`, `norm_condition`, `compensator_root`, `compField_trace`; Bogomolny lower bound cited) |
+| PaperV.HypothesisClosure | B, C | `lambda_from_chart` (`lambda_identity` with the localized action and the packing relation derived from the chart and `returned_depth_value`) |
+| PaperIV.MixedMetricDerived | B | `raise_deriv_metric`, `volume_variation` (Jacobi's formula and the variation of the inverse, proved) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

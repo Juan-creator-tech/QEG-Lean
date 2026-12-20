@@ -3,6 +3,8 @@ module
 public import Mathlib
 public import QEG.PaperIV.Series
 public import QEG.PaperIV.MarkedReading
+public import QEG.PaperIV.ShadowRange
+public import QEG.PaperIV.Numerics
 
 /-!
 # Paper IV: further hypotheses replaced by derivations
@@ -13,6 +15,8 @@ public import QEG.PaperIV.MarkedReading
   source–determination data) instead of assuming the derivative value.
 * Closed return in the muon bracket: `muon_ratio_closed` instantiates `muon_ratio_series` with the
   closed-return factor `1 + α²/(1+3α)` of `muon_from_factors`.
+* Photon endpoint and shadow range: `photon_endpoint_root`, `shadow_range_roots` supply the roots
+  that `photon_endpoint` and `shadow_range` take as hypotheses (`photon_outer_root`).
 -/
 
 @[expose] public section
@@ -90,3 +94,27 @@ theorem muon_ratio_closed :
   ring_nf
 
 end QEG.PaperIV.Hypotheses
+
+namespace QEG.PaperIV
+
+/-- **The photon endpoint with its root**: the outer photon sphere at `u = 4/27` exists and is
+unique (`photon_outer_root`), and it satisfies the certified bounds of `photon_endpoint`. -/
+theorem photon_endpoint_root :
+    ∃! x : ℝ, 25 / 24 < x ∧ 2 * (x ^ 3 + 4 / 27) ^ 2 = 3 * x ^ 5 ∧ x ≤ 3 / 2 ∧
+      (1.32618024901 < x ∧ x < 1.32618024902) := by
+  obtain ⟨x, hx, hu⟩ := photon_outer_root (u := 4 / 27) (by norm_num) le_rfl
+  refine ⟨x, ⟨hx.1, hx.2.1, hx.2.2, (photon_endpoint hx).1⟩, fun y hy => hu y ⟨hy.1, hy.2.1, hy.2.2.1⟩⟩
+
+/-- **The shadow range with its roots**: for every `0 < u ≤ 4/27` the outer photon spheres at `u`
+and at `4/27` exist, and the shadow changes satisfy `Δ(4/27) ≤ Δ(u) < 0`. -/
+theorem shadow_range_roots {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 4 / 27) :
+    ∃ x x₄ : ℝ, (25 / 24 < x ∧ 2 * (x ^ 3 + u) ^ 2 = 3 * x ^ 5 ∧ x ≤ 3 / 2) ∧
+      (25 / 24 < x₄ ∧ 2 * (x₄ ^ 3 + 4 / 27) ^ 2 = 3 * x₄ ^ 5 ∧ x₄ ≤ 3 / 2) ∧
+      x₄ / √(1 - x₄ ^ 2 / (x₄ ^ 3 + 4 / 27)) / (3 * √3 / 2) - 1 ≤
+        x / √(1 - x ^ 2 / (x ^ 3 + u)) / (3 * √3 / 2) - 1 ∧
+      x / √(1 - x ^ 2 / (x ^ 3 + u)) / (3 * √3 / 2) - 1 < 0 := by
+  obtain ⟨x, hx, -⟩ := photon_outer_root hu0.le hu1
+  obtain ⟨x₄, hx₄, -⟩ := photon_outer_root (u := 4 / 27) (by norm_num) le_rfl
+  exact ⟨x, x₄, hx, hx₄, shadow_range hu0 hu1 hx hx₄⟩
+
+end QEG.PaperIV

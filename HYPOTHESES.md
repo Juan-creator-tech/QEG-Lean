@@ -33,13 +33,16 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.87.0 | first-order value `-1/5` | `node_impedance` | derived from the core characters (`FZinv_hasDerivAt`); `node_impedance_P2` uses only the reading rule (P2) |
 | 1.87.0 | `Γ P_w = I/4`, `Γ P_{iw} = I/4` | `gluing_complex_line` | instantiated with the constructed gluing (`gluingMap_complex_line`) |
 | 1.87.0 | remainder `ε = O(α³)` | `muon_ratio_series` | instantiated with the closed return `1 + α²/(1+3α)` (`muon_ratio_closed`) |
+| 1.88.0 | `hlow`, `hup`, `hlim` (infimum bounds and limit) | `Recovery.infimum_gap` | `fixed_norm_gap`: fixed-norm infimum defined, competitor admissible, `recovery_cost`; only the Bogomolny bound (cited) remains |
+| 1.88.0 | localized action, packing relation | `LambdaChain.lambda_identity` | derived from the carrier-ruler chart and the returned depth (`lambda_from_chart`) |
+| 1.88.0 | the endpoint as a given root | `photon_endpoint`, `shadow_range` | roots supplied by `photon_outer_root` (`photon_endpoint_root`, `shadow_range_roots`) |
+| 1.88.0 | `δ(G⁻¹) = -G⁻¹hG⁻¹`, Jacobi's formula (standard, assumed) | `raise_deriv` | proved (`hasDerivAt_inv_add`, `hasDerivAt_det_add`, `volume_variation`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Fixed-norm gap | `Recovery.infimum_gap` | infimum bounds and limit, to be chained with `recovery_cost` and the cited Bogomolny bound |
-| Local quartic coupling | `LambdaChain.lambda_identity` | localized action and packing relation |
-| Carrier flow | `CouplingChains.qeg_carrier_flow`, `Gravity.Master.master_flow*` | flow recursion and source bounds |
-| Photon endpoint | `photon_endpoint`, `shadow_range` | the endpoint is given as a root; existence and uniqueness of the root |
-| Move strengths | `MoveStrength.strength_selected` | the four primitive values |
+| Carrier flow | `CouplingChains.qeg_carrier_flow`, `Gravity.Master.master_flow*` | flow recursion (linear order of the coupling map: engineering factor `2^{4-2r}` and tadpoles) and source bounds |
+| Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
+| Charged sectors on the cube | `CubeGauss.sector_gap` | gauge invariance `G_v ψ₀ = 0` of the positive ground state |
+| Fast Gaussian moments | `RelativeForm.*` | chi-square moments `Y_k` in `D = 42` |

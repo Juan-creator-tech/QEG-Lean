@@ -235,6 +235,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   muon bracket with its closed return.
 - `QEG/PaperIII/GluingInstance.lean` — the gluing on the complex line, instantiated.
 - `HYPOTHESES.md` — audit of the hypotheses that remain, with the discharged ones and the queue.
+- `QEG/PaperIV/FixedNormGap.lean` — the fixed-norm gap with its infimum bounds and limit derived.
+- `QEG/PaperIV/MixedMetricDerived.lean` — Jacobi's formula and the variation of the inverse metric.
+- `QEG/PaperV/HypothesisClosure.lean` — the local quartic coupling from the carrier-ruler chart.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

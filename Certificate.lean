@@ -2499,3 +2499,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ChargedFactors.hh_apply
 #print axioms QEG.PaperIV.ChargedFactors.hh_orth
 #print axioms QEG.PaperIV.ChargedFactors.sphere_transitive
+#print axioms QEG.PaperIV.Recovery.fixedNormAdm
+#print axioms QEG.PaperIV.Recovery.ballEnergy
+#print axioms QEG.PaperIV.Recovery.normInf
+#print axioms QEG.PaperIV.Recovery.fixed_norm_gap
+#print axioms QEG.PaperV.Hypotheses.lambda_from_chart
+#print axioms QEG.PaperIV.photon_endpoint_root
+#print axioms QEG.PaperIV.shadow_range_roots
+#print axioms QEG.PaperIV.MixedMetric.det_one_add_smul_eval
+#print axioms QEG.PaperIV.MixedMetric.hasDerivAt_det_one_add
+#print axioms QEG.PaperIV.MixedMetric.hasDerivAt_det_add
+#print axioms QEG.PaperIV.MixedMetric.hasDerivAt_inv_add
+#print axioms QEG.PaperIV.MixedMetric.raise_deriv_metric
+#print axioms QEG.PaperIV.MixedMetric.volume_variation

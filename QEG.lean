@@ -244,6 +244,7 @@ public import QEG.PaperIV.LiteralCarrier
 public import QEG.PaperIV.MarkedReading
 public import QEG.PaperIV.ChargedFactors
 public import QEG.PaperIV.MixedMetric
+public import QEG.PaperIV.MixedMetricDerived
 public import QEG.PaperIV.ElectronSector
 public import QEG.PaperIV.NeutralDescendant
 public import QEG.PaperIV.NucleonCavity
@@ -288,6 +289,7 @@ public import QEG.PaperIV.Partials2
 public import QEG.PaperIV.Partials3
 public import QEG.PaperIV.Partials4
 public import QEG.PaperIV.Recovery
+public import QEG.PaperIV.FixedNormGap
 public import QEG.PaperIV.ReturnedDepth
 public import QEG.PaperIV.HypothesisClosure
 public import QEG.PaperIV.HypothesisClosure2
@@ -319,5 +321,6 @@ public import QEG.PaperV.ActionDescendants
 public import QEG.PaperV.RecordAmplitude
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
+public import QEG.PaperV.HypothesisClosure
 
 @[expose] public section

@@ -1147,3 +1147,12 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Thm. `thm:hypercharges` (chain) | `Principle.qeg_neutral_hypercharge` (weight of the phase action) |
 | Muon bracket | `muon_ratio_closed` |
 | Paper III Cor. 6.5 | `gluingMap_complex_line` |
+
+## Hypotheses discharged in v1.88.0
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:qegIVv44normRecovery`, eq. `eq:qegIVv44infimumGap` | `fixedNormAdm`, `normInf`, `fixed_norm_gap` |
+| Prop. `prop:qegIVR0MixedMetric` | `hasDerivAt_inv_add`, `hasDerivAt_det_add`, `raise_deriv_metric`, `volume_variation` |
+| Thm. `thm:shadow`, Prop. horizon and shadow ranges | `photon_endpoint_root`, `shadow_range_roots` |
+| Paper V, local quartic coupling | `lambda_from_chart` |
