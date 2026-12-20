@@ -228,6 +228,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   `L² ΔT → c M_def² Ψ₂/Ψ₁²` and the `O(L⁻²)` fixed-norm gap.
 - `QEG/PaperIV/ReturnedDepth.lean` — returned depth of the localized support, by contradiction and
   minimality.
+- `QEG/PaperIV/HypothesisClosure.lean` — derivations replacing assumed data: continuity of the
+  inversion, quaternion equivariance of `G_m` and the rotation loop, the comparison energy of the
+  tube, and the weight of the neutral descendant.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

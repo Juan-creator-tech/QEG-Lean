@@ -1127,3 +1127,13 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Prop. `prop:r26returneddepth` | `unweighted_contradiction`, `returned_depth_selected`, `returned_depth_value`, `returned_character`, `depth_cancels` |
+
+## Paper IV: hypotheses replaced by derivations
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:qegIVv46oneActionJet` (ii), Supp. Thm. `thm:qegIVv38dynamicScalarSchur` | `resolvent_continuousAt`, `schur_remainder_continuous` |
+| Lemma `equivariantreps` | `hq_conjq`, `Gm_equivariant`, `Gm_fixed` |
+| Prop. `prop:qegIVv35tensorrotation` | `qloop_unit`, `rotation_loop_null_Gm` |
+| Thm. `thm:confinement` (b) | `comparison_energy`, `tube_bounds_derived` |
+| Thm. `thm:hypercharges` | `weight_zero_of_trivial`, `neutral_descendant_hypercharge_derived` |
