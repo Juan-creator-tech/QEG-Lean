@@ -118,6 +118,8 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.SchurExtraction | B, C | `master_flow_carrier_complete`: `master_flow_carrier_ladder` with the Schur corrections from `schur_extraction` (`Gravity.Sandwich.inv_quadratic_antitone`) and the prefactor of `B_N` from the bounded shear orbit (`shear_compensation`, `CarrierInputs.prefactor_range`, `vfast_bounds`) |
 | PaperV.RelativeMixing | B, C | `master_flow_carrier_vertex`: `master_flow_carrier_complete` with the relative mixing from the fast gap and the vertex norm (`rel_from_vertex`) and `relative_form_running` (the running form of `relative_form_bound`), prefactor `C_*²/s⁶` from the shear cell (`kpShear_eq`) |
 | PaperV.FastSector | B, C | `master_flow_carrier_L2`: `master_flow_carrier_vertex` with the vertex norm derived on `L²(P_r ⊗ P_f)` (`vertex_operator`: `bessel`, `vertex_L2`, `Fnr_vertex_bound`), the slow window moments (`window_moments`, from `retained_lower`) and the trace domain (`trace_domain`) |
+| PaperV.OperatorInputs | B, C | `master_flow_carrier_operator`: `master_flow_carrier_L2` with the fast gap (`fast_block_gap`, `eliminated_gap`), the extraction norms (`extraction_norm_sym`) and the shear domain derived |
+| PaperV.HigherOrder | B, C | `master_flow_carrier_final`: `master_flow_carrier_operator` with `\|r_n\| ≤ 1` derived (`quartic_expansion`, `H1_bound`, `H2_bound`, `V0_bound`, `remainder_bound`, `remainder_numeric`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

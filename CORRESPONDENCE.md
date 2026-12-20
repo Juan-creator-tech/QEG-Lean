@@ -1244,3 +1244,15 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. eq. `qeguvslowmoments` (state form) | window states: `‖ψ\|u\|²‖ ≤ U₂‖ψ‖`, `‖ψ\|u\|‖ ≤ U₂^{1/2}‖ψ‖` | `window_moments`, `U2_anti` |
 | Supp. Thm. `thm:qeguvcouplingmap` (domain) | the trace flow stays at `y_n ≥ 0` | `vfast_lower`, `trace_domain` |
 | RG closure | carrier-point closure with the above derived | `master_flow_carrier_L2` |
+
+## Paper V, operator inputs and higher-order parts (v2.00.0)
+
+| Paper | Statement | Lean |
+|---|---|---|
+| Supp. Prop. `qeguvconcretekineticgap` | fast block on excited occupation states: `H_{0,Q} ≥ Δ`, `H_{0,Q} > 0` | `fast_block_gap` (`OperatorInputs`) |
+| Supp. Def. `def:qeguvsmallcell` | finite coefficient-extraction norm `𝔎_N` of a linear reading | `quad_single`, `extraction_norm_sym` |
+| Supp. Prop. `prop:qeguvpoleconditions` (pole conditions) | the shear orbit in `[-1/4, 1/4]`; domain and boundedness | `master_flow_carrier_operator` |
+| Supp. Prop. `prop:qeguvpoleconditions` (higher-order parts) | first and second derivatives of the cell quartic along a retained direction | `H1`, `H2`, `V0`, `quartic_expansion` (`HigherOrder`) |
+| same | `‖H'Ω₀‖`, `‖H''Ω₀‖`, `‖VΩ₀‖` through the envelopes and the fast moments | `H1_bound`, `H2_bound`, `V0_bound`, `L2_le_of_abs_le` |
+| same | `\|r_{A,n}\| ≤ γ(162m₃² + (243/4)m₂m₄)/Δ ≤ 6.2·10⁸ γ ≤ 1` | `remainder_bound`, `sCell_half`, `remainder_numeric` |
+| RG closure | carrier-point closure with all of the above derived | `master_flow_carrier_final` |

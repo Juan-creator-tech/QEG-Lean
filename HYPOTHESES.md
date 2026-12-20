@@ -53,12 +53,16 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.97.0 | prefactor `C_*²/(1-νb₋)^{3/2} ≤ 9.0001` of `B_N` | `window_margin` | shear cell value of the bounded shear orbit `\|νb₀\| ≤ 10⁻⁹⁰` (`shear_compensation`, `master_flow_carrier_complete`) |
 | 1.98.0 | operator-level relative mixing `(Wx)ᵀH_{0,Q}⁻¹(Wx) ≤ Δ B_N²\|x\|²` | `master_flow_carrier_complete` | fast gap `H_{0,Q} ≥ Δ ≥ s²`, vertex norm `\|Wx\| ≤ X\|x\|`, `X` bounded by the running quartic prefactor and the moments (`rel_from_vertex`, `relative_form_running`, `master_flow_carrier_vertex`) |
 | 1.99.0 | vertex norm `\|Wx\| ≤ g_up C_*²(m₄/4 + 3m₂a₂/16 + m₃a₁/√8)\|x\|`; slow window moments `a₂ ≤ U₂`, `a₁ ≤ U₂^{1/2}`; trace-flow domain `y_n ≥ 0` | `master_flow_carrier_vertex` | `L²(P_r ⊗ P_f)` model of the fast sector: `W_{ij} = ⟨f_i, V(g_j ⊗ 1)⟩`, Bessel plus the weighted `L²` envelope bound (`vertex_operator`, `vertex_L2`), window states of retained energy `≤ N + 1/2` (`window_moments`), tadpole lower bound (`trace_domain`); in `master_flow_carrier_L2` |
+| 2.00.0 | fast gap `H_{0,Q} ≥ Δ`, `H_{0,Q} > 0` | `master_flow_carrier_L2` | occupation basis of the fast oscillators, frequencies `≥ Δ` (`fast_block_gap`, through `eliminated_gap`) |
+| 2.00.0 | extraction norms `ExtractionNorm (L_s) 𝔎`, `ExtractionNorm (L_g) C` | `master_flow_carrier_L2` | linear readings of the symmetric part with coefficient sums `≤ 𝔎`, `≤ C` (`extraction_norm_sym`) |
+| 2.00.0 | shear domain `y^S_n ≥ -1/2` and boundedness | `master_flow_carrier_L2` | the bounded orbit in `[-1/4, 1/4]` of the pole conditions (Supp. Prop. `prop:qeguvpoleconditions`) |
+| 2.00.0 | higher-order parts `\|r_n\|, \|r^S_n\| ≤ 1` | `master_flow_carrier_operator` | second-order estimate of the gapped fast ground state (cited, Kato) with the vacuum vectors bounded by the envelopes and the chi-square moments: `\|r_n\| ≤ 6.2·10⁸ γ` (`remainder_bound`, `remainder_numeric`, `master_flow_carrier_final`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `master_flow_carrier_L2` | the fast gap `H_{0,Q} ≥ s²` of the fast oscillator; the fast chi-square moments `‖\|y\|^k‖ ≤ Y_k/s^k` (cited); the envelope of the running vertex by `g_up` (eq. `qeguvpolynomialbound`, shown for the canonical vertex in `Fnr_vertex_bound`) and the window states (retained energy `≤ 1/2`, `γ₄ ≥ g_lo > 0`); the extraction norms `𝔎Δ ≤ 10³⁰`, `CΔ`; the shear branch `y^S_n ≥ -1/2`, bounded; the higher-order parts `\|r_n\| ≤ 1` |
+| Carrier and gravity flows | `master_flow_carrier_final` | standard results, cited with their applicability: the fast chi-square moments `‖\|y\|^k‖ ≤ Y_k/s^k` and the second-order perturbation estimate of the gapped fast ground state; model inputs of the paper: the envelope of the running vertex by `g_up` (shown for the canonical vertex, `Fnr_vertex_bound`), the window states (retained energy `≤ 1/2`, `γ₄ ≥ g_lo > 0`), the occupation form of the fast block, the bounded shear orbit in `[-1/4, 1/4]`; the numeric condition `𝔎Δ ≤ 10³⁰` on the finite extraction norm (the paper needs `𝔎_N < 4.6·10⁹⁶`) |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 
 ## Consolidation (v1.94.0)
