@@ -999,3 +999,14 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Thm. `thm:regularbh`: stresses, bounded curvature invariants | `regular_stresses`, `regular_curvature_bounded` |
 | Supp. Prop. `prop:recoveredoverlap`: `ν ∈ ℤ` | `overlap_index_integer` |
 | Thm. `thm:qegIVR0CubeGauss`(ii): `ψ₀ ∈ ℋ₀` | `positive_ground_invariant` |
+
+## Paper IV: completed statements (batch 4)
+
+| Statement | Lean |
+|---|---|
+| Thm. on marked gluing (iii): bordered elimination | `bordered_elimination` |
+| Supp. dynamical Schur pencil; charged jet (ii): exact first-order term of a perturbed Schur complement | `schur_perturbation`, `resolvent_shift` |
+| Prop. `prop:qegIVv35tensorrotation`: null-homotopy of the rotation loop | `rotation_loop_null` |
+| Prop. `hyp:spinorialmatter`: Clifford modules are even-dimensional; spinor module | `clifford_even_dim`, `pauli_clifford` |
+| Thm. on the Bogomolny bound (iii): invariant radial sector | `sector_invariant` |
+| Thm. `thm:confinement`(b): `𝒯_n L ≤ E_tube ≤ 𝒯_n L + C` | `tube_bounds` |

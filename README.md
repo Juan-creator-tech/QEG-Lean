@@ -196,6 +196,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/Partials3.lean` — third batch: convex trace–shear family, relative envelope curvature,
   holonomy functor, projected curvature, regular static metric (bounded curvature, stresses), overlap
   index integrality, gauge invariance of the positive ground state.
+- `QEG/PaperIV/Partials4.lean` — fourth batch: bordered elimination, perturbed Schur complement
+  (exact first-order term), null-homotopy of the rotation loop, even dimension of Clifford modules
+  and the spinor module, invariant radial sector, tube energy bounds.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

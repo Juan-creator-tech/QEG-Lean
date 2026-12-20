@@ -2260,3 +2260,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Partials.regular_stresses
 #print axioms QEG.PaperIV.Partials.overlap_index_integer
 #print axioms QEG.PaperIV.Partials.positive_ground_invariant
+-- Paper IV partials, batch 4 (v1.70.0)
+#print axioms QEG.PaperIV.Partials.bordered_elimination
+#print axioms QEG.PaperIV.Partials.schur_perturbation
+#print axioms QEG.PaperIV.Partials.resolvent_shift
+#print axioms QEG.PaperIV.Partials.rotation_loop_null
+#print axioms QEG.PaperIV.Partials.clifford_even_dim
+#print axioms QEG.PaperIV.Partials.pauli_clifford
+#print axioms QEG.PaperIV.Partials.sector_invariant
+#print axioms QEG.PaperIV.Partials.tube_bounds
