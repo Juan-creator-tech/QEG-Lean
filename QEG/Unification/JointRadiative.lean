@@ -171,7 +171,8 @@ def joint {E₁ E₂ F₁ F₂ : Type*} [AddCommGroup E₁] [Module ℝ E₁] [A
 
 /-- **The joint kernel is the product of the kernels** when the mixed blocks vanish. The vanishing of
 the mixed blocks is a hypothesis here; its source is the vanishing of the mixed metric–phase
-Hessian at the phase vacuum (`mixed_hessian_zero`), whose operator form is not formalized. -/
+Hessian at the phase vacuum; in operator form it is derived in `MixedBlocks`
+(`hessian_ker_split`, `radiative_joint_maxwell`). -/
 theorem joint_kernel {E₁ E₂ F₁ F₂ : Type*} [AddCommGroup E₁] [Module ℝ E₁] [AddCommGroup E₂]
     [Module ℝ E₂] [AddCommGroup F₁] [Module ℝ F₁] [AddCommGroup F₂] [Module ℝ F₂]
     (f : E₁ →ₗ[ℝ] F₁) (g : E₂ →ₗ[ℝ] F₂) (Y : E₂ →ₗ[ℝ] F₁) (Z : E₁ →ₗ[ℝ] F₂) (hY : Y = 0)

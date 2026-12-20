@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import QEG.Pole
 
 @[expose] public section
 
@@ -65,5 +66,37 @@ theorem alpha_invariant {ħ Z lam : ℝ} (hl : lam ≠ 0) :
   by_cases hZ : Z = 0
   · simp [hZ]
   · field_simp
+
+/-- **The carrier form is `κ K̂`, from the bare return** (a previous manuscript of the author,
+Prop. 6.3, `one_normalization`). If the bare return reads the same datum, the Hessian is `h = κ g`,
+so the carrier form `K(v, w) = P (h v) w` is `κ` times `K̂(v, w) = P (g v) w`. -/
+theorem carrier_form_modulus {V : Type*} [AddCommGroup V] [Module ℝ V] (h g : V ≃ₗ[ℝ] V) (κ : ℝ)
+    (hret : ∀ v, h.symm (κ • g v) = v) (P : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) :
+    P.comp h.toLinearMap = κ • P.comp g.toLinearMap := by
+  ext v w
+  simp [QEG.Pole.one_normalization h g κ hret v]
+
+/-- **One modulus for the tensor and phase blocks** (Theorem 5.1). With the carrier form `κ K̂`
+derived from the bare return, the restriction of the carrier form to the tensor block and to the
+phase block is `κ` times the reference restriction, and a block that is written as `κ' K̂_b` with
+`K̂_b ≠ 0` has `κ' = κ`: a block-dependent modulus is excluded. -/
+theorem common_modulus_from_return {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {W₁ W₂ : Type*} [AddCommGroup W₁] [Module ℝ W₁] [AddCommGroup W₂] [Module ℝ W₂]
+    (h g : V ≃ₗ[ℝ] V) (κ : ℝ) (hret : ∀ v, h.symm (κ • g v) = v) (P : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
+    (ιT : W₁ →ₗ[ℝ] V) (ιP : W₂ →ₗ[ℝ] V) :
+    (P.comp h.toLinearMap).compl₁₂ ιT ιT = κ • (P.comp g.toLinearMap).compl₁₂ ιT ιT ∧
+    (P.comp h.toLinearMap).compl₁₂ ιP ιP = κ • (P.comp g.toLinearMap).compl₁₂ ιP ιP ∧
+    (∀ (κ' : ℝ) (Kb : LinearMap.BilinForm ℝ W₁), (P.comp g.toLinearMap).compl₁₂ ιT ιT = Kb →
+      Kb ≠ 0 → (P.comp h.toLinearMap).compl₁₂ ιT ιT = κ' • Kb → κ' = κ) ∧
+    (∀ (κ' : ℝ) (Kb : LinearMap.BilinForm ℝ W₂), (P.comp g.toLinearMap).compl₁₂ ιP ιP = Kb →
+      Kb ≠ 0 → (P.comp h.toLinearMap).compl₁₂ ιP ιP = κ' • Kb → κ' = κ) := by
+  have hK := carrier_form_modulus h g κ hret P
+  refine ⟨by rw [hK, pullback_modulus], by rw [hK, pullback_modulus], ?_, ?_⟩
+  · intro κ' Kb hb hne he
+    rw [hK] at he
+    exact block_modulus_unique _ ιT hb hne he
+  · intro κ' Kb hb hne he
+    rw [hK] at he
+    exact block_modulus_unique _ ιP hb hne he
 
 end QEG.Unification

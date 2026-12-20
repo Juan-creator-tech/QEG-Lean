@@ -79,3 +79,19 @@ basis involution (applicability of Perron–Frobenius). The first-block bound `�
 derived from the quartic decomposition and the retained confinement; the fast Gaussian moments
 `Y_k` (chi-square moments) enter as hypotheses. ODE uniqueness for the charged rotor uses
 Mathlib's Picard–Lindelöf (`ODE_solution_unique_of_mem_Icc`), not a citation.
+
+## Cited in the gravity–electromagnetism and quantum-gravity papers (v2.03.0)
+
+These enter as hypotheses of the theorems that use them, named in their docstrings.
+
+| Hypothesis | Classical or previous result | Reference | Used in |
+|---|---|---|---|
+| `hFP : ker (blk₁ B) = KerFP 1` | The metric block of the second variation of the Einstein–Hilbert density about the flat carrier is the Fierz–Pauli operator (its second variation is `einstein_quadratic_eq_fp`) | Fierz–Pauli 1939; previous manuscript I | `radiative_joint_hessian`, `radiative_joint_maxwell` |
+| `hret` | The bare return reads the same datum, so the carrier Hessian is `κ g` | Previous manuscript I, Prop. 6.3 (`QEG.Pole.one_normalization`) | `common_modulus_from_return` |
+| `hS` of `uniform_iteration` (the one-step relations) | The one-step relations of the block map, from Lemma S-coeff and the identification of the couplings as coefficients | This paper, Eq. `onestep` | `uniform_iteration`, `carrier_iteration` |
+| `hu`, `hv`, `hgap` of `generated_coeff_bound` | Vacuum norms `‖κF_aψ₀‖ ≤ β_n` and fast gap `Δ_f` (Feynman–Kac, Prékopa, Brascamp–Lieb, Hargé) | Lemma S-dressed (b), (d) | `generated_coeff_bound` |
+| `hT`, `hh` of `generated_coeff_bound` | Reduction of the cumulants of orders three to six to products of chains | Lemma S-coeff | `generated_coeff_bound` |
+| `ha₀` of `carrier_iteration` | Trace cell value `a₀ ≥ 1 - 10⁻⁴⁰` of the fixed-connectivity analysis | Previous manuscript V | `carrier_iteration` |
+| — | Carrier–Einstein symplectic identity: descent to the quotient by the zero-charge diffeomorphisms and the covariant representative | Previous manuscript II; Crnković–Witten, Lee–Wald | Theorem *Carrier–Einstein symplectic identity* (only the restriction `restrict_bilinear` is formalized) |
+| — | Exponentiation of the generator check of `heis_linear` (Stone's theorem, Hadamard expansion) | Reed–Simon I, VIII.4 | Theorem *Quantum evolution* |
+| — | Independence of `Ω_Σ` from the Cauchy surface (Stokes) | — | Corollary *Conservation of the graviton symplectic current* |

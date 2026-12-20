@@ -70,6 +70,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.02.0 | uniqueness and transport of the quarter-turn, transitivity on rays | `circle_identification` | instantiated on `SO(3)` with Rodrigues rotations (`rod_equivariant`, `circle_identified_indep`, `one_circle_rays` with `sphere_transitive`) |
 | 2.02.0 | closed grade `2` as a parameter | `derivClosure` | intrinsic first closed grade at the frame substrate (`firstAdmissible_two`, `derivClosureFrame`) |
 | 2.02.0 | `ℋ_rad` defined as a product | `radiative_content_dim` | kernel of the joint operator with vanishing mixed blocks (`joint_kernel`, `radiative_joint`, `ttEquiv`) |
+| 2.03.0 | mixed blocks `Y = 0`, `Z = 0` of the joint operator | `radiative_joint` | the joint operator is the second variation of `S₀(G) + S₂(G, a)` at the phase vacuum; its mixed blocks vanish by the homogeneity of `S₂` (`hessian_ker_split`, `radiative_joint_hessian`) |
+| 2.03.0 | phase block equal to the Maxwell symbol | `radiative_joint_hessian` | computed from the Maxwell density on a plane wave (`maxL_secondVar`, `radiative_joint_maxwell`) |
+| 2.03.0 | the normalizations `S_ph`, `S_E` as the strains of the readings | `static_readings` | any unit shear and any unit volume change give the same readings (`static_readings_intrinsic`) |
+| 2.03.0 | common modulus of the blocks as a data `K = κ K̂` | `block_modulus_unique` | `K = κ K̂` from the bare return of a previous manuscript (`common_modulus_from_return`) |
+| 2.03.0 | Hilbert source and divergence-free stress as two objects | `phase_field_variation`, `stress_covariant_divergence` | one tensor (`hilbert_source_eq_stress`, `Td_eq_TdM`) |
+| 2.03.0 | small-cell condition and window at the carrier point (`h5`, `hsmall`, `hN`, `hζ`) | `master_flow_v3` | derived from the derived couplings (`carrier_iteration`); the one-step relations of the block map remain the hypotheses of the paper's theorem |
+| 2.03.0 | constant `16/3` of Theorem *Uniform iteration* (iv) only for `r₀ = 0` | `canonical_size` | general `r₀` (`irrelevant_floor_beta`, `uniform_iteration`) |
 
 ## Queue (inputs still to derive)
 

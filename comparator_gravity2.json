@@ -1,0 +1,27 @@
+{
+  "challenge_module": "ChallengeGravity2",
+  "solution_module": "SolutionGravity2",
+  "theorem_names": [
+    "QEG.Gravity.CoeffLemma.alpha_carrier",
+    "QEG.Gravity.CoeffLemma.eta_carrier",
+    "QEG.Gravity.CoeffLemma.chain_bound",
+    "QEG.Gravity.CoeffLemma.generated_coeff_bound",
+    "QEG.Gravity.IterationPaper.determination",
+    "QEG.Gravity.IterationPaper.determination_sup",
+    "QEG.Gravity.IterationPaper.canonical_trajectory",
+    "QEG.Gravity.LinearLocality.linear_locality",
+    "QEG.Gravity.ParityChain.storage_perm_invariant",
+    "QEG.Gravity.ParityChain.feshbach_commute",
+    "QEG.Gravity.ParityChain.odd_coefficient_zero",
+    "QEG.Gravity.ParityChain.parity_chain",
+    "QEG.Gravity.heis_linear",
+    "QEG.Gravity.sector_hbar_eq"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -105,4 +105,69 @@ theorem insertion_bound (g v : R) (Δ w : ℝ) (hΔ : 0 < Δ) (hg : ‖g‖ ≤ 
   calc ‖g‖ * ‖v‖ ≤ 1 / Δ * w := mul_le_mul hg hv (norm_nonneg _) (by positivity)
     _ = w / Δ := by ring
 
+/-- **The symmetric Neumann series of the fast resolvent** (Proposition *Generated operators are
+quasilocal*). With `Q(H₀ - z)Q = S S` invertible, `𝒢₀^{1/2} = R = S⁻¹` and
+`X = 𝒢₀^{1/2} Q V' Q 𝒢₀^{1/2}` of norm `η_b < 1`,
+`[Q(H - z)Q]⁻¹ = 𝒢₀^{1/2} ∑ₙ (-X)ⁿ 𝒢₀^{1/2}`, the series converging in norm. -/
+theorem resolvent_series_symm (S Rh v : R) (h1 : S * Rh = 1) (h2 : Rh * S = 1)
+    (hX : ‖Rh * v * Rh‖ < 1) :
+    (S * S + v) * (Rh * (∑' k : ℕ, (-(Rh * v * Rh)) ^ k) * Rh) = 1 ∧
+      (Rh * (∑' k : ℕ, (-(Rh * v * Rh)) ^ k) * Rh) * (S * S + v) = 1 := by
+  set X := Rh * v * Rh
+  have hn : ‖-X‖ < 1 := by rwa [norm_neg]
+  have hL : (1 - -X) * ∑' k : ℕ, (-X) ^ k = 1 := mul_neg_geom_series _ hn
+  have hR : (∑' k : ℕ, (-X) ^ k) * (1 - -X) = 1 := geom_series_mul_neg _ hn
+  rw [sub_neg_eq_add] at hL hR
+  have hsplit : S * S + v = S * (1 + X) * S := by
+    simp only [X, mul_add, add_mul, mul_one]
+    rw [show S * (Rh * v * Rh) * S = (S * Rh) * v * (Rh * S) by noncomm_ring, h1, h2]
+    noncomm_ring
+  rw [hsplit]
+  constructor
+  · calc S * (1 + X) * S * (Rh * (∑' k : ℕ, (-X) ^ k) * Rh)
+        = S * (1 + X) * (S * Rh) * (∑' k : ℕ, (-X) ^ k) * Rh := by noncomm_ring
+      _ = S * ((1 + X) * ∑' k : ℕ, (-X) ^ k) * Rh := by rw [h1]; noncomm_ring
+      _ = 1 := by rw [hL, mul_one, h1]
+  · calc Rh * (∑' k : ℕ, (-X) ^ k) * Rh * (S * (1 + X) * S)
+        = Rh * (∑' k : ℕ, (-X) ^ k) * (Rh * S) * (1 + X) * S := by noncomm_ring
+      _ = Rh * ((∑' k : ℕ, (-X) ^ k) * (1 + X)) * S := by rw [h2]; noncomm_ring
+      _ = 1 := by rw [hR, mul_one, h2]
+
+/-- **A generated term with `n_f` fast excursions is bounded by `‖𝒢₀‖ η_b^{n_f}`**: the term
+`𝒢₀^{1/2} (-X)^{n_f} 𝒢₀^{1/2}` of the series, with `‖𝒢₀^{1/2}‖² ≤ ‖𝒢₀‖` and `‖X‖ ≤ η_b`. -/
+theorem excursion_term_bound (Rh X : R) (G₀n η : ℝ) (hR : ‖Rh‖ ^ 2 ≤ G₀n) (hX : ‖X‖ ≤ η)
+    (n : ℕ) : ‖Rh * (-X) ^ n * Rh‖ ≤ G₀n * η ^ n := by
+  have hη : 0 ≤ η := (norm_nonneg X).trans hX
+  calc ‖Rh * (-X) ^ n * Rh‖ ≤ ‖Rh‖ * ‖(-X) ^ n‖ * ‖Rh‖ := by
+        refine (norm_mul_le _ _).trans ?_
+        gcongr; exact norm_mul_le _ _
+    _ ≤ ‖Rh‖ * ‖X‖ ^ n * ‖Rh‖ := by
+        gcongr
+        exact (norm_pow_le _ n).trans (by rw [norm_neg])
+    _ = ‖Rh‖ ^ 2 * ‖X‖ ^ n := by ring
+    _ ≤ G₀n * η ^ n := by gcongr; exact (sq_nonneg _).trans hR
+
+/-- **The symmetric Neumann series with bounded data only.** With `𝒢₀^{1/2} = Rh` and
+`X = 𝒢₀^{1/2} Q V' Q 𝒢₀^{1/2}` bounded, `‖X‖ < 1` (no truncation of the fast oscillators is needed:
+`Q(H₀ - z)Q` and `V'` themselves need not be bounded), the operator
+`Y = 𝒢₀^{1/2} ∑ₙ (-X)ⁿ 𝒢₀^{1/2}` satisfies the two resolvent equations
+`Y = 𝒢₀ - 𝒢₀^{1/2} X ∑(-X)ⁿ 𝒢₀^{1/2} = 𝒢₀ - 𝒢₀^{1/2} ∑(-X)ⁿ X 𝒢₀^{1/2}`, which are
+`Y = 𝒢₀ - 𝒢₀ V' Y = 𝒢₀ - Y V' 𝒢₀` written in bounded form. -/
+theorem resolvent_series_bounded (Rh X : R) (hX : ‖X‖ < 1) :
+    Rh * (∑' k : ℕ, (-X) ^ k) * Rh = Rh * Rh - Rh * (X * ∑' k : ℕ, (-X) ^ k) * Rh ∧
+      Rh * (∑' k : ℕ, (-X) ^ k) * Rh = Rh * Rh - Rh * ((∑' k : ℕ, (-X) ^ k) * X) * Rh := by
+  have hn : ‖-X‖ < 1 := by rwa [norm_neg]
+  have hL : (1 - -X) * ∑' k : ℕ, (-X) ^ k = 1 := mul_neg_geom_series _ hn
+  have hR : (∑' k : ℕ, (-X) ^ k) * (1 - -X) = 1 := geom_series_mul_neg _ hn
+  rw [sub_neg_eq_add] at hL hR
+  have e1 : ∑' k : ℕ, (-X) ^ k = 1 - X * ∑' k : ℕ, (-X) ^ k := by
+    rw [add_mul, one_mul] at hL; rw [← hL]; abel
+  have e2 : ∑' k : ℕ, (-X) ^ k = 1 - (∑' k : ℕ, (-X) ^ k) * X := by
+    rw [mul_add, mul_one] at hR; rw [← hR]; abel
+  constructor
+  · conv_lhs => rw [e1]
+    noncomm_ring
+  · conv_lhs => rw [e2]
+    noncomm_ring
+
 end QEG.Gravity.Feshbach

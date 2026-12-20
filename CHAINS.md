@@ -151,3 +151,13 @@ Resolution) and so hold for the one unit that `qeg_action_unit` forces. The rest
 every profile, flow or source (wall and csch profiles, refinement jets, sector eigenvalues), which
 are variables of the physics, not constants that the principle fixes.
 The K links rest on the classical theorems listed in `CITED.md`.
+
+## Gravity–electromagnetism and quantum-gravity papers (v2.03.0)
+
+* `QEG.unification_master` (gravity and electromagnetism): the principle enters in clauses 1, 11,
+  12, 13, 15–16 and 21; the joint radiative content (clause 23) now follows from the second
+  variation of the selected action, with its mixed blocks derived.
+* `QEG.Principle.carrier_iteration` (quantum gravity): the uniform iteration of the block map at
+  the carrier point, with the quartic scale `gammaQEG` read from the fine-structure invariant
+  derived from the principle (`BridgeChains`), and the small-cell condition and the window derived
+  at that value. The one-step relations of the block map are the hypotheses of the paper's theorem.

@@ -23,9 +23,11 @@ from the data of their statements. No axiom is declared.
    dimension two.
 3. **Two readings** (clauses 3, 14, 17, 23). The strain has weight two and the radiative
    connection weight one, derived on `Sym²₀(ℝ²)` and on `ℋ_ph(k₀)`; no nonzero map between the
-   planes commutes with the rotations; the joint operator with vanishing mixed blocks has the
-   product kernel, and its radiative content is `ℋ_TT ⊕ ℋ_ph` of dimension `2 + 2`; every
-   invariant quadratic form has no mixed block and one relative parameter.
+   planes commutes with the rotations; the joint operator is the second variation of the total
+   action at the phase vacuum, its mixed blocks vanish (derived from the homogeneity of the phase
+   action), its phase block is the second variation of the Maxwell density, and its radiative
+   content is `ℋ_TT ⊕ ℋ_ph` of dimension `2 + 2`; every invariant quadratic form on
+   `ℋ_TT ⊕ ℋ_ph` has no mixed block and one relative parameter.
 4. **Phase circle and bundle** (clauses 4, 11, 12, 22). The circles of all future null rays are
    identified by rotations with the same angle, independently of the rotation, and form one circle;
    no phase origin is physical (`Physical`); regional frames induced naturally by Lorentz frames give
@@ -38,14 +40,18 @@ from the data of their statements. No axiom is declared.
    the monomials `R` and `f f`; the cosmological coefficient is forced to zero; no Lorentz invariant
    is linear in `f` or `∇f`; with Weyl's theorem the linear curvature invariants are multiples of
    `R`; the quadratic invariants of `f` are `f²` and `ff̃`.
-7. **One modulus**; the mixed metric–phase Hessian of `S₀(G) + S₂(G, a)` vanishes at `f = 0`
-   (clauses 5, 17).
+7. **One modulus** (clause 5): the carrier form is `κ K̂` by the bare return of a previous
+   manuscript, and its tensor and phase blocks carry the same `κ`; the mixed metric–phase Hessian
+   of `S₀(G) + S₂(G, a)` vanishes at `f = 0` (clause 17).
 8. **Field equations** (clauses 6–9). Maxwell on a general metric and conservation of the
-   current; linearized Einstein; exclusion of curvature-squared terms except Gauss–Bonnet.
-9. **One source, one quantum** (clauses 7, 18, 19). `∇_μ 𝔗^μ{}_ν` is the force density; one
+   current; linearized Einstein, with the phase stress as source; the Hilbert source is the phase
+   stress; exclusion of curvature-squared terms except Gauss–Bonnet.
+9. **One source, one quantum** (clauses 7, 18, 19). On Maxwell's equations `c Z_ph ∇_μ 𝔗^μ{}_ν`
+   is the Lorentz force density `c ħ 𝔧^ρ f_{νρ}`; one
    coupling `-κ_g/2c` for all sector sources; a rotation-invariant form on the radiative content
    splits into its block restrictions; every sector has the action unit `ħ` of the carrier.
-10. **Static readings** (clauses 10, 20). `K_e = κ/15`, `𝒢 = 9/κ`, `𝒢 K_e = 3/5`.
+10. **Static readings** (clauses 10, 20). `K_e = κ/15`, `𝒢 = 9/κ`, `𝒢 K_e = 3/5`, for any unit
+    shear and any unit volume change.
 -/
 
 namespace QEG
@@ -76,10 +82,17 @@ theorem unification_master :
     (∀ (X ι G P : Type) [AddGroup G] [AddTorsor G P] (σ : ι → X → P) (i j k : ι) (x : X),
       transition (G := G) σ j k x + transition σ i j x = transition σ i k x) ∧
     (∀ (A : Type) [CommGroup A] (φ : Lorentz.LorH →* A), ∀ g : Lorentz.LorH, φ g = 1) ∧
-    -- 5. one modulus
-    (∀ (E W : Type) [AddCommGroup E] [Module ℝ E] [AddCommGroup W] [Module ℝ W] {κ κ' : ℝ}
-      (K : LinearMap.BilinForm ℝ E) (ι : W →ₗ[ℝ] E) {Kb : LinearMap.BilinForm ℝ W},
-      K.compl₁₂ ι ι = Kb → Kb ≠ 0 → (κ • K).compl₁₂ ι ι = κ' • Kb → κ' = κ) ∧
+    -- 5. one modulus for the tensor and phase blocks, from the carrier form `κ K̂` given by the
+    -- bare return (a previous manuscript of the author, Prop. 6.3)
+    (∀ (V W₁ W₂ : Type) [AddCommGroup V] [Module ℝ V] [AddCommGroup W₁] [Module ℝ W₁]
+      [AddCommGroup W₂] [Module ℝ W₂] (h g : V ≃ₗ[ℝ] V) (κ : ℝ), (∀ v, h.symm (κ • g v) = v) →
+      ∀ (P : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (ιT : W₁ →ₗ[ℝ] V) (ιP : W₂ →ₗ[ℝ] V),
+      (P.comp h.toLinearMap).compl₁₂ ιT ιT = κ • (P.comp g.toLinearMap).compl₁₂ ιT ιT ∧
+      (P.comp h.toLinearMap).compl₁₂ ιP ιP = κ • (P.comp g.toLinearMap).compl₁₂ ιP ιP ∧
+      (∀ (κ' : ℝ) (Kb : LinearMap.BilinForm ℝ W₁), (P.comp g.toLinearMap).compl₁₂ ιT ιT = Kb →
+        Kb ≠ 0 → (P.comp h.toLinearMap).compl₁₂ ιT ιT = κ' • Kb → κ' = κ) ∧
+      (∀ (κ' : ℝ) (Kb : LinearMap.BilinForm ℝ W₂), (P.comp g.toLinearMap).compl₁₂ ιP ιP = Kb →
+        Kb ≠ 0 → (P.comp h.toLinearMap).compl₁₂ ιP ιP = κ' • Kb → κ' = κ)) ∧
     -- 6. Maxwell on a general metric, and conservation of the current
     (∀ {s : (Fin 4 → ℝ) → ℝ} {Wm : Fin 4 → Fin 4 → (Fin 4 → ℝ) → ℝ}
       {J a : Fin 4 → (Fin 4 → ℝ) → ℝ},
@@ -115,6 +128,26 @@ theorem unification_master :
       ((∀ φ : Fin 4 × Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ b, ContDiff ℝ (⊤ : ℕ∞) (φ b)) →
           (∀ b, HasCompactSupport (φ b)) → deriv (qDeltaS Cfp J h φ) 0 = 0) ↔
         ∀ μ ν x, -2 * FP.η μ * FP.η ν * FP.G1 (D2 h x) μ ν = J (μ, ν) x)) ∧
+    -- Einstein with the phase stress as source: the first variation of the phase action is the
+    -- phase stress, and with it as linear coupling the metric equation is linearized Einstein
+    (∀ (Zc κc : ℝ) {f : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ}, Continuous f →
+      (∀ x, (f x)ᵀ = -f x) → ∀ {h : Fin 4 × Fin 4 → (Fin 4 → ℝ) → ℝ},
+      (∀ b, ContDiff ℝ 2 (h b)) → (∀ μ ν, h (ν, μ) = h (μ, ν)) →
+      (∀ δ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ, Continuous δ → (∀ x, (δ x)ᵀ = δ x) →
+        HasCompactSupport δ →
+        HasDerivAt (phaseDeltaS Zc (fun _ => flatG) δ f)
+          (∫ x, ∑ b : Fin 4 × Fin 4, δ x b.1 b.2 * phaseSource Zc flatG (f x) b) 0) ∧
+      ((∀ φ : Fin 4 × Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ b, ContDiff ℝ (⊤ : ℕ∞) (φ b)) →
+          (∀ b, HasCompactSupport (φ b)) →
+          deriv (qDeltaS Cfp (fun b x => -(κc * phaseSource Zc flatG (f x) b)) h φ) 0 = 0) ↔
+        ∀ μ ν x, 2 * FP.η μ * FP.η ν * FP.G1 (D2 h x) μ ν =
+          κc * phaseSource Zc flatG (f x) (μ, ν))) ∧
+    -- the Hilbert source is the phase stress whose divergence is the Lorentz force density
+    (∀ (Zc : ℝ) (G F : Matrix (Fin 4) (Fin 4) ℝ), Gᵀ = G → Fᵀ = -F → ∀ b : Fin 4 × Fin 4,
+      phaseSource Zc G F b = (Zc / 2) * (TdM (Real.sqrt |G.det|) G⁻¹ F * G⁻¹) b.2 b.1) ∧
+    (∀ (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (a : Fin 4 → (Fin 4 → ℝ) → ℝ) (y : Fin 4 → ℝ)
+      (μ ν : Fin 4), Td g a μ ν y = TdM (sqrtDet g y) (Matrix.of fun i j => invMet g y i j)
+        (Matrix.of fun i j => curv a i j y) μ ν) ∧
     (∀ (a b c ζ U : ℝ) (S₂ : (Fin 4 → ℝ) → (Fin 4 → Fin 4 → ℝ) → ℝ),
       (∀ (l : ℝ) k h, S₂ (l • k) h = l ^ 2 * S₂ k h) →
       (∀ k (h : Fin 4 → Fin 4 → ℝ), (∀ i j, h i j = h j i) →
@@ -173,25 +206,33 @@ theorem unification_master :
     (∀ L : T3 →ₗ[ℝ] ℝ, (∀ Λ, (Λ = rot2 ∨ Λ = lb) → ∀ T, L (act3 Λ T) = L T) → L = 0) ∧
     (∀ (R : T4), AlgCurv R → ∀ x₁ x₂ x₃ x₄ : ℝ,
       x₁ * contr₁ R + x₂ * contr₂ R + x₃ * contr₃ R + x₄ * contr₄ R = (x₂ - x₃) * scal R) ∧
-    -- 17. one relative parameter and the mixed Hessian of the total action
-    (∀ B₂ B₁ X : ℂ →ₗ[ℝ] ℂ →ₗ[ℝ] ℝ,
-      (∀ z w, B₂ z w = B₂ w z) → (∀ z w, B₁ z w = B₁ w z) →
-      (∀ θ z w, B₂ (rot 2 θ z) (rot 2 θ w) = B₂ z w) →
-      (∀ θ z w, B₁ (rot 1 θ z) (rot 1 θ w) = B₁ z w) →
-      (∀ θ z w, X (rot 2 θ z) (rot 1 θ w) = X z w) → B₂ ≠ 0 →
-      X = 0 ∧ ∃ κ₂ : ℝ, κ₂ ≠ 0 ∧ (∀ z w, B₂ z w = κ₂ * eucl z w) ∧
-        ∃! r : ℝ, ∀ z w, B₁ z w = κ₂ * r * eucl z w) ∧
+    -- 17. one relative parameter on the radiative content `ℋ_TT ⊕ ℋ_ph`, and the mixed Hessian
+    -- of the total action
+    (∀ Q : Hrad →ₗ[ℝ] Hrad →ₗ[ℝ] ℝ, (∀ x y, Q x y = Q y x) →
+      (∀ θ x y, Q (rotRad θ x) (rotRad θ y) = Q x y) → (∃ s s' : sym0, Q (s, 0) (s', 0) ≠ 0) →
+      (∀ s p, Q (s, 0) (0, p) = 0) ∧ ∃ κ₂ : ℝ, κ₂ ≠ 0 ∧ ∃! r : ℝ, ∀ x y : Hrad,
+        Q x y = κ₂ * (eucl (sym0Equiv x.1) (sym0Equiv y.1) +
+          r * eucl (phEquiv x.2) (phEquiv y.2))) ∧
     (∀ (E F : Type) [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
       (S₀ : E → ℝ) (S₂ : E → F → ℝ), (∀ G v (t : ℝ), S₂ G (t • v) = t ^ 2 * S₂ G v) →
       ∀ (G u : E) (v : F),
         deriv (fun s : ℝ => deriv (fun t : ℝ => S₀ (G + s • u) + S₂ (G + s • u) (t • v)) 0) 0
           = 0) ∧
-    -- 18. the covariant divergence of the phase stress is the force density
+    -- 18. on Maxwell's equations (from the phase action with current `𝔧`) the covariant
+    -- divergence of the phase stress `c Z_ph 𝔗`, `Z_ph = ħ/(4πα)`, is the Lorentz force density
     (∀ {g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ}, LorentzField g →
       ∀ {a : Fin 4 → (Fin 4 → ℝ) → ℝ}, (∀ ν, ContDiff ℝ 2 (a ν)) →
+      ∀ {ħ α c : ℝ}, α ≠ 0 → ∀ (𝔧 : Fin 4 → (Fin 4 → ℝ) → ℝ),
+      ContDiff ℝ 1 (sqrtDet g) → (∀ μ ν, ContDiff ℝ 1 (fun y => invMet g y μ ν)) →
+      (∀ ν, Continuous (𝔧 ν)) →
+      (∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) →
+        (∀ ν, HasCompactSupport (φ ν)) →
+        deriv (vDeltaS (curvedC (sqrtDet g) (fun i j y => invMet g y i j))
+          (fun ν y => 4 * Real.pi * α * 𝔧 ν y) a φ) 0 = 0) →
       ∀ (x : Fin 4 → ℝ) (ν : Fin 4),
-      ∑ μ, dd (Td g a μ ν) μ x - ∑ μ, ∑ l, chris (invMet g x) (dgAt g x) l μ ν * Td g a μ l x =
-        ∑ ρ, (∑ μ, dd (fd g a μ ρ) μ x) * curv a ν ρ x) ∧
+      c * (ħ / (4 * Real.pi * α)) * (∑ μ, dd (Td g a μ ν) μ x -
+          ∑ μ, ∑ l, chris (invMet g x) (dgAt g x) l μ ν * Td g a μ l x) =
+        c * ħ * ∑ ρ, 𝔧 ρ x * curv a ν ρ x) ∧
     -- 19. one source, one symplectic form, one action unit
     (∀ (ι C V : Type) [NormedAddCommGroup C] [NormedSpace ℝ C] [AddCommGroup V] [Module ℝ V]
       (s : Finset ι) (S : ι → C → ℝ) (T : ι → V) (P : V →ₗ[ℝ] (C →L[ℝ] ℝ)) (Gb h : C)
@@ -207,10 +248,12 @@ theorem unification_master :
       0 < ħ → 0 < ħs → (∀ A : ℝ, π (0, A) = Complex.exp (Complex.I * ((A / ħ : ℝ) : ℂ))) →
       (∀ A : ℝ, restrictRep π ι (0, A) = Complex.exp (Complex.I * ((A / ħs : ℝ) : ℂ))) →
       ħs = ħ) ∧
-    -- 20. the static readings
-    (∀ {κ : ℝ}, κ ≠ 0 → ∀ Ke KE G : ℝ,
-      (∀ q : ℝ, κ * comparison (q • Sph) = Ke * q ^ 2) →
-      (∀ q : ℝ, κ * comparison (q • SE) = KE * q ^ 2) → G * KE = 1 →
+    -- 20. the static readings, for any unit shear and any unit volume change
+    (∀ {κ : ℝ}, κ ≠ 0 → ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ),
+      (Sshᵀ = Ssh ∧ trace Ssh = 0 ∧ trace (Ssh * Ssh) = 1 / 2) →
+      (Svolᵀ = Svol ∧ traceFree Svol = 0 ∧ trace Svol = 1) → ∀ Ke KE G : ℝ,
+      (∀ q : ℝ, κ * comparison (q • Ssh) = Ke * q ^ 2) →
+      (∀ q : ℝ, κ * comparison (q • Svol) = KE * q ^ 2) → G * KE = 1 →
       Ke = κ / 15 ∧ G = 9 / κ ∧ G * Ke = 3 / 5) ∧
     -- 21. the invariants of grades one and two under the Lorentz automorphisms of every stage
     -- of spacetime frames after the first change
@@ -240,13 +283,25 @@ theorem unification_master :
       (R : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ u.1 = v.1 ∧ ∀ θ T,
         RayCircle.conjR R (RayCircle.circleOp u.1 θ T) =
           RayCircle.circleOp v.1 θ (RayCircle.conjR R T)) ∧
-    -- 23. the radiative content of the joint operator, with vanishing mixed blocks (hypothesis)
-    (∀ (Y : (Fin 4 → ℝ) →ₗ[ℝ] (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ))
-      (Z : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ)), Y = 0 → Z = 0 →
-      LinearMap.ker (Joint.joint (Joint.FPop (n := 2) 1) Joint.Mop Y Z) =
-          (Joint.KerFP 1).prod Ttr ∧
+    -- 23. the radiative content of the joint operator, the second variation of the total action
+    -- at the phase vacuum: its mixed blocks vanish (derived from the homogeneity of the phase
+    -- action), the metric block is Fierz–Pauli and the phase block the Maxwell symbol
+    (∀ (S₀ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → ℝ)
+      (S₂ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → (Fin 4 → ℝ) → ℝ),
+      (∀ G v (t : ℝ), S₂ G (t • v) = t ^ 2 * S₂ G v) → ∀ G : QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ,
+      (∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0) →
+      (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
+      ∀ {B : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ]
+        (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
+      Joint.IsHessian (Joint.totalAction S₀ S₂) (G, 0) B →
+      LinearMap.ker (Joint.blk₁ B) = Joint.KerFP 1 → ∀ {Zc : ℝ}, Zc ≠ 0 →
+      S₂ G = maxL Zc k₀ 0 →
+      LinearMap.ker B = (Joint.KerFP 1).prod Ttr ∧
         Nonempty (((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
-        Module.finrank ℝ ((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) = 4) :=
+        Module.finrank ℝ ((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) = 4) ∧
+    -- 24. the joint kernel modulo the joint gauge directions is `Hrad`, of dimension `2 + 2`
+    (Nonempty (((Joint.KerFP (n := 2) 1 × Ttr) ⧸ (Joint.GaugeFP 1).prod Ngauge) ≃ₗ[ℝ] Hrad) ∧
+      Module.finrank ℝ ((Joint.KerFP (n := 2) 1 × Ttr) ⧸ (Joint.GaugeFP 1).prod Ngauge) = 4) :=
   ⟨fun _ _ _ S hrev F hF h0 h3 => Master.chainA S hrev F hF h0 h3,
    Substrate.return_iff,
    no_equivariant_two_one,
@@ -254,12 +309,15 @@ theorem unification_master :
    fun _ _ _ _ _ hg o => no_recorded_origin hg o,
    fun _ _ _ _ _ _ σ i j k x => transition_cocycle σ i j k x,
    fun _ _ φ => Lorentz.lorentz_char_trivial_subgroup φ,
-   fun _ _ _ _ _ _ _ _ K ι _ hb hne h => block_modulus_unique K ι hb hne h,
+   fun _ _ _ _ _ _ _ _ _ h g κ hret P ιT ιP => common_modulus_from_return h g κ hret P ιT ιP,
    fun hs hW hWs ha hJ => curved_maxwell_iff hs hW hWs ha hJ,
    fun hs hW ha hmax x => curved_maxwell_current hs hW ha hmax x,
    fun hg F hF hanti ν x => hg.covariant_divergence_antisymm F hF hanti ν x,
    fun hg _ ha x ν => stress_divergence hg ha x ν,
    fun hh hsym hJ => linearized_einstein_iff hh hsym hJ,
+   fun Zc κc _ hf hfa _ hh hsym => einstein_phase_source Zc κc hf hfa hh hsym,
+   fun Zc G F hG hF b => hilbert_source_eq_stress Zc G F hG hF b,
+   Td_eq_TdM,
    fun a b c ζ U S₂ hS H => GB.curvature_squared_excluded a b c ζ U S₂ hS H,
    fun hκ => static_reciprocity hκ,
    fun _ _ _ _ _ _ _ _ S ρ hρ hact o => no_physical_origin S ρ hρ hact o,
@@ -277,13 +335,14 @@ theorem unification_master :
    fun _ _ _ hr => QEG.Principle.cosmological_forced hr,
    no_linear_invariant_rank3,
    linear_curvature_invariant,
-   fun B₂ B₁ X h₂s h₁s h₂ h₁ hX hB => one_relative_parameter B₂ B₁ X h₂s h₁s h₂ h₁ hX hB,
+   fun Q hQs hQ hT => radiative_one_relative Q hQs hQ hT,
    fun _ _ _ _ _ _ S₀ S₂ hS G u v => mixed_hessian_zero S₀ S₂ hS G u v,
-   fun hg _ ha x ν => stress_covariant_divergence hg ha x ν,
+   fun hg _ ha _ _ _ hα 𝔧 hs hWc h𝔧 hEL x ν => action_lorentz_force hg ha hα 𝔧 hs hWc h𝔧 hEL x ν,
    fun _ _ _ _ _ _ _ s S T P Gb h κg c hT => one_source s S T P Gb h κg c hT,
    radiative_symplectic_split,
    fun _ _ _ _ π ι ħ ħs hħ hħs hc hs => sector_hbar π ι ħ ħs hħ hħs hc hs,
-   fun hκ Ke KE G hKe hKE hG => static_readings hκ Ke KE G hKe hKE hG,
+   fun hκ Ssh Svol hsh hvol Ke KE G hKe hKE hG =>
+     static_readings_intrinsic hκ Ssh Svol hsh hvol Ke KE G hKe hKE hG,
    fun _ hn => ⟨fun L hinv f hf => QEG.Principle.lorentz_no_linear_invariant hn L hinv f hf,
      fun L hinv => QEG.Principle.lorentz_no_linear_invariant_rank3 hn L hinv,
      fun hW L hinv => QEG.Principle.frame_linear_curvature hW L hinv,
@@ -291,6 +350,8 @@ theorem unification_master :
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,
-   fun Y Z hY hZ => Joint.radiative_joint Y Z hY hZ⟩
+   fun S₀ S₂ hS G h₀ h₂ _ hB hFP _ hZ hM =>
+     Joint.radiative_joint_maxwell S₀ S₂ hS G h₀ h₂ hB hFP hZ hM,
+   Joint.joint_quotient⟩
 
 end QEG
