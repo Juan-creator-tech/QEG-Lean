@@ -99,6 +99,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.Partials11 | B, C | `quartic_decomposition`, `tadpoles` (quartic potential of the one carrier at `λ`, `qeg_quartic_coupling`, with weights `C = diag(3, κ_V I₅)` of the trace–shear record); `gaussian_invariants`, `retained_quadratic` (Wick, cited); `weight_counts`, `fast_variance` (cube characters, `qeg_unit_quantum`) |
 | PaperV.Partials12 | B | `block_decomposition`, `block_unique`, `block_neighbour` (Haar blocking chart of the one carrier, with `least_cardinality`); `metric_isometry_det`, `quotient_measure_invariant` (physical kinetic metric of the substrate Hessian, `qeg_hessian_matrix`) |
 | PaperIV.Recovery | B, C | `recovery_cost`, `infimum_gap` (critical abelian Higgs functional of the charged plane, `ChargedPlane`/`CriticalVortex`, deficit `M_def` of `total_deficit`); `compensator_root` (as `norm_scale_unique`); `covD_real_mul`, `integral_scale`, `cost_remainder` (analysis of the compensated field) |
+| PaperIV.ReturnedDepth | B, C | `returned_depth_selected` (clause (c) through `Selected`), `unweighted_contradiction`, `returned_character` (second-order character of `q3_single_mode`, single exchanged mode of `stabilizer_multiplicities`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

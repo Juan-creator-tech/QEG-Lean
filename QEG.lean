@@ -287,6 +287,7 @@ public import QEG.PaperIV.Partials2
 public import QEG.PaperIV.Partials3
 public import QEG.PaperIV.Partials4
 public import QEG.PaperIV.Recovery
+public import QEG.PaperIV.ReturnedDepth
 public import QEG.PaperV.Partials1
 public import QEG.PaperV.Partials2
 public import QEG.PaperV.Partials3

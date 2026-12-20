@@ -1121,3 +1121,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 | eq. `eq:qegIVv44exactCompensator` | `compensator_asymptotics`, `moment_bound`, `deficit_tendsto` |
 | eq. `eq:qegIVv44recoveryCost` | `cost_remainder`, `recovery_cost` |
 | eq. `eq:qegIVv44infimumGap` | `infimum_gap` |
+
+## Paper IV: returned depth of the localized support
+
+| Statement | Lean |
+|---|---|
+| Supp. Prop. `prop:r26returneddepth` | `unweighted_contradiction`, `returned_depth_selected`, `returned_depth_value`, `returned_character`, `depth_cancels` |

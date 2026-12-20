@@ -2452,3 +2452,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Recovery.compField_zeros
 #print axioms QEG.PaperIV.Recovery.compField_trace
 #print axioms QEG.PaperIV.Recovery.infimum_gap
+-- Paper IV returned depth (v1.85.0)
+#print axioms QEG.PaperIV.ReturnedDepth.depthReading
+#print axioms QEG.PaperIV.ReturnedDepth.unweighted_contradiction
+#print axioms QEG.PaperIV.ReturnedDepth.depthExtra
+#print axioms QEG.PaperIV.ReturnedDepth.returned_depth_selected
+#print axioms QEG.PaperIV.ReturnedDepth.returned_depth_value
+#print axioms QEG.PaperIV.ReturnedDepth.returned_character
