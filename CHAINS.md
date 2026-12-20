@@ -161,3 +161,20 @@ The K links rest on the classical theorems listed in `CITED.md`.
   the carrier point, with the quartic scale `gammaQEG` read from the fine-structure invariant
   derived from the principle (`BridgeChains`), and the small-cell condition and the window derived
   at that value. The one-step relations of the block map are the hypotheses of the paper's theorem.
+
+## From the selected shape to the Maxwell density (v2.04.0)
+
+The selection by minimal closure keeps, among the phase monomials, two undifferentiated field
+strengths: a quadratic form `q` in the components of `f`, invariant under the Lorentz automorphisms
+of the stage (`Principle.primitive_einstein_maxwell`, `Principle.lorentz_phase_quadratic`). The
+module `Unification.SelectedDensity` turns it into the concrete density: the form is
+`-(Z/4) f_{μν}f^{μν} + 2 q₀₃ E·B` with `Z = -2 q₃₃` (`selected_phase_density`), and on a plane wave
+it is `maxL Z k 0 a` (`selected_plane_wave`). Theorem 4.3 is then `radiative_joint_selected`, with the
+homogeneity and the Maxwell form of the phase action derived (clause 23 of the master theorem).
+The module `Unification.TopologicalTerm` writes the selected density in coordinates on the flat
+carrier (`selected_flat_density`) and shows that a constant term antisymmetric in the derivative
+slots, such as the Levi-Civita term of `E·B`, leaves the Euler–Lagrange expression unchanged on any
+metric (`vEL_add_top`, `curved_selected_iff`), so that the field equations of the selected density
+are Maxwell's (`selected_flat_field_iff`, clause 25). The transport of the frame density to
+coordinates on a curved metric (the factors `√-G G^{μα} G^{νβ}`) is tensor calculus and is not
+formalized; the modulus `Z` is the restriction of `κ` (clause 5).
