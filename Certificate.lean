@@ -2639,3 +2639,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.ShearCell.kpShear_eq
 #print axioms QEG.PaperV.ShearCell.sCell
 #print axioms QEG.PaperV.Blocking.master_flow_carrier_vertex
+#print axioms QEG.PaperV.FastSector.vertex_L2
+#print axioms QEG.PaperV.FastSector.bessel
+#print axioms QEG.PaperV.FastSector.vertex_operator
+#print axioms QEG.PaperV.FastSector.window_moments
+#print axioms QEG.PaperV.Blocking.master_flow_carrier_L2
+#print axioms QEG.PaperV.Blocking.trace_domain

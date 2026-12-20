@@ -52,12 +52,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.97.0 | Schur corrections `\|s_n\| ≤ 𝔎B_N²`, generated source `‖G_n‖ ≤ C B_N²` | `master_flow_carrier_ladder` | extracted Schur term of the retained–fast vertex with `A ≥ A₀ = H_{0,Q}` and relative mixing `B_N` (`schur_extraction`, `master_flow_carrier_schur`) |
 | 1.97.0 | prefactor `C_*²/(1-νb₋)^{3/2} ≤ 9.0001` of `B_N` | `window_margin` | shear cell value of the bounded shear orbit `\|νb₀\| ≤ 10⁻⁹⁰` (`shear_compensation`, `master_flow_carrier_complete`) |
 | 1.98.0 | operator-level relative mixing `(Wx)ᵀH_{0,Q}⁻¹(Wx) ≤ Δ B_N²\|x\|²` | `master_flow_carrier_complete` | fast gap `H_{0,Q} ≥ Δ ≥ s²`, vertex norm `\|Wx\| ≤ X\|x\|`, `X` bounded by the running quartic prefactor and the moments (`rel_from_vertex`, `relative_form_running`, `master_flow_carrier_vertex`) |
+| 1.99.0 | vertex norm `\|Wx\| ≤ g_up C_*²(m₄/4 + 3m₂a₂/16 + m₃a₁/√8)\|x\|`; slow window moments `a₂ ≤ U₂`, `a₁ ≤ U₂^{1/2}`; trace-flow domain `y_n ≥ 0` | `master_flow_carrier_vertex` | `L²(P_r ⊗ P_f)` model of the fast sector: `W_{ij} = ⟨f_i, V(g_j ⊗ 1)⟩`, Bessel plus the weighted `L²` envelope bound (`vertex_operator`, `vertex_L2`), window states of retained energy `≤ N + 1/2` (`window_moments`), tadpole lower bound (`trace_domain`); in `master_flow_carrier_L2` |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `master_flow_carrier_vertex` | the operator estimates of the fast sector: the vertex norm `\|QV₂P x\| ≤ g_up C_*²(m₄/4 + 3m₂a₂/16 + m₃a₁/√8)\|x\|` (Cauchy–Schwarz on the fast vacuum), the fast gap `H_{0,Q} ≥ s²`, the fast moments `m_k ≤ Y_k/s^k` (chi-square, cited) and the slow window moments `a_k ≤ U₂`; the extraction norms `𝔎Δ ≤ 10³⁰`, `CΔ`; on the coefficient flows (trace and shear), the map domain `μ ≥ -1/2` and the higher-order parts `\|r_n\| ≤ 1` |
+| Carrier and gravity flows | `master_flow_carrier_L2` | the fast gap `H_{0,Q} ≥ s²` of the fast oscillator; the fast chi-square moments `‖\|y\|^k‖ ≤ Y_k/s^k` (cited); the envelope of the running vertex by `g_up` (eq. `qeguvpolynomialbound`, shown for the canonical vertex in `Fnr_vertex_bound`) and the window states (retained energy `≤ 1/2`, `γ₄ ≥ g_lo > 0`); the extraction norms `𝔎Δ ≤ 10³⁰`, `CΔ`; the shear branch `y^S_n ≥ -1/2`, bounded; the higher-order parts `\|r_n\| ≤ 1` |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 
 ## Consolidation (v1.94.0)

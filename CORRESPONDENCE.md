@@ -1233,3 +1233,14 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Def. `def:qeguvrelativenorm`, Thm. `thm:qeguvrelativederivation` at a running step | `rel_from_vertex`, `relative_form_running`, `kpShear_eq`, `master_flow_carrier_vertex` |
+
+## Paper V, fast sector in `L²` (v1.99.0, `QEG/PaperV/FastSector.lean`)
+
+| Paper | Statement | Lean |
+|---|---|---|
+| Supp. eq. `qeguvpolynomialbound` | envelope `C_*²[\|y\|⁴ + (3/4)\|u\|²\|y\|² + (4/√8)\|u\|\|y\|³]` of the non-retained cell quartic | `Fnr_bound`, `vbound`, `Fnr_vertex_bound` |
+| Supp. Thm. `thm:qeguvrelativederivation` (moment step) | weighted `L²` norm of the vertex on the fast vacuum | `L2_triangle3`, `vertex_L2` |
+| Supp. Thm. `thm:qeguvrelativederivation` (Cauchy–Schwarz on the fast vacuum) | `\|QV₂Px\| ≤ γC_*²(m₄/4 + 3m₂a₂/16 + m₃a₁/√8)\|x\|` | `bessel`, `Wmix`, `vertex_operator` |
+| Supp. eq. `qeguvslowmoments` (state form) | window states: `‖ψ\|u\|²‖ ≤ U₂‖ψ‖`, `‖ψ\|u\|‖ ≤ U₂^{1/2}‖ψ‖` | `window_moments`, `U2_anti` |
+| Supp. Thm. `thm:qeguvcouplingmap` (domain) | the trace flow stays at `y_n ≥ 0` | `vfast_lower`, `trace_domain` |
+| RG closure | carrier-point closure with the above derived | `master_flow_carrier_L2` |

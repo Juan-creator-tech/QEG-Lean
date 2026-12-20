@@ -117,6 +117,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.LadderRemainder | B, C | `master_flow_carrier_ladder`: the RG closure at the carrier point with the block step derived (zero-point shift and pair-block chain terms of `Gravity.Ladder`, `ladder_remainder`, shell majorant `7/512`), the initial mass from the pole condition and `η` at `γ₄ = gammaQEG` read from the derived α |
 | PaperV.SchurExtraction | B, C | `master_flow_carrier_complete`: `master_flow_carrier_ladder` with the Schur corrections from `schur_extraction` (`Gravity.Sandwich.inv_quadratic_antitone`) and the prefactor of `B_N` from the bounded shear orbit (`shear_compensation`, `CarrierInputs.prefactor_range`, `vfast_bounds`) |
 | PaperV.RelativeMixing | B, C | `master_flow_carrier_vertex`: `master_flow_carrier_complete` with the relative mixing from the fast gap and the vertex norm (`rel_from_vertex`) and `relative_form_running` (the running form of `relative_form_bound`), prefactor `C_*²/s⁶` from the shear cell (`kpShear_eq`) |
+| PaperV.FastSector | B, C | `master_flow_carrier_L2`: `master_flow_carrier_vertex` with the vertex norm derived on `L²(P_r ⊗ P_f)` (`vertex_operator`: `bessel`, `vertex_L2`, `Fnr_vertex_bound`), the slow window moments (`window_moments`, from `retained_lower`) and the trace domain (`trace_domain`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
