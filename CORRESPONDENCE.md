@@ -1227,3 +1227,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 |---|---|
 | Supp. Thm. `thm:qeguvuniformattraction`(i), (v): Schur correction and generated source | `ExtractionNorm`, `schur_extraction`, `master_flow_carrier_schur` |
 | Supp. Prop. `prop:qeguvpoleconditions`(i): shear cell value; Thm. `thm:qeguvrelativederivation` prefactor | `tadShear`, `tadShear_bound`, `shear_compensation`, `kpShear`, `master_flow_carrier_complete` |
+
+## Paper V: the relative mixing at a running step (v1.98.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Def. `def:qeguvrelativenorm`, Thm. `thm:qeguvrelativederivation` at a running step | `rel_from_vertex`, `relative_form_running`, `kpShear_eq`, `master_flow_carrier_vertex` |

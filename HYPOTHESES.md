@@ -51,12 +51,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.96.0 | Feshbach norms `‖gv‖ ≤ ε₁`, `‖b‖‖gc‖ ≤ ε₁U₀`, identification of the remainder | `master_flow_carrier_derived` | the remainder is the chain of three or more insertions on the pair block; its bound follows from `ladder_remainder` with quartics in the window and the shell majorant (`rho_bound`, `etaLad_window`, `master_flow_carrier_ladder`) |
 | 1.97.0 | Schur corrections `\|s_n\| ≤ 𝔎B_N²`, generated source `‖G_n‖ ≤ C B_N²` | `master_flow_carrier_ladder` | extracted Schur term of the retained–fast vertex with `A ≥ A₀ = H_{0,Q}` and relative mixing `B_N` (`schur_extraction`, `master_flow_carrier_schur`) |
 | 1.97.0 | prefactor `C_*²/(1-νb₋)^{3/2} ≤ 9.0001` of `B_N` | `window_margin` | shear cell value of the bounded shear orbit `\|νb₀\| ≤ 10⁻⁹⁰` (`shear_compensation`, `master_flow_carrier_complete`) |
+| 1.98.0 | operator-level relative mixing `(Wx)ᵀH_{0,Q}⁻¹(Wx) ≤ Δ B_N²\|x\|²` | `master_flow_carrier_complete` | fast gap `H_{0,Q} ≥ Δ ≥ s²`, vertex norm `\|Wx\| ≤ X\|x\|`, `X` bounded by the running quartic prefactor and the moments (`rel_from_vertex`, `relative_form_running`, `master_flow_carrier_vertex`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `master_flow_carrier_complete` | the relative mixing `(Wx)ᵀH_{0,Q}⁻¹(Wx) ≤ Δ B_N²\|x\|²` at the operator level (its scalar bound is `relative_form_bound`); the extraction norms `𝔎Δ ≤ 10³⁰`, `CΔ`; on the coefficient flows (trace and shear), the map domain `μ ≥ -1/2` and the higher-order parts `\|r_n\| ≤ 1` (Paper V bounds them by `3.1·10⁻⁹⁰`) |
+| Carrier and gravity flows | `master_flow_carrier_vertex` | the operator estimates of the fast sector: the vertex norm `\|QV₂P x\| ≤ g_up C_*²(m₄/4 + 3m₂a₂/16 + m₃a₁/√8)\|x\|` (Cauchy–Schwarz on the fast vacuum), the fast gap `H_{0,Q} ≥ s²`, the fast moments `m_k ≤ Y_k/s^k` (chi-square, cited) and the slow window moments `a_k ≤ U₂`; the extraction norms `𝔎Δ ≤ 10³⁰`, `CΔ`; on the coefficient flows (trace and shear), the map domain `μ ≥ -1/2` and the higher-order parts `\|r_n\| ≤ 1` |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 
 ## Consolidation (v1.94.0)

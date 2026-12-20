@@ -248,6 +248,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/QuarticStep.lean` — the step equation of the quartic coordinates from the zero-point shift.
 - `QEG/PaperV/LadderRemainder.lean` — the higher-order quartic remainder from the pair-block Feshbach chain; RG closure with the block step derived.
 - `QEG/PaperV/SchurExtraction.lean` — Schur corrections from the relative mixing and the prefactor of `B_N` from the shear cell; complete RG closure at the carrier point.
+- `QEG/PaperV/RelativeMixing.lean` — the relative mixing from the vertex norm and the fast gap; RG closure at the carrier point with it.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

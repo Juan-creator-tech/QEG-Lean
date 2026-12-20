@@ -321,6 +321,7 @@ public import QEG.PaperV.BlockBeta
 public import QEG.PaperV.QuarticStep
 public import QEG.PaperV.LadderRemainder
 public import QEG.PaperV.SchurExtraction
+public import QEG.PaperV.RelativeMixing
 public import QEG.Principle.PartialChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
