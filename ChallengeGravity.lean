@@ -19,8 +19,8 @@ public import Mathlib
 5. `blocking_pole_iff`, `blocking_kernel`: blocking the gapped fast modes keeps the pole and
    the solutions;
 6. `generated_term_bound`, `contraction_factor_lt_one`, `irrelevant_determined`: generated
-   terms are geometrically suppressed and the infrared higher-derivative coefficients are
-   the unique fixed point of the contracting block map, independent of the microscopic data;
+   terms are geometrically suppressed, and two presentations iterated by a contracting block map
+   approach each other geometrically (for an autonomous map, its unique fixed point);
 7. `causal_locality`, `causal_locality_limit`, `local_of_sum`: causal locality of the
    finite-resolution dynamics on each finite complex (commutators of observables at graph
    distance `d` appear only at order `t^d`), with its locality hypothesis derived from the
@@ -271,7 +271,10 @@ section Determination
 
 variable {α : Type*} [MetricSpace α] [Nonempty α] [CompleteSpace α] {ρ : NNReal} {T : α → α}
 
-/-- **The infrared coefficients are determined.** -/
+/-- **Contraction of the block map.** For a block map contracting with factor `ρ`, two
+presentations approach each other as `ρ^n` (third clause); for an autonomous map the iterates
+converge to its unique fixed point (first, second and fourth clauses). The step-dependent
+recursion of the paper is controlled by `direct_comparison` and `carrier_stability`. -/
 theorem irrelevant_determined (hT : ContractingWith ρ T) :
     (∀ x, Tendsto (fun n => T^[n] x) atTop (𝓝 (ContractingWith.fixedPoint T hT))) ∧
     (∀ y, Function.IsFixedPt T y → y = ContractingWith.fixedPoint T hT) ∧

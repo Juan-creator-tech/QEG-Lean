@@ -250,6 +250,12 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/SchurExtraction.lean` — Schur corrections from the relative mixing and the prefactor of `B_N` from the shear cell; complete RG closure at the carrier point.
 - `QEG/PaperV/RelativeMixing.lean` — the relative mixing from the vertex norm and the fast gap; RG closure at the carrier point with it.
 - `QEG/PaperV/RunningVertex.lean` — envelope of the running vertex by `g_up` from the quadrilinear norm of the running chart; RG closure with the running vertex.
+- `QEG/Unification/PhaseDescent.lean` — Lemma 4.1 of the unification paper: ray dependence and identification of the return circles; no physical phase origin; cocycle built from regional frames; trivial principal `U(1)` bundle.
+- `QEG/Unification/PhaseAdmissible.lean` — Proposition 4.2: every connection admissible off shell; stationarity of constant-curvature connections.
+- `QEG/Unification/RadiativeContent.lean` — Theorem 4.3: weights two and one derived, no equivariant map, `ℋ_rad = ℋ_TT ⊕ ℋ_ph` of dimension `2 + 2`.
+- `QEG/Unification/DerivativeGrading.lean` — Section 5: grading by derivatives as a closure grading with the factor property; grades up to two.
+- `QEG/Unification/StressCovariant.lean`, `SectorSource.lean`, `StaticReadings.lean` — Theorem 6.1 (i), (ii), (iv) and the static readings.
+- `QEG/Principle/UnificationChains.lean` — Theorem 5.1 at the frame substrate (`einstein_maxwell_selected`).
 - `QEG/PaperV/OperatorInputs.lean` — fast gap on the occupation basis, finite extraction norms, bounded shear orbit; RG closure with them derived.
 - `QEG/PaperV/HigherOrder.lean` — higher-order parts of the coefficient maps from the second-order estimate and the fast moments; final RG closure.
 - `QEG/PaperV/FastSector.lean` — the fast sector in `L²`: vertex norm (Bessel, weighted envelope bound), slow window moments, trace-flow domain; RG closure with them derived.

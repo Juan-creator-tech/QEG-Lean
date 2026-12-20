@@ -81,6 +81,14 @@ public import QEG.PaperII.TubeMoments
 public import QEG.Unification.Independence
 public import QEG.Unification.PhaseBundle
 public import QEG.Unification.PhaseBundleGlobal
+public import QEG.Unification.PhaseDescent
+public import QEG.Unification.PhaseAdmissible
+public import QEG.Unification.RadiativeContent
+public import QEG.Unification.RayCircle
+public import QEG.Unification.JointRadiative
+public import QEG.Unification.DerivativeGrading
+public import QEG.Unification.SectorSource
+public import QEG.Unification.StaticReadings
 public import QEG.Unification.MixedHessian
 public import QEG.Unification.CommonModulus
 public import QEG.Unification.SymplecticSplit
@@ -101,6 +109,7 @@ public import QEG.Unification.CovariantDivergence
 public import QEG.Unification.InverseMetric
 public import QEG.Unification.StressMetricPart
 public import QEG.Unification.PhaseStressCurved
+public import QEG.Unification.StressCovariant
 public import QEG.Unification.GaussBonnet
 public import QEG.Unification.LorentzCharacter
 public import QEG.Gravity.QuantumTensor
@@ -143,6 +152,7 @@ public import QEG.Gravity.CanonicalBridge
 public import QEG.Gravity.DirectStability
 public import QEG.Gravity.Master
 public import QEG.Gravity.CoeffSource
+public import QEG.Gravity.CoeffSecondOrder
 public import QEG.Foundations.Hadamard
 public import QEG.Foundations.LorentzDecomposition
 public import QEG.Foundations.LorentzGenerators
@@ -327,6 +337,7 @@ public import QEG.PaperV.OperatorInputs
 public import QEG.PaperV.HigherOrder
 public import QEG.PaperV.RunningVertex
 public import QEG.Principle.PartialChains
+public import QEG.Principle.UnificationChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
 public import QEG.PaperV.FiniteSelfEnergy

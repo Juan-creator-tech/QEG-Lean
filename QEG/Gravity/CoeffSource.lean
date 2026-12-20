@@ -188,4 +188,40 @@ theorem beta_window (K c γ κ ϑ : ℝ) (hK : 0 ≤ K) (hc : 0 ≤ c) (hκ : κ
   calc K * κ * c ≤ K * (ϑ * γ) * c := h2
     _ = ϑ * (K * γ * c) := by ring
 
+/-- **The count of the terms of orders three to six** (Lemma S-coeff): `6⁶` assignments, `2⁶`
+distributions of the derivatives, `6!` orderings, `203 · 5! · 2⁵` cumulant terms and `6!` time
+integrals; the product is below `2·10¹⁸`, and with the interior factor below `10⁻⁴⁵` the orders
+three to six contribute less than `10⁻²⁶ β²`. -/
+theorem order_count :
+    (6 ^ 6 * 2 ^ 6 * Nat.factorial 6 * (203 * Nat.factorial 5 * 2 ^ 5) * Nat.factorial 6 : ℝ)
+      < 2 * 10 ^ 18 ∧ (2 * 10 ^ 18 : ℝ) * (1 / 10 ^ 45) < 1 / 10 ^ 26 := by
+  simp [Nat.factorial]; norm_num
+
+/-- **The interior factor** (Lemma S-coeff): `α_n (1 + E₀/Δ_f) + β_n/Δ_f < 10⁻⁴⁵` for
+`α_n < 10⁻⁴⁷`, `E₀ < 37`, `Δ_f = 1` and `β_n ≤ 1.72·10⁻⁹³`. -/
+theorem interior_factor (α β E₀ : ℝ) (hα0 : 0 ≤ α) (hα : α < 1 / 10 ^ 47) (hE0 : 0 ≤ E₀)
+    (hE : E₀ < 37) (hβ0 : 0 ≤ β) (hβ : β ≤ 1.72e-93) :
+    α * (1 + E₀ / 1) + β / 1 < 1 / 10 ^ 45 := by
+  rw [div_one, div_one]
+  have h1 : α * (1 + E₀) < 1 / 10 ^ 47 * 38 := by
+    calc α * (1 + E₀) ≤ α * 38 := mul_le_mul_of_nonneg_left (by linarith) hα0
+      _ < 1 / 10 ^ 47 * 38 := mul_lt_mul_of_pos_right hα (by norm_num)
+  have h2 : (1 : ℝ) / 10 ^ 47 * 38 + 1.72e-93 < 1 / 10 ^ 45 := by norm_num
+  linarith
+
+/-- **The fast ground-state energy** (Lemma S-dressed): `21√3 (1 + 10⁻⁵⁰) + 10⁻⁹⁰ < 37`. -/
+theorem ground_energy_bound : 21 * Real.sqrt 3 * (1 + 1 / 10 ^ 50) + 1 / 10 ^ 90 < 37 := by
+  have h3 : Real.sqrt 3 < 1.7321 := by
+    rw [show (1.7321 : ℝ) = Real.sqrt (1.7321 ^ 2) by rw [Real.sqrt_sq]; norm_num]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have h0 : 0 ≤ Real.sqrt 3 := Real.sqrt_nonneg _
+  nlinarith
+
+/-- **The relative change of the Newton coupling per step** (Lemma S-coeff): `24 β² < 10⁻¹⁸³`
+for `β ≤ 1.72·10⁻⁹³`. -/
+theorem newton_drift (β : ℝ) (hβ0 : 0 ≤ β) (hβ : β ≤ 1.72e-93) : 24 * β ^ 2 < 1 / 10 ^ 183 := by
+  have : β ^ 2 ≤ (1.72e-93) ^ 2 := pow_le_pow_left₀ hβ0 hβ 2
+  have h : (24 : ℝ) * (1.72e-93) ^ 2 < 1 / 10 ^ 183 := by norm_num
+  linarith
+
 end QEG.Gravity.CoeffSource

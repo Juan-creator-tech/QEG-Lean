@@ -73,7 +73,10 @@ section Determination
 
 variable {α : Type*} [MetricSpace α] [Nonempty α] [CompleteSpace α] {ρ : NNReal} {T : α → α}
 
-/-- **The infrared coefficients are determined.** -/
+/-- **Contraction of the block map.** For a block map contracting with factor `ρ`, two
+presentations approach each other as `ρ^n` (third clause); for an autonomous map the iterates
+converge to its unique fixed point (first, second and fourth clauses). The step-dependent
+recursion of the paper is controlled by `direct_comparison` and `carrier_stability`. -/
 theorem irrelevant_determined (hT : ContractingWith ρ T) :
     (∀ x, Tendsto (fun n => T^[n] x) atTop (𝓝 (ContractingWith.fixedPoint T hT))) ∧
     (∀ y, Function.IsFixedPt T y → y = ContractingWith.fixedPoint T hT) ∧

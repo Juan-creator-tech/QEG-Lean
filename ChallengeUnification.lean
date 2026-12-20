@@ -73,9 +73,9 @@ section Blocks
 
 variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
 
-theorem mixed_hessian_zero (S : E → F → ℝ) (hS : ∀ G v (t : ℝ), S G (t • v) = t ^ 2 * S G v)
-    (G u : E) (v : F) :
-    deriv (fun s : ℝ => deriv (fun t : ℝ => S (G + s • u) (t • v)) 0) 0 = 0 := by
+theorem mixed_hessian_zero (S₀ : E → ℝ) (S₂ : E → F → ℝ)
+    (hS : ∀ G v (t : ℝ), S₂ G (t • v) = t ^ 2 * S₂ G v) (G u : E) (v : F) :
+    deriv (fun s : ℝ => deriv (fun t : ℝ => S₀ (G + s • u) + S₂ (G + s • u) (t • v)) 0) 0 = 0 := by
   sorry
 
 end Blocks

@@ -184,4 +184,40 @@ theorem irrelevant_floor (r B : ℕ → ℝ) (C B₀ : ℝ) (hC : 0 ≤ C) (hB�
     _ ≤ r 0 / 4 ^ n + C * (80 / 9 * B₀ ^ 2) := by gcongr
     _ = r 0 / 4 ^ n + 80 / 9 * C * B₀ ^ 2 := by ring
 
+/-- **Theorem *Uniform iteration* (iv), for a general initial presentation.** With the affine
+relation `‖r_{n+1}‖ ≤ ‖r_n‖/4 + ‖g_n‖`, sources `‖g_n‖ ≤ C_g β_n²` and `β_n ≤ 2 β₀` (part (ii)),
+`‖r_n‖ ≤ 4^{-n} ‖r_0‖ + (16/3) C_g β₀²` for every `n` and every `r_0`. -/
+theorem irrelevant_floor_beta (r β : ℕ → ℝ) (Cg β₀ : ℝ) (hC : 0 ≤ Cg) (hβnn : ∀ n, 0 ≤ β n)
+    (hβ : ∀ n, β n ≤ 2 * β₀) (hstep : ∀ n, r (n + 1) ≤ r n / 4 + Cg * β n ^ 2) (n : ℕ) :
+    r n ≤ r 0 / 4 ^ n + 16 / 3 * Cg * β₀ ^ 2 := by
+  have hit := irrelevant_iterate r (fun n => β n ^ 2) Cg hstep n
+  have hs : ∀ j, β j ^ 2 ≤ 4 * β₀ ^ 2 := fun j => by nlinarith [hβ j, hβnn j]
+  have hsum : ∑ j ∈ range n, β j ^ 2 / 4 ^ (n - 1 - j) ≤ 16 / 3 * β₀ ^ 2 := by
+    calc ∑ j ∈ range n, β j ^ 2 / 4 ^ (n - 1 - j)
+        ≤ ∑ j ∈ range n, 4 * β₀ ^ 2 * (1 / 4 ^ (n - 1 - j)) := by
+          refine sum_le_sum fun j _ => ?_
+          rw [div_eq_mul_one_div]
+          gcongr
+          exact hs j
+      _ = 4 * β₀ ^ 2 * ∑ j ∈ range n, (1 : ℝ) / 4 ^ (n - 1 - j) := by rw [mul_sum]
+      _ ≤ 4 * β₀ ^ 2 * (4 / 3) := by gcongr; exact geom_quarter_le n
+      _ = 16 / 3 * β₀ ^ 2 := by ring
+  calc r n ≤ r 0 / 4 ^ n + Cg * ∑ j ∈ range n, β j ^ 2 / 4 ^ (n - 1 - j) := hit
+    _ ≤ r 0 / 4 ^ n + Cg * (16 / 3 * β₀ ^ 2) := by gcongr
+    _ = r 0 / 4 ^ n + 16 / 3 * Cg * β₀ ^ 2 := by ring
+
+/-- **The carrier stability bounds** (`eq:carrierstability`): the canonical coefficients, which
+start from `r*_0 = 0`, obey `‖r*_n‖ ≤ (16/3) C_g β₀²`, and every presentation obeys
+`‖r_n - r*_n‖ ≤ 4^{-n} ‖r_0‖ + (32/3) C_g β₀²`, where `d n = ‖r_n - r*_n‖ ≤ ‖r_n‖ + ‖r*_n‖`
+by the triangle inequality. -/
+theorem carrier_stability (r rs β : ℕ → ℝ) (Cg β₀ : ℝ) (hC : 0 ≤ Cg) (hβnn : ∀ n, 0 ≤ β n)
+    (hβ : ∀ n, β n ≤ 2 * β₀) (hstep : ∀ n, r (n + 1) ≤ r n / 4 + Cg * β n ^ 2)
+    (hsteps : ∀ n, rs (n + 1) ≤ rs n / 4 + Cg * β n ^ 2) (hrs0 : rs 0 = 0)
+    (d : ℕ → ℝ) (hd : ∀ n, d n ≤ r n + rs n) (n : ℕ) :
+    rs n ≤ 16 / 3 * Cg * β₀ ^ 2 ∧ d n ≤ r 0 / 4 ^ n + 32 / 3 * Cg * β₀ ^ 2 := by
+  have h1 := irrelevant_floor_beta rs β Cg β₀ hC hβnn hβ hsteps n
+  have h2 := irrelevant_floor_beta r β Cg β₀ hC hβnn hβ hstep n
+  rw [hrs0, zero_div, zero_add] at h1
+  exact ⟨h1, by linarith [hd n]⟩
+
 end QEG.Gravity

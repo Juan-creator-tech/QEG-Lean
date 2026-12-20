@@ -58,6 +58,18 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.00.0 | shear domain `y^S_n ≥ -1/2` and boundedness | `master_flow_carrier_L2` | the bounded orbit in `[-1/4, 1/4]` of the pole conditions (Supp. Prop. `prop:qeguvpoleconditions`) |
 | 2.00.0 | higher-order parts `\|r_n\|, \|r^S_n\| ≤ 1` | `master_flow_carrier_operator` | second-order estimate of the gapped fast ground state (cited, Kato) with the vacuum vectors bounded by the envelopes and the chi-square moments: `\|r_n\| ≤ 6.2·10⁸ γ` (`remainder_bound`, `remainder_numeric`, `master_flow_carrier_final`) |
 | 2.01.0 | envelope of the running vertex by `g_up` | `master_flow_carrier_final` | positivity of the running quartics `u_i(n) ≥ 0`: quadrilinear norm of the running chart `≤ 54 g_up` (`T4_Lam_le`) and the binomial expansion of the running cell quartic (`Frun_eq`, `Frun_envelope`); in `master_flow_carrier_running` |
+| 2.02.0 | cocycle `g`, `g_self`, `g_comp` as data | `PhaseCocycle` | built from regional frames of the torsors (`RegionalFrames.cocycle`); trivial in Lorentzian frames (`phase_bundle_trivial`) |
+| 2.02.0 | weights `2`, `1` as the definition `rot` | `no_equivariant_two_one` | derived from the action of the rotation on `Sym²₀(ℝ²)` and on `ℋ_ph(k₀)` (`strain_weight_two`, `phase_weight_one`, `no_equivariant_TT_ph`) |
+| 2.02.0 | `finrank W = 2`, `finrank H = 2` | `radiative_content` | `radiative_content_dim` on `sym0 × Hph` |
+| 2.02.0 | homogeneity of the total action in `f` | `mixed_hessian_zero` | action `S₀(G) + S₂(G, a)` |
+| 2.02.0 | `κ₂ = κ` | `one_relative_parameter` | no mixed block and a unique ratio from rotation invariance |
+| 2.02.0 | readings `K_e = κ C(S_ph)`, `𝒢 = (κ C(S_E))⁻¹` written in the statement | `static_reciprocity` | stiffness of the prescribed datum and its inverse (`stiffness_reading`, `static_readings`) |
+| 2.02.0 | mixed symplectic pairing `= 0`; agreement of characters | `symplectic_split`, `hbar_unique` | `mixed_pairing_zero` from the weights; `sector_central_character` from the restriction of the carrier representation |
+| 2.02.0 | homomorphism `χ` of the frame dependence | `phase_bundle_trivial` | derived from the naturality of the induced phase frame (`frameChar`, `phase_frame_natural`, `phase_bundle_trivial_natural`) |
+| 2.02.0 | invariance of admissibility under `a ↦ a + dθ` | `every_connection_admissible` | admissible values physical at a stage realizing the changes of frame (`every_connection_admissible_physical`) |
+| 2.02.0 | uniqueness and transport of the quarter-turn, transitivity on rays | `circle_identification` | instantiated on `SO(3)` with Rodrigues rotations (`rod_equivariant`, `circle_identified_indep`, `one_circle_rays` with `sphere_transitive`) |
+| 2.02.0 | closed grade `2` as a parameter | `derivClosure` | intrinsic first closed grade at the frame substrate (`firstAdmissible_two`, `derivClosureFrame`) |
+| 2.02.0 | `ℋ_rad` defined as a product | `radiative_content_dim` | kernel of the joint operator with vanishing mixed blocks (`joint_kernel`, `radiative_joint`, `ttEquiv`) |
 
 ## Queue (inputs still to derive)
 

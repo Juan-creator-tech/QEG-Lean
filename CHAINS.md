@@ -121,6 +121,15 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.OperatorInputs | B, C | `master_flow_carrier_operator`: `master_flow_carrier_L2` with the fast gap (`fast_block_gap`, `eliminated_gap`), the extraction norms (`extraction_norm_sym`) and the shear domain derived |
 | PaperV.HigherOrder | B, C | `master_flow_carrier_final`: `master_flow_carrier_operator` with `\|r_n\| ≤ 1` derived (`quartic_expansion`, `H1_bound`, `H2_bound`, `V0_bound`, `remainder_bound`, `remainder_numeric`) |
 | PaperV.RunningVertex | B, C | `master_flow_carrier_running`: `master_flow_carrier_final` with the running vertex, envelope from `T4_Lam_le`, `Frun_eq`, `Frun_envelope` |
+| Unification.PhaseDescent | A, F | `no_physical_origin` (from `Physical`), `RegionalFrames.cocycle`, `phase_bundle_trivial_natural`, `phase_bundle_trivial`, `phase_bundle_U1`, `circle_identification_indep`; clauses 11–12 of `unification_master` |
+| Unification.PhaseAdmissible | A, F | `every_connection_admissible_physical` (from `Physical`), `every_connection_admissible`, `constant_curvature_stationary`; clause 13 of `unification_master` |
+| Unification.RadiativeContent | F | `strain_weight_two`, `phase_weight_one`, `no_equivariant_TT_ph`, `radiative_content_dim`; clause 14 of `unification_master` |
+| Unification.DerivativeGrading | A, F | `derivClosure`, `factor_property`; at the frame substrate the closed grade is intrinsic (`Principle.FirstAdmissible`, `firstAdmissible_two`) and a primitive admissible response is `R` plus `f f` (`Principle.primitive_einstein_maxwell`, `einstein_maxwell_selected`); clauses 15, 16, 21 of `unification_master` |
+| Unification.RayCircle | F | `circle_identified_indep`, `one_circle_rays`, `circleOp_weight`; clause 22 of `unification_master` |
+| Unification.JointRadiative | F | `radiative_joint`; clause 23 of `unification_master` |
+| Unification.SectorSource | F | `one_source`, `radiative_symplectic_split`, `sector_hbar`; clause 19 of `unification_master` |
+| Unification.StressCovariant | F | `stress_covariant_divergence`; clause 18 of `unification_master` |
+| Unification.StaticReadings | F | `static_readings`; clause 20 of `unification_master` |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

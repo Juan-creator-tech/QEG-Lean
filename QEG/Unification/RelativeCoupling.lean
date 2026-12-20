@@ -95,10 +95,29 @@ theorem invariant_two_parameters (B₂ B₁ X : ℂ →ₗ[ℝ] ℂ →ₗ[ℝ] 
     obtain ⟨κ₁, hκ₁⟩ := block_invariant_scalar 1 (by norm_num) B₁ h₁s h₁
     exact ⟨κ₂, κ₁, hκ₂, hκ₁⟩⟩
 
-/-- With the common modulus factored out, the two blocks differ by one dimensionless
-number, the ratio of their coefficients. -/
-theorem one_relative_parameter (κ κ₂ κ₁ : ℝ) (hκ : κ ≠ 0) (h₂ : κ₂ = κ) :
-    ∃ r : ℝ, κ₂ = κ * 1 ∧ κ₁ = κ * r :=
-  ⟨κ₁ / κ, by rw [h₂, mul_one], by field_simp⟩
+/-- **One relative parameter** (Theorem 5.1). A rotation-invariant quadratic form on the radiative
+content, weight-two block `B₂`, weight-one block `B₁` and mixed part `X`, with a nonzero tensor
+block, has no mixed part, and is `κ₂ (|z₂|² + r |z₁|²)` for a nonzero `κ₂` and a unique number
+`r`: the relative datum of the two sectors is the single ratio of their coefficients. -/
+theorem one_relative_parameter (B₂ B₁ X : ℂ →ₗ[ℝ] ℂ →ₗ[ℝ] ℝ)
+    (h₂s : ∀ z w, B₂ z w = B₂ w z) (h₁s : ∀ z w, B₁ z w = B₁ w z)
+    (h₂ : ∀ θ z w, B₂ (rot 2 θ z) (rot 2 θ w) = B₂ z w)
+    (h₁ : ∀ θ z w, B₁ (rot 1 θ z) (rot 1 θ w) = B₁ z w)
+    (hX : ∀ θ z w, X (rot 2 θ z) (rot 1 θ w) = X z w) (hB₂ : B₂ ≠ 0) :
+    X = 0 ∧ ∃ κ₂ : ℝ, κ₂ ≠ 0 ∧ (∀ z w, B₂ z w = κ₂ * eucl z w) ∧
+      ∃! r : ℝ, ∀ z w, B₁ z w = κ₂ * r * eucl z w := by
+  obtain ⟨hX0, κ₂, κ₁, hκ₂, hκ₁⟩ := invariant_two_parameters B₂ B₁ X h₂s h₁s h₂ h₁ hX
+  have hne : κ₂ ≠ 0 := by
+    rintro rfl
+    apply hB₂
+    ext z w
+    simp [hκ₂]
+  have he : eucl 1 1 = 1 := by simp [eucl]
+  refine ⟨hX0, κ₂, hne, hκ₂, κ₁ / κ₂, fun z w => ?_, fun r hr => ?_⟩
+  · rw [hκ₁]; field_simp
+  · have h1 := hr 1 1
+    rw [hκ₁, he] at h1
+    field_simp
+    linarith
 
 end QEG.Unification
