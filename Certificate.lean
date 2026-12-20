@@ -2276,3 +2276,20 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.sym4_card
 #print axioms QEG.PaperV.Partials.finite_sectors
 #print axioms QEG.PaperV.Partials.landau_zeeman
+-- Paper V partials, batch 2 (v1.72.0)
+#print axioms QEG.PaperV.Partials.tangential_eigenvalue
+#print axioms QEG.PaperV.Partials.radial_block
+#print axioms QEG.PaperV.Partials.radial_line
+#print axioms QEG.PaperV.Partials.eta_hess_bound
+#print axioms QEG.PaperV.Partials.source_law_injective
+#print axioms QEG.PaperV.Partials.profileField
+#print axioms QEG.PaperV.Partials.profile_first_order
+#print axioms QEG.PaperV.Partials.first_integral_zero
+#print axioms QEG.PaperV.Partials.profileField_lipschitz
+#print axioms QEG.PaperV.Partials.profile_unique
+#print axioms QEG.PaperV.Partials.back_to_back
+#print axioms QEG.PaperV.Partials.green_im_limit
+#print axioms QEG.PaperV.Partials.chWt
+#print axioms QEG.PaperV.Partials.light_basis_unique
+#print axioms QEG.PaperV.Partials.character_relations
+#print axioms QEG.PaperV.Partials.primitive_readout

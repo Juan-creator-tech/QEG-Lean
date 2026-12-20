@@ -202,6 +202,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/Partials1.lean` — Paper V completions: frame operator of the six active characters,
   de Broglie relation, Landau levels and Zeeman splitting, ambient dimension and finiteness of the
   kinematical state space.
+- `QEG/PaperV/Partials2.lean` — Paper V completions: exact local Hessian in six dimensions, fast-floor
+  division, uniqueness of the shear core profile, Green-function spectral weight, primitive readout of
+  the light characters.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

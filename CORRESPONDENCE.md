@@ -1018,3 +1018,13 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Thm. `thm:v64partition`(ii): `𝓕 = 2P_Θ + (4/5)P_sh` | `QEG.PaperV.Partials.six_frame_operator` |
 | Thm. `thm:qegmainlowenergydescendants`(i)–(ii): de Broglie, Zeeman splitting | `de_broglie`, `landau_zeeman` |
 | Thm. `thm:qeguvfinitekinematics`(i), (iii): `10N₄ + 16N₃°`, finitely many sectors | `ambient_dimension`, `sym4_card`, `finite_sectors` |
+
+## Paper V: completed statements (batch 2)
+
+| Statement | Lean |
+|---|---|
+| Supp. Prop. `prop:qeguvlocaladmissibility`: `λ_⊥` and `H_∥` in six dimensions | `tangential_eigenvalue`, `radial_block`, `radial_line` |
+| Supp. Prop. `prop:qeguvmixingmap`: `η ≤ 3νλC²R²/(2(1 − νb₋))` | `eta_hess_bound` |
+| Supp. Thm. `thm:qeguvshearprofile`: uniqueness of the profile | `source_law_injective`, `profile_first_order`, `first_integral_zero`, `profileField_lipschitz`, `profile_unique` |
+| Supp. Lemma `lem:qeguvspectralgreen`: `Im G → kN_Δ`, back-to-back form factors | `green_im_limit`, `back_to_back` |
+| Prop. `prop:v63darkcharge`: exclusion of the other readings | `light_basis_unique`, `character_relations`, `primitive_readout` |

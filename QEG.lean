@@ -287,6 +287,7 @@ public import QEG.PaperIV.Partials2
 public import QEG.PaperIV.Partials3
 public import QEG.PaperIV.Partials4
 public import QEG.PaperV.Partials1
+public import QEG.PaperV.Partials2
 public import QEG.Principle.LaterChains
 public import QEG.Principle.HessianChains
 public import QEG.Principle.AlphaChains
