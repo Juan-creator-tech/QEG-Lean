@@ -2269,3 +2269,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Partials.pauli_clifford
 #print axioms QEG.PaperIV.Partials.sector_invariant
 #print axioms QEG.PaperIV.Partials.tube_bounds
+-- Paper V partials, batch 1 (v1.71.0)
+#print axioms QEG.PaperV.Partials.six_frame_operator
+#print axioms QEG.PaperV.Partials.de_broglie
+#print axioms QEG.PaperV.Partials.ambient_dimension
+#print axioms QEG.PaperV.Partials.sym4_card
+#print axioms QEG.PaperV.Partials.finite_sectors
+#print axioms QEG.PaperV.Partials.landau_zeeman

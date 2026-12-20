@@ -199,6 +199,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/Partials4.lean` — fourth batch: bordered elimination, perturbed Schur complement
   (exact first-order term), null-homotopy of the rotation loop, even dimension of Clifford modules
   and the spinor module, invariant radial sector, tube energy bounds.
+- `QEG/PaperV/Partials1.lean` — Paper V completions: frame operator of the six active characters,
+  de Broglie relation, Landau levels and Zeeman splitting, ambient dimension and finiteness of the
+  kinematical state space.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

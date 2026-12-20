@@ -1010,3 +1010,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Prop. `hyp:spinorialmatter`: Clifford modules are even-dimensional; spinor module | `clifford_even_dim`, `pauli_clifford` |
 | Thm. on the Bogomolny bound (iii): invariant radial sector | `sector_invariant` |
 | Thm. `thm:confinement`(b): `𝒯_n L ≤ E_tube ≤ 𝒯_n L + C` | `tube_bounds` |
+
+## Paper V: completed statements (batch 1)
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:v64partition`(ii): `𝓕 = 2P_Θ + (4/5)P_sh` | `QEG.PaperV.Partials.six_frame_operator` |
+| Thm. `thm:qegmainlowenergydescendants`(i)–(ii): de Broglie, Zeeman splitting | `de_broglie`, `landau_zeeman` |
+| Thm. `thm:qeguvfinitekinematics`(i), (iii): `10N₄ + 16N₃°`, finitely many sectors | `ambient_dimension`, `sym4_card`, `finite_sectors` |
