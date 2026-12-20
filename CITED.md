@@ -60,6 +60,7 @@ theorems are applied.
 | Faddeev–Popov determinant as quotient density | In a local gauge slice the coarea (Faddeev–Popov) factor times the slice Jacobian is the coordinate expression of the Riemannian quotient density | Faddeev–Popov, Phys. Lett. B 25 (1967) 29; Federer, *Geometric Measure Theory*, 3.2.12 | Paper V SUPP row 4206(iv) |
 | Exponential decay of critical vortices | A smooth finite-energy Bogomolny vortex approaches the vacuum exponentially: `|w − v²| + |D_aY| = O(e^{−δ|x|})` outside a disk | Jaffe–Taubes, *Vortices and Monopoles* (1980), Ch. III | Paper IV MAIN row 4717 (`recovery_cost`: hypotheses `L²ε_L → 0`, `Lη_L → 0`) |
 | Bogomolny lower bound on a bounded domain | With fixed boundary traces, the abelian Higgs energy at critical coupling is at least the Bogomolny energy, by the boundary Bogomolny identity | Jaffe–Taubes (1980), Ch. III; Bogomolny, Sov. J. Nucl. Phys. 24 (1976) 449 | Paper IV MAIN row 4717 (`infimum_gap`) |
+| Moments of the chi-square distribution | For an isotropic Gaussian vector of `ℝ^D` with unit variance per component, `E|y|^{2k} = D(D+2)⋯(D+2k-2)` | Johnson, Kotz and Balakrishnan, *Continuous Univariate Distributions*, Vol. 1, Ch. 18 | Paper V SUPP 2066 (`relative_form_bound`: the fast moments `Y_k` in `D = 42`) |
 | `QEG.Cited.EllipseArea` | `{a x² + 2bxy + c y² ≤ 1}` with `a > 0`, `ac − b² > 0` has area `π/√(ac − b²)` | standard (e.g. Apostol, *Calculus* II, §11.30) | `PaperIV.Partials.action_as_area` |
 
 Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound

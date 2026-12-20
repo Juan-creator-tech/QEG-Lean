@@ -2512,3 +2512,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.MixedMetric.hasDerivAt_inv_add
 #print axioms QEG.PaperIV.MixedMetric.raise_deriv_metric
 #print axioms QEG.PaperIV.MixedMetric.volume_variation
+#print axioms QEG.Principle.vfast
+#print axioms QEG.Principle.tadTrace
+#print axioms QEG.Principle.inv_sqrt_le
+#print axioms QEG.Principle.vfast_bounds
+#print axioms QEG.Principle.tadTrace_bound
+#print axioms QEG.Principle.qeg_carrier_flow_coupling

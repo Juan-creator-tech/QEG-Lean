@@ -311,6 +311,7 @@ public import QEG.Principle.HessianChains
 public import QEG.Principle.AlphaChains
 public import QEG.Principle.BridgeChains
 public import QEG.Principle.CouplingChains
+public import QEG.Principle.CarrierFlowCoupling
 public import QEG.Principle.PartialChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance

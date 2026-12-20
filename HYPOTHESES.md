@@ -37,12 +37,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.88.0 | localized action, packing relation | `LambdaChain.lambda_identity` | derived from the carrier-ruler chart and the returned depth (`lambda_from_chart`) |
 | 1.88.0 | the endpoint as a given root | `photon_endpoint`, `shadow_range` | roots supplied by `photon_outer_root` (`photon_endpoint_root`, `shadow_range_roots`) |
 | 1.88.0 | `δ(G⁻¹) = -G⁻¹hG⁻¹`, Jacobi's formula (standard, assumed) | `raise_deriv` | proved (`hasDerivAt_inv_add`, `hasDerivAt_det_add`, `volume_variation`) |
+| 1.89.0 | bounded source `|f_n| ≤ F` | `qeg_carrier_flow` | the source is the trace tadpole `3Θ + 18v_τ` of the coupling map plus the remainder; its bound follows from the fast variance on the window (`qeg_carrier_flow_coupling`) |
+| 1.89.0 | fast Gaussian moments `Y_k` | `RelativeForm.relative_form_bound` | chi-square moments, cited (`CITED.md`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier flow | `CouplingChains.qeg_carrier_flow`, `Gravity.Master.master_flow*` | flow recursion (linear order of the coupling map: engineering factor `2^{4-2r}` and tadpoles) and source bounds |
+| Carrier flow | `qeg_carrier_flow_coupling`, `Gravity.Master.master_flow*` | the step equation of the coupling map (its Gaussian content is in `Partials11`; the blocking of the concrete Hamiltonian is not modelled), the window `μ ≥ -1/2` and the remainder bound |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
-| Charged sectors on the cube | `CubeGauss.sector_gap` | gauge invariance `G_v ψ₀ = 0` of the positive ground state |
-| Fast Gaussian moments | `RelativeForm.*` | chi-square moments `Y_k` in `D = 42` |
+| Charged sectors on the cube | `CubeGauss.sector_gap` | `G_v ψ₀ = 0`: the positive ground state on `L²(T¹²)` is invariant under gauge translations (`positive_ground_invariant`); passing to the generator needs the `L²` model |

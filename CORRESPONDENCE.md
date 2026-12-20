@@ -1156,3 +1156,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Prop. `prop:qegIVR0MixedMetric` | `hasDerivAt_inv_add`, `hasDerivAt_det_add`, `raise_deriv_metric`, `volume_variation` |
 | Thm. `thm:shadow`, Prop. horizon and shadow ranges | `photon_endpoint_root`, `shadow_range_roots` |
 | Paper V, local quartic coupling | `lambda_from_chart` |
+
+## Hypotheses discharged in v1.89.0
+
+| Statement | Lean |
+|---|---|
+| Supp. Thm. `thm:qeguvcouplingmap`, eq. `eq:qeguvtraceflow`; Supp. Prop. pole conditions | `vfast`, `tadTrace`, `vfast_bounds`, `tadTrace_bound`, `qeg_carrier_flow_coupling` |
