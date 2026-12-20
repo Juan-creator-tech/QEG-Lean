@@ -1112,3 +1112,12 @@ The module-by-module map of the chains is `CHAINS.md`.
 |---|---|
 | Supp. Thm. `thm:qegfixedUVderivation` (ii) | `block_decomposition`, `block_unique`, `block_neighbour`, with `least_cardinality` |
 | Supp. Thm. `thm:qegfixedUVderivation` (iv) | `metric_isometry_det`, `quotient_measure_invariant` (Faddeev–Popov density cited) |
+
+## Paper IV: fixed-norm recovery of the critical vortex
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:qegIVv44normRecovery`: norm condition and compensator | `norm_condition`, `compensator_root`, `compField_zeros`, `compField_trace` |
+| eq. `eq:qegIVv44exactCompensator` | `compensator_asymptotics`, `moment_bound`, `deficit_tendsto` |
+| eq. `eq:qegIVv44recoveryCost` | `cost_remainder`, `recovery_cost` |
+| eq. `eq:qegIVv44infimumGap` | `infimum_gap` |
