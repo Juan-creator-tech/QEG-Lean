@@ -1046,3 +1046,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Prop. `prop:v130vacuumchannel` (iii): no subtraction | `no_subtraction_selected`, `vanishing_channel_contradiction` |
 | Thm. `prop:v71retainedSchur` (a), (c), (e) | `ray_readout`, `exterior_energy`, `diagonal_bound`, `diagonal_vanishes`, `exterior_flux` |
 | Supp. Prop. `prop:qeguvminimalblockderivation` (i), (iii)–(vi) | `least_cardinality`, `block_constraint_commute`, `collective_retained`, `blocked_symbol`, `aperture_gap_GeV` |
+
+## Paper V: completed statements (batch 5)
+
+| Statement | Lean |
+|---|---|
+| Prop. `prop:v54lowstrainthreshold`: selection `ν = 1` | `onset_selected`, `onset_value` |
+| Supp. Cor. `cor:qeguvattractionmargin`: `n_*` and the threshold `𝔎 < 4.6·10⁹⁶` | `carrier_scale_range` |
+| Prop. `prop:v63quantumgravity` (ii): nonzero degree | `nonzero_degree_cell` (degree theorem cited) |

@@ -2334,3 +2334,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.collective_retained
 #print axioms QEG.PaperV.Partials.blocked_symbol
 #print axioms QEG.PaperV.Partials.aperture_gap_GeV
+-- Paper V partials, batch 5 (v1.75.0)
+#print axioms QEG.PaperV.Partials.OnsetReading
+#print axioms QEG.PaperV.Partials.onsetNu
+#print axioms QEG.PaperV.Partials.onsetExtra
+#print axioms QEG.PaperV.Partials.onset_selected
+#print axioms QEG.PaperV.Partials.onset_value
+#print axioms QEG.PaperV.Partials.carrier_scale_range
+#print axioms QEG.PaperV.Partials.nonzero_degree_cell

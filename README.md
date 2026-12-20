@@ -209,6 +209,8 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   static transfer and constant-source activation, oriented-area port of the cube block.
 - `QEG/PaperV/Partials4.lean` — Paper V completions: unique phase-invariant line, no subtraction in
   the vacuum channel, readout coefficient of a determination, least-cardinality Haar block.
+- `QEG/PaperV/Partials5.lean` — Paper V completions: selection of the low-strain reading, numerical
+  margin at the carrier point, nonzero carrier degree.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

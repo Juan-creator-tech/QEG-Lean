@@ -290,6 +290,7 @@ public import QEG.PaperV.Partials1
 public import QEG.PaperV.Partials2
 public import QEG.PaperV.Partials3
 public import QEG.PaperV.Partials4
+public import QEG.PaperV.Partials5
 public import QEG.Principle.LaterChains
 public import QEG.Principle.HessianChains
 public import QEG.Principle.AlphaChains
