@@ -1212,3 +1212,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 |---|---|
 | Supp. Def. `def:qeguvrunningcoordinates`: shell factors as time-integrated propagators with Haar overlap `1/64` | `propagator_integral`, `haar_overlap`, `fast_shift_shell` |
 | Supp. Prop. `prop:qeguvquarticbeta`: second Feshbach term in three channels | `zero_point_second`, `chan_form`, `dLam_form`, `block_beta_second_order`, `zero_point_block_beta` |
+
+## Paper V: the block step of the quartic coordinates (v1.96.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Prop. `prop:qeguvquarticbeta`, eqs. `qeguvbetatrace`–`qeguvbetashear` (coordinates) | `Sym4`, `dLam_sym4`, `Qf_pt`, `Qf_even`, `zp`, `step_from_zero_point` |
+| Supp. eq. `qegalphaeta3` on the pair block | `tail`, `dTail`, `rho`, `rho_bound`, `etaLad`, `etaLad_window` |
+| Supp. Thm. `thm:qeguvuniformattraction` at the carrier point | `master_flow_carrier_zero_point`, `master_flow_carrier_ladder` |

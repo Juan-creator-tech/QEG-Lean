@@ -318,6 +318,8 @@ public import QEG.PaperV.RGClosure
 public import QEG.PaperV.RGInputs
 public import QEG.PaperV.ShellDerivation
 public import QEG.PaperV.BlockBeta
+public import QEG.PaperV.QuarticStep
+public import QEG.PaperV.LadderRemainder
 public import QEG.Principle.PartialChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
