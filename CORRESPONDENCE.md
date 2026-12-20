@@ -1063,3 +1063,10 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. Thm. `thm:qegsuppcanonicalcosmopreparation`: transport and spectrum | `covariance_transport`, `source_spectrum_nonneg` |
 | Supp. Cor. `cor:qeguvshearcouplingclosure` | `shear_core_unit` (with `UnitWeights`, `shear_identifiability`) |
 | Cor. trace–tensor–static syzygy | `gravithermal` (Paper IV), `longitudinal_reading` |
+
+## Paper V: completed statements (batch 7)
+
+| Statement | Lean |
+|---|---|
+| Supp. Lemma `lem:qeguvmixedblockdecoupling` | `kronecker_sum_eigen`, `temporal_gap` (with `edgeLap_walsh`) |
+| Supp. Thm. `thm:qeguniqueTT` | `tt_two_dim`, `tt_helicity_two`, `no_invariant_tt`, `retained_trace_gap` |

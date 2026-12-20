@@ -2353,3 +2353,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.source_spectrum_nonneg
 #print axioms QEG.PaperV.Partials.shear_core_unit
 #print axioms QEG.PaperV.Partials.longitudinal_reading
+-- Paper V partials, batch 7 (v1.77.0)
+#print axioms QEG.PaperV.Partials.kronecker_sum_eigen
+#print axioms QEG.PaperV.Partials.temporal_gap
+#print axioms QEG.PaperV.Partials.ePlus
+#print axioms QEG.PaperV.Partials.eCross
+#print axioms QEG.PaperV.Partials.rot3
+#print axioms QEG.PaperV.Partials.tt_two_dim
+#print axioms QEG.PaperV.Partials.tt_helicity_two
+#print axioms QEG.PaperV.Partials.no_invariant_tt
+#print axioms QEG.PaperV.Partials.retained_trace_gap
