@@ -1290,3 +1290,14 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. Thm. `thm:qeguvuniformattraction` (prefactor `g_up`) | the running chart as three pairing channels; quadrilinear norm `≤ 54 g_up` | `T4`, `T4_Lam`, `Ppair`, `pair_le`, `Ppair_le`, `T4_Lam_le` |
 | Supp. eq. `qeguvpolynomialbound` (running form) | envelope `(g_up/4)C_*²[\|y\|⁴ + (3/4)\|u\|²\|y\|² + (4/√8)\|u\|\|y\|³]` of the running vertex | `Qf_add`, `Frun`, `Frun_eq`, `Frun_envelope` |
 | RG closure | carrier-point closure with the running vertex | `master_flow_carrier_running` |
+
+## Gravity–electromagnetism paper: selected density (v2.04.0)
+
+| Paper | Lean |
+|---|---|
+| §5: the selected quadratic invariant of `f` is the Maxwell density plus `E·B` | `Joint.selected_phase_density` (`Unification/SelectedDensity`) |
+| on a plane wave the selected form is the Maxwell density | `Joint.selected_plane_wave` |
+| Theorem 4.3 from the selected action (homogeneity and Maxwell form derived) | `Joint.radiative_joint_selected`; master clause 23 |
+| the selected density in coordinates on the flat carrier | `selected_flat_density` (`Unification/TopologicalTerm`) |
+| `f f̃` carries no bulk dynamics, on any metric | `vEL_add_top`, `curved_selected_iff` |
+| the field equations of the selected density are Maxwell's | `selected_flat_field_iff`; master clause 25 |

@@ -24,8 +24,10 @@ from the data of their statements. No axiom is declared.
 3. **Two readings** (clauses 3, 14, 17, 23). The strain has weight two and the radiative
    connection weight one, derived on `Sym²₀(ℝ²)` and on `ℋ_ph(k₀)`; no nonzero map between the
    planes commutes with the rotations; the joint operator is the second variation of the total
-   action at the phase vacuum, its mixed blocks vanish (derived from the homogeneity of the phase
-   action), its phase block is the second variation of the Maxwell density, and its radiative
+   action at the phase vacuum, with the phase action the selected Lorentz-invariant quadratic form
+   in `f`; the homogeneity of the phase action and its Maxwell form on the plane wave are derived
+   from the selected form, the mixed blocks vanish, the phase block is the second variation of the
+   Maxwell density, and its radiative
    content is `ℋ_TT ⊕ ℋ_ph` of dimension `2 + 2`; every invariant quadratic form on
    `ℋ_TT ⊕ ℋ_ph` has no mixed block and one relative parameter.
 4. **Phase circle and bundle** (clauses 4, 11, 12, 22). The circles of all future null rays are
@@ -45,7 +47,9 @@ from the data of their statements. No axiom is declared.
    of `S₀(G) + S₂(G, a)` vanishes at `f = 0` (clause 17).
 8. **Field equations** (clauses 6–9). Maxwell on a general metric and conservation of the
    current; linearized Einstein, with the phase stress as source; the Hilbert source is the phase
-   stress; exclusion of curvature-squared terms except Gauss–Bonnet.
+   stress; exclusion of curvature-squared terms except Gauss–Bonnet. The selected phase density is
+   the Maxwell density of modulus `Z = -2 q₃₃` plus a Levi-Civita term, which leaves the field
+   equations unchanged on any metric (clause 25).
 9. **One source, one quantum** (clauses 7, 18, 19). On Maxwell's equations `c Z_ph ∇_μ 𝔗^μ{}_ν`
    is the Lorentz force density `c ħ 𝔧^ρ f_{νρ}`; one
    coupling `-κ_g/2c` for all sector sources; a rotation-invariant form on the radiative content
@@ -284,24 +288,54 @@ theorem unification_master :
         RayCircle.conjR R (RayCircle.circleOp u.1 θ T) =
           RayCircle.circleOp v.1 θ (RayCircle.conjR R T)) ∧
     -- 23. the radiative content of the joint operator, the second variation of the total action
-    -- at the phase vacuum: its mixed blocks vanish (derived from the homogeneity of the phase
-    -- action), the metric block is Fierz–Pauli and the phase block the Maxwell symbol
-    (∀ (S₀ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → ℝ)
+    -- at the phase vacuum, with the phase action the selected shape of two undifferentiated field
+    -- strengths: its homogeneity and its Maxwell form on the plane wave are derived from the
+    -- Lorentz invariance of the selected quadratic form; the mixed blocks vanish, the metric block
+    -- is Fierz–Pauli and the phase block the Maxwell symbol
+    (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → ℝ)
       (S₂ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → (Fin 4 → ℝ) → ℝ),
-      (∀ G v (t : ℝ), S₂ G (t • v) = t ^ 2 * S₂ G v) → ∀ G : QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ,
+      (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
+      ∀ (G : QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) (q : Matrix (Fin 6) (Fin 6) ℝ),
+      (∀ a b, q a b = q b a) →
+      QEG.Principle.LorentzStageInv n
+        (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
+      (∀ v, S₂ G v = quad q (coords (Joint.wedge k₀ v))) → q 3 3 ≠ 0 →
       (∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0) →
       (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
       ∀ {B : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ]
         (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
       Joint.IsHessian (Joint.totalAction S₀ S₂) (G, 0) B →
-      LinearMap.ker (Joint.blk₁ B) = Joint.KerFP 1 → ∀ {Zc : ℝ}, Zc ≠ 0 →
-      S₂ G = maxL Zc k₀ 0 →
+      LinearMap.ker (Joint.blk₁ B) = Joint.KerFP 1 →
       LinearMap.ker B = (Joint.KerFP 1).prod Ttr ∧
         Nonempty (((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
         Module.finrank ℝ ((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) = 4) ∧
     -- 24. the joint kernel modulo the joint gauge directions is `Hrad`, of dimension `2 + 2`
     (Nonempty (((Joint.KerFP (n := 2) 1 × Ttr) ⧸ (Joint.GaugeFP 1).prod Ngauge) ≃ₗ[ℝ] Hrad) ∧
-      Module.finrank ℝ ((Joint.KerFP (n := 2) 1 × Ttr) ⧸ (Joint.GaugeFP 1).prod Ngauge) = 4) :=
+      Module.finrank ℝ ((Joint.KerFP (n := 2) 1 × Ttr) ⧸ (Joint.GaugeFP 1).prod Ngauge) = 4) ∧
+    -- 25. the selected phase density in coordinates: on the flat carrier it is the Maxwell density
+    -- of modulus `Z = -2 q₃₃` plus a Levi-Civita term; that term, and any constant term
+    -- antisymmetric in the derivative slots on any metric, leaves Maxwell's equations unchanged
+    (∀ {n : ℕ}, 1 ≤ n → ∀ (q : Matrix (Fin 6) (Fin 6) ℝ), (∀ a b, q a b = q b a) →
+      QEG.Principle.LorentzStageInv n
+        (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
+      (∀ (J a : Fin 4 → (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ),
+        quad q (coords (fieldAt a x)) - ∑ ν, J ν x * a ν x =
+          vDens (addC (curvedC (fun _ => -2 * q 3 3) etaW)
+            (topC fun i j k l => 2 * q 0 3 * lc i j k l)) J a x) ∧
+      ∀ {J a : Fin 4 → (Fin 4 → ℝ) → ℝ}, (∀ ν, ContDiff ℝ 2 (a ν)) → (∀ ν, Continuous (J ν)) →
+        ((∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) →
+            (∀ ν, HasCompactSupport (φ ν)) →
+            deriv (vDeltaS (addC (curvedC (fun _ => -2 * q 3 3) etaW)
+              (topC fun i j k l => 2 * q 0 3 * lc i j k l)) J a φ) 0 = 0) ↔
+          ∀ ν x, ∑ μ, dd (fdens (fun _ => -2 * q 3 3) etaW a μ ν) μ x = J ν x)) ∧
+    (∀ {s : (Fin 4 → ℝ) → ℝ} {W : Fin 4 → Fin 4 → (Fin 4 → ℝ) → ℝ} {J a : Fin 4 → (Fin 4 → ℝ) → ℝ},
+      ContDiff ℝ 1 s → (∀ μ ν, ContDiff ℝ 1 (W μ ν)) → (∀ μ ν x, W μ ν x = W ν μ x) →
+      ∀ K : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ, (∀ a ρ b σ, K a ρ b σ = - K a σ b ρ) →
+      (∀ ν, ContDiff ℝ 2 (a ν)) → (∀ ν, Continuous (J ν)) →
+      ((∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) →
+          (∀ ν, HasCompactSupport (φ ν)) →
+          deriv (vDeltaS (addC (curvedC s W) (topC K)) J a φ) 0 = 0) ↔
+        ∀ ν x, ∑ μ, dd (fdens s W a μ ν) μ x = J ν x)) :=
   ⟨fun _ _ _ S hrev F hF h0 h3 => Master.chainA S hrev F hF h0 h3,
    Substrate.return_iff,
    no_equivariant_two_one,
@@ -350,8 +384,11 @@ theorem unification_master :
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,
-   fun S₀ S₂ hS G h₀ h₂ _ hB hFP _ hZ hM =>
-     Joint.radiative_joint_maxwell S₀ S₂ hS G h₀ h₂ hB hFP hZ hM,
-   Joint.joint_quotient⟩
+   fun hn S₀ S₂ hquad G q hs hinv hG hq h₀ h₂ _ hB hFP =>
+     Joint.radiative_joint_selected hn S₀ S₂ hquad G q hs hinv hG hq h₀ h₂ hB hFP,
+   Joint.joint_quotient,
+   fun hn q hs hinv => ⟨fun J a x => selected_flat_density hn q hs hinv J a x,
+     fun ha hJ => selected_flat_field_iff q ha hJ⟩,
+   fun hs hWc hW K hK ha hJ => curved_selected_iff hs hWc hW K hK ha hJ⟩
 
 end QEG

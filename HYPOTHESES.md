@@ -77,6 +77,8 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.03.0 | Hilbert source and divergence-free stress as two objects | `phase_field_variation`, `stress_covariant_divergence` | one tensor (`hilbert_source_eq_stress`, `Td_eq_TdM`) |
 | 2.03.0 | small-cell condition and window at the carrier point (`h5`, `hsmall`, `hN`, `hζ`) | `master_flow_v3` | derived from the derived couplings (`carrier_iteration`); the one-step relations of the block map remain the hypotheses of the paper's theorem |
 | 2.03.0 | constant `16/3` of Theorem *Uniform iteration* (iv) only for `r₀ = 0` | `canonical_size` | general `r₀` (`irrelevant_floor_beta`, `uniform_iteration`) |
+| 2.04.0 | homogeneity `hS` of the phase action and its Maxwell form `S₂ G = maxL Z k₀ 0` | `radiative_joint_maxwell` | derived from the selected Lorentz-invariant quadratic form in `f` (`selected_phase_density`, `selected_plane_wave`, `radiative_joint_selected`) |
+| 2.04.0 | the Maxwell density of the field equations as a datum of the selected action | `curved_maxwell_iff` | the selected density is the Maxwell density of modulus `Z = -2 q₃₃` plus a Levi-Civita term (`selected_flat_density`), which leaves the field equations unchanged on any metric (`vEL_add_top`, `curved_selected_iff`, `selected_flat_field_iff`) |
 
 ## Queue (inputs still to derive)
 

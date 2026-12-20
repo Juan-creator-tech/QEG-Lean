@@ -3020,3 +3020,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.LinearLocality.support_vanishing
 #print axioms QEG.Gravity.LinearLocality.linear_locality_support
 #print axioms QEG.Gravity.Feshbach.resolvent_series_bounded
+#print axioms QEG.Unification.Joint.selected_phase_density
+#print axioms QEG.Unification.Joint.selected_plane_wave
+#print axioms QEG.Unification.Joint.radiative_joint_selected
+#print axioms QEG.Unification.vEL_add_top
+#print axioms QEG.Unification.curved_selected_iff
+#print axioms QEG.Unification.selected_flat_density
+#print axioms QEG.Unification.selected_flat_field_iff
