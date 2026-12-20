@@ -2540,3 +2540,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Blocking.massCoeffS_blocked
 #print axioms QEG.PaperV.Blocking.engineering_mass
 #print axioms QEG.PaperV.Blocking.qeg_carrier_flow_blocked
+#print axioms QEG.Gravity.QuarticBeta.shell_nonneg
+#print axioms QEG.Gravity.QuarticBeta.shellJ
+#print axioms QEG.Gravity.QuarticBeta.quartic_step_derived
+#print axioms QEG.PaperV.Blocking.master_flow_blocked
+#print axioms QEG.PaperV.Blocking.master_flow_full

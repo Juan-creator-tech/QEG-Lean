@@ -240,6 +240,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/HypothesisClosure.lean` — the local quartic coupling from the carrier-ruler chart.
 - `QEG/Principle/CarrierFlowCoupling.lean` — the carrier flow with its source derived from the coupling-map tadpole.
 - `QEG/PaperV/CouplingMapDerivation.lean` — the one-step coupling map from the Gaussian blocking: blocked potential in closed form, masses as second derivatives, the trace flow derived.
+- `QEG/PaperV/RGClosure.lean` — the RG closure with the trace flow and the quartic drift derived.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

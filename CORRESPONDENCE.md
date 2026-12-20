@@ -1170,3 +1170,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. Thm. `thm:qeguvcouplingmap`: fast expectations | `WickMoments`, `expect_D`, `expect_D2`, `expect_B2`, `expect_BD`, `block_expectation` |
 | Supp. Thm. `thm:qeguvcouplingmap`: blocked potential, eqs. `eq:qeguvtraceflow`, `eq:qeguvshearflow` | `blockedPotential_eq`, `massCoeff_blocked`, `massCoeffS_blocked`, `engineering_mass` |
 | Supp. Prop. pole conditions (flow) | `qeg_carrier_flow_blocked` |
+
+## Paper V: the RG closure with derived flow and drift (v1.91.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Cor. fixed-topology RG closure | `quartic_step_derived`, `master_flow_blocked`, `master_flow_full` |
