@@ -95,6 +95,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.Partials8 | B | `haar_symplectic`, `haar2_orthogonal` (Haar blocking of the one carrier preserves the central character `ħ_QEG` of the action unit, `qeg_action_unit`) |
 | PaperV.Partials9 | B, C | `feshbach_lift`, `feshbach_restrict` (Feshbach reduction of the substrate Hessian, `qeg_feshbach`); `wickStep`, `gaussJacobian_triangular`, `gaussJacobian_charpoly` (Gaussian block step of the one carrier, derived triangularity replacing the former hypothesis of `triangular_jacobian`) |
 | PaperV.Partials10 | B, C | `energy_transfer_pos`, `continuum_share`, `pair_threshold` (two-TT density of the single Hessian's TT block, with `passive_le_linear` for the share bound) |
+| PaperV.KernelSeries | B, C | `kernel3_expansion` with `kernelReg_bound`, `kernelReg_eq`, `kernel3_eq` (exact Gaussian block kernel of the one carrier: Haar blocking, `haarRetained`, of the nearest-neighbour edge term, `qeg_hessian_matrix`); `cos_bound6` (classical Taylor bound) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

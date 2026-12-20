@@ -1091,3 +1091,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Thm. `thm:qegsuppTTspectralIRclosure`: pair threshold and energy transfer | `pair_threshold`, `energy_transfer_pos`, `continuum_share` |
+
+## Paper V: three-dimensional kernel series
+
+| Statement | Lean |
+|---|---|
+| Supp. Prop. `prop:qeguvgaussiankernel`, eq. `eq:qeguvkernelseries` | `kernel3_eq`, `kernelReg_eq`, `kernelReg_bound`, `u_expansion`, `kernel3_expansion` |
