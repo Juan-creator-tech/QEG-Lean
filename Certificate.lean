@@ -2293,3 +2293,26 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.light_basis_unique
 #print axioms QEG.PaperV.Partials.character_relations
 #print axioms QEG.PaperV.Partials.primitive_readout
+-- Paper V partials, batch 3 (v1.73.0)
+#print axioms QEG.PaperV.Partials.passiveKernel
+#print axioms QEG.PaperV.Partials.passiveInt
+#print axioms QEG.PaperV.Partials.passiveKernel_mem
+#print axioms QEG.PaperV.Partials.passiveKernel_measurable
+#print axioms QEG.PaperV.Partials.passiveKernel_integrable
+#print axioms QEG.PaperV.Partials.passive_bounds
+#print axioms QEG.PaperV.Partials.passive_mono
+#print axioms QEG.PaperV.Partials.passive_lt_one
+#print axioms QEG.PaperV.Partials.passive_tendsto_top
+#print axioms QEG.PaperV.Partials.passive_tendsto_zero
+#print axioms QEG.PaperV.Partials.passive_le_linear
+#print axioms QEG.PaperV.Partials.activation_from_readout
+#print axioms QEG.PaperV.Partials.static_transfer
+#print axioms QEG.PaperV.Partials.static_factor_props
+#print axioms QEG.PaperV.Partials.constant_source_response
+#print axioms QEG.PaperV.Partials.constant_source_average
+#print axioms QEG.PaperV.Partials.diag_blind_dark
+#print axioms QEG.PaperV.Partials.diag_diff_invariant
+#print axioms QEG.PaperV.Partials.diagLapR
+#print axioms QEG.PaperV.Partials.sum_sq_diff
+#print axioms QEG.PaperV.Partials.charge_two_port
+#print axioms QEG.PaperV.Partials.dark_coupling_size

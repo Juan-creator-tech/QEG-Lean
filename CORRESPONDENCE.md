@@ -1028,3 +1028,12 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. Thm. `thm:qeguvshearprofile`: uniqueness of the profile | `source_law_injective`, `profile_first_order`, `first_integral_zero`, `profileField_lipschitz`, `profile_unique` |
 | Supp. Lemma `lem:qeguvspectralgreen`: `Im G → kN_Δ`, back-to-back form factors | `green_im_limit`, `back_to_back` |
 | Prop. `prop:v63darkcharge`: exclusion of the other readings | `light_basis_unique`, `character_relations`, `primitive_readout` |
+
+## Paper V: completed statements (batch 3)
+
+| Statement | Lean |
+|---|---|
+| Prop. `prop:passive`: general spectral measure | `passive_bounds`, `passive_mono`, `passive_lt_one`, `passive_tendsto_top`, `passive_tendsto_zero` |
+| Thm. `thm:memory`: one-pole transfer, realization by passive readout | `static_transfer`, `activation_from_readout` |
+| Prop. `prop:v54activationvalue` (ii)–(iii) | `passive_le_linear`, `constant_source_response`, `constant_source_average`, `static_factor_props` |
+| Lemma `lem:v64areaport` (ii)–(v) | `diag_blind_dark`, `diag_diff_invariant`, `charge_two_port`, `dark_coupling_size` |

@@ -205,6 +205,8 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/Partials2.lean` — Paper V completions: exact local Hessian in six dimensions, fast-floor
   division, uniqueness of the shear core profile, Green-function spectral weight, primitive readout of
   the light characters.
+- `QEG/PaperV/Partials3.lean` — Paper V completions: passive readout for a general spectral measure,
+  static transfer and constant-source activation, oriented-area port of the cube block.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at
