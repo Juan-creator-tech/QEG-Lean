@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import QEG.FPGeneral
 
 /-!
 # Quantum gravity, tanda 13: the Schur sandwich and the irrelevant contraction (Paper V chain)
@@ -34,8 +35,8 @@ theorem quad_nonneg {M : Matrix n n ℝ} (hM : M.PosSemidef) (z : n → ℝ) : 0
 omit [DecidableEq n] in
 /-- Symmetry of the quadratic pairing. -/
 theorem pair_symm {M : Matrix n n ℝ} (hM : Mᵀ = M) (v w : n → ℝ) :
-    v ⬝ᵥ (M *ᵥ w) = w ⬝ᵥ (M *ᵥ v) := by
-  rw [dotProduct_mulVec, ← mulVec_transpose, hM, dotProduct_comm]
+    v ⬝ᵥ (M *ᵥ w) = w ⬝ᵥ (M *ᵥ v) :=
+  by classical exact QEG.FPGeneral.dot_sym M hM v w
 
 /-- **Variational bound.** For `M > 0` and every `y`: `2 yᵀx - yᵀ M y ≤ xᵀ M⁻¹ x`. -/
 theorem variational {M : Matrix n n ℝ} (hM : M.PosDef) (x y : n → ℝ) :

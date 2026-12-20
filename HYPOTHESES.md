@@ -46,12 +46,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.93.0 | `G_v ψ₀ = 0` (cube) | `CubeGauss.sector_gap` | on `L²(𝕋¹²)` in the character basis: gauge translations commute with the Kogut–Susskind Hamiltonian (`d₁d₀ = 0`), fix the simple positive ground state (its constant mode `∫ψ₀ > 0` carries no phase), and their generator gives `Ĝ_vψ₀ = 0` (`qeg_cube_neutral_ground`); Perron–Frobenius cited |
 | 1.93.0 | relative bound `η ≤ 10⁻¹²⁰` of the higher-order quartic remainder | `master_flow_carrier_point` | the remainder is the tail of the Feshbach resolvent series (`Gravity.Feshbach.feshbach_higher_order`); `η = 18𝔎ε₁²/(1-ε₁)` with `ε₁ < 2.82·10⁻⁹³` (`eta_carrier`, `master_flow_carrier_derived`) |
 | 1.93.0 | initial trace mass `μ₀ ≥ 6.5·10⁻⁵²` | `master_flow_carrier_point` | trace cell value fixed by the pole condition `4^{-n}μ_{τ,n} → 3ν` (`trace_cell_mass`) |
+| 1.95.0 | form of the quartic block beta `δΛ = -(S + S' + S'')` with shell factors `𝒥_ab = (1/256) Σ_σ 1/(ω_aω_b(ω_a+ω_b))` | `Gravity.QuarticBeta`, `quartic_step_derived` | derived as the second-order shift of the zero-point energy of the fast modes at frozen retained field: Taylor coefficients of `√(D² + tG)` (`zero_point_second`), Walsh couplings with Haar overlap `1/8` (`haar_overlap`), two-propagator integral (`propagator_integral`), channel form (`block_beta_second_order`); zero-point energy `½ tr √K` and the analytic expansion of the square root are standard |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `master_flow_carrier_derived` | the step form of the quartic flow (second-order block beta: the shell factor is derived as the second-order zero-point shift of two fast modes, `shell_term_second_order`; the assembly of the vertex weights of the block into the three channels with the normalization `1/256` remains); the Feshbach norms `‖gv‖ ≤ ε₁`, `‖b‖‖gc‖ ≤ ε₁U₀` and the identification of the remainder with the resolvent tail; the Schur corrections bounded by `B_N`; the irrelevant step in vector form; the extraction norm `𝔎 ≤ 10³⁰`; on the coefficient flow, the domain `μ ≥ -1/2` and higher-order parts `|r_n| ≤ 1` |
+| Carrier and gravity flows | `master_flow_carrier_derived` | the extraction of the chart coordinates `(u_ττ, u_τS, u_SS)` from the quartic form of `block_beta_second_order` (the step equation `hqstep`); the Feshbach norms `‖gv‖ ≤ ε₁`, `‖b‖‖gc‖ ≤ ε₁U₀` and the identification of the remainder with the resolvent tail; the Schur corrections bounded by `B_N`; the irrelevant step in vector form; the extraction norm `𝔎 ≤ 10³⁰`; on the coefficient flow, the domain `μ ≥ -1/2` and higher-order parts `|r_n| ≤ 1` |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 
 ## Consolidation (v1.94.0)
@@ -67,3 +68,4 @@ and reuses its proof: Paper V `bose_series`, `bose_integral`, `moment_three`,
 `Gravity.Atlas.walsh_orthogonal` (Paper III `CubeCochain`); `three_fifths` (Paper III
 `ExchangeGram`). Jacobi's formula and `δ(G⁻¹)` in `PaperIV.MixedMetricDerived` are now those of
 `PaperII.Jacobi`, and the Feshbach series of `PaperV.RGInputs` is that of `Gravity.FeshbachSeries`.
+In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last statement of the list that was still proved twice.

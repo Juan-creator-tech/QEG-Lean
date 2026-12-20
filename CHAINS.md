@@ -112,6 +112,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperIV.CubeL2 | B, C | `qeg_cube_neutral_ground` at the cube coupling `e² = 4πα` of the derived α (`alphaInvRet_window`); `ham_gauge_comm` from `d₁d₀ = 0` (`gauss_faceVec`, `boundary_boundary`); `ground_gauss_zero` by the generator `gauge_generator`; torus model from Mathlib's `mFourierBasis` (`translate_eq_gauge`, `positive_coeff`); positive simple ground state cited (Perron–Frobenius) |
 | PaperV.RGInputs | B, C | `master_flow_carrier_derived` (`master_flow_carrier_point` with `η` from `Gravity.Feshbach.feshbach_higher_order`, `eta_carrier` at `U₀ = 9γ₄` read from the derived α, and `μ₀` from the pole condition, `trace_cell_mass` with `tadTrace_bound`, `nu_range`, `trace_cell_unique`) |
 | PaperV.ShellDerivation | B | `shell_term_second_order` (the shell term of `Gravity.Shell`, used by `quartic_step_derived`, is the second-order zero-point shift of two fast modes of the block; normal-mode zero-point energy standard) |
+| PaperV.BlockBeta | B | `block_beta_second_order`, `zero_point_block_beta`: the quartic block beta `dLam` of `Gravity.QuarticBeta` (used by `quartic_step_derived`) as the second-order zero-point shift of the fast modes, with the chart `Lam` and the shell factors `shellJ` of `Gravity.Shell`; Walsh orthogonality from Paper III (`walsh_orthogonal`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

@@ -1205,3 +1205,10 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Prop. `prop:qeguvquarticbeta`, proof: shell factors as second-order energy denominators | `E2`, `zero_point_eq`, `E2'`, `hasDerivAt_E2`, `hasDerivAt_E2'`, `shell_term_second_order` |
+
+## Paper V: the second-order quartic block beta from the zero-point energy (v1.95.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Def. `def:qeguvrunningcoordinates`: shell factors as time-integrated propagators with Haar overlap `1/64` | `propagator_integral`, `haar_overlap`, `fast_shift_shell` |
+| Supp. Prop. `prop:qeguvquarticbeta`: second Feshbach term in three channels | `zero_point_second`, `chan_form`, `dLam_form`, `block_beta_second_order`, `zero_point_block_beta` |

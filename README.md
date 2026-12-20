@@ -244,6 +244,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/CubeL2.lean` — the cube Gauss sectors on `L²(𝕋¹²)`: neutral ground state, `Ĝψ₀ = 0`, charged gap.
 - `QEG/PaperV/RGInputs.lean` — the quartic remainder at the carrier point (Feshbach series of `Gravity.FeshbachSeries`) and the trace cell value from the pole condition.
 - `QEG/PaperV/ShellDerivation.lean` — the shell factor as the second-order zero-point shift of two coupled fast modes.
+- `QEG/PaperV/BlockBeta.lean` — the second-order quartic block beta derived from the zero-point energy of the fast modes.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at
