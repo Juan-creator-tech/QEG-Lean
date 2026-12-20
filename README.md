@@ -181,6 +181,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   symmetric carrier Hessian (energy reduction, feedback sign, Feshbach, sourced responses) and the
   α-dependent results of Papers IV and V, instantiated as Lean theorems at the Hessian and the α
   that the one substrate selects.
+- `QEG/Principle/BridgeChains.lean` — further consumers of the principle's Hessian (spectral and
+  stability results, blocks, spatial Hessian, Riesz frame, relative form, constraint invariance,
+  unitary evolution) and of the derived constants (lepton ratios, core characters, kinetic floor,
+  `λ` and `γ₄` read from α, window margin).
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,
   `QEG/PaperV/Gluing.lean` — the unique covariant record readout (`8πα³`); the intrinsic action
   element and its descendants on the Paper IV ground closures (electron relation, cavity scale,

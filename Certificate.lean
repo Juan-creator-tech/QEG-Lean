@@ -2162,3 +2162,23 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.qeg_move_strength
 #print axioms QEG.Principle.qeg_action_descendants
 #print axioms QEG.Principle.qeg_dark_sector
+-- Bridge chains (v1.65.0)
+#print axioms QEG.Principle.qeg_hessian_spectral
+#print axioms QEG.Principle.qeg_hessian_block_square
+#print axioms QEG.Principle.qeg_spatial_hessian
+#print axioms QEG.Principle.qeg_riesz_frame
+#print axioms QEG.Principle.qeg_lepton_ratio_values
+#print axioms QEG.Principle.qeg_core_characters
+#print axioms QEG.Principle.matForm
+#print axioms QEG.Principle.matForm_apply
+#print axioms QEG.Principle.matForm_symm
+#print axioms QEG.Principle.qeg_relative_form
+#print axioms QEG.Principle.qeg_block_symmetries
+#print axioms QEG.Principle.qeg_kinetic_floor
+#print axioms QEG.Principle.lambdaQEG
+#print axioms QEG.Principle.gammaQEG
+#print axioms QEG.Principle.lambdaQEG_window
+#print axioms QEG.Principle.gammaQEG_window
+#print axioms QEG.Principle.qeg_window_margin
+#print axioms QEG.Principle.isHermitian_ofReal
+#print axioms QEG.Principle.qeg_hessian_evolution

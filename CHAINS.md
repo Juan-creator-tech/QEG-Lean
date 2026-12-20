@@ -29,6 +29,12 @@ Two further files make the main bridge instantiations Lean theorems:
   α-dependent results of Papers IV and V (charged factors, terminal return, electron, nucleon,
   light flavour, τ gate, core readings, electroweak matching, neutral descendant, move strength,
   action descendants, dark sector), discharging every side condition from the derived window.
+* `QEG.Principle.BridgeChains` continues both: generalized masses, `log det exp = tr`, first-order
+  eigenvalue shift, stationary Schur value, affine port, self-energy residues, completed square and
+  pencil transpose on blocks, spatial (triplet and scalar) Hessian, Riesz frame, relative form and
+  quartic decomposition, constraint invariance and even ground state, unitary evolution with
+  conserved entropy; at the derived α the lepton ratio windows, core characters and kinetic floor;
+  and the quartic coupling `λ` and carrier coupling `γ₄ = νλ` read from α, with the window margin.
 
 ## Kinds of link
 
@@ -49,23 +55,23 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperIV.Volumetric | C | used by `onsite_forced` (rotation invariance at `sRet 3`) |
 | PaperIV.GenerationCensus | F | `qeg_census` |
 | PaperIV.NeutralDescendant | F, S | `qeg_invariant_projector` |
-| PaperIV.EnergyReduction | S, B | `qeg_tensor_scalar`, `qeg_no_tensorial_occupancy`; Schur, feedback and pencil on `qeg_hessian_matrix` |
+| PaperIV.EnergyReduction | S, B | `qeg_tensor_scalar`, `qeg_no_tensorial_occupancy`; Schur, feedback and pencil on `qeg_hessian_matrix`; Lean: `qeg_energy_reduction` |
 | PaperIV.LogStrain | B | `log_chart_of_selector`, `qeg_record_quadratic` |
-| PaperIV.ThermalChannel | B | `qeg_energy_decay` |
+| PaperIV.ThermalChannel | B | `qeg_energy_decay`; Lean: `qeg_energy_reduction` (single elimination) |
 | PaperIV.LatticeAndVortex | B, K | `qeg_gauss_projection`; plaquette term (Kogut–Susskind cited) |
 | PaperIV.IncidenceAndFrames | C | `ChargedFactors.invariant_weight_const`; frame changes on the rotation stage |
 | PaperIV.Isotropy | S | `qeg_isotropic_directions` (sector `sDir`) |
 | PaperIV.DirectorPlane | S | rotations of the transverse plane (`qeg_rotation_stage`) |
 | PaperIV.TripletClasses | S, K | director orbit of the rotation stage; Whitney and Pin criteria cited |
 | PaperIV.LineIdentification | B, K | unit-character line of Paper II; line classification cited |
-| PaperIV.ChargedJet | B | `qeg_hessian_matrix` (reduced Hessian, `H_yy`), weight-one `U(1)` of Paper II |
+| PaperIV.ChargedJet | B | `qeg_hessian_matrix` (reduced Hessian, `H_yy`), weight-one `U(1)` of Paper II; Lean: `qeg_feedback_sign` |
 | PaperIV.NormShell | B | constrained Hessian on `qeg_hessian_matrix` |
-| PaperIV.ScalarSector | B | Schur pencil of the symmetric carrier block |
+| PaperIV.ScalarSector | B | Schur pencil of the symmetric carrier block; Lean: `qeg_feshbach` (determinant factorization) |
 | PaperIV.WallAndSectors | B, K | sectors of the symmetric Hessian; heat-kernel `a₄` cited |
-| PaperIV.GeneralizedMasses, MatrixFunctions, SpectralCalculus, Carrier, Scalar, Supplement, Supplement2 | B | symmetric carrier Hessian `qeg_hessian_matrix` |
-| PaperIV.MarkedReading, Generations, Series, Numerics, PhotonSeries, ShadowRange | B | `α_prim` (`ResidueForced.alphaPrim_eq`, `alpha_window_structural`) |
-| PaperIV.ElectronSector, NucleonCavity, LightFlavour, LeptonTests | B, C | unit weights (`qeg_unit_incidence`), `α_prim`, `15/16`, `√(4π)` |
-| PaperIV.ChargedPlane, Shear, Spin, MassiveBranch, StoragePort, CubeGauss | B, S | quadratic action of the carrier (`qeg_metric`), rotations (`sRet`), cube endpoint (`qeg_endpoint`) |
+| PaperIV.GeneralizedMasses, MatrixFunctions, SpectralCalculus, Carrier, Scalar, Supplement, Supplement2 | B | symmetric carrier Hessian `qeg_hessian_matrix`; Lean: `qeg_hessian_spectral`, `qeg_carrier_responses`, `qeg_hessian_block_square`, `qeg_riesz_frame`, `qeg_hessian_evolution` |
+| PaperIV.MarkedReading, Generations, Series, Numerics, PhotonSeries, ShadowRange | B | `α_prim` (`ResidueForced.alphaPrim_eq`, `alpha_window_structural`); Lean: `AlphaChains` (`qeg_core_readings`, `qeg_ew_matching`), `qeg_lepton_ratio_values`, `qeg_core_characters` |
+| PaperIV.ElectronSector, NucleonCavity, LightFlavour, LeptonTests | B, C | unit weights (`qeg_unit_incidence`), `α_prim`, `15/16`, `√(4π)`; Lean: `qeg_electron`, `qeg_nucleon_electron`, `qeg_light_flavour`, `qeg_tau_gate` |
+| PaperIV.ChargedPlane, Shear, Spin, MassiveBranch, StoragePort, CubeGauss | B, S | quadratic action of the carrier (`qeg_metric`), rotations (`sRet`), cube endpoint (`qeg_endpoint`); Lean: `qeg_spatial_hessian` (Shear) |
 | PaperIV.MixedMetric | B | Maxwell action of the regional phase (Paper II) |
 | PaperIV.GaugeAlgebra | B | rigidity: an automorphism of the recorded data has equal chiral phases (Paper I Prop. 3.2(b), selector) |
 | PaperIV.Topology, Compact, Thermo, OneEnergy | B, S | one action (`qeg_metric`) and isotropy of space (`qeg_storage_domain`) |
@@ -75,12 +81,16 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
 | PaperV.ActionDescendants | C | `ElectronSector.action_relation`, `NucleonCavity.cavity_scale` |
-| PaperV.RecordAmplitude, Gluing | B | Haar gluing `qeg_gluing`, record `8πα³` from `α_prim` |
-| PaperV.Admissibility, BlockFlow, FiniteEvolution, FiniteSelfEnergy, ConstraintInvariance, CubeBlock, RelativeForm, UV, FastGap, WindowMargin, SupplementI–V | B | symmetric carrier Hessian `qeg_hessian_matrix`; first-block constants from `ResidueForced` |
+| PaperV.RecordAmplitude, Gluing | B | Haar gluing `qeg_gluing`, record `8πα³` from `α_prim`; Lean: `record_unit_interval`, `qeg_move_strength` |
+| PaperV.Admissibility, BlockFlow, FiniteEvolution, FiniteSelfEnergy, ConstraintInvariance, CubeBlock, RelativeForm, UV, FastGap, WindowMargin, SupplementI–V | B | symmetric carrier Hessian `qeg_hessian_matrix`; first-block constants from `ResidueForced`; Lean: `qeg_feshbach`, `qeg_hessian_evolution`, `qeg_hessian_spectral` (self-energy residues), `qeg_block_symmetries`, `qeg_relative_form`, `qeg_spatial_hessian` (UV), `qeg_kinetic_floor`, `qeg_window_margin` (at `γ₄ = νλ` read from the derived α) |
 | PaperV.OperatorDynamics, Quasilocality, TransitionCount | K | self-adjointness and Lieb–Robinson bounds cited, applied to the Hamiltonian of the one action |
-| PaperV.Metrology, Certified, Resolution, DarkSector, Phenomenology, Cosmology, Activation, ConstitutiveCovariance, Icosahedron | B, K | `ħ` (`qeg_action_unit`), `α_prim`, the gravity chain (`QEG.Gravity`); Cohn–Kumar cited |
+| PaperV.Metrology, Certified, Resolution, DarkSector, Phenomenology, Cosmology, Activation, ConstitutiveCovariance, Icosahedron | B, K | `ħ` (`qeg_action_unit`), `α_prim`, the gravity chain (`QEG.Gravity`); Cohn–Kumar cited; Lean: `localized_actions_substrate`, `qeg_dark_sector` |
 
-The F, C and S links, and the B links instantiated in `LaterChains`, `HessianChains` and
-`AlphaChains`, are theorems in Lean. The remaining B links are instantiations of statements that
-hold for every input of the stated kind, at the input the principle selects, by the same pattern as
-those files. The K links rest on the classical theorems listed in `CITED.md`.
+The F, C and S links, and the B links listed after "Lean:" (instantiated in `LaterChains`,
+`HessianChains`, `AlphaChains` and `BridgeChains`), are theorems in Lean. The other statements of
+the B modules are of two sorts. Statements quantified over the action unit, the speed of light or
+the gravitational coupling (Phenomenology, Cosmology, Activation, parts of Metrology) hold for every
+value and so for the one unit that `qeg_action_unit` forces, with no further step. Statements on
+scalar profiles, flows and moments (BlockFlow, NormShell, WallAndSectors, Resolution, Supplements
+I and III–V) hold for every input of the stated kind, and the chain is their instantiation at the
+input the principle selects, by the same pattern as those files. The K links rest on the classical theorems listed in `CITED.md`.
