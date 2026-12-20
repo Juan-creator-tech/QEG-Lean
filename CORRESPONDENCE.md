@@ -1085,3 +1085,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 |---|---|
 | Supp. Lemma `lem:qeguvfeshbachproperties` (i): reconstruction of the eigenspaces | `feshbach_lift`, `feshbach_restrict` |
 | Supp. Cor. `cor:qeguvjacobian`: triangularity in the degree order | `wickStep_natDegree`, `gaussJacobian_triangular`, `gaussJacobian_charpoly` |
+
+## Paper V: completed statements (batch 10)
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:qegsuppTTspectralIRclosure`: pair threshold and energy transfer | `pair_threshold`, `energy_transfer_pos`, `continuum_share` |

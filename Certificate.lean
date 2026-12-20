@@ -2376,3 +2376,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.gaussJacobian
 #print axioms QEG.PaperV.Partials.gaussJacobian_triangular
 #print axioms QEG.PaperV.Partials.gaussJacobian_charpoly
+-- Paper V partials, batch 10 (v1.80.0)
+#print axioms QEG.PaperV.Partials.ttDensity
+#print axioms QEG.PaperV.Partials.energy_transfer_pos
+#print axioms QEG.PaperV.Partials.continuum_share
+#print axioms QEG.PaperV.Partials.pair_threshold
