@@ -189,6 +189,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   chain rule, affine-chart record and storage, restriction of a scalar-port function, Maxwell,
   Euler and Gibbs–Duhem relations, rational profile degrees, scalar isotypic space, Yukawa matrices,
   neutrality of the neutral descendant, gate weight, stationary curvature, action as area.
+- `QEG/PaperIV/Partials2.lean` — second batch: scalar-port coefficient along the affine traceless
+  family, telegrapher branches, rational memory kernel, principal part with the carrier null cone,
+  flux in both Maxwell charts, Gauss variational principle, unscreened liminf, equivariant
+  elimination (`1 + 2` form), tau/electron ratio, composite doublet gluing.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

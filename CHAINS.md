@@ -81,6 +81,8 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperIV.Topology, Compact, Thermo, OneEnergy | B, S | one action (`qeg_metric`) and isotropy of space (`qeg_storage_domain`) |
 | PaperIV.CriticalVortex, LimitingFlux, VortexEnergy, RotorUniqueness, ChargedVacuum, ShapeModeClass, FrameAndWorldsheet | K | Abelian–Higgs vortex and ODE uniqueness, applied to the charged plane of the one action |
 | PaperIV.Yukawa3D, YukawaGreen, YukawaSelf | S, K | isotropic kernels of space (`qeg_storage_domain`); Green function cited |
+| PaperIV.Partials1 | B, C, F | `second_variation` on the one action; affine chart and `trace_restriction` on the weight-two plane (`ChargedPlane`, rotations `sRet`); `scalar_isotypic` (rotation stage); `neutral_descendant_hypercharge` via `qeg_neutral_hypercharge` (`qeg_invariant_projector`); `gate_weight` on the unit return (`qeg_unit_quantum`); `stationary_second` on the principle's Hessian |
+| PaperIV.Partials2 | B, C, K | `scalar_port_coefficient` on the literal carrier (`qeg_onsite_weight`); `telegrapher_branches` (ThermalChannel, `qeg_energy_decay`); `memory_spectral_form` and `schur_equivariant`/`triplet_commutant` on the principle's Hessian (`HessianChains`); `null_cone_proportional` with the carrier metric of Paper I (`single_substrate_master`); `vortex_flux_charts`, `unscreened_liminf` on the critical charged plane (Jaffe–Taubes cited); `gauss_variational` (`qeg_gauss_projection`); `tau_ratio_assembled` (`qeg_unit_incidence`, `qeg_terminal_return`, `qeg_electron`); `doublet_gluing` (TripletClasses) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

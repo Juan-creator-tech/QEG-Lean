@@ -972,3 +972,18 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. Thm. `thm:qegIVv28unitenergygate`(ii): gate weight `w_x ∈ [0, 1]` | `gate_weight` |
 | Supp. Cor. `cor:qegIVrecordlegendre`: Maxwell, Euler, Gibbs–Duhem | `record_maxwell`, `record_euler`, `record_gibbs_duhem` |
 | Supp. Prop. `prop:s13minimalrational`: `deg N = deg D ≥ 3` | `profile_degree` |
+
+## Paper IV: completed statements (batch 2)
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:geometricmass`(ii): `−f'(I₁(t))/k₃ = (c₂/k₃)t² tr A² + O(t³)` | `det_one_add_traceless`, `trace_affine_series`, `scalar_port_coefficient` |
+| Thm. `thm:telegrapher`: diffusive and fast branches | `telegrapher_branches` |
+| Thm. `thm:recoverednoblockfriction`: rational spectral form, PSD residues | `memory_spectral_form` |
+| Thm. `thm:massmatrix`: principal part with the carrier null cone; reduced blocks | `null_cone_proportional`, `affine_pencil` |
+| Thm. `thm:qegIVv45twoChartMaxwell`(iii): flux `2πn` and `2πħn/q*` | `vortex_flux_charts` |
+| Prop. `prop:qegIVv43gaussInterface`: weak form, stationary value, minimizer | `gauss_variational` |
+| Prop. `prop:unscreened`: `liminf T/log L ≥ πκv²n²` | `unscreened_liminf` |
+| Lemma `lem:qegIVv36TripletDynamicSchur`: equivariant Schur complement, `d₀P₀ + d₁P₁`, `det = d₀d₁²` | `schur_equivariant`, `triplet_commutant` |
+| Prop. `prop:tau`: `R_{τ/e} = (8π/α)e^{4α/3}/D_e` | `tau_ratio_assembled` |
+| Prop. `prop:doublet`: gluing and `|Φ|² = χ²/2` | `doublet_gluing` |

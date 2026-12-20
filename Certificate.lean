@@ -2230,3 +2230,24 @@ public import QEG.UnificationMaster
 #print axioms QEG.Cited.EllipseArea
 #print axioms QEG.PaperIV.Partials.action_as_area
 #print axioms QEG.Principle.qeg_neutral_hypercharge
+-- Paper IV partials, batch 2 (v1.68.0)
+#print axioms QEG.PaperIV.Partials.det_one_add_traceless
+#print axioms QEG.PaperIV.Partials.log_one_add_sub_O2
+#print axioms QEG.PaperIV.Partials.trace_affine_series
+#print axioms QEG.PaperIV.Partials.scalar_port_coefficient
+#print axioms QEG.PaperIV.Partials.telegrapher_branches
+#print axioms QEG.PaperIV.Partials.memory_spectral_form
+#print axioms QEG.PaperIV.Partials.null_cone_proportional
+#print axioms QEG.PaperIV.Partials.affine_pencil
+#print axioms QEG.PaperIV.Partials.vortex_flux_charts
+#print axioms QEG.PaperIV.Partials.gauss_variational
+#print axioms QEG.PaperIV.Partials.ii_sq_div
+#print axioms QEG.PaperIV.Partials.unscreened_liminf
+#print axioms QEG.PaperIV.Partials.schur_equivariant
+#print axioms QEG.PaperIV.Partials.tripRot
+#print axioms QEG.PaperIV.Partials.tripRefl
+#print axioms QEG.PaperIV.Partials.tripP0
+#print axioms QEG.PaperIV.Partials.tripP1
+#print axioms QEG.PaperIV.Partials.triplet_commutant
+#print axioms QEG.PaperIV.Partials.tau_ratio_assembled
+#print axioms QEG.PaperIV.Partials.doublet_gluing
