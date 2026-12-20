@@ -1182,3 +1182,20 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Cor. fixed-topology RG closure, at the carrier point | `master_flow_carrier`, `BNrun`, `master_flow_carrier_point` |
+
+## Paper IV: the cube Gauss sectors on `L²(𝕋¹²)` (v1.93.0)
+
+| Statement | Lean |
+|---|---|
+| Lemma `lem:cubecoupling`, eq. `eq:qegIVR0CubeHamiltonian` (character basis) | `faceVec`, `elec`, `gaussOp`, `gaussOp_eq`, `ham` |
+| Thm. `thm:qegIVR0CubeGauss`(ii): gauge translations commute with `H_ph` | `gaugeU`, `gauge_generator`, `ham_gauge_comm` |
+| Thm. `thm:qegIVR0CubeGauss`(ii): `Ĝψ₀ = 0`, `E_N > E₀` | `ground_gauge_fixed`, `ground_gauss_zero`, `charged_no_ground`, `qeg_cube_neutral_ground` |
+| Proof of (ii): characters of `L²(𝕋¹²)` | `mFourierCoeff_translate`, `mFourier_coe`, `shift`, `translate_eq_gauge`, `positive_coeff` |
+
+## Paper V: the quartic remainder and the trace cell value (v1.93.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. eqs. `qegfastresolventseries`, `qegfeshbachtermbound`, `qegalphaeta3` | `term`, `neumann`, `term_hasSum`, `term_bound`, `tail_bound`, `eps1`, `eps1_window`, `eta_carrier` |
+| Supp. Prop. `prop:qeguvpoleconditions`(ii): trace cell value | `trace_cell_mass` |
+| Supp. Thm. `thm:qeguvuniformattraction` at the carrier point | `master_flow_carrier_derived` |

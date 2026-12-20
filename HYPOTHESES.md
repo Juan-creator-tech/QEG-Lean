@@ -43,11 +43,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.91.0 | `hflow`, `ht` (trace flow, tadpole sign) | `Gravity.Master.master_flow_v3` | from the Gaussian blocking (`master_flow_blocked`) |
 | 1.91.0 | `hustep` (quartic drift) | `Gravity.Master.master_flow_v3` | from the second-order block beta and the shell majorant `7/512`, with `δ = 27(4M/m)(2M)(7/512)` (`quartic_step_derived`, `master_flow_full`) |
 | 1.92.0 | window conditions `hN`, `hζη`, `hζ2`; contraction `|J_k| ≤ 1/4`; small-cell conditions `10B₀ < 1`, `4𝔎B₀² < (1-B₀)μ₀` | `master_flow_full` | at the carrier point: `carrier_window` (`U₀ = 9γ₄`), `engineering_factor`, `window_margin` (`B₀ ≤ 6.64·10⁻⁴⁶`), for `𝔎 ≤ 10³⁰`, `μ₀ ≥ 6.5·10⁻⁵²`, `η ≤ 10⁻¹²⁰` (`master_flow_carrier_point`) |
+| 1.93.0 | `G_v ψ₀ = 0` (cube) | `CubeGauss.sector_gap` | on `L²(𝕋¹²)` in the character basis: gauge translations commute with the Kogut–Susskind Hamiltonian (`d₁d₀ = 0`), fix the simple positive ground state (its constant mode `∫ψ₀ > 0` carries no phase), and their generator gives `Ĝ_vψ₀ = 0` (`qeg_cube_neutral_ground`); Perron–Frobenius cited |
+| 1.93.0 | relative bound `η ≤ 10⁻¹²⁰` of the higher-order quartic remainder | `master_flow_carrier_point` | the remainder is the tail of the Feshbach resolvent series; `η = 18𝔎ε₁²/(1-ε₁)` with `ε₁ < 2.82·10⁻⁹³` (`tail_bound`, `eta_carrier`, `master_flow_carrier_derived`) |
+| 1.93.0 | initial trace mass `μ₀ ≥ 6.5·10⁻⁵²` | `master_flow_carrier_point` | trace cell value fixed by the pole condition `4^{-n}μ_{τ,n} → 3ν` (`trace_cell_mass`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `qeg_carrier_flow_blocked`, `master_flow_carrier_point` | the step form of the quartic flow (second-order block beta; deriving it needs the second cumulant of the blocking, eighth Gaussian moments); the relative bound `η` of the higher-order remainder; the Schur corrections bounded by `B_N`; the irrelevant step in vector form; the input ranges `𝔎 ≤ 10³⁰`, `μ₀ ≥ 6.5·10⁻⁵²` |
+| Carrier and gravity flows | `master_flow_carrier_derived` | the step form of the quartic flow (second-order block beta: needs the Feshbach model on the fast Fock space); the Feshbach norms `‖gv‖ ≤ ε₁`, `‖b‖‖gc‖ ≤ ε₁U₀` and the identification of the remainder with the resolvent tail; the Schur corrections bounded by `B_N`; the irrelevant step in vector form; the extraction norm `𝔎 ≤ 10³⁰`; on the coefficient flow, the domain `μ ≥ -1/2` and higher-order parts `|r_n| ≤ 1` |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
-| Charged sectors on the cube | `CubeGauss.sector_gap` | `G_v ψ₀ = 0`: the positive ground state on `L²(T¹²)` is invariant under gauge translations (`positive_ground_invariant`); passing to the generator needs the `L²` model |

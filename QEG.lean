@@ -237,6 +237,7 @@ public import QEG.PaperIV.LimitingFlux
 public import QEG.PaperIV.ShapeModeClass
 public import QEG.PaperIV.RotorUniqueness
 public import QEG.PaperIV.CubeGauss
+public import QEG.PaperIV.CubeL2
 public import QEG.PaperIV.Volumetric
 public import QEG.PaperIV.GeneralizedMasses
 public import QEG.PaperIV.OneEnergy
@@ -314,6 +315,7 @@ public import QEG.Principle.CouplingChains
 public import QEG.Principle.CarrierFlowCoupling
 public import QEG.PaperV.CouplingMapDerivation
 public import QEG.PaperV.RGClosure
+public import QEG.PaperV.RGInputs
 public import QEG.Principle.PartialChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance

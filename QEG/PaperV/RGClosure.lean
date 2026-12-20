@@ -48,13 +48,13 @@ noncomputable def shellJ (μτ μS : ℝ) : Fin 6 → Fin 6 → ℝ :=
 /-- **The quartic drift, derived** (`hustep` of `master_flow_v3`): if the quartic coordinates
 `(u_ττ, u_τS, u_SS)` follow the second-order block beta `u' = u + δΛ` (in the chart
 `Λ_0000 = 6u_ττ`, `Λ_0011 = u_τS`, `Λ_1111 = 6u_SS`, with the shell factors of the two masses
-`μ ≥ 0`) plus a higher-order remainder bounded by `η u`, then within the window
+`μ ≥ 0`) plus a higher-order remainder bounded by `η u` inside the window, then within the window
 `u_i(0)/2 ≤ u_i ≤ 2u_i(0)` every quartic changes by at most `δ + η` downwards and `η` upwards,
 with `δ = 27 R U (7/512)`, `U = 2 max u_i(0)`, `R = 4 max u_i(0)/min u_i(0)`
 (`beta_signs`, `beta_relative`, the shell majorant `7/512`). -/
 theorem quartic_step_derived (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ) (η : ℝ)
     (hu0 : ∀ i, 0 < u i 0) (hm : ∀ n, 0 ≤ μτ n ∧ 0 ≤ μS n)
-    (hρ : ∀ n i, |ρ i n| ≤ η * u i n)
+    (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
     (hstep : ∀ n,
       u 0 (n + 1) = u 0 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 0 0 / 6 +
         ρ 0 n ∧
@@ -98,7 +98,7 @@ theorem quartic_step_derived (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → 
     (hpos 0) (hpos 1) (hpos 2) (hU 0) (hU 1) (hU 2) (hR 0) (hR 1) (hR 2) hR1 j1 j2 j3 k1 k2 k3
   have hs := beta_signs (u 0 n) (u 1 n) (u 2 n) _ _ _ (hpos 0).le (hpos 1).le (hpos 2).le j1 j2 j3
   obtain ⟨s0, s1, s2⟩ := hstep n
-  have hρi := hρ n i
+  have hρi := hρ n hw i
   rw [abs_le] at hρi
   fin_cases i
   · simp only [Fin.zero_eta, Fin.isValue] at hρi ⊢
@@ -176,7 +176,7 @@ smallest initial quartic; the higher-order quartic remainder enters through its 
 theorem master_flow_full
     (u ρ : Fin 3 → ℕ → ℝ) (η ζ : ℝ) (hη : 0 ≤ η) (hu : ∀ i, 0 < u i 0)
     (κ : ℝ) (hκ : 0 ≤ κ) (μ μS s : ℕ → ℝ) (hm : ∀ n, 0 ≤ μ n ∧ 0 ≤ μS n)
-    (hρ : ∀ n i, |ρ i n| ≤ η * u i n)
+    (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
     (hqstep : ∀ n,
       u 0 (n + 1) = u 0 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
         (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 0 0 / 6 + ρ 0 n ∧
@@ -236,7 +236,7 @@ theorem master_flow_carrier
     (hu0 : u 0 0 = 9 * QEG.Principle.gammaQEG) (hu1 : u 1 0 = 6 * QEG.Principle.gammaQEG)
     (hu2 : u 2 0 = QEG.Principle.gammaQEG)
     (κ : ℝ) (hκ : 0 ≤ κ) (μ μS s : ℕ → ℝ) (hm : ∀ n, 0 ≤ μ n ∧ 0 ≤ μS n)
-    (hρ : ∀ n i, |ρ i n| ≤ η * u i n)
+    (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
     (hqstep : ∀ n,
       u 0 (n + 1) = u 0 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
         (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 0 0 / 6 + ρ 0 n ∧
@@ -322,7 +322,7 @@ theorem master_flow_carrier_point
     (hu2 : u 2 0 = QEG.Principle.gammaQEG)
     (κ : ℝ) (hκ : 0 ≤ κ) (μ μS s : ℕ → ℝ) (hm : ∀ n, 0 ≤ μ n ∧ 0 ≤ μS n)
     (hμ0 : 6.5e-52 ≤ μ 0)
-    (hρ : ∀ n i, |ρ i n| ≤ η * u i n)
+    (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
     (hqstep : ∀ n,
       u 0 (n + 1) = u 0 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
         (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 0 0 / 6 + ρ 0 n ∧
