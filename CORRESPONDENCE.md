@@ -1097,3 +1097,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Prop. `prop:qeguvgaussiankernel`, eq. `eq:qeguvkernelseries` | `kernel3_eq`, `kernelReg_eq`, `kernelReg_bound`, `u_expansion`, `kernel3_expansion` |
+
+## Paper V: Gaussian expectations of the coupling map
+
+| Statement | Lean |
+|---|---|
+| Supp. eq. `eq:qeguvquarticdecomposition` | `quartic_decomposition` |
+| Supp. Thm. `thm:qeguvcouplingmap`: `Θ`, `Ξ`, tadpoles | `gaussian_invariants`, `retained_quadratic`, `tadpoles` |
+| Supp. eq. `eq:qeguvfastvariance` | `weight_counts`, `fast_variance` |

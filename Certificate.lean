@@ -2406,3 +2406,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.one_sub_cos_le
 #print axioms QEG.PaperV.Partials.u_expansion
 #print axioms QEG.PaperV.Partials.kernel3_expansion
+-- Paper V coupling-map expectations (v1.82.0)
+#print axioms QEG.PaperV.Partials.quartic_decomposition
+#print axioms QEG.PaperV.Partials.weightC
+#print axioms QEG.PaperV.Partials.covK
+#print axioms QEG.PaperV.Partials.gaussian_invariants
+#print axioms QEG.PaperV.Partials.retained_quadratic
+#print axioms QEG.PaperV.Partials.tadpoles
+#print axioms QEG.PaperV.Partials.weight_counts
+#print axioms QEG.PaperV.Partials.fast_variance

@@ -96,6 +96,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.Partials9 | B, C | `feshbach_lift`, `feshbach_restrict` (Feshbach reduction of the substrate Hessian, `qeg_feshbach`); `wickStep`, `gaussJacobian_triangular`, `gaussJacobian_charpoly` (Gaussian block step of the one carrier, derived triangularity replacing the former hypothesis of `triangular_jacobian`) |
 | PaperV.Partials10 | B, C | `energy_transfer_pos`, `continuum_share`, `pair_threshold` (two-TT density of the single Hessian's TT block, with `passive_le_linear` for the share bound) |
 | PaperV.KernelSeries | B, C | `kernel3_expansion` with `kernelReg_bound`, `kernelReg_eq`, `kernel3_eq` (exact Gaussian block kernel of the one carrier: Haar blocking, `haarRetained`, of the nearest-neighbour edge term, `qeg_hessian_matrix`); `cos_bound6` (classical Taylor bound) |
+| PaperV.Partials11 | B, C | `quartic_decomposition`, `tadpoles` (quartic potential of the one carrier at `λ`, `qeg_quartic_coupling`, with weights `C = diag(3, κ_V I₅)` of the trace–shear record); `gaussian_invariants`, `retained_quadratic` (Wick, cited); `weight_counts`, `fast_variance` (cube characters, `qeg_unit_quantum`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
