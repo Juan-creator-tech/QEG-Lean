@@ -120,6 +120,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.FastSector | B, C | `master_flow_carrier_L2`: `master_flow_carrier_vertex` with the vertex norm derived on `L²(P_r ⊗ P_f)` (`vertex_operator`: `bessel`, `vertex_L2`, `Fnr_vertex_bound`), the slow window moments (`window_moments`, from `retained_lower`) and the trace domain (`trace_domain`) |
 | PaperV.OperatorInputs | B, C | `master_flow_carrier_operator`: `master_flow_carrier_L2` with the fast gap (`fast_block_gap`, `eliminated_gap`), the extraction norms (`extraction_norm_sym`) and the shear domain derived |
 | PaperV.HigherOrder | B, C | `master_flow_carrier_final`: `master_flow_carrier_operator` with `\|r_n\| ≤ 1` derived (`quartic_expansion`, `H1_bound`, `H2_bound`, `V0_bound`, `remainder_bound`, `remainder_numeric`) |
+| PaperV.RunningVertex | B, C | `master_flow_carrier_running`: `master_flow_carrier_final` with the running vertex, envelope from `T4_Lam_le`, `Frun_eq`, `Frun_envelope` |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

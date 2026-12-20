@@ -249,6 +249,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/LadderRemainder.lean` — the higher-order quartic remainder from the pair-block Feshbach chain; RG closure with the block step derived.
 - `QEG/PaperV/SchurExtraction.lean` — Schur corrections from the relative mixing and the prefactor of `B_N` from the shear cell; complete RG closure at the carrier point.
 - `QEG/PaperV/RelativeMixing.lean` — the relative mixing from the vertex norm and the fast gap; RG closure at the carrier point with it.
+- `QEG/PaperV/RunningVertex.lean` — envelope of the running vertex by `g_up` from the quadrilinear norm of the running chart; RG closure with the running vertex.
 - `QEG/PaperV/OperatorInputs.lean` — fast gap on the occupation basis, finite extraction norms, bounded shear orbit; RG closure with them derived.
 - `QEG/PaperV/HigherOrder.lean` — higher-order parts of the coefficient maps from the second-order estimate and the fast moments; final RG closure.
 - `QEG/PaperV/FastSector.lean` — the fast sector in `L²`: vertex norm (Bessel, weighted envelope bound), slow window moments, trace-flow domain; RG closure with them derived.

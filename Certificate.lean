@@ -2664,3 +2664,17 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.FastSector.sCell_half
 #print axioms QEG.PaperV.FastSector.remainder_numeric
 #print axioms QEG.PaperV.Blocking.master_flow_carrier_final
+#print axioms QEG.PaperV.FastSector.T4
+#print axioms QEG.PaperV.FastSector.Qf_add
+#print axioms QEG.PaperV.FastSector.T4_sum4
+#print axioms QEG.PaperV.FastSector.T4_Lam
+#print axioms QEG.PaperV.FastSector.Ppair
+#print axioms QEG.PaperV.FastSector.pair_le
+#print axioms QEG.PaperV.FastSector.Ppair_le
+#print axioms QEG.PaperV.FastSector.T4_Lam_le
+#print axioms QEG.PaperV.FastSector.Frun
+#print axioms QEG.PaperV.FastSector.Frun_eq
+#print axioms QEG.PaperV.FastSector.Frun_envelope
+#print axioms QEG.PaperV.FastSector.sh_sq
+#print axioms QEG.PaperV.FastSector.dot_split
+#print axioms QEG.PaperV.Blocking.master_flow_carrier_running

@@ -1256,3 +1256,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 | same | `‖H'Ω₀‖`, `‖H''Ω₀‖`, `‖VΩ₀‖` through the envelopes and the fast moments | `H1_bound`, `H2_bound`, `V0_bound`, `L2_le_of_abs_le` |
 | same | `\|r_{A,n}\| ≤ γ(162m₃² + (243/4)m₂m₄)/Δ ≤ 6.2·10⁸ γ ≤ 1` | `remainder_bound`, `sCell_half`, `remainder_numeric` |
 | RG closure | carrier-point closure with all of the above derived | `master_flow_carrier_final` |
+
+## Paper V, running vertex (v2.01.0, `QEG/PaperV/RunningVertex.lean`)
+
+| Paper | Statement | Lean |
+|---|---|---|
+| Supp. Thm. `thm:qeguvuniformattraction` (prefactor `g_up`) | the running chart as three pairing channels; quadrilinear norm `≤ 54 g_up` | `T4`, `T4_Lam`, `Ppair`, `pair_le`, `Ppair_le`, `T4_Lam_le` |
+| Supp. eq. `qeguvpolynomialbound` (running form) | envelope `(g_up/4)C_*²[\|y\|⁴ + (3/4)\|u\|²\|y\|² + (4/√8)\|u\|\|y\|³]` of the running vertex | `Qf_add`, `Frun`, `Frun_eq`, `Frun_envelope` |
+| RG closure | carrier-point closure with the running vertex | `master_flow_carrier_running` |

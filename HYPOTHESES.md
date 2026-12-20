@@ -57,12 +57,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.00.0 | extraction norms `ExtractionNorm (L_s) 𝔎`, `ExtractionNorm (L_g) C` | `master_flow_carrier_L2` | linear readings of the symmetric part with coefficient sums `≤ 𝔎`, `≤ C` (`extraction_norm_sym`) |
 | 2.00.0 | shear domain `y^S_n ≥ -1/2` and boundedness | `master_flow_carrier_L2` | the bounded orbit in `[-1/4, 1/4]` of the pole conditions (Supp. Prop. `prop:qeguvpoleconditions`) |
 | 2.00.0 | higher-order parts `\|r_n\|, \|r^S_n\| ≤ 1` | `master_flow_carrier_operator` | second-order estimate of the gapped fast ground state (cited, Kato) with the vacuum vectors bounded by the envelopes and the chi-square moments: `\|r_n\| ≤ 6.2·10⁸ γ` (`remainder_bound`, `remainder_numeric`, `master_flow_carrier_final`) |
+| 2.01.0 | envelope of the running vertex by `g_up` | `master_flow_carrier_final` | positivity of the running quartics `u_i(n) ≥ 0`: quadrilinear norm of the running chart `≤ 54 g_up` (`T4_Lam_le`) and the binomial expansion of the running cell quartic (`Frun_eq`, `Frun_envelope`); in `master_flow_carrier_running` |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `master_flow_carrier_final` | standard results, cited with their applicability: the fast chi-square moments `‖\|y\|^k‖ ≤ Y_k/s^k` and the second-order perturbation estimate of the gapped fast ground state; model inputs of the paper: the envelope of the running vertex by `g_up` (shown for the canonical vertex, `Fnr_vertex_bound`), the window states (retained energy `≤ 1/2`, `γ₄ ≥ g_lo > 0`), the occupation form of the fast block, the bounded shear orbit in `[-1/4, 1/4]`; the numeric condition `𝔎Δ ≤ 10³⁰` on the finite extraction norm (the paper needs `𝔎_N < 4.6·10⁹⁶`) |
+| Carrier and gravity flows | `master_flow_carrier_running` | standard results, cited with their applicability: the fast chi-square moments `‖\|y\|^k‖ ≤ Y_k/s^k` and the second-order perturbation estimate of the gapped fast ground state; model inputs of the paper: positivity of the running quartics, the window states (retained energy `≤ 1/2`, `γ₄ ≥ g_lo > 0`), the occupation form of the fast block, the bounded shear orbit in `[-1/4, 1/4]`; the numeric condition `𝔎Δ ≤ 10³⁰` on the finite extraction norm (the paper needs `𝔎_N < 4.6·10⁹⁶`) |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 
 ## Consolidation (v1.94.0)

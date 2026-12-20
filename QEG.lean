@@ -325,6 +325,7 @@ public import QEG.PaperV.RelativeMixing
 public import QEG.PaperV.FastSector
 public import QEG.PaperV.OperatorInputs
 public import QEG.PaperV.HigherOrder
+public import QEG.PaperV.RunningVertex
 public import QEG.Principle.PartialChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
