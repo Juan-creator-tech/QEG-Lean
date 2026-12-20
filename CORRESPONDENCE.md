@@ -1070,3 +1070,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 |---|---|
 | Supp. Lemma `lem:qeguvmixedblockdecoupling` | `kronecker_sum_eigen`, `temporal_gap` (with `edgeLap_walsh`) |
 | Supp. Thm. `thm:qeguniqueTT` | `tt_two_dim`, `tt_helicity_two`, `no_invariant_tt`, `retained_trace_gap` |
+
+## Paper V: completed statements (batch 8)
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:qeguveinsteinuniversality` (ii): central character and two helicity-2 modes | `haar_symplectic`, `haar2_orthogonal`, with `tt_two_dim`, `tt_helicity_two` |
+| Thm. `thm:v54realtime` (ii) | `tt_two_dim`, `no_invariant_tt` |
+| Prop. `prop:qeguvuniversalitynonempty` (v), (viii) | `block_constraint_commute`, Haar `|det| = 1`, `kappa_unit_iff`, `quartic_drift` |

@@ -215,6 +215,8 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   shear coefficients at the unit weights, longitudinal reading.
 - `QEG/PaperV/Partials7.lean` — Paper V completions: spatial–temporal factorization, unique
   massless TT representation.
+- `QEG/PaperV/Partials8.lean` — Paper V completions: the block map preserves the Weyl central
+  character.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

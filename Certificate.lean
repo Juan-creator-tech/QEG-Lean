@@ -2363,3 +2363,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.tt_helicity_two
 #print axioms QEG.PaperV.Partials.no_invariant_tt
 #print axioms QEG.PaperV.Partials.retained_trace_gap
+-- Paper V partials, batch 8 (v1.78.0)
+#print axioms QEG.PaperV.Partials.sympJ
+#print axioms QEG.PaperV.Partials.haar_symplectic
+#print axioms QEG.PaperV.Partials.haar2_orthogonal

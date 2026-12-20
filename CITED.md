@@ -54,6 +54,9 @@ theorems are applied.
 | High-temperature expansion of bosonic thermal functions | Mellin expansion of the bosonic one-loop thermal sums in `y = m/T`, with the `ζ(3)` coefficient of the quartic term | Dolan–Jackiw, Phys. Rev. D 9 (1974) 3320; Kapusta–Gale, *Finite-Temperature Field Theory*, Ch. 3 | Paper V SUPP row 4507 |
 | Wick (Isserlis) theorem | The connected moments of a centred Gaussian state are sums of products of its covariance | Isserlis, Biometrika 12 (1918) 134 | Paper V SUPP row 5410 (`covariance_transport`) |
 | Commutant of the spatial rotations on the fibre | Fibre isometries commuting with the rotations fixing `u` act by `O(2)` on the invariant plane and by `±1` on the other isotypic components (Schur's lemma) | Fulton–Harris, *Representation Theory*, §1.2 | Paper V MAIN row 2888(v) |
+| Essential self-adjointness of anharmonic oscillators | `−Δ + V` with `V` a polynomial bounded below (quartic in the fibre, quadratic edge terms) is essentially self-adjoint on the Schwartz space | Reed–Simon, *Methods of Modern Mathematical Physics* II, Thm. X.28 and X.38 (Faris–Lavine) | Paper V MAIN row 2161(i) |
+| Effective action as a derivative expansion | A quasilocal, diffeomorphism-invariant effective action below a gap is a sum of local invariants ordered by derivative count, modulo boundary terms and field redefinitions | Weinberg, Physica A 96 (1979) 327; Donoghue, Phys. Rev. D 50 (1994) 3874 | Paper V MAIN row 6358(iii) |
+| Abel (Laplace) kernels of a unitary group | `(H − z)⁻¹ = −i∫₀^∞ e^{izt} e^{−iHt} dt` for `Im z > 0`, with real-time boundary values (Stone's formula) | Reed–Simon I, Thm. VIII.7 and VIII.8 | Paper V SUPP row 3890(v) |
 | `QEG.Cited.EllipseArea` | `{a x² + 2bxy + c y² ≤ 1}` with `a > 0`, `ac − b² > 0` has area `π/√(ac − b²)` | standard (e.g. Apostol, *Calculus* II, §11.30) | `PaperIV.Partials.action_as_area` |
 
 Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound

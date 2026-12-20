@@ -92,6 +92,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.Partials5 | B, C | `onset_selected`, `onset_value` (clause (c) through `Selected`; `aLow` from the unit-flux tail of the one carrier); `carrier_scale_range` (`γ₄ = νλ`, `qeg_quartic_coupling`, via `gamma_range`); `nonzero_degree_cell` (with `edge_energy_bound`, carrier degree of Paper IV) |
 | PaperV.Partials6 | B, C | `edgeLap_walsh` (edge term of the one carrier on the cube, `qeg_unit_quantum`); `factor_commute`, `planeRotation_invariant`, `planeRotation_charge` (relational Hilbert space of Paper V); `threshold_ladder` (`E_*` from the cell gap); `covariance_transport`, `source_spectrum_nonneg` (quadratic Hamiltonian of the block, `qeg_hessian_evolution`); `shear_core_unit` (unit weights, `UnitWeights`); `longitudinal_reading` (as `gravithermal`, Paper IV) |
 | PaperV.Partials7 | B, C | `kronecker_sum_eigen`, `temporal_gap` (edge and kinetic weights of the one carrier, with `edgeLap_walsh`); `tt_two_dim`, `tt_helicity_two`, `no_invariant_tt` (TT block of the single Hessian, `qeg_hessian_matrix`); `retained_trace_gap` (`ν` of the carrier inputs) |
+| PaperV.Partials8 | B | `haar_symplectic`, `haar2_orthogonal` (Haar blocking of the one carrier preserves the central character `ħ_QEG` of the action unit, `qeg_action_unit`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
