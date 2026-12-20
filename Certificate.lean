@@ -2342,3 +2342,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.onset_value
 #print axioms QEG.PaperV.Partials.carrier_scale_range
 #print axioms QEG.PaperV.Partials.nonzero_degree_cell
+-- Paper V partials, batch 6 (v1.76.0)
+#print axioms QEG.PaperV.Partials.edgeLap
+#print axioms QEG.PaperV.Partials.edgeLap_walsh
+#print axioms QEG.PaperV.Partials.factor_commute
+#print axioms QEG.PaperV.Partials.planeRotation_invariant
+#print axioms QEG.PaperV.Partials.planeRotation_charge
+#print axioms QEG.PaperV.Partials.threshold_ladder
+#print axioms QEG.PaperV.Partials.covariance_transport
+#print axioms QEG.PaperV.Partials.source_spectrum_nonneg
+#print axioms QEG.PaperV.Partials.shear_core_unit
+#print axioms QEG.PaperV.Partials.longitudinal_reading

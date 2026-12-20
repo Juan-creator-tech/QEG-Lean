@@ -52,6 +52,8 @@ theorems are applied.
 | Degree of a non-surjective map | A continuous map of a closed oriented manifold into a sphere that misses a point has degree zero | Milnor, *Topology from the Differentiable Viewpoint*, §5 | Paper V MAIN row 3775 (`nonzero_degree_cell`) |
 | Chemical equilibrium of fast reactions | A reaction whose rate exceeds the expansion rate keeps its species in chemical equilibrium (detailed balance of the Boltzmann equation) | Kolb–Turner, *The Early Universe*, §5.2 | Paper V MAIN row 3240(ii) |
 | High-temperature expansion of bosonic thermal functions | Mellin expansion of the bosonic one-loop thermal sums in `y = m/T`, with the `ζ(3)` coefficient of the quartic term | Dolan–Jackiw, Phys. Rev. D 9 (1974) 3320; Kapusta–Gale, *Finite-Temperature Field Theory*, Ch. 3 | Paper V SUPP row 4507 |
+| Wick (Isserlis) theorem | The connected moments of a centred Gaussian state are sums of products of its covariance | Isserlis, Biometrika 12 (1918) 134 | Paper V SUPP row 5410 (`covariance_transport`) |
+| Commutant of the spatial rotations on the fibre | Fibre isometries commuting with the rotations fixing `u` act by `O(2)` on the invariant plane and by `±1` on the other isotypic components (Schur's lemma) | Fulton–Harris, *Representation Theory*, §1.2 | Paper V MAIN row 2888(v) |
 | `QEG.Cited.EllipseArea` | `{a x² + 2bxy + c y² ≤ 1}` with `a > 0`, `ac − b² > 0` has area `π/√(ac − b²)` | standard (e.g. Apostol, *Calculus* II, §11.30) | `PaperIV.Partials.action_as_area` |
 
 Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound

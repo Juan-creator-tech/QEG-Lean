@@ -1054,3 +1054,12 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Prop. `prop:v54lowstrainthreshold`: selection `ν = 1` | `onset_selected`, `onset_value` |
 | Supp. Cor. `cor:qeguvattractionmargin`: `n_*` and the threshold `𝔎 < 4.6·10⁹⁶` | `carrier_scale_range` |
 | Prop. `prop:v63quantumgravity` (ii): nonzero degree | `nonzero_degree_cell` (degree theorem cited) |
+
+## Paper V: completed statements (batch 6)
+
+| Statement | Lean |
+|---|---|
+| Thm. `thm:v63protectedquanta` (i), (iv)–(vi) | `edgeLap_walsh`, `factor_commute`, `planeRotation_invariant`, `planeRotation_charge`, `threshold_ladder` |
+| Supp. Thm. `thm:qegsuppcanonicalcosmopreparation`: transport and spectrum | `covariance_transport`, `source_spectrum_nonneg` |
+| Supp. Cor. `cor:qeguvshearcouplingclosure` | `shear_core_unit` (with `UnitWeights`, `shear_identifiability`) |
+| Cor. trace–tensor–static syzygy | `gravithermal` (Paper IV), `longitudinal_reading` |
