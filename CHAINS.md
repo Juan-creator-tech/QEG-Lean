@@ -107,6 +107,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.HypothesisClosure | B, C | `lambda_from_chart` (`lambda_identity` with the localized action and the packing relation derived from the chart and `returned_depth_value`) |
 | PaperIV.MixedMetricDerived | B | `raise_deriv_metric`, `volume_variation` (Jacobi's formula and the variation of the inverse, proved) |
 | Principle.CarrierFlowCoupling | B, C | `qeg_carrier_flow_coupling` (`qeg_carrier_flow` with the source = trace tadpole `3Θ + 18v_τ` of the coupling map and its bound from `vfast_bounds`) |
+| PaperV.CouplingMapDerivation | B, C | `qeg_carrier_flow_blocked` (Gaussian blocking: `block_expectation` through `quartic_decomposition`, Wick moments cited; `blockedPotential_eq`, `massCoeff_blocked`, `engineering_mass`; into `qeg_carrier_flow_coupling`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |

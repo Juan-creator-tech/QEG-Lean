@@ -39,11 +39,12 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.88.0 | `δ(G⁻¹) = -G⁻¹hG⁻¹`, Jacobi's formula (standard, assumed) | `raise_deriv` | proved (`hasDerivAt_inv_add`, `hasDerivAt_det_add`, `volume_variation`) |
 | 1.89.0 | bounded source `|f_n| ≤ F` | `qeg_carrier_flow` | the source is the trace tadpole `3Θ + 18v_τ` of the coupling map plus the remainder; its bound follows from the fast variance on the window (`qeg_carrier_flow_coupling`) |
 | 1.89.0 | fast Gaussian moments `Y_k` | `RelativeForm.relative_form_bound` | chi-square moments, cited (`CITED.md`) |
+| 1.90.0 | the step equation of the coupling map | `qeg_carrier_flow_coupling` | derived from the Gaussian blocking: the fast expectation of the block quartic (Wick moments, cited) gives the blocked potential in closed form; the trace mass is its second derivative times the engineering factor `4` (`qeg_carrier_flow_blocked`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier flow | `qeg_carrier_flow_coupling`, `Gravity.Master.master_flow*` | the step equation of the coupling map (its Gaussian content is in `Partials11`; the blocking of the concrete Hamiltonian is not modelled), the window `μ ≥ -1/2` and the remainder bound |
+| Carrier flow | `qeg_carrier_flow_blocked`, `Gravity.Master.master_flow*` | the window `μ ≥ -1/2` and the remainder bound; for the gravity flow, the mixing, drift and irrelevant-coupling estimates of the uniform iteration |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 | Charged sectors on the cube | `CubeGauss.sector_gap` | `G_v ψ₀ = 0`: the positive ground state on `L²(T¹²)` is invariant under gauge translations (`positive_ground_invariant`); passing to the generator needs the `L²` model |

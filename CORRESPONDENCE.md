@@ -1162,3 +1162,11 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Thm. `thm:qeguvcouplingmap`, eq. `eq:qeguvtraceflow`; Supp. Prop. pole conditions | `vfast`, `tadTrace`, `vfast_bounds`, `tadTrace_bound`, `qeg_carrier_flow_coupling` |
+
+## Paper V: the coupling map from the Gaussian blocking (v1.90.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Thm. `thm:qeguvcouplingmap`: fast expectations | `WickMoments`, `expect_D`, `expect_D2`, `expect_B2`, `expect_BD`, `block_expectation` |
+| Supp. Thm. `thm:qeguvcouplingmap`: blocked potential, eqs. `eq:qeguvtraceflow`, `eq:qeguvshearflow` | `blockedPotential_eq`, `massCoeff_blocked`, `massCoeffS_blocked`, `engineering_mass` |
+| Supp. Prop. pole conditions (flow) | `qeg_carrier_flow_blocked` |
