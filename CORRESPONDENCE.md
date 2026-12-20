@@ -1220,3 +1220,10 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. Prop. `prop:qeguvquarticbeta`, eqs. `qeguvbetatrace`–`qeguvbetashear` (coordinates) | `Sym4`, `dLam_sym4`, `Qf_pt`, `Qf_even`, `zp`, `step_from_zero_point` |
 | Supp. eq. `qegalphaeta3` on the pair block | `tail`, `dTail`, `rho`, `rho_bound`, `etaLad`, `etaLad_window` |
 | Supp. Thm. `thm:qeguvuniformattraction` at the carrier point | `master_flow_carrier_zero_point`, `master_flow_carrier_ladder` |
+
+## Paper V: Schur corrections and the quartic prefactor (v1.97.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Thm. `thm:qeguvuniformattraction`(i), (v): Schur correction and generated source | `ExtractionNorm`, `schur_extraction`, `master_flow_carrier_schur` |
+| Supp. Prop. `prop:qeguvpoleconditions`(i): shear cell value; Thm. `thm:qeguvrelativederivation` prefactor | `tadShear`, `tadShear_bound`, `shear_compensation`, `kpShear`, `master_flow_carrier_complete` |

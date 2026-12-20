@@ -115,6 +115,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.BlockBeta | B | `block_beta_second_order`, `zero_point_block_beta`: the quartic block beta `dLam` of `Gravity.QuarticBeta` (used by `quartic_step_derived`) as the second-order zero-point shift of the fast modes, with the chart `Lam` and the shell factors `shellJ` of `Gravity.Shell`; Walsh orthogonality from Paper III (`walsh_orthogonal`) |
 | PaperV.QuarticStep | B | `step_from_zero_point` (the step equation `hqstep` from the zero-point shift `block_beta_second_order` by extraction on the trace–shear plane), `master_flow_carrier_zero_point` |
 | PaperV.LadderRemainder | B, C | `master_flow_carrier_ladder`: the RG closure at the carrier point with the block step derived (zero-point shift and pair-block chain terms of `Gravity.Ladder`, `ladder_remainder`, shell majorant `7/512`), the initial mass from the pole condition and `η` at `γ₄ = gammaQEG` read from the derived α |
+| PaperV.SchurExtraction | B, C | `master_flow_carrier_complete`: `master_flow_carrier_ladder` with the Schur corrections from `schur_extraction` (`Gravity.Sandwich.inv_quadratic_antitone`) and the prefactor of `B_N` from the bounded shear orbit (`shear_compensation`, `CarrierInputs.prefactor_range`, `vfast_bounds`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
