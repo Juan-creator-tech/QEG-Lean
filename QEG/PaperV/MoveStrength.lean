@@ -82,12 +82,12 @@ theorem record_ne_photon_pair {α : ℝ} (h0 : 0 < α) (h1 : α ^ 2 < 1 / 2) :
 unit weight of Paper IV (`QEG.PaperIV.ChargedFactors.unit_incidence_forced`, reading rule (P1)): at
 every stage of the rotation substrate a physical, self-calibrated weight of the unit incidences of
 the fibre is `1` on every incidence. -/
-theorem unit_quantum (hT : QEG.PaperIV.ChargedFactors.SphereTransitive) (k : ℕ)
+theorem unit_quantum (k : ℕ)
     (W : QEG.PaperIV.ChargedFactors.IncWeight QEG.PaperIV.ChargedFactors.UnitInc)
     (hW : QEG.Physical ((QEG.Principle.transverseSubstrate 3).stage k) W)
     (hc : QEG.PaperIV.ChargedFactors.UnitCalibrated QEG.PaperIV.ChargedFactors.e3 W)
     (u : QEG.PaperIV.ChargedFactors.UnitInc) : W.w u = 1 := by
-  have := (QEG.PaperIV.ChargedFactors.unit_incidence_forced hT k).2.2 W hW hc
+  have := (QEG.PaperIV.ChargedFactors.unit_incidence_forced k).2.2 W hW hc
   rw [this]
 
 /-! ### Connectivity moves of the cogenesis (Prop. `prop:v63cogenesis`) -/

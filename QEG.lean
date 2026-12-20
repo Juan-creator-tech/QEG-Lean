@@ -180,6 +180,7 @@ public import QEG.PaperIII.TraceShear
 public import QEG.PaperIII.UniformDirections
 public import QEG.PaperIII.VonLaueDecay
 public import QEG.PaperIII.WeylCompleteness
+public import QEG.PaperIII.GluingInstance
 public import QEG.Principle.SingleSubstrate
 public import QEG.Principle.BornForced
 public import QEG.Principle.GluingForced
@@ -289,6 +290,7 @@ public import QEG.PaperIV.Partials4
 public import QEG.PaperIV.Recovery
 public import QEG.PaperIV.ReturnedDepth
 public import QEG.PaperIV.HypothesisClosure
+public import QEG.PaperIV.HypothesisClosure2
 public import QEG.PaperV.Partials1
 public import QEG.PaperV.Partials2
 public import QEG.PaperV.Partials3

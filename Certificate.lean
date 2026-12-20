@@ -2488,3 +2488,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Hypotheses.tube_bounds_derived
 #print axioms QEG.PaperIV.Hypotheses.weight_zero_of_trivial
 #print axioms QEG.PaperIV.Hypotheses.neutral_descendant_hypercharge_derived
+#print axioms QEG.PaperIV.Hypotheses.FZinv_hasDerivAt
+#print axioms QEG.PaperIV.Hypotheses.node_impedance_P2
+#print axioms QEG.PaperIV.Hypotheses.muon_ratio_closed
+#print axioms QEG.PaperIII.Phase.gluingMap_complex_line
+#print axioms QEG.PaperIV.ChargedFactors.hh
+#print axioms QEG.PaperIV.ChargedFactors.hh_transpose
+#print axioms QEG.PaperIV.ChargedFactors.hh_mul_self
+#print axioms QEG.PaperIV.ChargedFactors.hh_det
+#print axioms QEG.PaperIV.ChargedFactors.hh_apply
+#print axioms QEG.PaperIV.ChargedFactors.hh_orth
+#print axioms QEG.PaperIV.ChargedFactors.sphere_transitive

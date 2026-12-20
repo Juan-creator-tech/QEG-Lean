@@ -1137,3 +1137,13 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Prop. `prop:qegIVv35tensorrotation` | `qloop_unit`, `rotation_loop_null_Gm` |
 | Thm. `thm:confinement` (b) | `comparison_energy`, `tube_bounds_derived` |
 | Thm. `thm:hypercharges` | `weight_zero_of_trivial`, `neutral_descendant_hypercharge_derived` |
+
+## Hypotheses discharged in v1.87.0
+
+| Statement | Lean |
+|---|---|
+| Prop. `prop:naturalreading` (P1): transitivity of rotations on unit directions | `sphere_transitive` (no longer a hypothesis of `unit_incidence_forced` or `later_papers_master`) |
+| Prop. `prop:chargedfactors` (C2) | `FZinv_hasDerivAt`, `node_impedance_P2` |
+| Thm. `thm:hypercharges` (chain) | `Principle.qeg_neutral_hypercharge` (weight of the phase action) |
+| Muon bracket | `muon_ratio_closed` |
+| Paper III Cor. 6.5 | `gluingMap_complex_line` |

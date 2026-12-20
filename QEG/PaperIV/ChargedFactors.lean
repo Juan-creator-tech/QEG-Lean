@@ -17,8 +17,8 @@ Reading rules.
 * (P1) `invariant_weight_const`, `unit_weight_forced`, `unit_incidence_forced`: a weight invariant
   under a group transitive on the unit incidences is constant; with the self-calibration
   `w(e₃) = 1` the unit weight is a `Forced` identification at every stage of the rotation
-  substrate (`QEG.Principle.transverseSubstrate 3`), given the standard transitivity of `SO(3)` on
-  unit directions (`SphereTransitive`). `self_return_weight`: the stationary-energy weight
+  substrate (`QEG.Principle.transverseSubstrate 3`); the transitivity of `SO(3)` on unit directions
+  is proved (`sphere_transitive`, by two Householder reflections). `self_return_weight`: the stationary-energy weight
   `‖Py‖²/‖y‖²` of a self-return is `1` exactly when the block lies in the retained range.
 * (P2) `no_transported_factor`: a factor that separates configurations the data of another sector
   do not distinguish is not a function of those data.
@@ -201,14 +201,94 @@ noncomputable instance : MulAction (SO 3) UnitInc where
 /-- `SO(3)` acts transitively on the unit sphere of `ℝ³` (standard). -/
 def SphereTransitive : Prop := ∀ u v : UnitInc, ∃ R : SO 3, R • u = v
 
+/-- Householder reflection along `w`. -/
+noncomputable def hh (w : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  1 - (2 / (w ⬝ᵥ w)) • vecMulVec w w
+
+theorem hh_transpose (w : Fin 3 → ℝ) : (hh w)ᵀ = hh w := by
+  ext i j; simp [hh, vecMulVec, Matrix.one_apply, eq_comm, mul_comm]
+
+theorem hh_mul_self (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) : hh w * hh w = 1 := by
+  set c := 2 / (w ⬝ᵥ w)
+  have hP : vecMulVec w w * vecMulVec w w = (w ⬝ᵥ w) • vecMulVec w w := by
+    rw [vecMulVec_mul_vecMulVec, vecMulVec_smul]
+  have hc : c * c * (w ⬝ᵥ w) = 2 * c := by simp only [c]; field_simp
+  calc hh w * hh w = 1 - (2 * c) • vecMulVec w w + (c * c) • (vecMulVec w w * vecMulVec w w) := by
+        simp only [hh, sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm,
+          smul_smul]
+        module
+    _ = 1 := by rw [hP, smul_smul, hc]; abel
+
+theorem hh_det (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) : (hh w).det = -1 := by
+  have he : hh w = 1 + replicateCol Unit (-(2 / (w ⬝ᵥ w)) • w) * replicateRow Unit w := by
+    ext i j
+    simp [hh, vecMulVec, replicateCol, replicateRow, Matrix.mul_apply, sub_eq_add_neg]; ring
+  rw [he, det_one_add_replicateCol_mul_replicateRow, dotProduct_smul, smul_eq_mul]
+  field_simp; ring
+
+theorem hh_apply (w x : Fin 3 → ℝ) :
+    hh w *ᵥ x = x - (2 * (w ⬝ᵥ x) / (w ⬝ᵥ w)) • w := by
+  ext i
+  fin_cases i <;> simp [hh, Matrix.mulVec, dotProduct, vecMulVec, Fin.sum_univ_three,
+    Matrix.one_apply] <;> ring
+
+theorem hh_orth (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) :
+    hh w ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+  rw [Matrix.mem_orthogonalGroup_iff, hh_transpose, hh_mul_self w hw]
+
+/-- **`SO(3)` acts transitively on unit directions** (proved, replacing the hypothesis
+`SphereTransitive`): the product of the Householder reflection along `u − v` and a reflection
+along a vector orthogonal to `v` is a rotation taking `u` to `v`. -/
+theorem sphere_transitive : SphereTransitive := by
+  intro u v
+  -- a nonzero vector orthogonal to v
+  obtain ⟨p, hpv, hpp⟩ : ∃ p : Fin 3 → ℝ, p ⬝ᵥ v.1 = 0 ∧ p ⬝ᵥ p ≠ 0 := by
+    by_cases h : v.1 0 = 0 ∧ v.1 1 = 0
+    · refine ⟨![1, 0, 0], ?_, ?_⟩
+      · simp [dotProduct, Fin.sum_univ_three, h.1]
+      · simp [dotProduct, Fin.sum_univ_three]
+    · refine ⟨![-v.1 1, v.1 0, 0], ?_, ?_⟩
+      · simp [dotProduct, Fin.sum_univ_three]; ring
+      · simp only [dotProduct, Fin.sum_univ_three]
+        simp
+        intro h0
+        apply h
+        constructor <;> nlinarith [sq_nonneg (v.1 0), sq_nonneg (v.1 1)]
+  have hu := u.2; have hv := v.2
+  by_cases huv : u.1 = v.1
+  · exact ⟨1, Subtype.ext (by show (1 : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ u.1 = v.1; simp [huv])⟩
+  set w := u.1 - v.1 with hwdef
+  have hww : w ⬝ᵥ w ≠ 0 := by
+    intro h0
+    apply huv
+    have : w = 0 := by
+      have h' : w 0 * w 0 + w 1 * w 1 + w 2 * w 2 = 0 := by
+        simpa [dotProduct, Fin.sum_univ_three] using h0
+      ext i; fin_cases i <;> simp <;> nlinarith [mul_self_nonneg (w 0), mul_self_nonneg (w 1),
+        mul_self_nonneg (w 2)]
+    exact sub_eq_zero.mp this
+  have hwu : 2 * (w ⬝ᵥ u.1) / (w ⬝ᵥ w) = 1 := by
+    rw [div_eq_one_iff_eq hww]
+    simp only [hwdef, sub_dotProduct, dotProduct_sub, hu, hv, dotProduct_comm v.1 u.1]
+    ring
+  have hR : hh p * hh w ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_specialOrthogonalGroup_iff]
+    exact ⟨Submonoid.mul_mem _ (hh_orth p hpp) (hh_orth w hww),
+      by rw [Matrix.det_mul, hh_det p hpp, hh_det w hww]; norm_num⟩
+  refine ⟨⟨_, hR⟩, Subtype.ext ?_⟩
+  show (hh p * hh w) *ᵥ u.1 = v.1
+  rw [← Matrix.mulVec_mulVec, hh_apply w u.1, hwu, one_smul, hwdef, sub_sub_cancel, hh_apply, hpv]
+  simp
+
 /-- The reference incidence `e₃`. -/
 def e3 : UnitInc := ⟨![0, 0, 1], by simp [dotProduct, Fin.sum_univ_three]⟩
 
-/-- **(P1) at every stage of the rotation substrate**: given the transitivity of rotations on unit
-directions, the unit weight is the forced weight of the unit incidences of the spatial carrier. -/
-theorem unit_incidence_forced (hT : SphereTransitive) (k : ℕ) :
+/-- **(P1) at every stage of the rotation substrate**: rotations act transitively on unit
+directions (`sphere_transitive`), so the unit weight is the forced weight of the unit incidences of
+the spatial carrier. -/
+theorem unit_incidence_forced (k : ℕ) :
     Forced ((transverseSubstrate 3).stage k) (UnitCalibrated e3) (⟨fun _ => 1⟩ : IncWeight UnitInc) :=
   unit_weight_forced _ (fun u v => by
-    obtain ⟨R, hR⟩ := hT u v
+    obtain ⟨R, hR⟩ := sphere_transitive u v
     exact ⟨R, by rw [transverse_stage_top]; trivial, hR⟩) e3
 end QEG.PaperIV.ChargedFactors

@@ -75,11 +75,11 @@ theorem qeg_rotation_stage (n : ℕ) (R : SO 3) : R ∈ (stageMap (sRet ι W k �
   rw [(sRet ι W k ρ ψ rev Hp 3).stage_eq, transverse_stage_top]; trivial
 
 /-- **Paper IV (P1), unit weights, at the stages of the one substrate.** -/
-theorem qeg_unit_incidence (hT : QEG.PaperIV.ChargedFactors.SphereTransitive) (n : ℕ) :
+theorem qeg_unit_incidence (n : ℕ) :
     Forced (stageMap (sRet ι W k ρ ψ rev Hp 3).proj ((Q).stage n)) (QEG.PaperIV.ChargedFactors.UnitCalibrated QEG.PaperIV.ChargedFactors.e3)
       (⟨fun _ => 1⟩ : QEG.PaperIV.ChargedFactors.IncWeight QEG.PaperIV.ChargedFactors.UnitInc) := by
   rw [(sRet ι W k ρ ψ rev Hp 3).stage_eq]
-  exact QEG.PaperIV.ChargedFactors.unit_incidence_forced hT n
+  exact QEG.PaperIV.ChargedFactors.unit_incidence_forced n
 
 /-- **Paper IV, the primitive on-site potential, at the stages of the one substrate.** -/
 theorem qeg_onsite_weight (D : QEG.PaperIV.LiteralCarrier.TraceData) (n : ℕ) :
@@ -105,12 +105,12 @@ theorem qeg_onsite_term (D : QEG.PaperIV.LiteralCarrier.TraceData) (ρv : ℝ) (
   exact QEG.PaperV.PrincipalHamiltonian.onsite_term D ρv hρ n
 
 /-- **Paper V, unit strength of each quantum**, read through the one substrate. -/
-theorem qeg_unit_quantum (hT : QEG.PaperIV.ChargedFactors.SphereTransitive) (n : ℕ)
+theorem qeg_unit_quantum (n : ℕ)
     (Wt : QEG.PaperIV.ChargedFactors.IncWeight QEG.PaperIV.ChargedFactors.UnitInc)
     (hW : Physical (stageMap (sRet ι W k ρ ψ rev Hp 3).proj ((Q).stage n)) Wt) (hc : QEG.PaperIV.ChargedFactors.UnitCalibrated
       QEG.PaperIV.ChargedFactors.e3 Wt) (u : QEG.PaperIV.ChargedFactors.UnitInc) : Wt.w u = 1 := by
   rw [(qeg_unit_incidence (ι := ι) (W := W) (k := k) (ρ := ρ) (ψ := ψ) (rev := rev) (Hp := Hp)
-    hT n).2.2 Wt hW hc]
+    n).2.2 Wt hW hc]
 
 /-- **A physical spatial tensor is scalar** (Paper IV, no tensorial occupancy): the rotation
 invariance is the physicality at the stages of the one substrate. -/
@@ -290,7 +290,7 @@ substrate of Papers I–III, read in its transverse and increment sectors: the u
 primitive on-site potential, the one-generation census and the principal on-site term are the
 candidates the principle leaves; every physical spatial tensor is scalar, a physical traceless one
 vanishes and a physical idempotent one is `0` or `1`; and the record is of the pair grade. -/
-theorem later_papers_master (hT : QEG.PaperIV.ChargedFactors.SphereTransitive)
+theorem later_papers_master
     (D : QEG.PaperIV.LiteralCarrier.TraceData) (ρv : ℝ) (hρ : D.c₂ = ρv / 2) (wQ wL : ℕ)
     (hQ : 1 ≤ wQ) (hL : 1 ≤ wL) (n : ℕ) :
     -- Paper IV (P1): unit weights
@@ -313,7 +313,7 @@ theorem later_papers_master (hT : QEG.PaperIV.ChargedFactors.SphereTransitive)
     -- Paper IV: the record is of the pair grade
     (∀ F : W → ℝ, Physical (stageMap (sInc ι W k ρ ψ rev Hp).proj ((Q).stage n)) F → F 0 = 0 →
       (∀ z u v w, thirdDiffQ F z u v w = 0) → ∀ (q : ℚ) (v : W), F (q • v) = (q : ℝ) ^ 2 * F v) :=
-  ⟨qeg_unit_incidence hT n, qeg_onsite_weight D n, qeg_census wQ wL hQ hL n,
+  ⟨qeg_unit_incidence n, qeg_onsite_weight D n, qeg_census wQ wL hQ hL n,
     (QEG.PaperV.PrincipalHamiltonian.onsite_term D ρv hρ n).2,
     fun T hT' => ⟨qeg_tensor_scalar n T hT', qeg_no_tensorial_occupancy n T hT',
       qeg_invariant_projector n T hT'⟩,

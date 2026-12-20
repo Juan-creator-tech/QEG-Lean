@@ -231,6 +231,10 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperIV/HypothesisClosure.lean` — derivations replacing assumed data: continuity of the
   inversion, quaternion equivariance of `G_m` and the rotation loop, the comparison energy of the
   tube, and the weight of the neutral descendant.
+- `QEG/PaperIV/HypothesisClosure2.lean` — node impedance from the core characters and (P2); the
+  muon bracket with its closed return.
+- `QEG/PaperIII/GluingInstance.lean` — the gluing on the complex line, instantiated.
+- `HYPOTHESES.md` — audit of the hypotheses that remain, with the discharged ones and the queue.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at
