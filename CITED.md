@@ -57,6 +57,7 @@ theorems are applied.
 | Essential self-adjointness of anharmonic oscillators | `−Δ + V` with `V` a polynomial bounded below (quartic in the fibre, quadratic edge terms) is essentially self-adjoint on the Schwartz space | Reed–Simon, *Methods of Modern Mathematical Physics* II, Thm. X.28 and X.38 (Faris–Lavine) | Paper V MAIN row 2161(i) |
 | Effective action as a derivative expansion | A quasilocal, diffeomorphism-invariant effective action below a gap is a sum of local invariants ordered by derivative count, modulo boundary terms and field redefinitions | Weinberg, Physica A 96 (1979) 327; Donoghue, Phys. Rev. D 50 (1994) 3874 | Paper V MAIN row 6358(iii) |
 | Abel (Laplace) kernels of a unitary group | `(H − z)⁻¹ = −i∫₀^∞ e^{izt} e^{−iHt} dt` for `Im z > 0`, with real-time boundary values (Stone's formula) | Reed–Simon I, Thm. VIII.7 and VIII.8 | Paper V SUPP row 3890(v) |
+| Faddeev–Popov determinant as quotient density | In a local gauge slice the coarea (Faddeev–Popov) factor times the slice Jacobian is the coordinate expression of the Riemannian quotient density | Faddeev–Popov, Phys. Lett. B 25 (1967) 29; Federer, *Geometric Measure Theory*, 3.2.12 | Paper V SUPP row 4206(iv) |
 | `QEG.Cited.EllipseArea` | `{a x² + 2bxy + c y² ≤ 1}` with `a > 0`, `ac − b² > 0` has area `π/√(ac − b²)` | standard (e.g. Apostol, *Calculus* II, §11.30) | `PaperIV.Partials.action_as_area` |
 
 Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound

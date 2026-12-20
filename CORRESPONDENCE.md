@@ -1105,3 +1105,10 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Supp. eq. `eq:qeguvquarticdecomposition` | `quartic_decomposition` |
 | Supp. Thm. `thm:qeguvcouplingmap`: `Θ`, `Ξ`, tadpoles | `gaussian_invariants`, `retained_quadratic`, `tadpoles` |
 | Supp. eq. `eq:qeguvfastvariance` | `weight_counts`, `fast_variance` |
+
+## Paper V: quotient measure and blocking atlas
+
+| Statement | Lean |
+|---|---|
+| Supp. Thm. `thm:qegfixedUVderivation` (ii) | `block_decomposition`, `block_unique`, `block_neighbour`, with `least_cardinality` |
+| Supp. Thm. `thm:qegfixedUVderivation` (iv) | `metric_isometry_det`, `quotient_measure_invariant` (Faddeev–Popov density cited) |

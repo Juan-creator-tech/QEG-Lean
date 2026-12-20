@@ -2415,3 +2415,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.tadpoles
 #print axioms QEG.PaperV.Partials.weight_counts
 #print axioms QEG.PaperV.Partials.fast_variance
+-- Paper V quotient measure and atlas (v1.83.0)
+#print axioms QEG.PaperV.Partials.block_decomposition
+#print axioms QEG.PaperV.Partials.block_unique
+#print axioms QEG.PaperV.Partials.block_neighbour
+#print axioms QEG.PaperV.Partials.metric_isometry_det
+#print axioms QEG.PaperV.Partials.quotient_measure_invariant

@@ -223,6 +223,7 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
 - `QEG/PaperV/KernelSeries.lean` — three-dimensional massless expansion of the Gaussian block kernel,
   with explicit remainder (sixth-order cosine bound, rational alias structure).
 - `QEG/PaperV/Partials11.lean` — Gaussian expectations of the one-step trace–shear coupling map.
+- `QEG/PaperV/Partials12.lean` — intrinsic quotient measure and the cubical blocking atlas.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

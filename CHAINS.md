@@ -97,6 +97,7 @@ Two further files make the main bridge instantiations Lean theorems:
 | PaperV.Partials10 | B, C | `energy_transfer_pos`, `continuum_share`, `pair_threshold` (two-TT density of the single Hessian's TT block, with `passive_le_linear` for the share bound) |
 | PaperV.KernelSeries | B, C | `kernel3_expansion` with `kernelReg_bound`, `kernelReg_eq`, `kernel3_eq` (exact Gaussian block kernel of the one carrier: Haar blocking, `haarRetained`, of the nearest-neighbour edge term, `qeg_hessian_matrix`); `cos_bound6` (classical Taylor bound) |
 | PaperV.Partials11 | B, C | `quartic_decomposition`, `tadpoles` (quartic potential of the one carrier at `λ`, `qeg_quartic_coupling`, with weights `C = diag(3, κ_V I₅)` of the trace–shear record); `gaussian_invariants`, `retained_quadratic` (Wick, cited); `weight_counts`, `fast_variance` (cube characters, `qeg_unit_quantum`) |
+| PaperV.Partials12 | B | `block_decomposition`, `block_unique`, `block_neighbour` (Haar blocking chart of the one carrier, with `least_cardinality`); `metric_isometry_det`, `quotient_measure_invariant` (physical kinetic metric of the substrate Hessian, `qeg_hessian_matrix`) |
 | PaperV.PrincipalHamiltonian | F | `qeg_onsite_term` |
 | PaperV.MoveStrength | F | `qeg_unit_quantum` |
 | PaperV.UnitWeights | C | `LiteralCarrier.onsite_forced` |
