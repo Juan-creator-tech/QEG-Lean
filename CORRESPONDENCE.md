@@ -1176,3 +1176,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Statement | Lean |
 |---|---|
 | Supp. Cor. fixed-topology RG closure | `quartic_step_derived`, `master_flow_blocked`, `master_flow_full` |
+
+## Paper V: the RG closure at the carrier point (v1.92.0)
+
+| Statement | Lean |
+|---|---|
+| Supp. Cor. fixed-topology RG closure, at the carrier point | `master_flow_carrier`, `BNrun`, `master_flow_carrier_point` |

@@ -5,6 +5,9 @@ public import QEG.PaperV.CouplingMapDerivation
 public import QEG.Gravity.Master
 public import QEG.Gravity.QuarticBeta
 public import QEG.Gravity.ShellFactors
+public import QEG.Gravity.Remainder
+public import QEG.Principle.BridgeChains
+public import QEG.PaperV.WindowMargin
 
 /-!
 # Paper V: the renormalization-group closure with the trace flow and the quartic drift derived
@@ -17,6 +20,12 @@ Supp. Cor. fixed-topology RG closure (`master_flow_v3`).
 * `master_flow_blocked`: `master_flow_v3` with the trace flow `hflow` and the tadpole sign `ht`
   derived from the Gaussian blocking (`massCoeff_blocked`, `vfast_bounds`).
 * `master_flow_full`: both together.
+* `master_flow_carrier`: at the carrier point, with the initial ray `(9γ₄, 6γ₄, γ₄)` and `η ≤ 10⁻¹²⁰`,
+  the window holds over at least `143` steps (`carrier_window`) and the irrelevant contraction
+  `|J_k| ≤ 1/4` follows from the engineering factor.
+* `BNrun`, `BNrun_carrier`, `master_flow_carrier_point`: with the concrete constants of `B_N`, the
+  small-cell conditions `10B₀ < 1` and `4𝔎B₀² < (1-B₀)μ₀` follow from the window margin
+  `B₀ ≤ 6.64·10⁻⁴⁶` for `𝔎 ≤ 10³⁰`, `μ₀ ≥ 6.5·10⁻⁵²`.
 -/
 
 @[expose] public section
@@ -215,5 +224,164 @@ theorem master_flow_full
   exact master_flow_blocked u _ η ζ hδ hη hu hustep N hN hζη hζ2 Kp Y2 Y3 Y4 c nN g₀ hKp hY2 hY3
     hY4 hc hnN hg₀ κ hκ μ μS s K hK Pn hP Y hsum hW hwin hflowB hs h5 hsmall (hm 0).1 R J hJ G hR C
     hC hG
+
+/-- **The RG closure at the carrier point** (Supp. Cor. fixed-topology RG closure): at
+`γ₄ = gammaQEG`, with the initial quartic ray `(9γ₄, 6γ₄, γ₄)`, a relative higher-order remainder
+`η ≤ 10⁻¹²⁰` and the irrelevant couplings of engineering degree `2r ≥ 6`, the window of
+`master_flow_full` holds over at least `143` block steps (`carrier_window`, reservoir
+`U₀ = 9γ₄ ∈ [4.7, 5]·10⁻⁹⁵`), so the numerical window conditions `hN`, `hζη`, `hζ2` and the
+contraction `|J_k| ≤ 1/4` (`engineering_factor`) are no longer hypotheses. -/
+theorem master_flow_carrier
+    (u ρ : Fin 3 → ℕ → ℝ) (η : ℝ) (hη0 : 0 ≤ η) (hη : η ≤ 1e-120)
+    (hu0 : u 0 0 = 9 * QEG.Principle.gammaQEG) (hu1 : u 1 0 = 6 * QEG.Principle.gammaQEG)
+    (hu2 : u 2 0 = QEG.Principle.gammaQEG)
+    (κ : ℝ) (hκ : 0 ≤ κ) (μ μS s : ℕ → ℝ) (hm : ∀ n, 0 ≤ μ n ∧ 0 ≤ μS n)
+    (hρ : ∀ n i, |ρ i n| ≤ η * u i n)
+    (hqstep : ∀ n,
+      u 0 (n + 1) = u 0 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
+        (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 0 0 / 6 + ρ 0 n ∧
+      u 1 (n + 1) = u 1 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
+        (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 1 1 + ρ 1 n ∧
+      u 2 (n + 1) = u 2 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
+        (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 1 1 1 1 / 6 + ρ 2 n)
+    (Kp Y2 Y3 Y4 c nN g₀ : ℝ) (hKp : 0 ≤ Kp) (hY2 : 0 ≤ Y2) (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4)
+    (hc : 0 < c) (hnN : 0 ≤ nN) (hg₀ : 0 < g₀) (K : ℝ) (hK : 0 ≤ K)
+    (Pn : ℕ → Measure Ω) (hP : ∀ n, IsProbabilityMeasure (Pn n))
+    (Y : ℕ → Ω → Fin 8 → Fin 6 → ℝ) (hsum : ∀ n ω, ∑ j, Y n ω j = 0)
+    (hW : ∀ n j, WickMoments (Pn n) (fun ω => Y n ω j)
+      (diagonal (kvec (QEG.Principle.vfast (μ n)) (QEG.Principle.vfast (μS n)))))
+    (hflowB : ∀ n, μ (n + 1) = (2 : ℝ) ^ (3 + 1 - 1 * (3 - 1)) *
+      massCoeff (blockedPotential (Pn n) (Y n) (μ n) (μS n) QEG.Principle.gammaQEG κ) + 4 * s n)
+    (hs : ∀ n, |s n| ≤ K * QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN
+      (QEG.Gravity.Master.gUp u g₀ n) (QEG.Gravity.Master.gLo u g₀ n) ^ 2)
+    (h5 : 10 * QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ < 1)
+    (hsmall : 4 * K * QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2 <
+      (1 - QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) * μ 0)
+    {ι : Type*} [Fintype ι] (R : ℕ → ι → ℝ) (J : ι → ℝ) (rk : ι → ℕ) (hrk : ∀ k, 3 ≤ rk k)
+    (hJdef : ∀ k, J k = (2 : ℝ) ^ (4 : ℤ) / 2 ^ (2 * rk k))
+    (G : ℕ → ι → ℝ) (hR : ∀ n, R (n + 1) = (fun k => J k * R n k) + G n) (C : ℝ) (hC : 0 ≤ C)
+    (hG : ∀ n, ‖G n‖ ≤ C * QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN
+      (QEG.Gravity.Master.gUp u g₀ n) (QEG.Gravity.Master.gLo u g₀ n) ^ 2) :
+    ∃ M : ℕ, 143 ≤ M ∧
+      (∀ n ≤ M, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 11 / 10 * u i 0) ∧
+      (∀ n ≤ M, QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN (QEG.Gravity.Master.gUp u g₀ n)
+        (QEG.Gravity.Master.gLo u g₀ n) ≤ 2 * QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀) ∧
+      (∀ n ≤ M, 3 ^ n * μ 0 ≤ μ n) ∧
+      (∀ n ≤ M, ‖R n‖ ≤ ‖R 0‖ / 4 ^ n + 80 / 9 * C *
+        QEG.Gravity.Mixing.BN Kp Y2 Y3 Y4 c nN g₀ g₀ ^ 2) := by
+  set γ := QEG.Principle.gammaQEG with hγdef
+  have hγ : 0 < γ := QEG.Principle.gammaQEG_pos
+  obtain ⟨-, -, -, -, ⟨hUlo, hUhi⟩, -⟩ := QEG.Principle.qeg_window_margin 0 le_rfl (by norm_num)
+  obtain ⟨M, hM, hMw, hMz⟩ := QEG.Gravity.Remainder.carrier_window (9 * γ) η hUlo hUhi hη0 hη
+  have hu : ∀ i, 0 < u i 0 := fun i => by
+    fin_cases i
+    · simp [hu0]; positivity
+    · simp [hu1]; positivity
+    · simp [hu2, hγ]
+  have hmax : max (max (u 0 0) (u 1 0)) (u 2 0) = 9 * γ := by
+    rw [hu0, hu1, hu2, show max (9 * γ) (6 * γ) = 9 * γ from max_eq_left (by linarith),
+      show max (9 * γ) γ = 9 * γ from max_eq_left (by linarith)]
+  have hmin : min (min (u 0 0) (u 1 0)) (u 2 0) = γ := by
+    rw [hu0, hu1, hu2, show min (9 * γ) (6 * γ) = 6 * γ from min_eq_right (by linarith),
+      show min (6 * γ) γ = γ from min_eq_right (by linarith)]
+  have hJ : ∀ k, |J k| ≤ 1 / 4 := fun k => by
+    rw [hJdef k, abs_of_nonneg (by positivity)]
+    exact QEG.Gravity.Shell.engineering_factor (rk k) (hrk k)
+  obtain ⟨N, rfl⟩ : ∃ N, M = N + 1 := ⟨M - 1, by omega⟩
+  have hN : ((N + 1 : ℕ) : ℝ) * (27 * (4 * max (max (u 0 0) (u 1 0)) (u 2 0) /
+      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 512) + η)
+        ≤ 1 / 2 := by
+    rw [hmax, hmin]
+    refine le_trans ?_ hMw
+    have hd : 27 * (4 * (9 * γ) / γ) * (2 * (9 * γ)) * (7 / 512) ≤ 54 * 9 ^ 2 * (9 * γ) * (7 / 512) := by
+      rw [show 4 * (9 * γ) / γ = 36 by rw [div_eq_iff hγ.ne']; ring]; linarith only [hγ]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hd]) (by positivity)
+  have h := master_flow_full u ρ η (11 / 10) hη0 hu κ hκ μ μS s hm hρ hqstep N hN hMz le_rfl Kp Y2 Y3
+    Y4 c nN g₀ hKp hY2 hY3 hY4 hc hnN hg₀ K hK Pn hP Y hsum hW hflowB hs h5 hsmall R J hJ G hR C hC
+    hG
+  exact ⟨N + 1, hM, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+
+/-- The retained–fast bound at the carrier point with the concrete constants of eq. `qeguvBN`
+(`c_* = 1`, `n = 8`, `D = 42`, first window), at running quartic envelopes. -/
+noncomputable def BNrun (Kp gup glo : ℝ) : ℝ :=
+  QEG.Gravity.Mixing.BN Kp ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
+    ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 gup glo
+
+theorem BNrun_carrier (Kp : ℝ) :
+    BNrun Kp QEG.Principle.gammaQEG QEG.Principle.gammaQEG =
+      QEG.PaperV.WindowMargin.BNcar Kp QEG.Principle.gammaQEG 0 := by
+  unfold BNrun QEG.PaperV.WindowMargin.BNcar; norm_num
+
+/-- **The RG closure at the carrier point with the small-cell condition derived**: with the
+concrete constants of `B_N` (prefactor `C_*² ≤ 9.0001`), an extraction norm `𝔎 ≤ 10³⁰` and an
+initial trace mass `μ₀ ≥ 6.5·10⁻⁵²`, the conditions `10 B₀ < 1` and `4𝔎B₀² < (1 - B₀)μ₀` follow from
+the window margin `B₀ ≤ 6.64·10⁻⁴⁶` at `γ₄ = gammaQEG` (`window_margin`). -/
+theorem master_flow_carrier_point
+    (u ρ : Fin 3 → ℕ → ℝ) (η : ℝ) (hη0 : 0 ≤ η) (hη : η ≤ 1e-120)
+    (hu0 : u 0 0 = 9 * QEG.Principle.gammaQEG) (hu1 : u 1 0 = 6 * QEG.Principle.gammaQEG)
+    (hu2 : u 2 0 = QEG.Principle.gammaQEG)
+    (κ : ℝ) (hκ : 0 ≤ κ) (μ μS s : ℕ → ℝ) (hm : ∀ n, 0 ≤ μ n ∧ 0 ≤ μS n)
+    (hμ0 : 6.5e-52 ≤ μ 0)
+    (hρ : ∀ n i, |ρ i n| ≤ η * u i n)
+    (hqstep : ∀ n,
+      u 0 (n + 1) = u 0 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
+        (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 0 0 / 6 + ρ 0 n ∧
+      u 1 (n + 1) = u 1 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
+        (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 0 0 1 1 + ρ 1 n ∧
+      u 2 (n + 1) = u 2 n + QEG.Gravity.QuarticBeta.dLam (QEG.Gravity.QuarticBeta.Lam (u 0 n) (u 1 n)
+        (u 2 n)) (QEG.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 1 1 1 1 / 6 + ρ 2 n)
+    (Kp : ℝ) (hKp0 : 0 ≤ Kp) (hKp : Kp ≤ 9.0001) (K : ℝ) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
+    (Pn : ℕ → Measure Ω) (hP : ∀ n, IsProbabilityMeasure (Pn n))
+    (Y : ℕ → Ω → Fin 8 → Fin 6 → ℝ) (hsum : ∀ n ω, ∑ j, Y n ω j = 0)
+    (hW : ∀ n j, WickMoments (Pn n) (fun ω => Y n ω j)
+      (diagonal (kvec (QEG.Principle.vfast (μ n)) (QEG.Principle.vfast (μS n)))))
+    (hflowB : ∀ n, μ (n + 1) = (2 : ℝ) ^ (3 + 1 - 1 * (3 - 1)) *
+      massCoeff (blockedPotential (Pn n) (Y n) (μ n) (μS n) QEG.Principle.gammaQEG κ) + 4 * s n)
+    (hs : ∀ n, |s n| ≤ K * BNrun Kp (QEG.Gravity.Master.gUp u QEG.Principle.gammaQEG n)
+      (QEG.Gravity.Master.gLo u QEG.Principle.gammaQEG n) ^ 2)
+    {ι : Type*} [Fintype ι] (R : ℕ → ι → ℝ) (J : ι → ℝ) (rk : ι → ℕ) (hrk : ∀ k, 3 ≤ rk k)
+    (hJdef : ∀ k, J k = (2 : ℝ) ^ (4 : ℤ) / 2 ^ (2 * rk k))
+    (G : ℕ → ι → ℝ) (hR : ∀ n, R (n + 1) = (fun k => J k * R n k) + G n) (C : ℝ) (hC : 0 ≤ C)
+    (hG : ∀ n, ‖G n‖ ≤ C * BNrun Kp (QEG.Gravity.Master.gUp u QEG.Principle.gammaQEG n)
+      (QEG.Gravity.Master.gLo u QEG.Principle.gammaQEG n) ^ 2) :
+    ∃ M : ℕ, 143 ≤ M ∧
+      (∀ n ≤ M, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 11 / 10 * u i 0) ∧
+      (∀ n ≤ M, BNrun Kp (QEG.Gravity.Master.gUp u QEG.Principle.gammaQEG n)
+        (QEG.Gravity.Master.gLo u QEG.Principle.gammaQEG n) ≤
+          2 * QEG.PaperV.WindowMargin.BNcar Kp QEG.Principle.gammaQEG 0) ∧
+      (∀ n ≤ M, 3 ^ n * μ 0 ≤ μ n) ∧
+      (∀ n ≤ M, ‖R n‖ ≤ ‖R 0‖ / 4 ^ n + 80 / 9 * C *
+        QEG.PaperV.WindowMargin.BNcar Kp QEG.Principle.gammaQEG 0 ^ 2) := by
+  set γ := QEG.Principle.gammaQEG
+  have hBNc : QEG.Gravity.Mixing.BN Kp ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
+      ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 γ γ = QEG.PaperV.WindowMargin.BNcar Kp γ 0 :=
+    BNrun_carrier Kp
+  obtain ⟨g1, g2⟩ := QEG.Principle.gammaQEG_window
+  have hB0 := (QEG.PaperV.WindowMargin.window_margin γ Kp g1 g2 hKp0 hKp).1
+  set B0 := QEG.PaperV.WindowMargin.BNcar Kp γ 0 with hB0def
+  have hγ : 0 < γ := QEG.Principle.gammaQEG_pos
+  have hBnn : 0 ≤ B0 := by
+    simp only [hB0def, QEG.PaperV.WindowMargin.BNcar, QEG.Gravity.Mixing.BN, QEG.Gravity.Mixing.U2]
+    positivity
+  have h5 : 10 * B0 < 1 := by linarith only [hB0]
+  have hsmall : 4 * K * B0 ^ 2 < (1 - B0) * μ 0 := by
+    have h1 : 4 * K * B0 ^ 2 ≤ 4 * 1e30 * (6.64e-46) ^ 2 := by
+      have := pow_le_pow_left₀ hBnn hB0 2
+      have := mul_le_mul hK this (by positivity) (by norm_num)
+      nlinarith only [this]
+    have h2 : (1 - 6.64e-46) * 6.5e-52 ≤ (1 - B0) * μ 0 :=
+      mul_le_mul (by linarith only [hB0]) hμ0 (by norm_num) (by linarith only [hB0])
+    have h3 : (4 : ℝ) * 1e30 * (6.64e-46) ^ 2 < (1 - 6.64e-46) * 6.5e-52 := by norm_num
+    linarith only [h1, h2, h3]
+  have hc := master_flow_carrier u ρ η hη0 hη hu0 hu1 hu2 κ hκ μ μS s hm hρ hqstep Kp
+    ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
+    ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 γ hKp0 (by positivity) (by positivity)
+    (by positivity) one_pos (by norm_num) hγ K hK0 Pn hP Y hsum hW hflowB hs
+    (by rw [hBNc]; exact h5) (by rw [hBNc]; exact hsmall)
+    R J rk hrk hJdef G hR C hC hG
+  obtain ⟨M, hM, a, b, c', d⟩ := hc
+  refine ⟨M, hM, a, fun n hn => ?_, c', fun n hn => ?_⟩
+  · have := b n hn; rw [hBNc] at this; exact this
+  · have := d n hn; rw [hBNc] at this; exact this
 
 end QEG.PaperV.Blocking

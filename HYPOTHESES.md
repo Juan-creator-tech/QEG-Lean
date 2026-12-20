@@ -42,11 +42,12 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 1.90.0 | the step equation of the coupling map | `qeg_carrier_flow_coupling` | derived from the Gaussian blocking: the fast expectation of the block quartic (Wick moments, cited) gives the blocked potential in closed form; the trace mass is its second derivative times the engineering factor `4` (`qeg_carrier_flow_blocked`) |
 | 1.91.0 | `hflow`, `ht` (trace flow, tadpole sign) | `Gravity.Master.master_flow_v3` | from the Gaussian blocking (`master_flow_blocked`) |
 | 1.91.0 | `hustep` (quartic drift) | `Gravity.Master.master_flow_v3` | from the second-order block beta and the shell majorant `7/512`, with `δ = 27(4M/m)(2M)(7/512)` (`quartic_step_derived`, `master_flow_full`) |
+| 1.92.0 | window conditions `hN`, `hζη`, `hζ2`; contraction `|J_k| ≤ 1/4`; small-cell conditions `10B₀ < 1`, `4𝔎B₀² < (1-B₀)μ₀` | `master_flow_full` | at the carrier point: `carrier_window` (`U₀ = 9γ₄`), `engineering_factor`, `window_margin` (`B₀ ≤ 6.64·10⁻⁴⁶`), for `𝔎 ≤ 10³⁰`, `μ₀ ≥ 6.5·10⁻⁵²`, `η ≤ 10⁻¹²⁰` (`master_flow_carrier_point`) |
 
 ## Queue (inputs still to derive)
 
 | Item | Statement | Hypotheses |
 |---|---|---|
-| Carrier and gravity flows | `qeg_carrier_flow_blocked`, `master_flow_full` | the window and remainder bounds; the relative bound `η` of the higher-order quartic remainder (Paper V eq. `qegalphaeta3`); the Schur corrections bounded by `B_N`; the small-cell condition at the carrier point; the irrelevant step in vector form |
+| Carrier and gravity flows | `qeg_carrier_flow_blocked`, `master_flow_carrier_point` | the step form of the quartic flow (second-order block beta; deriving it needs the second cumulant of the blocking, eighth Gaussian moments); the relative bound `η` of the higher-order remainder; the Schur corrections bounded by `B_N`; the irrelevant step in vector form; the input ranges `𝔎 ≤ 10³⁰`, `μ₀ ≥ 6.5·10⁻⁵²` |
 | Move strengths | `MoveStrength.strength_selected` | the four primitive values (characterization; values read elsewhere) |
 | Charged sectors on the cube | `CubeGauss.sector_gap` | `G_v ψ₀ = 0`: the positive ground state on `L²(T¹²)` is invariant under gauge translations (`positive_ground_invariant`); passing to the generator needs the `L²` model |
