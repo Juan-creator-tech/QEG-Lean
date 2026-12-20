@@ -2251,3 +2251,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Partials.triplet_commutant
 #print axioms QEG.PaperIV.Partials.tau_ratio_assembled
 #print axioms QEG.PaperIV.Partials.doublet_gluing
+-- Paper IV partials, batch 3 (v1.69.0)
+#print axioms QEG.PaperIV.Partials.trace_shear_family
+#print axioms QEG.PaperIV.Partials.relative_curvature
+#print axioms QEG.PaperIV.Partials.holonomy_unique
+#print axioms QEG.PaperIV.Partials.projected_curvature
+#print axioms QEG.PaperIV.Partials.regular_curvature_bounded
+#print axioms QEG.PaperIV.Partials.regular_stresses
+#print axioms QEG.PaperIV.Partials.overlap_index_integer
+#print axioms QEG.PaperIV.Partials.positive_ground_invariant

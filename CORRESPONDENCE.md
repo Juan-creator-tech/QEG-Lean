@@ -987,3 +987,15 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Lemma `lem:qegIVv36TripletDynamicSchur`: equivariant Schur complement, `d₀P₀ + d₁P₁`, `det = d₀d₁²` | `schur_equivariant`, `triplet_commutant` |
 | Prop. `prop:tau`: `R_{τ/e} = (8π/α)e^{4α/3}/D_e` | `tau_ratio_assembled` |
 | Prop. `prop:doublet`: gluing and `|Φ|² = χ²/2` | `doublet_gluing` |
+
+## Paper IV: completed statements (batch 3)
+
+| Statement | Lean |
+|---|---|
+| Supp. Prop. `prop:qegIVlegacyHessian`: convexity, coercivity, members, TT Hessian `ρb` | `trace_shear_family` |
+| Supp. Thm. `thm:qegIVv39relativeenvelope`: `g_s'` with `A_j` | `relative_curvature` |
+| Supp. Lemma `lem:recoveredcolorpath`: uniqueness of the holonomy functor | `holonomy_unique` |
+| Prop. `prop:tripletconnection`: curvature `P₃R^{(2)}P₃ + P₃(∇P₃)∧(∇P₃)P₃` | `projected_curvature` |
+| Thm. `thm:regularbh`: stresses, bounded curvature invariants | `regular_stresses`, `regular_curvature_bounded` |
+| Supp. Prop. `prop:recoveredoverlap`: `ν ∈ ℤ` | `overlap_index_integer` |
+| Thm. `thm:qegIVR0CubeGauss`(ii): `ψ₀ ∈ ℋ₀` | `positive_ground_invariant` |

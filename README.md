@@ -193,6 +193,9 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   family, telegrapher branches, rational memory kernel, principal part with the carrier null cone,
   flux in both Maxwell charts, Gauss variational principle, unscreened liminf, equivariant
   elimination (`1 + 2` form), tau/electron ratio, composite doublet gluing.
+- `QEG/PaperIV/Partials3.lean` — third batch: convex trace–shear family, relative envelope curvature,
+  holonomy functor, projected curvature, regular static metric (bounded curvature, stresses), overlap
+  index integrality, gauge invariance of the positive ground state.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at
