@@ -217,6 +217,8 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   massless TT representation.
 - `QEG/PaperV/Partials8.lean` — Paper V completions: the block map preserves the Weyl central
   character.
+- `QEG/PaperV/Partials9.lean` — Paper V completions: Schur-complement reconstruction of the
+  eigenspaces, triangularity of the Gaussian one-step Jacobian derived from the Gaussian step.
 - `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
   the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at

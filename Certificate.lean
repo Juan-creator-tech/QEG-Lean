@@ -2367,3 +2367,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.Partials.sympJ
 #print axioms QEG.PaperV.Partials.haar_symplectic
 #print axioms QEG.PaperV.Partials.haar2_orthogonal
+-- Paper V partials, batch 9 (v1.79.0)
+#print axioms QEG.PaperV.Partials.feshbach_lift
+#print axioms QEG.PaperV.Partials.feshbach_restrict
+#print axioms QEG.PaperV.Partials.wickStep
+#print axioms QEG.PaperV.Partials.wickStep_natDegree
+#print axioms QEG.PaperV.Partials.wickStep_coeff_self
+#print axioms QEG.PaperV.Partials.gaussJacobian
+#print axioms QEG.PaperV.Partials.gaussJacobian_triangular
+#print axioms QEG.PaperV.Partials.gaussJacobian_charpoly

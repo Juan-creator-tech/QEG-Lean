@@ -1078,3 +1078,10 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Thm. `thm:qeguveinsteinuniversality` (ii): central character and two helicity-2 modes | `haar_symplectic`, `haar2_orthogonal`, with `tt_two_dim`, `tt_helicity_two` |
 | Thm. `thm:v54realtime` (ii) | `tt_two_dim`, `no_invariant_tt` |
 | Prop. `prop:qeguvuniversalitynonempty` (v), (viii) | `block_constraint_commute`, Haar `|det| = 1`, `kappa_unit_iff`, `quartic_drift` |
+
+## Paper V: completed statements (batch 9)
+
+| Statement | Lean |
+|---|---|
+| Supp. Lemma `lem:qeguvfeshbachproperties` (i): reconstruction of the eigenspaces | `feshbach_lift`, `feshbach_restrict` |
+| Supp. Cor. `cor:qeguvjacobian`: triangularity in the degree order | `wickStep_natDegree`, `gaussJacobian_triangular`, `gaussJacobian_charpoly` |
