@@ -185,6 +185,12 @@ foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certifi
   stability results, blocks, spatial Hessian, Riesz frame, relative form, constraint invariance,
   unitary evolution) and of the derived constants (lepton ratios, core characters, kinetic floor,
   `λ` and `γ₄` read from α, window margin).
+- `QEG/PaperIV/Partials1.lean` — completion of partially formalized Paper IV statements: second-order
+  chain rule, affine-chart record and storage, restriction of a scalar-port function, Maxwell,
+  Euler and Gibbs–Duhem relations, rational profile degrees, scalar isotypic space, Yukawa matrices,
+  neutrality of the neutral descendant, gate weight, stationary curvature, action as area.
+- `QEG/Principle/PartialChains.lean` — chain theorems of the completed statements at the stages of
+  the one substrate (`qeg_neutral_hypercharge`).
 - `QEG/Principle/CouplingChains.lean` — Paper V at the couplings read from α: quartic potential at
   `λ`, block flow at `γ₄`, mixing factor from the window margin, Einstein pole at `ν`.
 - `QEG/PaperV/RecordAmplitude.lean`, `QEG/PaperV/ActionDescendants.lean`, `QEG/PaperV/Activation.lean`,

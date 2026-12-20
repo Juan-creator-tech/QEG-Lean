@@ -282,11 +282,13 @@ public import QEG.PaperV.MoveStrength
 public import QEG.PaperV.Gluing
 public import QEG.PaperV.BlockFlow
 public import QEG.PaperV.Admissibility
+public import QEG.PaperIV.Partials1
 public import QEG.Principle.LaterChains
 public import QEG.Principle.HessianChains
 public import QEG.Principle.AlphaChains
 public import QEG.Principle.BridgeChains
 public import QEG.Principle.CouplingChains
+public import QEG.Principle.PartialChains
 public import QEG.PaperV.Icosahedron
 public import QEG.PaperV.ConstitutiveCovariance
 public import QEG.PaperV.FiniteSelfEnergy

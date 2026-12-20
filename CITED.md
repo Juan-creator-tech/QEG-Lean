@@ -35,6 +35,7 @@ theorems are applied.
 | `QEG.Cited.BoundedPerturbation` | Self-adjoint plus bounded self-adjoint is self-adjoint on the same domain | Kato, Thm. V.4.3 | `PaperV.lorentzian_evolution` |
 | `QEG.Cited.Stone` | A self-adjoint operator generates a unique strongly continuous unitary group | Reed–Simon I, Thms. VIII.7–8 | `PaperV.lorentzian_evolution` |
 | `QEG.Cited.PerronFrobeniusGround` | A real symmetric operator with nonpositive connecting hoppings has a simple, strictly positive ground state | Reed–Simon IV, Thm. XIII.43; Glimm–Jaffe, *Quantum Physics*, Thm. 3.3.2 | `PaperV.CubeBlock.ground_state_even` |
+| `QEG.Cited.EllipseArea` | `{a x² + 2bxy + c y² ≤ 1}` with `a > 0`, `ac − b² > 0` has area `π/√(ac − b²)` | standard (e.g. Apostol, *Calculus* II, §11.30) | `PaperIV.Partials.action_as_area` |
 
 Proved for the Abelian–Higgs model without citation: the field-level Bogomolny identity, the bound
 `T ≥ π|n|` with its equality case, charge conjugation, the second variation

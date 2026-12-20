@@ -953,6 +953,22 @@ Module `QEG/PaperV/Certified.lean`.
 | Block flow at `γ₄`: limit, pole tuning, compensated bounds; two-step map and shear scale | `qeg_carrier_flow`, `qeg_block_step` |
 | Mixing factor from the window margin | `qeg_mixing_from_window` |
 | Einstein pole at `ν` | `qeg_einstein_pole` |
+| Hypercharges from the one substrate (closure `1`, trivial axial character, `Y_ν = 0`) | `qeg_neutral_hypercharge` |
 
 The module-by-module map of the chains is `CHAINS.md`.
 
+## Paper IV: completed statements (batch 1)
+
+| Statement | Lean |
+|---|---|
+| Prop. `prop:qegIVfullMarkedHessian`(i): second-order chain rule | `QEG.PaperIV.Partials.second_variation` |
+| Lemma `lem:chargedstorage`: affine chart `q = ½|Y|² + (5/32)|Y|⁴ + O(|Y|⁶)`, `W = (c₄/4)|Y|⁴ + (5c₄/32)|Y|⁶ + O(|Y|⁸)` | `qAff`, `qAff_series`, `wAff_series`, `affLog_exp`, `Qsrc_affLog`, `Qsrc_conj` |
+| Prop. `prop:qegIVmarkedplanequadratic`: `f(I₁) = f(I₁*) − ¼f'(I₁*)|Y|² + O(|Y|⁴)` | `taylor_two`, `trace_restriction` |
+| Prop. `prop:thermalchannel`: scalar isotypic space `ℝ(u*)² ⊕ ℝγ`, natural-volume covector | `scalar_isotypic`, `volume_covector_line` |
+| Prop. `prop:qegIVyukawa`: `M_A = (v/√2)Y_A` | `chiral_block_zero`, `yukawa_mass`, `yukawa_mass_basis` |
+| Thm. `thm:hypercharges`: neutrality of `ν_R` from the neutral descendant | `closure_axial_fixed`, `neutral_descendant_hypercharge`, `QEG.Principle.qeg_neutral_hypercharge` |
+| Supp. Thm. `thm:s10stationaryschur`: `E*'' = E_αα − ⟨E_qα, H⁻¹E_qα⟩` | `second_variation`, `stationary_second` |
+| Supp. Thm. `thm:qegIVv26symplecticdet`: action as area, `E = ωJ` | `action_as_area` (cites `QEG.Cited.EllipseArea`) |
+| Supp. Thm. `thm:qegIVv28unitenergygate`(ii): gate weight `w_x ∈ [0, 1]` | `gate_weight` |
+| Supp. Cor. `cor:qegIVrecordlegendre`: Maxwell, Euler, Gibbs–Duhem | `record_maxwell`, `record_euler`, `record_gibbs_duhem` |
+| Supp. Prop. `prop:s13minimalrational`: `deg N = deg D ≥ 3` | `profile_degree` |
