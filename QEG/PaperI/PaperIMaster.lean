@@ -4,6 +4,7 @@ public import QEG.PaperI.HistoryRealization
 public import QEG.PaperI.JointConverse
 public import QEG.PaperI.FieldVacuumComposed
 public import QEG.PaperI.NormalizationComposite
+public import QEG.PaperI.MassExclusion
 
 /-!
 # Paper I, master theorem
@@ -98,5 +99,22 @@ theorem PrimitiveRealization.dewitt_on_realization {hODE : Cited.ConstantCoeffic
   refine dewitt_from_bareness R.G⁻¹ hGi hGu (by simp [Fintype.card_sum]) k hq b Rd ρ hρ hfresh
     dat Φ hprep hread Kb gB (fun H hH => ?_) hg hprepared htransv
   rw [hK H hH, hu k H hH, ← mul_assoc, inv_mul_cancel₀ hu0, one_mul]
+
+/-- **Corollary «The scale-free primitive Hessian», no mass term, on the realization.** If the
+symbol of the realization is a dressed pole `z (q_G + μ²) I`, the scaling of the Hessian derived
+from the refinement dilation (`ScaledRealization.cplx_scale`) forces `μ² = 0`. -/
+theorem ScaledRealization.no_mass_term {M : CarrierModel} (R : ScaledRealization M n)
+    (hU : Cited.SymbolUnique (W n)) (qG : (W n) → ℝ)
+    (hq : ∀ (lam : ℝ) k, qG (lam • k) = lam ^ 2 * qG k) (k₁ : W n) (hk₁ : qG k₁ = 1)
+    (z μ2 : ℝ) (hz : z ≠ 0)
+    (hK : HasSymbol (cplx R.D) fun k => ((z * (qG k + μ2) : ℝ) : ℂ) •
+      (1 : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ))
+    (hKc : Continuous fun k => ((z * (qG k + μ2) : ℝ) : ℂ) •
+      (1 : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ))
+    (hKb : PolyBounded fun k => ((z * (qG k + μ2) : ℝ) : ℂ) •
+      (1 : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)) :
+    μ2 = 0 := by
+  obtain ⟨p, hp⟩ := R.cplx_scale
+  exact mass_term_excluded hU (cplx R.D) qG hq k₁ hk₁ z μ2 hz hK hKc hKb p hp
 
 end QEG.PaperI
