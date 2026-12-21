@@ -164,4 +164,13 @@ theorem JointRealization.census {n : ℕ} {hODE : Cited.ConstantCoefficientDimen
   obtain ⟨h1, h2⟩ := Census.census_TT
   exact ⟨h1, Census.census_three_finrank.1, h2⟩
 
+/-- **Theorem «Newton–Hooke normal form», positive ratio on the realization.** The one-pole law of
+the TT block, `m q̈ + k q = 0`, has `k/m = ω² = −c/a > 0`. -/
+theorem JointRealization.stiffness_ratio_pos {n : ℕ} {hODE : Cited.ConstantCoefficientDimension}
+    {M : CarrierModel} (R : JointRealization hODE M n) (hSF : Cited.SchurFrobenius)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    0 < -(R.toPrimitiveRealization.Gb R.ξ₀ R.ξ₀ / R.toPrimitiveRealization.Gb R.ds R.ds) := by
+  obtain ⟨ω, hω, hω2, -⟩ := R.tt_gen_sq hSF hFFT hU
+  rw [← hω2]; positivity
+
 end QEG.PaperI

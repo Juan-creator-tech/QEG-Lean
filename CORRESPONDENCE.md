@@ -1504,3 +1504,4 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | S4 Lemma Closed return on a plane | `return_plane_closed`, `return_plane_spectrum` | quadratic comparison and `A² = −ω²`, `ω ≠ 0` (no real eigenvalue) |
 | S5 Prop. Pair neutrality from plane-wise reflexivity (generators) | `generator_orthogonal` | every generator preserving the comparison lies in its orthogonal algebra |
 | 2734 Cor. Local Lorentz and spatial frame groups (stabilizer) | `spatial_stabilizer` | the stabilizer of `u` preserves `u^⊥` and the positive spatial metric (`O(d)`) |
+| 2779 Thm. Newton–Hooke normal form (k/m > 0) | `JointRealization.stiffness_ratio_pos` | `k/m = ω² = −c/a > 0` on the realization |
