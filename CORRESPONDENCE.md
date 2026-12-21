@@ -1502,3 +1502,4 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 1640 Lemma Configuration space (i) | `tangent_same_signature` | same signature along tangent lines (`Cited.InertiaOpen`) |
 | 1472 Thm. Bilinear reconstruction | `CarrierModel.bilinear_reconstruction` | polarization of the model comparison |
 | S4 Lemma Closed return on a plane | `return_plane_closed`, `return_plane_spectrum` | quadratic comparison and `A² = −ω²`, `ω ≠ 0` (no real eigenvalue) |
+| S5 Prop. Pair neutrality from plane-wise reflexivity (generators) | `generator_orthogonal` | every generator preserving the comparison lies in its orthogonal algebra |

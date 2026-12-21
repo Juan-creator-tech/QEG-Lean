@@ -108,4 +108,66 @@ theorem return_plane_closed (hII : Cited.InvariantInnerProduct) (F : (Fin 2 → 
   rw [hF, hF] at this
   exact mul_left_cancel₀ hc0.ne' this
 
+/-- **Supplement, Proposition «Pair neutrality from plane-wise reflexivity»: every generator lies in
+the orthogonal algebra of the comparison.** If the flow of `A` preserves the quadratic comparison
+`vᵀ S v` (`S` symmetric), then `Aᵀ S + S A = 0`. -/
+theorem generator_orthogonal {n : Type} [Fintype n] [DecidableEq n] (A S : Matrix n n ℝ)
+    (hS : Sᵀ = S)
+    (hinv : ∀ (t : ℝ) v, (NormedSpace.exp (t • A) *ᵥ v) ⬝ᵥ (S *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) =
+      v ⬝ᵥ (S *ᵥ v)) :
+    Aᵀ * S + S * A = 0 := by
+  have hd : ∀ v, v ⬝ᵥ ((Aᵀ * S + S * A) *ᵥ v) = 0 := by
+    intro v
+    have hE : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • A)) (NormedSpace.exp ((0 : ℝ) • A) * A) 0 :=
+      hasDerivAt_exp_smul_const (𝕂 := ℝ) A 0
+    simp only [zero_smul, NormedSpace.exp_zero, one_mul] at hE
+    let L : Matrix n n ℝ →L[ℝ] (n → ℝ) :=
+      LinearMap.toContinuousLinearMap
+        { toFun := fun M => M *ᵥ v
+          map_add' := fun a b => by rw [add_mulVec]
+          map_smul' := fun c a => by rw [smul_mulVec]; rfl }
+    have hw : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • A) *ᵥ v) (A *ᵥ v) 0 :=
+      L.hasFDerivAt.comp_hasDerivAt (x := (0 : ℝ)) hE
+    let Ls : (n → ℝ) →L[ℝ] (n → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin S)
+    have hSw : HasDerivAt (fun t : ℝ => S *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) (S *ᵥ (A *ᵥ v)) 0 :=
+      Ls.hasFDerivAt.comp_hasDerivAt (x := (0 : ℝ)) hw
+    have hcomp : ∀ i, HasDerivAt (fun t : ℝ => (NormedSpace.exp (t • A) *ᵥ v) i * (S *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) i)
+        ((A *ᵥ v) i * (S *ᵥ v) i + v i * (S *ᵥ (A *ᵥ v)) i) 0 := by
+      intro i
+      have h1 := (hasDerivAt_pi.mp hw) i
+      have h2 := (hasDerivAt_pi.mp hSw) i
+      have := h1.fun_mul h2
+      simpa using this
+    have hs := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hcomp i)
+    have hc : HasDerivAt (fun t : ℝ => ∑ i ∈ Finset.univ, (NormedSpace.exp (t • A) *ᵥ v) i *
+        (S *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) i) 0 0 := by
+      have : (fun t : ℝ => ∑ i ∈ Finset.univ, (NormedSpace.exp (t • A) *ᵥ v) i *
+          (S *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) i) = fun _ => v ⬝ᵥ (S *ᵥ v) :=
+        funext fun t => hinv t v
+      rw [this]; exact hasDerivAt_const _ _
+    have e := hs.unique hc
+    rw [Finset.sum_add_distrib] at e
+    have e1 : ∑ i, (A *ᵥ v) i * (S *ᵥ v) i = v ⬝ᵥ ((Aᵀ * S) *ᵥ v) := by
+      rw [← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]; rfl
+    have e2 : ∑ i, v i * (S *ᵥ (A *ᵥ v)) i = v ⬝ᵥ ((S * A) *ᵥ v) := by
+      rw [← mulVec_mulVec]; rfl
+    rw [add_mulVec, dotProduct_add, ← e1, ← e2]; linarith
+  -- a matrix with `vᵀ M v = 0` for all `v` and `Mᵀ = M` vanishes
+  set M := Aᵀ * S + S * A
+  have hMs : Mᵀ = M := by simp [M, Matrix.transpose_add, Matrix.transpose_mul, hS, add_comm]
+  have hent : ∀ i j, (Pi.single i (1 : ℝ)) ⬝ᵥ (M *ᵥ Pi.single j 1) = M i j := by
+    intro i j; simp [mulVec_single, single_dotProduct]
+  ext i j
+  show M i j = 0
+  have hij := hd (Pi.single i 1 + Pi.single j 1)
+  rw [mulVec_add, dotProduct_add, add_dotProduct, add_dotProduct, hent, hent, hent, hent] at hij
+  have hii := hd (Pi.single i 1)
+  have hjj := hd (Pi.single j 1)
+  rw [hent] at hii hjj
+  have hsym : M j i = M i j := by
+    have := congrFun (congrFun hMs i) j; simpa [Matrix.transpose_apply] using this
+  by_cases h : i = j
+  · subst h; exact hii
+  · linarith
+
 end QEG.PaperI
