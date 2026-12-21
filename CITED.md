@@ -147,3 +147,8 @@ elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
   Space*, Ch. 1): existence of an irreducible strongly continuous Schrödinger representation of the
   Heisenberg group of a finite-dimensional symplectic space with character `exp(iA/ħ)`. Consumed by
   `Heisenberg.weyl_system_unique` (Paper I, Thm. «Carrier Heisenberg extension», (ii)–(iii)).
+
+- `Connection.Cited.FlatCoordinates` (Riemann; Lee, *Introduction to Riemannian Manifolds*, 2nd ed.,
+  Thm. 7.10, any nondegenerate signature): a `C²` nondegenerate symmetric matrix field with
+  vanishing Riemann tensor admits, around every point, a smooth chart in which it is constant.
+  Consumed by `Connection.flat_chart` (Paper I, Cor. «The unmarked stationary carrier is flat»).

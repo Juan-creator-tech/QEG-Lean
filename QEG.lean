@@ -380,6 +380,7 @@ public import QEG.PaperI.Closure
 public import QEG.PaperI.Comparison
 public import QEG.PaperI.Rigidity
 public import QEG.PaperI.ComparisonClosure
+public import QEG.PaperI.FlatChart
 public import QEG.PaperI.Geometry
 public import QEG.PaperI.Reciprocity
 public import QEG.PaperI.Spectral

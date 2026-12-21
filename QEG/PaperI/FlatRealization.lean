@@ -153,7 +153,9 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   /-- The unmarked carrier is a regular configuration (`R_resp` applies at it). -/
   Gbar_reg : Gbar ∈ M.Reg
   /-- The constant carrier comparison of `Ḡ` in flat carrier coordinates: any nondegenerate
-  symmetric matrix (its signature is derived later). -/
+  symmetric matrix (its signature is derived later). The chart of the realization is a flat chart of
+  the unmarked stationary carrier, which exists by `Connection.flat_chart` (vanishing Riemann
+  tensor, `stationary_flat_field'`, and the cited flat coordinates). -/
   G : Matrix (Idx n) (Idx n) ℝ
   G_symm : Gᵀ = G
   G_unit : IsUnit G.det
