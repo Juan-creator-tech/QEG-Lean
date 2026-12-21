@@ -1,6 +1,7 @@
 module
 
 public import QEG.Fock
+public import Mathlib.Algebra.MvPolynomial.PDeriv
 
 /-!
 # Paper I, Theorem «Full TT Fock representation and helicity completeness»: the canonical relations
@@ -77,5 +78,77 @@ theorem tt_fock_relations (ħ α β c : ℂ) (hαβ : α * β = 1 / (2 * ħ)) (h
   intro a₁ a₂ b₁ b₂
   obtain ⟨e11, e22, e12, e21, -⟩ := ladder_ccr ħ α β hαβ hħ Q₁ Q₂ P₁ P₂ h11 h22 h12 h21 hQ hP
   exact ⟨circular_ccr c hc a₁ a₂ b₁ b₂ e11 e22 e12 e21, circular_number c hc a₁ a₂ b₁ b₂⟩
+
+/-! ## The canonical relations in the Schrödinger realization
+
+On the polynomial domain (Hermite functions, up to the Gaussian factor) of the Schrödinger
+representation of the two TT modes, the generators act as `Q_r = x_r` and `P_r = −iħ ∂_r`
+(cited representation: `HeisenbergSchrodinger`). Their canonical relations are computed here
+(`schrodinger_ccr`, `schrodinger_pos_comm`, `schrodinger_mom_comm`), and the ladder and helicity
+relations follow without assuming them (`schrodinger_tt_fock`). -/
+open MvPolynomial
+
+
+/-- Position generator of the Schrödinger realization on polynomials. -/
+noncomputable def posOp (r : Fin 2) : Module.End ℂ (MvPolynomial (Fin 2) ℂ) :=
+  LinearMap.mulLeft ℂ (X r)
+
+/-- Momentum generator `−iħ ∂_r`. -/
+noncomputable def momOp (ħ : ℂ) (r : Fin 2) : Module.End ℂ (MvPolynomial (Fin 2) ℂ) :=
+  (-(Complex.I * ħ)) • (pderiv r).toLinearMap
+
+theorem schrodinger_ccr (ħ : ℂ) (r s : Fin 2) :
+    posOp r * momOp ħ s - momOp ħ s * posOp r =
+      (if r = s then Complex.I * ħ else 0) • (1 : Module.End ℂ (MvPolynomial (Fin 2) ℂ)) := by
+  refine LinearMap.ext fun p => ?_
+  have e : (pderiv s) (X r * p) = (if r = s then 1 else 0) * p + X r * (pderiv s) p := by
+    rw [Derivation.leibniz, pderiv_X, smul_eq_mul, smul_eq_mul]
+    by_cases h : r = s
+    · subst h; simp; ring
+    · simp [h]
+  simp only [LinearMap.sub_apply, Module.End.mul_apply, posOp, momOp, LinearMap.mulLeft_apply,
+    LinearMap.smul_apply, Module.End.one_apply]
+  change X r * ((-(Complex.I * ħ)) • (pderiv s) p) - (-(Complex.I * ħ)) • (pderiv s) (X r * p) = _
+  rw [e]
+  by_cases h : r = s
+  · simp [h, smul_eq_C_mul]; ring
+  · simp [h, smul_eq_C_mul]; ring
+
+theorem schrodinger_pos_comm (r s : Fin 2) : posOp r * posOp s = posOp s * posOp r := by
+  refine LinearMap.ext fun p => ?_; simp [posOp]; ring
+
+theorem schrodinger_mom_comm (ħ : ℂ) (r s : Fin 2) : momOp ħ r * momOp ħ s = momOp ħ s * momOp ħ r := by
+  refine LinearMap.ext fun p => ?_
+  simp only [Module.End.mul_apply, momOp, LinearMap.smul_apply]
+  change (-(Complex.I * ħ)) • (pderiv r) ((-(Complex.I * ħ)) • (pderiv s) p) =
+    (-(Complex.I * ħ)) • (pderiv s) ((-(Complex.I * ħ)) • (pderiv r) p)
+  rw [(pderiv r).map_smul, (pderiv s).map_smul, pderiv_comm]
+
+
+/-- **Theorem «Full TT Fock representation», in the Schrödinger realization.** The ladder and
+helicity relations hold for the generators of the Schrödinger realization, with no canonical
+relation assumed. -/
+theorem schrodinger_tt_fock (ħ α β c : ℂ) (hαβ : α * β = 1 / (2 * ħ)) (hħ : ħ ≠ 0)
+    (hc : c ^ 2 = 1 / 2) :
+    let Q₁ := posOp 0; let Q₂ := posOp 1; let P₁ := momOp ħ 0; let P₂ := momOp ħ 1
+    let a₁ := α • Q₁ + (Complex.I * β) • P₁
+    let a₂ := α • Q₂ + (Complex.I * β) • P₂
+    let b₁ := α • Q₁ - (Complex.I * β) • P₁
+    let b₂ := α • Q₂ - (Complex.I * β) • P₂
+    (circ c (-1) a₁ a₂ * circ c 1 b₁ b₂ - circ c 1 b₁ b₂ * circ c (-1) a₁ a₂ = 1 ∧
+      circ c 1 a₁ a₂ * circ c (-1) b₁ b₂ - circ c (-1) b₁ b₂ * circ c 1 a₁ a₂ = 1 ∧
+      circ c (-1) a₁ a₂ * circ c (-1) b₁ b₂ - circ c (-1) b₁ b₂ * circ c (-1) a₁ a₂ = 0) ∧
+    circ c 1 b₁ b₂ * circ c (-1) a₁ a₂ + circ c (-1) b₁ b₂ * circ c 1 a₁ a₂ = b₁ * a₁ + b₂ * a₂ := by
+  intro Q₁ Q₂ P₁ P₂
+  have off : ∀ r s : Fin 2, r ≠ s → posOp r * momOp ħ s = momOp ħ s * posOp r := by
+    intro r s h
+    have := schrodinger_ccr ħ r s
+    rw [if_neg h, zero_smul] at this
+    exact sub_eq_zero.mp this
+  have d : ∀ r : Fin 2, posOp r * momOp ħ r - momOp ħ r * posOp r =
+      (Complex.I * ħ) • (1 : Module.End ℂ (MvPolynomial (Fin 2) ℂ)) := by
+    intro r; rw [schrodinger_ccr, if_pos rfl]
+  exact tt_fock_relations ħ α β c hαβ hħ hc Q₁ Q₂ P₁ P₂ (d 0) (d 1) (off 0 1 (by decide))
+    (off 1 0 (by decide)) (schrodinger_pos_comm 0 1) (schrodinger_mom_comm ħ 0 1)
 
 end QEG.Fock

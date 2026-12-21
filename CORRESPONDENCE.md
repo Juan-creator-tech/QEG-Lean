@@ -1494,3 +1494,4 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 3414 Lemma Single-carrier normalization (comparison of strains) | `PrimitiveRealization.dewitt_on_realization` | the dimensionless Hessian is the realization symbol normalized by its Fierz–Pauli coefficient (`tensor_pole_master`) |
 | 3566 Lemma Propagation of the mechanical degree (no mass term) | `ScaledRealization.no_mass_term` | `hscale` from the realization (`cplx_scale`) |
 | S17 Cor. Three-dimensional census | `JointRealization.census` | dimensions of the pole block and its complement on the joint realization (`D = 4` from master theorem 6) |
+| 4346 Thm. Full TT Fock representation | `Fock.schrodinger_ccr`, `Fock.schrodinger_tt_fock` | canonical relations computed for the Schrödinger generators `x_r`, `−iħ∂_r` on the polynomial (Hermite) domain; ladder and helicity relations without assumed CCR |
