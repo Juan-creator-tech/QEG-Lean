@@ -422,6 +422,8 @@ public import QEG.PaperI.RankEight
 public import QEG.PaperI.CovariantSymplectic
 public import QEG.PaperI.PoleContent
 public import QEG.PaperI.NormalizationComposite
+public import QEG.PaperI.MassExclusion
+public import QEG.PaperI.TailDressing
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
