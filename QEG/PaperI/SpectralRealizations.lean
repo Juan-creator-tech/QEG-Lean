@@ -15,8 +15,8 @@ public import QEG.PaperI.PoleContent
 * Prop. «Modal composition produces a matrix ladder»: `modal_ladder` (`T_n = T_1^n`, `n ∈ ℤ`).
 * Prop. «Chernoff composition»: the first-order generator is skew (`generator_skew`) and the
   energy is conserved along it (`energy_conserved`); the product formula and the Laplace
-  representation are Chernoff's theorem and the Hille–Yosida–Phillips Laplace formula
-  (`Cited.Chernoff`), standard semigroup theory.
+  representation (Chernoff's theorem and the Hille–Yosida–Phillips Laplace formula, for closed
+  generators on the energy space) are not formalized here.
 -/
 
 @[expose] public section
@@ -134,18 +134,5 @@ theorem energy_conserved {m : Type*} [Fintype m] (A : Matrix m m ℝ) (hA : Aᵀ
     symm; rw [mulVec_transpose, dotProduct_comm, dotProduct_mulVec]
   rw [hA, neg_mulVec, dotProduct_neg] at h
   linarith
-
-/-- **Chernoff's product theorem and the Laplace representation of the resolvent** (Chernoff 1968;
-Hille–Yosida–Phillips), stated on a finite-dimensional energy space: a family `S` with `S 0 = 1`
-tangent to `A` at `0` composes to `exp(sA)`, and above the growth bound the resolvent is the
-Laplace transform of the group. -/
-def Cited.Chernoff : Prop :=
-  ∀ {m : Type} [Fintype m] [DecidableEq m] (A : Matrix m m ℝ) (S : ℝ → Matrix m m ℝ),
-    S 0 = 1 → HasDerivAt S A 0 →
-      (∀ s : ℝ, Filter.Tendsto (fun N : ℕ => S (s / N) ^ N) Filter.atTop
-        (nhds (NormedSpace.exp (s • A)))) ∧
-      ∃ ω0 : ℝ, ∀ lam : ℝ, ω0 < lam →
-        ∀ v, ((lam • (1 : Matrix m m ℝ) - A)⁻¹) *ᵥ v =
-          ∫ s in Set.Ioi 0, Real.exp (-lam * s) • (NormedSpace.exp (s • A) *ᵥ v)
 
 end QEG.PaperI.SpecReal

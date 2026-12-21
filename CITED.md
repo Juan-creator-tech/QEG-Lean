@@ -123,8 +123,6 @@ that use it.
 | `PaperI.Cited.SymbolUnique` | Uniqueness of the polynomially bounded symbol of a translation-invariant bilinear form | Schwartz kernel theorem; Hörmander |
 | `PaperI.Cited.SchurFrobenius` | Commutant of an irreducible real set is a real division algebra, `ℝ`, `ℂ` or `ℍ` | Schur; Frobenius; Bröcker–tom Dieck |
 | `PaperI.QuadChar.Cited.InvariantInnerProduct` | The automorphism group of a continuous positive homogeneous function is compact, hence preserves an inner product | Haar averaging; Knapp, *Lie Groups Beyond an Introduction*, Prop. 4.6 |
-| `PaperI.Sectors.Cited.Pi3Sphere` | `π₃(S³) ≅ ℤ` | Hatcher, *Algebraic Topology*, Cor. 4.25 |
-| `PaperI.SpecReal.Cited.Chernoff` | Chernoff's product formula and the Laplace representation of the resolvent | Chernoff 1968; Hille–Yosida–Phillips |
 | `PaperI.Constructions.Cited.SpinCover` | `ω ↦ ¼ω_{ab}γ^aγ^b` is injective on antisymmetric `ω` (Lie algebra of the spin double cover) | Lawson–Michelsohn, *Spin Geometry*, II.4 |
 
 Proved instead of cited in this round: Kay–Weinless uniqueness of the positive-frequency complex

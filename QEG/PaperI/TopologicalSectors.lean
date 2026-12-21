@@ -10,8 +10,8 @@ Fix an auxiliary positive form `δ` (an inner product). A Lorentzian value `G` (
 the opposite definite sign on its `δ`-complement) determines its minority `δ`-eigenline uniquely
 (`minority_line_unique`), and the set of values with a given line is convex
 (`fibre_convex`): the straight-line homotopy in each fibre retracts `Lor(V)` onto the flattened
-forms, a copy of the space of lines. The integer class is then `π₃(ℝP³) ≅ π₃(S³) ≅ ℤ`, standard
-algebraic topology (`Cited.Pi3Sphere`, with the covering `S³ → ℝP³`).
+forms, a copy of the space of lines. The integer class `π₃(ℝP³) ≅ π₃(S³) ≅ ℤ` (standard algebraic
+topology) is not formalized here.
 -/
 
 @[expose] public section
@@ -86,12 +86,5 @@ theorem minority_line_unique (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ 
   have h4 : 0 ≤ G e' w := by rw [h2, h3]; positivity
   have := n w hw hw0
   linarith
-
-/-- **`π₃(S³) ≅ ℤ`** (Hopf degree; e.g. Hatcher, *Algebraic Topology*, Cor. 4.25); with the
-covering `S³ → ℝP³` it gives `π₃(ℝP³) ≅ ℤ` (Hatcher, Prop. 4.1). -/
-def Cited.Pi3Sphere : Prop :=
-  ∀ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1,
-    Nonempty (HomotopyGroup.Pi 3 (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) x ≃*
-      Multiplicative ℤ)
 
 end QEG.PaperI.Sectors
