@@ -158,6 +158,10 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   /-- Linear isometries of `G` are automorphisms fixing `Ḡ`, acting on fields by pullback. -/
   iso : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * G * B = G → ∃ g ∈ M.Aut M.n,
     M.relab g Gbar = Gbar ∧ ∀ h, M.relab g (emb h) = emb (pull (Pt B) B h)
+  /-- In flat carrier coordinates `Ḡ` is constant, so the translations of the coordinates are
+  automorphisms fixing `Ḡ`, acting on fields by shift. -/
+  trans : ∀ c : W n, ∃ g ∈ M.Aut M.n, M.relab g Gbar = Gbar ∧
+    ∀ h, M.relab g (emb h) = emb (fun x => h (x + c))
   /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
   first-order action is the Lie derivative. -/
   flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
@@ -181,6 +185,26 @@ theorem D_iso_invariant (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = 
   unfold D
   rw [← hpull, ← hpull]
   exact M.hessian_natural σ hσ hfix R.E' R.resp_diff _ _
+
+/-- **The Hessian is translation invariant**, from the naturality of the response along the
+translations of flat carrier coordinates. -/
+theorem D_trans_invariant (c : W n) (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+    R.D (fun x => h (x + c)) (fun x => g (x + c)) = R.D h g := by
+  obtain ⟨σ, hσ, hfix, hsh⟩ := R.trans c
+  unfold D
+  rw [← hsh, ← hsh]
+  exact M.hessian_natural σ hσ hfix R.E' R.resp_diff _ _
+
+/-- The sesquilinear extension is translation invariant. -/
+theorem cplx_trans_invariant (c : W n) (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+    cplx R.D (fun x => h (x + c)) (fun x => g (x + c)) = cplx R.D h g := by
+  unfold cplx
+  have eR : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
+      Rf (fun x => f (x + c)) = fun x => Rf f (x + c) := fun _ => rfl
+  have eI : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
+      If (fun x => f (x + c)) = fun x => If f (x + c) := fun _ => rfl
+  rw [eR, eR, eI, eI, R.D_trans_invariant, R.D_trans_invariant, R.D_trans_invariant,
+    R.D_trans_invariant]
 
 /-- **The Hessian annihilates the relabellings**, from the naturality of the response along the
 relabelling flow, the stationarity of the carrier and the reciprocity of the response. -/

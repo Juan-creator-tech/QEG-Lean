@@ -124,7 +124,10 @@ has a continuous, polynomially bounded symbol whose entries are analytic germs a
 regular analytic cotangent germ of the response). -/
 structure AnalyticRealization (M : CarrierModel) (n : ℕ) extends ScaledRealization M n where
   K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ
-  K_symbol : HasSymbol (cplx toFlatRealization.D) K
+  /-- `R_resp` on the response Hessian: a translation-invariant regular Hessian has a regular
+  symbol (its translation invariance is derived, `FlatRealization.cplx_trans_invariant`). -/
+  K_symbol_of_trans : (∀ c : W n, ∀ h g, cplx toFlatRealization.D (fun x => h (x + c))
+      (fun x => g (x + c)) = cplx toFlatRealization.D h g) → HasSymbol (cplx toFlatRealization.D) K
   K_cont : Continuous K
   K_bound : PolyBounded K
   K_analytic : ∀ p q, AnalyticAt ℝ (fun k => K k p q) 0
@@ -132,6 +135,10 @@ structure AnalyticRealization (M : CarrierModel) (n : ℕ) extends ScaledRealiza
 namespace AnalyticRealization
 
 variable {M : CarrierModel} (R : AnalyticRealization M n)
+
+/-- The symbol of the Hessian, with translation invariance derived. -/
+theorem K_symbol : HasSymbol (cplx R.D) R.K :=
+  R.K_symbol_of_trans fun c h g => R.cplx_trans_invariant c h g
 
 theorem Pt_neg_one : Pt (-1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
   have key : ∀ a b : Idx n × Idx n, ((if b.1 = a.1 then (1:ℝ) else 0) * (if b.2 = a.2 then 1 else 0))

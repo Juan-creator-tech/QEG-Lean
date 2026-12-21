@@ -3751,3 +3751,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.GenMetric.tensor_pole_natural_gen
 #print axioms QEG.PaperI.noCoupling_of_unmarked
 #print axioms QEG.PaperI.rigid_level_selected_unmarked
+#print axioms QEG.PaperI.FlatRealization.D_trans_invariant
+#print axioms QEG.PaperI.FlatRealization.cplx_trans_invariant
+#print axioms QEG.PaperI.AnalyticRealization.K_symbol
+#print axioms QEG.PaperI.PrimitiveRealization.pair_vec
+#print axioms QEG.PaperI.PrimitiveRealization.fp_coefficient_ne
+#print axioms QEG.PaperI.PrimitiveRealization.exponent_eq

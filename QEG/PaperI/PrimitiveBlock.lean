@@ -662,6 +662,90 @@ theorem degree_two (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique 
     exact h2 (by omega)
   · exact h
 
+/-- The pairing of a vectorized real tensor with a real matrix symbol is its quadratic form. -/
+theorem pair_vec (Kr : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × Idx n) ℝ) (z : W n)
+    (H : Matrix (Idx n) (Idx n) ℝ) :
+    pair (fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ))
+      (Kc Kr z *ᵥ fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ)) =
+      ((∑ i, ∑ j, H i.1 i.2 * Kr (fun i => z i) i j * H j.1 j.2 : ℝ) : ℂ) := by
+  unfold pair
+  simp only [mulVec, dotProduct, Kc, Complex.star_def, Complex.conj_ofReal]
+  push_cast
+  rw [← Equiv.sum_comp eP]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Equiv.sum_comp eP, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [Equiv.symm_apply_apply]
+  ring
+
+/-- **`U(0) ≠ 0`** (Corollary «The scale-free primitive Hessian»: the transverse traceless
+restriction fixes the Fierz–Pauli coefficient, and the block carries a history): the coefficient
+of the Fierz–Pauli symbol is not zero. -/
+theorem fp_coefficient_ne
+    (cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ)
+    (hcd : densitySym cd = R.K) (u : ℝ)
+    (hu : ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
+      symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H) : u ≠ 0 := by
+  intro h0
+  obtain ⟨a0, b0, hne⟩ := R.block_ne
+  apply hne
+  have hE : (epsM R.A R.B)ᵀ = epsM R.A R.B := by
+    ext μ ν; rcases μ with i | i <;> rcases ν with j | j <;> simp only [epsM, eps, Matrix.transpose_apply]
+    split_ifs <;> simp_all
+  obtain ⟨H, hH⟩ : ∃ H, H = R.Finvᵀ * epsM R.A R.B * R.Finv := ⟨_, rfl⟩
+  have hHs : Hᵀ = H := by
+    rw [hH, Matrix.transpose_mul, Matrix.transpose_mul, hE, Matrix.transpose_transpose,
+      Matrix.mul_assoc]
+  have hv : Pt R.Finv *ᵥ epsv R.A R.B = fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := by
+    rw [hH]; exact Pt_vec R.Finv (epsM R.A R.B)
+  unfold blockSym frameK
+  rw [← mulVec_mulVec, ← mulVec_mulVec, ← pair_mulVec, hv, ← hcd, ← Kc_Kd, pair_vec,
+    ← symbolQ_c6, hu _ H hHs, h0, zero_mul]
+  simp
+
+/-- **`p = D − 2`** (Corollary «The scale-free primitive Hessian»): the exponent of the refinement
+dilation of a nonzero Hessian is `D − 2`, since its symbol is homogeneous of degree `D − p` and is the
+quadratic density symbol. -/
+theorem exponent_eq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) (p : ℝ)
+    (hp : ∀ lam : ℝ, 0 < lam → ∀ h k,
+      R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x)))
+    (hK : ∃ y, R.K y ≠ 0) : p = (Module.finrank ℝ (W n) : ℝ) - 2 := by
+  have hp' : ∀ lam : ℝ, 0 < lam →
+      ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+        cplx R.D h g = ((lam ^ p : ℝ) : ℂ) * cplx R.D (fun v => h (lam • v)) (fun v => g (lam • v)) := by
+    intro lam hl h _ g _
+    have eR : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
+        Rf (fun v => f (lam • v)) = fun v => Rf f (lam • v) := fun f => rfl
+    have eI : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
+        If (fun v => f (lam • v)) = fun v => If f (lam • v) := fun f => rfl
+    unfold cplx
+    rw [eR, eR, eI, eI, hp lam hl (Rf h) (Rf g), hp lam hl (If h) (If g), hp lam hl (Rf h) (If g),
+      hp lam hl (If h) (Rf g)]
+    push_cast; ring
+  have hs := fun k => symbol_dilation hU (cplx R.D) R.K R.toAnalyticRealization.K_symbol
+    R.K_cont R.K_bound p hp' (show (0:ℝ) < 2 by norm_num) k
+  obtain ⟨cd, hcd, -⟩ := R.degree_two hFFT hU
+  have h2 : ∀ k, R.K ((2:ℝ) • k) = ((2 ^ 2 : ℝ) : ℂ) • R.K k := by
+    intro k; rw [← hcd]; ext a b
+    simp only [densitySym, Matrix.smul_apply, PiLp.smul_apply, smul_eq_mul]
+    rw [← Complex.ofReal_mul]; congr 1
+    simp only [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
+  obtain ⟨y, hy⟩ := hK
+  have e := (hs y).symm.trans (h2 y)
+  have hc : ((2 : ℝ) ^ ((Module.finrank ℝ (W n) : ℝ) - p)) = 2 ^ (2 : ℝ) := by
+    obtain ⟨a, b, hab⟩ : ∃ a b, R.K y a b ≠ 0 := by
+      by_contra hc; push Not at hc; exact hy (Matrix.ext hc)
+    have := congrFun (congrFun e a) b
+    simp only [Matrix.smul_apply, Complex.real_smul] at this
+    have := mul_right_cancel₀ hab this
+    rw [Real.rpow_two]; exact_mod_cast this
+  have hl := congrArg Real.log hc
+  rw [Real.log_rpow (by norm_num), Real.log_rpow (by norm_num)] at hl
+  have hlog : Real.log 2 ≠ 0 := by positivity
+  have := mul_right_cancel₀ hlog hl
+  linarith
+
 end PrimitiveRealization
 
 end QEG.PaperI
