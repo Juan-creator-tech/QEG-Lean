@@ -201,8 +201,8 @@ theorem of_symm (u : SymT) : Matrix.transpose (Matrix.of (u : Idx 2 → Idx 2 �
   ext μ ν; simp [Matrix.transpose_apply]; exact (u.2 μ ν).symm
 
 /-- **Theorem 4.3 with the metric block the second variation of the Einstein–Hilbert density.**
-The metric block is the common modulus `κ` times the first variation of the quadratic
-Einstein–Hilbert action at the null momentum. Its coefficients are `½(-1, 2, -2, 1)`
+The metric block is the common modulus `κ` times the polarization of the quadratic
+Einstein–Hilbert action at the null momentum, its second variation. Its coefficients are `½(-1, 2, -2, 1)`
 (`einstein_quadratic_eq_fp`), it is invariant under relabellings (`fp_invariant_general`), and the
 joint kernel and radiative content follow (`radiative_joint_gauge`). -/
 theorem radiative_joint_einstein {n : ℕ} (hn : 1 ≤ n)

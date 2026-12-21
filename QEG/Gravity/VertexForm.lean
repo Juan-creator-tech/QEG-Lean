@@ -157,4 +157,39 @@ theorem eta_window {E : Type*} [AddCommGroup E] [Module ℝ E] (pr : Fin 21 → 
     (fun i k => coord_eig hU0 i (coord_herm U i) k) (fun p k => pair_eig hU0 (pr p) (pair_herm U (pr p)) k)
     F₁ F₂ H hF₁ hF₂ x hE0 hE hΔ hΔ1 hn hgap hh
 
+theorem tform_one (F : LinearMap.BilinForm ℝ E) (x : d → E) :
+    tform 1 F x = ∑ m, F (x m) (x m) := by
+  simp only [tform, Matrix.one_apply, ite_mul, one_mul, zero_mul]
+  apply Finset.sum_congr rfl; intro m _
+  rw [Finset.sum_ite_eq Finset.univ m (fun m' => F (x m) (x m'))]
+  simp
+
+open RetainedWindow in
+/-- **`η_b < 10⁻¹⁹` on the retained window, with the gapped fast operator.** The fast space carries
+the form `N` of the norm, the form `H` of `H_f'` and the form `T` of `T = Q(H_f' - E₀)Q`; on the
+range of `Q` one has `⟨z, H' z⟩ = ⟨z, T z⟩ + E₀ |z|²` and the gap `⟨z, T z⟩ ≥ Δ |z|²`. For a state
+`x` of the window with fast components in the range of `Q` the vertex obeys
+`|⟨x, V x⟩| ≤ η_b ⟨x, (1 ⊗ T) x⟩` with `η_b < 10⁻¹⁹`. -/
+theorem eta_window_gap {E : Type*} [AddCommGroup E] [Module ℝ E] (pr : Fin 21 → Fin 6 × Fin 6)
+    {U α κp : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ 5.4e-48) (hU0 : 0 ≤ U) (hU : U < 5e48) (hκp0 : 0 ≤ κp)
+    (hκp : κp ≤ 11 / 10 * 5.228e-96)
+    (F₁ : Fin 6 → LinearMap.BilinForm ℝ E) (F₂ : Fin 21 → LinearMap.BilinForm ℝ E)
+    (H T Nf : LinearMap.BilinForm ℝ E) (RQ : Set E)
+    (hF₁ : ∀ i y, |F₁ i y y| ≤ α * H y y) (hF₂ : ∀ p y, |F₂ p y y| ≤ 3 / 8 * 3 ^ 2 * κp * H y y)
+    {E₀ Δ : ℝ} (hE0 : 0 ≤ E₀) (hE : E₀ < 36.4) (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ) (hΔ1 : Δ ≤ 1)
+    (hN : ∀ z, 0 ≤ Nf z z) (hdec : ∀ z ∈ RQ, H z z = T z z + E₀ * Nf z z)
+    (hgapz : ∀ z ∈ RQ, Δ * Nf z z ≤ T z z)
+    (x : Win (Fin 6) → E) (hx : ∀ m, x m ∈ RQ) :
+    ∃ η, η < 1 / 10 ^ 19 ∧
+      |∑ i, tform (Real.sqrt U • winMat (ladK i)) (F₁ i) x +
+        ∑ p, tform (U • winMat (pairK (pr p))) (F₂ p) x| ≤ η * tform 1 T x := by
+  have hm : 0 ≤ tform 1 Nf x := by rw [tform_one]; exact Finset.sum_nonneg fun m _ => hN _
+  have hgap : Δ * tform 1 Nf x ≤ tform 1 T x := by
+    rw [tform_one, tform_one, Finset.mul_sum]
+    exact Finset.sum_le_sum fun m _ => hgapz _ (hx m)
+  have hh : tform 1 H x = tform 1 T x + E₀ * tform 1 Nf x := by
+    rw [tform_one, tform_one, tform_one, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun m _ => hdec _ (hx m)
+  exact eta_window pr hα0 hα hU0 hU hκp0 hκp F₁ F₂ H hF₁ hF₂ x hE0 hE hΔ hΔ1 hm hgap hh
+
 end QEG.Gravity.VertexForm

@@ -3072,3 +3072,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.RetainedWindow.coord_eig
 #print axioms QEG.Gravity.RetainedWindow.pair_eig
 #print axioms QEG.Principle.eta_carrier_window
+#print axioms QEG.Gravity.FastPotential.quartic_ray
+#print axioms QEG.Gravity.FastPotential.quartic_lower
+#print axioms QEG.Gravity.FastPotential.harmonic_lower
+#print axioms QEG.Principle.quartic_lower_window
+#print axioms QEG.Gravity.VertexForm.eta_window_gap
+#print axioms QEG.Principle.fast_forms_derived
+#print axioms QEG.Principle.eta_carrier_fast

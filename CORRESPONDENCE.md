@@ -1360,3 +1360,11 @@ twenty-one degree-two tensor terms (`VertexForm`); on the retained window of at 
 the compressed coordinates have norms at most `3 U₂^{1/2}` and the degree-two monomials at most
 `12 U₂` (`RetainedWindow`); with Lemma S-dressed (e) this gives the relative bound and
 `η_b < 10⁻¹⁹` (`eta_window`, `eta_carrier_window`).
+
+## v2.09.0
+
+Quantum-gravity supplement, Lemma S-dressed (e) and the bound on `η_b`: the fast form bounds are
+derived from the Schrödinger form of `H_f'` (`fast_forms_derived`), with the quartic potential of
+step `n` bounding `κ_n⁻F₀` (`FastPotential`, `quartic_lower_window`); the form ratio uses the
+gapped operator `T = Q(H_f' - E₀)Q` on the range of `Q` (`eta_window_gap`) and the ground energy of
+the variational bound (`eta_carrier_fast`).

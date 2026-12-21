@@ -216,3 +216,9 @@ the structure `GenCoeff`.
 - Occupation basis of the retained window → window bounds (`ladK_bound`, `sqK_bound`, `mixK_bound`)
   → eigenvalue bounds (`coord_eig`, `pair_eig`) → vertex form bound (`vertex_form_bound`) →
   `η_b < 10⁻¹⁹` at the carrier point (`eta_carrier_window`).
+
+## v2.09.0
+
+- Scale window → quartic couplings `≥ (κ⁻/γ₄)` × ray → `H₄ ≥ κ⁻F₀` (`quartic_lower_window`);
+  frequencies `≥ 1` → `V ≥ |y|²/2` (`harmonic_lower`) → fast form bounds (`fast_forms_derived`) →
+  with the window bounds, the ground energy and the gap: `η_b < 10⁻¹⁹` (`eta_carrier_fast`).

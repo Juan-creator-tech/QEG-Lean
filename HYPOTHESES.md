@@ -116,6 +116,9 @@ In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last sta
 | 2.08.0 | metric block `κ L_a` with relabelling invariance `hgauge` (v2.07) | `radiative_joint_gauge` | the metric block is `κ` times the second variation of the Einstein–Hilbert density of clause 15 (`einstein_quadratic_eq_fp`), whose relabelling invariance is proved (`fp_invariant_general`) (`radiative_joint_einstein`, master clause 23) |
 | 2.08.0 | Coulomb coefficient read against an unrelated flux pairing (v2.07, audit) | `static_readings_derived` | the flux of a source is fixed by Gauss, `D = Gr w`, `⟨Gr x, Gr y⟩ = ⟨x, L y⟩`, so Newton and Coulomb are read against the same Green pairing (`flux_coefficient_gauss`, master clause 20) |
 | 2.08.0 | `hv` (vertex form bound relative to `H_f'`) | `eta_derived` | tensor form bound through the spectral theorem (`tform_spectral`, `vertex_form_bound`); window bounds `3U₂^{1/2}`, `12U₂` of the compressed retained coordinates on the window of at most four quanta, by weighted AM–GM on the occupation edges (`RetainedWindow.ladK_bound`, `sqK_bound`, `mixK_bound`, `coord_eig`, `pair_eig`); carrier point (`eta_window`, `eta_carrier_window`) |
+| 2.09.0 | `t`, `m` free reals in `eta_window` (audit v2.08: quasi-vacuous `hh`, `hgap`) | `eta_window` | fast forms `H`, `T`, `N` with `H = T + E₀N` and `T ≥ ΔN` on the range of `Q`; `t = ⟨x,(1⊗T)x⟩`, `m = ⟨x,(1⊗N)x⟩` (`eta_window_gap`) |
+| 2.09.0 | `hE` (`E₀ < 36.4`) in the window chain | `eta_carrier_window` | chained from `ground_energy_derived` |
+| 2.09.0 | `hF₁`, `hF₂` (fast form bounds, Lemma S-dressed (e)) | `eta_carrier_window` | derived from the Schrödinger form of `H_f'` (kinetic part plus expectations of the harmonic and quartic potentials): `form_bound_e`, `quartic_lower_window`, `harmonic_lower`, `Fpair_pointwise` (`fast_forms_derived`, `eta_carrier_fast`) |
 
 ## Correction (v2.05.0): invariance on the field strengths
 
