@@ -83,6 +83,7 @@ earlier theorems, side conditions stated in the paper, or the standard results l
 | §5, Thm. «Rank-one active scaling» (l. 3645), kernel of `π_QEG` | `a+b+c = 0` ⇔ span of `LT⁻¹`, `LM⁻¹`, rank two | `PaperI/ModalDegrees` | `piQEG_kernel_span`, `piQEG_kernel_independent` |
 | §6, Prop. «Covariant symplectic structure» (l. 3796), independence of Σ | Conserved, spatially compactly supported current ⇒ constant charge `∫ j⁰` | `PaperI/ChargeConservation` | `charge_conserved` |
 | §3, Thm. «Complete comparison and exhaustion» (l. 1509), equivalence | Same relations and Gram ⇔ related by a carrier isometry | `PaperI/Geometry` | `complete_comparison_iff`, `readout_factors` |
+| §4, Lemma «Relabelling-invariant analytic tensor symbol» (l. 2288), non-homogeneous germ | Each Taylor term inherits `K(Lk) = T K(k)` | `PaperI/TaylorInvariance` | `taylor_term_invariant` |
 | §6, Cor. «Exact orbit–character matching» (l. 4282): spectrum derived | `ħ(n₁+n₂+1)` and `ħ(n+½)` from `[a,a†]=1`, `aΩ=0` in the Schrödinger realization of the TT modes | `PaperI/OscillatorSpectrum` | `number_eigen`, `fock_ne`, `two_mode_eigen`, `g_ccr`, `frequency_action_spectrum`, `one_mode_spectrum`, `full_turn_on_spectrum`, `least_eigenvalue` |
 | Thm. «Carrier Heisenberg extension» | Nontrivial internal return, group law, SvN covariance | `PaperI/InternalReturn` | `internal_return_nontrivial`, `hmul_assoc`, `symplectic_implemented` |
 | Thm. «Fock representation» | CCR derived | `PaperI/FockDerived` | `ladder_ccr`, `tt_fock_relations` |
