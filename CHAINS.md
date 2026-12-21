@@ -341,3 +341,6 @@ The field block is chained to the joint realization: `JointRealization.field_blo
 `SO(2)` and squares to `−ω²` with `ω² = −c/a` from the symbol (`tt_gen_sq`, `tt_gen_comm`), as the
 helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), and concludes with
 `FieldFock.FieldState.is_vacuum` that its represented state is the Fock vacuum.
+
+`PaperI.paperI_master_full` adds the exchange of the sheets and the Fock vacuum of the field block
+(cited inputs also `QuasiFreeCriterion`, `QuasiFreePurity`).
