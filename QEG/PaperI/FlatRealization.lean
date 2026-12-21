@@ -1,0 +1,233 @@
+module
+
+public import QEG.PaperI.ONaturality
+public import QEG.PaperI.HessianNatural
+
+/-!
+# Paper I: the flat realization of the carrier model and the tensor pole from the model
+
+The Hessian of the action on complex test fields is the sesquilinear extension (`cplx`) of the
+real Hessian of the history action of the model at the flat carrier. In a flat realization
+(`FlatRealization`: configurations contain the fields of the chart, relabellings act by pullback,
+the unmarked carrier is stationary) the two inputs of `tensor_pole_natural` are derived from the
+model: the isometry invariance (`D_iso_invariant`, from `CarrierModel.hessian_natural`) and the
+annihilation of relabellings (`D_relab_annihilates`, from the naturality of the response along
+the relabelling flow, stationarity and reciprocity). `tensor_pole_model` composes them.
+-/
+
+@[expose] public section
+open scoped FourierTransform RealInnerProductSpace
+open MeasureTheory Matrix QEG.TT QEG.PaperI.Symbol
+namespace QEG.PaperI.Hann
+variable {n : ℕ}
+local notation "W" n => EuclideanSpace ℝ (Idx n)
+
+/-- The real part, componentwise, as a real-linear map on component vectors. -/
+noncomputable def reC (m : ℕ) : (Fin m → ℂ) →L[ℝ] (Fin m → ℂ) :=
+  ContinuousLinearMap.pi fun i => Complex.ofRealCLM.comp (Complex.reCLM.comp (ContinuousLinearMap.proj i))
+
+/-- The imaginary part, componentwise. -/
+noncomputable def imC (m : ℕ) : (Fin m → ℂ) →L[ℝ] (Fin m → ℂ) :=
+  ContinuousLinearMap.pi fun i => Complex.ofRealCLM.comp (Complex.imCLM.comp (ContinuousLinearMap.proj i))
+
+@[simp] theorem reC_apply (m : ℕ) (v : Fin m → ℂ) (i : Fin m) : reC m v i = ((v i).re : ℂ) := rfl
+@[simp] theorem imC_apply (m : ℕ) (v : Fin m → ℂ) (i : Fin m) : imC m v i = ((v i).im : ℂ) := rfl
+
+theorem test_comp_clm {m m' : ℕ} (A : (Fin m → ℂ) →L[ℝ] (Fin m' → ℂ)) {h : (W n) → Fin m → ℂ}
+    (hh : h ∈ Test (W n) m) : (fun x => A (h x)) ∈ Test (W n) m' :=
+  ⟨A.contDiff.comp hh.1, hh.2.comp_left (map_zero A)⟩
+
+/-- The real part of a pulled-back field is the pullback of the real part, for a real mixing. -/
+theorem reC_pull {m : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (hP : ∀ i j, (P i j).im = 0)
+    (B : Matrix (Idx n) (Idx n) ℝ) (h : (W n) → Fin m → ℂ) (x : W n) :
+    reC m (pull P B h x) = pull P B (fun y => reC m (h y)) x := by
+  funext i
+  simp only [reC_apply, pull, mulVec, dotProduct, Complex.re_sum, Complex.mul_re, hP, zero_mul,
+    sub_zero]
+  push_cast
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← Complex.re_add_im (P i j), hP]; simp
+
+theorem imC_pull {m : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (hP : ∀ i j, (P i j).im = 0)
+    (B : Matrix (Idx n) (Idx n) ℝ) (h : (W n) → Fin m → ℂ) (x : W n) :
+    imC m (pull P B h x) = pull P B (fun y => imC m (h y)) x := by
+  funext i
+  simp only [imC_apply, pull, mulVec, dotProduct, Complex.im_sum, Complex.mul_im, hP, zero_mul,
+    add_zero]
+  push_cast
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← Complex.re_add_im (P i j), hP]; simp
+
+theorem Pt_real (B : Matrix (Idx n) (Idx n) ℝ) (i j) : (Pt B i j).im = 0 := by
+  simp [Pt]
+
+theorem reC_relabOp (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ)
+    (hζ : ζ ∈ Test (W n) (Fintype.card (Idx n))) (x : W n) :
+    reC _ (relabOp ζ x) = relabOp (fun y => reC _ (ζ y)) x := by
+  have hd : DifferentiableAt ℝ ζ x := (hζ.1.differentiable (by simp)).differentiableAt
+  have hf : fderiv ℝ (fun y => reC _ (ζ y)) x = (reC _).comp (fderiv ℝ ζ x) :=
+    ((reC _).hasFDerivAt.comp x hd.hasFDerivAt).fderiv
+  funext p
+  simp only [relabOp, hf, ContinuousLinearMap.comp_apply, reC_apply, Complex.add_re]
+  push_cast; ring
+
+theorem imC_relabOp (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ)
+    (hζ : ζ ∈ Test (W n) (Fintype.card (Idx n))) (x : W n) :
+    imC _ (relabOp ζ x) = relabOp (fun y => imC _ (ζ y)) x := by
+  have hd : DifferentiableAt ℝ ζ x := (hζ.1.differentiable (by simp)).differentiableAt
+  have hf : fderiv ℝ (fun y => imC _ (ζ y)) x = (imC _).comp (fderiv ℝ ζ x) :=
+    ((imC _).hasFDerivAt.comp x hd.hasFDerivAt).fderiv
+  funext p
+  simp only [relabOp, hf, ContinuousLinearMap.comp_apply, imC_apply, Complex.add_im]
+  push_cast; ring
+
+/-- The real and imaginary parts of a component field. -/
+noncomputable def Rf {m : ℕ} (h : (W n) → Fin m → ℂ) : (W n) → Fin m → ℂ := fun x => reC m (h x)
+noncomputable def If {m : ℕ} (h : (W n) → Fin m → ℂ) : (W n) → Fin m → ℂ := fun x => imC m (h x)
+
+theorem Rf_test {m : ℕ} {h : (W n) → Fin m → ℂ} (hh : h ∈ Test (W n) m) : Rf h ∈ Test (W n) m :=
+  test_comp_clm (reC m) hh
+theorem If_test {m : ℕ} {h : (W n) → Fin m → ℂ} (hh : h ∈ Test (W n) m) : If h ∈ Test (W n) m :=
+  test_comp_clm (imC m) hh
+
+/-- **The sesquilinear extension** of a real bilinear form on real fields to complex fields
+(antilinear in the first slot, as the pairing `pair`). -/
+noncomputable def cplx {m m' : ℕ} (D : ((W n) → Fin m → ℂ) → ((W n) → Fin m' → ℂ) → ℝ)
+    (h : (W n) → Fin m → ℂ) (g : (W n) → Fin m' → ℂ) : ℂ :=
+  ((D (Rf h) (Rf g) + D (If h) (If g) : ℝ) : ℂ) + Complex.I * ((D (Rf h) (If g) - D (If h) (Rf g) : ℝ) : ℂ)
+
+theorem cplx_pull_invariant {m : ℕ} (D : ((W n) → Fin m → ℂ) → ((W n) → Fin m → ℂ) → ℝ)
+    (P : Matrix (Fin m) (Fin m) ℂ) (hP : ∀ i j, (P i j).im = 0) (B : Matrix (Idx n) (Idx n) ℝ)
+    (hinv : ∀ h ∈ Test (W n) m, ∀ g ∈ Test (W n) m, D (pull P B h) (pull P B g) = D h g)
+    {h g : (W n) → Fin m → ℂ} (hh : h ∈ Test (W n) m) (hg : g ∈ Test (W n) m) :
+    cplx D (pull P B h) (pull P B g) = cplx D h g := by
+  have eR : ∀ f : (W n) → Fin m → ℂ, Rf (pull P B f) = pull P B (Rf f) :=
+    fun f => funext fun x => reC_pull P hP B f x
+  have eI : ∀ f : (W n) → Fin m → ℂ, If (pull P B f) = pull P B (If f) :=
+    fun f => funext fun x => imC_pull P hP B f x
+  unfold cplx
+  rw [eR, eR, eI, eI, hinv _ (Rf_test hh) _ (Rf_test hg), hinv _ (If_test hh) _ (If_test hg),
+    hinv _ (Rf_test hh) _ (If_test hg), hinv _ (If_test hh) _ (Rf_test hg)]
+
+theorem cplx_relab_annihilates
+    (D : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
+      ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℝ)
+    (hann : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) → D h (relabOp ζ) = 0)
+    {h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ} (hh : h ∈ Test (W n) _)
+    {ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ} (hζ : ζ ∈ Test (W n) _) :
+    cplx D h (relabOp ζ) = 0 := by
+  have eR : Rf (relabOp ζ) = relabOp (Rf ζ) := funext fun x => reC_relabOp ζ hζ x
+  have eI : If (relabOp ζ) = relabOp (If ζ) := funext fun x => imC_relabOp ζ hζ x
+  unfold cplx
+  have rR : ∀ x i, (Rf ζ x i).im = 0 := fun x i => by simp [Rf]
+  have rI : ∀ x i, (If ζ x i).im = 0 := fun x i => by simp [If]
+  rw [eR, eI, hann _ (Rf_test hh) _ (Rf_test hζ) rR, hann _ (If_test hh) _ (If_test hζ) rI,
+    hann _ (Rf_test hh) _ (If_test hζ) rI, hann _ (If_test hh) _ (Rf_test hζ) rR]
+  simp
+
+end QEG.PaperI.Hann
+
+namespace QEG.PaperI
+
+open Hann QEG.FPGeneral
+
+variable {n : ℕ}
+local notation "W" n => EuclideanSpace ℝ (Idx n)
+
+/-- **The flat realization of a carrier model on a chart.** The configurations of the carrier
+contain the symmetric-tensor fields of the chart (`emb`, used on real-valued fields); the unmarked
+carrier `Ḡ` is stationary; the relabellings act on configurations by pullback: a linear isometry
+`B` of `G` is an automorphism fixing `Ḡ` and pulls fields back by `H ↦ Bᵀ H(B·) B`, and the flow of
+a compactly supported vector field `ζ` acts differentiably, its first-order action on `Ḡ` being the
+Lie derivative `∂ζ + ∂ζ`. -/
+structure FlatRealization (M : CarrierModel) (n : ℕ) where
+  emb : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →ₗ[ℝ] M.Cfg
+  Gbar : M.Cfg
+  /-- The retained response is differentiable at the carrier (`R_reg` at second order). -/
+  E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ
+  resp_diff : HasFDerivAt M.resp E' Gbar
+  /-- The unmarked carrier is stationary. -/
+  stat : M.resp Gbar = 0
+  /-- Linear isometries of `G` are automorphisms fixing `Ḡ`, acting on fields by pullback. -/
+  iso : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * Gm n * B = Gm n → ∃ g ∈ M.Aut M.n,
+    M.relab g Gbar = Gbar ∧ ∀ h, M.relab g (emb h) = emb (pull (Pt B) B h)
+  /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
+  first-order action is the Lie derivative. -/
+  flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
+    ∃ g : ℝ → M.G, (∀ t, g t ∈ M.Aut M.n) ∧ M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
+      HasDerivAt (fun t => M.relab (g t) Gbar) (emb (relabOp ζ)) 0 ∧
+      ∀ x, ∃ v, HasDerivAt (fun t => M.relab (g t) x) v 0
+
+namespace FlatRealization
+
+variable {M : CarrierModel} (R : FlatRealization M n)
+
+/-- The Hessian form of the realization on fields. -/
+def D (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : ℝ := R.E' (R.emb h) (R.emb g)
+
+/-- **The Hessian is invariant under the tensor pullback along every isometry**, from the
+naturality of the response (clause (a)) at the fixed carrier. -/
+theorem D_iso_invariant (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * Gm n * B = Gm n)
+    (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+    R.D (pull (Pt B) B h) (pull (Pt B) B g) = R.D h g := by
+  obtain ⟨σ, hσ, hfix, hpull⟩ := R.iso B hB
+  unfold D
+  rw [← hpull, ← hpull]
+  exact M.hessian_natural σ hσ hfix R.E' R.resp_diff _ _
+
+/-- **The Hessian annihilates the relabellings**, from the naturality of the response along the
+relabelling flow, the stationarity of the carrier and the reciprocity of the response. -/
+theorem D_relab_annihilates (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ)
+    (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ) (hζ : ζ ∈ Test (W n) _) (hr : ∀ x i, (ζ x i).im = 0) :
+    R.D h (relabOp ζ) = 0 := by
+  obtain ⟨g, hg, h0, hX, hY⟩ := R.flow ζ hζ hr
+  obtain ⟨v, hv⟩ := hY (R.emb h)
+  set X := fun t => M.relab (g t) R.Gbar
+  set Y := fun t => M.relab (g t) (R.emb h)
+  have hRX : HasDerivAt (fun t => M.resp (X t)) (R.E' (R.emb (relabOp ζ))) 0 := by
+    have hd : HasFDerivAt M.resp R.E' (X 0) := by
+      simp only [X, h0, ContinuousLinearMap.id_apply]; exact R.resp_diff
+    exact hd.comp_hasDerivAt 0 hX
+  have hF : HasDerivAt (fun t => M.resp (X t) (Y t))
+      (R.E' (R.emb (relabOp ζ)) (Y 0) + M.resp (X 0) v) 0 := hRX.clm_apply hv
+  have hconst : (fun t => M.resp (X t) (Y t)) = fun _ => M.resp R.Gbar (R.emb h) := by
+    funext t; exact M.resp_natural (g t) (hg t) _ _
+  rw [hconst] at hF
+  have e := hF.unique (hasDerivAt_const 0 _)
+  have hX0 : X 0 = R.Gbar := by simp only [X, h0, ContinuousLinearMap.id_apply]
+  have hY0 : Y 0 = R.emb h := by simp only [Y, h0, ContinuousLinearMap.id_apply]
+  rw [hX0, hY0, R.stat, ContinuousLinearMap.zero_apply, add_zero] at e
+  unfold D
+  rw [M.reciprocal_response.2.2 R.Gbar R.E' R.resp_diff]
+  exact e
+
+theorem Gm_det_ne : (Gm n).det ≠ 0 := by
+  intro h
+  have := congrArg Matrix.det (Gm_mul_self (n := n))
+  rw [Matrix.det_mul, h, zero_mul, Matrix.det_one] at this
+  exact zero_ne_one this
+
+/-- **Theorem «Carrier-determined primitive tensor pole», from the model.** For a carrier model
+realized flat on a chart, if the Hessian form of the realization has a continuous, polynomially
+bounded real symmetric symbol `𝕂` representing the quadratic symbol `symbolQ c`, then `symbolQ c`
+is the Fierz–Pauli symbol up to one constant. The relabelling annihilation and the isometry
+invariance are derived from the model (clause (a) through the naturality of the response). -/
+theorem tensor_pole_model (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n))
+    (c : Idx n → Idx n → Idx n → Idx n → Idx n → Idx n → ℝ)
+    (K : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × Idx n) ℝ)
+    (hQ : ∀ k (H : Matrix (Idx n) (Idx n) ℝ),
+      symbolQ c k H = ∑ i, ∑ j, H i.1 i.2 * K k i j * H j.1 j.2)
+    (hKs : ∀ k, (K k)ᵀ = K k)
+    (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K)) :
+    ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
+      symbolQ c k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H :=
+  tensor_pole_natural hFFT hU Gm_det_ne c K hQ hKs (cplx R.D) hK hKc hKb
+    (fun h hh ζ hζ => cplx_relab_annihilates R.D
+      (fun h' _ ζ' hζ' hr => R.D_relab_annihilates h' ζ' hζ' hr) hh hζ)
+    (fun B hB h hh g hg => cplx_pull_invariant R.D (Pt B) (Pt_real B) B
+      (fun h' _ g' _ => R.D_iso_invariant B hB h' g') hh hg)
+
+end FlatRealization
+
+end QEG.PaperI
