@@ -454,6 +454,23 @@ theorem carrier_flat (hFFT : Cited.FFTCurvature) (hn : 2 ≤ n) (G Ginv : Matrix
     · exfalso; nlinarith
   intro a b c d; rw [hκ, this, zero_mul]
 
+/-- **Corollary «The unmarked stationary carrier is flat», composed**: the vanishing of the scalar
+curvature is derived from clause (f) (a scalar of dilation weight `−2` of the physical unmarked state
+is zero, `carrier_scalar_curvature_zero`), not assumed. `R` is the scalar curvature read on the
+presentations of the carrier, and `hRG` binds it to the configuration `G`. -/
+theorem carrier_flat_composed (Car : Carrier) {X : Type*} [MulAction Car.Sym X] (m : ℕ)
+    (R : X → ℝ) (hact : ∀ (c : ℚˣ) x, R (Car.dilation c • x) = ((c : ℚ) : ℝ) ^ (-2 : ℤ) * R x)
+    {Gbar : X} (hGbar : Physical (Car.symStage m) Gbar)
+    (hFFT : Cited.FFTCurvature) (hn : 2 ≤ n) (G Ginv : Matrix (Fin n) (Fin n) ℝ)
+    (hGs : Gᵀ = G) (hdet : G.det ≠ 0) (hGi : Ginvᵀ = Ginv) (hinv : Ginv * G = 1)
+    (Φ : Matrix (Fin n) (Fin n) ℝ → Fin n → Fin n → Fin n → Fin n → ℝ)
+    (hΦ : ∀ A G', Φ (Aᵀ * G' * A) = pull4 A (Φ G'))
+    (hsym1 : ∀ a b c d, Φ G a b c d = -Φ G b a c d) (hsym2 : ∀ a b c d, Φ G a b c d = Φ G c d a b)
+    (hbianchi : ∀ a b c d, Φ G a b c d + Φ G a c d b + Φ G a d b c = 0)
+    (hRG : R Gbar = scalarCurv Ginv (Φ G)) : ∀ a b c d, Φ G a b c d = 0 :=
+  carrier_flat hFFT hn G Ginv hGs hdet hGi hinv Φ hΦ hsym1 hsym2 hbianchi
+    (hRG ▸ Car.carrier_scalar_curvature_zero m R hact hGbar)
+
 end Flat
 
 end QEG.PaperI
