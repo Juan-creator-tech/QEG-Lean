@@ -415,6 +415,7 @@ public import QEG.PaperI.HodgeReturn
 public import QEG.PaperI.SpectralRealizations
 public import QEG.PaperI.SupplementConstructions
 public import QEG.PaperI.QuadraticCharacterizations
+public import QEG.PaperI.ReturnPlane
 public import QEG.PaperI.TopologicalSectors
 public import QEG.PaperI.FPTwoDim
 public import QEG.PaperI.ConfigCongruence

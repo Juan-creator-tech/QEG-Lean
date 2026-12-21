@@ -3823,3 +3823,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.faithful_character_oriented
 #print axioms QEG.PaperI.tangent_same_signature
 #print axioms QEG.PaperI.CarrierModel.bilinear_reconstruction
+#print axioms QEG.PaperI.return_plane_spectrum
+#print axioms QEG.PaperI.return_plane_closed
