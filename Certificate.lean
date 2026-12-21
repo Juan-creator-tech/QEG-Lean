@@ -3757,3 +3757,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.pair_vec
 #print axioms QEG.PaperI.PrimitiveRealization.fp_coefficient_ne
 #print axioms QEG.PaperI.PrimitiveRealization.exponent_eq
+#print axioms QEG.PaperI.PrimitiveRealization.K_ne
+#print axioms QEG.PaperI.PrimitiveRealization.tensor_pole_master

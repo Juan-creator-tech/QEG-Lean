@@ -746,6 +746,33 @@ theorem exponent_eq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique
   have := mul_right_cancel₀ hlog hl
   linarith
 
+/-- The Hessian symbol is not zero: the block carries a history. -/
+theorem K_ne : ∃ y, R.K y ≠ 0 := by
+  by_contra h
+  push Not at h
+  obtain ⟨a0, b0, hne⟩ := R.block_ne
+  apply hne
+  simp [blockSym, frameK, h, pair]
+
+/-- **Master theorem 4: «The scale-free primitive Hessian is the local Fierz–Pauli form»**
+(Corollary «The scale-free primitive Hessian», with Lemma «Relabelling-invariant analytic tensor
+symbol», Proposition «The analytic one-pole tangent is quadratic» and Theorem «Minimal spectral
+closure»), for an arbitrary nondegenerate carrier comparison `G`: the Hessian is a local density
+whose quadratic symbol is `U(0)` times the Fierz–Pauli symbol of `G`, `U(0) ≠ 0`, and the exponent
+of the refinement dilation is `p = D − 2`. -/
+theorem tensor_pole_master (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) :
+    ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ,
+      densitySym cd = R.K ∧ ∃ u : ℝ, u ≠ 0 ∧
+        (∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
+          symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H) ∧
+        ∃ p : ℝ, (∀ lam : ℝ, 0 < lam → ∀ h k,
+          R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x))) ∧
+          p = (Module.finrank ℝ (W n) : ℝ) - 2 := by
+  obtain ⟨cd, hcd, u, hu⟩ := R.degree_two hFFT hU
+  obtain ⟨p, hp⟩ := R.toScaledRealization.D_scale
+  exact ⟨cd, hcd, u, R.fp_coefficient_ne cd hcd u hu, hu, p, hp,
+    R.exponent_eq hFFT hU p hp R.K_ne⟩
+
 end PrimitiveRealization
 
 end QEG.PaperI

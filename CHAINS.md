@@ -294,3 +294,14 @@ the structure `GenCoeff`.
   (`ScaledRealization`) → `mult_pos_power` → `D_scale` → `symbol_homogeneous`; `R_resp`
   (`AnalyticRealization`) → `homog_analytic_poly` → `K_poly`; `−1 ∈ O(G)` → `K_even`;
   `symbol_conj` → `K_real`; `tensor_pole_analytic` (FP, or even degree `≠ 2`).
+
+## Paper I, master theorem 4 (v2.14.0 in preparation)
+
+`PrimitiveRealization.tensor_pole_master`: for an arbitrary nondegenerate symmetric carrier
+comparison `G`, the Hessian at the flat unmarked stationary state is a local density whose quadratic
+symbol is `U(0)` times the Fierz–Pauli symbol of `G⁻¹`, with `U(0) ≠ 0`, and the refinement exponent
+is `p = D − 2`. Chain: clause (a) → `hessian_natural` → `D_iso_invariant`, `D_trans_invariant`,
+`D_relab_annihilates` → `symbol_hermitian`, `K_symbol`, `K_even`, `K_real` → `K_poly` (R_resp +
+dilation, `D_scale`) → `tensor_pole_analytic` (`fp_unique_general`) → `block_power` (sign frame,
+plane isometries) → `block_degree_one` (history count, Definition «Φ-closed») → `degree_two` →
+`fp_coefficient_ne`, `exponent_eq`.
