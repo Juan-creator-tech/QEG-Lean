@@ -1398,3 +1398,11 @@ fast vacuum, eq. (SY) (`storage_from_vacuum`, `eta_carrier_vacuum`).
 Gravity–electromagnetism paper, Section 7: the static readings use Paper III's closure lemmas
 directly (`PaperIII.force_energy`, `flux_energy`, `interaction_energies`; `static_readings_closure`,
 master clause 20).
+
+## v2.13.0
+
+Quantum-gravity supplement, eq. (Sfactors): the running vertices reduce on the ray to the printed
+factors (`vertex1_ray`, `vertex2_ray_diag`, `vertex2_ray_off`), and the degree-two vertices are the
+pair coefficients of the second variation (`vertex2_taylor_pairs`). Lemma S-dressed: the storage
+expectation is that of the step-`n` quartic (`eta_carrier_vacuum`). Gravity–electromagnetism paper,
+Section 7: the minima of the force and flux readings and their attainment (`static_readings_closure`).

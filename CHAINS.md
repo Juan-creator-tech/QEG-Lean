@@ -251,3 +251,13 @@ the structure `GenCoeff`.
   under Gauss `BᵀD = J` (`PaperIII.flux_energy`) → cross terms `-γ/K_E`, `K_eγ`
   (`PaperIII.interaction_energies`) → `𝒢 = 1/K_E`, `K_c = K_e` → `𝒢 = 9/κ`, `K_c = κ/15`,
   `𝒢K_c = 3/5` (`static_readings_closure`, master clause 20).
+
+## v2.13.0
+
+- Second variation of Paper V's running quartic → coefficients of the 21 unordered pairs
+  (`vertex2_taylor_pairs`) → on the ray, `γ·F_{u_i}`, `γ·F_{u_i²}`, `γ·F_{u_iu_j}` of eq. (Sfactors)
+  (`vertex1_ray`, `vertex2_ray_diag`, `vertex2_ray_off`).
+- Step-`n` couplings in the envelope (`env_window`, `window_params`) → storage of the step-`n`
+  quartic below `10⁻⁹⁰` (`storage_from_vacuum`) → `eta_carrier_vacuum`.
+- Paper III minima attained (`force_energy`, `flux_energy`) → master clause 20 with the minima and
+  their attainment.

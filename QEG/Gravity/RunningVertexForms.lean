@@ -369,4 +369,123 @@ theorem form_bound_running {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     _ = κp * θ * ∫ ω, F0 (yω ω) ∂μ + κp * (9 / (8 * θ)) * ∫ ω, N (yω ω) ∂μ := by ring
     _ ≤ _ := by nlinarith [e1, e2]
 
+/-! ## The degree-two vertex as the coefficients of the unordered pairs -/
+
+theorem hess2_symm (l : Fin 3 → ℝ) (z : Fin 6 → ℝ) (i j : Fin 6) :
+    hess2 l z i j = hess2 l z j i := by
+  unfold hess2
+  by_cases hi : i = 0 <;> by_cases hj : j = 0
+  · subst hi hj; rfl
+  · subst hi; simp [hj]
+  · subst hj; simp [hi]
+  · simp only [hi, hj, if_false]
+    by_cases hij : i = j
+    · subst hij; rfl
+    · simp only [hij, Ne.symm hij, if_false]; ring
+
+/-- A double sum over `Fin 6` as a sum over the 21 unordered pairs `i ≤ j`. -/
+theorem pair_sum (u : Fin 6 → ℝ) (a : Fin 6 → Fin 6 → ℝ) :
+    ∑ i, ∑ j, u i * u j * a i j =
+      ∑ p ∈ Finset.univ.filter (fun p : Fin 6 × Fin 6 => p.1 ≤ p.2),
+        u p.1 * u p.2 * (if p.1 = p.2 then a p.1 p.2 else a p.1 p.2 + a p.2 p.1) := by
+  rw [Finset.sum_filter, Fintype.sum_prod_type]
+  simp only [Fin.sum_univ_six]
+  simp (config := { decide := true })
+  ring
+
+/-- The unordered pairs are 21. -/
+theorem card_pairs : (Finset.univ.filter (fun p : Fin 6 × Fin 6 => p.1 ≤ p.2)).card = 21 := by
+  decide
+
+/-- **The degree-two vertices are the coefficients of `u_i u_j`, `i ≤ j`, of the second variation
+of the running quartic.** -/
+theorem vertex2_taylor_pairs (l : Fin 3 → ℝ) (y : Fin 8 → Fin 6 → ℝ) (u : Fin 6 → ℝ) :
+    1 / 2 * deriv (deriv (fun t : ℝ => H4V l (fun c => y c + t • ((1 / Real.sqrt 8) • u)))) 0
+      = ∑ p ∈ Finset.univ.filter (fun p : Fin 6 × Fin 6 => p.1 ≤ p.2),
+          u p.1 * u p.2 * vertex2 l p y := by
+  rw [vertex2_taylor, pair_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  congr 1
+  unfold vertex2
+  split_ifs with h
+  · ring
+  · rw [show (∑ c, hess2 l (y c) p.2 p.1) = ∑ c, hess2 l (y c) p.1 p.2 from
+      Finset.sum_congr rfl fun c _ => hess2_symm l (y c) p.2 p.1]
+    ring
+
+/-! ## On the ray the running vertices are the factors of eq. (Sfactors) -/
+
+theorem vertex1_ray {γ : ℝ} {l : Fin 3 → ℝ} (h0 : l 0 = 9 * γ) (h1 : l 1 = 6 * γ) (h2 : l 2 = γ)
+    (i : Fin 6) (y : Fin 8 → Fin 6 → ℝ) : vertex1 l i y = γ * Fu i y := by
+  unfold vertex1 Fu
+  simp_rw [Dc_eq_Ssq]
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  unfold grad1 cw
+  by_cases hi : i = 0
+  · subst hi; simp only [if_true, h0, h1]; ring
+  · simp only [hi, if_false, h1, h2]; ring
+
+theorem vertex2_ray_diag {γ : ℝ} {l : Fin 3 → ℝ} (h0 : l 0 = 9 * γ) (h1 : l 1 = 6 * γ)
+    (h2 : l 2 = γ) (i : Fin 6) (y : Fin 8 → Fin 6 → ℝ) : vertex2 l (i, i) y = γ * Fuu i y := by
+  unfold vertex2 Fuu
+  simp_rw [Dc_eq_Ssq]
+  simp only [if_true]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  unfold hess2 cw
+  by_cases hi : i = 0
+  · subst hi; simp only [if_true, h0, h1]; ring
+  · simp only [hi, if_false, if_true, h1, h2]; ring
+
+theorem vertex2_ray_off {γ : ℝ} {l : Fin 3 → ℝ} (h1 : l 1 = 6 * γ) (h2 : l 2 = γ) (i j : Fin 6)
+    (hij : i ≠ j) (y : Fin 8 → Fin 6 → ℝ) : vertex2 l (i, j) y = γ * Fuv i j y := by
+  unfold vertex2 Fuv
+  simp only [hij, if_false]
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  unfold hess2 cw
+  by_cases hi : i = 0 <;> by_cases hj : j = 0
+  · exact absurd (hi.trans hj.symm) hij
+  · subst hi; simp only [if_true, hj, if_false, h1]; ring
+  · subst hj; simp only [hi, if_true, if_false, h1]; ring
+  · simp only [hi, hj, hij, if_false, h2]; ring
+
+/-- **Off-diagonal vertex bound**: `|vertex₂(i, j)| ≤ (3/8) κ⁺|y|² ≤ (C_*²/8) κ⁺|y|²`, `i ≠ j`. -/
+theorem vertex2_bound_off {l : Fin 3 → ℝ} {κp : ℝ} (hl : InEnv l κp) (i j : Fin 6) (hij : i ≠ j)
+    (y : Fin 8 → Fin 6 → ℝ) : |vertex2 l (i, j) y| ≤ 3 / 8 * κp * N y := by
+  obtain ⟨h0, h1, h2, u0, u1, u2⟩ := hl
+  have hcell : ∀ z : Fin 6 → ℝ, |hess2 l z i j| ≤ 3 * κp * (z 0 ^ 2 + Ssq z) := fun z => by
+    have hS := Ssq_nonneg z
+    unfold hess2
+    by_cases hi : i = 0 <;> by_cases hj : j = 0
+    · exact absurd (hi.trans hj.symm) hij
+    · subst hi
+      simp only [if_true, hj, if_false]
+      have hzj := coord_sq_le_Ssq z j hj
+      rw [abs_mul, abs_mul, abs_of_nonneg h1]
+      nlinarith [sq_nonneg (|z 0| - |z j|), sq_abs (z 0), sq_abs (z j),
+        mul_nonneg (abs_nonneg (z 0)) (abs_nonneg (z j))]
+    · subst hj
+      simp only [hi, if_false, if_true]
+      have hzi := coord_sq_le_Ssq z i hi
+      rw [abs_mul, abs_mul, abs_of_nonneg h1]
+      nlinarith [sq_nonneg (|z 0| - |z i|), sq_abs (z 0), sq_abs (z i),
+        mul_nonneg (abs_nonneg (z 0)) (abs_nonneg (z i))]
+    · simp only [hi, hj, hij, if_false, zero_add]
+      have hzi := coord_sq_le_Ssq z i hi
+      have hzj := coord_sq_le_Ssq z j hj
+      rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2), abs_of_nonneg h2]
+      have hab : |z i| * |z j| ≤ Ssq z := by
+        nlinarith [sq_nonneg (|z i| - |z j|), sq_abs (z i), sq_abs (z j)]
+      nlinarith [mul_nonneg (abs_nonneg (z i)) (abs_nonneg (z j)), sq_nonneg (z 0)]
+  unfold vertex2
+  simp only [hij, if_false, mul_one]
+  rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 1 / 8)]
+  calc 1 / 8 * |∑ c, hess2 l (y c) i j| ≤ 1 / 8 * ∑ c, 3 * κp * nc y c := by
+        gcongr
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun c _ => ?_)
+        rw [nc_eq_Ssq]; exact hcell (y c)
+    _ = 3 / 8 * κp * N y := by unfold N; rw [Finset.mul_sum, Finset.mul_sum]; ring_nf
+
 end QEG.Gravity.RunningVertexForms

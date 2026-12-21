@@ -3105,3 +3105,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.static_readings_closure
 #print axioms QEG.Principle.storage_from_vacuum
 #print axioms QEG.Principle.eta_carrier_vacuum
+#print axioms QEG.Gravity.RunningVertexForms.hess2_symm
+#print axioms QEG.Gravity.RunningVertexForms.pair_sum
+#print axioms QEG.Gravity.RunningVertexForms.card_pairs
+#print axioms QEG.Gravity.RunningVertexForms.vertex2_taylor_pairs
+#print axioms QEG.Gravity.RunningVertexForms.vertex1_ray
+#print axioms QEG.Gravity.RunningVertexForms.vertex2_ray_diag
+#print axioms QEG.Gravity.RunningVertexForms.vertex2_ray_off
+#print axioms QEG.Gravity.RunningVertexForms.vertex2_bound_off

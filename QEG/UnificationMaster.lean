@@ -272,6 +272,15 @@ theorem unification_master :
         forceMin (Bᵀ * B) KE J₂ = -𝒢 * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂)) →
       (∀ J₁ J₂ : n → ℝ, fluxMin (Bᵀ * B) Ke (J₁ + J₂) - fluxMin (Bᵀ * B) Ke J₁ -
         fluxMin (Bᵀ * B) Ke J₂ = Kc * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂)) →
+      (∀ J u : n → ℝ, forceMin (Bᵀ * B) KE J ≤ KE / 2 * (u ⬝ᵥ (Bᵀ * B) *ᵥ u) - J ⬝ᵥ u) ∧
+      (∀ J : n → ℝ, KE / 2 * ((KE⁻¹ • ((Bᵀ * B)⁻¹ *ᵥ J)) ⬝ᵥ (Bᵀ * B) *ᵥ
+        (KE⁻¹ • ((Bᵀ * B)⁻¹ *ᵥ J))) - J ⬝ᵥ (KE⁻¹ • ((Bᵀ * B)⁻¹ *ᵥ J)) =
+          forceMin (Bᵀ * B) KE J) ∧
+      (∀ J : n → ℝ, Bᵀ *ᵥ (B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ J)) = J ∧
+        Ke / 2 * ((B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ J)) ⬝ᵥ (B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ J))) =
+          fluxMin (Bᵀ * B) Ke J) ∧
+      (0 ≤ Ke → ∀ (J : n → ℝ) (D : m → ℝ), Bᵀ *ᵥ D = J →
+        fluxMin (Bᵀ * B) Ke J ≤ Ke / 2 * (D ⬝ᵥ D)) ∧
       Kc = κ / 15 ∧ 𝒢 = 9 / κ ∧ 𝒢 * Kc = 3 / 5) ∧
     -- 21. the invariants of grades one and two under the Lorentz automorphisms of every stage
     -- of spacetime frames after the first change
@@ -395,7 +404,7 @@ theorem unification_master :
    radiative_symplectic_split,
    fun _ _ _ _ π ι ħ ħs hħ hħs hc hs => sector_hbar π ι ħ ħs hħ hħs hc hs,
    fun _ _ _ _ _ _ _ hκ Ssh Svol hsh hvol Ke KE hKe hKE hKE0 B hL 𝒢 Kc hN hC =>
-     (static_readings_closure hκ Ssh Svol hsh hvol Ke KE hKe hKE hKE0 B hL 𝒢 Kc hN hC).2.2,
+     static_readings_closure hκ Ssh Svol hsh hvol Ke KE hKe hKE hKE0 B hL 𝒢 Kc hN hC,
    fun _ hn => ⟨fun L hinv f hf => QEG.Principle.lorentz_no_linear_invariant hn L hinv f hf,
      fun L hinv => QEG.Principle.lorentz_no_linear_invariant_rank3 hn L hinv,
      fun hW L hinv => QEG.Principle.frame_linear_curvature hW L hinv,

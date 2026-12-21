@@ -97,17 +97,6 @@ theorem quartic_lower_window (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * 
   · have := hle 1; rwa [hl1] at this
   · have := hle 2; rwa [hl2] at this
 
-/-- The factor of a degree-two vertex: `F_{u_i²}` on the diagonal, `F_{u_iu_j}` off it. -/
-noncomputable def Fpair (p : Fin 6 × Fin 6) (y : Fin 8 → Fin 6 → ℝ) : ℝ :=
-  if p.1 = p.2 then CoeffDerived.Fuu p.1 y else CoeffDerived.Fuv p.1 p.2 y
-
-theorem Fpair_pointwise (p : Fin 6 × Fin 6) (y : Fin 8 → Fin 6 → ℝ) :
-    |Fpair p y| ≤ 27 / 16 * CoeffDerived.N y := by
-  unfold Fpair; split_ifs with h
-  · have := CoeffDerived.Fuu_pointwise p.1 y; rw [abs_of_nonneg this.1]; exact this.2
-  · have := CoeffDerived.Fuv_pointwise p.1 p.2 h y
-    have := CoeffDerived.N_nonneg y; linarith
-
 /-- Under the scale window the running couplings of step `n` lie between zero and `κ_n⁺` times the
 ray `(9, 6, 1)`. -/
 theorem env_window (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * gammaQEG)
@@ -306,17 +295,18 @@ character basis have the Wick moments of the diagonal covariance `k_j = 1/(2ω_j
 `ω_j = (s_j + e_j)^{1/2} ≥ 1` (Paper V's fast frequencies `√(|σ| + ν m_j)`, `|σ| ≥ 1`). The
 character expansion is orthonormal (`N(emb v) = Σ_j v_j²`, the Walsh–Parseval identity of
 Paper V, `PaperV.walsh_parseval`). By Wick (`Blocking.expect_D2`), `⟨|y|⁴⟩ = (Σ k_j)² + 2Σ k_j²
-≤ 21² + 21 = 462 ≤ (43/2)² = Y₂²`, and the ray quartic of Paper V obeys `H₄ ≤ (9γ₄/4)|y|⁴`
-(`FastPotential.H4V_upper`); so `⟨Ω_f, H₄⁽⁰⁾ Ω_f⟩ < 10⁻⁹⁰` (`EtaDerived.storage_expectation`). -/
-theorem storage_from_vacuum (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * gammaQEG)
-    (hl1 : lam 1 0 = 6 * gammaQEG) (hl2 : lam 2 0 = gammaQEG)
+≤ 21² + 21 = 462 ≤ (43/2)² = Y₂²`, and the running quartic of Paper V with couplings in the
+envelope `κ ≤ (11/10)γ₄` obeys `H₄ ≤ (9κ/4)|y|⁴` (`FastPotential.H4V_upper`); so
+`⟨Ω_f, H₄⁽⁰⁾ Ω_f⟩ < 10⁻⁹⁰` (`EtaDerived.storage_expectation`). -/
+theorem storage_from_vacuum {l : Fin 3 → ℝ} {κ : ℝ} (hl : RunningVertexForms.InEnv l κ)
+    (hκ : κ ≤ 11 / 10 * gammaQEG)
     {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀) (v : Ω₀ → Fin 42 → ℝ)
     (sf ef k : Fin 42 → ℝ) (hsf1 : ∀ j, 1 ≤ sf j) (hef0 : ∀ j, 0 ≤ ef j)
     (hkdef : ∀ j, k j = 1 / (2 * Real.sqrt (sf j + ef j)))
     (hW : PaperV.Blocking.WickMoments P v (Matrix.diagonal k))
     (emb : (Fin 42 → ℝ) → Fin 8 → Fin 6 → ℝ) (hiso : ∀ w, CoeffDerived.N (emb w) = ∑ j, w j ^ 2)
-    (hi4 : Integrable (fun o => FastPotential.H4V (fun i => lam i 0) (emb (v o))) P) :
-    ∫ o, FastPotential.H4V (fun i => lam i 0) (emb (v o)) ∂P < 1 / 10 ^ 90 := by
+    (hi4 : Integrable (fun o => FastPotential.H4V l (emb (v o))) P) :
+    ∫ o, FastPotential.H4V l (emb (v o)) ∂P < 1 / 10 ^ 90 := by
   have hγ := gammaQEG_window
   have hγ0 := gammaQEG_pos
   have hk0 : ∀ j, 0 ≤ k j := fun j => by rw [hkdef j]; positivity
@@ -347,16 +337,16 @@ theorem storage_from_vacuum (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * g
             Finset.sum_le_sum fun i _ => by nlinarith [hk i, hk0 i]
         _ = 21 / 2 := by simp; norm_num
     nlinarith
-  refine EtaDerived.storage_expectation P _ (fun o => ∑ j, v o j ^ 2) gammaQEG (43 / 2)
-    hγ0.le (by linarith [hγ.2]) (by norm_num) le_rfl (fun o => ?_) hi4 hir hmom
+  obtain ⟨h0, h1, h2, u0, u1, u2⟩ := hl
+  have hκ0 : 0 ≤ κ := by linarith
+  refine EtaDerived.storage_expectation P _ (fun o => ∑ j, v o j ^ 2) κ (43 / 2)
+    hκ0 (by linarith [hγ.2]) (by norm_num) le_rfl (fun o => ?_) hi4 hir hmom
   rw [← hiso]
-  apply FastPotential.H4V_upper gammaQEG gammaQEG hγ0
-  · rw [hl0]; positivity
-  · rw [hl1]; positivity
-  · rw [hl2]; positivity
-  · rw [hl0, div_self hγ0.ne', one_mul]
-  · rw [hl1, div_self hγ0.ne', one_mul]
-  · rw [hl2, div_self hγ0.ne', one_mul]
+  have e : ∀ a : ℝ, κ / gammaQEG * (a * gammaQEG) = a * κ := fun a => by field_simp
+  apply FastPotential.H4V_upper gammaQEG κ hγ0 l h0 h1 h2
+  · rw [e]; exact u0
+  · rw [e]; exact u1
+  · rw [show κ / gammaQEG * gammaQEG = κ by field_simp]; exact u2
 
 /-- **`η_b < 10⁻¹⁹` with the storage expectation derived from the fast vacuum**: `eta_carrier_BL`
 with `s₄ = ⟨Ω_f, H₄⁽⁰⁾ Ω_f⟩` bounded by `storage_from_vacuum` instead of being assumed. -/
@@ -391,8 +381,8 @@ theorem eta_carrier_vacuum {E : Type*} [AddCommGroup E] [Module ℝ E]
     (hkdef : ∀ j, k j = 1 / (2 * Real.sqrt (sf j + ef j)))
     (hW : PaperV.Blocking.WickMoments P v (Matrix.diagonal k))
     (emb : (Fin 42 → ℝ) → Fin 8 → Fin 6 → ℝ) (hiso : ∀ w, CoeffDerived.N (emb w) = ∑ j, w j ^ 2)
-    (hi4 : Integrable (fun o => FastPotential.H4V (fun i => lam i 0) (emb (v o))) P)
-    (hs4def : s4 = ∫ o, FastPotential.H4V (fun i => lam i 0) (emb (v o)) ∂P)
+    (hi4 : Integrable (fun o => FastPotential.H4V (fun i => lam i n) (emb (v o))) P)
+    (hs4def : s4 = ∫ o, FastPotential.H4V (fun i => lam i n) (emb (v o)) ∂P)
     (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + s4) (hE0 : 0 ≤ E₀)
     (hN : ∀ z, 0 ≤ Nf z z)
     -- ground-state representation in `μg = ψ₀²` and Brascamp–Lieb on the complement `R` of `ψ₀`;
@@ -410,8 +400,10 @@ theorem eta_carrier_vacuum {E : Type*} [AddCommGroup E] [Module ℝ E]
       |∑ i, tform (Real.sqrt (Mixing.U2 1 64 (κm n)) • winMat (ladK i)) (F₁ i) x +
         ∑ p, tform (Mixing.U2 1 64 (κm n) • winMat (pairK (pr p))) (F₂ p) x| ≤
         η * tform 1 (H - E₀ • Nf) x := by
+  have hκ := (window_params lam hl0 hl1 hl2 κp κm β hκp hκm hβ n hwin).2.1
   have hs4 : s4 < 1 / 10 ^ 90 := hs4def ▸
-    storage_from_vacuum lam hl0 hl1 hl2 P v sf ef k hsf1 hef0 hkdef hW emb hiso hi4
+    storage_from_vacuum (env_window lam hl0 hl1 hl2 κp hκp n hwin) hκ P v sf ef k hsf1 hef0 hkdef
+      hW emb hiso hi4
   exact eta_carrier_BL lam hl0 hl1 hl2 κp κm β hκp hκm hβ n hwin pr μ yω Kin hKin ω hω F₁ F₂ H Nf R
     hH hF₁ hF₂ hiF hiP hi0 hiN hiV hiH sf ef hsf0 hsf hef0 hef hs4 hvar hE0 hN μg g Hv hHv hdir
     hBL hg1 hg2 x hx

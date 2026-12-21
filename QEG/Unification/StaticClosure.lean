@@ -41,7 +41,8 @@ noncomputable def fluxMin (L : Matrix n n ℝ) (k : ℝ) (J : n → ℝ) : ℝ :
 
 /-- **The static readings on Paper III's closure (Theorem 10.29).** With `L = BᵀB` positive
 definite, the force reading of the compressive block (stiffness `K_E > 0`) and the flux reading of
-the transverse block (stiffness `K_e`) have the minima of Lemma 10.28; when Newton's and Coulomb's
+the transverse block (stiffness `K_e`) have the minima of Lemma 10.28, attained at
+`u = K_E⁻¹L⁻¹J` and at `D = BL⁻¹J` (which satisfies Gauss's constraint); when Newton's and Coulomb's
 laws are the cross terms of these minima against the Green pairing, `K_c = κ/15`, `𝒢 = 9/κ`,
 `𝒢 K_c = 3/5`. -/
 theorem static_readings_closure [Nonempty n] {κ : ℝ} (hκ : κ ≠ 0)
@@ -56,6 +57,10 @@ theorem static_readings_closure [Nonempty n] {κ : ℝ} (hκ : κ ≠ 0)
     (hcoulomb : ∀ J₁ J₂ : n → ℝ, fluxMin (Bᵀ * B) Ke (J₁ + J₂) - fluxMin (Bᵀ * B) Ke J₁ -
       fluxMin (Bᵀ * B) Ke J₂ = Kc * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂)) :
     (∀ J u : n → ℝ, forceMin (Bᵀ * B) KE J ≤ KE / 2 * (u ⬝ᵥ (Bᵀ * B) *ᵥ u) - J ⬝ᵥ u) ∧
+    (∀ J : n → ℝ, KE / 2 * ((KE⁻¹ • ((Bᵀ * B)⁻¹ *ᵥ J)) ⬝ᵥ (Bᵀ * B) *ᵥ (KE⁻¹ • ((Bᵀ * B)⁻¹ *ᵥ J))) -
+      J ⬝ᵥ (KE⁻¹ • ((Bᵀ * B)⁻¹ *ᵥ J)) = forceMin (Bᵀ * B) KE J) ∧
+    (∀ J : n → ℝ, Bᵀ *ᵥ (B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ J)) = J ∧
+      Ke / 2 * ((B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ J)) ⬝ᵥ (B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ J))) = fluxMin (Bᵀ * B) Ke J) ∧
     (0 ≤ Ke → ∀ (J : n → ℝ) (D : m → ℝ), Bᵀ *ᵥ D = J → fluxMin (Bᵀ * B) Ke J ≤ Ke / 2 * (D ⬝ᵥ D)) ∧
     Kc = κ / 15 ∧ 𝒢 = 9 / κ ∧ 𝒢 * Kc = 3 / 5 := by
   set L := Bᵀ * B with hLdef
@@ -86,9 +91,13 @@ theorem static_readings_closure [Nonempty n] {κ : ℝ} (hκ : κ ≠ 0)
     have e : Ke * (J ⬝ᵥ L⁻¹ *ᵥ J) = Kc * (J ⬝ᵥ L⁻¹ *ᵥ J) := by rw [← hC, ← hx']; ring
     exact (mul_right_cancel₀ hJ e).symm
   have hst := static_readings_intrinsic hκ Ssh Svol hsh hvol Ke KE 𝒢 hKe hKE hG
-  refine ⟨fun J u => (PaperIII.force_energy L hL KE hKE0 J).1 u, fun hk J' D hD => ?_,
-    hKc ▸ hst.1, hst.2.1, hKc ▸ hst.2.2⟩
-  have h3 := (PaperIII.flux_energy B (isUnit_iff_isUnit_det L |>.mp hL.isUnit) J').2.2 D hD
+  have hdet : IsUnit (Bᵀ * B).det := (isUnit_iff_isUnit_det L).mp hL.isUnit
+  refine ⟨fun J u => (PaperIII.force_energy L hL KE hKE0 J).1 u,
+    fun J => (PaperIII.force_energy L hL KE hKE0 J).2,
+    fun J => ⟨(PaperIII.flux_energy B hdet J).1, by
+      unfold fluxMin; rw [(PaperIII.flux_energy B hdet J).2.1]⟩,
+    fun hk J' D hD => ?_, hKc ▸ hst.1, hst.2.1, hKc ▸ hst.2.2⟩
+  have h3 := (PaperIII.flux_energy B hdet J').2.2 D hD
   unfold fluxMin
   exact mul_le_mul_of_nonneg_left h3 (by linarith)
 
