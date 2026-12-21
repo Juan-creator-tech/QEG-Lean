@@ -206,3 +206,4 @@ theorem scale_free_hessian (hU : Cited.SymbolUnique V) {m : ℕ} [NeZero m]
   exact ⟨by linarith, hconst⟩
 
 end QEG.PaperI.Symbol
+
