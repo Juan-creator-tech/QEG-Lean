@@ -3761,3 +3761,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.exponent_eq
 #print axioms QEG.PaperI.PrimitiveRealization.K_ne
 #print axioms QEG.PaperI.PrimitiveRealization.tensor_pole_master
+#print axioms QEG.PaperI.AnalyticRealization.block_power_frame
+#print axioms QEG.PaperI.Hist.polM_traces
+#print axioms QEG.PaperI.Hist.polM_kills
+#print axioms QEG.PaperI.Hist.frame_inv
+#print axioms QEG.PaperI.PrimitiveRealization.tt_block_form
+#print axioms QEG.PaperI.PrimitiveRealization.blockB_eq
+#print axioms QEG.PaperI.PrimitiveRealization.ModeData.history
+#print axioms QEG.PaperI.PrimitiveRealization.ModeData.B_ne
+#print axioms QEG.PaperI.PrimitiveRealization.ModeData.retained
+#print axioms QEG.PaperI.HistoryRealization.lorentzian

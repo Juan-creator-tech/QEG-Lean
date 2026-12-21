@@ -305,3 +305,15 @@ is `p = D − 2`. Chain: clause (a) → `hessian_natural` → `D_iso_invariant`,
 dilation, `D_scale`) → `tensor_pole_analytic` (`fp_unique_general`) → `block_power` (sign frame,
 plane isometries) → `block_zero_of_const` (𝕂₀ = 0 by gauge) and `block_degree_le_one` (history count, clause (f) «no unrecorded response coordinate») → `degree_two` →
 `fp_coefficient_ne`, `exponent_eq`.
+
+## Paper I, master theorem 5 (v2.14.0 in preparation)
+
+`HistoryRealization.lorentzian`: on a primitive realization with a non-characteristic history
+covector `ds` and the history clause read on every mode block `ξ ⊥ ds`, `c(ξ) ≠ 0` (`ModeData`:
+adapted sign frame and helicity plane, return natural under the unmarked automorphisms, recorded
+inertia preserved, one returned datum whose orbit is a history), the carrier metric has signature
+`(1, D−1)` up to sign with `ds` timelike and the characteristic roots are real. Chain:
+`tensor_pole_master` → `tt_block_form` (Fierz–Pauli on the helicity plane, `fp_on_TT`) →
+`blockB_eq` → `ModeData.history` (history equation `a ü − c u = 0` derived from the symbol) →
+`ModeData.B_ne` → `ModeData.retained` → `lorentzian_signature` (`RetainedBlock.sign`,
+`retained_return`, `Cited.SchurFrobenius`).

@@ -505,91 +505,39 @@ theorem frame_hom (Finv : Matrix (Idx n) (Idx n) ℝ) (N : ℕ)
   unfold frameK
   rw [map_smul, hhom, Matrix.mul_smul, Matrix.smul_mul]
 
-end AnalyticRealization
-
-namespace PrimitiveRealization
-
-variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
-  (R : PrimitiveRealization hODE M n)
-
-/-- **Histories bound the degree**: if every history of `Φ` is a history of `Ψ`, then
-`deg Φ ≤ deg Ψ` (a symbol of degree `k` carries `2k` independent histories). -/
-theorem hist_degree_le (hODE : Cited.ConstantCoefficientDimension) (Φ Ψ : PoleContent.Sym)
-    (h : ∀ u, PoleContent.IsHist Φ.1 u → PoleContent.IsHist Ψ.1 u) : Φ.1.natDegree ≤ Ψ.1.natDegree := by
-  classical
-  obtain ⟨B, hB, hsB⟩ := PoleContent.history_dim hODE Φ.1 Φ.2
-  obtain ⟨C, -, hsC⟩ := PoleContent.history_dim hODE Ψ.1 Ψ.2
-  have hspan : Set.range B ≤ Submodule.span ℝ (Set.range C) := by
-    rintro _ ⟨i, rfl⟩
-    exact (hsC _).1 (h _ ((hsB _).2 (Submodule.subset_span ⟨i, rfl⟩)))
-  have hle := linearIndependent_le_span' B hB (Set.range C) hspan
-  rw [Cardinal.mk_fintype, Fintype.card_fin] at hle
-  have hc : Fintype.card (Set.range C) ≤ 2 * Ψ.1.natDegree := by
-    simpa using Fintype.card_range_le C
-  have : 2 * Φ.1.natDegree ≤ 2 * Ψ.1.natDegree := le_trans (by exact_mod_cast hle) hc
-  omega
-
-/-- **The block symbol has degree at most one**, derived: its histories are generated data realized
-at the first closed level, which is level one (`gen_closed_iff`), and a symbol of degree `k`
-carries `2k` independent histories (`hist_degree_le`). -/
-theorem block_degree_le_one (Φ : PoleContent.Sym)
-    (hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
-      ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) :
-    Φ.1.natDegree ≤ 1 := by
-  obtain ⟨Ψ, hΨ, hsub⟩ := R.block_unmarked Φ hrep
-  have hΨ1 : Ψ.1.natDegree ≤ 1 := hΨ 1 one_pos ((PoleContent.gen_closed_iff hODE 1).2 le_rfl)
-  have := hist_degree_le hODE Φ Ψ hsub
-  omega
-
-/-- **A constant symbol carries no block**: if the Hessian symbol is constant, the block symbol
-vanishes (`𝕂₀ = 0` from the annihilation of relabellings). -/
-theorem block_zero_of_const (hU : Cited.SymbolUnique (W n)) (hc : ∀ z, R.K z = R.K 0) (a b : ℝ) :
-    blockSym (frameK R.Finv R.K) R.A R.B a b = 0 := by
-  have hE : (epsM R.A R.B)ᵀ = epsM R.A R.B := by
-    ext μ ν; rcases μ with i | i <;> rcases ν with j | j <;> simp only [epsM, eps, Matrix.transpose_apply]
-    split_ifs <;> simp_all
-  obtain ⟨H, hH⟩ : ∃ H, H = R.Finvᵀ * epsM R.A R.B * R.Finv := ⟨_, rfl⟩
-  have hHs : Hᵀ = H := by
-    rw [hH, Matrix.transpose_mul, Matrix.transpose_mul, hE, Matrix.transpose_transpose,
-      Matrix.mul_assoc]
-  have hv : Pt R.Finv *ᵥ epsv R.A R.B = fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := by
-    rw [hH]; exact Pt_vec R.Finv (epsM R.A R.B)
-  unfold blockSym frameK
-  rw [← mulVec_mulVec, ← mulVec_mulVec, ← pair_mulVec, hv, hc,
-    R.toAnalyticRealization.K_const_kills hU 0 hc H hHs]
-  simp [pair]
-
 /-- **On the plane the block symbol is a power of `q_G`** (the scalar germ of Proposition
 «The analytic one-pole tangent is quadratic», on the plane of the frame): a homogeneous analytic
 block symbol of even degree `2j` invariant under the plane isometries (rotations when `σ₀ = σ₁`,
 boosts when `σ₀ = −σ₁`) is `f(1,0) σ₀ʲ q_G^j`. -/
-theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
+theorem block_power_frame (hU : Cited.SymbolUnique (W n)) (F Finv : Matrix (Idx n) (Idx n) ℝ)
+    (hFi : Finv * F = 1) (σ : Idx n → ℝ) (hσ : ∀ μ, σ μ = 1 ∨ σ μ = -1)
+    (hfr : Fᵀ * R.G * F = Matrix.diagonal σ) (A B : Fin n) (j : ℕ)
     (hhom : ∀ t : ℝ, ∀ y, R.K (t • y) = ((t ^ (2 * j) : ℝ) : ℂ) • R.K y) (a b : ℝ) :
-    blockSym (frameK R.Finv R.K) R.A R.B a b =
-      blockSym (frameK R.Finv R.K) R.A R.B 1 0 *
-        (((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) ^ j : ℝ) : ℂ) := by
-  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℂ, f = fun a b => blockSym (frameK R.Finv R.K) R.A R.B a b :=
+    blockSym (frameK Finv R.K) A B a b =
+      blockSym (frameK Finv R.K) A B 1 0 *
+        (((σ (.inl 0)) ^ j * (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) ^ j : ℝ) : ℂ) := by
+  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℂ, f = fun a b => blockSym (frameK Finv R.K) A B a b :=
     ⟨_, rfl⟩
-  have hfab : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b = f a b := by intro a b; rw [hf]
+  have hfab : ∀ a b, blockSym (frameK Finv R.K) A B a b = f a b := by intro a b; rw [hf]
   rw [hfab, hfab]
   have hsc : ∀ t a b, f (t * a) (t * b) = ((t ^ (2 * j) : ℝ) : ℂ) * f a b := by
     intro t a b
     simp only [hf, blockSym]
-    rw [← ky_smul, R.toAnalyticRealization.frame_hom R.Finv (2 * j) hhom, Matrix.smul_mulVec,
+    rw [← ky_smul, R.frame_hom Finv (2 * j) hhom, Matrix.smul_mulVec,
       pair, pair, Finset.mul_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
     simp only [Pi.smul_apply, smul_eq_mul]; ring
   have hiso : ∀ (Q Qinv : Matrix (Fin 2) (Fin 2) ℝ), Qinv * Q = 1 → |Q.det| = 1 →
-      Qᵀ * Matrix.diagonal (R.σ ∘ Sum.inl) * Q = Matrix.diagonal (R.σ ∘ Sum.inl) →
+      Qᵀ * Matrix.diagonal (σ ∘ Sum.inl) * Q = Matrix.diagonal (σ ∘ Sum.inl) →
       ∀ a b, f a b = f (Q 0 0 * a + Q 1 0 * b) (Q 0 1 * a + Q 1 1 * b) := by
     intro Q Qinv hQi hQd hQ a b
     rw [← hfab, ← hfab]
-    exact R.toAnalyticRealization.block_iso hU R.F R.Finv R.F_inv R.σ R.frame R.A R.B Q Qinv hQi
+    exact R.block_iso hU F Finv hFi σ hfr A B Q Qinv hQi
       hQd hQ a b
-  have hσ0 := R.σ_sign (.inl 0)
-  have hσ1 := R.σ_sign (.inl 1)
-  have hs2 : R.σ (.inl 0) ^ 2 = 1 := by rcases hσ0 with h | h <;> rw [h] <;> norm_num
-  have hsj : (R.σ (.inl 0)) ^ j * (R.σ (.inl 0)) ^ j = 1 := by
+  have hσ0 := hσ (.inl 0)
+  have hσ1 := hσ (.inl 1)
+  have hs2 : σ (.inl 0) ^ 2 = 1 := by rcases hσ0 with h | h <;> rw [h] <;> norm_num
+  have hsj : (σ (.inl 0)) ^ j * (σ (.inl 0)) ^ j = 1 := by
     rw [← mul_pow, ← sq, hs2, one_pow]
   -- analyticity of the frame symbol entries and of `f`
   obtain ⟨N0, hN0⟩ : ∃ N0, N0 = 2 * j := ⟨_, rfl⟩
@@ -600,10 +548,10 @@ theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
     have := congrFun (congrFun (hhom t k') p) q
     simp only [Matrix.smul_apply, smul_eq_mul] at this
     rw [this, Real.rpow_natCast, Complex.real_smul]
-  have hlk : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => lin R.Finvᵀ (ky z.1 z.2 : W n)) Set.univ := by
+  have hlk : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => lin Finvᵀ (ky z.1 z.2 : W n)) Set.univ := by
     intro z _
-    have e : (fun z : ℝ × ℝ => lin R.Finvᵀ (ky z.1 z.2 : W n)) =
-        fun z => z.1 • lin R.Finvᵀ (ky 1 0) + z.2 • lin R.Finvᵀ (ky 0 1) := by
+    have e : (fun z : ℝ × ℝ => lin Finvᵀ (ky z.1 z.2 : W n)) =
+        fun z => z.1 • lin Finvᵀ (ky 1 0) + z.2 • lin Finvᵀ (ky 0 1) := by
       funext z; rw [ky_decomp, map_add, map_smul, map_smul]
     rw [e]
     exact (analyticAt_fst.smul analyticAt_const).add (analyticAt_snd.smul analyticAt_const)
@@ -617,9 +565,9 @@ theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
     exact (hKan c b _).comp (hlk z trivial)
   -- the radial form `f(a,b) = (a²+b²)^j f(1,0)` (rotation case) and the null form (boost case)
   revert a b
-  rcases eq_or_ne (R.σ (.inl 1)) (R.σ (.inl 0)) with heq | hne
+  rcases eq_or_ne (σ (.inl 1)) (σ (.inl 0)) with heq | hne
   · -- rotations
-    have hdiag : R.σ ∘ Sum.inl = ![R.σ (.inl 0), R.σ (.inl 0)] := by
+    have hdiag : σ ∘ Sum.inl = ![σ (.inl 0), σ (.inl 0)] := by
       funext i; fin_cases i <;> simp [heq]
     intro a b
     have hrad : f a b = (((a ^ 2 + b ^ 2) ^ j : ℝ) : ℂ) * f 1 0 := by
@@ -645,18 +593,18 @@ theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
         rw [h1, h2] at e1
         rw [show f a b = f r 0 from e1, ← e2]
     rw [hrad, heq]
-    have : ((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 0) * b ^ 2) ^ j) =
+    have : ((σ (.inl 0)) ^ j * (σ (.inl 0) * a ^ 2 + σ (.inl 0) * b ^ 2) ^ j) =
         (a ^ 2 + b ^ 2) ^ j := by
       rw [← mul_add, mul_pow, ← mul_assoc, hsj, one_mul]
     rw [this]; ring
   · -- boosts
-    have hopp : R.σ (.inl 1) = - R.σ (.inl 0) := by
+    have hopp : σ (.inl 1) = - σ (.inl 0) := by
       rcases hσ0 with h0 | h0 <;> rcases hσ1 with h1 | h1
       · exact absurd (h1.trans h0.symm) hne
       · rw [h0, h1]
       · rw [h0, h1]; norm_num
       · exact absurd (h1.trans h0.symm) hne
-    have hdiag : R.σ ∘ Sum.inl = ![R.σ (.inl 0), -R.σ (.inl 0)] := by
+    have hdiag : σ ∘ Sum.inl = ![σ (.inl 0), -σ (.inl 0)] := by
       funext i; fin_cases i <;> simp [hopp]
     obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ → ℂ, g = fun s t => f ((s + t) / 2) ((s - t) / 2) := ⟨_, rfl⟩
     have gb : ∀ l : ℝ, l ≠ 0 → ∀ s t, g s t = g (l * s) (l⁻¹ * t) := by
@@ -718,11 +666,74 @@ theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
     simp only [hg] at e
     rw [show (a + b + (a - b)) / 2 = a by ring, show (a + b - (a - b)) / 2 = b by ring] at e
     rw [e, hc, hopp]
-    have : ((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + -R.σ (.inl 0) * b ^ 2) ^ j) =
+    have : ((σ (.inl 0)) ^ j * (σ (.inl 0) * a ^ 2 + -σ (.inl 0) * b ^ 2) ^ j) =
         ((a + b) * (a - b)) ^ j := by
-      rw [show R.σ (.inl 0) * a ^ 2 + -R.σ (.inl 0) * b ^ 2 = R.σ (.inl 0) * ((a + b) * (a - b))
+      rw [show σ (.inl 0) * a ^ 2 + -σ (.inl 0) * b ^ 2 = σ (.inl 0) * ((a + b) * (a - b))
         by ring, mul_pow, ← mul_assoc, hsj, one_mul]
     rw [this]
+
+
+end AnalyticRealization
+
+namespace PrimitiveRealization
+
+variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
+  (R : PrimitiveRealization hODE M n)
+
+/-- **Histories bound the degree**: if every history of `Φ` is a history of `Ψ`, then
+`deg Φ ≤ deg Ψ` (a symbol of degree `k` carries `2k` independent histories). -/
+theorem hist_degree_le (hODE : Cited.ConstantCoefficientDimension) (Φ Ψ : PoleContent.Sym)
+    (h : ∀ u, PoleContent.IsHist Φ.1 u → PoleContent.IsHist Ψ.1 u) : Φ.1.natDegree ≤ Ψ.1.natDegree := by
+  classical
+  obtain ⟨B, hB, hsB⟩ := PoleContent.history_dim hODE Φ.1 Φ.2
+  obtain ⟨C, -, hsC⟩ := PoleContent.history_dim hODE Ψ.1 Ψ.2
+  have hspan : Set.range B ≤ Submodule.span ℝ (Set.range C) := by
+    rintro _ ⟨i, rfl⟩
+    exact (hsC _).1 (h _ ((hsB _).2 (Submodule.subset_span ⟨i, rfl⟩)))
+  have hle := linearIndependent_le_span' B hB (Set.range C) hspan
+  rw [Cardinal.mk_fintype, Fintype.card_fin] at hle
+  have hc : Fintype.card (Set.range C) ≤ 2 * Ψ.1.natDegree := by
+    simpa using Fintype.card_range_le C
+  have : 2 * Φ.1.natDegree ≤ 2 * Ψ.1.natDegree := le_trans (by exact_mod_cast hle) hc
+  omega
+
+/-- **The block symbol has degree at most one**, derived: its histories are generated data realized
+at the first closed level, which is level one (`gen_closed_iff`), and a symbol of degree `k`
+carries `2k` independent histories (`hist_degree_le`). -/
+theorem block_degree_le_one (Φ : PoleContent.Sym)
+    (hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
+      ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) :
+    Φ.1.natDegree ≤ 1 := by
+  obtain ⟨Ψ, hΨ, hsub⟩ := R.block_unmarked Φ hrep
+  have hΨ1 : Ψ.1.natDegree ≤ 1 := hΨ 1 one_pos ((PoleContent.gen_closed_iff hODE 1).2 le_rfl)
+  have := hist_degree_le hODE Φ Ψ hsub
+  omega
+
+/-- **A constant symbol carries no block**: if the Hessian symbol is constant, the block symbol
+vanishes (`𝕂₀ = 0` from the annihilation of relabellings). -/
+theorem block_zero_of_const (hU : Cited.SymbolUnique (W n)) (hc : ∀ z, R.K z = R.K 0) (a b : ℝ) :
+    blockSym (frameK R.Finv R.K) R.A R.B a b = 0 := by
+  have hE : (epsM R.A R.B)ᵀ = epsM R.A R.B := by
+    ext μ ν; rcases μ with i | i <;> rcases ν with j | j <;> simp only [epsM, eps, Matrix.transpose_apply]
+    split_ifs <;> simp_all
+  obtain ⟨H, hH⟩ : ∃ H, H = R.Finvᵀ * epsM R.A R.B * R.Finv := ⟨_, rfl⟩
+  have hHs : Hᵀ = H := by
+    rw [hH, Matrix.transpose_mul, Matrix.transpose_mul, hE, Matrix.transpose_transpose,
+      Matrix.mul_assoc]
+  have hv : Pt R.Finv *ᵥ epsv R.A R.B = fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := by
+    rw [hH]; exact Pt_vec R.Finv (epsM R.A R.B)
+  unfold blockSym frameK
+  rw [← mulVec_mulVec, ← mulVec_mulVec, ← pair_mulVec, hv, hc,
+    R.toAnalyticRealization.K_const_kills hU 0 hc H hHs]
+  simp [pair]
+
+theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
+    (hhom : ∀ t : ℝ, ∀ y, R.K (t • y) = ((t ^ (2 * j) : ℝ) : ℂ) • R.K y) (a b : ℝ) :
+    blockSym (frameK R.Finv R.K) R.A R.B a b =
+      blockSym (frameK R.Finv R.K) R.A R.B 1 0 *
+        (((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) ^ j : ℝ) : ℂ) :=
+  R.toAnalyticRealization.block_power_frame hU R.F R.Finv R.F_inv R.σ R.σ_sign R.frame R.A R.B j
+    hhom a b
 
 /-- **The degree of the symbol is two** (Corollary «The scale-free primitive Hessian»: the
 primitive block has a simple pole). -/
@@ -811,13 +822,22 @@ theorem fp_coefficient_ne
     ← symbolQ_c6, hu _ H hHs, h0, zero_mul]
   simp
 
+/-- The Hessian symbol is not zero: the block carries a history. -/
+theorem K_ne : ∃ y, R.K y ≠ 0 := by
+  by_contra h
+  push Not at h
+  obtain ⟨a0, b0, hne⟩ := R.block_ne
+  apply hne
+  simp [blockSym, frameK, h, pair]
+
 /-- **`p = D − 2`** (Corollary «The scale-free primitive Hessian»): the exponent of the refinement
 dilation of a nonzero Hessian is `D − 2`, since its symbol is homogeneous of degree `D − p` and is the
 quadratic density symbol. -/
 theorem exponent_eq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) (p : ℝ)
     (hp : ∀ lam : ℝ, 0 < lam → ∀ h k,
-      R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x)))
-    (hK : ∃ y, R.K y ≠ 0) : p = (Module.finrank ℝ (W n) : ℝ) - 2 := by
+      R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x))) :
+    p = (Module.finrank ℝ (W n) : ℝ) - 2 := by
+  have hK := R.K_ne
   have hp' : ∀ lam : ℝ, 0 < lam →
       ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
         cplx R.D h g = ((lam ^ p : ℝ) : ℂ) * cplx R.D (fun v => h (lam • v)) (fun v => g (lam • v)) := by
@@ -854,14 +874,6 @@ theorem exponent_eq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique
   have := mul_right_cancel₀ hlog hl
   linarith
 
-/-- The Hessian symbol is not zero: the block carries a history. -/
-theorem K_ne : ∃ y, R.K y ≠ 0 := by
-  by_contra h
-  push Not at h
-  obtain ⟨a0, b0, hne⟩ := R.block_ne
-  apply hne
-  simp [blockSym, frameK, h, pair]
-
 /-- **Master theorem 4: «The scale-free primitive Hessian is the local Fierz–Pauli form»**
 (Corollary «The scale-free primitive Hessian», with Lemma «Relabelling-invariant analytic tensor
 symbol», Proposition «The analytic one-pole tangent is quadratic» and Theorem «Minimal spectral
@@ -879,7 +891,7 @@ theorem tensor_pole_master (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbo
   obtain ⟨cd, hcd, u, hu⟩ := R.degree_two hFFT hU
   obtain ⟨p, hp⟩ := R.toScaledRealization.D_scale
   exact ⟨cd, hcd, u, R.fp_coefficient_ne cd hcd u hu, hu, p, hp,
-    R.exponent_eq hFFT hU p hp R.K_ne⟩
+    R.exponent_eq hFFT hU p hp⟩
 
 end PrimitiveRealization
 
