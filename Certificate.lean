@@ -3880,3 +3880,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Winding.winding_lift_indep
 #print axioms QEG.PaperI.Winding.orbit_winding
 #print axioms QEG.PaperI.Winding.winding_scale_invariant
+#print axioms QEG.PaperI.PoleContent.dressed_zeros
+#print axioms QEG.PaperI.PoleContent.dressed_minimal_closure
