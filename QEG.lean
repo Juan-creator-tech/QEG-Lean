@@ -381,5 +381,9 @@ public import QEG.PaperI.Comparison
 public import QEG.PaperI.Rigidity
 public import QEG.PaperI.Geometry
 public import QEG.PaperI.Reciprocity
+public import QEG.PaperI.Spectral
+public import QEG.PaperI.Persistence
+public import QEG.PaperI.NewtonHooke
+public import QEG.PaperI.JointSelection
 
 @[expose] public section
