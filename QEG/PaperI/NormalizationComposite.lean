@@ -40,6 +40,17 @@ theorem bare_source_scalar_irreducible {n : ℕ} [NeZero n] {G : Type*}
   refine ⟨c, toEuclideanLin.injective ?_⟩
   rw [hcT, map_smul, toLpLin_one]
 
+/-- **Theorem «Carrier Newton–Hooke», (i), composed**: inertia and stiffness of the retained block
+are recorded endomorphisms symmetric for the comparison and commuting with the automorphisms of the
+irreducible block, hence real scalars (Schur), without a decomposition hypothesis. -/
+theorem newton_hooke_scalars {n : ℕ} [NeZero n] {G : Type*} (ρ : G → Matrix (Fin n) (Fin n) ℝ)
+    (hirr : ∀ U : Submodule ℝ (EuclideanSpace ℝ (Fin n)),
+      (∀ g, ∀ w ∈ U, (ρ g).toEuclideanLin w ∈ U) → U = ⊥ ∨ U = ⊤)
+    (Mm Km : Matrix (Fin n) (Fin n) ℝ) (hM : Mmᵀ = Mm) (hK : Kmᵀ = Km)
+    (hcM : ∀ g, ρ g * Mm = Mm * ρ g) (hcK : ∀ g, ρ g * Km = Km * ρ g) :
+    (∃ m : ℝ, Mm = m • 1) ∧ ∃ k : ℝ, Km = k • 1 :=
+  ⟨bare_source_scalar_irreducible ρ hirr Mm hM hcM, bare_source_scalar_irreducible ρ hirr Km hK hcK⟩
+
 /-- **Self-calibration from bareness**: the static reflexive identity, derived from bareness of
 preparation and reading, applied to the prepared state `ĥ⁻¹(c g) v` of the block. -/
 theorem self_calibration_from_bareness {n : ℕ} {Dst : Type*} (R : Set Dst)

@@ -48,4 +48,40 @@ theorem universal_green_tail (hWL : Cited.WeylLiouville) {K : Set (Fin 3 → ℝ
   filter_upwards [hae] with x hx hxR
   rw [hx]
   exact Tail.static_tail hS hρ hR hsupp z hz x hxR
+
+/-- **Proposition «Universal infrared static Green tail», from the static Euler–Lagrange
+equations**: the weak scalar equation is the combination of the variations of the static action in
+`φ` and in `τ` (`weak_scalar_equation`), so the tail follows from the field equations themselves. -/
+theorem universal_green_tail_EL (hWL : Cited.WeylLiouville) {K : Set (Fin 3 → ℝ)}
+    {S : (Fin 3 → ℝ) → Fin 3 → Fin 3 → ℝ} (hS : Tail.StaticStress K S) {ρ : (Fin 3 → ℝ) → ℝ}
+    (hρ : Continuous ρ) {R : ℝ} (hR : 0 < R)
+    (hsupp : ∀ x : Fin 3 → ℝ, R < ‖WithLp.toLp 2 x‖ → ρ x = 0 ∧ ∀ i, S x i i = 0)
+    {z : ℝ} (hz : 0 < z) {φ τ : EuclideanSpace ℝ (Fin 3) → ℝ} (hφ : LocallyIntegrable φ)
+    (hdec : ∃ C R' : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3), R' ≤ ‖x‖ → |φ x| ≤ C / ‖x‖)
+    (hEφ : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      z * (∫ x, τ x * lap f x) + (∫ x, ρ (WithLp.ofLp x) * f x) = 0)
+    (hEτ : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      -(1 / 2) * z * (∫ x, τ x * lap f x) + z * (∫ x, φ x * lap f x) +
+        (1 / 2) * (∫ x, (∑ i, S (WithLp.ofLp x) i i) * f x) = 0) :
+    ∀ᵐ x, 2 * R ≤ ‖x‖ →
+      |φ x - (∫ y, ρ y) / (8 * Real.pi * z * ‖x‖)| ≤
+        2 * R * (∫ y : EuclideanSpace ℝ (Fin 3), |ρ (WithLp.ofLp y) + ∑ i, S (WithLp.ofLp y) i i|) /
+          (8 * Real.pi * z * ‖x‖ ^ 2) := by
+  have h0 : Continuous fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y := PiLp.continuous_ofLp 2 _
+  have hsupp' : ∀ y : EuclideanSpace ℝ (Fin 3), R < ‖y‖ →
+      ρ (WithLp.ofLp y) = 0 ∧ ∑ i, S (WithLp.ofLp y) i i = 0 := by
+    intro y hy
+    have := hsupp (WithLp.ofLp y) (by simpa using hy)
+    exact ⟨this.1, by simp [this.2]⟩
+  have hcsρ : HasCompactSupport fun y : EuclideanSpace ℝ (Fin 3) => ρ (WithLp.ofLp y) :=
+    HasCompactSupport.intro (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) R)
+      (fun y hy => (hsupp' y (by simpa using hy)).1)
+  have hcsJ : HasCompactSupport fun y : EuclideanSpace ℝ (Fin 3) => ∑ i, S (WithLp.ofLp y) i i :=
+    HasCompactSupport.intro (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) R)
+      (fun y hy => (hsupp' y (by simpa using hy)).2)
+  have hJc : Continuous fun y : EuclideanSpace ℝ (Fin 3) => ∑ i, S (WithLp.ofLp y) i i :=
+    continuous_finsetSum _ fun i _ => ((hS.smooth i i).continuous).comp h0
+  refine universal_green_tail hWL hS hρ hR hsupp hz hφ hdec fun f hf hcs => ?_
+  exact weak_scalar_equation (hρ.comp h0) hcsρ hJc hcsJ hEφ hEτ f hf hcs
+
 end QEG.PaperI

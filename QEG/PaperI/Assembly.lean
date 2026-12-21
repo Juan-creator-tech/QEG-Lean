@@ -152,3 +152,46 @@ theorem joint_selection (hSO : Cited.SOConnected)
 end Joint
 
 end QEG.PaperI
+
+namespace QEG.PaperI
+
+/-- **Theorem «Primitive faithful character of a derived circle», composed**: the descent of the
+phase is derived from primitive congruence (`descent_from_congruence`) instead of assumed. -/
+theorem faithful_character_composed (hC : Cited.RealCharacters) {H : Type*} [Group H]
+    [MulAction H ℝ] (S : Stage H) {Astar : ℝ} (hA : 0 < Astar) (χ : ℝ → ℂ) (hχc : Continuous χ)
+    (hχm : ∀ a b, χ (a + b) = χ a * χ b) (hχu : ∀ a, ‖χ a‖ = 1) (hχ : InvariantFun S χ)
+    (g : H) (hg : g ∈ S.Aut) (hgA : ∀ a : ℝ, g • a = a + Astar)
+    (hfaith : ∀ a, χ a = 1 → ∃ m : ℤ, a = m * Astar) :
+    ∃ n : ℤ, (n = 1 ∨ n = -1) ∧
+      ∀ a, χ a = Complex.exp (2 * Real.pi * Complex.I * ((n * a / Astar : ℝ) : ℂ)) :=
+  faithful_character hC hA χ hχc hχm hχu (descent_from_congruence S χ hχ g hg Astar hgA) hfaith
+
+end QEG.PaperI
+
+namespace QEG.PaperI
+
+open Matrix
+
+/-- **Odd terms of a constructed symbol vanish**: evenness is derived from naturality under the
+isometry `−1` (`symbol_even_from_minus_one`). -/
+theorem symbol_odd_zero_constructed {m : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
+    (Φ : LinearMap.BilinForm ℝ (Fin m → ℝ) → (Fin m → ℝ) → W)
+    (hΦ : ∀ (g : (Fin m → ℝ) ≃ₗ[ℝ] (Fin m → ℝ)) (G' : LinearMap.BilinForm ℝ (Fin m → ℝ)) k,
+      Φ (G'.compl₁₂ (g : (Fin m → ℝ) →ₗ[ℝ] (Fin m → ℝ)) (g : (Fin m → ℝ) →ₗ[ℝ] (Fin m → ℝ))) k =
+        Φ G' (g k))
+    (G : LinearMap.BilinForm ℝ (Fin m → ℝ)) (n : ℕ) (hodd : Odd n)
+    (hhom : ∀ (t : ℝ) k, Φ G (t • k) = t ^ n • Φ G k) (k : Fin m → ℝ) :
+    (2 : ℝ) • Φ G k = 0 :=
+  symbol_odd_zero (Φ G) n hodd hhom (fun k => symbol_even_from_minus_one Φ hΦ G k) k
+
+/-- **Primitive readouts factor through the Gram data, composed**: the invariance of a readout
+constructed from the comparison is derived (`readout_invariant_from_construction`). -/
+theorem readout_factors_constructed (hW : Cited.Witt) {n r : ℕ} (G : Matrix (Fin n) (Fin n) ℝ)
+    (hGs : Gᵀ = G) (hG : G.det ≠ 0) (Ψ : Matrix (Fin n) (Fin n) ℝ → (Fin r → Fin n → ℝ) → ℝ)
+    (hΨ : ∀ A G' u, Ψ (Aᵀ * G' * A) u = Ψ G' (fun i => A *ᵥ u i))
+    (u w : Fin r → Fin n → ℝ) (hrel : ∀ c : Fin r → ℝ, ∑ i, c i • u i = 0 ↔ ∑ i, c i • w i = 0)
+    (hgram : ∀ i j, u i ⬝ᵥ (G *ᵥ u j) = w i ⬝ᵥ (G *ᵥ w j)) : Ψ G u = Ψ G w :=
+  readout_factors hW G hGs hG (Ψ G)
+    (fun A hA u => readout_invariant_from_construction Ψ hΨ G A hA u) u w hrel hgram
+
+end QEG.PaperI

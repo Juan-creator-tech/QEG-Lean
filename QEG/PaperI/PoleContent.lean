@@ -141,4 +141,11 @@ theorem minimal_spectral_closure_general (hODE : Cited.ConstantCoefficientDimens
     conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hdeg.le]
     rw [map_neg, sub_neg_eq_add, mul_add, ← C_mul, mul_div_cancel₀ _ hc1]
 
+/-- **Prop. «Pole counting reduces a polynomial higher-derivative response to second order»,
+composed with the general closure**: a scalar symbol `p(ω²)` that is primitive unmarked among all
+real symbols is affine, so the local polynomial normal form is second order. -/
+theorem ostrogradsky_general (hODE : Cited.ConstantCoefficientDimension) {Φ : Sym}
+    (hΦ : (genGrading hODE).PrimitiveUnmarked Φ) : Φ.1.natDegree = 1 :=
+  (minimal_spectral_closure_general hODE hΦ).1
+
 end QEG.PaperI.PoleContent
