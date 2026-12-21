@@ -393,6 +393,7 @@ public import QEG.PaperI.Locality
 public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.FinitePolynomial
 public import QEG.PaperI.Model
+public import QEG.PaperI.Return
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
