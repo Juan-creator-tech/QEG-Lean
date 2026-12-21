@@ -3876,3 +3876,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.taylor_term_invariant
 #print axioms QEG.PaperI.isotypic_commutant
 #print axioms QEG.PaperI.isotypic_kernel_iff
+#print axioms QEG.PaperI.Winding.lift_unique
+#print axioms QEG.PaperI.Winding.winding_lift_indep
+#print axioms QEG.PaperI.Winding.orbit_winding
+#print axioms QEG.PaperI.Winding.winding_scale_invariant

@@ -416,6 +416,7 @@ public import QEG.PaperI.StaticAction
 public import QEG.PaperI.ChargeConservation
 public import QEG.PaperI.TaylorInvariance
 public import QEG.PaperI.IsotypicBlock
+public import QEG.PaperI.Winding
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
 public import QEG.PaperI.Gluing
