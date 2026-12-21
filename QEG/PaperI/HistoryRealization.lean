@@ -296,6 +296,56 @@ noncomputable def eucl : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace �
     (fun _ _ _ => by simp; ring) (fun _ _ _ => by simp; ring)
     (fun _ _ _ => by simp; ring) (fun _ _ _ => by simp; ring)
 
+/-- A Lorentz transformation of an indefinite plane with unit determinant is a boost:
+`Λ₀₀ = Λ₁₁`, `Λ₀₁ = Λ₁₀`. -/
+theorem boost_form (Λ : Matrix (Fin 2) (Fin 2) ℝ)
+    (hΛ : Λᵀ * !![1, 0; 0, -1] * Λ = !![1, 0; 0, -1]) (hd : Λ.det = 1) :
+    Λ 0 0 = Λ 1 1 ∧ Λ 0 1 = Λ 1 0 := by
+  have e00 := congrFun (congrFun hΛ 0) 0
+  have e01 := congrFun (congrFun hΛ 0) 1
+  have e11 := congrFun (congrFun hΛ 1) 1
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e11
+  rw [Matrix.det_fin_two] at hd
+  exact ⟨by linear_combination (-Λ 0 0) * hd + Λ 1 1 * e00 - Λ 1 0 * e01,
+    by linear_combination (-Λ 0 1) * hd + Λ 1 1 * e01 - Λ 1 0 * e11⟩
+
+/-- **On an indefinite transverse plane the TT block is reducible**: the null line spanned by
+`v vᵀ`, `v = (1, 1)`, is a nonzero proper subspace of the traceless symmetric tensors of
+`η = s diag(1, −1)` invariant under every `Λ` with `Λᵀ η Λ = η`, `det Λ = 1`. -/
+theorem indefinite_tt_reducible (s : ℝ) (hs : s ≠ 0) :
+    let η : Matrix (Fin 2) (Fin 2) ℝ := !![s, 0; 0, -s]
+    let U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ) := ℝ ∙ !![1, 1; 1, 1]
+    (∀ h ∈ U, hᵀ = h ∧ (η * h).trace = 0) ∧
+    (∀ Λ : Matrix (Fin 2) (Fin 2) ℝ, Λᵀ * η * Λ = η → Λ.det = 1 → ∀ h ∈ U, Λ * h * Λᵀ ∈ U) ∧
+    U ≠ ⊥ ∧ ∃ h : Matrix (Fin 2) (Fin 2) ℝ, hᵀ = h ∧ (η * h).trace = 0 ∧ h ∉ U := by
+  intro η U
+  refine ⟨fun h hh => ?_, fun Λ hΛ hd h hh => ?_, ?_, ⟨1, by simp, ?_, ?_⟩⟩
+  · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hh
+    refine ⟨?_, ?_⟩
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
+    · simp [η, Matrix.trace, Fin.sum_univ_two, Matrix.mul_apply]
+  · have hΛ' : Λᵀ * !![1, 0; 0, -1] * Λ = !![1, 0; 0, -1] := by
+      have e : η = s • !![(1 : ℝ), 0; 0, -1] := by ext i j; fin_cases i <;> fin_cases j <;> simp [η]
+      rw [e, Matrix.mul_smul, Matrix.smul_mul] at hΛ
+      exact smul_right_injective _ hs hΛ
+    obtain ⟨h1, h2⟩ := boost_form Λ hΛ' hd
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hh
+    refine Submodule.mem_span_singleton.mpr ⟨c * (Λ 0 0 + Λ 0 1) ^ 2, ?_⟩
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, h1, h2] <;> ring
+  · intro h0
+    have : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ) ∈ U := Submodule.mem_span_singleton_self _
+    rw [h0, Submodule.mem_bot] at this
+    have := congrFun (congrFun this 0) 0
+    simp at this
+  · simp [η, Matrix.trace, Fin.sum_univ_two]
+  · intro h1
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h1
+    have e01 := congrFun (congrFun hc 0) 1
+    have e00 := congrFun (congrFun hc 0) 0
+    simp at e01 e00
+    rw [e01] at e00; simp at e00
+
 /-- **Mode data: the history clause read on one mode block** (Proposition «Formal content of the
 reflexive clause», history return, on the block `W_ξ` of Definition «pole content» marked by `ds`
 and `ξ`): a sign frame adapted to `ds = s₀ e⁰` and `ξ = t₀ e¹` with two transverse directions of
@@ -313,7 +363,16 @@ structure ModeData (ds ξ : Idx n → ℝ) where
   A : Fin n
   B : Fin n
   hAB : A ≠ B
-  σ_AB : σ (.inr A) = σ (.inr B)
+  /-- The pole content of the mode is one irreducible block (multiplicity one) under the
+  stabilizer of `ds` and `ξ`: the transverse plane with its comparison `η = diag(σ_A, σ_B)`, acting
+  on its traceless symmetric tensors by `h ↦ Λ h Λᵀ`. -/
+  irr : ∀ U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ),
+    (∀ h ∈ U, hᵀ = h ∧ (!![σ (.inr A), 0; 0, σ (.inr B)] * h).trace = 0) →
+    (∀ Λ : Matrix (Fin 2) (Fin 2) ℝ,
+      Λᵀ * !![σ (.inr A), 0; 0, σ (.inr B)] * Λ = !![σ (.inr A), 0; 0, σ (.inr B)] →
+      Λ.det = 1 → ∀ h ∈ U, Λ * h * Λᵀ ∈ U) →
+    U = ⊥ ∨ ∀ h : Matrix (Fin 2) (Fin 2) ℝ, hᵀ = h →
+      (!![σ (.inr A), 0; 0, σ (.inr B)] * h).trace = 0 → h ∈ U
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
@@ -335,6 +394,21 @@ theorem Gb_apply (x y : Idx n → ℝ) : R.Gb x y = x ⬝ᵥ (R.G⁻¹ *ᵥ y) :
 namespace ModeData
 
 variable {R} {ds ξ : Idx n → ℝ} (md : R.ModeData ds ξ)
+
+/-- **The two transverse directions of the mode have equal sign**, from the irreducibility of its
+block: on an indefinite transverse plane the block would be reducible. -/
+theorem σ_AB : md.σ (.inr md.A) = md.σ (.inr md.B) := by
+  by_contra hne
+  have hopp : md.σ (.inr md.B) = -md.σ (.inr md.A) := by
+    rcases md.σ_sign (.inr md.A) with h1 | h1 <;> rcases md.σ_sign (.inr md.B) with h2 | h2 <;>
+      rw [h1, h2] at hne ⊢ <;> first | exact absurd rfl hne | norm_num
+  have hs : md.σ (.inr md.A) ≠ 0 := by
+    rcases md.σ_sign (.inr md.A) with h1 | h1 <;> rw [h1] <;> norm_num
+  obtain ⟨hTT, hinv, hne0, h, hhs, hht, hhU⟩ := indefinite_tt_reducible (md.σ (.inr md.A)) hs
+  rw [← hopp] at hTT hinv hht
+  rcases md.irr _ hTT hinv with h0 | hall
+  · exact hne0 h0
+  · exact hhU (hall h hhs hht)
 
 theorem a_eq : R.Gb ds ds = md.σ (.inl 0) * md.s0 ^ 2 := by
   rw [Gb_apply]

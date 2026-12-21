@@ -3807,3 +3807,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.ScaledRealization.action_dilation
 #print axioms QEG.PaperI.paperI_master_full
 #print axioms QEG.PaperI.FieldFock.dilation_frame_instance
+#print axioms QEG.PaperI.PrimitiveRealization.ModeData.σ_AB
+#print axioms QEG.PaperI.PrimitiveRealization.indefinite_tt_reducible
