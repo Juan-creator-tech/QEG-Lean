@@ -295,6 +295,25 @@ open Block Density Polynomial
 variable {n : ℕ}
 local notation "W" n => EuclideanSpace ℝ (Idx n)
 
+/-- **Two transverse directions of equal sign** (pigeonhole): in a sign frame with at least three
+transverse directions, two of them carry the same sign. This is the existence of the choice
+`A`, `B`, `σ_AB` of `PrimitiveRealization`. -/
+theorem exists_equal_sign_pair {n : ℕ} (hn : 3 ≤ n) (σ : Idx n → ℝ)
+    (hσ : ∀ μ, σ μ = 1 ∨ σ μ = -1) :
+    ∃ A B : Fin n, A ≠ B ∧ σ (.inr A) = σ (.inr B) := by
+  let a : Fin n := ⟨0, by omega⟩
+  let b : Fin n := ⟨1, by omega⟩
+  let c : Fin n := ⟨2, by omega⟩
+  have hab : a ≠ b := by simp [a, b, Fin.ext_iff]
+  have hac : a ≠ c := by simp [a, c, Fin.ext_iff]
+  have hbc : b ≠ c := by simp [b, c, Fin.ext_iff]
+  rcases hσ (.inr a) with h1 | h1 <;> rcases hσ (.inr b) with h2 | h2 <;>
+    rcases hσ (.inr c) with h3 | h3
+  all_goals first
+    | exact ⟨a, b, hab, h1.trans h2.symm⟩
+    | exact ⟨a, c, hac, h1.trans h3.symm⟩
+    | exact ⟨b, c, hbc, h2.trans h3.symm⟩
+
 /-- **The primitive block of an analytic flat realization** (`n ≥ 2` transverse directions).
 The block is read in a sign frame `F` of the carrier comparison, `Fᵀ G F = diag(σ)` with
 `σ = ±1` (such a frame exists for every nondegenerate symmetric `G`, `exists_sign_frame`; the

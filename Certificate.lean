@@ -3788,3 +3788,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
 #print axioms QEG.PaperI.JointRealization.dimension_four
 #print axioms QEG.PaperI.dewitt_from_bareness
+#print axioms QEG.PaperI.tt_return_exists_two
+#print axioms QEG.PaperI.exists_equal_sign_pair

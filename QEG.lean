@@ -441,6 +441,7 @@ public import QEG.PaperI.CensusSpaces
 public import QEG.PaperI.ProjectorSpectral
 public import QEG.PaperI.FPUniqueGeneral
 public import QEG.PaperI.HistoryRealization
+public import QEG.PaperI.JointConverse
 public import QEG.PaperI.FieldVacuumComposed
 public import QEG.PaperI.HeisenbergSchrodinger
 public import QEG.PaperI.GreenTail
