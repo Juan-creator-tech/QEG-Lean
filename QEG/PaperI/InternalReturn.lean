@@ -129,4 +129,87 @@ theorem internal_return_nontrivial (hRC : Cited.RealCharacters) (ρ : Rep Ω H)
   refine ⟨lam⁻¹, inv_ne_zero hlam0, fun A => ?_⟩
   rw [hlam, div_inv_eq_mul, mul_comm A lam]
 
+/-! ## The Heisenberg group of the Cauchy space -/
+
+/-- The Heisenberg product `(x, A)(y, B) = (x + y, A + B + ½ Ω(x, y))`. -/
+noncomputable def hmul (Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ) (a b : Z × ℝ) : Z × ℝ :=
+  (a.1 + b.1, a.2 + b.2 + (1 / 2) * Ω a.1 b.1)
+
+/-- **The group law is associative** (the cocycle identity of a bilinear form). -/
+theorem hmul_assoc (a b c : Z × ℝ) : hmul Ω (hmul Ω a b) c = hmul Ω a (hmul Ω b c) := by
+  simp only [hmul, map_add, LinearMap.add_apply, Prod.mk.injEq]
+  exact ⟨add_assoc _ _ _, by ring⟩
+
+theorem hmul_one (a : Z × ℝ) : hmul Ω a (0, 0) = a ∧ hmul Ω (0, 0) a = a := by
+  simp [hmul]
+
+theorem hmul_inv (hanti : ∀ x y, Ω y x = -Ω x y) (a : Z × ℝ) :
+    hmul Ω a (-a.1, -a.2) = (0, 0) := by
+  have h0 : Ω a.1 a.1 = 0 := by have := hanti a.1 a.1; linarith
+  simp [hmul, h0]
+
+/-- **The centre is the action line** when `Ω` is nondegenerate: `(z, C)` commutes with every
+element exactly when `z = 0`. -/
+theorem centre_action_line (hanti : ∀ x y, Ω y x = -Ω x y) (hnd : ∀ x, (∀ y, Ω x y = 0) → x = 0)
+    (z : Z) (C : ℝ) : (∀ b : Z × ℝ, hmul Ω (z, C) b = hmul Ω b (z, C)) ↔ z = 0 := by
+  constructor
+  · intro h
+    apply hnd
+    intro y
+    have := congrArg Prod.snd (h (y, 0))
+    simp only [hmul, add_zero, zero_add] at this
+    rw [hanti z y] at this
+    linarith
+  · rintro rfl b
+    simp [hmul, add_comm]
+
+/-- **Restriction to a symplectic subspace** (a helicity plane) is a subgroup with the same centre
+coordinate. -/
+theorem hmul_restrict (Γ : Submodule ℝ Z) (a b : Z × ℝ) (ha : a.1 ∈ Γ) (hb : b.1 ∈ Γ) :
+    (hmul Ω a b).1 ∈ Γ ∧ (hmul Ω a b).2 = a.2 + b.2 + (1 / 2) * Ω a.1 b.1 :=
+  ⟨Γ.add_mem ha hb, rfl⟩
+
+/-- The pullback of a representation by a symplectic map. -/
+def Rep.comp (ρ : Rep Ω H) (S : Z ≃ₗ[ℝ] Z) (hS : ∀ x y, Ω (S x) (S y) = Ω x y) : Rep Ω H where
+  π x A := ρ.π (S x) A
+  mul x A y B := by rw [ρ.mul, map_add, hS]
+  unit x A := ρ.unit _ _
+  χ := ρ.χ
+  central A := by rw [map_zero, ρ.central]
+  faithful x y h := S.injective (ρ.faithful _ _ h)
+
+/-- Irreducibility: no closed invariant subspace other than `⊥` and `⊤`. -/
+def Rep.Irreducible (ρ : Rep Ω H) : Prop :=
+  ∀ K : Submodule ℂ H, IsClosed (K : Set H) → (∀ x A, ∀ v ∈ K, ρ.π x A v ∈ K) → K = ⊥ ∨ K = ⊤
+
+/-- **The Stone–von Neumann theorem** (cited): on a finite-dimensional symplectic space, two
+irreducible strongly continuous representations with the same nontrivial central character are
+unitarily equivalent. -/
+def Cited.StoneVonNeumann (Z : Type*) [NormedAddCommGroup Z] [NormedSpace ℝ Z] [FiniteDimensional ℝ Z]
+    (Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ) (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] : Prop :=
+  ∀ ρ ρ' : Rep Ω H, ρ.Irreducible → ρ'.Irreducible →
+    (∀ v, Continuous fun x : Z => ρ.π x 0 v) → (∀ v, Continuous fun x : Z => ρ'.π x 0 v) →
+    ρ.χ = ρ'.χ → (∃ A, ρ.χ A ≠ 1) →
+    ∃ U : H →L[ℂ] H, U ∈ unitary (H →L[ℂ] H) ∧ ∀ x A, U * ρ.π x A = ρ'.π x A * U
+
+/-- **Theorem «Carrier Heisenberg extension», (iv): symplectic covariance.** Every symplectic map
+is implemented by a unitary: the pulled-back representation has the same central character and is
+irreducible, so Stone–von Neumann gives the implementer. -/
+theorem symplectic_implemented {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+    [FiniteDimensional ℝ Z] {Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ} (hSvN : Cited.StoneVonNeumann Z Ω H)
+    (ρ : Rep Ω H) (hirr : ρ.Irreducible) (hcont : ∀ v, Continuous fun x : Z => ρ.π x 0 v)
+    (hχ : ∃ A, ρ.χ A ≠ 1) (S : Z ≃ₗ[ℝ] Z) (hS : ∀ x y, Ω (S x) (S y) = Ω x y) :
+    ∃ U : H →L[ℂ] H, U ∈ unitary (H →L[ℂ] H) ∧ ∀ x, U * ρ.π x 0 * star U = ρ.π (S x) 0 := by
+  have hirr' : (ρ.comp S hS).Irreducible := fun K hK hinv => hirr K hK fun x A v hv => by
+    have := hinv (S.symm x) A v hv
+    simpa [Rep.comp] using this
+  have hcont' : ∀ v, Continuous fun x : Z => (ρ.comp S hS).π x 0 v := fun v =>
+    (hcont v).comp (LinearMap.continuous_of_finiteDimensional S.toLinearMap)
+  obtain ⟨U, hU, hUπ⟩ := hSvN ρ (ρ.comp S hS) hirr hirr' hcont hcont' rfl hχ
+  refine ⟨U, hU, fun x => ?_⟩
+  have := hUπ x 0
+  simp only [Rep.comp] at this
+  rw [this, mul_assoc, Unitary.mul_star_self_of_mem hU, mul_one]
+
 end QEG.PaperI.Heisenberg
