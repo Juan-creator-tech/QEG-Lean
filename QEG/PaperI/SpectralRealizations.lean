@@ -84,6 +84,52 @@ theorem ostrogradsky_from_closure_general (hODE : QEG.PaperI.Cited.ConstantCoeff
     (hΦ : (QEG.PaperI.PoleContent.genGrading hODE).PrimitiveUnmarked Φ) : Φ.1.natDegree = 1 :=
   (QEG.PaperI.PoleContent.minimal_spectral_closure_general hODE hΦ).1
 
+/-- **Proposition «Pole counting reduces to second order», composed** (S10). On an irreducible block
+the symmetric coefficients `A_k` of `P(ω) = Σ (−1)^k ω^{2k} A_k` commuting with the representation
+are scalars (`symbol_scalar`), so `P(ω) = p(ω²) I`; when the reduced scalar symbol `p` is primitive
+unmarked (minimal spectral closure), `p = a(X − z₁)` and `P(ω) = a(ω² − z₁) I`: the local normal form
+is second order. -/
+theorem pole_counting_second_order (hODE : QEG.PaperI.Cited.ConstantCoefficientDimension)
+    {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+    [FiniteDimensional ℝ W] [Nontrivial W] {G : Type*} (ρ : G → W →ₗ[ℝ] W)
+    (hirr : ∀ U : Submodule ℝ W, (∀ g, ∀ w ∈ U, ρ g w ∈ U) → U = ⊥ ∨ U = ⊤)
+    {n : ℕ} (A : Fin (n + 1) → W →ₗ[ℝ] W) (hA : ∀ k, (A k).IsSymmetric)
+    (hcomm : ∀ k g, ρ g ∘ₗ A k = A k ∘ₗ ρ g) (hne : ∃ k, A k ≠ 0)
+    (hprim : ∀ (p : ℝ[X]) (hp : p ≠ 0),
+      (∀ ω : ℝ, ∑ k : Fin (n + 1), ((-1) ^ (k : ℕ) * ω ^ (2 * (k : ℕ))) • A k =
+        p.eval (ω ^ 2) • LinearMap.id) →
+      (QEG.PaperI.PoleContent.genGrading hODE).PrimitiveUnmarked ⟨p, hp⟩) :
+    ∃ c z₁ : ℝ, c ≠ 0 ∧ ∀ ω : ℝ,
+      ∑ k : Fin (n + 1), ((-1) ^ (k : ℕ) * ω ^ (2 * (k : ℕ))) • A k =
+        (c * (ω ^ 2 - z₁)) • LinearMap.id := by
+  choose a ha using fun k => symmetric_commutant_scalar ρ hirr (A k) (hA k) (hcomm k)
+  set p : ℝ[X] := ∑ k : Fin (n + 1), C ((-1) ^ (k : ℕ) * a k) * X ^ (k : ℕ)
+  have hP : ∀ ω : ℝ, ∑ k : Fin (n + 1), ((-1) ^ (k : ℕ) * ω ^ (2 * (k : ℕ))) • A k =
+      p.eval (ω ^ 2) • LinearMap.id := by
+    intro ω
+    simp only [p, Polynomial.eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, ha, smul_smul]
+    rw [Finset.sum_smul]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    congr 1; rw [← pow_mul]; ring
+  have hp : p ≠ 0 := by
+    obtain ⟨k, hk⟩ := hne
+    have hak : a k ≠ 0 := by
+      intro h0; apply hk; rw [ha k, h0, zero_smul]
+    intro h0
+    have hc := congrArg (fun q : ℝ[X] => q.coeff (k : ℕ)) h0
+    simp only [p, Polynomial.finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at hc
+    rw [Finset.sum_eq_single k (fun j _ hj => by
+      rw [ite_eq_right_iff]; intro h; exact absurd (Fin.ext h.symm) hj) (by simp)] at hc
+    simp only [if_true] at hc
+    have : ((-1 : ℝ) ^ (k : ℕ)) ≠ 0 := pow_ne_zero _ (by norm_num)
+    exact hak ((mul_eq_zero.mp hc).resolve_left this)
+  obtain ⟨-, c, z₁, hc, hpe⟩ :=
+    QEG.PaperI.PoleContent.minimal_spectral_closure_general hODE (hprim p hp hP)
+  refine ⟨c, z₁, hc, fun ω => ?_⟩
+  rw [hP ω]
+  simp only at hpe
+  rw [hpe]; simp
+
 /-- **An invertible factor changes neither kernels nor nullities.** -/
 theorem ker_mul_invertible {V : Type*} [AddCommGroup V] [Module ℝ V] (Z H : V →ₗ[ℝ] V)
     (hZ : Function.Injective Z) : LinearMap.ker (Z ∘ₗ H) = LinearMap.ker H := by

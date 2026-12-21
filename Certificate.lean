@@ -3868,3 +3868,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldFock.dilation_covariance_flow
 #print axioms QEG.PaperI.stabilizer_of_spatial
 #print axioms QEG.PaperI.frame_group
+#print axioms QEG.PaperI.SpecReal.pole_counting_second_order
+#print axioms QEG.PaperI.piQEG_kernel_span
+#print axioms QEG.PaperI.piQEG_kernel_independent

@@ -199,4 +199,22 @@ theorem rank_one_active_scaling (lt ls : ℝ)
   have hpm1 : pm = 1 := by omega
   exact ⟨h1, hs, hμ, hpm1, fun a b c => by rw [hpm1]; ring⟩
 
+/-- **The kernel of `π_QEG`** (Theorem «Rank-one active scaling»): the laboratory dimensions
+`L^a T^b M^c` of degree zero, `a + b + c = 0`, are exactly the integer combinations of a velocity
+`LT⁻¹ = (1, −1, 0)` and a length per unit mass `LM⁻¹ = (1, 0, −1)`; the two are independent, so the
+kernel has rank two. -/
+theorem piQEG_kernel_span (a b c : ℤ) :
+    a + b + c = 0 ↔ ∃ x y : ℤ, (a, b, c) = (x + y, -x, -y) := by
+  constructor
+  · intro h; exact ⟨-b, -c, by ext <;> simp <;> omega⟩
+  · rintro ⟨x, y, h⟩
+    simp only [Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    ring
+
+theorem piQEG_kernel_independent (x y : ℤ) (h : (x + y, -x, -y) = ((0 : ℤ), (0 : ℤ), (0 : ℤ))) :
+    x = 0 ∧ y = 0 := by
+  simp only [Prod.mk.injEq] at h
+  omega
+
 end QEG.PaperI
