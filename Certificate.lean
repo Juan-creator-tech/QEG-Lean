@@ -3829,3 +3829,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.spatial_stabilizer
 #print axioms QEG.PaperI.JointRealization.stiffness_ratio_pos
 #print axioms QEG.PaperI.nondegenerate_orbit_open
+#print axioms QEG.Fock.comm_pow
+#print axioms QEG.Fock.lower_vac
+#print axioms QEG.Fock.number_eigen
+#print axioms QEG.Fock.fock_ne
+#print axioms QEG.Fock.two_mode_eigen
+#print axioms QEG.Fock.g_ccr
+#print axioms QEG.Fock.gQ_comm
+#print axioms QEG.Fock.gP_comm
+#print axioms QEG.Fock.frequency_action_spectrum
+#print axioms QEG.Fock.one_mode_spectrum
+#print axioms QEG.Fock.full_turn_on_spectrum
+#print axioms QEG.Fock.least_eigenvalue
