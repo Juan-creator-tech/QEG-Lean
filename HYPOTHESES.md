@@ -109,6 +109,8 @@ and reuses its proof: Paper V `bose_series`, `bose_integral`, `moment_three`,
 `PaperII.Jacobi`, and the Feshbach series of `PaperV.RGInputs` is that of `Gravity.FeshbachSeries`.
 In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last statement of the list that was still proved twice.
 
+| 2.06.0 | `hret` (`𝕂 = κ 𝕂̂`, the bare return reads the same datum) | `common_modulus_from_return` | selector clause: no physical observable distinguishes the returned reading from the recorded datum, so they are equal (`same_reading`, `bare_return_identity`, `common_modulus_bare`, master clause 5) |
+
 ## Correction (v2.05.0): invariance on the field strengths
 
 In v2.03.0–v2.04.0 the hypothesis of `lorentz_phase_quadratic` (and of the theorems built on it in

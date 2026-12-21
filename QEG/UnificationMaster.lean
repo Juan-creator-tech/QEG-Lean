@@ -42,8 +42,8 @@ from the data of their statements. No axiom is declared.
    the monomials `R` and `f f`; the cosmological coefficient is forced to zero; no Lorentz invariant
    is linear in `f` or `∇f`; with Weyl's theorem the linear curvature invariants are multiples of
    `R`; the quadratic invariants of `f` are `f²` and `ff̃`.
-7. **One modulus** (clause 5): the carrier form is `κ K̂` by the bare return of a previous
-   manuscript, and its tensor and phase blocks carry the same `κ`; the mixed metric–phase Hessian
+7. **One modulus** (clause 5): the carrier form is `κ K̂` because the bare return reads the
+   same datum, by the selector clause of the principle, and its tensor and phase blocks carry the same `κ`; the mixed metric–phase Hessian
    of `S₀(G) + S₂(G, a)` vanishes at `f = 0` (clause 17).
 8. **Field equations** (clauses 6–9). Maxwell on a general metric and conservation of the
    current; linearized Einstein, with the phase stress as source; the Hilbert source is the phase
@@ -86,10 +86,13 @@ theorem unification_master :
     (∀ (X ι G P : Type) [AddGroup G] [AddTorsor G P] (σ : ι → X → P) (i j k : ι) (x : X),
       transition (G := G) σ j k x + transition σ i j x = transition σ i k x) ∧
     (∀ (A : Type) [CommGroup A] (φ : Lorentz.LorH →* A), ∀ g : Lorentz.LorH, φ g = 1) ∧
-    -- 5. one modulus for the tensor and phase blocks, from the carrier form `κ K̂` given by the
-    -- bare return (a previous manuscript of the author, Prop. 6.3)
-    (∀ (V W₁ W₂ : Type) [AddCommGroup V] [Module ℝ V] [AddCommGroup W₁] [Module ℝ W₁]
-      [AddCommGroup W₂] [Module ℝ W₂] (h g : V ≃ₗ[ℝ] V) (κ : ℝ), (∀ v, h.symm (κ • g v) = v) →
+    -- 5. one modulus for the tensor and phase blocks: the bare return reads the same datum by the
+    -- selector clause (no physical observable distinguishes the returned reading from the
+    -- recorded datum), so the carrier form is `κ K̂`
+    (∀ (G : Type) [Group G] (S : Stage G) (V W₁ W₂ : Type) [AddCommGroup V] [Module ℝ V]
+      [MulAction G V] [AddCommGroup W₁] [Module ℝ W₁]
+      [AddCommGroup W₂] [Module ℝ W₂] (h g : V ≃ₗ[ℝ] V) (κ : ℝ), (∀ v : V, Physical S v) →
+      (∀ v, ∀ o : V → Prop, InvariantFun S o → (o (h.symm (κ • g v)) ↔ o v)) →
       ∀ (P : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (ιT : W₁ →ₗ[ℝ] V) (ιP : W₂ →ₗ[ℝ] V),
       (P.comp h.toLinearMap).compl₁₂ ιT ιT = κ • (P.comp g.toLinearMap).compl₁₂ ιT ιT ∧
       (P.comp h.toLinearMap).compl₁₂ ιP ιP = κ • (P.comp g.toLinearMap).compl₁₂ ιP ιP ∧
@@ -346,7 +349,8 @@ theorem unification_master :
    fun _ _ _ _ _ hg o => no_recorded_origin hg o,
    fun _ _ _ _ _ _ σ i j k x => transition_cocycle σ i j k x,
    fun _ _ φ => Lorentz.lorentz_char_trivial_subgroup φ,
-   fun _ _ _ _ _ _ _ _ _ h g κ hret P ιT ιP => common_modulus_from_return h g κ hret P ιT ιP,
+   fun _ _ S _ _ _ _ _ _ _ _ _ _ h g κ hrec hbare P ιT ιP =>
+     common_modulus_bare S h g κ hrec hbare P ιT ιP,
    fun hs hW hWs ha hJ => curved_maxwell_iff hs hW hWs ha hJ,
    fun hs hW ha hmax x => curved_maxwell_current hs hW ha hmax x,
    fun hg F hF hanti ν x => hg.covariant_divergence_antisymm F hF hanti ν x,

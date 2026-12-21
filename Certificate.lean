@@ -3047,3 +3047,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Joint.radiative_joint_carrier
 #print axioms QEG.Unification.frame_transport
 #print axioms QEG.unification_master
+#print axioms QEG.Unification.bare_return_identity
+#print axioms QEG.Unification.common_modulus_bare

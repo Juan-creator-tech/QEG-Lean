@@ -1322,3 +1322,9 @@ The module-by-module map of the chains is `CHAINS.md`.
 |---|---|
 | Theorem 4.3 with the Maxwell coefficient nonzero from the common modulus | `Joint.radiative_joint_carrier`, `q33_ne_zero`, `modulus_ne_zero`; master clause 23 |
 | the frame density in coordinates | `frame_transport`, `frame_density_coordinates` |
+
+## Gravity–electromagnetism paper (v2.06.0)
+
+| Paper | Lean |
+|---|---|
+| Theorem 5.1: one modulus, with the bare return derived from the selector clause | `bare_return_identity`, `common_modulus_bare` (`Unification/BareReturn`); master clause 5 |
