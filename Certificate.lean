@@ -3816,3 +3816,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.JointRealization.census
 #print axioms QEG.Fock.schrodinger_ccr
 #print axioms QEG.Fock.schrodinger_tt_fock
+#print axioms QEG.PaperI.grade_nonisolated
+#print axioms QEG.PaperI.ComparisonOperation.degree_two

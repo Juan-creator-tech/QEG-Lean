@@ -147,12 +147,12 @@ def symPoly {n r : ℕ} (v : Sym (Fin n) r → ℝ) (x : Fin n → ℝ) : ℝ :=
 
 /-- **Lemma «Moduli rigidity», (ii), general case** (Sard's theorem and Rosenlicht's theorem,
 cited): when `n² < C(n+r−1, r) = dim Sym^r V*`, there is a rational function of the coefficients,
-continuous and nowhere locally constant on a nonempty open set of forms, invariant under every
-change of chart `P ↦ P ∘ g`, `g ∈ GL(V)`. -/
+continuous and nowhere locally constant on a nonempty Zariski-open set of forms (hence open and
+dense), invariant under every change of chart `P ↦ P ∘ g`, `g ∈ GL(V)`. -/
 def Cited.RosenlichtCoupling : Prop :=
   ∀ n r : ℕ, 2 ≤ n → 4 ≤ r → n ^ 2 < (n + r - 1).choose r →
     ∃ (c : (Sym (Fin n) r → ℝ) → ℝ) (U : Set (Sym (Fin n) r → ℝ)),
-      IsOpen U ∧ U.Nonempty ∧ ContinuousOn c U ∧ (∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v) ∧
+      IsOpen U ∧ Dense U ∧ ContinuousOn c U ∧ (∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v) ∧
       ∀ g : Matrix (Fin n) (Fin n) ℝ, g.det ≠ 0 → ∀ v ∈ U, ∀ w ∈ U,
         (∀ x : Fin n → ℝ, symPoly w x = symPoly v (g.mulVec x)) → c w = c v
 
@@ -174,9 +174,36 @@ theorem level_dimension (n r : ℕ) (hn : 2 ≤ n) (hr : 4 ≤ r) : n ^ 2 < (n +
 the forms of degree `r`, nowhere locally constant on a nonempty open set. -/
 theorem grade_coupling (hR : Cited.RosenlichtCoupling) (n r : ℕ) (hn : 2 ≤ n) (hr : 4 ≤ r) :
     ∃ (c : (Sym (Fin n) r → ℝ) → ℝ) (U : Set (Sym (Fin n) r → ℝ)),
-      IsOpen U ∧ U.Nonempty ∧ ContinuousOn c U ∧ (∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v) ∧
+      IsOpen U ∧ Dense U ∧ ContinuousOn c U ∧ (∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v) ∧
       ∀ g : Matrix (Fin n) (Fin n) ℝ, g.det ≠ 0 → ∀ v ∈ U, ∀ w ∈ U,
         (∀ x : Fin n → ℝ, symPoly w x = symPoly v (g.mulVec x)) → c w = c v :=
   hR n r hn hr (level_dimension n r hn hr)
+
+/-- Two forms of degree `r` are congruent when one is the other in another chart. -/
+def FormCong {n r : ℕ} (w v : Sym (Fin n) r → ℝ) : Prop :=
+  ∃ g : Matrix (Fin n) (Fin n) ℝ, g.det ≠ 0 ∧ ∀ x : Fin n → ℝ, symPoly w x = symPoly v (g.mulVec x)
+
+/-- **Lemma «Moduli rigidity», (ii): at every grade `r ≥ 4` no congruence class is isolated.**
+Arbitrarily close to every form there are forms not congruent to it: otherwise a whole open set
+of the dense Rosenlicht locus would lie in one class, on which the invariant would be constant. -/
+theorem grade_nonisolated (hR : Cited.RosenlichtCoupling) (n r : ℕ) (hn : 2 ≤ n) (hr : 4 ≤ r)
+    (v : Sym (Fin n) r → ℝ) (V : Set (Sym (Fin n) r → ℝ)) (hV : V ∈ 𝓝 v) :
+    ∃ w ∈ V, ¬ FormCong w v := by
+  obtain ⟨c, U, hUo, hUd, -, hnl, hinv⟩ := grade_coupling hR n r hn hr
+  by_contra hall
+  push Not at hall
+  obtain ⟨W, hWV, hWo, hvW⟩ := mem_nhds_iff.mp hV
+  -- a point `u` of the Rosenlicht locus inside `W`
+  obtain ⟨u, huW, huU⟩ := hUd.inter_open_nonempty W hWo ⟨v, hvW⟩
+  apply hnl u huU
+  filter_upwards [(hWo.inter hUo).mem_nhds ⟨huW, huU⟩] with w hw
+  -- `w` and `u` are both congruent to `v`, hence to each other
+  obtain ⟨g, hg, hgw⟩ := hall w (hWV hw.1)
+  obtain ⟨h, hh, hhu⟩ := hall u (hWV huW)
+  refine hinv (h⁻¹ * g) ?_ u huU w hw.2 fun x => ?_
+  · rw [Matrix.det_mul, Matrix.det_nonsing_inv]
+    rw [Ring.inverse_eq_inv']; exact mul_ne_zero (inv_ne_zero hh) hg
+  · have hhinv : h * h⁻¹ = 1 := Matrix.mul_nonsing_inv h (isUnit_iff_ne_zero.mpr hh)
+    rw [hgw, hhu, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hhinv, Matrix.one_mul]
 
 end QEG.PaperI

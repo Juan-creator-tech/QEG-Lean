@@ -112,7 +112,7 @@ that use it.
 | `PaperI.Cited.SOConnected` | `SO(n)` is connected | standard |
 | `PaperI.Cited.BoundedOrbitsDiagonal` | If every solution of `ü = −Wu` is bounded, `W` is diagonalizable with positive eigenvalues | standard ODE theory |
 | `PaperI.Cited.RecurrentLinearBounded` | If every solution of `ü = −Wu` is recurrent, every solution is bounded | standard |
-| `PaperI.Cited.RosenlichtCoupling` | For forms of degree `r ≥ 4` in `n ≥ 2` variables with `n² < dim Sym^r`, generic `GL(n)`-orbits have positive codimension, so a continuous invariant is not locally constant | Rosenlicht 1956 |
+| `PaperI.Cited.RosenlichtCoupling` | For forms of degree `r ≥ 4` in `n ≥ 2` variables with `n² < dim Sym^r`, generic `GL(n)`-orbits have positive codimension: on a nonempty Zariski-open (hence open dense) set a continuous invariant is nowhere locally constant | Rosenlicht 1956 |
 | `PaperI.Cited.OneParameterGroup` | Continuous one-parameter matrix groups are `exp(tA)` | standard Lie theory |
 | `PaperI.Cited.TensorLagrange` | Data polynomial of degree `< N` along the coordinate lines of a tensor grid are the restriction of one multivariate polynomial | standard |
 | `PaperI.Cited.Frobenius` | An involutive smooth constant-rank kernel distribution is integrable | Frobenius; Lee, *Smooth Manifolds*, Thm. 19.12 |
