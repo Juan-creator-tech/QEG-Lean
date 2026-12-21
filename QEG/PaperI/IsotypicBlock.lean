@@ -1,0 +1,104 @@
+module
+
+public import Mathlib
+
+/-!
+# Paper I, Supplement Proposition «Matrix closure on an isotypic block» (real Schur algebra)
+
+Let `V` be an irreducible representation whose commutant is `ℝ` (real Schur algebra `𝔻 = ℝ`),
+occurring with multiplicity `r`: the block is `V^r = Fin r → V`.
+
+* `isotypic_commutant`: an equivariant linear map of the block is `I_V ⊗ H` for a matrix
+  `H ∈ M_r(ℝ)`: `(T v)_j = Σ_k H_{jk} v_k` (Schur on each component `π_j T ι_k`).
+* `isotypic_kernel_iff`: `I_V ⊗ H` has a nonzero kernel exactly when `det H = 0` (for `V ≠ 0`): the
+  physical poles of `𝕂_V(z) = I_V ⊗ H(z)` are the zeros of `det H(z)`.
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open Matrix
+
+variable {G V : Type*} [AddCommGroup V] [Module ℝ V] (ρ : G → V →ₗ[ℝ] V) {r : ℕ}
+
+/-- The action on the block `V^r`. -/
+def blockAct (g : G) : (Fin r → V) →ₗ[ℝ] (Fin r → V) := LinearMap.pi fun j => ρ g ∘ₗ LinearMap.proj j
+
+/-- `I_V ⊗ H`. -/
+def tensorId (H : Matrix (Fin r) (Fin r) ℝ) : (Fin r → V) →ₗ[ℝ] (Fin r → V) :=
+  LinearMap.pi fun j => ∑ k, H j k • LinearMap.proj k
+
+/-- **The commutant of an isotypic block is `I_V ⊗ M_r(ℝ)`.** -/
+theorem isotypic_commutant (hschur : ∀ S : V →ₗ[ℝ] V, (∀ g, ρ g ∘ₗ S = S ∘ₗ ρ g) →
+      ∃ c : ℝ, S = c • LinearMap.id)
+    (T : (Fin r → V) →ₗ[ℝ] (Fin r → V)) (hT : ∀ g, blockAct ρ g ∘ₗ T = T ∘ₗ blockAct ρ g) :
+    ∃ H : Matrix (Fin r) (Fin r) ℝ, T = tensorId H := by
+  classical
+  -- the components `π_j ∘ T ∘ ι_k`
+  have hcomp : ∀ j k, ∃ c : ℝ, (LinearMap.proj j ∘ₗ T ∘ₗ LinearMap.single ℝ (fun _ => V) k) =
+      c • LinearMap.id := by
+    intro j k
+    refine hschur _ fun g => ?_
+    refine LinearMap.ext fun v => ?_
+    have h := congrArg (fun F => F (Pi.single k v) j) (hT g)
+    simp only [LinearMap.comp_apply, blockAct, LinearMap.pi_apply, LinearMap.proj_apply] at h
+    simp only [LinearMap.comp_apply, LinearMap.proj_apply, LinearMap.coe_single]
+    rw [h]
+    have e : (LinearMap.pi fun j => ρ g ∘ₗ LinearMap.proj j) (Pi.single k v) =
+        Pi.single k (ρ g v) := by
+      funext i
+      simp only [LinearMap.pi_apply, LinearMap.comp_apply, LinearMap.proj_apply]
+      by_cases hik : i = k
+      · subst hik; simp
+      · simp [Pi.single_apply, hik]
+    rw [e]
+  choose H hH using hcomp
+  refine ⟨Matrix.of H, ?_⟩
+  refine LinearMap.ext fun w => funext fun j => ?_
+  -- decompose `w` into its components
+  have hw : w = ∑ k, Pi.single k (w k) := (Finset.univ_sum_single w).symm
+  conv_lhs => rw [hw]
+  simp only [map_sum, Finset.sum_apply, tensorId, LinearMap.pi_apply, LinearMap.sum_apply,
+    Finset.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply, Matrix.of_apply]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have := congrArg (fun F => F (w k)) (hH j k)
+  simpa [LinearMap.comp_apply] using this
+
+/-- **The poles are the zeros of `det H`.** -/
+theorem isotypic_kernel_iff [Nontrivial V] (H : Matrix (Fin r) (Fin r) ℝ) :
+    (∃ w : Fin r → V, w ≠ 0 ∧ tensorId (V := V) H w = 0) ↔ H.det = 0 := by
+  classical
+  constructor
+  · rintro ⟨w, hw0, hw⟩
+    by_contra hdet
+    -- invert `H`
+    have hu : IsUnit H := (Matrix.isUnit_iff_isUnit_det H).mpr (isUnit_iff_ne_zero.mpr hdet)
+    have hinv : H⁻¹ * H = 1 := Matrix.nonsing_inv_mul H ((Matrix.isUnit_iff_isUnit_det H).mp hu)
+    apply hw0
+    funext i
+    have key : ∀ j, ∑ k, H j k • w k = 0 := fun j => by
+      have := congrFun hw j
+      simpa [tensorId] using this
+    calc w i = ∑ k, (H⁻¹ * H) i k • w k := by
+          simp [hinv, Matrix.one_apply, Finset.sum_ite_eq]
+      _ = ∑ j, H⁻¹ i j • ∑ k, H j k • w k := by
+          simp only [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
+          rw [Finset.sum_comm]
+      _ = 0 := by simp [key]
+  · intro hdet
+    obtain ⟨c, hc0, hc⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+    obtain ⟨v, hv⟩ := exists_ne (0 : V)
+    refine ⟨fun k => c k • v, fun h => hc0 ?_, ?_⟩
+    · funext k
+      have := congrFun h k
+      simp only [Pi.zero_apply] at this
+      exact (smul_eq_zero.mp this).resolve_right hv
+    · funext j
+      have := congrFun hc j
+      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at this
+      simp only [tensorId, LinearMap.pi_apply, LinearMap.sum_apply, Finset.sum_apply,
+        LinearMap.smul_apply, LinearMap.proj_apply, smul_smul, Pi.zero_apply]
+      rw [← Finset.sum_smul, this, zero_smul]
+
+end QEG.PaperI
