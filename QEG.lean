@@ -404,6 +404,7 @@ public import QEG.PaperI.OrbitAction
 public import QEG.PaperI.Matching
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
+public import QEG.PaperI.Gluing
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
