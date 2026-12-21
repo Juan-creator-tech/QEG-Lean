@@ -86,6 +86,54 @@ theorem helicity_orbit_action (κ : ℝ) (hκ : 0 < κ) (a : Fin 2 → ℝ) (ha 
   refine ⟨hJ, by rw [hJ]; positivity, ?_⟩
   simp only [J]; field_simp
 
+/-- **Theorem «Canonical action of closed orbits», the action parametrization.** On a helicity
+orbit `b = σ I₊ a` (`a ≠ 0`, `σ = ±1`), reparametrized by the action `A = J θ` (`J > 0`),
+`q_σ(A) = cos(A/J) a + sin(A/J) σ I₊ a` is the rotation of `q(0) = a` by the angle `σ A / J`
+(`exp(σ I₊ A / J) q(0)`); it has period `2πJ` in `A`, and it identifies two actions exactly when
+they differ by a multiple of `2πJ`: the orbit is the action circle `𝔸/(2πJ ℤ)`. -/
+theorem action_parametrization (J : ℝ) (hJ : 0 < J) (a : Fin 2 → ℝ) (ha : a ≠ 0) (σ : ℝ)
+    (hσ : σ = 1 ∨ σ = -1) :
+    (∀ A : ℝ, orbit a (σ • Iplus a) (A / J) =
+      ![cos (σ * A / J) * a 0 - sin (σ * A / J) * a 1,
+        sin (σ * A / J) * a 0 + cos (σ * A / J) * a 1]) ∧
+    (∀ A : ℝ, orbit a (σ • Iplus a) ((A + 2 * π * J) / J) = orbit a (σ • Iplus a) (A / J)) ∧
+    ∀ A A' : ℝ, orbit a (σ • Iplus a) (A / J) = orbit a (σ • Iplus a) (A' / J) ↔
+      ∃ k : ℤ, A' = A + k * (2 * π * J) := by
+  have hσ2 : σ * σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  have hJ0 : J ≠ 0 := hJ.ne'
+  refine ⟨fun A => ?_, fun A => ?_, fun A A' => ⟨fun h => ?_, ?_⟩⟩
+  · funext i
+    fin_cases i <;> simp [orbit, Iplus] <;> rcases hσ with rfl | rfl <;>
+      simp [neg_div, cos_neg, sin_neg] <;> ring
+  · rw [show (A + 2 * π * J) / J = A / J + 2 * π by field_simp]
+    simp [orbit, cos_add_two_pi, sin_add_two_pi]
+  · -- compare the components along `a` and `I₊ a`
+    have hsq : 0 < sq2 a := sq2_pos ha
+    set θ := A / J; set θ' := A' / J
+    have e0 := congrFun h 0
+    have e1 := congrFun h 1
+    simp only [orbit, Iplus, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
+      Matrix.cons_val_one] at e0 e1
+    have hc : (cos θ - cos θ') * sq2 a = 0 := by
+      simp only [sq2]; linear_combination a 0 * e0 + a 1 * e1
+    have hs : (sin θ - sin θ') * (σ * sq2 a) = 0 := by
+      simp only [sq2]; linear_combination (-a 1) * e0 + a 0 * e1
+    have hcos : cos θ = cos θ' := by
+      have := (mul_eq_zero.mp hc).resolve_right hsq.ne'; linarith
+    have hσne : σ * sq2 a ≠ 0 := mul_ne_zero (by rcases hσ with rfl | rfl <;> norm_num) hsq.ne'
+    have hsin : sin θ = sin θ' := by
+      have := (mul_eq_zero.mp hs).resolve_right hσne; linarith
+    have hang : (θ : Real.Angle) = θ' := Real.Angle.cos_sin_inj hcos hsin
+    obtain ⟨k, hk⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.mp hang.symm
+    refine ⟨k, ?_⟩
+    have : A' / J - A / J = k * (2 * π) := by rw [hk]; ring
+    field_simp at this ⊢
+    linarith
+  · rintro ⟨k, rfl⟩
+    rw [show (A + k * (2 * π * J)) / J = A / J + k * (2 * π) by field_simp]
+    simp only [orbit]
+    rw [cos_add_int_mul_two_pi, sin_add_int_mul_two_pi]
+
 /-- **Theorem «Winding fixes topology; amplitude scaling moves along the action line».** Amplitude
 scaling `a ↦ λ a` sends `J_γ ↦ λ² J_γ`; hence every positive action is attained and there is no
 least positive orbit action. -/

@@ -3846,3 +3846,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.generator_comm
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.ofReturn
 #print axioms QEG.PaperI.HistoryRealization.block_persistent
+#print axioms QEG.PaperI.euler_tangent
+#print axioms QEG.PaperI.stage_stable_tangent
+#print axioms QEG.PaperI.Orbit.action_parametrization
