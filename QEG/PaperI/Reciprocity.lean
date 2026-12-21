@@ -157,6 +157,72 @@ theorem history_action_exists (hs : IsOpen s) (hstar : StarConvex ℝ G₀ s) (h
           _ ≤ ε * ‖x‖ := by gcongr
     _ = ε * ‖x‖ := by simp
 
+/-- **The single-valued global action** (Theorem «Sequential neutrality and the lifted action»,
+gluing and vanishing periods). When the circulation of every closed triangular history with vertices
+in the open regular set `s` vanishes (the recorded circulation of the model,
+`CarrierModel.reciprocal_response`), `𝒮(G) = ∫_{[G₀, G]} 𝓔` satisfies `D𝒮 = 𝓔` on all of `s`, with
+no star-convexity: the periods vanish and the action is single valued on the regular set. -/
+theorem global_history_action (hs : IsOpen s) (hG₀ : G₀ ∈ s)
+    (𝓔 : C → C →L[ℝ] ℝ) (hc : ContinuousOn 𝓔 s)
+    (hcirc : ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, triCirc 𝓔 (a, b, c) = 0) :
+    ∀ G ∈ s, HasFDerivAt (fun G => segInt 𝓔 G₀ G) (𝓔 G) G := by
+  intro G hG
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hs G hG
+  -- the increment of `𝒮` is the response accumulated along the segment `G → G + x`
+  have hinc : ∀ x, ‖x‖ < r → segInt 𝓔 G₀ (G + x) - segInt 𝓔 G₀ G = segInt 𝓔 G (G + x) := by
+    intro x hx
+    have hGx : G + x ∈ s := hball (by simpa [dist_eq_norm] using hx)
+    have := hcirc G₀ hG₀ G hG (G + x) hGx
+    simp only [triCirc] at this
+    rw [segInt_reverse 𝓔 G₀ (G + x)] at this
+    linarith
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
+  rw [Asymptotics.isLittleO_iff]
+  intro ε hε
+  -- continuity of `𝓔` at `G`
+  obtain ⟨δ, hδ, hδc⟩ := Metric.continuousWithinAt_iff.mp (hc G hG) ε hε
+  filter_upwards [Metric.ball_mem_nhds (0 : C) (lt_min hr hδ)] with x hx
+  rw [mem_ball_zero_iff] at hx
+  have hxr : ‖x‖ < r := lt_of_lt_of_le hx (min_le_left _ _)
+  have hxδ : ‖x‖ < δ := lt_of_lt_of_le hx (min_le_right _ _)
+  rw [hinc x hxr]
+  simp only [segInt, add_sub_cancel_left]
+  have hcont : ContinuousOn (fun t : ℝ => 𝓔 (G + t • x) x) (uIcc 0 1) := by
+    have hseg : ∀ t ∈ uIcc (0 : ℝ) 1, G + t • x ∈ s := fun t ht => by
+      rw [uIcc_of_le zero_le_one] at ht
+      apply hball
+      rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+        abs_of_nonneg ht.1]
+      calc t * ‖x‖ ≤ 1 * ‖x‖ := by gcongr; exact ht.2
+        _ < r := by rw [one_mul]; exact hxr
+    exact ((hc.comp (continuousOn_const.add (continuousOn_id.smul continuousOn_const))
+      hseg).clm_apply continuousOn_const)
+  have hint : (∫ t in (0 : ℝ)..1, 𝓔 (G + t • x) x) - 𝓔 G x =
+      ∫ t in (0 : ℝ)..1, (𝓔 (G + t • x) - 𝓔 G) x := by
+    simp only [ContinuousLinearMap.sub_apply]
+    rw [intervalIntegral.integral_sub hcont.intervalIntegrable intervalIntegrable_const]
+    simp
+  rw [hint]
+  calc ‖∫ t in (0 : ℝ)..1, (𝓔 (G + t • x) - 𝓔 G) x‖ ≤ ε * ‖x‖ * |1 - 0| := by
+        apply intervalIntegral.norm_integral_le_of_norm_le_const
+        intro t ht
+        rw [uIoc_of_le zero_le_one] at ht
+        have hmem : G + t • x ∈ s := hball <| by
+          rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+            abs_of_pos ht.1]
+          calc t * ‖x‖ ≤ 1 * ‖x‖ := by gcongr; exact ht.2
+            _ < r := by rw [one_mul]; exact hxr
+        have hd : dist (G + t • x) G < δ := by
+          rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos ht.1]
+          calc t * ‖x‖ ≤ 1 * ‖x‖ := by gcongr; exact ht.2
+            _ < δ := by rw [one_mul]; exact hxδ
+        have := hδc hmem hd
+        rw [dist_eq_norm] at this
+        calc ‖(𝓔 (G + t • x) - 𝓔 G) x‖ ≤ ‖𝓔 (G + t • x) - 𝓔 G‖ * ‖x‖ :=
+              ContinuousLinearMap.le_opNorm _ _
+          _ ≤ ε * ‖x‖ := by gcongr
+    _ = ε * ‖x‖ := by simp
+
 /-- **Reciprocity** (`Ω_𝓔 = 0`). If moreover the response is differentiable at `G ∈ s`, its
 derivative is symmetric: `D𝓔_G[h](k) = D𝓔_G[k](h)`. -/
 theorem reciprocity (hs : IsOpen s) (hstar : StarConvex ℝ G₀ s) (hG₀ : G₀ ∈ s)

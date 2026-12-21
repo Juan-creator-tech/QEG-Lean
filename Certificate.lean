@@ -3890,3 +3890,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.path_indep
 #print axioms QEG.PaperI.global_action
 #print axioms QEG.PaperI.global_action_unique
+#print axioms QEG.PaperI.global_history_action
+#print axioms QEG.PaperI.CarrierModel.global_action

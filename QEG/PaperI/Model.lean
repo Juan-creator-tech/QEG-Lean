@@ -164,6 +164,13 @@ theorem reciprocal_response :
       (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a (hsub (ha (left_mem_segment ℝ a b))) b (hsub (hb (left_mem_segment ℝ b c))) c (hsub (hc (left_mem_segment ℝ c a))))
       (Metric.mem_ball_self hr) hd h k
 
+/-- **The global single-valued action of the model** (Theorem «Sequential neutrality and the lifted
+action»): from any regular reference state `G₀`, `𝒮(G) = ∫_{[G₀, G]} resp` has `D𝒮 = resp` on the
+whole regular set; the periods vanish by the recorded circulation. -/
+theorem global_action {G₀ : M.Cfg} (hG₀ : G₀ ∈ M.Reg) :
+    ∀ G ∈ M.Reg, HasFDerivAt (fun G => segInt M.resp G₀ G) (M.resp G) G :=
+  global_history_action M.Reg_open hG₀ M.resp M.resp_cont M.reciprocal_response.1
+
 /-- **The response is natural under the automorphisms of the stage**, by clause (a) applied to the
 response pairing and the product action of relabellings on (state, variation). -/
 theorem resp_natural (g : M.G) (hg : g ∈ M.Aut M.n) (G h : M.Cfg) :
