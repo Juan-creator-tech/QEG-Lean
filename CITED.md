@@ -140,6 +140,11 @@ elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
   `FieldFock.invariant_state_occupation` (Paper I, Prop. «The represented field state is the Fock
   vacuum»).
 
+- `FieldFock.Cited.QuasiFreePurity` (Manuceau–Verbeure, *Comm. Math. Phys.* 9 (1968) 293; Petz,
+  *An Invitation to the Algebra of Canonical Commutation Relations*, 1990, §3): a quasi-free state
+  whose covariance commutes with the compatible complex structure is pure exactly when `T = 1`.
+  Consumed by `FieldFock.FieldState.is_vacuum`.
+
 - `Heisenberg.Cited.SchroedingerRepresentation` (Weyl 1928; Folland, *Harmonic Analysis in Phase
   Space*, Ch. 1): existence of an irreducible strongly continuous Schrödinger representation of the
   Heisenberg group of a finite-dimensional symplectic space with character `exp(iA/ħ)`. Consumed by

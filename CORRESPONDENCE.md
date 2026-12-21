@@ -1481,4 +1481,4 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 2648 Thm. Lorentzian signature | `HistoryRealization.lorentzian` (`ModeData.history`, `ModeData.retained`, `tt_block_form`) | history equation of each mode derived from the Fierz–Pauli symbol |
 | 3047 Thm. Joint selection, D = 4 | `JointRealization.dimension_four` (`TTModeData.gen_sq`, `tt_block_form_gen`) | `A² = c/a` derived from the symbol, sign from 2648 |
 | 4043 Cor. One central character, two helicities | `Helicity.one_character_two_helicities` | stated |
-| 4504 Prop. Represented field state is the Fock vacuum | `FieldFock.invariant_state_occupation`, `field_state_is_vacuum` (`Cited.QuasiFreeCriterion`) | quasi-free positivity criterion cited |
+| 4504 Prop. Represented field state is the Fock vacuum | `FieldFock.FieldState` (quasi-free form, return invariance, purity: reading of (a)/(f)), `FieldState.ℓ_eq_zero` (linear term derived), `invariant_state_occupation`, `FieldState.is_vacuum` (`Cited.QuasiFreeCriterion`, `Cited.QuasiFreePurity`) | quasi-free positivity and purity criteria cited |
