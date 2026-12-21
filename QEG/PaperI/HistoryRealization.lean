@@ -500,6 +500,29 @@ theorem lorentzian (hSF : Cited.SchurFrobenius) (hFFT : Cited.FFTOrthogonalSymbo
   exact lorentzian_signature hSF G hsymm hnd R.ds R.ds_nc fun ξ h0 hc =>
     (R.mode ξ h0 hc).retained hFFT hU R.ds_nc hc
 
+/-- **History reversal exchanges the two sheets of the cone** (Theorem «Lorentzian signature …»,
+last clause). At every nonzero transverse covector `ξ` the cone `q_G(ω ds + ξ) = 0` has one root
+on each sheet, `ω = ±ω₀` with `ω₀ > 0`, and reversal of the history direction `ds ↦ −ds` sends
+the root `ω` to `−ω`, so it exchanges the sheets. -/
+theorem sheets_exchanged (hSF : Cited.SchurFrobenius) (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) (ξ : Idx n → ℝ)
+    (hξ : R.toPrimitiveRealization.Gb R.ds ξ = 0) (hξ0 : ξ ≠ 0) :
+    ∃ ω₀ : ℝ, 0 < ω₀ ∧
+      (∀ ω : ℝ, R.toPrimitiveRealization.Gb (ω • R.ds + ξ) (ω • R.ds + ξ) = 0 ↔
+        ω = ω₀ ∨ ω = -ω₀) ∧
+      ∀ ω : ℝ, R.toPrimitiveRealization.Gb (ω • (-R.ds) + ξ) (ω • (-R.ds) + ξ) = 0 ↔
+        R.toPrimitiveRealization.Gb ((-ω) • R.ds + ξ) ((-ω) • R.ds + ξ) = 0 := by
+  obtain ⟨hneg, -, hroots⟩ := R.lorentzian hSF hFFT hU
+  set G := R.toPrimitiveRealization.Gb
+  have h1 := hneg ξ hξ hξ0
+  refine ⟨Real.sqrt (-(G ξ ξ) / G R.ds R.ds), Real.sqrt_pos.2 (by rw [neg_div]; linarith), ?_, ?_⟩
+  · intro ω
+    have := hroots ξ hξ 0 ω
+    simp only [add_zero, neg_zero, zero_add, zero_sub] at this
+    exact this
+  · intro ω
+    rw [smul_neg, ← neg_smul]
+
 end HistoryRealization
 
 
