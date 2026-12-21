@@ -121,6 +121,16 @@ theorem quadratic_comparison :
   obtain ⟨w, hw⟩ := Function.ne_iff.mp M.F_ne
   exact (M.toCarrier.carrier_refinement_character M.F_unitFree M.F_cont M.F_null ⟨w, hw⟩).2
 
+/-- **Theorem «Bilinear reconstruction», on the model.** The comparison is reconstructed from its
+values by polarization: there is a symmetric bilinear `G` with `F(v) = G(v, v)` and
+`G(u, v) = (F(u + v) − F(u − v))/4` (the half of the Hessian of `F`). -/
+theorem bilinear_reconstruction :
+    ∃ B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ (∀ v, M.F v = B v v) ∧
+      ∀ u v, B u v = (M.F (u + v) - M.F (u - v)) / 4 := by
+  obtain ⟨⟨B, hBs, hB⟩, -⟩ := M.quadratic_comparison
+  refine ⟨B, hBs, hB, fun u v => ?_⟩
+  rw [hB, hB, polarization_unique B hBs u v]
+
 /-- **The level of the comparison is rigid.** The comparison is a quadratic form, congruent to one
 of the finitely many weighted sums of squares with weights in `{−1, 0, 1}` (the discrete label of
 its orbit; Sylvester). -/

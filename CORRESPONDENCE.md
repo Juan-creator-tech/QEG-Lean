@@ -1497,3 +1497,7 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 4346 Thm. Full TT Fock representation | `Fock.schrodinger_ccr`, `Fock.schrodinger_tt_fock` | canonical relations computed for the Schrödinger generators `x_r`, `−iħ∂_r` on the polynomial (Hermite) domain; ladder and helicity relations without assumed CCR |
 | 824 Thm. Minimal physical closure (i), 1157 Lemma Moduli rigidity (ii), on the comparison | `ComparisonOperation.degree_two`, `grade_nonisolated` (`Cited.RosenlichtCoupling`, dense Zariski-open locus) | clause (f) read once on the comparison realization; non-isolated congruence classes at every degree `r ≥ 4` derived; degree two; the discrete label is `CarrierModel.comparison_rigid` |
 | 2254 Cor. Unmarked stationary carrier is flat (flat chart) | `Connection.flat_chart` (`Cited.FlatCoordinates`, `stationary_flat_field'`) | existence of the flat chart in which `FlatRealization.G` is read |
+| 743 Cor. Every primitive extension is recorded data | `Carrier.extension_excluded_or_redundant` | both branches: redundant (quotiented) or excluded |
+| 962 Thm. Primitive faithful character (orientation) | `faithful_character_oriented` | `n = 1` in the orientation in which the return is read |
+| 1640 Lemma Configuration space (i) | `tangent_same_signature` | same signature along tangent lines (`Cited.InertiaOpen`) |
+| 1472 Thm. Bilinear reconstruction | `CarrierModel.bilinear_reconstruction` | polarization of the model comparison |

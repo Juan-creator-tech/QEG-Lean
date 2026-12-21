@@ -52,6 +52,20 @@ theorem extension_quotient {X Y : Type*} [MulAction C.G X] (O : X → Y)
   obtain ⟨⟨g, hg⟩, rfl⟩ := hab
   exact hO g hg b
 
+/-- **Corollary «Every primitive extension is recorded carrier data», both branches.** A coordinate
+`x` is either generated from the record, or it is moved by some automorphism `g` of the complete
+data; then every recorded response takes the same value at `x` and `g • x` (the coordinate is
+redundant and is quotiented, `extension_quotient`), and a response that would distinguish them is
+not a recorded datum (it is excluded). -/
+theorem extension_excluded_or_redundant {X Y : Type*} [MulAction C.G X] (x : X) :
+    QEG.Readings.Generated C.G (C.record n) x ∨
+      ∃ g ∈ (C.stage n).Aut, g • x ≠ x ∧
+        (∀ R : X → Y, InvariantFun (C.stage n) R → R (g • x) = R x) ∧
+        ∀ R : X → Y, R (g • x) ≠ R x → ¬ InvariantFun (C.stage n) R := by
+  rcases C.extension_recorded (n := n) x with ⟨g, hg, hgx⟩ | h
+  · exact Or.inr ⟨g, hg, hgx, fun R hR => hR g hg x, fun R hne hR => hne (hR g hg x)⟩
+  · exact Or.inl h
+
 end Carrier
 
 /-- **Descent of the phase of a derived circle.** The representatives `A` and `A + A_*` are the
@@ -166,6 +180,24 @@ theorem faithful_character_composed (hC : Cited.RealCharacters) {H : Type*} [Gro
       ∀ a, χ a = Complex.exp (2 * Real.pi * Complex.I * ((n * a / Astar : ℝ) : ℂ)) :=
   faithful_character hC hA χ hχc hχm hχu (descent_from_congruence S χ hχ g hg Astar hgA) hfaith
 
+
+/-- **Theorem «Primitive faithful character», orientation.** The two faithful characters
+`n = ±1` are exchanged by the orientation reversal `a ↦ −a` of the action line, which is unmarked
+(clause (e)); in the orientation in which the return is read, the character has `n = 1`. -/
+theorem faithful_character_oriented (hC : Cited.RealCharacters) {H : Type*} [Group H]
+    [MulAction H ℝ] (S : Stage H) {Astar : ℝ} (hA : 0 < Astar) (χ : ℝ → ℂ) (hχc : Continuous χ)
+    (hχm : ∀ a b, χ (a + b) = χ a * χ b) (hχu : ∀ a, ‖χ a‖ = 1) (hχ : InvariantFun S χ)
+    (g : H) (hg : g ∈ S.Aut) (hgA : ∀ a : ℝ, g • a = a + Astar)
+    (hfaith : ∀ a, χ a = 1 → ∃ m : ℤ, a = m * Astar) :
+    ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
+      ∀ a, χ (σ * a) = Complex.exp (2 * Real.pi * Complex.I * ((a / Astar : ℝ) : ℂ)) := by
+  obtain ⟨k, hk, hχk⟩ :=
+    faithful_character_composed hC S hA χ hχc hχm hχu hχ g hg hgA hfaith
+  rcases hk with rfl | rfl
+  · refine ⟨1, Or.inl rfl, fun a => ?_⟩
+    rw [one_mul, hχk]; push_cast; ring_nf
+  · refine ⟨-1, Or.inr rfl, fun a => ?_⟩
+    rw [hχk]; push_cast; ring_nf
 end QEG.PaperI
 
 namespace QEG.PaperI

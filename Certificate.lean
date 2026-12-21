@@ -3819,3 +3819,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.grade_nonisolated
 #print axioms QEG.PaperI.ComparisonOperation.degree_two
 #print axioms QEG.Connection.flat_chart
+#print axioms QEG.PaperI.Carrier.extension_excluded_or_redundant
+#print axioms QEG.PaperI.faithful_character_oriented
+#print axioms QEG.PaperI.tangent_same_signature
+#print axioms QEG.PaperI.CarrierModel.bilinear_reconstruction
