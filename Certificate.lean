@@ -3719,7 +3719,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Provenance.conj_of_commute
 #print axioms QEG.PaperI.Provenance.commutant_diag
 #print axioms QEG.PaperI.Provenance.natural_is_spectral
-#print axioms QEG.PaperI.PrimitiveRealization.block_primitive
+#print axioms QEG.PaperI.PrimitiveRealization.block_degree_one
+#print axioms QEG.PaperI.PrimitiveRealization.hist_degree_le
 #print axioms QEG.FPGeneral.exists_k2_ne
 #print axioms QEG.FPGeneral.dot_M_symm
 #print axioms QEG.FPGeneral.exists_orth_nonisotropic

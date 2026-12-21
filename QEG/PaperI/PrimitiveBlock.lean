@@ -110,10 +110,12 @@ transverse traceless polarization `ε = e_A ⊗ e_A − e_B ⊗ e_B` spans part 
 propagating block. Two readings of the text (Theorem «Minimal spectral closure», proof):
 «the generated term closure of the unmarked propagating operation requires one nontrivial
 homogeneous history, since a block whose symbol has no zero carries no history and does not
-propagate» (`block_ne`, `block_hist`); and clause (f), «no unrecorded response coordinate exists»,
-read on the block: its symbol carries no independently selectable Cauchy data over a closed lower
-level of the pole-count grading (`block_f`). That a higher degree carries such data is derived
-(`PoleContent.history_dim`, the factor property of `genGrading`). -/
+propagate» (`block_ne`, `block_hist`); and the definition of a primitive unmarked realization
+(Definition «Φ-closed»: «its complete data are the stage data together with those of the generated
+class, with no supplied datum»), read on the Cauchy data of the block: every history of the block
+symbol is a history of a realization of the generated class at the first closed level
+(`block_unmarked`). That the block has degree one is then derived by counting histories
+(`PoleContent.history_dim`), as in Part (ii) of Theorem «Minimal physical closure». -/
 structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (n : ℕ) extends AnalyticRealization M n where
   A : Fin n
@@ -123,10 +125,10 @@ structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : 
   block_hist : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym K A B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) →
       ∃ u : ℝ → ℝ, u ≠ 0 ∧ PoleContent.IsHist Φ.1 u
-  block_f : ∀ Φ : PoleContent.Sym,
+  block_unmarked : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym K A B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) →
-      ∀ j, 0 < j → j < Φ.1.natDegree → (PoleContent.genGrading hODE).closed j →
-        ¬ (PoleContent.genGrading hODE).freeOver Φ j
+      ∃ Ψ : PoleContent.Sym, (∀ j, 0 < j → (PoleContent.genGrading hODE).closed j → Ψ.1.natDegree ≤ j) ∧
+        ∀ u, PoleContent.IsHist Φ.1 u → PoleContent.IsHist Ψ.1 u
 
 namespace AnalyticRealization
 
@@ -161,16 +163,36 @@ namespace PrimitiveRealization
 variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
   (R : PrimitiveRealization hODE M n)
 
-/-- **The block symbol is primitive unmarked**, derived from the two readings: its grade is closed
-and positive because it carries a nontrivial history, and it carries no free coordinates over a
-lower closed level by clause (f). -/
-theorem block_primitive (Φ : PoleContent.Sym)
+/-- **Histories bound the degree**: if every history of `Φ` is a history of `Ψ`, then
+`deg Φ ≤ deg Ψ` (a symbol of degree `k` carries `2k` independent histories). -/
+theorem hist_degree_le (hODE : Cited.ConstantCoefficientDimension) (Φ Ψ : PoleContent.Sym)
+    (h : ∀ u, PoleContent.IsHist Φ.1 u → PoleContent.IsHist Ψ.1 u) : Φ.1.natDegree ≤ Ψ.1.natDegree := by
+  classical
+  obtain ⟨B, hB, hsB⟩ := PoleContent.history_dim hODE Φ.1 Φ.2
+  obtain ⟨C, -, hsC⟩ := PoleContent.history_dim hODE Ψ.1 Ψ.2
+  have hspan : Set.range B ≤ Submodule.span ℝ (Set.range C) := by
+    rintro _ ⟨i, rfl⟩
+    exact (hsC _).1 (h _ ((hsB _).2 (Submodule.subset_span ⟨i, rfl⟩)))
+  have hle := linearIndependent_le_span' B hB (Set.range C) hspan
+  rw [Cardinal.mk_fintype, Fintype.card_fin] at hle
+  have hc : Fintype.card (Set.range C) ≤ 2 * Ψ.1.natDegree := by
+    simpa using Fintype.card_range_le C
+  have : 2 * Φ.1.natDegree ≤ 2 * Ψ.1.natDegree := le_trans (by exact_mod_cast hle) hc
+  omega
+
+/-- **The block symbol has degree one**, derived: positive because it carries a nontrivial history,
+at most one because its histories are generated data realized at the first closed level, which is
+level one (`gen_closed_iff`). -/
+theorem block_degree_one (Φ : PoleContent.Sym)
     (hrep : ∀ a b, blockSym R.K R.A R.B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) :
-    (PoleContent.genGrading hODE).PrimitiveUnmarked Φ := by
+    Φ.1.natDegree = 1 := by
   obtain ⟨u, hu, hh⟩ := R.block_hist Φ hrep
-  have hcl : (PoleContent.genGrading hODE).closed Φ.1.natDegree := ⟨Φ, rfl, u, hu, hh⟩
-  refine ⟨hcl, ?_, R.block_f Φ hrep⟩
-  exact (PoleContent.gen_closed_iff hODE _).1 hcl
+  have hpos : 1 ≤ Φ.1.natDegree :=
+    (PoleContent.gen_closed_iff hODE _).1 ⟨Φ, rfl, u, hu, hh⟩
+  obtain ⟨Ψ, hΨ, hsub⟩ := R.block_unmarked Φ hrep
+  have hΨ1 : Ψ.1.natDegree ≤ 1 := hΨ 1 one_pos ((PoleContent.gen_closed_iff hODE 1).2 le_rfl)
+  have := hist_degree_le hODE Φ Ψ hsub
+  omega
 
 /-- **The degree of the symbol is two** (Corollary «The scale-free primitive Hessian»: the
 primitive block has a simple pole). -/
@@ -266,8 +288,7 @@ theorem degree_two (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique 
       push_cast
       field_simp
       ring
-    have hprim := R.block_primitive Φ hrep
-    have hdeg := (PoleContent.minimal_spectral_closure_general hODE hprim).1
+    have hdeg := R.block_degree_one Φ hrep
     have : Φ.1.natDegree = j := by
       simp only [Φ]
       exact natDegree_C_mul_X_pow j _ (div_ne_zero hc0 (pow_ne_zero _ two_ne_zero))

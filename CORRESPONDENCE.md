@@ -100,7 +100,8 @@ Readings entered once: `FlatRealization` (configurations contain the chart field
 stationary; `R_reg` at second order), `ScaledRealization` (clause (f) on the response line;
 `δ_λ` is a relabelling), `AnalyticRealization` (`R_resp`: analytic symbol germ), `PrimitiveRealization`
 (the primitive TT block propagates: nonzero symbol with a nontrivial history; clause (f) read on the block:
-no free Cauchy coordinates over a closed lower level; `block_primitive` is derived from these).
+its Cauchy data are generated data, i.e. histories of a realization at the first closed level
+(Definition «Φ-closed», no supplied datum); `block_degree_one` is derived by counting histories).
 
 ## Long version of Paper I, results used by Paper II
 
