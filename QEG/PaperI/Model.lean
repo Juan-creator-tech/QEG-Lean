@@ -78,9 +78,10 @@ structure CarrierModel extends Carrier where
   the automorphisms of the complete data leave it unchanged. -/
   resp_recorded : InvariantFun (toCarrier.stage n) (fun p : toCarrier.Pres × toCarrier.Pres =>
     resp p.1 p.2)
-  /-- (a), (e): the circulation of the response around a closed history is an output of that
-  history, hence a function of the distinctions it records. -/
-  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ a b c,
+  /-- (a), (e): the circulation of the response around a closed history of regular
+  configurations is an output of that history, hence a function of the distinctions it
+  records. -/
+  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ a ∈ Reg, ∀ b ∈ Reg, ∀ c ∈ Reg,
     triCirc resp (a, b, c) = f ↑(Carrier.histDist [a, b, c, a])
 
 attribute [instance] CarrierModel.ng CarrierModel.ns CarrierModel.fd CarrierModel.nt
@@ -130,25 +131,25 @@ theorem comparison_rigid :
   exact quadratic_finitely_many_orbits _
 
 /-- **Master theorem 2: «Closed primitive returns make the response reciprocal».** The
-circulation of the response around every closed history vanishes; the response is the gradient
+circulation of the response around every closed history of regular configurations vanishes; the response is the gradient
 of a history action; wherever it is differentiable its derivative is symmetric. -/
 theorem reciprocal_response :
-    (∀ a b c, triCirc M.resp (a, b, c) = 0) ∧
+    (∀ a ∈ M.Reg, ∀ b ∈ M.Reg, ∀ c ∈ M.Reg, triCirc M.resp (a, b, c) = 0) ∧
     (∀ G ∈ M.Reg, ∃ U ∈ nhds G, ∃ S : M.Cfg → ℝ, ∀ G' ∈ U, HasFDerivAt S (M.resp G') G') ∧
     ∀ G ∈ M.Reg, ∀ (E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ), HasFDerivAt M.resp E' G →
       ∀ h k, E' h k = E' k h := by
-  have hcirc : ∀ a b c, triCirc M.resp (a, b, c) = 0 :=
-    carrier_circulation_zero M.resp M.circ_recorded
+  have hcirc : ∀ a ∈ M.Reg, ∀ b ∈ M.Reg, ∀ c ∈ M.Reg, triCirc M.resp (a, b, c) = 0 :=
+    fun a ha b hb c hc => carrier_circulation_zero_on M.resp M.Reg M.circ_recorded ha hb hc
   have hball : ∀ G ∈ M.Reg, ∃ r > 0, Metric.ball G r ⊆ M.Reg :=
     fun G hG => Metric.isOpen_iff.mp M.Reg_open G hG
   refine ⟨hcirc, fun G hG => ?_, fun G hG E' hd h k => ?_⟩
   · obtain ⟨r, hr, hsub⟩ := hball G hG
     refine ⟨Metric.ball G r, Metric.ball_mem_nhds G hr, fun G' => segInt M.resp G G', ?_⟩
     exact history_action_exists Metric.isOpen_ball ((convex_ball G r).starConvex (Metric.mem_ball_self hr))
-      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c _ _ _ => hcirc a b c)
+      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a (hsub (ha (left_mem_segment ℝ a b))) b (hsub (hb (left_mem_segment ℝ b c))) c (hsub (hc (left_mem_segment ℝ c a))))
   · obtain ⟨r, hr, hsub⟩ := hball G hG
     exact reciprocity Metric.isOpen_ball ((convex_ball G r).starConvex (Metric.mem_ball_self hr))
-      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c _ _ _ => hcirc a b c)
+      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a (hsub (ha (left_mem_segment ℝ a b))) b (hsub (hb (left_mem_segment ℝ b c))) c (hsub (hc (left_mem_segment ℝ c a))))
       (Metric.mem_ball_self hr) hd h k
 
 /-- **The response is natural under the automorphisms of the stage**, by clause (a) applied to the
@@ -159,13 +160,17 @@ theorem resp_natural (g : M.G) (hg : g ∈ M.Aut M.n) (G h : M.Cfg) :
   simpa [Prod.smul_mk, M.relab_smul] using this
 
 /-- **Master theorem 3: «Carrier relabelling naturality».** Every relabelling that is an
-automorphism of the stage (at the unmarked stage, every relabelling: `aut_zero`) leaves the history
-action unchanged, with compatible reference normalization. -/
-theorem relabelling_naturality_model (S : M.Cfg → ℝ) (hS : ∀ G, HasFDerivAt S (M.resp G) G)
-    (g : M.G) (hg : g ∈ M.Aut M.n) (G₀ : M.Cfg) (hnorm : S (M.relab g G₀) = S G₀) (G : M.Cfg) :
+automorphism of the stage (at the unmarked stage, every relabelling: `aut_zero`) leaves a history
+action unchanged, with compatible reference normalization, on any open star-shaped region of
+regular configurations that it maps into itself (the history actions of master theorem 2). -/
+theorem relabelling_naturality_model (s : Set M.Cfg) (hs : IsOpen s) (G₀ : M.Cfg)
+    (hstar : StarConvex ℝ G₀ s) (hG₀ : G₀ ∈ s) (S : M.Cfg → ℝ)
+    (hS : ∀ G ∈ s, HasFDerivAt S (M.resp G) G)
+    (g : M.G) (hg : g ∈ M.Aut M.n) (hgs : ∀ G ∈ s, M.relab g G ∈ s)
+    (hnorm : S (M.relab g G₀) = S G₀) {G : M.Cfg} (hG : G ∈ s) :
     S (M.relab g G) = S G :=
-  relabelling_naturality isOpen_univ (starConvex_univ G₀) (Set.mem_univ _) M.resp S hS (M.relab g)
-    (M.resp_natural g hg) hnorm (Set.mem_univ G)
+  relabelling_naturality_on hs hstar hG₀ M.resp S hS (M.relab g) hgs
+    (M.resp_natural g hg) hnorm hG
 
 end CarrierModel
 

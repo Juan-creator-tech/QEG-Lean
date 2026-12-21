@@ -243,6 +243,22 @@ theorem relabelling_naturality (hs : IsOpen s) (hstar : StarConvex ℝ G₀ s) (
   simp only [Function.comp, hnorm, sub_self] at this
   linarith
 
+/-- **Corollary «Carrier relabelling naturality», on a region.** Local form of
+`relabelling_naturality`: on an open star-shaped region `s` mapped into itself by the relabelling,
+a history action of the response on `s` is unchanged by the relabelling. -/
+theorem relabelling_naturality_on (hs : IsOpen s) (hstar : StarConvex ℝ G₀ s) (hG₀ : G₀ ∈ s)
+    (𝓔 : C → C →L[ℝ] ℝ) (S : C → ℝ) (hS : ∀ G ∈ s, HasFDerivAt S (𝓔 G) G) (Φ : C →L[ℝ] C)
+    (hΦ : ∀ G ∈ s, Φ G ∈ s)
+    (hnat : ∀ G h, 𝓔 (Φ G) (Φ h) = 𝓔 G h) (hnorm : S (Φ G₀) = S G₀) {G : C} (hG : G ∈ s) :
+    S (Φ G) = S G := by
+  have h₁ : ∀ G ∈ s, HasFDerivAt (S ∘ Φ) (𝓔 G) G := fun G hG' => by
+    have := (hS (Φ G) (hΦ G hG')).comp G Φ.hasFDerivAt
+    convert this using 1
+    ext h; simp [hnat]
+  have := history_action_unique hs hstar hG₀ 𝓔 (S ∘ Φ) S h₁ hS hG
+  simp only [Function.comp, hnorm, sub_self] at this
+  linarith
+
 /-- **The response is natural under relabellings of an unmarked region, from the stage.** In an
 unmarked region every relabelling is an automorphism of the complete data (`hAut`), and the
 response pairing `𝓔(G)[h]` is a recorded scalar of the pair (state, variation), hence invariant

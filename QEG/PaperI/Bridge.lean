@@ -168,6 +168,21 @@ theorem carrier_circulation_zero (𝓔 : C → C →L[ℝ] ℝ)
   simp only [triRev, Equiv.coe_fn_mk] at h2
   linarith
 
+/-- **The circulation of a closed history in a region vanishes.** Local form of
+`carrier_circulation_zero`: the circulation of every closed triangular history with vertices in
+`S` is an output of the history (a function of its recorded distinctions), so it vanishes there. -/
+theorem carrier_circulation_zero_on (𝓔 : C → C →L[ℝ] ℝ) (S : Set C)
+    (hrec : ∃ f : Multiset (Sym2 C) → ℝ, ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S,
+      triCirc 𝓔 (a, b, c) = f ↑(Carrier.histDist [a, b, c, a]))
+    {a b c : C} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) :
+    triCirc 𝓔 (a, b, c) = 0 := by
+  obtain ⟨f, hf⟩ := hrec
+  have h1 : triCirc 𝓔 (a, c, b) = triCirc 𝓔 (a, b, c) := by
+    rw [hf a ha c hc b hb, hf a ha b hb c hc, loop_record_reversal]
+  have h2 := triCirc_rev 𝓔 (a, b, c)
+  simp only [triRev, Equiv.coe_fn_mk] at h2
+  linarith
+
 /-! ## Flatness, dilations of the action, the sign of the return -/
 
 namespace Carrier
