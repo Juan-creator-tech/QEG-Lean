@@ -87,4 +87,53 @@ theorem minority_line_unique (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ 
   have := n w hw hw0
   linarith
 
+/-- The flattened form of a unit line: `δ`-eigenvalue `+1` on `ℝe`, `−1` on `e^⊥`. -/
+noncomputable def flat (e : V) : V →ₗ[ℝ] V →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ (fun x y => 2 * (inner ℝ e x * inner ℝ e y) - inner ℝ x y)
+    (fun x x' y => by simp only [inner_add_right, inner_add_left]; ring)
+    (fun c x y => by simp only [real_inner_smul_right, real_inner_smul_left, smul_eq_mul]; ring)
+    (fun x y y' => by simp only [inner_add_right]; ring)
+    (fun c x y => by simp only [real_inner_smul_right, smul_eq_mul]; ring)
+
+theorem flat_apply (e x y : V) :
+    flat e x y = 2 * (inner ℝ e x * inner ℝ e y) - inner ℝ x y := rfl
+
+/-- **The flattened form lies in the fibre of its line** (for a unit vector `e`). -/
+theorem flat_inFibre (e : V) (he : ‖e‖ = 1) : InFibre (flat e) e := by
+  have hee : inner ℝ e e = (1 : ℝ) := by rw [real_inner_self_eq_norm_sq, he]; norm_num
+  refine ⟨?_, fun w hw => ?_, fun w hw hne => ?_⟩
+  · rw [flat_apply, hee]; norm_num
+  · rw [flat_apply, hw, hee]; simp [hw]
+  · rw [flat_apply, hw, real_inner_self_eq_norm_sq]
+    simp only [mul_zero, zero_mul, zero_sub, neg_neg_iff_pos]
+    have := norm_pos_iff.mpr hne
+    positivity
+
+/-- **The straight-line homotopy to the flattened form stays in the fibre** (deformation
+retraction of `Lor(V)` onto the flattened forms, fibrewise). -/
+theorem retraction_in_fibre (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (e : V) (he : ‖e‖ = 1) (hG : InFibre G e)
+    (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : InFibre ((1 - t) • G + t • flat e) e :=
+  fibre_convex e hG (flat_inFibre e he) (by linarith) ht0 (by ring)
+
+/-- **The flattened forms are the lines**: `flat e = flat e'` for unit `e, e'` exactly when
+`e' = ±e`, so the flattened forms form a copy of `ℝP^{n−1}`. -/
+theorem flat_eq_iff (e e' : V) (he : ‖e‖ = 1) (he' : ‖e'‖ = 1) :
+    flat e = flat e' ↔ e' = e ∨ e' = -e := by
+  constructor
+  · intro h
+    have hsymm : ∀ x y, flat e x y = flat e y x := fun x y => by
+      rw [flat_apply, flat_apply, real_inner_comm x y]; ring
+    obtain ⟨α, hα⟩ := minority_line_unique (flat e) hsymm e e' (flat_inFibre e he)
+      (h ▸ flat_inFibre e' he')
+    have hα2 : |α| = 1 := by
+      have := congrArg norm hα
+      rw [norm_smul, he, he', Real.norm_eq_abs, mul_one] at this
+      exact this.symm
+    rcases abs_eq (zero_le_one) |>.mp hα2 with h1 | h1
+    · left; rw [hα, h1, one_smul]
+    · right; rw [hα, h1, neg_one_smul]
+  · rintro (rfl | rfl)
+    · rfl
+    · ext x y; simp [flat_apply, inner_neg_left]
+
 end QEG.PaperI.Sectors
