@@ -420,6 +420,7 @@ public import QEG.PaperI.FieldComplexStructure
 public import QEG.PaperI.FieldVacuum
 public import QEG.PaperI.RankEight
 public import QEG.PaperI.CovariantSymplectic
+public import QEG.PaperI.PoleContent
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
