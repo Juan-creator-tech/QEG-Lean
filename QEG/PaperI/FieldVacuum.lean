@@ -108,4 +108,60 @@ theorem covariance_commutes (B T : Matrix n n ℝ) (hB : Bᵀ = -B)
       · rw [nonsing_inv_apply_not_isUnit _ hu]; exact Commute.zero_right _
     exact hTB.mul_right hPinv
 
+/-- **Uniqueness of the positive-frequency complex structure** (the finite-dimensional content of
+Kay 1979 / Weinless 1969): a complex structure commuting with the generator and making
+`Ω(·, J·)` positive is `J = B|B|⁻¹`. -/
+theorem J_unique (B J : Matrix n n ℝ) (hB : Bᵀ = -B) (hu : IsUnit B) (hJ2 : J * J = -1)
+    (hJB : Commute J B) (hpos : ∀ x, x ≠ 0 → 0 < x ⬝ᵥ ((B⁻¹ * J) *ᵥ x)) :
+    J = B * (CFC.sqrt (Bᵀ * B))⁻¹ := by
+  obtain ⟨P, Jc, hPd, hJcd, hPP, hPB, hJc2, hJcB, -, -, hJcpos⟩ := field_J B hB hu
+  rw [← hPd, ← hJcd]
+  -- `J` commutes with `P`, hence with `J_can`
+  have hJP : Commute J P := by
+    have hc : Commute (Bᵀ * B) J := by
+      rw [hB, Matrix.neg_mul]; exact ((hJB.symm.mul_left hJB.symm)).neg_left
+    rw [hPd, CFC.sqrt_eq_cfc]; exact (hc.cfc_nnreal _).symm
+  have hPu : IsUnit P.det := by
+    have hBdet := (isUnit_iff_isUnit_det B).mp hu
+    have : P.det * P.det = (B.det) * (B.det) * (-1) ^ Fintype.card n := by
+      rw [← det_mul, hPP, det_neg, det_mul]; ring
+    refine isUnit_iff_ne_zero.mpr fun h0 => ?_
+    rw [h0, zero_mul] at this
+    exact mul_ne_zero (mul_ne_zero hBdet.ne_zero hBdet.ne_zero) (pow_ne_zero _ (by norm_num))
+      this.symm
+  have hJPinv : Commute J P⁻¹ := by
+    show J * P⁻¹ = P⁻¹ * J
+    calc J * P⁻¹ = P⁻¹ * P * J * P⁻¹ := by rw [nonsing_inv_mul _ hPu, Matrix.one_mul]
+      _ = P⁻¹ * (J * P) * P⁻¹ := by rw [hJP.eq, ← Matrix.mul_assoc (P⁻¹) P J]
+      _ = P⁻¹ * J := by rw [Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hPu,
+          Matrix.mul_one]
+  have hJJc : Commute J Jc := by rw [hJcd]; exact hJB.mul_right hJPinv
+  -- `K = −J_can J` is an involution and `J = J_can K`
+  set K := -(Jc * J) with hKd
+  have hKK : K * K = 1 := by
+    calc K * K = Jc * (J * Jc) * J := by rw [hKd, neg_mul_neg]; simp only [Matrix.mul_assoc]
+      _ = Jc * (Jc * J) * J := by rw [hJJc.eq]
+      _ = (Jc * Jc) * (J * J) := by simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [hJc2, hJ2, neg_mul_neg, Matrix.one_mul]
+  have hJK : J = Jc * K := by
+    rw [hKd, Matrix.mul_neg, ← Matrix.mul_assoc, hJc2, Matrix.neg_mul, Matrix.one_mul, neg_neg]
+  -- `K = 1`: on the `−1` eigenspace of `K` the form `Ω(·, J·)` would be negative
+  have hK1 : K = 1 := by
+    have hx : ∀ y, (1 - K) *ᵥ y = 0 := by
+      intro y
+      by_contra hne
+      set x := (1 - K) *ᵥ y
+      have hKx : K *ᵥ x = -x := by
+        simp only [x, sub_mulVec, one_mulVec, mulVec_sub, mulVec_mulVec, hKK, neg_sub]
+      have h1 := hpos x hne
+      rw [hJK, ← Matrix.mul_assoc, ← mulVec_mulVec, hKx, mulVec_neg, dotProduct_neg] at h1
+      have h2 := hJcpos x hne
+      linarith
+    ext i j
+    have := congrFun (hx (Pi.single j 1)) i
+    simp [sub_mulVec, mulVec_single] at this
+    rw [Matrix.one_apply] at this ⊢
+    linarith
+  rw [hJK, hK1, Matrix.mul_one]
+
 end QEG.PaperI.FieldFock

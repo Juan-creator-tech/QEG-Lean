@@ -18,7 +18,8 @@ public import QEG.PaperI.Principle
 * Modal source map and census: `svt_dimension`, `census_three`.
 * Projector provenance: `projector_provenance`.
 * Weinless: `return_differences_dense` (orthogonality to the return differences forces a fixed
-  vector, hence zero) and `Cited.Weinless`.
+  vector, hence zero); the uniqueness of the positive-frequency structure on a finite family of
+  modes is `FieldFock.J_unique` (Weinless 1969, Neeb–Russo 2024 for the infinite completion).
 -/
 
 @[expose] public section
@@ -154,7 +155,8 @@ through the double cover `Spin → SO`, whose local form is the one implemented 
 through its Lie-algebra content: the map `ω ↦ ¼ ω_{ab}γ^aγ^b` is injective on antisymmetric `ω`
 in a Clifford algebra of a nondegenerate `η`. -/
 def Cited.SpinCover : Prop :=
-  ∀ {R : Type} [Ring R] [Algebra ℝ R] {n : Type} [Fintype n] [DecidableEq n] (γ : n → R) (η : n → n → ℝ),
+  ∀ {R : Type} [Ring R] [Nontrivial R] [Algebra ℝ R] {n : Type} [Fintype n] [DecidableEq n]
+    (γ : n → R) (η : n → n → ℝ),
     (∀ a b, γ a * γ b + γ b * γ a = (2 * η a b) • (1 : R)) → (Matrix.of η).det ≠ 0 →
       ∀ ω : n → n → ℝ, (∀ a b, ω a b = -ω b a) →
         ∑ a, ∑ b, (ω a b / 4) • (γ a * γ b) = 0 → ω = 0
@@ -246,19 +248,5 @@ theorem return_differences_dense {Z : Type*} [NormedAddCommGroup Z] [InnerProduc
     exact sub_eq_zero.mp (inner_self_eq_zero.mp this)
   calc R t x = R t (R (-t) x) := by rw [hfix]
     _ = x := by rw [← ContinuousLinearMap.mul_apply, ← hgrp, add_neg_cancel, h0]; rfl
-
-/-- **Weinless' uniqueness theorem** (Weinless 1969, Thm. 4.1; Neeb–Russo 2024, Thm. 4.2): in a
-regular representation of the Weyl relations in which a one-parameter group with positive
-generator is implemented with an invariant cyclic vector, the vector state on the Weyl operators of
-a dense invariant subspace is the Fock state of the unique positive complex structure. Stated as
-the uniqueness of that complex structure: a symplectic map intertwining the group with a unitary
-group of positive generator is unitarily equivalent to the Fock inclusion. -/
-def Cited.Weinless : Prop :=
-  ∀ {Z : Type} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
-    (Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ) (J₁ J₂ : Z →ₗ[ℝ] Z),
-    J₁ * J₁ = -1 → J₂ * J₂ = -1 →
-    (∀ x, 0 < Ω x (J₁ x) ∨ x = 0) → (∀ x, 0 < Ω x (J₂ x) ∨ x = 0) →
-    ∀ A : Z →ₗ[ℝ] Z, A * J₁ = J₁ * A → A * J₂ = J₂ * A →
-      (∀ x, 0 ≤ Ω x (J₁ (A x))) → (∀ x, 0 ≤ Ω x (J₂ (A x))) → Function.Injective A → J₁ = J₂
 
 end QEG.PaperI.Constructions
