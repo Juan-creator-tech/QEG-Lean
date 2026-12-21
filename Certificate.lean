@@ -3749,3 +3749,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.GenMetric.tensor_pole_gen
 #print axioms QEG.PaperI.GenMetric.O_natural_gen
 #print axioms QEG.PaperI.GenMetric.tensor_pole_natural_gen
+#print axioms QEG.PaperI.noCoupling_of_unmarked
+#print axioms QEG.PaperI.rigid_level_selected_unmarked

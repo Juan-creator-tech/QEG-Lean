@@ -33,7 +33,9 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.14.0 | `hann` (Hessian annihilates relabellings, complex test fields) | `PaperI.Hann.tensor_pole_from_relabelling` | `FlatRealization.D_relab_annihilates` + `cplx_relab_annihilates` |
 | 2.14.0 | `hKs` (symmetric symbol) | `PaperI.FlatRealization.tensor_pole_model` | reciprocity (`symbol_hermitian`) |
 | 2.14.0 | `hscale` (scale exponent of the Hessian) | `PaperI.symbol_dilation` | `ScaledRealization.D_scale` (clause (f) on the response line) |
-| 2.14.0 | `hK` as polynomial symbol | `PaperI.FlatRealization.tensor_pole_model` | `R_resp` germ + homogeneity (`AnalyticRealization.K_poly`); degree-two selection pending |
+| 2.14.0 | Lorentzian frame `Gm n` (signature presupposed) | `PaperI.FlatRealization`, `PrimitiveRealization.degree_two` | arbitrary nondegenerate symmetric `G` (`FPGeneral.fp_unique_general`, `GenMetric.tensor_pole_natural_gen`); block read in a sign frame that always exists (`Block.exists_sign_frame`), rotations or boosts on the plane (`block_power`) |
+| 2.14.0 | `NoCouplingSupplied` (clause (f) as hypothesis) | `PaperI.rigid_level_selected` | from Definition «Φ-closed» (`UnmarkedRealization`, `noCoupling_of_unmarked`, `rigid_level_selected_unmarked`) |
+| 2.14.0 | `hK` as polynomial symbol | `PaperI.FlatRealization.tensor_pole_model` | `R_resp` germ + homogeneity (`AnalyticRealization.K_poly`); degree two from the primitive block (`PrimitiveRealization.degree_two`) |
 | 1.86.0 | `hYw : Y_ν = c w` | `neutral_descendant_hypercharge` | `Y_ν` is the weight of the phase action on the closure datum (`neutral_descendant_hypercharge_derived`) |
 | 1.86.0 | `hfix`, path `γ` | `rotation_loop_null` | quaternion equivariance of `G_m` and path-component membership (`rotation_loop_null_Gm`) |
 | 1.86.0 | `hcmp : E_cmp L = 𝒯L + C` | `tube_bounds` | `comparison_energy`, `tube_bounds_derived` |
