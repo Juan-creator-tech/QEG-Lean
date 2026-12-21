@@ -161,6 +161,11 @@ public import QEG.Gravity.CoeffSecondOrder
 public import QEG.Gravity.CoeffLemma
 public import QEG.Gravity.LinearLocality
 public import QEG.Gravity.ParityChain
+public import QEG.Gravity.ParityDerived
+public import QEG.Gravity.EtaDerived
+public import QEG.Gravity.CoeffDerived
+public import QEG.Principle.GravityChainsDerived
+public import QEG.Principle.TraceCellDerived
 public import QEG.Gravity.IterationPaper
 public import QEG.Foundations.Hadamard
 public import QEG.Foundations.LorentzDecomposition

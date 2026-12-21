@@ -49,7 +49,7 @@ theorem chain_bound (β ε : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hε0 : 0 
 theorem generated_coeff_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (L R : E →L[ℝ] E) {Δ β ε : ℝ} (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ)
     (hgap : ∀ x, Δ * ‖x‖ ^ 2 ≤ inner ℝ (L x) x) (hLR : ∀ y, L (R y) = y)
-    (hβ0 : 0 ≤ β) (hβ : β ≤ 1.72e-93) (hε0 : 0 ≤ ε) (hε : ε < 1 / 10 ^ 45)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ 2e-93) (hε0 : 0 ≤ ε) (hε : ε < 1 / 10 ^ 45)
     (j : ℕ) (hj : j ≤ 3) {m : ℕ} (w : Fin m → ℝ) (u v : Fin m → E)
     (hw : ∑ i, |w i| ≤ 6 * 4 ^ j) (hu : ∀ i, ‖u i‖ ≤ β) (hv : ∀ i, ‖v i‖ ≤ β)
     {ι : Type*} (T : Finset ι) (hT : (T.card : ℝ) ≤ 2 * 10 ^ 18) (h : ι → ℝ)

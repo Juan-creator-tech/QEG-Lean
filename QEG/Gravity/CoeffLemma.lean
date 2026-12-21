@@ -131,11 +131,11 @@ monomial of degree at most six with `2j ≤ 6` derivatives is the second-order p
 `∑ᵢ wᵢ ⟪uᵢ, L^{-2j-1} vᵢ⟫` (Leibniz weights and orderings of total weight at most `6·4^j`, vacuum
 norms `‖uᵢ‖, ‖vᵢ‖ ≤ β`, gap `Δ ≥ 1 - 10⁻²⁰` of the fast operator on the range of `Q`) plus the
 orders three to six, a sum of at most `2·10¹⁸` products of chains, each bounded by `ε β² + β⁴`
-with the interior factor `ε < 10⁻⁴⁵`. For `β ≤ 1.72·10⁻⁹³` it is at most `385 β²`. -/
+with the interior factor `ε < 10⁻⁴⁵`. For `β ≤ 2·10⁻⁹³` it is at most `385 β²`. -/
 theorem generated_coeff_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (L R : E →L[ℝ] E) {Δ β ε : ℝ} (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ)
     (hgap : ∀ x, Δ * ‖x‖ ^ 2 ≤ inner ℝ (L x) x) (hLR : ∀ y, L (R y) = y)
-    (hβ0 : 0 ≤ β) (hβ : β ≤ 1.72e-93) (hε0 : 0 ≤ ε) (hε : ε < 1 / 10 ^ 45)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ 2e-93) (hε0 : 0 ≤ ε) (hε : ε < 1 / 10 ^ 45)
     (j : ℕ) (hj : j ≤ 3) {m : ℕ} (w : Fin m → ℝ) (u v : Fin m → E)
     (hw : ∑ i, |w i| ≤ 6 * 4 ^ j) (hu : ∀ i, ‖u i‖ ≤ β) (hv : ∀ i, ‖v i‖ ≤ β)
     {ι : Type*} (T : Finset ι) (hT : (T.card : ℝ) ≤ 2 * 10 ^ 18) (h : ι → ℝ)
@@ -156,21 +156,21 @@ theorem generated_coeff_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSp
           mul_le_mul_of_nonneg_right hw (by positivity)
       _ = 6 * 4 ^ j / Δ ^ (2 * j + 1) * β ^ 2 := by ring
       _ ≤ 384.0001 * β ^ 2 := mul_le_mul_of_nonneg_right hcc (by positivity)
-  have hb2 : β ^ 2 ≤ (1.72e-93) ^ 2 := pow_le_pow_left₀ hβ0 hβ 2
-  have hb4 : β ^ 4 ≤ (1.72e-93) ^ 2 * β ^ 2 := by
+  have hb2 : β ^ 2 ≤ (2e-93) ^ 2 := pow_le_pow_left₀ hβ0 hβ 2
+  have hb4 : β ^ 4 ≤ (2e-93) ^ 2 * β ^ 2 := by
     have : β ^ 4 = β ^ 2 * β ^ 2 := by ring
     rw [this]; exact mul_le_mul_of_nonneg_right hb2 (by positivity)
   have hhigh : |∑ t ∈ T, h t| ≤ 1 / 10 ^ 26 * β ^ 2 := by
     calc |∑ t ∈ T, h t| ≤ ∑ t ∈ T, |h t| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _t ∈ T, (ε * β ^ 2 + β ^ 4) := Finset.sum_le_sum hh
       _ = T.card * (ε * β ^ 2 + β ^ 4) := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ 2 * 10 ^ 18 * (1 / 10 ^ 45 * β ^ 2 + (1.72e-93) ^ 2 * β ^ 2) := by
+      _ ≤ 2 * 10 ^ 18 * (1 / 10 ^ 45 * β ^ 2 + (2e-93) ^ 2 * β ^ 2) := by
           apply mul_le_mul hT _ (by positivity) (by norm_num)
           have : ε * β ^ 2 ≤ 1 / 10 ^ 45 * β ^ 2 :=
             mul_le_mul_of_nonneg_right hε.le (by positivity)
           linarith
       _ ≤ 1 / 10 ^ 26 * β ^ 2 := by
-          have e : (2 * 10 ^ 18 * (1 / 10 ^ 45 + (1.72e-93 : ℝ) ^ 2)) ≤ 1 / 10 ^ 26 := by norm_num
+          have e : (2 * 10 ^ 18 * (1 / 10 ^ 45 + (2e-93 : ℝ) ^ 2)) ≤ 1 / 10 ^ 26 := by norm_num
           nlinarith [sq_nonneg β]
   calc |_ + _| ≤ |∑ i, w i * inner ℝ (u i) ((R ^ (2 * j + 1)) (v i))| + |∑ t ∈ T, h t| :=
         abs_add_le _ _
@@ -185,7 +185,7 @@ orders three to six bounded by `6⁶ · 2⁶ · 6! · (203 · 5! · 2⁵) · 6!`
 theorem generated_coeff_carrier {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (L R : E →L[ℝ] E) {Δ β γ κp κm E₀ : ℝ} (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ)
     (hgap : ∀ x, Δ * ‖x‖ ^ 2 ≤ inner ℝ (L x) x) (hLR : ∀ y, L (R y) = y)
-    (hβ0 : 0 ≤ β) (hβ : β ≤ 1.72e-93) (hγ1 : 5.227e-96 ≤ γ) (hγ2 : γ ≤ 5.228e-96)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ 2e-93) (hγ1 : 5.227e-96 ≤ γ) (hγ2 : γ ≤ 5.228e-96)
     (hκp0 : 0 ≤ κp) (hκp : κp ≤ 11 / 10 * γ) (hκm : γ / 2 ≤ κm) (hE0 : 0 ≤ E₀) (hE : E₀ < 37)
     (j : ℕ) (hj : j ≤ 3) {m : ℕ} (w : Fin m → ℝ) (u v : Fin m → E)
     (hw : ∑ i, |w i| ≤ 6 * 4 ^ j) (hu : ∀ i, ‖u i‖ ≤ β) (hv : ∀ i, ‖v i‖ ≤ β)

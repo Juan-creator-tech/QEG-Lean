@@ -1301,3 +1301,24 @@ The module-by-module map of the chains is `CHAINS.md`.
 | the selected density in coordinates on the flat carrier | `selected_flat_density` (`Unification/TopologicalTerm`) |
 | `f f̃` carries no bulk dynamics, on any metric | `vEL_add_top`, `curved_selected_iff` |
 | the field equations of the selected density are Maxwell's | `selected_flat_field_iff`; master clause 25 |
+
+## Quantum-gravity paper: derived hypotheses (v2.05.0)
+
+| Paper | Lean |
+|---|---|
+| S2.2: parity of the block map | `ParityDerived.parity_derived`, `parity_block`, `cellPotential_inv`, `laplacian_comp_isometry`, `spectral_projector_commute` |
+| Lemma S-dressed: `E₀ < 36.4` | `EtaDerived.ground_energy_derived`, `storage_expectation`, `frequency_le` |
+| `G < 38`, `η_b < 10⁻¹⁹` | `EtaDerived.form_ratio`, `form_ratio_carrier`, `eta_derived` |
+| (Sfactors) pointwise bounds | `CoeffDerived.Fu_pointwise`, `Fuu_pointwise`, `Fuv_pointwise` |
+| Lemma S-dressed (d), (e) | `CoeffDerived.end_L2`, `end_L2_quad`, `Fu_split`, `form_bound_e` |
+| Lemma S-coeff: weights, count, chains, interior factor, bound | `leibniz_weights`, `bell_six`, `term_count`, `chains_product`, `interior_norm`, `GenCoeff.bound` |
+| Lemma S-coeff: tadpole `t_n ≥ 0` | `CoeffDerived.tadpole_nonneg` |
+| Theorem *Uniform iteration* at the carrier point from the generated coefficients | `carrier_iteration_generated`, `window_params`, `IterationPaper.window_of_step` |
+| (inputs): `a₀ ≥ 1 - 10⁻⁴⁰`, `(9, 6, 1) γ₄` | `trace_cell_value`, `initial_quartics` |
+
+## Gravity–electromagnetism paper (v2.05.0)
+
+| Paper | Lean |
+|---|---|
+| Theorem 4.3 with the Maxwell coefficient nonzero from the common modulus | `Joint.radiative_joint_carrier`, `q33_ne_zero`, `modulus_ne_zero`; master clause 23 |
+| the frame density in coordinates | `frame_transport`, `frame_density_coordinates` |

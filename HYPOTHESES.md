@@ -79,6 +79,13 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.03.0 | constant `16/3` of Theorem *Uniform iteration* (iv) only for `r₀ = 0` | `canonical_size` | general `r₀` (`irrelevant_floor_beta`, `uniform_iteration`) |
 | 2.04.0 | homogeneity `hS` of the phase action and its Maxwell form `S₂ G = maxL Z k₀ 0` | `radiative_joint_maxwell` | derived from the selected Lorentz-invariant quadratic form in `f` (`selected_phase_density`, `selected_plane_wave`, `radiative_joint_selected`) |
 | 2.04.0 | the Maxwell density of the field equations as a datum of the selected action | `curved_maxwell_iff` | the selected density is the Maxwell density of modulus `Z = -2 q₃₃` plus a Levi-Civita term (`selected_flat_density`), which leaves the field equations unchanged on any metric (`vEL_add_top`, `curved_selected_iff`, `selected_flat_field_iff`) |
+| 2.05.0 | `hH`, `hP` (the inversion commutes with the Hamiltonian and the slow projector) | `parity_chain` | the inversion about the centre of the `2³` block permutes the cells and leaves the retained coordinates unchanged; the Laplacians, the cube-graph Laplacian form and the storage `(κ/4)Σ_c(ξ_cᵀCξ_c)²`, `ξ_c = u/√8 + y_c`, are invariant; the block projector is the spectral projector of `H_f' ⊗ 1` at its ground energy (`parity_block`, `blockPot_inv`, `fastPot_inv`, `cubeLap_inv`, `spectral_projector_commute`) |
+| 2.05.0 | `G < 38`, `E₀ < 37`, the reduction of `η_b` | `eta_carrier`, `generated_coeff_carrier` | variational bound with the 42 fast frequencies and the storage expectation, `E₀ < 36.4`; form ratio on the range of `Q` (`ground_energy_derived`, `storage_expectation`, `form_ratio_carrier`, `eta_derived`) |
+| 2.05.0 | `hw`, `hT`, `hu`, `hv`, `hh` of Lemma S-coeff | `generated_coeff_carrier` | Leibniz weights, structured index set with `Bell(6) = 203`, ends from the pointwise factor bounds and the moments, products of chains with the interior factor from the form bound (e) (`leibniz_weights`, `term_count`, `end_L2`, `end_L2_quad`, `end_vector`, `chains_product`, `form_bound_e`, `interior_norm`, `GenCoeff.bound`) |
+| 2.05.0 | `hcq`, `hcs`, `hgk`, `ht` | `carrier_iteration_coeff` | values of generated coefficients bounded under the scale window; tadpole from a pointwise nonnegative factor (`carrier_iteration_generated`, `tadpole_nonneg`, `window_of_step`) |
+| 2.05.0 | `μ₀ = 3ν a₀` with `a₀ ≥ 1 - 10⁻⁴⁰`; `λ_{i,0} = (9, 6, 1) γ₄` | `carrier_iteration` | trace cell value from the pole condition (`trace_cell_value`); source ray of the closed return (`initial_quartics`) |
+| 2.05.0 | `q₃₃ ≠ 0` | `radiative_joint_selected` | the phase block is the carrier form with `κ ≠ 0` (`q33_ne_zero`, `phase_block_ne_zero`, `modulus_ne_zero`, `radiative_joint_carrier`, master clause 23) |
+| 2.05.0 | frame density versus coordinate density | `curved_selected_iff` | `f̂_{ab}f̂^{ab} = W^{μα}W^{νβ}f_{μν}f_{αβ}` for `W = eηeᵀ` (`frame_transport`, `frame_density_coordinates`) |
 
 ## Queue (inputs still to derive)
 
@@ -101,3 +108,12 @@ and reuses its proof: Paper V `bose_series`, `bose_integral`, `moment_three`,
 `ExchangeGram`). Jacobi's formula and `δ(G⁻¹)` in `PaperIV.MixedMetricDerived` are now those of
 `PaperII.Jacobi`, and the Feshbach series of `PaperV.RGInputs` is that of `Gravity.FeshbachSeries`.
 In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last statement of the list that was still proved twice.
+
+## Correction (v2.05.0): invariance on the field strengths
+
+In v2.03.0–v2.04.0 the hypothesis of `lorentz_phase_quadratic` (and of the theorems built on it in
+`Unification.SelectedDensity`, `Unification.TopologicalTerm` and master clauses 16, 23, 25) asked
+for Lorentz invariance of `quad q (coords A)` on every `4 × 4` matrix `A`. On non-antisymmetric
+matrices this forces `q₃₃ = q₀₃ = 0`, so the clause on the selected density was vacuous. From
+v2.05.0 the hypothesis is `LorentzStageInv2`, invariance on the antisymmetric two-tensors only, as
+in the paper; `maxwell_form_inv2` shows that it holds for the Maxwell form, with `q₃₃ ≠ 0`.

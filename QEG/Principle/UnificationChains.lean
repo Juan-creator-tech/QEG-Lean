@@ -99,6 +99,14 @@ def LorentzStageInv {X Y : Type*} [MulAction M4ˣ X] (n : ℕ) (F : X → Y) : P
   ∀ g ∈ (frameSubstrate.stage n).Aut, (g : M4) * gmat * (g : M4)ᵀ = gmat →
     (g : M4).det = 1 → 0 < (g : M4) 0 0 → ∀ x, F (g • x) = F x
 
+
+/-- Invariance of a function of two-tensors under the proper orthochronous Lorentz automorphisms of
+the stage, on the antisymmetric two-tensors (the field strengths), which these automorphisms
+preserve. -/
+def LorentzStageInv2 {Y : Type*} (n : ℕ) (F : Tensor2 → Y) : Prop :=
+  ∀ g ∈ (frameSubstrate.stage n).Aut, (g : M4) * gmat * (g : M4)ᵀ = gmat →
+    (g : M4).det = 1 → 0 < (g : M4) 0 0 → ∀ t : Tensor2, t.Aᵀ = -t.A → F (g • t) = F t
+
 theorem lorentzStageInv_apply {X Y : Type*} [MulAction M4ˣ X] {n : ℕ} (hn : 1 ≤ n) {F : X → Y}
     (hF : LorentzStageInv n F) (L : M4) (h : L * gmat * Lᵀ = gmat) (hd : L.det = 1)
     (h0 : 0 < L 0 0) (x : X) : F (lorentzUnit L h • x) = F x :=
@@ -313,14 +321,20 @@ theorem maxwell_response_primitive {w : Mon → ℤ} {n : ℕ} (hn : 1 ≤ n) (h
 /-- **The quadratic invariants of the phase two-form under the Lorentz automorphisms.** -/
 theorem lorentz_phase_quadratic {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
     (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv n (fun t : Tensor2 => quad q (coords t.A))) (f : M4) (hf : fᵀ = -f) :
+    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A))) (f : M4) (hf : fᵀ = -f) :
     quad q (coords f) = q 3 3 * (f 2 3 ^ 2 + f 3 1 ^ 2 + f 1 2 ^ 2 - f 0 1 ^ 2 - f 0 2 ^ 2
       - f 0 3 ^ 2) + 2 * q 0 3 * (f 0 1 * f 2 3 + f 0 2 * f 3 1 + f 0 3 * f 1 2) := by
-  refine phase_quadratic_invariants q hs (fun Λ hΛ g _ => ?_) f hf
+  refine phase_quadratic_invariants q hs (fun Λ hΛ g hg => ?_) f hf
+  have hap : ∀ (L : M4) (h : L * gmat * Lᵀ = gmat), L.det = 1 → 0 < L 0 0 →
+      quad q (coords (L * g * Lᵀ)) = quad q (coords g) := by
+    intro L h hd h0
+    have := hinv (lorentzUnit L h) (mem_frame_stage hn L h) (by rw [lorentzUnit_val]; exact h)
+      (by rw [lorentzUnit_val]; exact hd) (by rw [lorentzUnit_val]; exact h0) ⟨g⟩ hg
+    simpa [tensor_smul_A, lorentzUnit_val] using this
   rcases hΛ with rfl | rfl | rfl
-  · exact lorentzStageInv_apply hn hinv lz lz_lorentz lz_det lz_00 ⟨g⟩
-  · exact lorentzStageInv_apply hn hinv lx lx_lorentz lx_det lx_00 ⟨g⟩
-  · exact lorentzStageInv_apply hn hinv lb lb_lorentz lb_det lb_00 ⟨g⟩
+  · exact hap lz lz_lorentz lz_det lz_00
+  · exact hap lx lx_lorentz lx_det lx_00
+  · exact hap lb lb_lorentz lb_det lb_00
 
 /-- **No invariant linear in `∇f` under the Lorentz automorphisms.** -/
 theorem lorentz_no_linear_invariant_rank3 {n : ℕ} (hn : 1 ≤ n) (L : T3 →ₗ[ℝ] ℝ)
@@ -351,7 +365,7 @@ theorem einstein_maxwell_selected {n : ℕ} (hn : 1 ≤ n) :
     (WeylFFT4 n → ∀ L : TN 4 →ₗ[ℝ] ℝ, LorentzStageInv n (fun t : TensorN 4 => L t.T) →
       ∃ c : ℝ, ∀ R : T4, AlgCurv R → L (toN R) = c * scal R) ∧
     (∀ q : Matrix (Fin 6) (Fin 6) ℝ, (∀ a b, q a b = q b a) →
-      LorentzStageInv n (fun t : Tensor2 => quad q (coords t.A)) → ∀ f : M4, fᵀ = -f →
+      LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)) → ∀ f : M4, fᵀ = -f →
         quad q (coords f) = q 3 3 * (f 2 3 ^ 2 + f 3 1 ^ 2 + f 1 2 ^ 2 - f 0 1 ^ 2 - f 0 2 ^ 2
           - f 0 3 ^ 2) + 2 * q 0 3 * (f 0 1 * f 2 3 + f 0 2 * f 3 1 + f 0 3 * f 1 2)) ∧
     (∀ (w : Mon → ℤ) (hw : w mFF ≠ 0),

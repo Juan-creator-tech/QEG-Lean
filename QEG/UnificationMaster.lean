@@ -271,7 +271,7 @@ theorem unification_master :
         QEG.Principle.LorentzStageInv n (fun t : QEG.Principle.TensorN 4 => L t.T) →
         ∃ c : ℝ, ∀ R : T4, AlgCurv R → L (QEG.Principle.toN R) = c * scal R) ∧
       (∀ q : Matrix (Fin 6) (Fin 6) ℝ, (∀ a b, q a b = q b a) →
-        QEG.Principle.LorentzStageInv n (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
+        QEG.Principle.LorentzStageInv2 n (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
         ∀ f : Matrix (Fin 4) (Fin 4) ℝ, fᵀ = -f →
           quad q (coords f) = q 3 3 * (f 2 3 ^ 2 + f 3 1 ^ 2 + f 1 2 ^ 2 - f 0 1 ^ 2 - f 0 2 ^ 2
             - f 0 3 ^ 2) + 2 * q 0 3 * (f 0 1 * f 2 3 + f 0 2 * f 3 1 + f 0 3 * f 1 2))) ∧
@@ -290,16 +290,19 @@ theorem unification_master :
     -- 23. the radiative content of the joint operator, the second variation of the total action
     -- at the phase vacuum, with the phase action the selected shape of two undifferentiated field
     -- strengths: its homogeneity and its Maxwell form on the plane wave are derived from the
-    -- Lorentz invariance of the selected quadratic form; the mixed blocks vanish, the metric block
-    -- is Fierz–Pauli and the phase block the Maxwell symbol
+    -- Lorentz invariance of the selected quadratic form, and its Maxwell coefficient is nonzero
+    -- because the phase block is the carrier form, `κ ≠ 0` times a nonzero reference block; the
+    -- mixed blocks vanish, the metric block is Fierz–Pauli and the phase block the Maxwell symbol
     (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → ℝ)
       (S₂ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → (Fin 4 → ℝ) → ℝ),
       (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
       ∀ (G : QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) (q : Matrix (Fin 6) (Fin 6) ℝ),
       (∀ a b, q a b = q b a) →
-      QEG.Principle.LorentzStageInv n
+      QEG.Principle.LorentzStageInv2 n
         (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
-      (∀ v, S₂ G v = quad q (coords (Joint.wedge k₀ v))) → q 3 3 ≠ 0 →
+      (∀ v, S₂ G v = quad q (coords (Joint.wedge k₀ v))) →
+      ∀ (κ : ℝ), κ ≠ 0 → ∀ (Kph : (Fin 4 → ℝ) → ℝ), (∃ v, Kph v ≠ 0) →
+      (∀ v, S₂ G v = κ * Kph v) →
       (∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0) →
       (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
       ∀ {B : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ]
@@ -316,7 +319,7 @@ theorem unification_master :
     -- of modulus `Z = -2 q₃₃` plus a Levi-Civita term; that term, and any constant term
     -- antisymmetric in the derivative slots on any metric, leaves Maxwell's equations unchanged
     (∀ {n : ℕ}, 1 ≤ n → ∀ (q : Matrix (Fin 6) (Fin 6) ℝ), (∀ a b, q a b = q b a) →
-      QEG.Principle.LorentzStageInv n
+      QEG.Principle.LorentzStageInv2 n
         (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
       (∀ (J a : Fin 4 → (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ),
         quad q (coords (fieldAt a x)) - ∑ ν, J ν x * a ν x =
@@ -384,8 +387,8 @@ theorem unification_master :
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,
-   fun hn S₀ S₂ hquad G q hs hinv hG hq h₀ h₂ _ hB hFP =>
-     Joint.radiative_joint_selected hn S₀ S₂ hquad G q hs hinv hG hq h₀ h₂ hB hFP,
+   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ _ hB hFP =>
+     Joint.radiative_joint_carrier hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB hFP,
    Joint.joint_quotient,
    fun hn q hs hinv => ⟨fun J a x => selected_flat_density hn q hs hinv J a x,
      fun ha hJ => selected_flat_field_iff q ha hJ⟩,

@@ -198,15 +198,15 @@ theorem order_count :
   simp [Nat.factorial]; norm_num
 
 /-- **The interior factor** (Lemma S-coeff): `α_n (1 + E₀/Δ_f) + β_n/Δ_f < 10⁻⁴⁵` for
-`α_n < 10⁻⁴⁷`, `E₀ < 37`, `Δ_f = 1` and `β_n ≤ 1.72·10⁻⁹³`. -/
+`α_n < 10⁻⁴⁷`, `E₀ < 37`, `Δ_f = 1` and `β_n ≤ 2·10⁻⁹³`. -/
 theorem interior_factor (α β E₀ : ℝ) (hα0 : 0 ≤ α) (hα : α < 1 / 10 ^ 47) (hE0 : 0 ≤ E₀)
-    (hE : E₀ < 37) (hβ0 : 0 ≤ β) (hβ : β ≤ 1.72e-93) :
+    (hE : E₀ < 37) (hβ0 : 0 ≤ β) (hβ : β ≤ 2e-93) :
     α * (1 + E₀ / 1) + β / 1 < 1 / 10 ^ 45 := by
   rw [div_one, div_one]
   have h1 : α * (1 + E₀) < 1 / 10 ^ 47 * 38 := by
     calc α * (1 + E₀) ≤ α * 38 := mul_le_mul_of_nonneg_left (by linarith) hα0
       _ < 1 / 10 ^ 47 * 38 := mul_lt_mul_of_pos_right hα (by norm_num)
-  have h2 : (1 : ℝ) / 10 ^ 47 * 38 + 1.72e-93 < 1 / 10 ^ 45 := by norm_num
+  have h2 : (1 : ℝ) / 10 ^ 47 * 38 + 2e-93 < 1 / 10 ^ 45 := by norm_num
   linarith
 
 /-- **The fast ground-state energy** (Lemma S-dressed): `21√3 (1 + 10⁻⁵⁰) + 10⁻⁹⁰ < 37`. -/

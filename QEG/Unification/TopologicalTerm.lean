@@ -159,7 +159,7 @@ set_option maxHeartbeats 4000000 in
 /-- **The selected density on the flat carrier in coordinates.** -/
 theorem selected_flat_density {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
     (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv n (fun t : Tensor2 => quad q (coords t.A)))
+    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
     (J a : Fin 4 → X → ℝ) (x : X) :
     quad q (coords (fieldAt a x)) - ∑ ν, J ν x * a ν x =
       vDens (addC (curvedC (fun _ => -2 * q 3 3) etaW) (topC fun i j k l => 2 * q 0 3 * lc i j k l))
@@ -180,5 +180,79 @@ theorem selected_flat_field_iff (q : Matrix (Fin 6) (Fin 6) ℝ) {J a : Fin 4 �
       ∀ ν x, ∑ μ, dd (fdens (fun _ => -2 * q 3 3) etaW a μ ν) μ x = J ν x :=
   curved_selected_iff contDiff_const (fun _ _ => contDiff_const) etaW_symm _
     (fun i j k l => by rw [lc_swap24]; ring) ha hJ
+
+section Transport
+open Matrix
+
+/-! ## Transport of the frame density to coordinates -/
+
+/-- The Minkowski matrix `η = diag(1, -1, -1, -1)`. -/
+def etaMat : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, -1, -1, -1]
+
+/-- `Σ W^{μα} W^{νβ} f_{μν} f_{αβ}`. -/
+def sumForm (W f : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=
+  ∑ μ, ∑ ν, ∑ α, ∑ β, W μ α * W ν β * f μ ν * f α β
+
+theorem sumForm_trace (W f : Matrix (Fin 4) (Fin 4) ℝ) :
+    sumForm W f = Matrix.trace (f * W * fᵀ * Wᵀ) := by
+  simp only [sumForm, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+    Fin.sum_univ_four]
+  ring
+
+/-- `f_{μν} f^{μν}` in the frame is `Σ η^{ab} η^{cd} f_{ac} f_{bd}` for an antisymmetric `f`. -/
+theorem ffEta_sumForm (f : Matrix (Fin 4) (Fin 4) ℝ) (hf : fᵀ = -f) :
+    Joint.ffEta f = sumForm etaMat f := by
+  have e : ∀ i j, f j i = -f i j := fun i j => by
+    have := congrFun (congrFun hf i) j; simpa [Matrix.transpose_apply] using this
+  have d : ∀ i, f i i = 0 := fun i => by have := e i i; linarith
+  simp only [Joint.ffEta, sumForm, etaMat, Matrix.diagonal, Matrix.of_apply, Fin.sum_univ_four]
+  simp [d, e 0 1, e 0 2, e 0 3, e 1 2, e 1 3, e 2 3]
+  ring
+
+/-- **Transport of the selected density from the frame to coordinates.** With the inverse metric
+`W = e η eᵀ` built from a frame `e` and the frame components `f̂ = eᵀ f e` of the field strength,
+`f̂_{ab} f̂^{ab} = W^{μα} W^{νβ} f_{μν} f_{αβ}`: the frame Maxwell density is the coordinate one. -/
+theorem frame_transport (e f : Matrix (Fin 4) (Fin 4) ℝ) (hf : fᵀ = -f) :
+    Joint.ffEta (eᵀ * f * e) = sumForm (e * etaMat * eᵀ) f := by
+  have hf' : (eᵀ * f * e)ᵀ = -(eᵀ * f * e) := by
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hf]; noncomm_ring
+  have hη : etaMatᵀ = etaMat := by
+    simp [etaMat, Matrix.diagonal_transpose]
+  rw [ffEta_sumForm _ hf', sumForm_trace, sumForm_trace]
+  simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hη, Matrix.mul_assoc]
+  rw [Matrix.trace_mul_comm eᵀ]
+  simp only [Matrix.mul_assoc]
+
+/-- **The coordinate Maxwell density from the frame**: with `s = Z √-G` and `W = e η eᵀ`, the frame
+density `√-G · (-(Z/4) f̂_{ab} f̂^{ab})` is the coordinate density `-(1/4) s W W f f`. -/
+theorem frame_density_coordinates (Z sqrtG : ℝ) (e f : Matrix (Fin 4) (Fin 4) ℝ) (hf : fᵀ = -f) :
+    sqrtG * (-(Z / 4) * Joint.ffEta (eᵀ * f * e)) =
+      -(1 / 4) * ((Z * sqrtG) * sumForm (e * etaMat * eᵀ) f) := by
+  rw [frame_transport e f hf]; ring
+
+/-- **The hypothesis of the selected density is satisfiable with `q₃₃ ≠ 0`**: the Maxwell form
+`|B|² - |E|²` is invariant under the Lorentz automorphisms on the field strengths. -/
+theorem maxwell_form_inv2 (n : ℕ) :
+    LorentzStageInv2 n (fun t : Tensor2 =>
+      quad (Matrix.diagonal ![-1, -1, -1, 1, 1, 1]) (coords t.A)) := by
+  have key : ∀ A : Matrix (Fin 4) (Fin 4) ℝ, Aᵀ = -A →
+      quad (Matrix.diagonal ![-1, -1, -1, 1, 1, 1]) (coords A) = (1 / 2) * phaseInv A := by
+    intro A hA
+    have e : ∀ i j, A j i = -A i j := fun i j => by
+      have := congrFun (congrFun hA i) j; simpa [Matrix.transpose_apply] using this
+    have d : ∀ i, A i i = 0 := fun i => by have := e i i; linarith
+    simp only [quad, coords, phaseInv, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+      Matrix.transpose_apply, QEG.PaperII.gmat, Matrix.diagonal, Matrix.of_apply, Fin.sum_univ_six,
+      Fin.sum_univ_four]
+    simp [d, e 0 1, e 0 2, e 0 3, e 1 2, e 1 3, e 2 3]
+    ring
+  intro g _ hg _ _ t ht
+  have hgt : (g • t).Aᵀ = -(g • t).A := by
+    rw [tensor_smul_A, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, ht]
+    noncomm_ring
+  simp only
+  rw [key _ hgt, key _ ht, tensor_smul_A, phaseInv_invariant _ hg]
+
+end Transport
 
 end QEG.Unification

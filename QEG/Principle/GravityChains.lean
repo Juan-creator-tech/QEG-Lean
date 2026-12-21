@@ -61,10 +61,10 @@ theorem carrier_iteration
       min (min (lam 0 n / lam 0 0) (lam 1 n / lam 1 0)) (lam 2 n / lam 2 0))
     (hβ : ∀ n, β n = 9 * κp n * (Real.sqrt (42 * 44 * 46 / 8) / Real.sqrt 8))
     (μ t s : ℕ → ℝ) (a₀ : ℝ) (ha₀ : 1 - 1e-40 ≤ a₀) (hμ0 : μ 0 = 3 * nuQEG * a₀)
-    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n, 0 ≤ t n)
-    (hs : ∀ n, |s n| ≤ 2 * 385 * β n ^ 2)
+    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n ≤ N, 0 ≤ t n)
+    (hs : ∀ n ≤ N, |s n| ≤ 2 * 385 * β n ^ 2)
     {ι : Type*} [Fintype ι] (r g : ℕ → ι → ℝ) (J : (ι → ℝ) →L[ℝ] (ι → ℝ)) (hJ : ‖J‖ ≤ 1 / 4)
-    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hg : ∀ n, ‖g n‖ ≤ 385 * β n ^ 2) :
+    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hg : ∀ n ≤ N, ‖g n‖ ≤ 385 * β n ^ 2) :
     (∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) ∧
     (∀ n ≤ N + 1, Mixing.BN 9 ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
         ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 (κp n) (κm n) ≤ 2 * BzeroQEG ∧
@@ -122,12 +122,14 @@ theorem carrier_iteration_coeff
       min (min (lam 0 n / lam 0 0) (lam 1 n / lam 1 0)) (lam 2 n / lam 2 0))
     (hβ : ∀ n, β n = 9 * κp n * (Real.sqrt (42 * 44 * 46 / 8) / Real.sqrt 8))
     (cq : Fin 3 → ℕ → ℝ) (hlam : ∀ i n, lam i (n + 1) = lam i n + cq i n)
-    (hcq : ∀ i n, |cq i n| ≤ 385 * β n ^ 2)
+    (hcq : ∀ n, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) →
+      ∀ i, |cq i n| ≤ 385 * β n ^ 2)
     (μ t s cs : ℕ → ℝ) (a₀ : ℝ) (ha₀ : 1 - 1e-40 ≤ a₀) (hμ0 : μ 0 = 3 * nuQEG * a₀)
-    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n, 0 ≤ t n)
-    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n, |cs n| ≤ 385 * β n ^ 2)
+    (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n)) (ht : ∀ n ≤ N, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → 0 ≤ t n)
+    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n ≤ N, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → |cs n| ≤ 385 * β n ^ 2)
     {ι : Type*} [Fintype ι] (r g : ℕ → ι → ℝ) (J : (ι → ℝ) →L[ℝ] (ι → ℝ)) (hJ : ‖J‖ ≤ 1 / 4)
-    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hgk : ∀ n k, |g n k| ≤ 385 * β n ^ 2) :
+    (hr : ∀ n, r (n + 1) = J (r n) + g n)
+    (hgk : ∀ n ≤ N, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → ∀ k, |g n k| ≤ 385 * β n ^ 2) :
     (∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) ∧
     (∀ n ≤ N + 1, Mixing.BN 9 ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
         ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 (κp n) (κm n) ≤ 2 * BzeroQEG ∧
@@ -165,7 +167,7 @@ theorem carrier_iteration_coeff
     have hlo : gammaQEG / 2 ≤ lam i n := le_trans (by linarith [h0 i]) (hwin i).1
     have hln : 0 < lam i n := lt_of_lt_of_le (by linarith) hlo
     have hδ : |cq i n| ≤ lam i n * (2 * 385 * (11 / 10) ^ 2 * betaQEG ^ 2 / gammaQEG) := by
-      refine (hcq i n).trans ?_
+      refine (hcq n hwin i).trans ?_
       rw [mul_div_assoc', le_div_iff₀ hγ]
       nlinarith [sq_nonneg betaQEG]
     have hχ0 : 0 ≤ 2 * (11 / 10) ^ 2 * betaQEG ^ 2 * (1 / 10 ^ 26) / gammaQEG := by positivity
@@ -173,13 +175,25 @@ theorem carrier_iteration_coeff
     constructor
     · nlinarith [neg_abs_le (cq i n), mul_nonneg hln.le hχ0]
     · nlinarith [le_abs_self (cq i n), mul_nonneg hln.le hχ0]
-  have hs : ∀ n, |s n| ≤ 2 * 385 * β n ^ 2 := by
-    intro n; rw [hscs n, abs_mul]; norm_num; linarith [hcs n]
-  have hg : ∀ n, ‖g n‖ ≤ 385 * β n ^ 2 := by
-    intro n
+  have hwinN : ∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0 := by
+    obtain ⟨hb0', hb'⟩ := betaQEG_window
+    obtain ⟨-, -, hwin, hpow⟩ := CoeffSource.drift_window betaQEG gammaQEG N hb0' hb'
+      gammaQEG_window.1 hN
+    have hδχ : 0 ≤ 2 * 385 * (11 / 10) ^ 2 * betaQEG ^ 2 / gammaQEG +
+        2 * (11 / 10) ^ 2 * betaQEG ^ 2 * (1 / 10 ^ 26) / gammaQEG := by positivity
+    have hwin' : ((N + 1 : ℕ) : ℝ) * (2 * 385 * (11 / 10) ^ 2 * betaQEG ^ 2 / gammaQEG +
+        2 * (11 / 10) ^ 2 * betaQEG ^ 2 * (1 / 10 ^ 26) / gammaQEG) ≤ 1 / 2 := by
+      push_cast; exact hwin
+    exact IterationPaper.window_of_step lam _ _ (11 / 10) N hδχ
+      (fun i => lt_of_lt_of_le hγ (h0 i)) hqstep hwin' hpow (le_refl _)
+  have ht' : ∀ n ≤ N, 0 ≤ t n := fun n hn => ht n hn (hwinN n (by omega))
+  have hs : ∀ n ≤ N, |s n| ≤ 2 * 385 * β n ^ 2 := by
+    intro n hn; rw [hscs n, abs_mul]; norm_num; linarith [hcs n hn (hwinN n (by omega))]
+  have hg : ∀ n ≤ N, ‖g n‖ ≤ 385 * β n ^ 2 := by
+    intro n hn
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
-    rw [Real.norm_eq_abs]; exact hgk n k
+    rw [Real.norm_eq_abs]; exact hgk n hn (hwinN n (by omega)) k
   exact carrier_iteration lam hl0 hl1 hl2 N hN hqstep κp κm β hκp hκm hβ μ t s a₀ ha₀ hμ0 hflow
-    ht hs r g J hJ hr hg
+    ht' hs r g J hJ hr hg
 
 end QEG.Principle

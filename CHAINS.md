@@ -178,3 +178,20 @@ metric (`vEL_add_top`, `curved_selected_iff`), so that the field equations of th
 are Maxwell's (`selected_flat_field_iff`, clause 25). The transport of the frame density to
 coordinates on a curved metric (the factors `√-G G^{μα} G^{νβ}`) is tensor calculus and is not
 formalized; the modulus `Z` is the restriction of `κ` (clause 5).
+
+## Quantum-gravity paper: the hypotheses of the block map derived (v2.05.0)
+
+`Gravity.ParityDerived` derives the commutation of the inversion with the Hamiltonian and the slow
+projector from the isometry of the block configurations and the invariance of the cell potential.
+`Gravity.EtaDerived` derives `E₀ < 36.4`, `G < 38` and `η_b < 10⁻¹⁹`. `Gravity.CoeffDerived`
+assembles a generated coefficient (`GenCoeff`) from the Leibniz weights, the structured index set
+of orders three to six, the ends of the chains (pointwise factor bounds and moments) and the
+interior factors (form bound (e)), and bounds it by `385 β²` (`GenCoeff.bound`).
+`Principle.GravityChainsDerived` runs the uniform iteration at the carrier point with the quartic
+couplings, the Schur correction and the irrelevant source given as generated coefficients
+(`carrier_iteration_generated`). `Principle.TraceCellDerived` derives the trace cell value and the
+initial quartics. Cited classical results: Feynman–Kac, Prékopa, Brascamp–Lieb, Hargé (moments of
+the dressed vacuum below those of the Gaussian vacuum), the Gaussian moments `Y_k`, the Gaussian
+ground energy `½ tr W`, Perron–Frobenius (uniqueness of the ground state). The identification of the
+coefficients of the generated operator with the chain expansion of the Feshbach–Schur operator is
+the structure `GenCoeff`.

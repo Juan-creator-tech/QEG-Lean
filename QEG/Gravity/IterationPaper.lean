@@ -89,6 +89,26 @@ theorem quartic_window_cond (lam : Fin 3 → ℕ → ℝ) (e ϑ : ℝ) (N : ℕ)
     · rw [pow_succ]
       nlinarith [mul_le_mul_of_nonneg_right b (by linarith : (0 : ℝ) ≤ 1 + e)]
 
+/-- **The scale window from the one-step relation of the quartics**: for every step `n ≤ N + 1`,
+`λ_{i,0}/2 ≤ λ_{i,n} ≤ ϑ λ_{i,0}`. -/
+theorem window_of_step (lam : Fin 3 → ℕ → ℝ) (δ χ ϑ : ℝ) (N : ℕ) (hδχ : 0 ≤ δ + χ)
+    (h0 : ∀ i, 0 < lam i 0)
+    (hqstep : ∀ n, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ ϑ * lam i 0) →
+      ∀ i, lam i n * (1 - (δ + χ)) ≤ lam i (n + 1) ∧ lam i (n + 1) ≤ lam i n * (1 + (δ + χ)))
+    (hN : ((N + 1 : ℕ) : ℝ) * (δ + χ) ≤ 1 / 2) (hϑ : (1 + (δ + χ)) ^ (N + 1) ≤ ϑ)
+    (hϑ2 : ϑ ≤ 11 / 10) :
+    ∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ ϑ * lam i 0 := by
+  have hw := quartic_window_cond lam (δ + χ) ϑ N hδχ h0 hqstep hN hϑ hϑ2
+  intro n hn i
+  obtain ⟨a, b⟩ := hw n hn i
+  have hne : (n : ℝ) * (δ + χ) ≤ 1 / 2 := by
+    have : (n : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by exact_mod_cast hn
+    nlinarith
+  have hpow : (1 + (δ + χ)) ^ n ≤ ϑ :=
+    le_trans (pow_le_pow_right₀ (by linarith) hn) hϑ
+  have h0i := h0 i
+  exact ⟨by nlinarith, by nlinarith⟩
+
 /-- **Uniform iteration** (Theorem *Uniform iteration*). Let the block map obey the one-step
 relations
 `μ_{n+1} = 4 (μ_n + t_n + s_n)`, `t_n ≥ 0`, `|s_n| ≤ 2 C_g β_n²`;
@@ -114,10 +134,10 @@ theorem uniform_iteration
     (hβ : ∀ n, β n = Kq * κp n * (Y3 / Real.sqrt 8))
     -- trace mass
     (μ t s : ℕ → ℝ) (Cg : ℝ) (hCg : 0 ≤ Cg) (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n))
-    (ht : ∀ n, 0 ≤ t n) (hs : ∀ n, |s n| ≤ 2 * Cg * β n ^ 2)
+    (ht : ∀ n ≤ N, 0 ≤ t n) (hs : ∀ n ≤ N, |s n| ≤ 2 * Cg * β n ^ 2)
     -- irrelevant couplings
     {ι : Type*} [Fintype ι] (r g : ℕ → ι → ℝ) (J : (ι → ℝ) →L[ℝ] (ι → ℝ)) (hJ : ‖J‖ ≤ 1 / 4)
-    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hg : ∀ n, ‖g n‖ ≤ Cg * β n ^ 2)
+    (hr : ∀ n, r (n + 1) = J (r n) + g n) (hg : ∀ n ≤ N, ‖g n‖ ≤ Cg * β n ^ 2)
     -- small-cell condition
     (h10 : 10 * Mixing.BN Kq Y2 Y3 Y4 c nN γ γ < 1) (hsmall : 8 * Cg * β 0 ^ 2 < μ 0) :
     (∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ ϑ * lam i 0) ∧
@@ -205,13 +225,13 @@ theorem uniform_iteration
       have hsn : |s n| ≤ μ n / 4 := by
         rcases Nat.eq_zero_or_pos n with h | h
         · subst h
-          have := hs 0
+          have := hs 0 (Nat.zero_le _)
           simp at ihn
           nlinarith
         · have h3 : (3 : ℝ) ≤ 3 ^ n := by
             calc (3 : ℝ) = 3 ^ 1 := by norm_num
               _ ≤ 3 ^ n := pow_le_pow_right₀ (by norm_num) h
-          have := hs n
+          have := hs n (by omega)
           have hq := hsq n (by omega)
           have hϑsq : ϑ ^ 2 ≤ 121 / 100 := by nlinarith
           have hb : 2 * Cg * β n ^ 2 ≤ 2 * Cg * (121 / 100 * β 0 ^ 2) := by
@@ -219,7 +239,7 @@ theorem uniform_iteration
             nlinarith [sq_nonneg (β 0)]
           nlinarith
       have := hflow n
-      have := ht n
+      have := ht n (by omega)
       rw [pow_succ]
       nlinarith [neg_abs_le (s n)]
   -- (iv)
@@ -241,7 +261,7 @@ theorem uniform_iteration
       · have h2 : n ≤ N + 1 := by omega
         rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left h2, hr n]
         calc ‖J (r n) + g n‖ ≤ ‖J (r n)‖ + ‖g n‖ := norm_add_le _ _
-          _ ≤ ‖J‖ * ‖r n‖ + Cg * β n ^ 2 := add_le_add (J.le_opNorm _) (hg n)
+          _ ≤ ‖J‖ * ‖r n‖ + Cg * β n ^ 2 := add_le_add (J.le_opNorm _) (hg n (by omega))
           _ ≤ 1 / 4 * ‖r n‖ + Cg * β n ^ 2 := by
               gcongr
           _ = ‖r n‖ / 4 + Cg * β n ^ 2 := by ring
