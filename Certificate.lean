@@ -3882,3 +3882,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Winding.winding_scale_invariant
 #print axioms QEG.PaperI.PoleContent.dressed_zeros
 #print axioms QEG.PaperI.PoleContent.dressed_minimal_closure
+#print axioms QEG.PaperI.free_fall_with_stress
+#print axioms QEG.PaperI.coupling_annihilates_relabellings
