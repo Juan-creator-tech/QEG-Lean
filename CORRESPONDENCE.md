@@ -1491,3 +1491,4 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 2031 Prop. Finite-jet action representative | `finite_jet_representative_of_returns` | Helmholtz from vanishing plane circulations (`helmholtz_of_planes`) |
 | 2779 Thm. Newton–Hooke normal form (i) | `newton_hooke_scalars` | Schur on the irreducible block; the decomposition-hypothesis versions removed |
 | 3229 Prop. Universal infrared static Green tail | `universal_green_tail_relab` | conservation of the static stress from relabelling invariance (`staticStress_of_relabelling`) |
+| 3414 Lemma Single-carrier normalization (comparison of strains) | `PrimitiveRealization.dewitt_on_realization` | the dimensionless Hessian is the realization symbol normalized by its Fierz–Pauli coefficient (`tensor_pole_master`) |

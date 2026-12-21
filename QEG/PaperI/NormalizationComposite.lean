@@ -222,7 +222,7 @@ theorem dewitt_from_bareness {Dst : Type*} (M : Matrix ι ι ℝ) (hM : Mᵀ = M
     (dat : Matrix ι ι ℝ → Set Dst) (Φ : Matrix ι ι ℝ → Matrix ι ι ℝ)
     (hprep : ∀ v, dat (Φ v) = insert (ρ v) R) (hread : ∀ x, ρ x ∈ dat x)
     (Kb gB : Matrix ι ι ℝ → Matrix ι ι ℝ → ℝ)
-    (hK : ∀ H, Kb H H = -Lgen (M := M) ![-1, 2, -2, 1] k H)
+    (hK : ∀ H, Hᵀ = H → Kb H H = -Lgen (M := M) ![-1, 2, -2, 1] k H)
     (hg : ∀ H, gB H H = k2 M k * gb M b H)
     (hprepared : ∀ H, InComp M b k H → ∀ H', InComp M b k H' → Kb (Φ H) H' = gB H H')
     (htransv : ∀ H, InComp M b k H → (∃ ξ, H = gaugeM k ξ) → gb M b H = 0 → H = 0) :
@@ -232,7 +232,7 @@ theorem dewitt_from_bareness {Dst : Type*} (M : Matrix ι ι ℝ) (hM : Mᵀ = M
   refine dewitt_from_calibration M hM hMu hN k hq b (fun H hH => ?_) htransv
   have e := hprepared H hH H hH
   have hΦH : Φ H = H := congrFun hΦ H
-  rw [hΦH, hK, hg] at e
+  rw [hΦH, hK H hH.1, hg] at e
   exact e
 
 end Strains
