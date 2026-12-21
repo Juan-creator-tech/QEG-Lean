@@ -3159,7 +3159,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.definite_not_hyperbolic
 #print axioms QEG.PaperI.rigid_no_coupling
 #print axioms QEG.PaperI.primitive_no_coupling
-#print axioms QEG.PaperI.rigid_level_selected
+#print axioms QEG.PaperI.PrimitiveOperation.rigid_level_selected
+#print axioms QEG.PaperI.PrimitiveOperation.no_coupling_at
 #print axioms QEG.PaperI.rigid_admissible
 #print axioms QEG.PaperI.first_closed_level
 #print axioms QEG.PaperI.simultaneous_component

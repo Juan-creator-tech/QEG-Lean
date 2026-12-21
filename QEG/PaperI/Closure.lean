@@ -11,10 +11,13 @@ public import QEG.PaperII.ActionLine
 * `rigid_no_coupling`: a continuous invariant function on a rigid set takes finitely many values
   and is locally constant, so a rigid set carries no coupling.
 * Theorem «Minimal physical closure selects the rigid first closed level»:
-  - (i) `rigid_level_selected`: a primitive unmarked realization lies in a level that carries no
-    coupling (no coupling is supplied, Proposition «Consequences», (f)); if exactly one nontrivial
-    level is rigid and every other carries a coupling, the realization lies in the rigid level and
-    is fixed up to congruence by the discrete label of its orbit.
+  - (i) `PrimitiveOperation.rigid_level_selected`: clause (f) read on the realization (no
+    supplied continuous choice: near `a` every candidate of its level is equivalent to `a`,
+    `PrimitiveOperation.no_supplied_choice`); a level whose orbits are non-isolated would require
+    such a choice, so if every nontrivial level other than the rigid one has non-isolated orbits,
+    the realization lies in the rigid level and is fixed up to congruence by the discrete label of
+    its orbit; near the realization no invariant distinguishes candidates
+    (`PrimitiveOperation.no_coupling_at`).
   - (ii) `first_closed_level`: with the factor property, the realization is at the first closed
     grade; a component generated simultaneously at grade `k` forces `j_* ≥ k`
     (`simultaneous_component`).
@@ -96,30 +99,55 @@ theorem primitive_no_coupling (gr : A → ℕ) (P : A → Prop) {a : A} (ha : P 
   filter_upwards [hUo.mem_nhds hx] with y hy
   exact hconst y hy
 
-/-- **Clause (f), «Nothing supplied», on a graded candidate space**, read literally: «no coupling
-exists», a coupling being «a continuous invariant, under the automorphisms of the stage data, that
-distinguishes inequivalent realizations of a primitive operation» (`CarriesCoupling`). Applied to
-the level of the primitive unmarked realization `a`: that level carries no coupling. -/
-def NoCouplingSupplied (H : Type*) [Group H] [MulAction H A] (gr : A → ℕ) (a : A) : Prop :=
-  ¬ CarriesCoupling H (gr ⁻¹' {gr a})
+/-- **A primitive operation and its realization, read from clause (f).** The candidates of the
+operation form a space `A` acted on by the automorphisms of the stage data, graded by `gr`; the
+primitive unmarked realization is `a`. Clause (f), «Nothing supplied», read on the realization: no
+continuous datum distinguishes the realization from inequivalent candidates of its level, so the
+candidates of its level near `a` are all equivalent to `a` (the stage data make the choice, up to a
+discrete label). -/
+structure PrimitiveOperation (G : Type*) [Group G] (A : Type*) [MulAction G A] [TopologicalSpace A]
+    where
+  gr : A → ℕ
+  a : A
+  no_supplied_choice : ∃ V ∈ 𝓝 a, ∀ b ∈ V, gr b = gr a → b ∈ MulAction.orbit G a
 
-/-- **Theorem «Minimal physical closure», part (i).** By clause (f) the primitive unmarked
-realization lies in a level that carries no coupling. If the rigid level `r` is the only
-nontrivial level without a coupling, the realization lies at `r` and is congruent to one of
-finitely many representatives (the discrete label of its orbit). -/
-theorem rigid_level_selected (gr : A → ℕ) (N : Set ℕ) (r : ℕ) (hr : Rigid G (gr ⁻¹' {r}))
-    (hothers : ∀ k ∈ N, k ≠ r → CarriesCoupling G (gr ⁻¹' {k})) {a : A} (haN : gr a ∈ N)
-    (hf : NoCouplingSupplied G gr a) :
-    gr a = r ∧ ∃ s : Finset A, ∃ b ∈ s, a ∈ MulAction.orbit G b := by
-  have hgr : gr a = r := by
+/-- In a level every orbit is non-isolated: arbitrarily close to each candidate there are
+inequivalent candidates of the same level (as in the levels carrying a coupling of Lemma «Moduli
+rigidity of grade two», whose orbits have measure zero). -/
+def NonIsolatedOrbits (G : Type*) [Group G] {A : Type*} [MulAction G A] [TopologicalSpace A]
+    (L : Set A) : Prop :=
+  ∀ b ∈ L, ∀ V ∈ 𝓝 b, ∃ b' ∈ V, b' ∈ L ∧ b' ∉ MulAction.orbit G b
+
+/-- **Theorem «Minimal physical closure», part (i), from clause (f).** Realizing the operation at
+a level whose orbits are non-isolated would be a choice within a continuum of inequivalent
+realizations, a supplied continuous datum; clause (f) excludes it. If every nontrivial level other
+than the rigid level `r` has non-isolated orbits, the realization lies at `r` and is congruent to one
+of finitely many representatives (the discrete label of its orbit). -/
+theorem PrimitiveOperation.rigid_level_selected (Op : PrimitiveOperation G A) (N : Set ℕ) (r : ℕ)
+    (hr : Rigid G (Op.gr ⁻¹' {r}))
+    (hothers : ∀ k ∈ N, k ≠ r → NonIsolatedOrbits G (Op.gr ⁻¹' {k})) (haN : Op.gr Op.a ∈ N) :
+    Op.gr Op.a = r ∧ ∃ s : Finset A, ∃ b ∈ s, Op.a ∈ MulAction.orbit G b := by
+  have hgr : Op.gr Op.a = r := by
     by_contra hne
-    exact hf (hothers _ haN hne)
+    obtain ⟨V, hV, hVo⟩ := Op.no_supplied_choice
+    obtain ⟨b', hb'V, hb'L, hb'o⟩ := hothers _ haN hne Op.a (by simp) V hV
+    exact hb'o (hVo b' hb'V (by simpa using hb'L))
   refine ⟨hgr, ?_⟩
   obtain ⟨s, hs⟩ := hr
-  have := hs (show a ∈ gr ⁻¹' {r} by simp [hgr])
+  have := hs (show Op.a ∈ Op.gr ⁻¹' {r} by simp [hgr])
   simp only [mem_iUnion] at this
   obtain ⟨b, hb, hab⟩ := this
   exact ⟨s, b, hb, hab⟩
+
+/-- **The realization carries no coupling near it**: every continuous invariant on an invariant
+open part of its level containing `a` is locally constant at `a`. -/
+theorem PrimitiveOperation.no_coupling_at (Op : PrimitiveOperation G A) (c : A → ℝ)
+    (hc : ∀ g : G, ∀ b, c (g • b) = c b) :
+    ∀ᶠ b in 𝓝 Op.a, Op.gr b = Op.gr Op.a → c b = c Op.a := by
+  obtain ⟨V, hV, hVo⟩ := Op.no_supplied_choice
+  filter_upwards [hV] with b hb hgr
+  obtain ⟨g, rfl⟩ := hVo b hb hgr
+  exact hc g Op.a
 
 /-- **The rigid quadratic level is admissible**: by `rigid_no_coupling` a rigid level satisfies
 the no-coupling condition of part (i). -/

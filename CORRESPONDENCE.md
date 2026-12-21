@@ -56,7 +56,7 @@ earlier theorems, side conditions stated in the paper, or the standard results l
 | Lemma «Finite comparison is polynomial» | Lemma 1101 | `PaperI/FinitePolynomial` | `finite_comparison_polynomial`, `finite_comparison_data_polynomial` |
 | Lemma «Radical integrable» | Frobenius on the kernel of a constant-rank field | `PaperI/HistoryClause` | `radical_involutive`, `radical_integrable` |
 | Prop. «Formal content of the reflexive clause» | Static and history returns | `PaperI/HistoryClause`, `PaperI/Locality` | `HistoryReturn.ofHistories`, `static_return_from_bareness` |
-| Thm. «Minimal physical closure», clause (f) | Rigid level selected | `PaperI/Closure` | `rigid_level_selected`, `first_closed_level` |
+| Thm. «Minimal physical closure», clause (f) | Rigid level selected | `PaperI/Closure` | `PrimitiveOperation.rigid_level_selected` (clause (f) read once on the realization: `no_supplied_choice`), `PrimitiveOperation.no_coupling_at`, `first_closed_level` |
 | Def. «Pole content», Thm. «Minimal spectral closure» | One simple real zero among all real symbols | `PaperI/Spectral`, `PaperI/PoleContent` | `minimal_spectral_closure`, `history_dim`, `gen_closed_iff`, `minimal_spectral_closure_general` |
 | Lemma «Configuration space», (ii) | `φ*G ∼prim G`, `ℒ_ξG = 2∇_(μξ_ν)` | `PaperI/ConfigCongruence`, `PaperI/Geometry` | `relabelling_congruent`, `unmarked_relabelling_congruent`, `model_relabelling_congruent`, `lie_derivative_metric` |
 | Thm. «Persistent return», signature | Retained return, Lorentzian signature, real roots | `PaperI/Return`, `PaperI/Persistence` | `retained_return`, `RetainedBlock.sign`, `lorentzian_signature` |
