@@ -132,3 +132,10 @@ structure on a finite family of modes (`PaperI.FieldFock.J_unique`), the commuta
 `ℝⁿ` for `n ≥ 3` (`PaperI.Hodge.scalar_of_commutes_SO`), Schur's lemma for symmetric commutant
 elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
 (`PaperI.Pair.pair_neutral_quadratic`).
+
+- `FieldFock.Cited.QuasiFreeCriterion` (Bratteli–Robinson, *Operator Algebras and Quantum
+  Statistical Mechanics 2*, §5.2.3; Manuceau–Verbeure 1968): in an orthonormal frame with a
+  compatible complex structure, a symmetric covariance commuting with `J` defines a quasi-free
+  state of the Weyl relations exactly when `T − 1 ≥ 0`. Consumed by
+  `FieldFock.invariant_state_occupation` (Paper I, Prop. «The represented field state is the Fock
+  vacuum»).

@@ -3776,3 +3776,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.ttB_eq
 #print axioms QEG.PaperI.PrimitiveRealization.TTModeData.gen_sq
 #print axioms QEG.PaperI.JointRealization.dimension_four
+#print axioms QEG.PaperI.FieldFock.invariant_state_occupation
+#print axioms QEG.PaperI.FieldFock.field_state_is_vacuum
