@@ -222,3 +222,10 @@ the structure `GenCoeff`.
 - Scale window → quartic couplings `≥ (κ⁻/γ₄)` × ray → `H₄ ≥ κ⁻F₀` (`quartic_lower_window`);
   frequencies `≥ 1` → `V ≥ |y|²/2` (`harmonic_lower`) → fast form bounds (`fast_forms_derived`) →
   with the window bounds, the ground energy and the gap: `η_b < 10⁻¹⁹` (`eta_carrier_fast`).
+
+## v2.10.0
+
+- Metric action `c₀ + κ·einsteinQuad` → second variation `κ·(b(u,u') + b(u',u))`
+  (`quad_action_secondVar`) → Fierz–Pauli kernel (`radiative_joint_action`, master clause 23).
+- Log-concave `ψ₀` (Lemma (a), cited Prékopa/Feynman–Kac) → Hessian `≥ W ≥ 1` → Brascamp–Lieb (cited)
+  → Poincaré (`poincare_from_bl`) → gap `Δ_f = 1` (`fast_gap`) → `η_b < 10⁻¹⁹` (`eta_carrier_BL`).

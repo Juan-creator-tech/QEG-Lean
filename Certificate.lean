@@ -3079,3 +3079,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.VertexForm.eta_window_gap
 #print axioms QEG.Principle.fast_forms_derived
 #print axioms QEG.Principle.eta_carrier_fast
+#print axioms QEG.Unification.Joint.quad_action_secondVar
+#print axioms QEG.Unification.Joint.radiative_joint_action
+#print axioms QEG.Gravity.FastGapBL.inv_quad_le
+#print axioms QEG.Gravity.FastGapBL.poincare_from_bl
+#print axioms QEG.Gravity.FastGapBL.fast_gap
+#print axioms QEG.Principle.eta_carrier_BL

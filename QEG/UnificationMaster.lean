@@ -310,9 +310,9 @@ theorem unification_master :
     -- Lorentz invariance of the selected quadratic form, and its Maxwell coefficient is nonzero
     -- because the phase block is the carrier form, `κ ≠ 0` times a nonzero reference block; the
     -- mixed blocks vanish; the metric configurations are symmetric tensors and the metric block is
-    -- `κ` times the second variation of the Einstein–Hilbert density selected in clause 15, whose
-    -- coefficients are Fierz–Pauli, so its kernel is the Fierz–Pauli kernel (derived, not
-    -- assumed); the phase block is the Maxwell symbol
+    -- read off the metric action, a constant plus `κ` times the quadratic Einstein–Hilbert action of
+    -- the density selected in clause 15, whose coefficients are Fierz–Pauli, so its kernel is the
+    -- Fierz–Pauli kernel (derived, not assumed); the phase block is the Maxwell symbol
     (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : Joint.SymT → ℝ) (S₂ : Joint.SymT → (Fin 4 → ℝ) → ℝ),
       (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
       ∀ (G : Joint.SymT) (q : Matrix (Fin 6) (Fin 6) ℝ),
@@ -321,16 +321,12 @@ theorem unification_master :
         (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
       (∀ v, S₂ G v = quad q (coords (Joint.wedge k₀ v))) →
       ∀ (κ : ℝ), κ ≠ 0 → ∀ (Kph : (Fin 4 → ℝ) → ℝ), (∃ v, Kph v ≠ 0) →
-      (∀ v, S₂ G v = κ * Kph v) →
-      (∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0) →
+      (∀ v, S₂ G v = κ * Kph v) → ∀ c₀ : ℝ,
+      (∀ G' : Joint.SymT, S₀ G' = c₀ + κ *
+        QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of G'.1)) →
       (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
       ∀ {B : Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
       Joint.IsHessian (Joint.totalAction S₀ S₂) (G, 0) B →
-      (∀ u u' : Joint.SymT, Joint.blk₁ B u u' = κ *
-        (QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1)
-            (Matrix.of fun μ ν => u.1 μ ν + u'.1 μ ν) -
-          QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of u.1) -
-          QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of u'.1))) →
       LinearMap.ker B = Joint.KerFPs.prod Ttr ∧
         Nonempty (((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
         Module.finrank ℝ ((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) = 4) ∧
@@ -410,9 +406,8 @@ theorem unification_master :
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,
-   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ _ hB hmetric =>
-     Joint.radiative_joint_einstein hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB
-       hmetric,
+   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock c₀ hS₀ h₂ _ hB =>
+     Joint.radiative_joint_action hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock c₀ hS₀ h₂ hB,
    Joint.joint_quotient,
    fun hn q hs hinv => ⟨fun J a x => selected_flat_density hn q hs hinv J a x,
      fun ha hJ => selected_flat_field_iff q ha hJ⟩,

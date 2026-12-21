@@ -1368,3 +1368,12 @@ derived from the Schrödinger form of `H_f'` (`fast_forms_derived`), with the qu
 step `n` bounding `κ_n⁻F₀` (`FastPotential`, `quartic_lower_window`); the form ratio uses the
 gapped operator `T = Q(H_f' - E₀)Q` on the range of `Q` (`eta_window_gap`) and the ground energy of
 the variational bound (`eta_carrier_fast`).
+
+## v2.10.0
+
+Gravity–electromagnetism paper, Theorem 4.3: the metric block is read off the metric action
+`S₀ = c₀ + κ·einsteinQuad` by its second variation (`radiative_joint_action`, master clause 23).
+
+Quantum-gravity supplement, Lemma S-dressed (b): the gap of the dressed fast operator from
+Brascamp–Lieb in the ground-state representation (`FastGapBL.fast_gap`), composed into the bound on
+`η_b` (`eta_carrier_BL`).

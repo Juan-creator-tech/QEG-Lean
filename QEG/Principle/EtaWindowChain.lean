@@ -3,6 +3,7 @@ module
 public import QEG.Principle.GravityChainsDerived
 public import QEG.Gravity.VertexForm
 public import QEG.Gravity.FastPotential
+public import QEG.Gravity.FastGapBL
 
 /-!
 # `η_b` at the carrier point, on the retained window
@@ -19,6 +20,7 @@ value is `U₂(κ_n⁻)`, the window bounds of the retained coordinates are deri
 namespace QEG.Principle
 
 open QEG.Gravity QEG.Gravity.VertexForm QEG.Gravity.RetainedWindow MeasureTheory
+open scoped Matrix
 
 /-- **`η_b < 10⁻¹⁹` at the carrier point under the scale window.** The fast ground energy is
 bounded by the variational bound with the Gaussian vacuum of the 42 fast frequencies and the
@@ -211,5 +213,59 @@ theorem eta_carrier_fast {E : Type*} [AddCommGroup E] [Module ℝ E]
     ω hω F₁ F₂ H hH hF₁ hF₂ hiF hiP hi0 hiN hiV hiH
   exact eta_carrier_window lam hl0 hl1 hl2 κp κm β hκp hκm hβ n hwin pr F₁ F₂ H T Nf RQ h1 h2
     sf ef hsf0 hsf hef0 hef hs4 hvar hE0 hΔ hΔ1 hN hdec hgapz x hx
+
+/-- **`η_b < 10⁻¹⁹` at the carrier point, with the gap of the fast operator derived.** The fast
+operator above `ψ₀` is `T = H_f' - E₀`; its gap `Δ_f = 1` on the complement of `ψ₀` follows from
+Brascamp–Lieb in the ground-state representation, with the Hessian `W + ∇²v`, `W` the diagonal of
+the fast frequencies (all at least `1`) and `v` convex (`FastGapBL.fast_gap`). -/
+theorem eta_carrier_BL {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * gammaQEG)
+    (hl1 : lam 1 0 = 6 * gammaQEG) (hl2 : lam 2 0 = gammaQEG) (κp κm β : ℕ → ℝ)
+    (hκp : ∀ n, κp n = gammaQEG *
+      max (max (lam 0 n / lam 0 0) (lam 1 n / lam 1 0)) (lam 2 n / lam 2 0))
+    (hκm : ∀ n, κm n = gammaQEG *
+      min (min (lam 0 n / lam 0 0) (lam 1 n / lam 1 0)) (lam 2 n / lam 2 0))
+    (hβ : ∀ n, β n = 9 * κp n * (Real.sqrt (42 * 44 * 46 / 8) / Real.sqrt 8)) (n : ℕ)
+    (hwin : ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)
+    (pr : Fin 21 → Fin 6 × Fin 6)
+    {Ω : Type*} [MeasurableSpace Ω] (μ : E → Measure Ω) (yω : Ω → Fin 8 → Fin 6 → ℝ)
+    (Kin : E → ℝ) (hKin : ∀ z, 0 ≤ Kin z) (ω : Fin 8 → Fin 6 → ℝ) (hω : ∀ c i, 1 ≤ ω c i)
+    (F₁ : Fin 6 → LinearMap.BilinForm ℝ E) (F₂ : Fin 21 → LinearMap.BilinForm ℝ E)
+    (H Nf : LinearMap.BilinForm ℝ E) (R : Set E)
+    (hH : ∀ z, H z z = Kin z + ∫ o, FastPotential.Vharm ω (yω o) ∂μ z +
+      ∫ o, FastPotential.H4 (fun i => lam i n) (yω o) ∂μ z)
+    (hF₁ : ∀ i z, F₁ i z z = κp n * ∫ o, CoeffDerived.Fu i (yω o) ∂μ z)
+    (hF₂ : ∀ p z, F₂ p z z = κp n * ∫ o, Fpair (pr p) (yω o) ∂μ z)
+    (hiF : ∀ i z, Integrable (fun o => CoeffDerived.Fu i (yω o)) (μ z))
+    (hiP : ∀ p z, Integrable (fun o => Fpair (pr p) (yω o)) (μ z))
+    (hi0 : ∀ z, Integrable (fun o => CoeffDerived.F0 (yω o)) (μ z))
+    (hiN : ∀ z, Integrable (fun o => CoeffDerived.N (yω o)) (μ z))
+    (hiV : ∀ z, Integrable (fun o => FastPotential.Vharm ω (yω o)) (μ z))
+    (hiH : ∀ z, Integrable (fun o => FastPotential.H4 (fun i => lam i n) (yω o)) (μ z))
+    {E₀ s4 : ℝ} (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 0 ≤ sf j) (hsf : ∀ j, sf j ≤ 3)
+    (hef0 : ∀ j, 0 ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
+    (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + s4) (hE0 : 0 ≤ E₀)
+    (hN : ∀ z, 0 ≤ Nf z z)
+    -- ground-state representation and Brascamp–Lieb on the complement `R` of `ψ₀`
+    {m : Type*} [Fintype m] [DecidableEq m] {Ωg : Type*} [MeasurableSpace Ωg]
+    (μg : E → Measure Ωg) (g : E → Ωg → m → ℝ) (wf : m → ℝ) (hwf : ∀ i, 1 ≤ wf i)
+    (Hv : E → Ωg → Matrix m m ℝ) (hHv : ∀ y o v, 0 ≤ v ⬝ᵥ (Hv y o *ᵥ v))
+    (hdir : ∀ y ∈ R, H y y - E₀ * Nf y y = 1 / 2 * ∫ o, g y o ⬝ᵥ g y o ∂μg y)
+    (hBL : ∀ y ∈ R, Nf y y ≤
+      ∫ o, g y o ⬝ᵥ ((2 • (Matrix.diagonal wf + Hv y o))⁻¹ *ᵥ g y o) ∂μg y)
+    (hg1 : ∀ y, Integrable
+      (fun o => g y o ⬝ᵥ ((2 • (Matrix.diagonal wf + Hv y o))⁻¹ *ᵥ g y o)) (μg y))
+    (hg2 : ∀ y, Integrable (fun o => g y o ⬝ᵥ g y o) (μg y))
+    (x : Win (Fin 6) → E) (hx : ∀ k, x k ∈ R) :
+    ∃ η, η < 1 / 10 ^ 19 ∧
+      |∑ i, tform (Real.sqrt (Mixing.U2 1 64 (κm n)) • winMat (ladK i)) (F₁ i) x +
+        ∑ p, tform (Mixing.U2 1 64 (κm n) • winMat (pairK (pr p))) (F₂ p) x| ≤
+        η * tform 1 (H - E₀ • Nf) x := by
+  have hgap := FastGapBL.fast_gap H Nf R E₀ one_pos μg g (Matrix.diagonal wf)
+    (FastGapBL.diag_lower wf hwf) Hv hHv hdir hBL hg1 hg2
+  exact eta_carrier_fast lam hl0 hl1 hl2 κp κm β hκp hκm hβ n hwin pr μ yω Kin hKin ω hω F₁ F₂
+    H (H - E₀ • Nf) Nf R hH hF₁ hF₂ hiF hiP hi0 hiN hiV hiH sf ef hsf0 hsf hef0 hef hs4 hvar hE0
+    (by norm_num) le_rfl hN (fun z _ => by simp)
+    (fun z hz => by have := hgap z hz; simpa using this) x hx
 
 end QEG.Principle

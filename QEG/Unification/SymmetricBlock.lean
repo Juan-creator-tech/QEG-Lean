@@ -237,4 +237,124 @@ theorem radiative_joint_einstein {n : ℕ} (hn : 1 ≤ n)
       PaperII.einstein_quadratic_eq_fp _ Gm_symm _ _ (of_symm u),
       PaperII.einstein_quadratic_eq_fp _ Gm_symm _ _ (of_symm u')]
 
+/-- The polar form of the quadratic Einstein action, `b(H, K) = tr(M H M R¹K) - ½ tr(MH) tr(M R¹K)`. -/
+noncomputable def ehPolar (H K : Matrix (Idx 2) (Idx 2) ℝ) : ℝ :=
+  Matrix.trace (FPGeneral.Gm 2 * H * FPGeneral.Gm 2 * PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) K) -
+    (1 / 2) * Matrix.trace (FPGeneral.Gm 2 * H) *
+      Matrix.trace (FPGeneral.Gm 2 * PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) K)
+
+theorem ricci1_add (H K : Matrix (Idx 2) (Idx 2) ℝ) :
+    PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) (H + K) =
+      PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) H + PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) K := by
+  simp only [PaperII.ricci1, Matrix.add_mulVec, Matrix.vecMulVec_add, Matrix.add_vecMulVec,
+    Matrix.trace_add, Matrix.mul_add, smul_add, add_smul]
+  module
+
+theorem ricci1_smul (c : ℝ) (H : Matrix (Idx 2) (Idx 2) ℝ) :
+    PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) (c • H) = c • PaperII.ricci1 (FPGeneral.Gm 2) (kl 1) H := by
+  simp only [PaperII.ricci1, Matrix.smul_mulVec, Matrix.vecMulVec_smul, Matrix.smul_vecMulVec,
+    Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+  module
+
+theorem ehPolar_add_left (H H' K : Matrix (Idx 2) (Idx 2) ℝ) :
+    ehPolar (H + H') K = ehPolar H K + ehPolar H' K := by
+  simp only [ehPolar, Matrix.mul_add, Matrix.add_mul, Matrix.trace_add]; ring
+
+theorem ehPolar_add_right (H K K' : Matrix (Idx 2) (Idx 2) ℝ) :
+    ehPolar H (K + K') = ehPolar H K + ehPolar H K' := by
+  simp only [ehPolar, ricci1_add, Matrix.mul_add, Matrix.trace_add]; ring
+
+theorem ehPolar_smul_left (c : ℝ) (H K : Matrix (Idx 2) (Idx 2) ℝ) :
+    ehPolar (c • H) K = c * ehPolar H K := by
+  simp only [ehPolar, Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]; ring
+
+theorem ehPolar_smul_right (c : ℝ) (H K : Matrix (Idx 2) (Idx 2) ℝ) :
+    ehPolar H (c • K) = c * ehPolar H K := by
+  simp only [ehPolar, ricci1_smul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
+
+theorem einsteinQuad_eq_polar (H : Matrix (Idx 2) (Idx 2) ℝ) :
+    PaperII.einsteinQuad (FPGeneral.Gm 2) (kl 1) H = ehPolar H H := rfl
+
+/-- **The second variation of a quadratic action.** For `S(X) = c + κ b(X, X)` with `b` bilinear,
+`∂_s∂_t S(G + s u + t u')|₀ = κ (b(u, u') + b(u', u))`. -/
+theorem quad_action_secondVar (κ c : ℝ) (G u u' : Matrix (Idx 2) (Idx 2) ℝ) :
+    deriv (fun s : ℝ => deriv (fun t : ℝ =>
+      c + κ * ehPolar (G + s • u + t • u') (G + s • u + t • u')) 0) 0 =
+      κ * (ehPolar u u' + ehPolar u' u) := by
+  have expand : ∀ s t : ℝ, ehPolar (G + s • u + t • u') (G + s • u + t • u') =
+      ehPolar G G + s * (ehPolar G u + ehPolar u G) + s ^ 2 * ehPolar u u +
+        t * (ehPolar G u' + ehPolar u' G + s * (ehPolar u u' + ehPolar u' u)) +
+        t ^ 2 * ehPolar u' u' := by
+    intro s t
+    simp only [ehPolar_add_left, ehPolar_add_right, ehPolar_smul_left, ehPolar_smul_right]; ring
+  have e : ∀ s : ℝ, (fun t : ℝ => c + κ * ehPolar (G + s • u + t • u') (G + s • u + t • u')) =
+      fun t => (c + κ * (ehPolar G G + s * (ehPolar G u + ehPolar u G) + s ^ 2 * ehPolar u u)) +
+        κ * (ehPolar G u' + ehPolar u' G + s * (ehPolar u u' + ehPolar u' u)) * t +
+        κ * ehPolar u' u' * t ^ 2 := by
+    intro s; funext t; rw [expand]; ring
+  simp_rw [e, deriv_quad]
+  have e2 : (fun s : ℝ => κ * (ehPolar G u' + ehPolar u' G + s * (ehPolar u u' + ehPolar u' u))) =
+      fun s => κ * (ehPolar G u' + ehPolar u' G) + κ * (ehPolar u u' + ehPolar u' u) * s + 0 * s ^ 2 := by
+    funext s; ring
+  rw [e2, deriv_quad]
+
+/-- **Theorem 4.3 with the metric action the quadratic Einstein–Hilbert action.** The metric part
+of the total action is a constant plus `κ` times the quadratic Einstein action on symmetric tensors;
+the metric block of its second variation is then `κ` times the polarization of that action
+(`quad_action_secondVar`), and `radiative_joint_einstein` applies. -/
+theorem radiative_joint_action {n : ℕ} (hn : 1 ≤ n)
+    (S₀ : SymT → ℝ) (S₂ : SymT → (Fin 4 → ℝ) → ℝ)
+    (hquad : ∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (wedge k₀ v)))
+    (G : SymT) (q : Matrix (Fin 6) (Fin 6) ℝ) (hs : ∀ a b, q a b = q b a)
+    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hG : ∀ v, S₂ G v = quad q (coords (wedge k₀ v)))
+    (κ : ℝ) (hκ : κ ≠ 0) (Kph : (Fin 4 → ℝ) → ℝ) (hK : ∃ v, Kph v ≠ 0)
+    (hblock : ∀ v, S₂ G v = κ * Kph v) (c₀ : ℝ)
+    (hS₀ : ∀ G' : SymT, S₀ G' = c₀ + κ * PaperII.einsteinQuad (FPGeneral.Gm 2) (kl 1) (Matrix.of G'.1))
+    (h₂ : ∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0)
+    {B : SymT × (Fin 4 → ℝ) →ₗ[ℝ] SymT × (Fin 4 → ℝ) →ₗ[ℝ] ℝ}
+    (hB : IsHessian (totalAction S₀ S₂) (G, 0) B) :
+    LinearMap.ker B = KerFPs.prod Ttr ∧
+      Nonempty (((KerFP (n := 2) 1 ⧸ GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
+      finrank ℝ ((KerFP (n := 2) 1 ⧸ GaugeFP 1) × Hph) = 4 := by
+  have hS20 : ∀ G', S₂ G' 0 = 0 := fun G' => by
+    obtain ⟨q', hq'⟩ := hquad G'
+    rw [hq']; simp only [quad, coords, wedge]
+    simp [Fin.sum_univ_succ]
+  have hof : ∀ (X Y : SymT) (s t : ℝ), Matrix.of (X + s • Y + t • (0 : SymT) : SymT).1 =
+      Matrix.of X.1 + s • Matrix.of Y.1 := by
+    intro X Y s t; ext μ ν; simp
+  have hof2 : ∀ (X u u' : SymT) (s t : ℝ), (Matrix.of ((X + s • u + t • u' : SymT) : Idx 2 → Idx 2 → ℝ)) =
+      Matrix.of X.1 + s • Matrix.of u.1 + t • Matrix.of u'.1 := by
+    intro X u u' s t; ext μ ν; simp
+  have h₀ : ∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0 := by
+    intro u
+    have e : (fun s : ℝ => S₀ (G + s • u)) = fun s =>
+        (c₀ + κ * ehPolar (Matrix.of G.1) (Matrix.of G.1)) +
+          κ * (ehPolar (Matrix.of G.1) (Matrix.of u.1) + ehPolar (Matrix.of u.1) (Matrix.of G.1)) * s +
+          κ * ehPolar (Matrix.of u.1) (Matrix.of u.1) * s ^ 2 := by
+      funext s
+      rw [hS₀, einsteinQuad_eq_polar]
+      have : Matrix.of ((G + s • u : SymT) : Idx 2 → Idx 2 → ℝ) = Matrix.of G.1 + s • Matrix.of u.1 := by
+        ext μ ν; simp
+      rw [this]
+      simp only [ehPolar_add_left, ehPolar_add_right, ehPolar_smul_left, ehPolar_smul_right]; ring
+    rw [e]; fun_prop
+  refine radiative_joint_einstein hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB
+    (fun u u' => ?_)
+  have hb : blk₁ B u u' = secondVar (totalAction S₀ S₂) (G, 0) (u, 0) (u', 0) := hB _ _
+  rw [hb]
+  have e : ∀ s t : ℝ, totalAction S₀ S₂ ((G, 0) + s • (u, 0) + t • (u', 0)) =
+      c₀ + κ * ehPolar (Matrix.of G.1 + s • Matrix.of u.1 + t • Matrix.of u'.1)
+        (Matrix.of G.1 + s • Matrix.of u.1 + t • Matrix.of u'.1) := by
+    intro s t
+    simp only [totalAction, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_zero,
+      add_zero, hS20, hS₀, einsteinQuad_eq_polar, hof2]
+  simp only [secondVar, e, quad_action_secondVar]
+  simp only [← einsteinQuad_eq_polar] at *
+  rw [show Matrix.of (fun μ ν => u.1 μ ν + u'.1 μ ν) = Matrix.of u.1 + Matrix.of u'.1 by
+    ext; simp]
+  simp only [einsteinQuad_eq_polar, ehPolar_add_left, ehPolar_add_right]
+  ring
+
 end QEG.Unification.Joint

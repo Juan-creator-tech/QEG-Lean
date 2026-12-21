@@ -119,6 +119,8 @@ In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last sta
 | 2.09.0 | `t`, `m` free reals in `eta_window` (audit v2.08: quasi-vacuous `hh`, `hgap`) | `eta_window` | fast forms `H`, `T`, `N` with `H = T + E₀N` and `T ≥ ΔN` on the range of `Q`; `t = ⟨x,(1⊗T)x⟩`, `m = ⟨x,(1⊗N)x⟩` (`eta_window_gap`) |
 | 2.09.0 | `hE` (`E₀ < 36.4`) in the window chain | `eta_carrier_window` | chained from `ground_energy_derived` |
 | 2.09.0 | `hF₁`, `hF₂` (fast form bounds, Lemma S-dressed (e)) | `eta_carrier_window` | derived from the Schrödinger form of `H_f'` (kinetic part plus expectations of the harmonic and quartic potentials): `form_bound_e`, `quartic_lower_window`, `harmonic_lower`, `Fpair_pointwise` (`fast_forms_derived`, `eta_carrier_fast`) |
+| 2.10.0 | `hmetric` (metric block = κ × polarization of the Einstein action, imposed on the Hessian) | `radiative_joint_einstein` | read off the metric action: `S₀ = c₀ + κ·einsteinQuad`, whose second variation is computed (`quad_action_secondVar`, `radiative_joint_action`, master clause 23) |
+| 2.10.0 | `hgapz` (gap of `H_f' - E₀` on the complement of `ψ₀`, Lemma S-dressed (b)) | `eta_carrier_fast` | Brascamp–Lieb (cited) in the ground-state representation, Hessian `W + ∇²v ≥ W ≥ 1` (`inv_quad_le`, `poincare_from_bl`, `hessian_lower`, `diag_lower`, `fast_gap`, `eta_carrier_BL`) |
 
 ## Correction (v2.05.0): invariance on the field strengths
 
