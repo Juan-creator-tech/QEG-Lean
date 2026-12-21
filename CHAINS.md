@@ -261,3 +261,26 @@ the structure `GenCoeff`.
   quartic below `10⁻⁹⁰` (`storage_from_vacuum`) → `eta_carrier_vacuum`.
 - Paper III minima attained (`force_energy`, `flux_energy`) → master clause 20 with the minima and
   their attainment.
+
+## v2.14.0: Paper I in order
+
+- The principle is read once: `Carrier` (one bearer, relabellings, recorded distinctions; clauses
+  (a), (b), (c), (e), (f) are theorems of `PaperI/Principle`) extended by `CarrierModel`, whose
+  fields are the readings of the clauses on the data the paper acts on (increments, the unit-free
+  value line, the primitive comparison at the first reversible grade (d), configurations with the
+  pullback action, the recorded response).
+- Master theorems from the model: `quadratic_comparison` → bilinear comparison, Sylvester labels
+  (`comparison_rigid`); `reciprocal_response` → zero circulation, history action, symmetric
+  derivative; `relabelling_naturality_model`; `model_relabelling_congruent` (Config (ii)).
+- Spectral chain: pole content on every real symbol (`PoleContent.genGrading`, factor property from
+  the history count) → `minimal_spectral_closure_general` (one simple real zero) →
+  `ostrogradsky_from_closure` (second order) → `retained_return` → `lorentzian_signature`.
+- Tensor chain: Hessian annihilates relabellings → `gauge_of_symbol` → `tensor_pole_from_hessian`
+  (FP seed) → `fp_vanishes_two` (`D ≥ 3`) → `symbol_dilation` → `scale_free_hessian` (`p = D − 2`)
+  → `mass_term_excluded` → `tensor_pole_provenance` (TT quotient) → `rank_eight_form`.
+- Normalization: `static_return_from_bareness` → `self_calibration_from_bareness`;
+  `symmetric_commutant_scalar` → `bare_source_scalar_irreducible`; `fp_on_complement` →
+  `dewitt_from_calibration` (transversality excludes `b = −1`) → `dewitt_trace_line_matrix`.
+- Quantum chain: `internal_return_nontrivial` → helicity planes → canonical orbit action →
+  `faithful_iff` (`J = ħ`) → `ladder_ccr` → `energy_frame` → `field_J` → `J_unique` →
+  `covariance_commutes`, `vacuum_least_energy`.

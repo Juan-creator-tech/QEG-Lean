@@ -164,4 +164,31 @@ theorem J_unique (B J : Matrix n n ℝ) (hB : Bᵀ = -B) (hu : IsUnit B) (hJ2 : 
     linarith
   rw [hJK, hK1, Matrix.mul_one]
 
+/-- **The vacuum is the unique invariant state of least energy.** The energy of an occupation
+`N ≥ 0` above the vacuum is `tr(|A| N) ≥ 0`, with equality exactly for `N = 0`: every other
+admissible state carries an occupation, a datum the recorded data `(Z, Ω, R, J, ħ)` do not contain;
+minimality selects `N = 0`, the Fock vacuum. -/
+theorem vacuum_least_energy (P N : Matrix n n ℝ) (hP : P.PosDef) (hN : N.PosSemidef) :
+    0 ≤ trace (P * N) ∧ (trace (P * N) = 0 ↔ N = 0) := by
+  set S := CFC.sqrt P
+  have hP0 : 0 ≤ P := hP.posSemidef.nonneg
+  have hSS : S * S = P := CFC.sqrt_mul_sqrt_self P hP0
+  have hS0 : 0 ≤ S := CFC.sqrt_nonneg P
+  have hSt : Sᴴ = S := hS0.posSemidef.isHermitian
+  have htr : trace (P * N) = trace (S * N * Sᴴ) := by
+    rw [hSt, ← hSS, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
+  have hpsd : (S * N * Sᴴ).PosSemidef := hN.mul_mul_conjTranspose_same S
+  refine ⟨htr ▸ hpsd.trace_nonneg, ⟨fun h => ?_, fun h => by simp [h]⟩⟩
+  rw [htr, hpsd.trace_eq_zero_iff] at h
+  have hSu : IsUnit S.det := by
+    have : S.det * S.det = P.det := by rw [← det_mul, hSS]
+    refine isUnit_iff_ne_zero.mpr fun h0 => ?_
+    rw [h0, zero_mul] at this
+    exact hP.det_pos.ne' this.symm
+  rw [hSt] at h
+  have := congrArg (fun X => S⁻¹ * X * S⁻¹) h
+  simp only [← Matrix.mul_assoc, nonsing_inv_mul _ hSu, Matrix.one_mul, Matrix.mul_zero,
+    Matrix.zero_mul] at this
+  rwa [Matrix.mul_assoc, mul_nonsing_inv _ hSu, Matrix.mul_one] at this
+
 end QEG.PaperI.FieldFock

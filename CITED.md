@@ -95,3 +95,40 @@ These enter as hypotheses of the theorems that use them, named in their docstrin
 | — | Carrier–Einstein symplectic identity: descent to the quotient by the zero-charge diffeomorphisms and the covariant representative | Previous manuscript II; Crnković–Witten, Lee–Wald | Theorem *Carrier–Einstein symplectic identity* (only the restriction `restrict_bilinear` is formalized) |
 | — | Exponentiation of the generator check of `heis_linear` (Stone's theorem, Hadamard expansion) | Reed–Simon I, VIII.4 | Theorem *Quantum evolution* |
 | — | Independence of `Ω_Σ` from the Cauchy surface (Stokes) | — | Corollary *Conservation of the graviton symplectic current* |
+
+## Paper I (current version): standard results cited
+
+Each is a `def Cited.… : Prop` in `QEG/PaperI`, taken as an explicit hypothesis by the theorems
+that use it.
+
+| Proposition (Lean) | Classical statement | Reference |
+|---|---|---|
+| `PaperI.Cited.RealCharacters` | Continuous characters of `ℝ` into the circle are `t ↦ e^{iat}` | Pontryagin duality, e.g. Folland, *Abstract Harmonic Analysis*, §4.1 |
+| `PaperI.Cited.Witt` | Witt's theorem: two families with the same linear relations and Gram matrix for a nondegenerate symmetric form are related by an isometry | Lam, *Quadratic Forms over Fields*, Thm. I.4.2 |
+| `PaperI.Cited.InertiaOpen` | Near a nondegenerate symmetric matrix every symmetric matrix is congruent to it (inertia is locally constant) | Sylvester's law of inertia |
+| `PaperI.Cited.WeylLiouville` | Weakly harmonic, locally integrable, `O(1/r)` at infinity ⇒ zero | Weyl's lemma; Liouville |
+| `PaperI.Cited.HoelderLine` | A group of homeomorphisms of the line acting freely and transitively is conjugate to translations | Hölder 1901; Farb–Franks 2003 |
+| `PaperI.Cited.StoneVonNeumann` | Uniqueness of irreducible regular representations of the Weyl relations (finite dimension) | von Neumann 1931 |
+| `PaperI.Cited.SOConnected` | `SO(n)` is connected | standard |
+| `PaperI.Cited.BoundedOrbitsDiagonal` | If every solution of `ü = −Wu` is bounded, `W` is diagonalizable with positive eigenvalues | standard ODE theory |
+| `PaperI.Cited.RecurrentLinearBounded` | If every solution of `ü = −Wu` is recurrent, every solution is bounded | standard |
+| `PaperI.Cited.RosenlichtCoupling` | For forms of degree `r ≥ 4` in `n ≥ 2` variables with `n² < dim Sym^r`, generic `GL(n)`-orbits have positive codimension, so a continuous invariant is not locally constant | Rosenlicht 1956 |
+| `PaperI.Cited.OneParameterGroup` | Continuous one-parameter matrix groups are `exp(tA)` | standard Lie theory |
+| `PaperI.Cited.TensorLagrange` | Data polynomial of degree `< N` along the coordinate lines of a tensor grid are the restriction of one multivariate polynomial | standard |
+| `PaperI.Cited.Frobenius` | An involutive smooth constant-rank kernel distribution is integrable | Frobenius; Lee, *Smooth Manifolds*, Thm. 19.12 |
+| `PaperI.Cited.PeetreSlovak` | Regular local operators have locally finite order | Peetre 1960; Slovák 1988 |
+| `PaperI.Cited.LocalInverseProblem` | Helmholtz conditions ⇒ local Lagrangian (bounded domain) | Vainberg; Olver, *Applications of Lie Groups*, Thm. 5.92 |
+| `PaperI.Cited.FFTCurvature`, `PaperI.Cited.FFTOrthogonalSymbols` | First fundamental theorem of invariant theory for `O(G)` | Weyl, *The Classical Groups* |
+| `PaperI.Cited.ConstantCoefficientDimension` | A linear constant-coefficient ODE of order `N` has an `N`-dimensional smooth solution space | standard ODE theory |
+| `PaperI.Cited.SymbolUnique` | Uniqueness of the polynomially bounded symbol of a translation-invariant bilinear form | Schwartz kernel theorem; Hörmander |
+| `PaperI.Cited.SchurFrobenius` | Commutant of an irreducible real set is a real division algebra, `ℝ`, `ℂ` or `ℍ` | Schur; Frobenius; Bröcker–tom Dieck |
+| `PaperI.QuadChar.Cited.InvariantInnerProduct` | The automorphism group of a continuous positive homogeneous function is compact, hence preserves an inner product | Haar averaging; Knapp, *Lie Groups Beyond an Introduction*, Prop. 4.6 |
+| `PaperI.Sectors.Cited.Pi3Sphere` | `π₃(S³) ≅ ℤ` | Hatcher, *Algebraic Topology*, Cor. 4.25 |
+| `PaperI.SpecReal.Cited.Chernoff` | Chernoff's product formula and the Laplace representation of the resolvent | Chernoff 1968; Hille–Yosida–Phillips |
+| `PaperI.Constructions.Cited.SpinCover` | `ω ↦ ¼ω_{ab}γ^aγ^b` is injective on antisymmetric `ω` (Lie algebra of the spin double cover) | Lawson–Michelsohn, *Spin Geometry*, II.4 |
+
+Proved instead of cited in this round: Kay–Weinless uniqueness of the positive-frequency complex
+structure on a finite family of modes (`PaperI.FieldFock.J_unique`), the commutant of `SO(n)` on
+`ℝⁿ` for `n ≥ 3` (`PaperI.Hodge.scalar_of_commutes_SO`), Schur's lemma for symmetric commutant
+elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
+(`PaperI.Pair.pair_neutral_quadratic`).

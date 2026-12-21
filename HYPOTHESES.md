@@ -24,6 +24,11 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 
 | Version | Hypothesis | Where | Now |
 |---|---|---|---|
+| 2.14.0 | `hdec` (decomposition of the bare source) | `PaperI.bare_source_scalar` | Schur on the irreducible block (`bare_source_scalar_irreducible`) |
+| 2.14.0 | `hread` (static reflexive identity on the block) | `PaperI.self_calibration` | derived from bareness (`self_calibration_from_bareness`) |
+| 2.14.0 | `htrans : b ≠ −1` | `PaperI.dewitt_selected` | transversality of the complement (`dewitt_from_calibration`, `minus_one_degenerate_matrix`) |
+| 2.14.0 | simplicity and positivity built into the candidate type | `PaperI.minimal_spectral_closure` | all real symbols as candidates (`minimal_spectral_closure_general`) |
+| 2.14.0 | `Cited.Weinless` (false as stated) | `PaperI.Constructions` | removed; finite-dimensional uniqueness proved (`FieldFock.J_unique`) |
 | 1.86.0 | `hYw : Y_ν = c w` | `neutral_descendant_hypercharge` | `Y_ν` is the weight of the phase action on the closure datum (`neutral_descendant_hypercharge_derived`) |
 | 1.86.0 | `hfix`, path `γ` | `rotation_loop_null` | quaternion equivariance of `G_m` and path-component membership (`rotation_loop_null_Gm`) |
 | 1.86.0 | `hcmp : E_cmp L = 𝒯L + C` | `tube_bounds` | `comparison_energy`, `tube_bounds_derived` |

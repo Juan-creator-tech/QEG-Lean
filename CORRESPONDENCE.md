@@ -40,6 +40,49 @@ finite family of modes. Cited: the completion to the full field space and the Fo
 
 From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm. 3.8 with Prop. 3.5), `metric_of_generation` (Thm. 4.1 from Principle 3.1), `return_iff` (Lemma 7.1 and Thm. 7.3: a persistent return exists exactly for `D = 4`).
 
+## Paper I (current version), formalized in order
+
+Labels of the current `QEG_Paper_I.tex` and its Supplementary Material (`S`). The clauses
+(a)–(f) of the single principle are read once, as the fields of `CarrierModel`
+(`QEG/PaperI/Model.lean`); every other statement is a theorem whose hypotheses are those fields,
+earlier theorems, side conditions stated in the paper, or the standard results listed in
+`CITED.md` (section «Paper I»). `#print axioms` for all of them is in `Certificate.lean`.
+
+| Paper | Statement | Lean file | Main theorems |
+|---|---|---|---|
+| Principle, Prop. «Consequences», clauses (a)–(f) | Model of the principle | `PaperI/Principle`, `PaperI/Model` | `Carrier`, `CarrierModel`; `aut_zero`, `physical_iff_generated`, `selector`, `naturality`; `F_unitFree`, `F_reversible`, `F_primitive` |
+| Thm. «Quadratic comparison» | Quadratic comparison from (d) | `PaperI/Model`, `PaperI/Comparison` | `quadratic_comparison`, `comparison_rigid` |
+| Thm. «Reciprocal response», history action | Zero circulation, history action, symmetric derivative | `PaperI/Model`, `PaperI/Reciprocity` | `reciprocal_response`, `relabelling_naturality_model`, `resp_natural` |
+| Lemma «Finite comparison is polynomial» | Lemma 1101 | `PaperI/FinitePolynomial` | `finite_comparison_polynomial`, `finite_comparison_data_polynomial` |
+| Lemma «Radical integrable» | Frobenius on the kernel of a constant-rank field | `PaperI/HistoryClause` | `radical_involutive`, `radical_integrable` |
+| Prop. «Formal content of the reflexive clause» | Static and history returns | `PaperI/HistoryClause`, `PaperI/Locality` | `HistoryReturn.ofHistories`, `static_return_from_bareness` |
+| Thm. «Minimal physical closure», clause (f) | Rigid level selected | `PaperI/Closure` | `rigid_level_selected`, `first_closed_level` |
+| Def. «Pole content», Thm. «Minimal spectral closure» | One simple real zero among all real symbols | `PaperI/Spectral`, `PaperI/PoleContent` | `minimal_spectral_closure`, `history_dim`, `gen_closed_iff`, `minimal_spectral_closure_general` |
+| Lemma «Configuration space», (ii) | `φ*G ∼prim G`, `ℒ_ξG = 2∇_(μξ_ν)` | `PaperI/ConfigCongruence`, `PaperI/Geometry` | `relabelling_congruent`, `unmarked_relabelling_congruent`, `model_relabelling_congruent`, `lie_derivative_metric` |
+| Thm. «Persistent return», signature | Retained return, Lorentzian signature, real roots | `PaperI/Return`, `PaperI/Persistence` | `retained_return`, `RetainedBlock.sign`, `lorentzian_signature` |
+| Thm. «Carrier-determined tensor pole» | Fierz–Pauli seed from the Hessian; `D = 2` vanishing | `PaperI/TensorPole`, `PaperI/TensorPoleChain`, `PaperI/FPTwoDim` | `tensor_pole`, `gauge_of_symbol`, `tensor_pole_from_hessian`, `fp_vanishes_two`, `tensor_pole_needs_three` |
+| Cor. «Scale-free Hessian», Lemma «Dimension weights» | Symbol dilation, `p = D − 2`, no mass term | `PaperI/Symbol`, `PaperI/MassExclusion` | `symbol_dilation`, `symbol_annihilation`, `scale_free_hessian`, `mass_term_excluded` |
+| Lemma «Single-carrier normalization» | Scalar bare source, self-calibration, DeWitt form | `PaperI/Normalization`, `PaperI/NormalizationComposite` | `bare_source_scalar_irreducible`, `self_calibration_from_bareness`, `minus_one_degenerate_matrix`, `dewitt_from_calibration`, `dewitt_trace_line_matrix` |
+| Thm. «General-dimensional provenance», «Physical quotient» | TT quotient, counts | `PaperI/Quotient` | `tensor_pole_provenance`, `kernel_parametrization`, `physical_quotient_count` |
+| Prop. «Static Green response» | Universal `1/r` tail, stability under dressing | `PaperI/GreenTailComposed`, `PaperI/TailDressing` | `universal_green_tail`, `dressed_inverse` |
+| Lemma «Modal degrees», Thm. «Rank-one active scaling» | Degree table, one-dimensional dilations | `PaperI/ModalDegrees` | `modal_degree_equations`, `modal_degree_table`, `rank_one_active_scaling` |
+| Prop. «Covariant symplectic structure» | Conserved symplectic current | `PaperI/CovariantSymplectic` | `symplectic_current_div`, `symplectic_current_closed` |
+| §6, helicity, orbit action, matching | Helicity planes, canonical action, `J/ħ ∈ ℤ`, `J = ħ` | `PaperI/HelicityPlanes`, `PaperI/OrbitAction`, `PaperI/Matching` | `omega_on_helicity`, `quarter_turn_unique`, `helicity_orbit_action`, `descends_iff`, `faithful_iff` |
+| Thm. «Carrier Heisenberg extension» | Nontrivial internal return, group law, SvN covariance | `PaperI/InternalReturn` | `internal_return_nontrivial`, `hmul_assoc`, `symplectic_implemented` |
+| Thm. «Fock representation» | CCR derived | `PaperI/FockDerived` | `ladder_ccr`, `tt_fock_relations` |
+| Thm. «Field Fock», (i)–(ii) | Energy frame, `J = A|A|⁻¹`, uniqueness (finite family of modes) | `PaperI/FieldComplexStructure`, `PaperI/FieldVacuum` | `ker_zero`, `energy_frame`, `field_J`, `field_J_mode`, `J_unique` |
+| Prop. «Field vacuum» | Invariant state: no linear term, `J`-linear covariance, least energy | `PaperI/FieldVacuum` | `linear_term_vanishes`, `covariance_commutes`, `vacuum_least_energy` |
+| Props. «Intertwiners», «Dilation covariance» | Intertwiner forms, dilation covariance | `PaperI/Intertwiners` | `intertwiner_form`, `anti_intertwiner_form`, `dilation_covariance` |
+| App. «Unique invariant form», «Null-shell reduction», «Rank eight» | FP uniqueness, null shell, `det C(k) = −ρ⁴/4` | `PaperI/TensorPole`, `PaperI/Quotient`, `PaperI/RankEight` | `tensor_pole`, `tensor_pole_provenance`, `rank_eight_form`, `invariants_gauge`, `rank_eight_det` |
+| App. «Central action character» | Orientation and unit glue | `PaperI/Gluing` | `orientation_and_unit_glue`, `chain_glue` |
+| S «Witness» | A model of the clauses | `PaperI/Witness` | `model`, `witness_quadratic` |
+| S «Pair neutrality» | Jordan–von Neumann | `PaperI/PairNeutrality` | `pair_neutral_quadratic`, `quadratic_parallelogram` |
+| S «Isotropy», «Closed plane return», «Plane-wise reflexivity» | Quadratic regime on a definite locus | `PaperI/QuadraticCharacterizations` | `isotropy_quadratic`, `exp_smul_J`, `return_plane_quadratic`, `planewise_pair_neutral` |
+| S «Topological sectors» | Minority line, convex fibres | `PaperI/TopologicalSectors` | `fibre_convex`, `minority_line_unique` |
+| S «Cauchy predictivity», «Hodge return», «Doubled Cauchy space» | Lorentzian inertia, `n = 2`, `𝕁² = −1` | `PaperI/CauchyPredictivity`, `PaperI/HodgeReturn`, `PaperI/DoubledCauchy` | `hyperbolic_iff`, `definite_not_hyperbolic`, `scalar_of_commutes_SO`, `commutant_rotation`, `square_minus_one`, `J_sq`, `flow_not_diagonal` |
+| S «Further realizations of the spectral class» | Ostrogradsky, matrix closure, ladder, Chernoff | `PaperI/SpectralRealizations` | `symmetric_commutant_scalar`, `symbol_scalar`, `ostrogradsky_from_closure`, `ker_mul_invertible`, `modal_ladder`, `generator_skew`, `energy_conserved` |
+| S «Further constructions» | Invariance counterexamples, spin lift, gluing, census, provenance, Weinless density | `PaperI/SupplementConstructions` | `rank_one_not_invariant`, `rank_one_not_involutive`, `spin_implements`, `gluing_bijective`, `cross_term`, `svt_dimension`, `census_three`, `projector_provenance`, `return_differences_dense` |
+
 ## Long version of Paper I, results used by Paper II
 
 | Paper I (long) | Statement | Module | Main theorems |
