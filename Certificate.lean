@@ -3813,3 +3813,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.dewitt_on_realization
 #print axioms QEG.PaperI.ScaledRealization.no_mass_term
 #print axioms QEG.PaperI.BarePort.static_return
+#print axioms QEG.PaperI.JointRealization.census

@@ -2,6 +2,7 @@ module
 
 public import QEG.PaperI.PaperIMaster
 public import QEG.PaperI.DilationCovariance
+public import QEG.PaperI.CensusSpaces
 
 /-!
 # Paper I: the field block of the joint realization and its vacuum
@@ -147,5 +148,20 @@ theorem paperI_master_full {n : ℕ} (hODE : Cited.ConstantCoefficientDimension)
     exact ⟨ω₀, h0, h1⟩
   · obtain ⟨β, -, hβ0, hvac⟩ := R.field_block_vacuum hSF hSO hFFT hU hQF hP
     exact ⟨β, hβ0, fun ħ hħ ω => (hvac ħ hħ ω).2⟩
+
+/-- **Supplement, Corollary «Three-dimensional carrier census», on the joint realization.** The
+TT block of the joint realization (traceless symmetric tensors of its transverse directions) has
+dimension `2`, the carrier tensors `Sym²` of the `D = n + 2 = 4` directions dimension `10`, and the
+complement of the pole block in them dimension `8`. -/
+theorem JointRealization.census {n : ℕ} {hODE : Cited.ConstantCoefficientDimension}
+    {M : CarrierModel} (R : JointRealization hODE M n) (hSF : Cited.SchurFrobenius)
+    (hSO : Cited.SOConnected) (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    Module.finrank ℝ (Census.symM0 n) = 2 ∧ Module.finrank ℝ (Census.symM (n + 2)) = 10 ∧
+      Module.finrank ℝ (Census.symM (n + 2)) - Module.finrank ℝ (Census.symM0 n) = 8 := by
+  obtain ⟨hn, -⟩ := R.dimension_four hSF hSO hFFT hU
+  subst hn
+  obtain ⟨h1, h2⟩ := Census.census_TT
+  exact ⟨h1, Census.census_three_finrank.1, h2⟩
 
 end QEG.PaperI

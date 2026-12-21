@@ -1493,3 +1493,4 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 3229 Prop. Universal infrared static Green tail | `universal_green_tail_relab` | conservation of the static stress from relabelling invariance (`staticStress_of_relabelling`) |
 | 3414 Lemma Single-carrier normalization (comparison of strains) | `PrimitiveRealization.dewitt_on_realization` | the dimensionless Hessian is the realization symbol normalized by its Fierz–Pauli coefficient (`tensor_pole_master`) |
 | 3566 Lemma Propagation of the mechanical degree (no mass term) | `ScaledRealization.no_mass_term` | `hscale` from the realization (`cplx_scale`) |
+| S17 Cor. Three-dimensional census | `JointRealization.census` | dimensions of the pole block and its complement on the joint realization (`D = 4` from master theorem 6) |
