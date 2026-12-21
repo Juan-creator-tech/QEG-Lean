@@ -3841,3 +3841,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Fock.one_mode_spectrum
 #print axioms QEG.Fock.full_turn_on_spectrum
 #print axioms QEG.Fock.least_eigenvalue
+#print axioms QEG.PaperI.BlockReturn.exists_generator
+#print axioms QEG.PaperI.BlockReturn.exp_eq_ret
+#print axioms QEG.PaperI.generator_comm
+#print axioms QEG.PaperI.PrimitiveRealization.ModeData.ofReturn

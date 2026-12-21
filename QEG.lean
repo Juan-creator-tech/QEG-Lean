@@ -405,6 +405,7 @@ public import QEG.PaperI.HelicityPlanes
 public import QEG.PaperI.OrbitAction
 public import QEG.PaperI.Matching
 public import QEG.PaperI.OscillatorSpectrum
+public import QEG.PaperI.ReturnToMode
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
 public import QEG.PaperI.Gluing

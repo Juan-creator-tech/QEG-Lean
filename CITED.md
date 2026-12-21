@@ -108,6 +108,7 @@ that use it.
 | `PaperI.Cited.InertiaOpen` | Near a nondegenerate symmetric matrix every symmetric matrix is congruent to it (inertia is locally constant) | Sylvester's law of inertia |
 | `PaperI.Cited.WeylLiouville` | Weakly harmonic, locally integrable, `O(1/r)` at infinity ⇒ zero | Weyl's lemma; Liouville |
 | `PaperI.Cited.HoelderLine` | A group of homeomorphisms of the line acting freely and transitively is conjugate to translations | Hölder 1901; Farb–Franks 2003 |
+| `PaperI.Cited.FiniteDimOneParameter` | A strongly continuous one-parameter group of linear maps of a finite-dimensional space is `exp(sB)` | Engel–Nagel, *One-Parameter Semigroups*, Thm. I.2.9, I.3.7; Hille–Phillips |
 | `PaperI.Cited.StoneVonNeumann` | Uniqueness of irreducible regular representations of the Weyl relations (finite dimension) | von Neumann 1931 |
 | `PaperI.Cited.SOConnected` | `SO(n)` is connected | standard |
 | `PaperI.Cited.BoundedOrbitsDiagonal` | If every solution of `ü = −Wu` is bounded, `W` is diagonalizable with positive eigenvalues | standard ODE theory |
