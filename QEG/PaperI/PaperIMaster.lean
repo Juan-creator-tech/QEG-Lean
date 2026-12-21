@@ -77,27 +77,26 @@ theorem PrimitiveRealization.dewitt_on_realization {hODE : Cited.ConstantCoeffic
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) :
     ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) →
         Fin (Fintype.card (Idx n × Idx n)) → ℝ, ∃ u : ℝ, u ≠ 0 ∧ densitySym cd = R.K ∧
-      ∀ {Dst : Type} (k : Idx n → ℝ), k2 R.G⁻¹ k ≠ 0 → ∀ b : ℝ,
-      ∀ (Rd : Set Dst) (ρ : Matrix (Idx n) (Idx n) ℝ → Dst), Function.Injective ρ →
-      (∀ w, ρ w ∉ Rd) → ∀ (dat : Matrix (Idx n) (Idx n) ℝ → Set Dst)
-      (Φ : Matrix (Idx n) (Idx n) ℝ → Matrix (Idx n) (Idx n) ℝ),
-      (∀ v, dat (Φ v) = insert (ρ v) Rd) → (∀ x, ρ x ∈ dat x) →
+      ∀ (k : Idx n → ℝ), k2 R.G⁻¹ k ≠ 0 → ∀ b : ℝ,
+      ∀ P : BarePort M.toCarrier (Matrix (Idx n) (Idx n) ℝ) (Matrix (Idx n) (Idx n) ℝ),
+      P.D = id →
       ∀ Kb gB : Matrix (Idx n) (Idx n) ℝ → Matrix (Idx n) (Idx n) ℝ → ℝ,
       (∀ H, Hᵀ = H → Kb H H = -(u⁻¹ * symbolQ (c6 cd) k H)) →
       (∀ H, gB H H = k2 R.G⁻¹ k * gb R.G⁻¹ b H) →
       (∀ H, InComp R.G⁻¹ b k H → ∀ H', InComp R.G⁻¹ b k H' →
-        Kb (Φ H) H' = gB H H') →
+        Kb (P.Φ H) H' = gB H H') →
       (∀ H, InComp R.G⁻¹ b k H → (∃ ξ, H = gaugeM k ξ) →
         gb R.G⁻¹ b H = 0 → H = 0) →
       b = -1 / 2 := by
   obtain ⟨cd, hcd, u, hu0, hu, -⟩ := R.tensor_pole_master hFFT hU
   refine ⟨cd, u, hu0, hcd, ?_⟩
-  intro Dst k hq b Rd ρ hρ hfresh dat Φ hprep hread Kb gB hK hg hprepared htransv
+  intro k hq b P hD Kb gB hK hg hprepared htransv
   have hGi : (R.G⁻¹)ᵀ = R.G⁻¹ := by rw [Matrix.transpose_nonsing_inv, R.G_symm]
   have hGu : IsUnit (R.G⁻¹).det := by
     rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact R.G_unit.ne_zero.isUnit.inv
-  refine dewitt_from_bareness R.G⁻¹ hGi hGu (by simp [Fintype.card_sum]) k hq b Rd ρ hρ hfresh
-    dat Φ hprep hread Kb gB (fun H hH => ?_) hg hprepared htransv
+  refine dewitt_from_bareness R.G⁻¹ hGi hGu (by simp [Fintype.card_sum]) k hq b P.before P.ρ
+    P.ρ_inj P.fresh P.dat P.Φ P.prep (fun x => by simpa [hD] using P.read x) Kb gB
+    (fun H hH => ?_) hg hprepared htransv
   rw [hK H hH, hu k H hH, ← mul_assoc, inv_mul_cancel₀ hu0, one_mul]
 
 /-- **Corollary «The scale-free primitive Hessian», no mass term, on the realization.** If the

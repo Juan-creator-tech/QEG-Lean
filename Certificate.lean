@@ -3812,3 +3812,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.universal_green_tail_relab
 #print axioms QEG.PaperI.PrimitiveRealization.dewitt_on_realization
 #print axioms QEG.PaperI.ScaledRealization.no_mass_term
+#print axioms QEG.PaperI.BarePort.static_return

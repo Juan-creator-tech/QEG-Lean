@@ -270,4 +270,26 @@ theorem static_return_from_bareness {Dst L 𝓗 : Type*} (R : Set Dst) (ρ : L �
   · exact hρ h
   · exact absurd h (hfresh _)
 
+/-- **A bare source/determination port of the carrier** (Proposition «Formal content of the
+reflexive clause», static return, read once). The states `𝓗` of the bearer carry complete data,
+sets of recorded distinctions of the carrier; a datum `v ∈ L` is recorded as the distinction `ρ v`
+(faithfully), the data recorded before the preparation contain no reading on the port; the bare
+preparation `Φ v` adds the prepared datum alone; the bare reading `D` adds no mark of its own, so
+what it reads is a datum of the state read. -/
+structure BarePort (C : Carrier) (L 𝓗 : Type*) where
+  dat : 𝓗 → Set C.Dist
+  before : Set C.Dist
+  ρ : L → C.Dist
+  ρ_inj : Function.Injective ρ
+  fresh : ∀ w, ρ w ∉ before
+  Φ : L → 𝓗
+  D : 𝓗 → L
+  prep : ∀ v, dat (Φ v) = insert (ρ v) before
+  read : ∀ x, ρ (D x) ∈ dat x
+
+/-- **Static reflexive identity of a bare port**: `D Φ = I_L`. -/
+theorem BarePort.static_return {C : Carrier} {L 𝓗 : Type*} (P : BarePort C L 𝓗) :
+    P.D ∘ P.Φ = id :=
+  static_return_from_bareness P.before P.ρ P.ρ_inj P.fresh P.dat P.Φ P.D P.prep P.read
+
 end QEG.PaperI
