@@ -182,6 +182,35 @@ theorem symbol_homogeneous (hU : Cited.SymbolUnique (W n))
   obtain ⟨p, hp⟩ := R.cplx_scale
   exact ⟨p, fun lam hl k => symbol_dilation hU (cplx R.D) K hK hKc hKb p hp hl k⟩
 
+include R in
+/-- **The history action scales under the carrier dilation up to a constant**
+(`S[σ_λ G] = c(λ) S[G] + const`, Lemma «Refinement dilation» and Corollary «The scale-free
+primitive Hessian»): on an open star-shaped region of configurations whose dilates are regular, a
+history action of the response on the region and its dilate satisfies it, with the factor `c(λ)`
+of the dilation of the response. -/
+theorem action_dilation (lam : ℝ) (hl : 0 < lam) (s : Set M.Cfg) (hs : IsOpen s) (G₀ : M.Cfg)
+    (hstar : StarConvex ℝ G₀ s) (hG₀ : G₀ ∈ s) (hsReg : s ⊆ M.Reg) (S : M.Cfg → ℝ)
+    (hS : ∀ G ∈ s, HasFDerivAt S (M.resp G) G)
+    (hSd : ∀ G ∈ s, HasFDerivAt S (M.resp (lam ^ 2 • G)) (lam ^ 2 • G)) :
+    ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, ∀ G ∈ s, S (lam ^ 2 • G) = c * S G + C := by
+  obtain ⟨c, hc, hdil⟩ := R.dil lam hl
+  refine ⟨c, hc, S (lam ^ 2 • G₀) - c * S G₀, fun G hG => ?_⟩
+  have h1 : ∀ G ∈ s, HasFDerivAt (fun G => S (lam ^ 2 • G)) (c • M.resp G) G := by
+    intro G hG
+    let L : M.Cfg →L[ℝ] M.Cfg := lam ^ 2 • ContinuousLinearMap.id ℝ M.Cfg
+    have hc := (hSd G hG).comp G L.hasFDerivAt
+    have e : (M.resp (lam ^ 2 • G)).comp L = c • M.resp G := by
+      ext h
+      simp only [ContinuousLinearMap.comp_apply, L, ContinuousLinearMap.smul_apply,
+        ContinuousLinearMap.id_apply, ContinuousLinearMap.coe_smul', Pi.smul_apply, smul_eq_mul]
+      exact hdil G (hsReg hG) h
+    rw [e] at hc
+    exact hc
+  have h2 : ∀ G ∈ s, HasFDerivAt (fun G => c * S G) (c • M.resp G) G :=
+    fun G hG => (hS G hG).const_mul c
+  have := history_action_unique hs hstar hG₀ (fun G => c • M.resp G) _ _ h1 h2 hG
+  linarith
+
 end ScaledRealization
 
 end QEG.PaperI

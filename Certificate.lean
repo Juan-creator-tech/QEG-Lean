@@ -3803,3 +3803,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Taylor.taylor_terms
 #print axioms QEG.PaperI.SchurPole.block_scalar
 #print axioms QEG.PaperI.SchurPole.invariant_scalar_of_norm
+#print axioms QEG.PaperI.ScaledRealization.action_dilation
