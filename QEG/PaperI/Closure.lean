@@ -96,18 +96,24 @@ theorem primitive_no_coupling (gr : A → ℕ) (P : A → Prop) {a : A} (ha : P 
   filter_upwards [hUo.mem_nhds hx] with y hy
   exact hconst y hy
 
-/-- **Theorem «Minimal physical closure», part (i).** If the rigid level `r` is the only
-nontrivial level without a coupling, the primitive unmarked realization lies at `r` and is
-congruent to one of finitely many representatives. -/
+/-- **Clause (f) on a graded candidate space.** The principle supplies no coupling: the level of
+the primitive unmarked realization `a` of an operation carries no coupling (a coupling would be a
+continuous datum distinguishing inequivalent realizations with the same stage data, which no
+change has recorded). -/
+def NoCouplingSupplied (H : Type*) [Group H] [MulAction H A] (gr : A → ℕ) (a : A) : Prop :=
+  ¬ CarriesCoupling H (gr ⁻¹' {gr a})
+
+/-- **Theorem «Minimal physical closure», part (i).** By clause (f) the primitive unmarked
+realization lies in a level that carries no coupling. If the rigid level `r` is the only
+nontrivial level without a coupling, the realization lies at `r` and is congruent to one of
+finitely many representatives (the discrete label of its orbit). -/
 theorem rigid_level_selected (gr : A → ℕ) (N : Set ℕ) (r : ℕ) (hr : Rigid G (gr ⁻¹' {r}))
     (hothers : ∀ k ∈ N, k ≠ r → CarriesCoupling G (gr ⁻¹' {k})) {a : A} (haN : gr a ∈ N)
-    (P : A → Prop) (ha : P a) (hlevel : ∀ b, gr b = gr a → P b)
-    (hunique : ∀ b, P b → ∃ g : G, g • a = b) :
+    (hf : NoCouplingSupplied G gr a) :
     gr a = r ∧ ∃ s : Finset A, ∃ b ∈ s, a ∈ MulAction.orbit G b := by
-  have hpu := primitive_no_coupling gr P ha hlevel hunique
   have hgr : gr a = r := by
     by_contra hne
-    exact hpu (hothers _ haN hne)
+    exact hf (hothers _ haN hne)
   refine ⟨hgr, ?_⟩
   obtain ⟨s, hs⟩ := hr
   have := hs (show a ∈ gr ⁻¹' {r} by simp [hgr])

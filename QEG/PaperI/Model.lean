@@ -2,6 +2,8 @@ module
 
 public import QEG.PaperI.Bridge
 public import QEG.PaperI.Comparison
+public import QEG.PaperI.Rigidity
+public import QEG.PaperI.Reciprocity
 
 /-!
 # Paper I: the model of the principle and its master theorems
@@ -57,9 +59,30 @@ structure CarrierModel extends Carrier where
   /-- (d): the primitive comparison is realized at the first reversible scalar grade. -/
   F_grade : ∃ k, GradeLE k F ∧
     ∀ k' (F' : V → ℝ), Reversible F' → GradeLE k' F' → F' ≠ 0 → k ≤ k'
+  /-- The presentations of the carrier are its configurations: a normed real space on which the
+  relabellings act by continuous linear maps (pullback). -/
+  [cg : NormedAddCommGroup toCarrier.Pres]
+  [cs : NormedSpace ℝ toCarrier.Pres]
+  relab : toCarrier.G →* (toCarrier.Pres →L[ℝ] toCarrier.Pres)
+  relab_smul : ∀ (g : toCarrier.G) (x : toCarrier.Pres), g • x = relab g x
+  /-- The retained response of the carrier: a covector at each configuration. -/
+  resp : toCarrier.Pres → toCarrier.Pres →L[ℝ] ℝ
+  /-- `R_resp`: the response depends continuously on the configuration. -/
+  resp_cont : Continuous resp
+  /-- (a): the response pairing of a state and a variation is a recorded scalar of the stage, so
+  the automorphisms of the complete data leave it unchanged. -/
+  resp_recorded : InvariantFun (toCarrier.stage n) (fun p : toCarrier.Pres × toCarrier.Pres =>
+    resp p.1 p.2)
+  /-- (a), (e): the circulation of the response around a closed history is an output of that
+  history, hence a function of the distinctions it records. -/
+  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ a b c,
+    triCirc resp (a, b, c) = f ↑(Carrier.histDist [a, b, c, a])
 
 attribute [instance] CarrierModel.ng CarrierModel.ns CarrierModel.fd CarrierModel.nt
-  CarrierModel.act CarrierModel.inc
+  CarrierModel.act CarrierModel.inc CarrierModel.cg CarrierModel.cs
+
+/-- The configuration space of a model: its presentations. -/
+abbrev CarrierModel.Cfg (M : CarrierModel) : Type := M.Pres
 
 namespace CarrierModel
 
@@ -89,6 +112,48 @@ theorem quadratic_comparison :
   refine ⟨hB, ht, hp, ?_⟩
   obtain ⟨w, hw⟩ := Function.ne_iff.mp M.F_ne
   exact (M.toCarrier.carrier_refinement_character M.F_unitFree M.F_cont M.F_null ⟨w, hw⟩).2
+
+/-- **The level of the comparison is rigid.** The comparison is a quadratic form, congruent to one
+of the finitely many weighted sums of squares with weights in `{−1, 0, 1}` (the discrete label of
+its orbit; Sylvester). -/
+theorem comparison_rigid :
+    ∃ Q : QuadraticForm ℝ M.V, (∀ v, Q v = M.F v) ∧
+      ∃ w : Fin (Module.finrank ℝ M.V) → SignType,
+        QuadraticMap.Equivalent Q (QuadraticMap.weightedSumSquares ℝ fun i => (w i : ℝ)) := by
+  obtain ⟨⟨B, -, hB⟩, -⟩ := M.quadratic_comparison
+  refine ⟨LinearMap.BilinMap.toQuadraticMap B, fun v => by simp [hB], ?_⟩
+  exact quadratic_finitely_many_orbits _
+
+/-- **Master theorem 2: «Closed primitive returns make the response reciprocal».** The
+circulation of the response around every closed history vanishes; the response is the gradient
+of a history action; wherever it is differentiable its derivative is symmetric. -/
+theorem reciprocal_response :
+    (∀ a b c, triCirc M.resp (a, b, c) = 0) ∧
+    (∃ S : M.Cfg → ℝ, ∀ G, HasFDerivAt S (M.resp G) G) ∧
+    ∀ G (E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ), HasFDerivAt M.resp E' G → ∀ h k, E' h k = E' k h := by
+  have hcirc : ∀ a b c, triCirc M.resp (a, b, c) = 0 :=
+    carrier_circulation_zero M.resp M.circ_recorded
+  refine ⟨hcirc, ⟨fun G => segInt M.resp 0 G, fun G => history_action_exists isOpen_univ
+    (starConvex_univ 0) (Set.mem_univ _) M.resp M.resp_cont.continuousOn
+    (fun a b c _ _ _ => hcirc a b c) G (Set.mem_univ _)⟩, fun G E' hd h k => ?_⟩
+  exact reciprocity isOpen_univ (starConvex_univ 0) (Set.mem_univ _) M.resp
+    M.resp_cont.continuousOn (fun a b c _ _ _ => hcirc a b c) (Set.mem_univ G) hd h k
+
+/-- **The response is natural under the automorphisms of the stage**, by clause (a) applied to the
+response pairing and the product action of relabellings on (state, variation). -/
+theorem resp_natural (g : M.G) (hg : g ∈ M.Aut M.n) (G h : M.Cfg) :
+    M.resp (M.relab g G) (M.relab g h) = M.resp G h := by
+  have := M.resp_recorded g hg (G, h)
+  simpa [Prod.smul_mk, M.relab_smul] using this
+
+/-- **Master theorem 3: «Carrier relabelling naturality».** Every relabelling that is an
+automorphism of the stage (at the unmarked stage, every relabelling: `aut_zero`) leaves the history
+action unchanged, with compatible reference normalization. -/
+theorem relabelling_naturality_model (S : M.Cfg → ℝ) (hS : ∀ G, HasFDerivAt S (M.resp G) G)
+    (g : M.G) (hg : g ∈ M.Aut M.n) (G₀ : M.Cfg) (hnorm : S (M.relab g G₀) = S G₀) (G : M.Cfg) :
+    S (M.relab g G) = S G :=
+  relabelling_naturality isOpen_univ (starConvex_univ G₀) (Set.mem_univ _) M.resp S hS (M.relab g)
+    (M.resp_natural g hg) hnorm (Set.mem_univ G)
 
 end CarrierModel
 
