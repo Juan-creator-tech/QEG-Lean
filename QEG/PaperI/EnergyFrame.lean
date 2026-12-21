@@ -9,7 +9,7 @@ The block carries the reduced symplectic form `Ω_c` (antisymmetric, invertible,
 symplectic structure) and the positive energy form `E`; the flow is Hamilton's `ż = Ω_c⁻¹ E z`.
 In the energy frame `x = S z`, `S` symmetric, `S² = E`:
 
-* `energy_frame`: the generator `B = S Ω_c⁻¹ S` is skew and invertible, it conjugates the flow
+* `energy_frame_of_symplectic`: the generator `B = S Ω_c⁻¹ S` is skew and invertible, it conjugates the flow
   (`S (Ω_c⁻¹ E) S⁻¹ = B`), the energy form becomes the identity, and the symplectic form becomes
   `S⁻¹ Ω_c S⁻¹ = B⁻¹`. This is the frame (`Ω = B⁻¹`, `g = 1`) used by `FieldState` and by the
   dilation covariance, obtained here from `Ω_red` and the energy instead of being chosen.
@@ -24,7 +24,7 @@ open Matrix
 variable {n : Type} [Fintype n] [DecidableEq n]
 
 /-- **The energy frame of a block, from its reduced symplectic form and energy.** -/
-theorem energy_frame (Ωc E S : Matrix n n ℝ) (hΩa : Ωcᵀ = -Ωc) (hΩu : IsUnit Ωc)
+theorem energy_frame_of_symplectic (Ωc E S : Matrix n n ℝ) (hΩa : Ωcᵀ = -Ωc) (hΩu : IsUnit Ωc)
     (hS : Sᵀ = S) (hSu : IsUnit S) (hSE : S * S = E) :
     let B := S * Ωc⁻¹ * S
     Bᵀ = -B ∧ IsUnit B ∧ S * (Ωc⁻¹ * E) * S⁻¹ = B ∧ (S⁻¹)ᵀ * E * S⁻¹ = 1 ∧

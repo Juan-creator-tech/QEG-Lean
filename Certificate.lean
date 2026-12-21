@@ -3207,7 +3207,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FP2.tensor_pole_needs_three
 #print axioms QEG.PaperI.FieldFock.transpose_eq_conj
 #print axioms QEG.PaperI.FieldFock.ker_zero
-#print axioms QEG.PaperI.FieldFock.energy_frame
+#print axioms QEG.PaperI.FieldFock.energy_frame_of_symplectic
 #print axioms QEG.PaperI.FieldFock.field_J
 #print axioms QEG.PaperI.FieldFock.field_J_mode
 #print axioms QEG.PaperI.FieldFock.linear_term_vanishes
@@ -3884,4 +3884,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PoleContent.dressed_minimal_closure
 #print axioms QEG.PaperI.free_fall_with_stress
 #print axioms QEG.PaperI.coupling_annihilates_relabellings
-#print axioms QEG.PaperI.FieldFock.energy_frame
+#print axioms QEG.PaperI.FieldFock.energy_frame_of_symplectic
