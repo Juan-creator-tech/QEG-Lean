@@ -120,6 +120,37 @@ theorem dilation_covariance_frame (B B' σ : Matrix n n ℝ) (hB : Bᵀ = -B) (h
       show σᵀ * B'⁻¹ * (σ * J) = σᵀ * B'⁻¹ * σ * J by simp only [Matrix.mul_assoc], hΩ,
       Matrix.smul_mul]
 
+/-- **The generator relation from the time translation.** If time translation of a dilated solution
+is the dilation of the translation by `t/λ`, `exp(tB')σ = σ exp((t/λ)B)` for all `t`, then
+`B'σ = λ⁻¹σB` (derivative at `t = 0`). -/
+theorem generator_of_flow (B B' σ : Matrix n n ℝ) (lam : ℝ)
+    (hflow : ∀ t : ℝ, NormedSpace.exp (t • B') * σ = σ * NormedSpace.exp ((t / lam) • B)) :
+    B' * σ = lam⁻¹ • (σ * B) := by
+  have h1 := (hasDerivAt_exp_smul_const (𝕂 := ℝ) B' (0 : ℝ)).mul_const σ
+  have hE := hasDerivAt_exp_smul_const (𝕂 := ℝ) B (0 / lam)
+  have hd : HasDerivAt (fun t : ℝ => t / lam) lam⁻¹ 0 := by
+    simpa [div_eq_mul_inv] using (hasDerivAt_id (0 : ℝ)).mul_const lam⁻¹
+  have h2 := (hE.scomp (0 : ℝ) hd).const_mul σ
+  simp only [zero_smul, NormedSpace.exp_zero, one_mul, zero_div] at h1 h2
+  have h2' := h2.congr_of_eventuallyEq (f₁ := fun t : ℝ => NormedSpace.exp (t • B') * σ)
+    (Filter.Eventually.of_forall fun t => by simp only [Function.comp]; exact hflow t)
+  have := h1.unique h2'
+  rw [this, Matrix.mul_smul]
+
+/-- **Proposition «Dilation covariance», with the generator relation derived from the time
+translation of dilated solutions.** -/
+theorem dilation_covariance_flow (B B' σ : Matrix n n ℝ) (hB : Bᵀ = -B) (hu : IsUnit B)
+    (hB' : B'ᵀ = -B') (hu' : IsUnit B') (lam : ℝ) (hl : 0 < lam)
+    (hΩ : σᵀ * B'⁻¹ * σ = lam ^ 2 • B⁻¹)
+    (hflow : ∀ t : ℝ, NormedSpace.exp (t • B') * σ = σ * NormedSpace.exp ((t / lam) • B)) :
+    σᵀ * σ = lam • (1 : Matrix n n ℝ) ∧
+      σ * (B * (CFC.sqrt (Bᵀ * B))⁻¹) = (B' * (CFC.sqrt (B'ᵀ * B'))⁻¹) * σ ∧
+      σᵀ * (B'⁻¹ * (B' * (CFC.sqrt (B'ᵀ * B'))⁻¹)) * σ =
+        lam ^ 2 • (B⁻¹ * (B * (CFC.sqrt (Bᵀ * B))⁻¹)) := by
+  obtain ⟨h1, h2, -, h4⟩ := dilation_covariance_frame B B' σ hB hu hB' hu' lam hl hΩ
+    (generator_of_flow B B' σ lam hflow)
+  exact ⟨h1, h2, h4⟩
+
 /-- **The hypotheses of `dilation_covariance_frame` are met with `λ ≠ 1`**: the dilated modes
 have generator `B' = λ⁻¹ B`, and `σ = √λ` satisfies both identities. -/
 theorem dilation_frame_instance (B : Matrix n n ℝ) (hu : IsUnit B) (lam : ℝ) (hl : 0 < lam) :

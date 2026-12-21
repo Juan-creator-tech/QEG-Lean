@@ -3864,3 +3864,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.static_EL
 #print axioms QEG.PaperI.universal_green_tail_action
 #print axioms QEG.PaperI.fp_static_scalar
+#print axioms QEG.PaperI.FieldFock.generator_of_flow
+#print axioms QEG.PaperI.FieldFock.dilation_covariance_flow
