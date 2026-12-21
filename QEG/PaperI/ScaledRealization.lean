@@ -70,12 +70,56 @@ coordinates is a relabelling, pulling `Ḡ` back to `λ² Ḡ` and fields back b
 structure ScaledRealization (M : CarrierModel) (n : ℕ) extends FlatRealization M n where
   dil : ∀ lam : ℝ, 0 < lam → ∃ c : ℝ, 0 < c ∧
     ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h
-  dilRelab : ∀ lam : ℝ, 0 < lam → ∃ g ∈ M.Aut M.n, M.relab g Gbar = lam ^ 2 • Gbar ∧
-    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (emb h) = lam ^ 2 • emb (fun x => h (lam • x))
 
 namespace ScaledRealization
 
 variable {M : CarrierModel} (R : ScaledRealization M n)
+
+theorem Pt_smul_one (lam : ℝ) :
+    Pt (lam • (1 : Matrix (Idx n) (Idx n) ℝ)) = ((lam ^ 2 : ℝ) : ℂ) • 1 := by
+  have : lam • (1 : Matrix (Idx n) (Idx n) ℝ) = (1 : Matrix (Idx n) (Idx n) ℝ) * (lam • 1) := by
+    simp
+  ext i j
+  simp only [Pt, tmat, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, Matrix.smul_apply]
+  have h1 := congrFun (congrFun (Pt_one' (n := n)) i) j
+  simp only [Pt, tmat, Matrix.one_apply] at h1
+  rw [show ∀ a b : Prop, ∀ [Decidable a] [Decidable b],
+      (lam * (if a then (1 : ℝ) else 0)) * (lam * (if b then 1 else 0)) =
+        lam ^ 2 * ((if a then 1 else 0) * (if b then 1 else 0)) from fun a b _ _ => by ring]
+  push_cast at h1 ⊢
+  rw [h1]
+
+theorem pull_dilation (lam : ℝ) (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+    pull (Pt (lam • (1 : Matrix (Idx n) (Idx n) ℝ))) (lam • 1) h =
+      (lam ^ 2 : ℝ) • fun x => h (lam • x) := by
+  funext x
+  have hl : lin (lam • (1 : Matrix (Idx n) (Idx n) ℝ)) x = lam • x := by
+    apply (WithLp.linearEquiv 2 ℝ (Idx n → ℝ)).injective
+    funext i; simp [lin, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Matrix.one_apply]
+  simp only [pull, Pt_smul_one, hl, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply]
+  funext i; simp [Complex.real_smul]
+
+/-- **The dilation `δ_λ` is a relabelling with `δ_λ^*Ḡ = λ²Ḡ`**, derived from the affine relabellings
+(`pullAff` with `B = λ·1`) and the flatness of `Ḡ`. -/
+theorem dilRelab (lam : ℝ) (hl : 0 < lam) : ∃ g ∈ M.Aut M.n, M.relab g R.Gbar = lam ^ 2 • R.Gbar ∧
+    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      M.relab g (R.emb h) = lam ^ 2 • R.emb (fun x => h (lam • x)) := by
+  have hdet : (lam • (1 : Matrix (Idx n) (Idx n) ℝ)).det ≠ 0 := by
+    rw [Matrix.det_smul, Matrix.det_one, mul_one]; exact pow_ne_zero _ hl.ne'
+  obtain ⟨g, hg, hpull⟩ := R.pullAff (lam • 1) 0 hdet
+  refine ⟨g, hg, ?_, fun h _ => ?_⟩
+  · rw [R.Gbar_flat, hpull]
+    simp only [add_zero]
+    rw [show (fun x => constField R.G x) = constField R.G from rfl,
+      pull_constField]
+    have : (lam • (1 : Matrix (Idx n) (Idx n) ℝ))ᵀ * R.G * (lam • 1) = (lam ^ 2) • R.G := by
+      simp [Matrix.transpose_smul, smul_smul, sq]
+    rw [this]
+    have hc : constField ((lam ^ 2) • R.G) =
+        (lam ^ 2) • constField R.G := by
+      funext x i; simp [constField, Complex.real_smul]
+    rw [hc, map_smul]
+  · rw [hpull]; simp only [add_zero]; rw [pull_dilation, map_smul]
 
 /-- **The Hessian scales under the dilation of fields**: `D(h∘δ_λ, k∘δ_λ) = c(λ)⁻¹ D(h, k)`. -/
 theorem D_dilation (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧ (∀ G ∈ M.Reg, ∀ h : M.Cfg,

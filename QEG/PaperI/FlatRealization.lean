@@ -136,6 +136,36 @@ open Hann QEG.FPGeneral
 variable {n : ℕ}
 local notation "W" n => EuclideanSpace ℝ (Idx n)
 
+/-- The constant symmetric-tensor field of value `G`, vectorized. -/
+noncomputable def constField (G : Matrix (Idx n) (Idx n) ℝ) : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ :=
+  fun _ i => ((G (eP.symm i).1 (eP.symm i).2 : ℝ) : ℂ)
+
+/-- The pullback of a constant field by `B` is the constant field `BᵀGB`. -/
+theorem pull_constField (B G : Matrix (Idx n) (Idx n) ℝ) :
+    pull (Pt B) B (constField G) = constField (Bᵀ * G * B) := by
+  funext x i
+  have := pull_tensor B (fun _ => G) x (eP.symm i)
+  simp only [Equiv.apply_symm_apply] at this
+  exact this
+
+theorem Pt_one' : Pt (1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
+  ext i j
+  simp only [Pt, tmat, Matrix.one_apply]
+  by_cases h : i = j
+  · subst h; simp
+  · have : eP.symm j ≠ eP.symm i := fun e => h (eP.symm.injective e).symm
+    rcases hj : eP.symm j with ⟨a1, a2⟩
+    rcases hi : eP.symm i with ⟨b1, b2⟩
+    rw [hj, hi] at this
+    by_cases h1 : a1 = b1
+    · have h2 : a2 ≠ b2 := fun h2 => this (by rw [h1, h2])
+      simp [h, h2]
+    · simp [h, h1]
+
+theorem pull_one (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+    pull (Pt (1 : Matrix (Idx n) (Idx n) ℝ)) 1 h = h := by
+  funext x; simp [pull, Pt_one', lin_one]
+
 /-- **The flat realization of a carrier model on a chart.** The configurations of the carrier
 contain the symmetric-tensor fields of the chart (`emb`, used on real-valued fields); the unmarked
 carrier `Ḡ` is stationary; the relabellings act on configurations by pullback: a linear isometry
@@ -159,14 +189,14 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   G : Matrix (Idx n) (Idx n) ℝ
   G_symm : Gᵀ = G
   G_unit : IsUnit G.det
-  /-- Linear isometries of `G` are automorphisms fixing `Ḡ`, acting on fields by pullback. -/
-  iso : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * G * B = G → ∃ g ∈ M.Aut M.n,
-    M.relab g Gbar = Gbar ∧ ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
-      M.relab g (emb h) = emb (pull (Pt B) B h)
-  /-- In flat carrier coordinates `Ḡ` is constant, so the translations of the coordinates are
-  automorphisms fixing `Ḡ`, acting on fields by shift. -/
-  trans : ∀ c : W n, ∃ g ∈ M.Aut M.n, M.relab g Gbar = Gbar ∧
-    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (emb h) = emb (fun x => h (x + c))
+  /-- Flat carrier coordinates: `Ḡ` is the constant field `G` of the chart (Lemma «Configuration
+  space», (i): a configuration is the section `x ↦ G_x`). -/
+  Gbar_flat : Gbar = emb (constField G)
+  /-- Lemma «Configuration space, relabelling action», (ii): an affine relabelling
+  `φ(x) = Bx + c` of the chart is a primitive congruence (an automorphism of the complete data) and
+  acts on the fields by pullback, `H ↦ Bᵀ H(φ ·) B`. -/
+  pullAff : ∀ (B : Matrix (Idx n) (Idx n) ℝ) (c : W n), B.det ≠ 0 → ∃ g ∈ M.Aut M.n,
+    ∀ h, M.relab g (emb h) = emb (pull (Pt B) B (fun x => h (x + c)))
   /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
   first-order action is the Lie derivative. -/
   flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
@@ -180,6 +210,32 @@ variable {M : CarrierModel} (R : FlatRealization M n)
 
 /-- The Hessian form of the realization on fields. -/
 def D (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : ℝ := R.E' (R.emb h) (R.emb g)
+
+/-- **Linear isometries of `G` are automorphisms fixing `Ḡ`, acting on fields by pullback**
+(derived from the affine relabellings and the flatness of `Ḡ`). -/
+theorem iso (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = R.G) : ∃ g ∈ M.Aut M.n,
+    M.relab g R.Gbar = R.Gbar ∧ ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      M.relab g (R.emb h) = R.emb (pull (Pt B) B h) := by
+  have hdet : B.det ≠ 0 := by
+    intro h0
+    have := congrArg Matrix.det hB
+    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, h0] at this
+    simp at this
+    exact (isUnit_iff_ne_zero.mp R.G_unit) this.symm
+  obtain ⟨g, hg, hpull⟩ := R.pullAff B 0 hdet
+  refine ⟨g, hg, ?_, fun h _ => ?_⟩
+  · rw [R.Gbar_flat, hpull]
+    simp only [add_zero]
+    rw [show (fun x => constField R.G x) = constField R.G from rfl, pull_constField, hB]
+  · rw [hpull]; simp only [add_zero]
+
+/-- **Translations of flat coordinates are automorphisms fixing `Ḡ`, acting by shift.** -/
+theorem trans (c : W n) : ∃ g ∈ M.Aut M.n, M.relab g R.Gbar = R.Gbar ∧
+    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (R.emb h) = R.emb (fun x => h (x + c)) := by
+  obtain ⟨g, hg, hpull⟩ := R.pullAff 1 c (by simp)
+  refine ⟨g, hg, ?_, fun h _ => ?_⟩
+  · rw [R.Gbar_flat, hpull, pull_one]; rfl
+  · rw [hpull, pull_one]
 
 /-- **The Hessian is invariant under the tensor pullback along every isometry**, from the
 naturality of the response (clause (a)) at the fixed carrier. -/

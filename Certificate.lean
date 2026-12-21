@@ -3895,3 +3895,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Sectors.flat_inFibre
 #print axioms QEG.PaperI.Sectors.retraction_in_fibre
 #print axioms QEG.PaperI.Sectors.flat_eq_iff
+#print axioms QEG.PaperI.pull_constField
+#print axioms QEG.PaperI.FlatRealization.iso
+#print axioms QEG.PaperI.FlatRealization.trans
+#print axioms QEG.PaperI.ScaledRealization.dilRelab
+#print axioms QEG.PaperI.ScaledRealization.pull_dilation
