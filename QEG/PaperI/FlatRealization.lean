@@ -159,11 +159,12 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   G_unit : IsUnit G.det
   /-- Linear isometries of `G` are automorphisms fixing `Ḡ`, acting on fields by pullback. -/
   iso : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * G * B = G → ∃ g ∈ M.Aut M.n,
-    M.relab g Gbar = Gbar ∧ ∀ h, M.relab g (emb h) = emb (pull (Pt B) B h)
+    M.relab g Gbar = Gbar ∧ ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      M.relab g (emb h) = emb (pull (Pt B) B h)
   /-- In flat carrier coordinates `Ḡ` is constant, so the translations of the coordinates are
   automorphisms fixing `Ḡ`, acting on fields by shift. -/
   trans : ∀ c : W n, ∃ g ∈ M.Aut M.n, M.relab g Gbar = Gbar ∧
-    ∀ h, M.relab g (emb h) = emb (fun x => h (x + c))
+    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (emb h) = emb (fun x => h (x + c))
   /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
   first-order action is the Lie derivative. -/
   flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
@@ -181,32 +182,39 @@ def D (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : ℝ := R.E
 /-- **The Hessian is invariant under the tensor pullback along every isometry**, from the
 naturality of the response (clause (a)) at the fixed carrier. -/
 theorem D_iso_invariant (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = R.G)
-    (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+    (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ)
+    (hh : h ∈ Test (W n) (Fintype.card (Idx n × Idx n)))
+    (hg : g ∈ Test (W n) (Fintype.card (Idx n × Idx n))) :
     R.D (pull (Pt B) B h) (pull (Pt B) B g) = R.D h g := by
   obtain ⟨σ, hσ, hfix, hpull⟩ := R.iso B hB
   unfold D
-  rw [← hpull, ← hpull]
+  rw [← hpull h hh, ← hpull g hg]
   exact M.hessian_natural σ hσ hfix R.E' R.resp_diff _ _
 
 /-- **The Hessian is translation invariant**, from the naturality of the response along the
 translations of flat carrier coordinates. -/
-theorem D_trans_invariant (c : W n) (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+theorem D_trans_invariant (c : W n) (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ)
+    (hh : h ∈ Test (W n) (Fintype.card (Idx n × Idx n)))
+    (hg : g ∈ Test (W n) (Fintype.card (Idx n × Idx n))) :
     R.D (fun x => h (x + c)) (fun x => g (x + c)) = R.D h g := by
   obtain ⟨σ, hσ, hfix, hsh⟩ := R.trans c
   unfold D
-  rw [← hsh, ← hsh]
+  rw [← hsh h hh, ← hsh g hg]
   exact M.hessian_natural σ hσ hfix R.E' R.resp_diff _ _
 
 /-- The sesquilinear extension is translation invariant. -/
-theorem cplx_trans_invariant (c : W n) (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
+theorem cplx_trans_invariant (c : W n) (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ)
+    (hh : h ∈ Test (W n) (Fintype.card (Idx n × Idx n)))
+    (hg : g ∈ Test (W n) (Fintype.card (Idx n × Idx n))) :
     cplx R.D (fun x => h (x + c)) (fun x => g (x + c)) = cplx R.D h g := by
   unfold cplx
   have eR : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
       Rf (fun x => f (x + c)) = fun x => Rf f (x + c) := fun _ => rfl
   have eI : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
       If (fun x => f (x + c)) = fun x => If f (x + c) := fun _ => rfl
-  rw [eR, eR, eI, eI, R.D_trans_invariant, R.D_trans_invariant, R.D_trans_invariant,
-    R.D_trans_invariant]
+  rw [eR, eR, eI, eI, R.D_trans_invariant c _ _ (Rf_test hh) (Rf_test hg),
+    R.D_trans_invariant c _ _ (If_test hh) (If_test hg), R.D_trans_invariant c _ _ (Rf_test hh)
+    (If_test hg), R.D_trans_invariant c _ _ (If_test hh) (Rf_test hg)]
 
 /-- **The Hessian annihilates the relabellings**, from the naturality of the response along the
 relabelling flow, the stationarity of the carrier and the reciprocity of the response. -/
@@ -258,7 +266,7 @@ theorem tensor_pole_model (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbol
     (fun h hh ζ hζ => cplx_relab_annihilates R.D
       (fun h' _ ζ' hζ' hr => R.D_relab_annihilates h' ζ' hζ' hr) hh hζ)
     (fun B hB h hh g hg => cplx_pull_invariant R.D (Pt B) (Pt_real B) B
-      (fun h' _ g' _ => R.D_iso_invariant B hB h' g') hh hg)
+      (fun h' hh' g' hg' => R.D_iso_invariant B hB h' g' hh' hg') hh hg)
 
 end FlatRealization
 

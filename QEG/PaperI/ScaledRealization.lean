@@ -71,7 +71,7 @@ structure ScaledRealization (M : CarrierModel) (n : ℕ) extends FlatRealization
   dil : ∀ lam : ℝ, 0 < lam → ∃ c : ℝ, 0 < c ∧
     ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h
   dilRelab : ∀ lam : ℝ, 0 < lam → ∃ g ∈ M.Aut M.n, M.relab g Gbar = lam ^ 2 • Gbar ∧
-    ∀ h, M.relab g (emb h) = lam ^ 2 • emb (fun x => h (lam • x))
+    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (emb h) = lam ^ 2 • emb (fun x => h (lam • x))
 
 namespace ScaledRealization
 
@@ -80,11 +80,12 @@ variable {M : CarrierModel} (R : ScaledRealization M n)
 /-- **The Hessian scales under the dilation of fields**: `D(h∘δ_λ, k∘δ_λ) = c(λ)⁻¹ D(h, k)`. -/
 theorem D_dilation (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧ (∀ G ∈ M.Reg, ∀ h : M.Cfg,
     M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h) ∧
-    ∀ h k, R.D (fun x => h (lam • x)) (fun x => k (lam • x)) = c⁻¹ * R.D h k := by
+    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ k ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      R.D (fun x => h (lam • x)) (fun x => k (lam • x)) = c⁻¹ * R.D h k := by
   obtain ⟨c, hc, hdil⟩ := R.dil lam hl
   obtain ⟨g, hg, hfix, hpull⟩ := R.dilRelab lam hl
   have hl2 : (lam ^ 2) ≠ 0 := by positivity
-  refine ⟨c, hc, hdil, fun h k => ?_⟩
+  refine ⟨c, hc, hdil, fun h hh k hk => ?_⟩
   set T : M.Cfg →L[ℝ] M.Cfg := (lam ^ 2)⁻¹ • M.relab g
   have hT : ∀ x, lam ^ 2 • T x = M.relab g x := fun x => by
     simp only [T, ContinuousLinearMap.smul_apply, smul_smul, mul_inv_cancel₀ hl2, one_smul]
@@ -99,14 +100,17 @@ theorem D_dilation (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧ (∀ G �
     have e1 := hdil (T x) hx (T u)
     rw [hT, hT, M.resp_natural g hg] at e1
     field_simp; linarith
-  have hemb : ∀ f, T (R.emb f) = R.emb (fun x => f (lam • x)) := fun f => by
-    simp only [T, ContinuousLinearMap.smul_apply, hpull, smul_smul, inv_mul_cancel₀ hl2, one_smul]
+  have hemb : ∀ f ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      T (R.emb f) = R.emb (fun x => f (lam • x)) := fun f hf => by
+    simp only [T, ContinuousLinearMap.smul_apply, hpull f hf, smul_smul, inv_mul_cancel₀ hl2,
+      one_smul]
   have := hessian_natural_scaled M.resp R.E' T c⁻¹ hnat hfixT R.resp_diff (R.emb h) (R.emb k)
   unfold FlatRealization.D
-  rw [← hemb, ← hemb, this]
+  rw [← hemb h hh, ← hemb k hk, this]
 
 /-- **The scale exponent of the Hessian, derived**: `D(h, k) = λ^p D(h∘δ_λ, k∘δ_λ)`. -/
-theorem D_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ h k,
+theorem D_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+    ∀ k ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
     R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x)) := by
   classical
   by_cases hz : ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp G h = 0
@@ -116,7 +120,7 @@ theorem D_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ h k,
         filter_upwards [M.Reg_open.mem_nhds R.Gbar_reg] with G hG
         ext h; exact hz G hG h
       exact R.resp_diff.unique ((hasFDerivAt_const 0 _).congr_of_eventuallyEq h0)
-    refine ⟨0, fun lam _ h k => ?_⟩
+    refine ⟨0, fun lam _ h _ k _ => ?_⟩
     simp [FlatRealization.D, hE]
   · push_neg at hz
     obtain ⟨G0, hG0, h0, hne⟩ := hz
@@ -147,8 +151,8 @@ theorem D_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ h k,
         M.resp_cont.comp ((continuous_pow 2).smul continuous_const).continuousOn hmap
       exact h1.clm_apply ((continuous_pow 2).smul continuous_const).continuousOn
     obtain ⟨q, hq⟩ := mult_pos_power c hpos hmul hcont
-    refine ⟨q, fun lam hl h k => ?_⟩
-    have e := (hcd lam hl).choose_spec.2.2 h k
+    refine ⟨q, fun lam hl h hh k hk => ?_⟩
+    have e := (hcd lam hl).choose_spec.2.2 h hh k hk
     rw [hcval lam hl, hq lam hl] at e
     rw [e, ← mul_assoc, mul_inv_cancel₀ (Real.rpow_pos_of_pos hl q).ne', one_mul]
 
@@ -157,14 +161,15 @@ theorem cplx_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam →
     ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       cplx R.D h g = ((lam ^ p : ℝ) : ℂ) * cplx R.D (fun v => h (lam • v)) (fun v => g (lam • v)) := by
   obtain ⟨p, hp⟩ := R.D_scale
-  refine ⟨p, fun lam hl h _ g _ => ?_⟩
+  refine ⟨p, fun lam hl h hh g hg => ?_⟩
   have eR : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
       Rf (fun v => f (lam • v)) = fun v => Rf f (lam • v) := fun f => rfl
   have eI : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
       If (fun v => f (lam • v)) = fun v => If f (lam • v) := fun f => rfl
   unfold cplx
-  rw [eR, eR, eI, eI, hp lam hl (Rf h) (Rf g), hp lam hl (If h) (If g), hp lam hl (Rf h) (If g),
-    hp lam hl (If h) (Rf g)]
+  rw [eR, eR, eI, eI, hp lam hl (Rf h) (Rf_test hh) (Rf g) (Rf_test hg),
+    hp lam hl (If h) (If_test hh) (If g) (If_test hg), hp lam hl (Rf h) (Rf_test hh) (If g) (If_test hg),
+    hp lam hl (If h) (If_test hh) (Rf g) (Rf_test hg)]
   push_cast; ring
 
 /-- **The symbol of the Hessian is homogeneous**, `𝕂(λk) = λ^{D−p} 𝕂(k)`, with the exponent of the

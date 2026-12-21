@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.Spectral
+public import QEG.PaperI.PoleContent
 
 /-!
 # Paper I, Supplement, Section «Further realizations of the primitive spectral class»
@@ -74,6 +75,14 @@ theorem ostrogradsky_from_closure {a : QEG.PaperI.PoleCand}
   apply degree_one_of_single_root
   rw [hroots, Multiset.coe_card, List.length_map]
   exact QEG.PaperI.minimal_spectral_closure ha
+
+/-- **Composite with «Minimal spectral closure», on all real symbols** (S10 with the pole-content
+grading of all symbols): a primitive unmarked symbol is affine, so the local normal form is second
+order. -/
+theorem ostrogradsky_from_closure_general (hODE : QEG.PaperI.Cited.ConstantCoefficientDimension)
+    {Φ : QEG.PaperI.PoleContent.Sym}
+    (hΦ : (QEG.PaperI.PoleContent.genGrading hODE).PrimitiveUnmarked Φ) : Φ.1.natDegree = 1 :=
+  (QEG.PaperI.PoleContent.minimal_spectral_closure_general hODE hΦ).1
 
 /-- **An invertible factor changes neither kernels nor nullities.** -/
 theorem ker_mul_invertible {V : Type*} [AddCommGroup V] [Module ℝ V] (Z H : V →ₗ[ℝ] V)

@@ -366,7 +366,7 @@ theorem frame_iso (hU : Cited.SymbolUnique (W n)) (F Finv : Matrix (Idx n) (Idx 
     rw [e1, hfr, blk_iso σ Q hQ, ← hGF]
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
     cplx_pull_invariant R.D (Pt B) (Pt_real _) B
-      (fun h' _ g' _ => R.D_iso_invariant B hiso h' g') hh hg
+      (fun h' hh' g' hg' => R.D_iso_invariant B hiso h' g' hh' hg') hh hg
   have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt B) B _ hBi hdet
     hinv (lin Finvᵀ y)
   have hlin : lin Bᵀ (lin Finvᵀ y) = lin Finvᵀ (lin (blk Q)ᵀ y) := by
@@ -834,21 +834,24 @@ theorem K_ne : ∃ y, R.K y ≠ 0 := by
 dilation of a nonzero Hessian is `D − 2`, since its symbol is homogeneous of degree `D − p` and is the
 quadratic density symbol. -/
 theorem exponent_eq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) (p : ℝ)
-    (hp : ∀ lam : ℝ, 0 < lam → ∀ h k,
+    (hp : ∀ lam : ℝ, 0 < lam → ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      ∀ k ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x))) :
     p = (Module.finrank ℝ (W n) : ℝ) - 2 := by
   have hK := R.K_ne
   have hp' : ∀ lam : ℝ, 0 < lam →
       ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
         cplx R.D h g = ((lam ^ p : ℝ) : ℂ) * cplx R.D (fun v => h (lam • v)) (fun v => g (lam • v)) := by
-    intro lam hl h _ g _
+    intro lam hl h hh g hg
     have eR : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
         Rf (fun v => f (lam • v)) = fun v => Rf f (lam • v) := fun f => rfl
     have eI : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
         If (fun v => f (lam • v)) = fun v => If f (lam • v) := fun f => rfl
     unfold cplx
-    rw [eR, eR, eI, eI, hp lam hl (Rf h) (Rf g), hp lam hl (If h) (If g), hp lam hl (Rf h) (If g),
-      hp lam hl (If h) (Rf g)]
+    rw [eR, eR, eI, eI, hp lam hl (Rf h) (Rf_test hh) (Rf g) (Rf_test hg),
+      hp lam hl (If h) (If_test hh) (If g) (If_test hg),
+      hp lam hl (Rf h) (Rf_test hh) (If g) (If_test hg),
+      hp lam hl (If h) (If_test hh) (Rf g) (Rf_test hg)]
     push_cast; ring
   have hs := fun k => symbol_dilation hU (cplx R.D) R.K R.toAnalyticRealization.K_symbol
     R.K_cont R.K_bound p hp' (show (0:ℝ) < 2 by norm_num) k
@@ -885,7 +888,8 @@ theorem tensor_pole_master (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbo
       densitySym cd = R.K ∧ ∃ u : ℝ, u ≠ 0 ∧
         (∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
           symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H) ∧
-        ∃ p : ℝ, (∀ lam : ℝ, 0 < lam → ∀ h k,
+        ∃ p : ℝ, (∀ lam : ℝ, 0 < lam → ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+          ∀ k ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
           R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x))) ∧
           p = (Module.finrank ℝ (W n) : ℝ) - 2 := by
   obtain ⟨cd, hcd, u, hu⟩ := R.degree_two hFFT hU

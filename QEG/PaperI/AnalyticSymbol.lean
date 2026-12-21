@@ -126,7 +126,8 @@ structure AnalyticRealization (M : CarrierModel) (n : ℕ) extends ScaledRealiza
   K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ
   /-- `R_resp` on the response Hessian: a translation-invariant regular Hessian has a regular
   symbol (its translation invariance is derived, `FlatRealization.cplx_trans_invariant`). -/
-  K_symbol_of_trans : (∀ c : W n, ∀ h g, cplx toFlatRealization.D (fun x => h (x + c))
+  K_symbol_of_trans : (∀ c : W n, ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)), cplx toFlatRealization.D (fun x => h (x + c))
       (fun x => g (x + c)) = cplx toFlatRealization.D h g) → HasSymbol (cplx toFlatRealization.D) K
   K_cont : Continuous K
   K_bound : PolyBounded K
@@ -138,7 +139,7 @@ variable {M : CarrierModel} (R : AnalyticRealization M n)
 
 /-- The symbol of the Hessian, with translation invariance derived. -/
 theorem K_symbol : HasSymbol (cplx R.D) R.K :=
-  R.K_symbol_of_trans fun c h g => R.cplx_trans_invariant c h g
+  R.K_symbol_of_trans fun c h hh g hg => R.cplx_trans_invariant c h g hh hg
 
 theorem Pt_neg_one : Pt (-1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
   have key : ∀ a b : Idx n × Idx n, ((if b.1 = a.1 then (1:ℝ) else 0) * (if b.2 = a.2 then 1 else 0))
@@ -159,7 +160,7 @@ theorem iso_neg_one : (-1 : Matrix (Idx n) (Idx n) ℝ)ᵀ * R.G * (-1) = R.G :=
 theorem K_even (hU : Cited.SymbolUnique (W n)) (y : W n) : R.K (-y) = R.K y := by
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
     cplx_pull_invariant R.D (Pt (-1)) (Pt_real _) (-1)
-      (fun h' _ g' _ => R.D_iso_invariant (-1) R.iso_neg_one h' g') hh hg
+      (fun h' hh' g' hg' => R.D_iso_invariant (-1) R.iso_neg_one h' g' hh' hg') hh hg
   have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt (-1)) (-1) (-1)
     (by simp) (by rw [Matrix.det_neg, Matrix.det_one, mul_one, abs_pow, abs_neg, abs_one, one_pow])
     hinv (-y)
