@@ -425,6 +425,7 @@ public import QEG.PaperI.NormalizationComposite
 public import QEG.PaperI.MassExclusion
 public import QEG.PaperI.TailDressing
 public import QEG.PaperI.FourierDeriv
+public import QEG.PaperI.HannComposite
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
