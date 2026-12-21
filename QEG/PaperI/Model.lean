@@ -72,6 +72,8 @@ structure CarrierModel extends Carrier where
   Reg : Set toCarrier.Pres
   Reg_open : IsOpen Reg
   Reg_cone : ∀ t : ℝ, 0 < t → ∀ G ∈ Reg, t • G ∈ Reg
+  /-- The configuration `0` carries no comparison and is not regular. -/
+  zero_not_reg : (0 : toCarrier.Pres) ∉ Reg
   /-- `R_resp`: on the regular locus the response depends continuously on the configuration. -/
   resp_cont : ContinuousOn resp Reg
   /-- (a): the response pairing of a state and a variation is a recorded scalar of the stage, so
