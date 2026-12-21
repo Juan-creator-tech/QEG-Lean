@@ -235,3 +235,19 @@ the structure `GenCoeff`.
 - Scale window → `λ₂² ≤ 24λ₁λ₃` → Hessian form of each cell quartic nonnegative (`hess_nonneg`) →
   `H₄` convex (`H4_convex_window`) → [Feynman–Kac, Prékopa, cited] → `ψ₀/Ω_f` log-concave → `∇²v ≥ 0`
   → gap (`fast_gap`).
+
+## v2.12.0
+
+- Paper V running cell quartic `(1/24)Q(Λ(u))` (`PaperV.QuarticStep`) → `H4V = ¼Σ_c(λ₁τ⁴ + λ₂τ²s² + λ₃s⁴)`
+  (`H4V_eq`), `= γF₀` on the ray (`H4V_ray`), `≥ κ⁻F₀` (`H4V_lower`), convex (`H4V_convex`) →
+  vertices as its Taylor coefficients in `u` (`vertex1_taylor`, `vertex2_taylor`) → pointwise
+  bounds (`grad1_bound`, `vertex1_bound`, `vertex2_bound`) → form bound (e) (`FuAbs_split`,
+  `form_bound_running`) → fast form bounds (`fast_forms_derived`) → `η_b < 10⁻¹⁹`
+  (`eta_carrier_fast`, `eta_carrier_BL`).
+- Gaussian fast vacuum, Wick moments in the character basis (`PaperV.Blocking.WickMoments`,
+  `expect_D2`) with `ω_j ≥ 1` → `⟨|y|⁴⟩ ≤ 462 ≤ Y₂²` → with `H4V ≤ (9γ₄/4)|y|⁴` (`H4V_upper`),
+  storage `< 10⁻⁹⁰` (`storage_from_vacuum`) → `E₀ < 36.4` → `η_b < 10⁻¹⁹` (`eta_carrier_vacuum`).
+- Paper III Lemma 10.28: force minimum `-(1/2K_E)⟨J, L⁻¹J⟩` (`PaperIII.force_energy`), flux minimum
+  under Gauss `BᵀD = J` (`PaperIII.flux_energy`) → cross terms `-γ/K_E`, `K_eγ`
+  (`PaperIII.interaction_energies`) → `𝒢 = 1/K_E`, `K_c = K_e` → `𝒢 = 9/κ`, `K_c = κ/15`,
+  `𝒢K_c = 3/5` (`static_readings_closure`, master clause 20).

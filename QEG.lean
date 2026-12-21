@@ -92,11 +92,12 @@ public import QEG.Unification.TopologicalTerm
 public import QEG.Unification.BareReturn
 public import QEG.Unification.SymmetricBlock
 public import QEG.Unification.AlphaLink
-public import QEG.Unification.UnitSource
+public import QEG.Unification.StaticClosure
 public import QEG.Gravity.RetainedWindow
 public import QEG.Gravity.VertexForm
 public import QEG.Gravity.FastPotential
 public import QEG.Gravity.FastGapBL
+public import QEG.Gravity.RunningVertexForms
 public import QEG.Principle.EtaWindowChain
 public import QEG.Unification.DerivativeGrading
 public import QEG.Unification.SectorSource

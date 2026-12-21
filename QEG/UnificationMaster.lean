@@ -256,25 +256,22 @@ theorem unification_master :
       0 < ħ → 0 < ħs → (∀ A : ℝ, π (0, A) = Complex.exp (Complex.I * ((A / ħ : ℝ) : ℂ))) →
       (∀ A : ℝ, restrictRep π ι (0, A) = Complex.exp (Complex.I * ((A / ħs : ℝ) : ℂ))) →
       ħs = ħ) ∧
-    -- 20. the static readings, for any unit shear and any unit volume change: the Hooke
-    -- stiffnesses of the two blocks, the energy monopole a force (its law reads a compliance) and
-    -- the charge a prescribed flux fixed by Gauss (its law reads a stiffness), both against the
-    -- same Green pairing, so `𝒢 = 1/K_E` is derived
-    (∀ (V W : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [NormedAddCommGroup W]
-      [InnerProductSpace ℝ W] {κ : ℝ}, κ ≠ 0 → ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ),
+    -- 20. the static readings on Paper III's closure (Lemma 10.28, Theorem 10.29): on the
+    -- lattice Green operator `L = BᵀB`, the energy monopole is answered as a force (minimum
+    -- `-(1/2K_E)⟨J, L⁻¹J⟩`) and the charge as a flux fixed by Gauss `BᵀD = J` (minimum
+    -- `(K_e/2)⟨J, L⁻¹J⟩`); both laws are the cross terms of these minima against the same Green
+    -- pairing, so `𝒢 = 1/K_E` and `K_c = K_e` are derived
+    (∀ (m n : Type) [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] {κ : ℝ}, κ ≠ 0 →
+      ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ),
       (Sshᵀ = Ssh ∧ trace Ssh = 0 ∧ trace (Ssh * Ssh) = 1 / 2) →
       (Svolᵀ = Svol ∧ traceFree Svol = 0 ∧ trace Svol = 1) → ∀ Ke KE : ℝ,
       (∀ q : ℝ, κ * comparison (q • Ssh) = Ke * q ^ 2) →
-      (∀ q : ℝ, κ * comparison (q • Svol) = KE * q ^ 2) →
-      ∀ (L : V →ₗ[ℝ] V), (∀ x y, inner ℝ (L x) y = inner ℝ x (L y)) →
-      (∃ w, inner ℝ (L w) w ≠ 0) → ∀ 𝒢 : ℝ,
-      (∀ u₁ u₂ J₁ J₂ w₂ : V, KE • L u₁ = J₁ → KE • L u₂ = J₂ → L w₂ = J₂ →
-        forceEnergy KE L (J₁ + J₂) (u₁ + u₂) - forceEnergy KE L J₁ u₁ -
-          forceEnergy KE L J₂ u₂ = -𝒢 * inner ℝ J₁ w₂) →
-      ∀ (Gr : V →ₗ[ℝ] W), (∀ x y, inner ℝ (Gr x) (Gr y) = inner ℝ x (L y)) → ∀ Kc : ℝ,
-      (∀ w₁ w₂ J₁ J₂ : V, L w₁ = J₁ → L w₂ = J₂ →
-        fluxEnergy Ke (Gr w₁ + Gr w₂) - fluxEnergy Ke (Gr w₁) - fluxEnergy Ke (Gr w₂) =
-          Kc * inner ℝ J₁ w₂) →
+      (∀ q : ℝ, κ * comparison (q • Svol) = KE * q ^ 2) → 0 < KE →
+      ∀ (B : Matrix m n ℝ), (Bᵀ * B).PosDef → ∀ 𝒢 Kc : ℝ,
+      (∀ J₁ J₂ : n → ℝ, forceMin (Bᵀ * B) KE (J₁ + J₂) - forceMin (Bᵀ * B) KE J₁ -
+        forceMin (Bᵀ * B) KE J₂ = -𝒢 * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂)) →
+      (∀ J₁ J₂ : n → ℝ, fluxMin (Bᵀ * B) Ke (J₁ + J₂) - fluxMin (Bᵀ * B) Ke J₁ -
+        fluxMin (Bᵀ * B) Ke J₂ = Kc * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂)) →
       Kc = κ / 15 ∧ 𝒢 = 9 / κ ∧ 𝒢 * Kc = 3 / 5) ∧
     -- 21. the invariants of grades one and two under the Lorentz automorphisms of every stage
     -- of spacetime frames after the first change
@@ -397,8 +394,8 @@ theorem unification_master :
    fun _ _ _ _ _ _ _ s S T P Gb h κg c hT => one_source s S T P Gb h κg c hT,
    radiative_symplectic_split,
    fun _ _ _ _ π ι ħ ħs hħ hħs hc hs => sector_hbar π ι ħ ħs hħ hħs hc hs,
-   fun _ _ _ _ _ _ _ hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN Gr hGr Kc hC =>
-     static_readings_derived hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN Gr hGr Kc hC,
+   fun _ _ _ _ _ _ _ hκ Ssh Svol hsh hvol Ke KE hKe hKE hKE0 B hL 𝒢 Kc hN hC =>
+     (static_readings_closure hκ Ssh Svol hsh hvol Ke KE hKe hKE hKE0 B hL 𝒢 Kc hN hC).2.2,
    fun _ hn => ⟨fun L hinv f hf => QEG.Principle.lorentz_no_linear_invariant hn L hinv f hf,
      fun L hinv => QEG.Principle.lorentz_no_linear_invariant_rank3 hn L hinv,
      fun hW L hinv => QEG.Principle.frame_linear_curvature hW L hinv,

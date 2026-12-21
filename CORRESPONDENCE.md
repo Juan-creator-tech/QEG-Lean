@@ -1385,3 +1385,16 @@ scale window (`H4_convex_window`), by the Hessian form along lines (`hess_nonneg
 `λ₂² ≤ 24λ₁λ₃`. Lemma (b) uses one measure `ψ₀²` and one Hessian `W + ∇²v`, with `W` the diagonal of
 the fast frequencies of the harmonic part. Gravity–electromagnetism paper, Theorem 4.3: the metric
 action is expanded about the background, `S₀(G + h) = c₀ + κ·E(h)`.
+
+## v2.12.0
+
+Quantum-gravity supplement, eq. (Svertex) and Lemma S-dressed (a), (e): the purely fast quartic is
+Paper V's running cell quartic, `¼Σ_c(λ₁τ_c⁴ + λ₂τ_c²|S_c|² + λ₃|S_c|⁴)`, equal to `κF₀` on the ray
+(`FastPotential.H4V`, `H4V_eq`, `H4V_ray`); the text of (a) is corrected to this normalization. The
+vertices of degree one and two are its Taylor coefficients in `u` (`RunningVertexForms`), and the
+storage expectation in the variational bound of `E₀` follows from the Wick moments of the Gaussian
+fast vacuum, eq. (SY) (`storage_from_vacuum`, `eta_carrier_vacuum`).
+
+Gravity–electromagnetism paper, Section 7: the static readings use Paper III's closure lemmas
+directly (`PaperIII.force_energy`, `flux_energy`, `interaction_energies`; `static_readings_closure`,
+master clause 20).

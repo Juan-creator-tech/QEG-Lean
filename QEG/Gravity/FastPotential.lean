@@ -1,6 +1,7 @@
 module
 
 public import QEG.Gravity.CoeffDerived
+public import QEG.PaperV.RunningVertex
 
 /-!
 # The quartic fast potential and its lower bound by `κ⁻ F₀`
@@ -262,5 +263,82 @@ theorem H4_convex (l : Fin 3 → ℝ) (h0 : 0 ≤ l 0) (h1 : 0 ≤ l 1) (h2 : 0 
   rw [Finset.smul_sum, Finset.smul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_le_sum; intro c _
   exact hc.2 (Set.mem_univ _) (Set.mem_univ _) ha hb hab
+
+/-! ## The running cell quartic of Paper V -/
+
+/-- **The fast quartic of step `n`, as in Paper V**: the running cell quartic
+`(1/24) Σ_c Λ(λ)(y_c)⁴`, with `Λ` the quartic chart of the three running couplings. -/
+noncomputable def H4V (l : Fin 3 → ℝ) (y : Fin 8 → Fin 6 → ℝ) : ℝ :=
+  1 / 24 * ∑ c, PaperV.QuarticStep.Qf (QuarticBeta.Lam (l 0) (l 1) (l 2)) (y c)
+
+theorem sh_eq_s2 (y : Fin 8 → Fin 6 → ℝ) (c : Fin 8) :
+    PaperV.FastSector.sh (y c) (y c) = s2 y c := by
+  simp [PaperV.FastSector.sh, s2, Fin.sum_univ_six]; ring
+
+/-- **Paper V's running quartic is one quarter of `H4`**: `(1/24) Λ(λ)(ξ)⁴ =
+¼(λ₁τ⁴ + λ₂τ²s² + λ₃s⁴)`; on the ray `γ(9, 6, 1)` it is `(γ/4) D_c² = γ F₀` per cell. -/
+theorem H4V_eq (l : Fin 3 → ℝ) (y : Fin 8 → Fin 6 → ℝ) : H4V l y = 1 / 4 * H4 l y := by
+  simp only [H4V, H4, Finset.mul_sum]
+  apply Finset.sum_congr rfl; intro c _
+  rw [PaperV.FastSector.Qf_T4, PaperV.FastSector.T4_Lam]
+  simp only [PaperV.FastSector.Ppair, sh_eq_s2]
+  ring
+
+theorem H4V_ray (γ : ℝ) (y : Fin 8 → Fin 6 → ℝ) :
+    H4V ![9 * γ, 6 * γ, γ] y = γ * F0 y := by
+  rw [H4V_eq, quartic_ray]; unfold F0; ring
+
+/-- **Lower bound of Paper V's quartic**: `κ⁻ F₀ ≤ H₄`. -/
+theorem H4V_lower (γ κm : ℝ) (hγ : 0 < γ) (hκm : 0 ≤ κm) (l : Fin 3 → ℝ)
+    (h0 : κm / γ * (9 * γ) ≤ l 0) (h1 : κm / γ * (6 * γ) ≤ l 1) (h2 : κm / γ * γ ≤ l 2)
+    (y : Fin 8 → Fin 6 → ℝ) : κm * F0 y ≤ H4V l y := by
+  rw [H4V_eq]; exact quartic_lower_strong γ κm hγ hκm l h0 h1 h2 y
+
+/-- **Upper bound of Paper V's quartic**: couplings at most `κ⁺/γ` times their ray values give
+`H₄ ≤ (9κ⁺/4)|y|⁴`, the pointwise input of the storage expectation. -/
+theorem H4V_upper (γ κp : ℝ) (hγ : 0 < γ) (l : Fin 3 → ℝ) (hl0 : 0 ≤ l 0) (hl1 : 0 ≤ l 1)
+    (hl2 : 0 ≤ l 2) (h0 : l 0 ≤ κp / γ * (9 * γ)) (h1 : l 1 ≤ κp / γ * (6 * γ))
+    (h2 : l 2 ≤ κp / γ * γ) (y : Fin 8 → Fin 6 → ℝ) : H4V l y ≤ 9 * κp / 4 * N y ^ 2 := by
+  have e0 : κp / γ * (9 * γ) = 9 * κp := by field_simp
+  have e1 : κp / γ * (6 * γ) = 6 * κp := by field_simp
+  have e2 : κp / γ * γ = κp := by field_simp
+  rw [e0] at h0; rw [e1] at h1; rw [e2] at h2
+  have hcell : ∀ c, l 0 * y c 0 ^ 4 + l 1 * y c 0 ^ 2 * s2 y c + l 2 * s2 y c ^ 2 ≤
+      κp * Dc y c ^ 2 := by
+    intro c
+    rw [Dc_eq]
+    have hs := s2_nonneg y c
+    have a0 : 0 ≤ y c 0 ^ 4 := by positivity
+    have a1 : 0 ≤ y c 0 ^ 2 * s2 y c := by positivity
+    have a2 : 0 ≤ s2 y c ^ 2 := by positivity
+    nlinarith [mul_le_mul_of_nonneg_right h0 a0, mul_le_mul_of_nonneg_right h1 a1,
+      mul_le_mul_of_nonneg_right h2 a2]
+  have hκ : 0 ≤ κp := by linarith
+  have hD : ∑ c, Dc y c ^ 2 ≤ 9 * N y ^ 2 := by
+    have hDn : ∀ c, Dc y c ≤ 3 * nc y c := fun c => (Dc_bounds y c).2
+    have hD0 : ∀ c, 0 ≤ Dc y c := fun c => le_trans (nc_nonneg y c) (Dc_bounds y c).1
+    calc ∑ c, Dc y c ^ 2 ≤ (∑ c, Dc y c) ^ 2 := by
+          rw [sq, Finset.sum_mul_sum]
+          refine (Finset.sum_le_sum fun c _ => ?_)
+          rw [sq]
+          exact Finset.single_le_sum (f := fun c' => Dc y c * Dc y c')
+            (fun c' _ => mul_nonneg (hD0 c) (hD0 c')) (Finset.mem_univ c)
+      _ ≤ (3 * N y) ^ 2 := by
+          have h1 : ∑ c, Dc y c ≤ 3 * N y := by
+            unfold N; rw [Finset.mul_sum]; exact Finset.sum_le_sum fun c _ => hDn c
+          exact pow_le_pow_left₀ (Finset.sum_nonneg fun c _ => hD0 c) h1 2
+      _ = 9 * N y ^ 2 := by ring
+  rw [H4V_eq]; simp only [H4]
+  calc 1 / 4 * ∑ c, (l 0 * y c 0 ^ 4 + l 1 * y c 0 ^ 2 * s2 y c + l 2 * s2 y c ^ 2)
+      ≤ 1 / 4 * ∑ c, κp * Dc y c ^ 2 := by gcongr with c; exact hcell c
+    _ = κp / 4 * ∑ c, Dc y c ^ 2 := by rw [← Finset.mul_sum]; ring
+    _ ≤ κp / 4 * (9 * N y ^ 2) := by gcongr
+    _ = 9 * κp / 4 * N y ^ 2 := by ring
+
+theorem H4V_convex (l : Fin 3 → ℝ) (h0 : 0 ≤ l 0) (h1 : 0 ≤ l 1) (h2 : 0 ≤ l 2)
+    (hBC : l 1 ^ 2 ≤ 24 * l 0 * l 2) : ConvexOn ℝ Set.univ (H4V l) := by
+  have hc := H4_convex l h0 h1 h2 hBC
+  have : H4V l = fun y => (1 / 4 : ℝ) • H4 l y := funext fun y => by rw [H4V_eq, smul_eq_mul]
+  rw [this]; exact hc.smul (by norm_num)
 
 end QEG.Gravity.FastPotential
