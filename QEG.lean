@@ -419,6 +419,7 @@ public import QEG.PaperI.IsotypicBlock
 public import QEG.PaperI.Winding
 public import QEG.PaperI.DressedSymbol
 public import QEG.PaperI.EnergyFrame
+public import QEG.PaperI.LeafDescent
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
 public import QEG.PaperI.Gluing

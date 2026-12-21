@@ -3885,3 +3885,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.free_fall_with_stress
 #print axioms QEG.PaperI.coupling_annihilates_relabellings
 #print axioms QEG.PaperI.FieldFock.energy_frame_of_symplectic
+#print axioms QEG.PaperI.leaf_descent
