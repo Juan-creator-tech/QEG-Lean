@@ -3798,3 +3798,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.helicity_generator
 #print axioms QEG.PaperI.JointRealization.field_block_vacuum
 #print axioms QEG.PaperI.JointRealization.tt_gen_sq
+#print axioms QEG.PaperI.dressing_keeps_pole
