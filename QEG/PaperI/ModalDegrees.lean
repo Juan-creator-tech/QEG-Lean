@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.Degrees
+public import QEG.PaperI.Normalization
 
 /-!
 # Paper I, Lemma «Propagation of the primitive mechanical degree»: the modal degrees, computed
@@ -174,5 +175,28 @@ theorem modal_degree_table (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J �
       (D = 4 → pm = 1 ∧ pK = -1 ∧ pJ = 0 ∧ D - 2 = 2 ∧ (D - 2) - 1 = 1 ∧ -pK = 1) := by
   obtain ⟨h1, h2, h3⟩ := modal_degree_equations m K J hm hK hJ pm pK pJ (D - 2) hhom
   exact modal_degrees D pm pK pJ h1 h2 h3
+
+/-- **Theorem «Rank-one active scaling of the primitive carrier law».** An active dilation of states
+has a temporal and a spatial factor and possibly an amplitude factor. Naturality under the unmarked
+boosts forces the temporal and spatial factors to coincide (`boost_rescaling`); an amplitude
+factor that is a dilation of the complete comparison `Ḡ + h` is trivial (`amplitude_not_dilation`).
+The group of active dilations is `{σ_λ}`; with the degree table at `D = 4` the weights are
+`p_q = p_t = p_m = 1`, `p_S = 2`, and the laboratory projection is `π(L) = π(T) = π(M) = 1`. -/
+theorem rank_one_active_scaling (lt ls : ℝ)
+    (hboost : Matrix.diagonal ![lt, ls] * !![0, 1; 1, 0] = !![0, 1; 1, 0] * Matrix.diagonal ![lt, ls])
+    {W : Type*} [AddCommGroup W] [Module ℝ W] (Gbar : W) (hG : Gbar ≠ 0) (s μ : ℝ)
+    (hamp : ∀ v : W, Gbar + s • v = μ • (Gbar + v))
+    (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J ≠ 0) (pm pK pJ : ℤ)
+    (hhom : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∀ lam : ℝ, 0 < lam →
+        modalAction (lam ^ pm * m) (lam ^ pK * K) (lam ^ pJ * J) (dil lam q) =
+          lam ^ ((4 : ℤ) - 2) * modalAction m K J q) :
+    lt = ls ∧ s = 1 ∧ μ = 1 ∧ pm = 1 ∧
+      ∀ a b c : ℤ, a * 1 + b * 1 + c * pm = a + b + c := by
+  have h1 := (boost_rescaling lt ls).mp hboost
+  obtain ⟨hs, hμ⟩ := amplitude_not_dilation Gbar s μ hamp hG
+  obtain ⟨hpm, -, -, -⟩ := modal_degree_table m K J hm hK hJ 4 pm pK pJ hhom
+  have hpm1 : pm = 1 := by omega
+  exact ⟨h1, hs, hμ, hpm1, fun a b c => by rw [hpm1]; ring⟩
 
 end QEG.PaperI

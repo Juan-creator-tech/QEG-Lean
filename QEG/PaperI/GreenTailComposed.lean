@@ -1,0 +1,51 @@
+module
+
+public import QEG.PaperI.GreenTail
+public import QEG.Tail
+
+/-!
+# Paper I, Proposition «Universal infrared static Green tail», composed
+
+The static scalar `φ` sourced by a localized static density `ρ` and its stress `S` (conserved,
+compactly supported) is, almost everywhere, the Newtonian potential of the effective density
+`ρ + Σ S_ii` (`static_scalar_unique`, with Weyl–Liouville cited); and that potential has the
+universal tail `Q₀/(8πz r) + O(r⁻²)` with `Q₀ = ∫ ρ` (`Tail.static_tail`, the stress integrating to
+zero by the virial theorem). Together: the static scalar has the universal Green tail.
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open MeasureTheory QEG.Green
+
+/-- **Proposition «Universal infrared static Green tail» (iii), in one statement.** -/
+theorem universal_green_tail (hWL : Cited.WeylLiouville) {K : Set (Fin 3 → ℝ)}
+    {S : (Fin 3 → ℝ) → Fin 3 → Fin 3 → ℝ} (hS : Tail.StaticStress K S) {ρ : (Fin 3 → ℝ) → ℝ}
+    (hρ : Continuous ρ) {R : ℝ} (hR : 0 < R)
+    (hsupp : ∀ x : Fin 3 → ℝ, R < ‖WithLp.toLp 2 x‖ → ρ x = 0 ∧ ∀ i, S x i i = 0)
+    {z : ℝ} (hz : 0 < z) {φ : EuclideanSpace ℝ (Fin 3) → ℝ} (hφ : LocallyIntegrable φ)
+    (hdec : ∃ C R' : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3), R' ≤ ‖x‖ → |φ x| ≤ C / ‖x‖)
+    (hweak : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      ∫ x, φ x * (-2 * z * lap f x) =
+        ∫ y, (ρ (WithLp.ofLp y) + ∑ i, S (WithLp.ofLp y) i i) * f y) :
+    ∀ᵐ x, 2 * R ≤ ‖x‖ →
+      |φ x - (∫ y, ρ y) / (8 * Real.pi * z * ‖x‖)| ≤
+        2 * R * (∫ y : EuclideanSpace ℝ (Fin 3), |ρ (WithLp.ofLp y) + ∑ i, S (WithLp.ofLp y) i i|) /
+          (8 * Real.pi * z * ‖x‖ ^ 2) := by
+  set ρeff : EuclideanSpace ℝ (Fin 3) → ℝ := fun y => ρ (WithLp.ofLp y) + ∑ i, S (WithLp.ofLp y) i i
+  have hcont : Continuous ρeff := by
+    have h0 : Continuous fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y := PiLp.continuous_ofLp 2 _
+    exact (hρ.comp h0).add (continuous_finsetSum _ fun i _ => ((hS.smooth i i).continuous).comp h0)
+  have hsupp' : ∀ y : EuclideanSpace ℝ (Fin 3), R < ‖y‖ → ρeff y = 0 := by
+    intro y hy
+    have := hsupp (WithLp.ofLp y) (by simpa using hy)
+    simp [ρeff, this.1, this.2]
+  have hcs : HasCompactSupport ρeff :=
+    HasCompactSupport.intro (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) R)
+      (fun y hy => hsupp' y (by simpa using hy))
+  have hae := static_scalar_unique hWL hcont hcs hR hsupp' hz hφ hdec hweak
+  filter_upwards [hae] with x hx hxR
+  rw [hx]
+  exact Tail.static_tail hS hρ hR hsupp z hz x hxR
+end QEG.PaperI
