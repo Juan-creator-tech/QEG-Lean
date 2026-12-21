@@ -1,0 +1,173 @@
+module
+
+public import QEG.PaperI.DensitySymbol
+
+/-!
+# Paper I: the refinement dilation and the scale exponent of the Hessian, from the model
+
+`ScaledRealization` adds to a flat realization the two readings of Lemma «Refinement dilation of
+carrier states»: clause (f) on the value line of the response (a common dilation `G ↦ λ²G` changes
+the response pairing by a common positive factor) and the dilation `δ_λ` of flat coordinates as a
+relabelling (`δ_λ^*Ḡ = λ²Ḡ`, `δ_λ^*h = λ² h∘δ_λ`). From them: the factor is continuous and
+multiplicative, hence `λ^p` (`mult_pos_power`); the Hessian obeys `D(h,k) = λ^p D(h∘δ_λ, k∘δ_λ)`
+(`D_scale`, via `hessian_natural_scaled`); and its symbol is homogeneous of degree `D − p`
+(`symbol_homogeneous`).
+-/
+
+@[expose] public section
+open scoped FourierTransform RealInnerProductSpace
+open MeasureTheory Matrix QEG.TT QEG.PaperI.Symbol QEG.PaperI.Hann
+
+namespace QEG.PaperI
+
+/-- **A continuous positive multiplicative function on `(0,∞)` is a power.** -/
+theorem mult_pos_power (c : ℝ → ℝ) (hpos : ∀ t, 0 < t → 0 < c t)
+    (hmul : ∀ s t, 0 < s → 0 < t → c (s * t) = c s * c t)
+    (hcont : ContinuousOn c (Set.Ioi 0)) : ∃ p : ℝ, ∀ t, 0 < t → c t = t ^ p := by
+  set g : ℝ → ℝ := fun u => Real.log (c (Real.exp u)) with hg
+  have gadd : ∀ u v, g (u + v) = g u + g v := by
+    intro u v
+    simp only [hg, Real.exp_add]
+    rw [hmul _ _ (Real.exp_pos u) (Real.exp_pos v),
+      Real.log_mul (hpos _ (Real.exp_pos u)).ne' (hpos _ (Real.exp_pos v)).ne']
+  have gcont : Continuous g := by
+    refine Real.continuousOn_log.comp_continuous (hcont.comp_continuous Real.continuous_exp
+      fun u => Real.exp_pos u) fun u => (hpos _ (Real.exp_pos u)).ne'
+  let G : ℝ →+ ℝ := AddMonoidHom.mk' g gadd
+  have hlin : ∀ u, g u = u * g 1 := by
+    intro u
+    have := map_real_smul G gcont u 1
+    simpa [G, smul_eq_mul] using this
+  refine ⟨g 1, fun t ht => ?_⟩
+  have e := hlin (Real.log t)
+  simp only [hg, Real.exp_log ht] at e
+  rw [Real.rpow_def_of_pos ht, ← e, Real.exp_log (hpos t ht)]
+
+/-- **Naturality of a second derivative under a linear map scaling the first derivative.** -/
+theorem hessian_natural_scaled {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (DS : E → E →L[ℝ] ℝ) (D2S : E →L[ℝ] E →L[ℝ] ℝ) (T : E →L[ℝ] E) (a : ℝ) {xbar : E}
+    (hnat : ∀ x h, DS (T x) (T h) = a * DS x h) (hfix : T xbar = xbar) (hD2 : HasFDerivAt DS D2S xbar)
+    (h k : E) : D2S (T h) (T k) = a * D2S h k := by
+  have heq : (fun x => (DS (T x)).comp T) = fun x => a • DS x := by
+    funext x; ext v; simp [hnat x v]
+  have hD2' : HasFDerivAt DS D2S (T xbar) := by rw [hfix]; exact hD2
+  have h1 : HasFDerivAt (fun x => (DS (T x)).comp T) ((ContinuousLinearMap.compL ℝ E E ℝ).flip T
+      |>.comp (D2S.comp T)) xbar := by
+    have hc : HasFDerivAt (fun x => DS (T x)) (D2S.comp T) xbar := hD2'.comp xbar T.hasFDerivAt
+    exact (((ContinuousLinearMap.compL ℝ E E ℝ).flip T).hasFDerivAt).comp xbar hc
+  rw [heq] at h1
+  have := congrArg (fun L => L h k) (h1.unique (hD2.const_smul a))
+  simpa using this
+
+variable {n : ℕ}
+local notation "W" n => EuclideanSpace ℝ (Idx n)
+
+/-- **A flat realization with refinement dilation.** Clause (f) on the value line of the response:
+a common dilation of all increments, `G ↦ λ² G` (the comparison is quadratic), changes the response
+pairing at most by a common positive factor; and the dilation `δ_λ(x) = λx` of flat carrier
+coordinates is a relabelling, pulling `Ḡ` back to `λ² Ḡ` and fields back by `h ↦ λ² h∘δ_λ`. -/
+structure ScaledRealization (M : CarrierModel) (n : ℕ) extends FlatRealization M n where
+  dil : ∀ lam : ℝ, 0 < lam → ∃ c : ℝ, 0 < c ∧
+    ∀ G h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h
+  dilRelab : ∀ lam : ℝ, 0 < lam → ∃ g ∈ M.Aut M.n, M.relab g Gbar = lam ^ 2 • Gbar ∧
+    ∀ h, M.relab g (emb h) = lam ^ 2 • emb (fun x => h (lam • x))
+
+namespace ScaledRealization
+
+variable {M : CarrierModel} (R : ScaledRealization M n)
+
+/-- **The Hessian scales under the dilation of fields**: `D(h∘δ_λ, k∘δ_λ) = c(λ)⁻¹ D(h, k)`. -/
+theorem D_dilation (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧ (∀ G h : M.Cfg,
+    M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h) ∧
+    ∀ h k, R.D (fun x => h (lam • x)) (fun x => k (lam • x)) = c⁻¹ * R.D h k := by
+  obtain ⟨c, hc, hdil⟩ := R.dil lam hl
+  obtain ⟨g, hg, hfix, hpull⟩ := R.dilRelab lam hl
+  have hl2 : (lam ^ 2) ≠ 0 := by positivity
+  refine ⟨c, hc, hdil, fun h k => ?_⟩
+  set T : M.Cfg →L[ℝ] M.Cfg := (lam ^ 2)⁻¹ • M.relab g
+  have hT : ∀ x, lam ^ 2 • T x = M.relab g x := fun x => by
+    simp only [T, ContinuousLinearMap.smul_apply, smul_smul, mul_inv_cancel₀ hl2, one_smul]
+  have hnat : ∀ x u, M.resp (T x) (T u) = c⁻¹ * M.resp x u := by
+    intro x u
+    have e1 := hdil (T x) (T u)
+    rw [hT, hT, M.resp_natural g hg] at e1
+    field_simp; linarith
+  have hfixT : T R.Gbar = R.Gbar := by
+    simp only [T, ContinuousLinearMap.smul_apply, hfix, smul_smul, inv_mul_cancel₀ hl2, one_smul]
+  have hemb : ∀ f, T (R.emb f) = R.emb (fun x => f (lam • x)) := fun f => by
+    simp only [T, ContinuousLinearMap.smul_apply, hpull, smul_smul, inv_mul_cancel₀ hl2, one_smul]
+  have := hessian_natural_scaled M.resp R.E' T c⁻¹ hnat hfixT R.resp_diff (R.emb h) (R.emb k)
+  unfold FlatRealization.D
+  rw [← hemb, ← hemb, this]
+
+/-- **The scale exponent of the Hessian, derived**: `D(h, k) = λ^p D(h∘δ_λ, k∘δ_λ)`. -/
+theorem D_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ h k,
+    R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x)) := by
+  classical
+  by_cases hz : ∀ G h : M.Cfg, M.resp G h = 0
+  · -- the response vanishes: so does the Hessian
+    have hE : R.E' = 0 := by
+      have h0 : M.resp = fun _ => 0 := by funext G; ext h; exact hz G h
+      have := R.resp_diff; rw [h0] at this
+      exact this.unique (hasFDerivAt_const 0 _)
+    refine ⟨0, fun lam _ h k => ?_⟩
+    simp [FlatRealization.D, hE]
+  · push_neg at hz
+    obtain ⟨G0, h0, hne⟩ := hz
+    have hcd := fun (lam : ℝ) (hl : 0 < lam) => R.D_dilation lam hl
+    set c : ℝ → ℝ := fun lam => M.resp (lam ^ 2 • G0) (lam ^ 2 • h0) / M.resp G0 h0 with hcdef
+    have hcval : ∀ lam (hl : 0 < lam), (hcd lam hl).choose = c lam := by
+      intro lam hl
+      have e := (hcd lam hl).choose_spec.2.1 G0 h0
+      rw [hcdef]; dsimp only; rw [e]; field_simp
+    have hpos : ∀ lam, 0 < lam → 0 < c lam := fun lam hl => by
+      rw [← hcval lam hl]; exact (hcd lam hl).choose_spec.1
+    have hscl : ∀ lam, 0 < lam → ∀ G h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c lam * M.resp G h :=
+      fun lam hl => by rw [← hcval lam hl]; exact (hcd lam hl).choose_spec.2.1
+    have hmul : ∀ s t, 0 < s → 0 < t → c (s * t) = c s * c t := by
+      intro s t hs ht
+      have e : M.resp ((s * t) ^ 2 • G0) ((s * t) ^ 2 • h0) = c s * c t * M.resp G0 h0 := by
+        rw [mul_pow, mul_smul, mul_smul, hscl s hs, hscl t ht]; ring
+      rw [hscl _ (mul_pos hs ht)] at e
+      exact mul_right_cancel₀ hne e
+    have hcont : ContinuousOn c (Set.Ioi 0) := by
+      refine Continuous.continuousOn ?_
+      rw [hcdef]
+      refine Continuous.div_const ?_ _
+      have h1 : Continuous fun lam : ℝ => M.resp (lam ^ 2 • G0) :=
+        M.resp_cont.comp ((continuous_pow 2).smul continuous_const)
+      exact h1.clm_apply ((continuous_pow 2).smul continuous_const)
+    obtain ⟨q, hq⟩ := mult_pos_power c hpos hmul hcont
+    refine ⟨q, fun lam hl h k => ?_⟩
+    have e := (hcd lam hl).choose_spec.2.2 h k
+    rw [hcval lam hl, hq lam hl] at e
+    rw [e, ← mul_assoc, mul_inv_cancel₀ (Real.rpow_pos_of_pos hl q).ne', one_mul]
+
+/-- The scaling of the sesquilinear extension. -/
+theorem cplx_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam →
+    ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      cplx R.D h g = ((lam ^ p : ℝ) : ℂ) * cplx R.D (fun v => h (lam • v)) (fun v => g (lam • v)) := by
+  obtain ⟨p, hp⟩ := R.D_scale
+  refine ⟨p, fun lam hl h _ g _ => ?_⟩
+  have eR : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
+      Rf (fun v => f (lam • v)) = fun v => Rf f (lam • v) := fun f => rfl
+  have eI : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ,
+      If (fun v => f (lam • v)) = fun v => If f (lam • v) := fun f => rfl
+  unfold cplx
+  rw [eR, eR, eI, eI, hp lam hl (Rf h) (Rf g), hp lam hl (If h) (If g), hp lam hl (Rf h) (If g),
+    hp lam hl (If h) (Rf g)]
+  push_cast; ring
+
+/-- **The symbol of the Hessian is homogeneous**, `𝕂(λk) = λ^{D−p} 𝕂(k)`, with the exponent of the
+refinement dilation (Corollary «The scale-free primitive Hessian», first step), from the model. -/
+theorem symbol_homogeneous (hU : Cited.SymbolUnique (W n))
+    (K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)
+    (hK : HasSymbol (cplx R.D) K) (hKc : Continuous K) (hKb : PolyBounded K) :
+    ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ k,
+      K (lam • k) = ((lam ^ ((Module.finrank ℝ (W n) : ℝ) - p) : ℝ) : ℂ) • K k := by
+  obtain ⟨p, hp⟩ := R.cplx_scale
+  exact ⟨p, fun lam hl k => symbol_dilation hU (cplx R.D) K hK hKc hKb p hp hl k⟩
+
+end ScaledRealization
+
+end QEG.PaperI

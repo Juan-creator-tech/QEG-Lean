@@ -431,6 +431,7 @@ public import QEG.PaperI.HessianNatural
 public import QEG.PaperI.FlatRealization
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
+public import QEG.PaperI.ScaledRealization
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
