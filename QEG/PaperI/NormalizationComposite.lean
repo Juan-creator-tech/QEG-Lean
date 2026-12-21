@@ -53,12 +53,16 @@ theorem newton_hooke_scalars {n : ℕ} [NeZero n] {G : Type*} (ρ : G → Matrix
 
 /-- **Self-calibration from bareness**: the static reflexive identity, derived from bareness of
 preparation and reading, applied to the prepared state `ĥ⁻¹(c g) v` of the block. -/
-theorem self_calibration_from_bareness {n : ℕ} {Dst : Type*} (R : Set Dst)
+theorem self_calibration_from_bareness {n : ℕ} {Dst 𝓗 : Type*} (R : Set Dst)
     (ρ : (Fin n → ℝ) → Dst) (hρ : Function.Injective ρ) (hfresh : ∀ w, ρ w ∉ R)
+    (dat : 𝓗 → Set Dst) (Φ : (Fin n → ℝ) → 𝓗) (D : 𝓗 → (Fin n → ℝ))
+    (hprep : ∀ v, dat (Φ v) = insert (ρ v) R) (hread' : ∀ x, ρ (D x) ∈ dat x)
     (hh g : Matrix (Fin n) (Fin n) ℝ) (c : ℝ) (hhu : IsUnit hh.det)
-    (hpair : ∀ v, insert (ρ ((hh⁻¹ * (c • g)) *ᵥ v)) (insert (ρ v) R) = insert (ρ v) R) :
+    (hDΦ' : ∀ v, D (Φ v) = (hh⁻¹ * (c • g)) *ᵥ v) :
     hh = c • g := by
-  have hDΦ := static_return_from_bareness R ρ hρ hfresh (fun v => (hh⁻¹ * (c • g)) *ᵥ v) hpair
+  have hDΦ : (fun v => (hh⁻¹ * (c • g)) *ᵥ v) = id := by
+    have := static_return_from_bareness R ρ hρ hfresh dat Φ D hprep hread'
+    funext v; rw [← hDΦ' v]; exact congrFun this v
   have hread : hh⁻¹ * (c • g) = 1 := by
     ext i j
     have := congrFun hDΦ (Pi.single j 1)
@@ -202,6 +206,35 @@ theorem dewitt_trace_line_matrix (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (hMu : I
       trace_smul, trace_one, htrP, smul_eq_mul, smul_eq_mul, smul_eq_mul, ← hDd]
     have : c * c * (q * q) = (D - 2) ^ 2 := by rw [← hcq]; ring
     nlinarith [this, hcq]
+
+/-- **The DeWitt form from bareness** (Lemma «Single-carrier kinetic and source normalization»,
+comparison of strains). On the symmetric-tensor block at momentum `k`, the dimensionless Hessian is
+the Fierz–Pauli form (diagonal `−L(H)`) and the candidate comparison is `q_G(k) g_b` (diagonal
+`q_G(k) g_b(H, H)`), each the diagonal of a pairing (`Kb`, `gB`). The prepared state of a datum `H`
+of the block is fixed by stiffness/compliance duality, `Kb(Φ H, H') = gB(H, H')` on the
+`g_b`-complement of the relabelling orbit (`hprepared`); preparation and reading on the own block
+are bare (`hprep`, `hread`). The static reflexive identity (`static_return_from_bareness`) gives
+`Φ = I`, hence the self-calibration `−L = q_G(k) g_b` on the complement; that complement is a
+transversal of the orbit (`htransv`, the retained block is a chart transverse to the
+relabellings), and `b = −1/2`. -/
+theorem dewitt_from_bareness {Dst : Type*} (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (hMu : IsUnit M.det)
+    (hN : 2 ≤ Fintype.card ι) (k : ι → ℝ) (hq : k2 M k ≠ 0) (b : ℝ)
+    (R : Set Dst) (ρ : Matrix ι ι ℝ → Dst) (hρ : Function.Injective ρ) (hfresh : ∀ w, ρ w ∉ R)
+    (dat : Matrix ι ι ℝ → Set Dst) (Φ : Matrix ι ι ℝ → Matrix ι ι ℝ)
+    (hprep : ∀ v, dat (Φ v) = insert (ρ v) R) (hread : ∀ x, ρ x ∈ dat x)
+    (Kb gB : Matrix ι ι ℝ → Matrix ι ι ℝ → ℝ)
+    (hK : ∀ H, Kb H H = -Lgen (M := M) ![-1, 2, -2, 1] k H)
+    (hg : ∀ H, gB H H = k2 M k * gb M b H)
+    (hprepared : ∀ H, InComp M b k H → ∀ H', InComp M b k H' → Kb (Φ H) H' = gB H H')
+    (htransv : ∀ H, InComp M b k H → (∃ ξ, H = gaugeM k ξ) → gb M b H = 0 → H = 0) :
+    b = -1 / 2 := by
+  have hΦ : (id : Matrix ι ι ℝ → Matrix ι ι ℝ) ∘ Φ = id :=
+    static_return_from_bareness R ρ hρ hfresh dat Φ id hprep hread
+  refine dewitt_from_calibration M hM hMu hN k hq b (fun H hH => ?_) htransv
+  have e := hprepared H hH H hH
+  have hΦH : Φ H = H := congrFun hΦ H
+  rw [hΦH, hK, hg] at e
+  exact e
 
 end Strains
 

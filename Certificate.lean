@@ -3787,3 +3787,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.rotW_irr
 #print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
 #print axioms QEG.PaperI.JointRealization.dimension_four
+#print axioms QEG.PaperI.dewitt_from_bareness
