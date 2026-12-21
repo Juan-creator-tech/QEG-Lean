@@ -1,0 +1,178 @@
+module
+
+public import QEG.PaperI.Degrees
+
+/-!
+# Paper I, Lemma «Propagation of the primitive mechanical degree»: the modal degrees, computed
+
+For a modal coordinate `q(t)` the carrier dilation acts by `(σ_λ q)(t) = λ q(t/λ)` (degree one for
+`q` and `t`). The three terms of the modal action `∫ (½ m q̇² − ½ K q² + J q) dt` scale by `λ`,
+`λ³` and `λ²` (`kinetic_scaling`, `potential_scaling`, `source_scaling`, by change of variables).
+If the action is homogeneous of degree `p_S` with coefficients of degrees `p_m, p_K, p_J`, the three
+terms separate (reversal `q ↦ −q` and time rescaling `q ↦ q(2·)` of a nonzero bump), and
+`p_m + 1 = p_K + 3 = p_J + 2 = p_S`; with `p_S = D − 2` this is the degree table.
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open MeasureTheory
+
+/-- The dilated modal coordinate. -/
+noncomputable def dil (lam : ℝ) (q : ℝ → ℝ) : ℝ → ℝ := fun t => lam * q (lam⁻¹ * t)
+
+theorem deriv_dil {q : ℝ → ℝ} (hq : Differentiable ℝ q) {lam : ℝ} (hl : 0 < lam) (t : ℝ) :
+    deriv (dil lam q) t = deriv q (lam⁻¹ * t) := by
+  have h1 : HasDerivAt (fun t => lam⁻¹ * t) lam⁻¹ t := by
+    simpa using (hasDerivAt_id t).const_mul lam⁻¹
+  have h : HasDerivAt (dil lam q) (lam * (deriv q (lam⁻¹ * t) * lam⁻¹)) t :=
+    ((hq (lam⁻¹ * t)).hasDerivAt.comp t h1).const_mul lam
+  rw [h.deriv]; field_simp
+
+theorem integral_comp_inv_mul (f : ℝ → ℝ) {lam : ℝ} (hl : 0 < lam) :
+    ∫ t, f (lam⁻¹ * t) = lam * ∫ t, f t := by
+  have := Measure.integral_comp_smul (μ := volume) f lam⁻¹
+  simp only [smul_eq_mul, Module.finrank_self, pow_one, inv_inv, abs_of_pos hl] at this
+  exact this
+
+theorem kinetic_scaling {q : ℝ → ℝ} (hq : Differentiable ℝ q) {lam : ℝ} (hl : 0 < lam) :
+    ∫ t, deriv (dil lam q) t ^ 2 = lam * ∫ t, deriv q t ^ 2 := by
+  simp_rw [deriv_dil hq hl]
+  exact integral_comp_inv_mul (fun t => deriv q t ^ 2) hl
+
+theorem potential_scaling (q : ℝ → ℝ) {lam : ℝ} (hl : 0 < lam) :
+    ∫ t, dil lam q t ^ 2 = lam ^ 3 * ∫ t, q t ^ 2 := by
+  simp only [dil, mul_pow]
+  rw [integral_const_mul, integral_comp_inv_mul (fun t => q t ^ 2) hl]; ring
+
+theorem source_scaling (q : ℝ → ℝ) {lam : ℝ} (hl : 0 < lam) :
+    ∫ t, dil lam q t = lam ^ 2 * ∫ t, q t := by
+  simp only [dil]
+  rw [integral_const_mul, integral_comp_inv_mul q hl]; ring
+
+/-- The modal action `∫ (½ m q̇² − ½ K q² + J q) dt`, by its three terms. -/
+noncomputable def modalAction (m K J : ℝ) (q : ℝ → ℝ) : ℝ :=
+  m / 2 * (∫ t, deriv q t ^ 2) - K / 2 * (∫ t, q t ^ 2) + J * ∫ t, q t
+
+/-- **The modal degrees, computed.** If for every smooth compactly supported `q` and every `λ > 0`
+the action with coefficients of degrees `p_m, p_K, p_J` on `σ_λ q` is `λ^{p_S}` times the action
+on `q` (and `m, K, J ≠ 0`), then `p_m + 1 = p_K + 3 = p_J + 2 = p_S`. -/
+theorem modal_degree_equations (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J ≠ 0)
+    (pm pK pJ pS : ℤ)
+    (hhom : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∀ lam : ℝ, 0 < lam →
+        modalAction (lam ^ pm * m) (lam ^ pK * K) (lam ^ pJ * J) (dil lam q) =
+          lam ^ pS * modalAction m K J q) :
+    pm + 1 = pS ∧ pK + 3 = pS ∧ pJ + 2 = pS := by
+  -- reduce to `a I₁ + b I₂ + c I₃ = 0`
+  set I1 : (ℝ → ℝ) → ℝ := fun q => ∫ t, deriv q t ^ 2
+  set I2 : (ℝ → ℝ) → ℝ := fun q => ∫ t, q t ^ 2
+  set I3 : (ℝ → ℝ) → ℝ := fun q => ∫ t, q t
+  have hlin : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∀ lam : ℝ, 0 < lam →
+        ((lam ^ pm * lam - lam ^ pS) * (m / 2)) * I1 q
+          - ((lam ^ pK * lam ^ 3 - lam ^ pS) * (K / 2)) * I2 q
+          + ((lam ^ pJ * lam ^ 2 - lam ^ pS) * J) * I3 q = 0 := by
+    intro q hq hcs lam hl
+    have h := hhom q hq hcs lam hl
+    simp only [modalAction] at h
+    rw [kinetic_scaling (hq.differentiable (by simp)) hl, potential_scaling q hl,
+      source_scaling q hl] at h
+    simp only [I1, I2, I3]
+    linear_combination h
+  -- a nonnegative bump with nonzero integrals
+  let f : ContDiffBump (0 : ℝ) := ⟨1, 2, one_pos, one_lt_two⟩
+  set φ : ℝ → ℝ := ⇑f
+  have hφs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) φ := f.contDiff
+  have hφc : HasCompactSupport φ := f.hasCompactSupport
+  have hφd : Differentiable ℝ φ := hφs.differentiable (by simp)
+  have hφ0 : φ 0 = 1 := f.one_of_mem_closedBall (by simp [f.rIn_pos.le])
+  have hφcont : Continuous φ := f.continuous
+  have hI3 : I3 φ ≠ 0 := (Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+    (f := φ) (x := 0) hφcont hφc (fun x => f.nonneg) (by rw [hφ0]; norm_num)).ne'
+  have hI2 : I2 φ ≠ 0 := (Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+    (f := fun x => φ x ^ 2) (x := 0) (hφcont.pow 2)
+    (hφc.comp_left (g := fun y : ℝ => y ^ 2) (by norm_num))
+    (fun x => sq_nonneg _) (by show φ 0 ^ 2 ≠ 0; rw [hφ0]; norm_num)).ne'
+  have hI1 : I1 φ ≠ 0 := by
+    obtain ⟨x, hx⟩ : ∃ x, deriv φ x ≠ 0 := by
+      by_contra h; push Not at h
+      have h03 := is_const_of_deriv_eq_zero hφd h 0 3
+      have h3 : φ 3 = 0 := f.zero_of_le_dist (by simp; norm_num)
+      rw [hφ0, h3] at h03; norm_num at h03
+    have hdc : Continuous (deriv φ) := hφs.continuous_deriv (by simp)
+    exact (Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+      (f := fun x => deriv φ x ^ 2) (x := x) (hdc.pow 2)
+      (hφc.deriv.comp_left (g := fun y : ℝ => y ^ 2) (by norm_num))
+      (fun x => sq_nonneg _) (pow_ne_zero 2 hx)).ne'
+  -- the negated bump and the time-rescaled bump
+  have hneg1 : I1 (-φ) = I1 φ := by simp [I1, deriv.neg']
+  have hneg2 : I2 (-φ) = I2 φ := by simp [I2]
+  have hneg3 : I3 (-φ) = -I3 φ := by simp [I3, integral_neg]
+  set ψ : ℝ → ℝ := fun t => φ (2 * t)
+  have hψs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ := hφs.comp (contDiff_const.mul contDiff_id)
+  have hψc : HasCompactSupport ψ := by
+    have := hφc.comp_homeomorph (Homeomorph.mulLeft₀ (2 : ℝ) two_ne_zero)
+    exact this
+  have hψ1 : I1 ψ = 2 * I1 φ := by
+    have hd : ∀ t, deriv ψ t = 2 * deriv φ (2 * t) := fun t => by
+      have := ((hφd (2 * t)).hasDerivAt.comp t ((hasDerivAt_id t).const_mul 2))
+      simpa [ψ, Function.comp_def, mul_comm] using this.deriv
+    simp only [I1, hd, mul_pow]
+    rw [integral_const_mul]
+    have := integral_comp_inv_mul (fun t => deriv φ t ^ 2) (show (0 : ℝ) < 2⁻¹ by norm_num)
+    simp only [inv_inv] at this
+    rw [this]; ring
+  have hψ2 : I2 ψ = 2⁻¹ * I2 φ := by
+    have := integral_comp_inv_mul (fun t => φ t ^ 2) (show (0 : ℝ) < 2⁻¹ by norm_num)
+    simp only [inv_inv] at this
+    simp only [I2, ψ]; rw [this]
+  -- separate the terms at `λ`
+  have key : ∀ lam : ℝ, 0 < lam →
+      lam ^ pm * lam = lam ^ pS ∧ lam ^ pK * lam ^ 3 = lam ^ pS ∧ lam ^ pJ * lam ^ 2 = lam ^ pS := by
+    intro lam hl
+    have e1 := hlin φ hφs hφc lam hl
+    have e2 := hlin (-φ) hφs.neg hφc.neg lam hl
+    rw [hneg1, hneg2, hneg3] at e2
+    have e3 := hlin ψ hψs hψc lam hl
+    rw [hψ1, hψ2] at e3
+    set a := (lam ^ pm * lam - lam ^ pS) * (m / 2)
+    set b := (lam ^ pK * lam ^ 3 - lam ^ pS) * (K / 2)
+    set c := (lam ^ pJ * lam ^ 2 - lam ^ pS) * J
+    have hc : c * I3 φ = 0 := by linear_combination (e1 - e2) / 2
+    have hc0 : c = 0 := (mul_eq_zero.mp hc).resolve_right hI3
+    rw [hc0, zero_mul, add_zero] at e3
+    rw [hc0, zero_mul, add_zero] at e1
+    have ha : a * I1 φ = 0 := by linear_combination (2 * e3 - e1) / 3
+    have ha0 : a = 0 := (mul_eq_zero.mp ha).resolve_right hI1
+    have hb : b * I2 φ = 0 := by rw [ha0, zero_mul] at e1; linarith
+    have hb0 : b = 0 := (mul_eq_zero.mp hb).resolve_right hI2
+    refine ⟨?_, ?_, ?_⟩
+    · have := (mul_eq_zero.mp ha0).resolve_right (div_ne_zero hm two_ne_zero); linarith
+    · have := (mul_eq_zero.mp hb0).resolve_right (div_ne_zero hK two_ne_zero); linarith
+    · have := (mul_eq_zero.mp hc0).resolve_right hJ; linarith
+  obtain ⟨k1, k2, k3⟩ := key 2 two_pos
+  have inj : ∀ a b : ℤ, (2 : ℝ) ^ a = 2 ^ b → a = b := fun a b h =>
+    zpow_right_injective₀ (by norm_num : (0 : ℝ) < 2) (by norm_num) h
+  refine ⟨inj _ _ ?_, inj _ _ ?_, inj _ _ ?_⟩
+  · rw [zpow_add_one₀ two_ne_zero]; exact k1
+  · rw [zpow_add₀ two_ne_zero, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by rfl, zpow_natCast]; exact k2
+  · rw [zpow_add₀ two_ne_zero, show ((2 : ℤ)) = ((2 : ℕ) : ℤ) by rfl, zpow_natCast]; exact k3
+
+/-- **The degree table** (Lemma «Propagation of the primitive mechanical degree»): with the action
+of degree `D − 2` (Corollary «scale-free primitive Hessian», `scale_free_hessian`), the modal
+coefficients have degrees `D − 3`, `D − 5`, `D − 4`; at `D = 4`: `deg m = 1`, `deg K = −1`,
+`deg J = 0`, `deg S = 2`, `deg L = deg E = 1`. -/
+theorem modal_degree_table (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J ≠ 0)
+    (D pm pK pJ : ℤ)
+    (hhom : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∀ lam : ℝ, 0 < lam →
+        modalAction (lam ^ pm * m) (lam ^ pK * K) (lam ^ pJ * J) (dil lam q) =
+          lam ^ (D - 2) * modalAction m K J q) :
+    pm = D - 3 ∧ pK = D - 5 ∧ pJ = D - 4 ∧
+      (D = 4 → pm = 1 ∧ pK = -1 ∧ pJ = 0 ∧ D - 2 = 2 ∧ (D - 2) - 1 = 1 ∧ -pK = 1) := by
+  obtain ⟨h1, h2, h3⟩ := modal_degree_equations m K J hm hK hJ pm pK pJ (D - 2) hhom
+  exact modal_degrees D pm pK pJ h1 h2 h3
+
+end QEG.PaperI
