@@ -412,6 +412,8 @@ public import QEG.PaperI.DoubledCauchy
 public import QEG.PaperI.HodgeReturn
 public import QEG.PaperI.SpectralRealizations
 public import QEG.PaperI.SupplementConstructions
+public import QEG.PaperI.QuadraticCharacterizations
+public import QEG.PaperI.TopologicalSectors
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization

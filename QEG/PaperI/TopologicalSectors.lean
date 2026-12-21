@@ -1,0 +1,97 @@
+module
+
+public import Mathlib
+
+/-!
+# Paper I, Supplement, Proposition «Lorentzian carrier configurations carry an integer homotopy
+class»
+
+Fix an auxiliary positive form `δ` (an inner product). A Lorentzian value `G` (one sign on a line,
+the opposite definite sign on its `δ`-complement) determines its minority `δ`-eigenline uniquely
+(`minority_line_unique`), and the set of values with a given line is convex
+(`fibre_convex`): the straight-line homotopy in each fibre retracts `Lor(V)` onto the flattened
+forms, a copy of the space of lines. The integer class is then `π₃(ℝP³) ≅ π₃(S³) ≅ ℤ`, standard
+algebraic topology (`Cited.Pi3Sphere`, with the covering `S³ → ℝP³`).
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI.Sectors
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+
+/-- `G` is Lorentzian with minority line `ℝ e` (relative to the inner product `δ = ⟪·,·⟫`):
+positive on `e`, `G(e, ·)` vanishes on `e^⊥`, negative definite on `e^⊥`. -/
+def InFibre (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (e : V) : Prop :=
+  0 < G e e ∧ (∀ w, inner ℝ e w = 0 → G e w = 0) ∧
+    ∀ w, inner ℝ e w = 0 → w ≠ 0 → G w w < 0
+
+/-- **The fibre over a line is convex.** -/
+theorem fibre_convex (e : V) : Convex ℝ {G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ | InFibre G e} := by
+  intro G₁ h₁ G₂ h₂ a b ha hb hab
+  obtain ⟨p1, o1, n1⟩ := h₁
+  obtain ⟨p2, o2, n2⟩ := h₂
+  refine ⟨?_, fun w hw => ?_, fun w hw hne => ?_⟩
+  · simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+    rcases ha.eq_or_lt with rfl | ha'
+    · simp only [zero_add] at hab; subst hab; simp; exact p2
+    · nlinarith [mul_pos ha' p1, mul_nonneg hb p2.le]
+  · simp [o1 w hw, o2 w hw]
+  · simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+    have := n1 w hw hne; have := n2 w hw hne
+    rcases ha.eq_or_lt with rfl | ha'
+    · simp only [zero_add] at hab; subst hab; simp; exact n2 w hw hne
+    · nlinarith [mul_neg_of_pos_of_neg ha' (n1 w hw hne), mul_nonpos_of_nonneg_of_nonpos hb (n2 w hw hne).le]
+
+/-- `G(e, ·) = λ δ(e, ·)` for a line in the fibre: `e` is a `δ`-eigenvector. -/
+theorem eigen_of_fibre (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (e : V) (he : e ≠ 0)
+    (ho : ∀ w, inner ℝ e w = 0 → G e w = 0) (x : V) :
+    G e x = (G e e / inner ℝ e e) * inner ℝ e x := by
+  have hee : inner ℝ e e ≠ (0 : ℝ) := by
+    rw [real_inner_self_eq_norm_sq]; positivity
+  set c := inner ℝ e x / inner ℝ e e
+  have hw : inner ℝ e (x - c • e) = (0 : ℝ) := by
+    rw [inner_sub_right, real_inner_smul_right]; simp only [c]; field_simp; ring
+  have := ho _ hw
+  rw [map_sub, map_smul, smul_eq_mul, sub_eq_zero] at this
+  rw [this]; simp only [c]; field_simp
+
+/-- **The minority eigenline is unique**: two lines in the fibre of the same `G` coincide. -/
+theorem minority_line_unique (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ x y, G x y = G y x) (e e' : V)
+    (h : InFibre G e) (h' : InFibre G e') : ∃ α : ℝ, e' = α • e := by
+  obtain ⟨p, o, n⟩ := h
+  obtain ⟨p', o', -⟩ := h'
+  have he : e ≠ 0 := fun h0 => by simp [h0] at p
+  have he' : e' ≠ 0 := fun h0 => by simp [h0] at p'
+  have hee : (0 : ℝ) < inner ℝ e e := by rw [real_inner_self_eq_norm_sq]; positivity
+  have hee' : (0 : ℝ) < inner ℝ e' e' := by rw [real_inner_self_eq_norm_sq]; positivity
+  set α := inner ℝ e e' / inner ℝ e e
+  set w := e' - α • e
+  have hw : inner ℝ e w = (0 : ℝ) := by
+    simp only [w, α, inner_sub_right, real_inner_smul_right]; field_simp; ring
+  refine ⟨α, ?_⟩
+  by_contra hne
+  have hw0 : w ≠ 0 := fun h0 => hne (sub_eq_zero.mp h0)
+  -- `G(e', w) = G(w, w) < 0` but also `G(e', w) = λ' |w|² ≥ 0`
+  have h1 : G e' w = G w w := by
+    have : e' = w + α • e := by simp [w]
+    conv_lhs => rw [this]
+    rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, o w hw, smul_zero,
+      add_zero]
+  have h2 : G e' w = (G e' e' / inner ℝ e' e') * inner ℝ e' w := eigen_of_fibre G e' he' o' w
+  have h3 : inner ℝ e' w = ‖w‖ ^ 2 := by
+    have : e' = w + α • e := by simp [w]
+    rw [this, inner_add_left, real_inner_smul_left, real_inner_comm, hw, mul_zero, add_zero,
+      real_inner_self_eq_norm_sq]
+  have h4 : 0 ≤ G e' w := by rw [h2, h3]; positivity
+  have := n w hw hw0
+  linarith
+
+/-- **`π₃(S³) ≅ ℤ`** (Hopf degree; e.g. Hatcher, *Algebraic Topology*, Cor. 4.25); with the
+covering `S³ → ℝP³` it gives `π₃(ℝP³) ≅ ℤ` (Hatcher, Prop. 4.1). -/
+def Cited.Pi3Sphere : Prop :=
+  ∀ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1,
+    Nonempty (HomotopyGroup.Pi 3 (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) x ≃*
+      Multiplicative ℤ)
+
+end QEG.PaperI.Sectors
