@@ -398,6 +398,7 @@ public import QEG.PaperI.Symbol
 public import QEG.PaperI.TensorPoleChain
 public import QEG.PaperI.ModalDegrees
 public import QEG.PaperI.GreenTailComposed
+public import QEG.PaperI.InternalReturn
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
