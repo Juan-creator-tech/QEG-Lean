@@ -438,6 +438,7 @@ public import QEG.PaperI.PrimitiveBlock
 public import QEG.PaperI.SVTBlocks
 public import QEG.PaperI.CensusSpaces
 public import QEG.PaperI.ProjectorSpectral
+public import QEG.PaperI.FPUniqueGeneral
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization

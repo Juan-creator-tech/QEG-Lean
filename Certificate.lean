@@ -3720,3 +3720,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Provenance.commutant_diag
 #print axioms QEG.PaperI.Provenance.natural_is_spectral
 #print axioms QEG.PaperI.PrimitiveRealization.block_primitive
+#print axioms QEG.FPGeneral.exists_k2_ne
+#print axioms QEG.FPGeneral.dot_M_symm
+#print axioms QEG.FPGeneral.exists_orth_nonisotropic
+#print axioms QEG.FPGeneral.fp_unique_general
