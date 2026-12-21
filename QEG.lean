@@ -386,6 +386,7 @@ public import QEG.PaperI.Persistence
 public import QEG.PaperI.NewtonHooke
 public import QEG.PaperI.JointSelection
 public import QEG.PaperI.Quotient
+public import QEG.PaperI.Bridge
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
