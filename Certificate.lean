@@ -3714,3 +3714,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Census.census_three_finrank
 #print axioms QEG.PaperI.Census.census_TT
 #print axioms QEG.PaperI.Census.dim_TT
+#print axioms QEG.PaperI.Provenance.swap_conj
+#print axioms QEG.PaperI.Provenance.commute_of_conj
+#print axioms QEG.PaperI.Provenance.conj_of_commute
+#print axioms QEG.PaperI.Provenance.commutant_diag
+#print axioms QEG.PaperI.Provenance.natural_is_spectral
