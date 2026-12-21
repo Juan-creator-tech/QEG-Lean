@@ -3872,3 +3872,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.piQEG_kernel_span
 #print axioms QEG.PaperI.piQEG_kernel_independent
 #print axioms QEG.PaperI.charge_conserved
+#print axioms QEG.PaperI.complete_comparison_iff

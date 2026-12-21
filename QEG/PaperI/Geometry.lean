@@ -101,6 +101,38 @@ theorem readout_factors (hW : Cited.Witt) {n r : ℕ} (G : Matrix (Fin n) (Fin n
   funext i
   exact hAu i
 
+/-- **Theorem «Complete comparison and exhaustion», the equivalence.** Two finite families have the
+same complete comparison (linear relations and Gram matrix) exactly when a carrier isometry carries
+one to the other: one direction is Witt's theorem; conversely an isometry of a nondegenerate `G` is
+invertible, so it preserves and reflects linear relations, and it preserves the Gram matrix. -/
+theorem complete_comparison_iff (hW : Cited.Witt) {n r : ℕ} (G : Matrix (Fin n) (Fin n) ℝ)
+    (hGs : Gᵀ = G) (hG : G.det ≠ 0) (u w : Fin r → Fin n → ℝ) :
+    ((∀ c : Fin r → ℝ, ∑ i, c i • u i = 0 ↔ ∑ i, c i • w i = 0) ∧
+      ∀ i j, u i ⬝ᵥ (G *ᵥ u j) = w i ⬝ᵥ (G *ᵥ w j)) ↔
+    ∃ A : Matrix (Fin n) (Fin n) ℝ, Aᵀ * G * A = G ∧ ∀ i, A *ᵥ u i = w i := by
+  constructor
+  · rintro ⟨hrel, hgram⟩; exact hW n G hGs hG r u w hrel hgram
+  · rintro ⟨A, hA, hAu⟩
+    have hdet : A.det ≠ 0 := by
+      intro h0
+      have := congrArg Matrix.det hA
+      rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, h0] at this
+      simp at this; exact hG this.symm
+    have hsum : ∀ c : Fin r → ℝ, A *ᵥ (∑ i, c i • u i) = ∑ i, c i • w i := by
+      intro c
+      rw [Matrix.mulVec_sum]
+      exact Finset.sum_congr rfl fun i _ => by rw [Matrix.mulVec_smul, hAu]
+    have hinj : Function.Injective (A *ᵥ ·) :=
+      Matrix.mulVec_injective_iff_isUnit.mpr
+        ((Matrix.isUnit_iff_isUnit_det A).mpr (isUnit_iff_ne_zero.mpr hdet))
+    refine ⟨fun c => ⟨fun h => by rw [← hsum, h, Matrix.mulVec_zero], fun h => ?_⟩, fun i j => ?_⟩
+    · rw [← hsum] at h
+      exact hinj (by simp only; rw [h, Matrix.mulVec_zero])
+    · rw [← hAu i, ← hAu j]
+      conv_lhs => rw [← hA]
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+        Matrix.vecMul_transpose]
+
 /-- Congruence of symmetric matrices: `G = Aᵀ G₀ A` with `A` invertible. -/
 def Congr {n : ℕ} (G G₀ : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ A : Matrix (Fin n) (Fin n) ℝ, A.det ≠ 0 ∧ G = Aᵀ * G₀ * A
