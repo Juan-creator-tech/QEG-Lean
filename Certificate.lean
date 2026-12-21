@@ -3801,3 +3801,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.dressing_keeps_pole
 #print axioms QEG.PaperI.Taylor.coeff_zero_of_poly
 #print axioms QEG.PaperI.Taylor.taylor_terms
+#print axioms QEG.PaperI.SchurPole.block_scalar
+#print axioms QEG.PaperI.SchurPole.invariant_scalar_of_norm
