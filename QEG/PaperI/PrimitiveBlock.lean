@@ -307,8 +307,11 @@ not propagate» (`block_ne`; that the symbol vanishes at `k = 0` is derived from
 of relabellings, `K_const_kills`); and the definition of a primitive unmarked realization
 (Definition «Φ-closed»: «its complete data are the stage data together with those of the generated
 class, with no supplied datum»), read on the Cauchy data of the block: every history of the block
-symbol `Φ(q_G)` is a history of a realization of the generated class at the first closed level
-(`block_unmarked`). That the block symbol is a function of `q_G` on the plane is derived from the
+symbol `Φ(q_G)` realizes the generated class with no freely specifiable coordinate over a lower
+closed level, that is, `Φ` is a primitive unmarked candidate of the pole-content grading
+(`block_prim`, Theorem «Minimal spectral closure»: «one simple pole pair … lies in the first
+Φ-closed level of the pole-count grading»; further Cauchy data are unrecorded response coordinates,
+clause (f)). That the block symbol is a function of `q_G` on the plane is derived from the
 isometry invariance (`degree_two`), and that it has degree one is derived by counting histories
 (`PoleContent.history_dim`), as in Part (ii) of Theorem «Minimal physical closure». -/
 structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
@@ -326,11 +329,10 @@ structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : 
   four two transverse directions of equal sign can always be chosen. -/
   σ_AB : σ (.inr A) = σ (.inr B)
   block_ne : ∃ a b, blockSym (frameK Finv K) A B a b ≠ 0
-  block_unmarked : ∀ Φ : PoleContent.Sym,
+  block_prim : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym (frameK Finv K) A B a b =
       ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
-      ∃ Ψ : PoleContent.Sym, (∀ j, 0 < j → (PoleContent.genGrading hODE).closed j → Ψ.1.natDegree ≤ j) ∧
-        ∀ u, PoleContent.IsHist Φ.1 u → PoleContent.IsHist Ψ.1 u
+      (PoleContent.genGrading hODE).PrimitiveUnmarked Φ
 
 namespace AnalyticRealization
 
@@ -703,11 +705,8 @@ carries `2k` independent histories (`hist_degree_le`). -/
 theorem block_degree_le_one (Φ : PoleContent.Sym)
     (hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
       ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) :
-    Φ.1.natDegree ≤ 1 := by
-  obtain ⟨Ψ, hΨ, hsub⟩ := R.block_unmarked Φ hrep
-  have hΨ1 : Ψ.1.natDegree ≤ 1 := hΨ 1 one_pos ((PoleContent.gen_closed_iff hODE 1).2 le_rfl)
-  have := hist_degree_le hODE Φ Ψ hsub
-  omega
+    Φ.1.natDegree ≤ 1 :=
+  (PoleContent.minimal_spectral_closure_general hODE (R.block_prim Φ hrep)).1.le
 
 /-- **A constant symbol carries no block**: if the Hessian symbol is constant, the block symbol
 vanishes (`𝕂₀ = 0` from the annihilation of relabellings). -/

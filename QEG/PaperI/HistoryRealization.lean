@@ -111,6 +111,18 @@ theorem frame_inv (G F Finv : Matrix (Idx n) (Idx n) ℝ) (hFi : Finv * F = 1) (
     _ = 1 := by
         rw [hFi, transpose_one, Matrix.mul_one, Matrix.mul_assoc F, hσσ, Matrix.mul_one, hFi']
 
+/-- In a sign frame, the comparison of frame covectors is diagonal: `G⁻¹(F⁻ᵀx, F⁻ᵀy) = xᵀσy`. -/
+theorem frame_dot (G F Finv : Matrix (Idx n) (Idx n) ℝ) (hFi : Finv * F = 1) (σ : Idx n → ℝ)
+    (hσ : ∀ μ, σ μ = 1 ∨ σ μ = -1) (hfr : Fᵀ * G * F = diagonal σ) (x y : Idx n → ℝ) :
+    (Finvᵀ *ᵥ x) ⬝ᵥ (G⁻¹ *ᵥ (Finvᵀ *ᵥ y)) = x ⬝ᵥ (diagonal σ *ᵥ y) := by
+  have hFT : Fᵀ * Finvᵀ = 1 := by rw [← transpose_mul, hFi, transpose_one]
+  rw [frame_inv G F Finv hFi σ hσ hfr, mulVec_transpose, ← dotProduct_mulVec, mulVec_mulVec,
+    mulVec_mulVec]
+  congr 2
+  calc Finv * (F * diagonal σ * Fᵀ) * Finvᵀ = (Finv * F) * diagonal σ * (Fᵀ * Finvᵀ) := by
+        simp only [Matrix.mul_assoc]
+    _ = diagonal σ := by rw [hFi, hFT, Matrix.one_mul, Matrix.mul_one]
+
 end QEG.PaperI.Hist
 
 namespace QEG.PaperI
@@ -242,13 +254,55 @@ theorem blockB_eq
   simp only [PiLp.add_apply]
   ring
 
+/-- The rotation by `θ` of the helicity plane: the action on `(p, q)` of the rotation by `θ/2` of
+the two transverse directions `A, B` of equal sign, an isometry of the carrier, hence an unmarked
+automorphism of the stage (`FlatRealization.iso`). -/
+noncomputable def rotW (θ : ℝ) : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+  LinearMap.toContinuousLinearMap
+    (Matrix.toEuclideanLin !![Real.cos θ, -Real.sin θ; Real.sin θ, Real.cos θ])
+
+theorem rotW_apply (θ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
+    rotW θ v 0 = Real.cos θ * v 0 - Real.sin θ * v 1 ∧
+      rotW θ v 1 = Real.sin θ * v 0 + Real.cos θ * v 1 := by
+  simp [rotW, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring_nf
+
+/-- The rotations of the helicity plane leave no line invariant. -/
+theorem rotW_irr (U : Submodule ℝ (EuclideanSpace ℝ (Fin 2)))
+    (hU : ∀ θ ∈ (Set.univ : Set ℝ), ∀ w ∈ U, rotW θ w ∈ U) : U = ⊥ ∨ U = ⊤ := by
+  by_cases h : U = ⊥
+  · exact Or.inl h
+  right
+  obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff U).1 h
+  have hJv : rotW (Real.pi / 2) v ∈ U := hU _ (Set.mem_univ _) v hv
+  have hJ := rotW_apply (Real.pi / 2) v
+  simp only [Real.cos_pi_div_two, Real.sin_pi_div_two, zero_mul, one_mul, zero_sub, zero_add]
+    at hJ
+  have hn : v 0 ^ 2 + v 1 ^ 2 ≠ 0 := by
+    intro h0
+    apply hv0
+    have h00 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+    have h11 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+    ext i; fin_cases i <;> simp [h00, h11]
+  refine eq_top_iff.2 fun w _ => ?_
+  have hw : w = ((w 0 * v 0 + w 1 * v 1) / (v 0 ^ 2 + v 1 ^ 2)) • v +
+      ((w 1 * v 0 - w 0 * v 1) / (v 0 ^ 2 + v 1 ^ 2)) • rotW (Real.pi / 2) v := by
+    ext i; fin_cases i <;> simp [hJ.1, hJ.2] <;> field_simp <;> ring
+  rw [hw]
+  exact U.add_mem (U.smul_mem _ hv) (U.smul_mem _ hJv)
+
+/-- The Euclidean form of the helicity plane. -/
+noncomputable def eucl : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ (fun v w => v 0 * w 0 + v 1 * w 1)
+    (fun _ _ _ => by simp; ring) (fun _ _ _ => by simp; ring)
+    (fun _ _ _ => by simp; ring) (fun _ _ _ => by simp; ring)
+
 /-- **Mode data: the history clause read on one mode block** (Proposition «Formal content of the
 reflexive clause», history return, on the block `W_ξ` of Definition «pole content» marked by `ds`
 and `ξ`): a sign frame adapted to `ds = s₀ e⁰` and `ξ = t₀ e¹` with two transverse directions of
 equal sign (the helicity plane `W_ξ`); the return `R(s) = exp(sB)` of the block, natural under the
-unmarked automorphisms (a continuous character with values `±1`), preserving the recorded inertia
-form (clause (e)), acting on an irreducible block; and one returned datum whose orbit is a history
-of the block. -/
+unmarked automorphisms of the stage that act on the block (the transverse rotations, acting by
+`rotW`), returning the recorded inertia of the block (clause (e): the Hessian form at `ds`); and one
+returned datum whose orbit is a history of the block. -/
 structure ModeData (ds ξ : Idx n → ℝ) where
   F : Matrix (Idx n) (Idx n) ℝ
   Finv : Matrix (Idx n) (Idx n) ℝ
@@ -264,28 +318,14 @@ structure ModeData (ds ξ : Idx n → ℝ) where
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
   hξ : ξ = Finvᵀ *ᵥ kv 0 t0
-  X : Type
-  [tX : TopologicalSpace X]
-  ρ : X → EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)
-  𝒢 : Set X
-  irr : ∀ U : Submodule ℝ (EuclideanSpace ℝ (Fin 2)), (∀ x ∈ 𝒢, ∀ w ∈ U, ρ x w ∈ U) → U = ⊥ ∨ U = ⊤
-  conn : IsPreconnected 𝒢
-  x₀ : X
-  hx₀ : x₀ ∈ 𝒢
   Bg : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)
-  χ : X → ℝ
-  χc : ContinuousOn χ 𝒢
-  χv : ∀ x ∈ 𝒢, χ x = 1 ∨ χ x = -1
-  χ1 : χ x₀ = 1
-  nat : ∀ x ∈ 𝒢, ρ x * Bg = χ x • (Bg * ρ x)
-  Mf : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ
-  Mf_ne : Mf ≠ 0
-  pres : ∀ (s : ℝ) v w, Mf (NormedSpace.exp (s • Bg) v) (NormedSpace.exp (s • Bg) w) = Mf v w
+  nat : ∀ θ : ℝ, rotW θ * Bg = Bg * rotW θ
+  pres : ∀ (s : ℝ) v w, R.blockB Finv A B s0 0 (NormedSpace.exp (s • Bg) v)
+    (NormedSpace.exp (s • Bg) w) = R.blockB Finv A B s0 0 v w
   u₀ : EuclideanSpace ℝ (Fin 2)
   u₀_ne : u₀ ≠ 0
   hist : R.IsBlockHistory Finv A B s0 t0 fun s => NormedSpace.exp (s • Bg) u₀
 
-attribute [instance] ModeData.tX
 
 /-- The carrier comparison on covectors, `G⁻¹(x, y)`. -/
 noncomputable def Gb : LinearMap.BilinForm ℝ (Idx n → ℝ) := Matrix.toBilin' R.G⁻¹
@@ -372,25 +412,40 @@ theorem B_ne (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (Eucli
 
 /-- **The mode block is a retained block** (Theorem «Persistence is the recurrence of the
 primitive return» applies to it). -/
-noncomputable def retained (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
+noncomputable def retained (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) (ha : R.Gb ds ds ≠ 0)
     (hc : R.Gb ξ ξ ≠ 0) : RetainedBlock (R.Gb ds ds) (R.Gb ξ ξ) where
   W := EuclideanSpace ℝ (Fin 2)
-  X := md.X
-  ρ := md.ρ
-  𝒢 := md.𝒢
-  irr := md.irr
-  conn := md.conn
-  x₀ := md.x₀
-  hx₀ := md.hx₀
+  X := ℝ
+  ρ := rotW
+  𝒢 := Set.univ
+  irr := rotW_irr
+  conn := isPreconnected_univ
+  x₀ := 0
+  hx₀ := Set.mem_univ _
   B := md.Bg
-  χ := md.χ
-  χc := md.χc
-  χv := md.χv
-  χ1 := md.χ1
-  nat := md.nat
-  Mf := md.Mf
-  Mf_ne := md.Mf_ne
-  pres := md.pres
+  χ := fun _ => 1
+  χc := continuousOn_const
+  χv := fun _ _ => Or.inl rfl
+  χ1 := rfl
+  nat := fun θ _ => by rw [one_smul]; exact md.nat θ
+  Mf := eucl
+  Mf_ne := by
+    intro h
+    have := congrArg (fun f => f (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1)) h
+    simp [eucl, EuclideanSpace.single] at this
+  pres := by
+    obtain ⟨cd, hcd, u, hu0, hu, -⟩ := R.tensor_pole_master hFFT hU
+    intro s v w
+    have e := md.pres s v w
+    rw [R.blockB_eq cd hcd u hu md.F md.Finv md.F_inv md.σ md.σ_sign md.frame md.A md.B md.hAB
+      md.σ_AB, R.blockB_eq cd hcd u hu md.F md.Finv md.F_inv md.σ md.σ_sign md.frame md.A md.B
+      md.hAB md.σ_AB] at e
+    have hk : -(2 * u * (md.σ (.inl 0) * md.s0 ^ 2 + md.σ (.inl 1) * 0 ^ 2)) ≠ 0 := by
+      have := md.a_eq; rw [this] at ha
+      simpa [hu0] using ha
+    simp only [eucl, LinearMap.mk₂_apply]
+    exact mul_left_cancel₀ hk e
   B_ne := md.B_ne hFFT hU hc
   u₀ := md.u₀
   u₀_ne := md.u₀_ne
@@ -443,7 +498,7 @@ theorem lorentzian (hSF : Cited.SchurFrobenius) (hFFT : Cited.FFTOrthogonalSymbo
     calc x = x ᵥ* (R.G⁻¹ * R.G) := by rw [hGG, Matrix.vecMul_one]
       _ = 0 := by rw [← Matrix.vecMul_vecMul, h1, Matrix.zero_vecMul]
   exact lorentzian_signature hSF G hsymm hnd R.ds R.ds_nc fun ξ h0 hc =>
-    (R.mode ξ h0 hc).retained hFFT hU hc
+    (R.mode ξ h0 hc).retained hFFT hU R.ds_nc hc
 
 end HistoryRealization
 
@@ -514,8 +569,6 @@ structure TTModeData (ds ξ : Idx n → ℝ) where
   σ : Idx n → ℝ
   σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1
   frame : Fᵀ * R.G * F = diagonal σ
-  sg : ℝ
-  σ_tr : ∀ i, σ (.inr i) = sg
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
@@ -553,7 +606,7 @@ theorem c_eq : R.Gb ξ ξ = md.σ (.inl 1) * md.t0 ^ 2 := by
 /-- **The square of the return generator on the block, derived from the symbol**:
 `a A² = c(ξ)` on transverse traceless data. -/
 theorem gen_sq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
-    (h : Matrix (Fin n) (Fin n) ℝ) (hh : IsTT h) :
+    (sg : ℝ) (hσt : ∀ i, md.σ (.inr i) = sg) (h : Matrix (Fin n) (Fin n) ℝ) (hh : IsTT h) :
     R.Gb ds ds • md.Ag (md.Ag h) = R.Gb ξ ξ • h := by
   obtain ⟨cd, hcd, u, hu0, hu, -⟩ := R.tensor_pole_master hFFT hU
   obtain ⟨f', f'', h1, h2, h3⟩ := md.hist h hh
@@ -571,8 +624,8 @@ theorem gen_sq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (Euc
     beta_reduce at e
     rw [hf'' 0, md.hR0] at e
     simp only [ContinuousLinearMap.id_apply] at e
-    rw [R.ttB_eq cd hcd u hu md.F md.Finv md.F_inv md.σ md.σ_sign md.frame md.sg md.σ_tr _ _ h X hh
-      hXT, R.ttB_eq cd hcd u hu md.F md.Finv md.F_inv md.σ md.σ_sign md.frame md.sg md.σ_tr _ _ _ X
+    rw [R.ttB_eq cd hcd u hu md.F md.Finv md.F_inv md.σ md.σ_sign md.frame sg hσt _ _ h X hh
+      hXT, R.ttB_eq cd hcd u hu md.F md.Finv md.F_inv md.σ md.σ_sign md.frame sg hσt _ _ _ X
       (md.Apres _ (md.Apres h hh)) hXT] at e
     rw [md.a_eq, md.c_eq] at hX
     have e2 : u * trace (X * X) = 0 := by
@@ -643,11 +696,44 @@ theorem dimension_four (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
       have := congrFun (congrFun h0 R.A) R.A
       have hBA : R.B ≠ R.A := R.hAB.symm
       simp [single_apply, hBA] at this
+  -- the transverse directions of the adapted frame all have the sign opposite to `a`
+  have hσt : ∀ i, R.tt.σ (.inr i) = R.tt.σ (.inr R.A) := by
+    have hneg : ∀ i, R.tt.σ (.inr i) / a < 0 := by
+      intro i
+      have hdot := fun x y => frame_dot R.G R.tt.F R.tt.Finv R.tt.F_inv R.tt.σ R.tt.σ_sign
+        R.tt.frame x y
+      have hperp : R.toPrimitiveRealization.Gb R.ds (R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1) = 0 := by
+        rw [PrimitiveRealization.Gb_apply]
+        have e : R.ds ⬝ᵥ (R.G⁻¹ *ᵥ (R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1)) =
+            (R.tt.Finvᵀ *ᵥ kv R.tt.s0 0) ⬝ᵥ (R.G⁻¹ *ᵥ (R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1)) :=
+          congrArg (fun x => x ⬝ᵥ (R.G⁻¹ *ᵥ (R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1))) R.tt.hds
+        rw [e, hdot]
+        simp [mulVec_diagonal, dotProduct, Pi.single_apply, kv, Fintype.sum_sum_type]
+      have hq : R.toPrimitiveRealization.Gb (R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1)
+          (R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1) = R.tt.σ (.inr i) := by
+        rw [PrimitiveRealization.Gb_apply, hdot]
+        simp [mulVec_diagonal, dotProduct, Pi.single_apply]
+      have hne : R.tt.Finvᵀ *ᵥ Pi.single (.inr i) 1 ≠ 0 := by
+        intro h0
+        have := hq; rw [h0] at this; simp at this
+        rcases R.tt.σ_sign (.inr i) with h1 | h1 <;> rw [h1] at this <;> norm_num at this
+      have := hsig _ hperp hne
+      rwa [hq] at this
+    intro i
+    have h1 := hneg i
+    have h2 := hneg R.A
+    have hp : 0 < R.tt.σ (.inr i) * R.tt.σ (.inr R.A) := by
+      have h3 := mul_pos_of_neg_of_neg h1 h2
+      rw [div_mul_div_comm] at h3
+      have haa : 0 < a * a := mul_self_pos.2 ha
+      exact (div_pos_iff_of_pos_right haa).1 h3
+    rcases R.tt.σ_sign (.inr i) with e1 | e1 <;> rcases R.tt.σ_sign (.inr R.A) with e2 | e2 <;>
+      simp only [e1, e2] at hp ⊢ <;> norm_num at hp
   have hcomm := commutes_with_rotations hSO (R.tt.Ag : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] _) R.tt.χ
     R.tt.hχc R.tt.hχv R.tt.hχ1 (fun Q hQ h hs ht => R.tt.hnat Q hQ h hs ht)
   refine tt_return_dimension hnz _ (fun h hs ht => R.tt.Apres h ⟨hs, ht⟩) hcomm ω hω0 ?_
   intro h hs ht
-  have e := R.tt.gen_sq hFFT hU h ⟨hs, ht⟩
+  have e := R.tt.gen_sq hFFT hU (R.tt.σ (.inr R.A)) hσt h ⟨hs, ht⟩
   show R.tt.Ag (R.tt.Ag h) = -(ω ^ 2) • h
   rw [hω2, neg_neg]
   have : R.tt.Ag (R.tt.Ag h) = a⁻¹ • (c • h) := by

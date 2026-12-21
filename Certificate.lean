@@ -3782,3 +3782,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Heisenberg.weyl_system_unique
 #print axioms QEG.PaperI.SpecReal.ostrogradsky_from_closure_general
 #print axioms QEG.PaperI.Constructions.spin_lift_injective
+#print axioms QEG.PaperI.Hist.frame_dot
+#print axioms QEG.PaperI.PrimitiveRealization.rotW_irr
+#print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
+#print axioms QEG.PaperI.JointRealization.dimension_four
