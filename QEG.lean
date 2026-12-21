@@ -412,6 +412,7 @@ public import QEG.PaperI.QuadraticGenerator
 public import QEG.PaperI.HistoryParityRealization
 public import QEG.PaperI.QuadricTransitive
 public import QEG.PaperI.Uncertainty
+public import QEG.PaperI.StaticAction
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
 public import QEG.PaperI.Gluing
