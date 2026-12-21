@@ -433,6 +433,7 @@ public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization
 public import QEG.PaperI.HomogAnalytic
+public import QEG.PaperI.AnalyticSymbol
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
