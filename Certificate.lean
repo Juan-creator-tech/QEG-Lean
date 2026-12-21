@@ -3699,3 +3699,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.AnalyticRealization.block_boost
 #print axioms QEG.PaperI.AnalyticRealization.block_real
 #print axioms QEG.PaperI.PrimitiveRealization.degree_two
+#print axioms QEG.PaperI.SVT.refl_orth
+#print axioms QEG.PaperI.SVT.swap_orth
+#print axioms QEG.PaperI.SVT.refl_conj_single
+#print axioms QEG.PaperI.SVT.swap_conj_single
+#print axioms QEG.PaperI.SVT.invariant_functional
+#print axioms QEG.PaperI.SVT.invariant_functional_traceless
+#print axioms QEG.PaperI.SVT.lift_conj_S
+#print axioms QEG.PaperI.SVT.lift_conj_T
+#print axioms QEG.PaperI.SVT.lift_neg_conj_V
+#print axioms QEG.PaperI.SVT.source_pairing_block_diagonal
