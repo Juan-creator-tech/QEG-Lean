@@ -112,6 +112,7 @@ In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last sta
 | 2.06.0 | `hret` (`𝕂 = κ 𝕂̂`, the bare return reads the same datum) | `common_modulus_from_return` | selector clause: no physical observable distinguishes the returned reading from the recorded datum, so they are equal (`same_reading`, `bare_return_identity`, `common_modulus_bare`, master clause 5) |
 | 2.07.0 | `hFP` (`ker blk₁ B = KerFP`, on all matrices) | `radiative_joint_carrier` | metric configurations restricted to symmetric tensors (`SymT`); the metric block is `κ` times the first variation of a nonzero quadratic action invariant under relabellings, so its coefficients are Fierz–Pauli (`fp_unique_null`, `lgen_eq_LFP`) and its kernel the Fierz–Pauli kernel (`fp_block_from_gauge`, `fp_block_kernel`, `radiative_joint_gauge`, master clause 23) |
 | 2.07.0 | `hα` (`α ≠ 0`, free coupling) | `action_lorentz_force` | `α` is the charged-return coupling `alphaQEG` of Paper IV (`action_lorentz_force_qeg`, master clause 18) |
+| 2.07.0 | `hG` (`𝒢 K_E = 1`, the Newton reading of [III] Thm 10.29) | `static_readings_intrinsic` | Paper III unit-source lemma: a force-type source reads the compliance `1/k` of its block, a prescribed flux the stiffness `k` (`force_cross_term`, `force_coefficient`, `flux_cross_term`, `flux_coefficient`); the energy monopole is a force and the charge a prescribed flux (`static_readings_derived`, master clause 20) |
 
 ## Correction (v2.05.0): invariance on the field strengths
 

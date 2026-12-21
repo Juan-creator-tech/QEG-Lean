@@ -3054,3 +3054,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Joint.radiative_joint_symmetric
 #print axioms QEG.Unification.Joint.radiative_joint_gauge
 #print axioms QEG.Unification.action_lorentz_force_qeg
+#print axioms QEG.Unification.force_cross_term
+#print axioms QEG.Unification.flux_cross_term
+#print axioms QEG.Unification.force_coefficient
+#print axioms QEG.Unification.flux_coefficient
+#print axioms QEG.Unification.static_readings_derived

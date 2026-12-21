@@ -256,13 +256,24 @@ theorem unification_master :
       0 < ħ → 0 < ħs → (∀ A : ℝ, π (0, A) = Complex.exp (Complex.I * ((A / ħ : ℝ) : ℂ))) →
       (∀ A : ℝ, restrictRep π ι (0, A) = Complex.exp (Complex.I * ((A / ħs : ℝ) : ℂ))) →
       ħs = ħ) ∧
-    -- 20. the static readings, for any unit shear and any unit volume change
-    (∀ {κ : ℝ}, κ ≠ 0 → ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ),
+    -- 20. the static readings, for any unit shear and any unit volume change: the Hooke
+    -- stiffnesses of the two blocks, the energy monopole a force (its law reads a compliance) and
+    -- the charge a prescribed flux (its law reads a stiffness), so `𝒢 = 1/K_E` is derived
+    (∀ (V W : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [NormedAddCommGroup W]
+      [InnerProductSpace ℝ W] {κ : ℝ}, κ ≠ 0 → ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ),
       (Sshᵀ = Ssh ∧ trace Ssh = 0 ∧ trace (Ssh * Ssh) = 1 / 2) →
-      (Svolᵀ = Svol ∧ traceFree Svol = 0 ∧ trace Svol = 1) → ∀ Ke KE G : ℝ,
+      (Svolᵀ = Svol ∧ traceFree Svol = 0 ∧ trace Svol = 1) → ∀ Ke KE : ℝ,
       (∀ q : ℝ, κ * comparison (q • Ssh) = Ke * q ^ 2) →
-      (∀ q : ℝ, κ * comparison (q • Svol) = KE * q ^ 2) → G * KE = 1 →
-      Ke = κ / 15 ∧ G = 9 / κ ∧ G * Ke = 3 / 5) ∧
+      (∀ q : ℝ, κ * comparison (q • Svol) = KE * q ^ 2) →
+      ∀ (L : V →ₗ[ℝ] V), (∀ x y, inner ℝ (L x) y = inner ℝ x (L y)) →
+      (∃ w, inner ℝ (L w) w ≠ 0) → ∀ 𝒢 : ℝ,
+      (∀ u₁ u₂ J₁ J₂ w₂ : V, KE • L u₁ = J₁ → KE • L u₂ = J₂ → L w₂ = J₂ →
+        forceEnergy KE L (J₁ + J₂) (u₁ + u₂) - forceEnergy KE L J₁ u₁ -
+          forceEnergy KE L J₂ u₂ = -𝒢 * inner ℝ J₁ w₂) →
+      (∃ D : W, D ≠ 0) → ∀ Kc : ℝ,
+      (∀ D₁ D₂ : W, fluxEnergy Ke (D₁ + D₂) - fluxEnergy Ke D₁ - fluxEnergy Ke D₂ =
+        Kc * inner ℝ D₁ D₂) →
+      Kc = κ / 15 ∧ 𝒢 = 9 / κ ∧ 𝒢 * Kc = 3 / 5) ∧
     -- 21. the invariants of grades one and two under the Lorentz automorphisms of every stage
     -- of spacetime frames after the first change
     (∀ n : ℕ, 1 ≤ n →
@@ -394,8 +405,8 @@ theorem unification_master :
    fun _ _ _ _ _ _ _ s S T P Gb h κg c hT => one_source s S T P Gb h κg c hT,
    radiative_symplectic_split,
    fun _ _ _ _ π ι ħ ħs hħ hħs hc hs => sector_hbar π ι ħ ħs hħ hħs hc hs,
-   fun hκ Ssh Svol hsh hvol Ke KE G hKe hKE hG =>
-     static_readings_intrinsic hκ Ssh Svol hsh hvol Ke KE G hKe hKE hG,
+   fun _ _ _ _ _ _ _ hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN hW Kc hC =>
+     static_readings_derived hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN hW Kc hC,
    fun _ hn => ⟨fun L hinv f hf => QEG.Principle.lorentz_no_linear_invariant hn L hinv f hf,
      fun L hinv => QEG.Principle.lorentz_no_linear_invariant_rank3 hn L hinv,
      fun hW L hinv => QEG.Principle.frame_linear_curvature hW L hinv,

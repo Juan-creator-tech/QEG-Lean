@@ -204,3 +204,6 @@ the structure `GenCoeff`.
   radiative content (`radiative_joint_gauge`, master clause 23).
 - Charged return ruler → `alphaQEG` → Lorentz force density of the phase stress
   (`action_lorentz_force_qeg`, master clause 18).
+- Hooke readings of the static blocks → force-type monopole reads `1/K_E`, prescribed charge flux
+  reads `K_e` (`force_coefficient`, `flux_coefficient`) → `𝒢 = 9/κ`, `K_e = κ/15`, `𝒢 K_e = 3/5`
+  (`static_readings_derived`, master clause 20).

@@ -92,6 +92,7 @@ public import QEG.Unification.TopologicalTerm
 public import QEG.Unification.BareReturn
 public import QEG.Unification.SymmetricBlock
 public import QEG.Unification.AlphaLink
+public import QEG.Unification.UnitSource
 public import QEG.Unification.DerivativeGrading
 public import QEG.Unification.SectorSource
 public import QEG.Unification.StaticReadings

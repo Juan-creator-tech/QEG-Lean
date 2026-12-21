@@ -1341,3 +1341,9 @@ clause 23; the kernel of the metric block is no longer an input.
 
 Section 6 (Lorentz force): the coupling in `Z_ph = ħ/(4πα)` is `alphaQEG = 1/alphaInvRet` of the
 charged return ruler (`action_lorentz_force_qeg`, master clause 18).
+
+Section 7 (static readings): the Newton coefficient is the compliance of the compressive block and
+the Coulomb coefficient the stiffness of the transverse block, from the cross energies of two
+stationary force-type sources, `-(1/k)⟨J₁, L⁻¹J₂⟩`, and of two prescribed fluxes, `k⟨D₁, D₂⟩`
+([III] Lemma on unit-source interactions, Theorem 10.29; `QEG/Unification/UnitSource`,
+`static_readings_derived`, master clause 20).
