@@ -3709,3 +3709,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.SVT.lift_conj_T
 #print axioms QEG.PaperI.SVT.lift_neg_conj_V
 #print axioms QEG.PaperI.SVT.source_pairing_block_diagonal
+#print axioms QEG.PaperI.Census.finrank_symM
+#print axioms QEG.PaperI.Census.finrank_symM0
+#print axioms QEG.PaperI.Census.census_three_finrank
+#print axioms QEG.PaperI.Census.census_TT
+#print axioms QEG.PaperI.Census.dim_TT

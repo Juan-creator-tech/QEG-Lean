@@ -1,20 +1,22 @@
 import QEG.PaperI.PrimitiveBlock
-open QEG.PaperI Polynomial
+open Matrix QEG.PaperI Polynomial QEG.PaperI.Symbol QEG.PaperI.Hann QEG.PaperI.Density QEG.FPGeneral
+local notation "W" n => EuclideanSpace ℝ (QEG.TT.Idx n)
 
-/-- `PrimitiveUnmarked` for `genGrading` is literally `natDegree = 1`. -/
-theorem primUnmarked_iff (hODE : Cited.ConstantCoefficientDimension) (Φ : PoleContent.Sym) :
-    (PoleContent.genGrading hODE).PrimitiveUnmarked Φ ↔ Φ.1.natDegree = 1 := by
-  constructor
-  · intro h; exact (PoleContent.minimal_spectral_closure_general hODE h).1
-  · intro h
-    refine ⟨(PoleContent.gen_closed_iff hODE _).2 (by simp [PoleContent.genGrading, h]), ?_, ?_⟩
-    · show 0 < Φ.1.natDegree; omega
-    · intro j hj hj2; exfalso; change j < Φ.1.natDegree at hj2; omega
-
-#print axioms PrimitiveRealization.degree_two
-#print axioms FlatRealization.tensor_pole_model'
-#print axioms FlatRealization.tensor_pole_density
-#print axioms AnalyticRealization.tensor_pole_analytic
-#print axioms ScaledRealization.D_scale
-#print axioms universal_green_tail_EL
-#print axioms primUnmarked_iff
+/-- Lemma «Unique invariant two-derivative form», as a standalone composition. -/
+theorem density_FP {n : ℕ} (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n))
+    (cd : QEG.TT.Idx n → QEG.TT.Idx n → Fin (Fintype.card (QEG.TT.Idx n × QEG.TT.Idx n)) →
+      Fin (Fintype.card (QEG.TT.Idx n × QEG.TT.Idx n)) → ℝ)
+    (hsym : ∀ k, (Kd cd k)ᵀ = Kd cd k)
+    (hann : ∀ h ∈ Test (W n) (Fintype.card (QEG.TT.Idx n × QEG.TT.Idx n)),
+      ∀ ζ ∈ Test (W n) (Fintype.card (QEG.TT.Idx n)), densityForm cd h (relabOp ζ) = 0)
+    (hinv : ∀ B : Matrix (QEG.TT.Idx n) (QEG.TT.Idx n) ℝ, Bᵀ * Gm n * B = Gm n →
+      ∀ h ∈ Test (W n) (Fintype.card (QEG.TT.Idx n × QEG.TT.Idx n)),
+      ∀ g ∈ Test (W n) (Fintype.card (QEG.TT.Idx n × QEG.TT.Idx n)),
+      densityForm cd (pull (Pt B) B h) (pull (Pt B) B g) = densityForm cd h g) :
+    ∃ u : ℝ, ∀ k (H : Matrix (QEG.TT.Idx n) (QEG.TT.Idx n) ℝ), Hᵀ = H →
+      symbolQ (c6 cd) k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H := by
+  have hK : HasSymbol (densityForm cd) (Kc (Kd cd)) := by rw [Kc_Kd]; exact density_hasSymbol cd
+  have hKc : Continuous (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_continuous cd
+  have hKb : PolyBounded (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_polyBounded cd
+  exact tensor_pole_natural hFFT hU FlatRealization.Gm_det_ne (c6 cd) (Kd cd) (symbolQ_c6 cd) hsym
+    (densityForm cd) hK hKc hKb hann hinv
