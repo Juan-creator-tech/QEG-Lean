@@ -195,6 +195,33 @@ theorem quadratic_comparison_primitive {F : V → ℝ} (hF : Reversible F) (h2 :
   simp only [map_add, map_neg, LinearMap.add_apply, LinearMap.neg_apply, hBs v u]
   ring
 
+/-- **Clause (d) of the principle: the primitive comparison.** The grade of a response is the
+number of elementary changes it registers; the primitive comparison is a nonzero reversible
+scalar response realized at a grade not exceeded by any nonzero reversible scalar response (the
+first reversible grade of the sequential construction). -/
+def PrimitiveComparison (F : V → ℝ) : Prop :=
+  Reversible F ∧ F ≠ 0 ∧ ∃ k, GradeLE k F ∧
+    ∀ k' (F' : V → ℝ), Reversible F' → GradeLE k' F' → F' ≠ 0 → k ≤ k'
+
+/-- **The primitive comparison has grade two** (derived from (d) and the first reversible
+grade). -/
+theorem primitive_comparison_grade_two [Nontrivial V] {F : V → ℝ} (hF : PrimitiveComparison F) :
+    GradeLE 2 F := by
+  obtain ⟨-, -, k, hk, hmin⟩ := hF
+  obtain ⟨F₂, hr, h2, hne⟩ := exists_reversible_grade_two (V := V)
+  have hle : k ≤ 2 := hmin 2 F₂ hr h2 hne
+  interval_cases k
+  · exact hk.succ.succ
+  · exact hk.succ
+  · exact hk
+
+/-- **Theorem «Quadratic comparison», from clause (d).** -/
+theorem quadratic_comparison_from_d [Nontrivial V] {F : V → ℝ} (hF : PrimitiveComparison F) :
+    (∃ B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, F v = B v v) ∧
+      (∀ t v, F (t • v) = t ^ 2 * F v) ∧
+      ∀ u v, F (u + v) + F (u - v) - 2 * F u - 2 * F v = 0 :=
+  quadratic_comparison_primitive hF.1 (primitive_comparison_grade_two hF)
+
 /-! ## Stage-stability and unit relative normalization -/
 
 /-- **Corollary «Stage-stability», (i).** A return that is an automorphism of the complete data,

@@ -243,35 +243,42 @@ theorem relabelling_naturality (hs : IsOpen s) (hstar : StarConvex ℝ G₀ s) (
   simp only [Function.comp, hnorm, sub_self] at this
   linarith
 
+/-- **The response is natural under relabellings of an unmarked region, from the stage.** In an
+unmarked region every relabelling is an automorphism of the complete data (`hAut`), and the
+response pairing `𝓔(G)[h]` is a recorded scalar of the pair (state, variation), hence invariant
+under the automorphisms (`hobs`, recorded data only). -/
+theorem response_natural_from_stage {H : Type*} [Group H] [MulAction H (C × C)] (S : Stage H)
+    (hAut : S.Aut = ⊤) (𝓔 : C → C →L[ℝ] ℝ) (hobs : InvariantFun S (fun p : C × C => 𝓔 p.1 p.2))
+    (g : H) (Φ : C →L[ℝ] C) (hact : ∀ p : C × C, g • p = (Φ p.1, Φ p.2)) (G h : C) :
+    𝓔 (Φ G) (Φ h) = 𝓔 G h := by
+  have := hobs g (by rw [hAut]; trivial) (G, h)
+  rw [hact] at this
+  exact this
+
 /-! ## Regional mediation and locality -/
 
 section Mediation
 
 variable {X : Type*} [TopologicalSpace X] {M N : Type*}
 
-/-- **Regional mediation**: changing the carrier outside a neighbourhood `U` of `x`, leaving it
-fixed on `U`, does not change the response at `x`. -/
+/-- **Definition «Regional mediation».** For every region `U` and every `x` in it, changing the
+carrier outside `U` while leaving it fixed on `U` does not change the response at `x` (every
+`V ⋐ U` of the paper is covered pointwise). -/
 def RegionalMediation (𝓡 : (X → M) → X → N) : Prop :=
-  ∀ (x : X), ∃ U ∈ 𝓝 x, ∀ G G' : X → M, (∀ y ∈ U, G y = G' y) → 𝓡 G x = 𝓡 G' x
+  ∀ U : Set X, IsOpen U → ∀ x ∈ U, ∀ G G' : X → M, (∀ y ∈ U, G y = G' y) → 𝓡 G x = 𝓡 G' x
 
 /-- A response that depends only on the germ of the carrier at each point. -/
 def GermLocal (𝓡 : (X → M) → X → N) : Prop :=
   ∀ (x : X) (G G' : X → M), (∀ᶠ y in 𝓝 x, G y = G' y) → 𝓡 G x = 𝓡 G' x
 
-/-- **Theorem «Regional mediation as a sufficient locality criterion», germ-locality.** Under
-regional mediation the response depends only on the germ of the carrier. (That a smooth germ-local
-map is locally a finite-order differential operator is the Peetre–Slovák theorem, cited.) -/
-theorem mediation_germ_local {𝓡 : (X → M) → X → N} (h : RegionalMediation 𝓡)
-    (hpatch : ∀ (x : X) (U V : Set X), U ∈ 𝓝 x → V ∈ 𝓝 x → ∀ G G' : X → M,
-      (∀ y ∈ V, G y = G' y) → ∃ G'' : X → M, (∀ y ∈ U, G'' y = G y) ∧ (∀ y ∈ U ∩ V, G'' y = G' y)
-        ∧ 𝓡 G'' x = 𝓡 G' x) :
+/-- **Theorem «Regional mediation as a sufficient locality criterion», germ-locality.** Two
+configurations with the same germ at `x` agree on an open neighbourhood of `x`; regional
+mediation makes the carrier outside it irrelevant at `x`. -/
+theorem mediation_germ_local {𝓡 : (X → M) → X → N} (h : RegionalMediation 𝓡) :
     GermLocal 𝓡 := by
   intro x G G' hGG'
-  obtain ⟨U, hU, hmed⟩ := h x
-  obtain ⟨V, hV, hVeq⟩ := Filter.eventually_iff_exists_mem.mp hGG'
-  obtain ⟨G'', h1, -, h3⟩ := hpatch x U V hU hV G G' hVeq
-  rw [← h3]
-  exact (hmed G'' G h1).symm
+  obtain ⟨U, hUsub, hUo, hxU⟩ := mem_nhds_iff.mp hGG'
+  exact h U hUo x hxU G G' (fun y hy => hUsub hy)
 
 end Mediation
 

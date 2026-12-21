@@ -73,14 +73,38 @@ section Closure
 
 variable {G : Type*} [Group G] {A : Type*} [MulAction G A] [TopologicalSpace A]
 
-/-- **Theorem «Minimal physical closure», part (i).** A primitive unmarked realization lies in a
-level that carries no coupling, since a coupling is a continuous invariant that no recorded datum
-fixes and the principle supplies none. If the rigid level `r` is the only nontrivial level without
-a coupling, the realization lies at `r` and is congruent to one of finitely many representatives. -/
+/-- **Theorem «Minimal physical closure», part (i): the primitive level carries no coupling.**
+A primitive unmarked realization has no supplied datum: the rule that selects it uses only the
+generated structure, which sees the level and not the candidate within it (`hlevel`), and it
+determines the realization up to congruence (`hunique`). If its level carried a coupling `c`, two
+candidates of the level with different values of `c` would both be selected, hence congruent,
+while `c` is invariant: a contradiction. -/
+theorem primitive_no_coupling (gr : A → ℕ) (P : A → Prop) {a : A} (ha : P a)
+    (hlevel : ∀ b, gr b = gr a → P b) (hunique : ∀ b, P b → ∃ g : G, g • a = b) :
+    ¬ CarriesCoupling G (gr ⁻¹' {gr a}) := by
+  rintro ⟨U, hUL, hUo, hUinv, c, -, hcinv, hnl⟩
+  apply hnl
+  intro x hx
+  -- every point of `U` is congruent to `a`, so `c` is constant on `U`
+  have hconst : ∀ y ∈ U, c y = c x := by
+    intro y hy
+    obtain ⟨g, hg⟩ := hunique x (hlevel x (by simpa using hUL hx))
+    obtain ⟨h, hh⟩ := hunique y (hlevel y (by simpa using hUL hy))
+    have haU : a ∈ U := by
+      have := hUinv g⁻¹ x hx; rwa [← hg, inv_smul_smul] at this
+    rw [← hh, ← hg, hcinv h a haU, hcinv g a haU]
+  filter_upwards [hUo.mem_nhds hx] with y hy
+  exact hconst y hy
+
+/-- **Theorem «Minimal physical closure», part (i).** If the rigid level `r` is the only
+nontrivial level without a coupling, the primitive unmarked realization lies at `r` and is
+congruent to one of finitely many representatives. -/
 theorem rigid_level_selected (gr : A → ℕ) (N : Set ℕ) (r : ℕ) (hr : Rigid G (gr ⁻¹' {r}))
     (hothers : ∀ k ∈ N, k ≠ r → CarriesCoupling G (gr ⁻¹' {k})) {a : A} (haN : gr a ∈ N)
-    (hpu : ¬ CarriesCoupling G (gr ⁻¹' {gr a})) :
+    (P : A → Prop) (ha : P a) (hlevel : ∀ b, gr b = gr a → P b)
+    (hunique : ∀ b, P b → ∃ g : G, g • a = b) :
     gr a = r ∧ ∃ s : Finset A, ∃ b ∈ s, a ∈ MulAction.orbit G b := by
+  have hpu := primitive_no_coupling gr P ha hlevel hunique
   have hgr : gr a = r := by
     by_contra hne
     exact hpu (hothers _ haN hne)

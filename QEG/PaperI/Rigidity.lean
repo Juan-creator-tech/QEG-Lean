@@ -140,18 +140,43 @@ theorem quartic_coupling :
     have hden : 0 < 27 * (γ ^ 2 + 12) ^ 3 := by positivity
     exact (div_pos hnum hden).ne' this
 
+/-- The binary form with coefficient vector `v` indexed by the monomials (multisets of indices of
+size `r`): `P_v(x) = Σ_m v_m ∏_{i∈m} x_i`. -/
+def symPoly {n r : ℕ} (v : Sym (Fin n) r → ℝ) (x : Fin n → ℝ) : ℝ :=
+  ∑ m : Sym (Fin n) r, v m * ((m : Multiset (Fin n)).map x).prod
+
 /-- **Lemma «Moduli rigidity», (ii), general case** (Sard's theorem and Rosenlicht's theorem,
-cited): for `n ≥ 2` and even `r ≥ 4`, when `n² < C(n+r−1, r)`, every `GL(V)`-orbit in `Sym^r V*`
-has measure zero, the level is a union of uncountably many orbits, and a nonconstant invariant
-rational function exists, continuous and nowhere locally constant where regular. -/
+cited): when `n² < C(n+r−1, r) = dim Sym^r V*`, there is a rational function of the coefficients,
+continuous and nowhere locally constant on a nonempty open set of forms, invariant under every
+change of chart `P ↦ P ∘ g`, `g ∈ GL(V)`. -/
 def Cited.RosenlichtCoupling : Prop :=
   ∀ n r : ℕ, 2 ≤ n → 4 ≤ r → n ^ 2 < (n + r - 1).choose r →
-    ∃ (c : (Fin ((n + r - 1).choose r) → ℝ) → ℝ) (U : Set (Fin ((n + r - 1).choose r) → ℝ)),
-      IsOpen U ∧ U.Nonempty ∧ ContinuousOn c U ∧ ∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v
+    ∃ (c : (Sym (Fin n) r → ℝ) → ℝ) (U : Set (Sym (Fin n) r → ℝ)),
+      IsOpen U ∧ U.Nonempty ∧ ContinuousOn c U ∧ (∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v) ∧
+      ∀ g : Matrix (Fin n) (Fin n) ℝ, g.det ≠ 0 → ∀ v ∈ U, ∀ w ∈ U,
+        (∀ x : Fin n → ℝ, symPoly w x = symPoly v (g.mulVec x)) → c w = c v
 
 /-- The dimension inequality for the quartic level. -/
 theorem quartic_level_dimension (n : ℕ) (hn : 2 ≤ n) : n ^ 2 < (n + 4 - 1).choose 4 := by
   have := QEG.quartic_dim_gt n hn
   simpa using this
+
+/-- **The dimension inequality at every grade `r ≥ 4`**: `C(n+r−1, r)` increases with `r`. -/
+theorem level_dimension (n r : ℕ) (hn : 2 ≤ n) (hr : 4 ≤ r) : n ^ 2 < (n + r - 1).choose r := by
+  induction r, hr using Nat.le_induction with
+  | base => exact quartic_level_dimension n hn
+  | succ r hr ih =>
+    have e : n + (r + 1) - 1 = (n + r - 1) + 1 := by omega
+    rw [e, Nat.choose_succ_succ]
+    omega
+
+/-- **Every grade `r ≥ 4` carries a coupling** (Rosenlicht, consumed): a continuous invariant of
+the forms of degree `r`, nowhere locally constant on a nonempty open set. -/
+theorem grade_coupling (hR : Cited.RosenlichtCoupling) (n r : ℕ) (hn : 2 ≤ n) (hr : 4 ≤ r) :
+    ∃ (c : (Sym (Fin n) r → ℝ) → ℝ) (U : Set (Sym (Fin n) r → ℝ)),
+      IsOpen U ∧ U.Nonempty ∧ ContinuousOn c U ∧ (∀ v ∈ U, ¬ ∀ᶠ w in 𝓝 v, c w = c v) ∧
+      ∀ g : Matrix (Fin n) (Fin n) ℝ, g.det ≠ 0 → ∀ v ∈ U, ∀ w ∈ U,
+        (∀ x : Fin n → ℝ, symPoly w x = symPoly v (g.mulVec x)) → c w = c v :=
+  hR n r hn hr (level_dimension n r hn hr)
 
 end QEG.PaperI

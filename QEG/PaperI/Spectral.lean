@@ -94,38 +94,158 @@ def Cited.ConstantCoefficientDimension : Prop :=
       p.coeff i * iteratedDeriv i u s) = 0) ↔ u ∈ Submodule.span ℝ (Set.range B)
 
 /-- **History data of a symbol with zeros `z_j` of multiplicities `m_j`**: with the classical
-dimension theorem, the homogeneous history data have dimension `2 Σ m_j`. -/
+dimension theorem, the smooth solutions of the history equation `∏ (∂² + z_j)^{m_j} u = 0` form the
+span of `2 Σ m_j` linearly independent histories. -/
 theorem history_data_count (hODE : Cited.ConstantCoefficientDimension) {ι : Type*}
     (s : Finset ι) (z : ι → ℝ) (m : ι → ℕ) :
-    ∃ B : Fin (2 * ∑ j ∈ s, m j) → ℝ → ℝ, LinearIndependent ℝ B := by
-  have hp : (∏ j ∈ s, (X ^ 2 + C (z j)) ^ m j) ≠ 0 :=
+    let p := ∏ j ∈ s, (X ^ 2 + C (z j)) ^ m j
+    ∃ B : Fin (2 * ∑ j ∈ s, m j) → ℝ → ℝ, LinearIndependent ℝ B ∧
+      ∀ u : ℝ → ℝ, (ContDiff ℝ ⊤ u ∧ ∀ t, (∑ i ∈ Finset.range (p.natDegree + 1),
+        p.coeff i * iteratedDeriv i u t) = 0) ↔ u ∈ Submodule.span ℝ (Set.range B) := by
+  intro p
+  have hp : p ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun j _ => pow_ne_zero _ (X_pow_add_C_ne_zero (by norm_num) _)
-  obtain ⟨B, hB, -⟩ := hODE _ hp
-  have hd := history_degree s z m
-  exact ⟨fun i => B (Fin.cast hd.symm i), hB.comp _ (Fin.cast_injective _)⟩
+  obtain ⟨B, hB, hsol⟩ := hODE _ hp
+  have hd : p.natDegree = 2 * ∑ j ∈ s, m j := history_degree s z m
+  refine ⟨fun i => B (Fin.cast hd.symm i), hB.comp _ (Fin.cast_injective _), fun u => ?_⟩
+  rw [hsol u]
+  have hsurj : Function.Surjective (Fin.cast hd.symm) := fun i => ⟨Fin.cast hd i, by simp⟩
+  have : Set.range (fun i => B (Fin.cast hd.symm i)) = Set.range B :=
+    Function.Surjective.range_comp hsurj B
+  rw [this]
 
 /-! ## Minimal spectral closure -/
 
-/-- The pole-content grading: a candidate symbol with pole content `ν`; level `j` is closed when it
-carries the one history the propagating operation generates (`j ≥ 1`), and above a closed level
-each further unit of pole content adds two independent history data (zeros count). -/
-def poleGraded {A : Type*} (ν : A → ℕ) : Graded A where
-  gr := ν
-  closed j := 1 ≤ j
-  freeOver a j := 2 * j < 2 * ν a
-  factor j k _ hjk a ha := by rw [ha]; omega
+/-- The one-pole history operator `u ↦ ü + z u`. -/
+noncomputable def poleOp (z : ℝ) (u : ℝ → ℝ) : ℝ → ℝ := fun s => deriv (deriv u) s + z * u s
+
+/-- The history operator of a list of zeros `∏ (∂² + z_i)`. -/
+noncomputable def histOp (zs : List ℝ) (u : ℝ → ℝ) : ℝ → ℝ := zs.foldr poleOp u
+
+theorem deriv_cos_mul (k r : ℝ) :
+    deriv (fun s => k * Real.cos (r * s)) = fun s => -(k * r) * Real.sin (r * s) := by
+  funext s
+  have := (((hasDerivAt_id s).const_mul r).cos).const_mul k
+  simp only [id, mul_one] at this
+  rw [this.deriv]; ring
+
+theorem deriv_sin_mul (k r : ℝ) :
+    deriv (fun s => k * Real.sin (r * s)) = fun s => (k * r) * Real.cos (r * s) := by
+  funext s
+  have := (((hasDerivAt_id s).const_mul r).sin).const_mul k
+  simp only [id, mul_one] at this
+  rw [this.deriv]; ring
+
+/-- A pole operator acts on the oscillation `k cos(r s)` by the factor `z − r²`. -/
+theorem poleOp_cos (z k r : ℝ) :
+    poleOp z (fun s => k * Real.cos (r * s)) = fun s => (k * (z - r ^ 2)) * Real.cos (r * s) := by
+  funext s
+  simp only [poleOp, deriv_cos_mul]
+  have : deriv (fun s => -(k * r) * Real.sin (r * s)) = fun s => (-(k * r) * r) * Real.cos (r * s) :=
+    deriv_sin_mul _ r
+  rw [this]; ring
+
+/-- The history operator of `zs` acts on `cos(r s)` by `∏ (z − r²)`. -/
+theorem histOp_cos (zs : List ℝ) (r : ℝ) :
+    histOp zs (fun s => Real.cos (r * s)) =
+      fun s => (zs.map (fun z => z - r ^ 2)).prod * Real.cos (r * s) := by
+  induction zs with
+  | nil => funext s; simp [histOp]
+  | cons z zs ih =>
+    have e : histOp (z :: zs) (fun s => Real.cos (r * s)) =
+        poleOp z (histOp zs (fun s => Real.cos (r * s))) := rfl
+    rw [e, ih, poleOp_cos]
+    funext s; simp only [List.map_cons, List.prod_cons]; ring
+
+/-- The empty history operator is the identity. -/
+theorem histOp_nil (u : ℝ → ℝ) : histOp [] u = u := rfl
+
+/-- Candidate primitive symbols: finitely many simple positive zeros. -/
+def PoleCand : Type := {zs : List ℝ // zs.Nodup ∧ ∀ z ∈ zs, 0 < z}
+
+/-- **The pole-count grading, derived.** Level `j` is closed when some candidate with `j` zeros
+carries a nontrivial homogeneous history (the propagating operation requires one); a candidate
+`a` is a level-`j` subresponse with free coordinates when it carries a history that its first
+`j` zeros do not carry. -/
+noncomputable def poleGrading : Graded PoleCand where
+  gr a := a.1.length
+  closed j := ∃ a : PoleCand, a.1.length = j ∧ ∃ u : ℝ → ℝ, u ≠ 0 ∧ histOp a.1 u = 0
+  freeOver a j := ∃ u : ℝ → ℝ, histOp a.1 u = 0 ∧ histOp (a.1.take j) u ≠ 0
+  factor j k _ hjk a ha := by
+    obtain ⟨zs, hnd, hpos⟩ := a
+    simp only at ha ⊢
+    -- the history `cos(√z s)` of the zero `z = zs[j]`, not among the first `j` zeros
+    have hj : j < zs.length := by omega
+    set z := zs.get ⟨j, hj⟩
+    refine ⟨fun s => Real.cos (Real.sqrt z * s), ?_, ?_⟩
+    · rw [histOp_cos]
+      have hz : 0 < z := hpos z (List.get_mem _ _)
+      have hmem : z ∈ zs := List.get_mem _ _
+      have : (zs.map fun w => w - Real.sqrt z ^ 2).prod = 0 := by
+        rw [List.prod_eq_zero_iff]
+        exact List.mem_map.mpr ⟨z, hmem, by rw [Real.sq_sqrt hz.le, sub_self]⟩
+      funext s; simp [this]
+    · rw [histOp_cos]
+      have hz : 0 < z := hpos z (List.get_mem _ _)
+      have hprod : ((zs.take j).map fun w => w - Real.sqrt z ^ 2).prod ≠ 0 := by
+        rw [Ne, List.prod_eq_zero_iff]
+        rintro hmem
+        obtain ⟨w, hw, hw0⟩ := List.mem_map.mp hmem
+        rw [Real.sq_sqrt hz.le, sub_eq_zero] at hw0
+        subst hw0
+        -- `zs[j]` occurs among the first `j` entries: impossible for a list without repetition
+        obtain ⟨i, hi, hiw⟩ := List.getElem_of_mem hw
+        rw [List.length_take] at hi
+        have hi' : i < j := lt_of_lt_of_le hi (min_le_left _ _)
+        have heq : zs[i] = zs[j] := by
+          simpa [List.getElem_take, z] using hiw
+        have := (List.Nodup.getElem_inj_iff hnd).mp heq
+        omega
+      intro h0
+      have := congrFun h0 0
+      simp only [mul_zero, Real.cos_zero, mul_one, Pi.zero_apply] at this
+      exact hprod this
+
+/-- **Level `j` is closed exactly when `j ≥ 1`** (derived: a candidate with no zero carries only
+the zero history; one positive zero carries `cos(√z s)`). -/
+theorem poleGrading_closed_iff (j : ℕ) : poleGrading.closed j ↔ 1 ≤ j := by
+  constructor
+  · rintro ⟨⟨zs, hnd, hpos⟩, hlen, u, hu, hh⟩
+    by_contra hj
+    have : zs = [] := List.eq_nil_of_length_eq_zero (by simp at hlen; omega)
+    subst this
+    exact hu (by simpa [histOp_nil] using hh)
+  · intro hj
+    let zs : List ℝ := List.map (fun i : ℕ => (i : ℝ) + 1) (List.range j)
+    have hnd : zs.Nodup := (List.nodup_range).map (fun a b h => by
+      have : (a : ℝ) = b := by linarith
+      exact_mod_cast this)
+    have hpos : ∀ z ∈ zs, 0 < z := by
+      intro z hz
+      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hz
+      have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+      linarith
+    refine ⟨⟨zs, hnd, hpos⟩, by simp [zs], fun s => Real.cos (1 * s), ?_, ?_⟩
+    · intro h0
+      have := congrFun h0 0
+      simp at this
+    · rw [histOp_cos]
+      have hmem : (1 : ℝ) ∈ zs := List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), by norm_num⟩
+      have : (zs.map fun w => w - (1 : ℝ) ^ 2).prod = 0 :=
+        List.prod_eq_zero_iff.mpr (List.mem_map.mpr ⟨1, hmem, by norm_num⟩)
+      funext s; rw [this, zero_mul]; rfl
 
 /-- **Theorem «Minimal spectral closure».** The primitive unmarked realization of the propagating
-block has pole content one: one simple pole pair. -/
-theorem minimal_spectral_closure {A : Type*} (ν : A → ℕ) {a : A}
-    (ha : (poleGraded ν).PrimitiveUnmarked a) : ν a = 1 := by
+block has exactly one simple pole pair. -/
+theorem minimal_spectral_closure {a : PoleCand} (ha : poleGrading.PrimitiveUnmarked a) :
+    a.1.length = 1 := by
   classical
-  have h := first_closed_level (poleGraded ν) ⟨1, one_pos, le_rfl⟩ ha
-  have h1 : Nat.find (p := fun j => 0 < j ∧ (poleGraded ν).closed j) ⟨1, one_pos, le_rfl⟩ = 1 := by
+  have hne : ∃ j, 0 < j ∧ poleGrading.closed j := ⟨1, one_pos, (poleGrading_closed_iff 1).mpr le_rfl⟩
+  have h := first_closed_level poleGrading hne ha
+  have h1 : Nat.find (p := fun j => 0 < j ∧ poleGrading.closed j) hne = 1 := by
     apply le_antisymm
-    · exact Nat.find_min' _ ⟨one_pos, le_rfl⟩
-    · exact (Nat.find_spec (p := fun j => 0 < j ∧ (poleGraded ν).closed j)
-        ⟨1, one_pos, le_rfl⟩).1
+    · exact Nat.find_min' _ ⟨one_pos, (poleGrading_closed_iff 1).mpr le_rfl⟩
+    · exact (Nat.find_spec (p := fun j => 0 < j ∧ poleGrading.closed j) hne).1
   exact h.trans h1
 
 /-- **The ratio of two zeros is a coupling.** The history coordinate is fixed up to a positive
