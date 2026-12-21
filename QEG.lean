@@ -373,5 +373,13 @@ public import QEG.PaperV.RecordAmplitude
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 public import QEG.PaperV.HypothesisClosure
+public import QEG.PaperI.Principle
+public import QEG.PaperI.HistoryReturn
+public import QEG.PaperI.StaticReturn
+public import QEG.PaperI.Closure
+public import QEG.PaperI.Comparison
+public import QEG.PaperI.Rigidity
+public import QEG.PaperI.Geometry
+public import QEG.PaperI.Reciprocity
 
 @[expose] public section
