@@ -310,8 +310,8 @@ theorem unification_master :
     -- Lorentz invariance of the selected quadratic form, and its Maxwell coefficient is nonzero
     -- because the phase block is the carrier form, `κ ≠ 0` times a nonzero reference block; the
     -- mixed blocks vanish; the metric configurations are symmetric tensors and the metric block is
-    -- read off the metric action, a constant plus `κ` times the quadratic Einstein–Hilbert action of
-    -- the density selected in clause 15, whose coefficients are Fierz–Pauli, so its kernel is the
+    -- read off the metric action about the background, a constant plus `κ` times the quadratic
+    -- Einstein–Hilbert action of the perturbation, for the density selected in clause 15, whose coefficients are Fierz–Pauli, so its kernel is the
     -- Fierz–Pauli kernel (derived, not assumed); the phase block is the Maxwell symbol
     (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : Joint.SymT → ℝ) (S₂ : Joint.SymT → (Fin 4 → ℝ) → ℝ),
       (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
@@ -322,8 +322,8 @@ theorem unification_master :
       (∀ v, S₂ G v = quad q (coords (Joint.wedge k₀ v))) →
       ∀ (κ : ℝ), κ ≠ 0 → ∀ (Kph : (Fin 4 → ℝ) → ℝ), (∃ v, Kph v ≠ 0) →
       (∀ v, S₂ G v = κ * Kph v) → ∀ c₀ : ℝ,
-      (∀ G' : Joint.SymT, S₀ G' = c₀ + κ *
-        QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of G'.1)) →
+      (∀ h : Joint.SymT, S₀ (G + h) = c₀ + κ *
+        QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of h.1)) →
       (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
       ∀ {B : Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
       Joint.IsHessian (Joint.totalAction S₀ S₂) (G, 0) B →

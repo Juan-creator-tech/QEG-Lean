@@ -3085,3 +3085,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.Gravity.FastGapBL.poincare_from_bl
 #print axioms QEG.Gravity.FastGapBL.fast_gap
 #print axioms QEG.Principle.eta_carrier_BL
+#print axioms QEG.Gravity.FastPotential.quartic_lower_strong
+#print axioms QEG.Gravity.FastPotential.hess_nonneg
+#print axioms QEG.Gravity.FastPotential.line_convex
+#print axioms QEG.Gravity.FastPotential.cellQ_convex
+#print axioms QEG.Gravity.FastPotential.H4_convex
+#print axioms QEG.Principle.H4_convex_window
+#print axioms QEG.Gravity.FastGapBL.hessian_lower
+#print axioms QEG.Gravity.FastGapBL.diag_lower
+#print axioms QEG.Gravity.FastPotential.Dc_eq
+#print axioms QEG.Unification.Joint.einsteinQuad_eq_polar

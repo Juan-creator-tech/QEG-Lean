@@ -217,7 +217,7 @@ theorem eta_carrier_fast {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- **`η_b < 10⁻¹⁹` at the carrier point, with the gap of the fast operator derived.** The fast
 operator above `ψ₀` is `T = H_f' - E₀`; its gap `Δ_f = 1` on the complement of `ψ₀` follows from
 Brascamp–Lieb in the ground-state representation, with the Hessian `W + ∇²v`, `W` the diagonal of
-the fast frequencies (all at least `1`) and `v` convex (`FastGapBL.fast_gap`). -/
+the same fast frequencies `ω ≥ 1` that enter the harmonic part, and `v` convex (`FastGapBL.fast_gap`). -/
 theorem eta_carrier_BL {E : Type*} [AddCommGroup E] [Module ℝ E]
     (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * gammaQEG)
     (hl1 : lam 1 0 = 6 * gammaQEG) (hl2 : lam 2 0 = gammaQEG) (κp κm β : ℕ → ℝ)
@@ -246,26 +246,52 @@ theorem eta_carrier_BL {E : Type*} [AddCommGroup E] [Module ℝ E]
     (hef0 : ∀ j, 0 ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
     (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + s4) (hE0 : 0 ≤ E₀)
     (hN : ∀ z, 0 ≤ Nf z z)
-    -- ground-state representation and Brascamp–Lieb on the complement `R` of `ψ₀`
-    {m : Type*} [Fintype m] [DecidableEq m] {Ωg : Type*} [MeasurableSpace Ωg]
-    (μg : E → Measure Ωg) (g : E → Ωg → m → ℝ) (wf : m → ℝ) (hwf : ∀ i, 1 ≤ wf i)
-    (Hv : E → Ωg → Matrix m m ℝ) (hHv : ∀ y o v, 0 ≤ v ⬝ᵥ (Hv y o *ᵥ v))
-    (hdir : ∀ y ∈ R, H y y - E₀ * Nf y y = 1 / 2 * ∫ o, g y o ⬝ᵥ g y o ∂μg y)
-    (hBL : ∀ y ∈ R, Nf y y ≤
-      ∫ o, g y o ⬝ᵥ ((2 • (Matrix.diagonal wf + Hv y o))⁻¹ *ᵥ g y o) ∂μg y)
-    (hg1 : ∀ y, Integrable
-      (fun o => g y o ⬝ᵥ ((2 • (Matrix.diagonal wf + Hv y o))⁻¹ *ᵥ g y o)) (μg y))
-    (hg2 : ∀ y, Integrable (fun o => g y o ⬝ᵥ g y o) (μg y))
+    -- ground-state representation in `μg = ψ₀²` and Brascamp–Lieb on the complement `R` of `ψ₀`;
+    -- the Hessian of `-log ψ₀` is the diagonal of the same fast frequencies `ω` plus `∇²v ≥ 0`
+    {Ωg : Type*} [MeasurableSpace Ωg] (μg : Measure Ωg) (g : E → Ωg → (Fin 8 × Fin 6) → ℝ)
+    (Hv : Ωg → Matrix (Fin 8 × Fin 6) (Fin 8 × Fin 6) ℝ) (hHv : ∀ o v, 0 ≤ v ⬝ᵥ (Hv o *ᵥ v))
+    (hdir : ∀ y ∈ R, H y y - E₀ * Nf y y = 1 / 2 * ∫ o, g y o ⬝ᵥ g y o ∂μg)
+    (hBL : ∀ y ∈ R, Nf y y ≤ ∫ o, g y o ⬝ᵥ
+      ((2 • (Matrix.diagonal (fun p : Fin 8 × Fin 6 => ω p.1 p.2) + Hv o))⁻¹ *ᵥ g y o) ∂μg)
+    (hg1 : ∀ y, Integrable (fun o => g y o ⬝ᵥ
+      ((2 • (Matrix.diagonal (fun p : Fin 8 × Fin 6 => ω p.1 p.2) + Hv o))⁻¹ *ᵥ g y o)) μg)
+    (hg2 : ∀ y, Integrable (fun o => g y o ⬝ᵥ g y o) μg)
     (x : Win (Fin 6) → E) (hx : ∀ k, x k ∈ R) :
     ∃ η, η < 1 / 10 ^ 19 ∧
       |∑ i, tform (Real.sqrt (Mixing.U2 1 64 (κm n)) • winMat (ladK i)) (F₁ i) x +
         ∑ p, tform (Mixing.U2 1 64 (κm n) • winMat (pairK (pr p))) (F₂ p) x| ≤
         η * tform 1 (H - E₀ • Nf) x := by
-  have hgap := FastGapBL.fast_gap H Nf R E₀ one_pos μg g (Matrix.diagonal wf)
-    (FastGapBL.diag_lower wf hwf) Hv hHv hdir hBL hg1 hg2
+  have hgap := FastGapBL.fast_gap H Nf R E₀ one_pos μg g
+    (Matrix.diagonal (fun p : Fin 8 × Fin 6 => ω p.1 p.2))
+    (FastGapBL.diag_lower _ (fun p => hω p.1 p.2)) Hv hHv hdir hBL hg1 hg2
   exact eta_carrier_fast lam hl0 hl1 hl2 κp κm β hκp hκm hβ n hwin pr μ yω Kin hKin ω hω F₁ F₂
     H (H - E₀ • Nf) Nf R hH hF₁ hF₂ hiF hiP hi0 hiN hiV hiH sf ef hsf0 hsf hef0 hef hs4 hvar hE0
     (by norm_num) le_rfl hN (fun z _ => by simp)
     (fun z hz => by have := hgap z hz; simpa using this) x hx
+
+/-- **Convexity of the quartic potential of step `n` on the whole scale window.** Each coupling
+lies in `[λ_i(0)/2, (11/10) λ_i(0)]` with `λ(0) = γ₄(9, 6, 1)`, so `λ₂² ≤ (6.6γ₄)² < 54γ₄² ≤ 24λ₁λ₃`,
+and `H₄` is convex (`FastPotential.H4_convex`). This is the convexity that Lemma S-dressed (a) feeds
+into Feynman–Kac and Prékopa; it holds on the whole window, not only near the ray. -/
+theorem H4_convex_window (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * gammaQEG)
+    (hl1 : lam 1 0 = 6 * gammaQEG) (hl2 : lam 2 0 = gammaQEG) (n : ℕ)
+    (hwin : ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) :
+    ConvexOn ℝ Set.univ (FastPotential.H4 (fun i => lam i n)) := by
+  have hγ := gammaQEG_pos
+  have w0 := hwin 0; have w1 := hwin 1; have w2 := hwin 2
+  rw [hl0] at w0; rw [hl1] at w1; rw [hl2] at w2
+  apply FastPotential.H4_convex
+  · show 0 ≤ lam 0 n; linarith
+  · show 0 ≤ lam 1 n; linarith
+  · show 0 ≤ lam 2 n; linarith
+  · show lam 1 n ^ 2 ≤ 24 * lam 0 n * lam 2 n
+    have hB : lam 1 n ≤ 66 / 10 * gammaQEG := by linarith
+    have hB0 : 0 ≤ lam 1 n := by linarith
+    have hA : 9 / 2 * gammaQEG ≤ lam 0 n := by linarith
+    have hC : gammaQEG / 2 ≤ lam 2 n := by linarith
+    have h1 : lam 1 n ^ 2 ≤ (66 / 10 * gammaQEG) ^ 2 := pow_le_pow_left₀ hB0 hB 2
+    have h2 : 24 * (9 / 2 * gammaQEG) * (gammaQEG / 2) ≤ 24 * lam 0 n * lam 2 n := by
+      have := mul_le_mul hA hC (by positivity) (by linarith); nlinarith
+    nlinarith
 
 end QEG.Principle

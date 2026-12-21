@@ -77,22 +77,23 @@ theorem hessian_lower (W V : Matrix n n ℝ) {Δ : ℝ} (hW : ∀ v, Δ * (v ⬝
     (hV : ∀ v, 0 ≤ v ⬝ᵥ (V *ᵥ v)) (v : n → ℝ) : Δ * (v ⬝ᵥ v) ≤ v ⬝ᵥ ((W + V) *ᵥ v) := by
   rw [Matrix.add_mulVec, dotProduct_add]; linarith [hW v, hV v]
 
-/-- **Gap of the dressed fast operator.** For every fast state `y` in the complement `R` of `ψ₀`,
-written in the ground-state representation with gradient field `g_y` in the measure `μ_y = ψ₀²`,
-Hessian `∇²φ = W + ∇²v_y` with `W ≥ Δ_f` and `∇²v ≥ 0`, and Brascamp–Lieb for that measure:
-`⟨y, H_f' y⟩ ≥ (E₀ + Δ_f) |y|²`. -/
+/-- **Gap of the dressed fast operator.** In the ground-state representation every fast state `y`
+in the complement `R` of `ψ₀` is `h_y ψ₀`, with gradient field `g_y = ∇h_y`, in the fixed measure
+`μ = ψ₀²`; the Hessian of `φ = -log ψ₀` is `W + ∇²v` with `W ≥ Δ_f` and `∇²v ≥ 0` (convexity of `v`,
+Lemma S-dressed (a)). The Brascamp–Lieb inequality for `μ` (cited) bounds `|y|² = Var_μ(h_y)`, and
+`⟨y, H_f' y⟩ ≥ (E₀ + Δ_f) |y|²` follows. -/
 theorem fast_gap {E : Type*} [AddCommGroup E] [Module ℝ E] (Hp Nf : LinearMap.BilinForm ℝ E)
-    (R : Set E) (E₀ : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) {Ω : Type*} [MeasurableSpace Ω] (μ : E → Measure Ω)
+    (R : Set E) (E₀ : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (g : E → Ω → n → ℝ) (W : Matrix n n ℝ) (hW : ∀ v, Δ * (v ⬝ᵥ v) ≤ v ⬝ᵥ (W *ᵥ v))
-    (Hv : E → Ω → Matrix n n ℝ) (hHv : ∀ y ω v, 0 ≤ v ⬝ᵥ (Hv y ω *ᵥ v))
-    (hdir : ∀ y ∈ R, Hp y y - E₀ * Nf y y = 1 / 2 * ∫ ω, g y ω ⬝ᵥ g y ω ∂μ y)
-    (hBL : ∀ y ∈ R, Nf y y ≤ ∫ ω, g y ω ⬝ᵥ ((2 • (W + Hv y ω))⁻¹ *ᵥ g y ω) ∂μ y)
-    (hi1 : ∀ y, Integrable (fun ω => g y ω ⬝ᵥ ((2 • (W + Hv y ω))⁻¹ *ᵥ g y ω)) (μ y))
-    (hi2 : ∀ y, Integrable (fun ω => g y ω ⬝ᵥ g y ω) (μ y)) :
+    (Hv : Ω → Matrix n n ℝ) (hHv : ∀ ω v, 0 ≤ v ⬝ᵥ (Hv ω *ᵥ v))
+    (hdir : ∀ y ∈ R, Hp y y - E₀ * Nf y y = 1 / 2 * ∫ ω, g y ω ⬝ᵥ g y ω ∂μ)
+    (hBL : ∀ y ∈ R, Nf y y ≤ ∫ ω, g y ω ⬝ᵥ ((2 • (W + Hv ω))⁻¹ *ᵥ g y ω) ∂μ)
+    (hi1 : ∀ y, Integrable (fun ω => g y ω ⬝ᵥ ((2 • (W + Hv ω))⁻¹ *ᵥ g y ω)) μ)
+    (hi2 : ∀ y, Integrable (fun ω => g y ω ⬝ᵥ g y ω) μ) :
     ∀ y ∈ R, Δ * Nf y y ≤ Hp y y - E₀ * Nf y y := by
   intro y hy
-  have := poincare_from_bl (μ y) (g y) (fun ω => W + Hv y ω) hΔ
-    (fun ω v => hessian_lower W (Hv y ω) hW (hHv y ω) v) (Nf y y) (hBL y hy) (hi1 y) (hi2 y)
+  have := poincare_from_bl μ (g y) (fun ω => W + Hv ω) hΔ
+    (fun ω v => hessian_lower W (Hv ω) hW (hHv ω) v) (Nf y y) (hBL y hy) (hi1 y) (hi2 y)
   rw [hdir y hy]
   have hpos : 0 < 2 * Δ := by positivity
   rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ hpos] at this

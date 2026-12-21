@@ -121,6 +121,9 @@ In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last sta
 | 2.09.0 | `hF₁`, `hF₂` (fast form bounds, Lemma S-dressed (e)) | `eta_carrier_window` | derived from the Schrödinger form of `H_f'` (kinetic part plus expectations of the harmonic and quartic potentials): `form_bound_e`, `quartic_lower_window`, `harmonic_lower`, `Fpair_pointwise` (`fast_forms_derived`, `eta_carrier_fast`) |
 | 2.10.0 | `hmetric` (metric block = κ × polarization of the Einstein action, imposed on the Hessian) | `radiative_joint_einstein` | read off the metric action: `S₀ = c₀ + κ·einsteinQuad`, whose second variation is computed (`quad_action_secondVar`, `radiative_joint_action`, master clause 23) |
 | 2.10.0 | `hgapz` (gap of `H_f' - E₀` on the complement of `ψ₀`, Lemma S-dressed (b)) | `eta_carrier_fast` | Brascamp–Lieb (cited) in the ground-state representation, Hessian `W + ∇²v ≥ W ≥ 1` (`inv_quad_le`, `poincare_from_bl`, `hessian_lower`, `diag_lower`, `fast_gap`, `eta_carrier_BL`) |
+| 2.11.0 | convexity of `v` behind `hHv`: its QEG input, the convexity of `H₄⁽⁰⁾` | `eta_carrier_BL` | derived on the whole scale window from `λ₂² ≤ 24λ₁λ₃` by the Hessian form along every line (`hess_nonneg`, `line_convex`, `cellQ_convex`, `H4_convex`, `H4_convex_window`); Feynman–Kac and Prékopa stay cited |
+| 2.11.0 | audit v2.10: metric action centred at `0`, not at the background; state-dependent `μ`, `Hv`; duplicated frequencies `ω`, `wf` | `radiative_joint_action`, `fast_gap`, `eta_carrier_BL` | `S₀(G + h) = c₀ + κ·E(h)`; fixed `μ = ψ₀²` and `∇²v`; one frequency field `ω` for the harmonic part and the Hessian `W` |
+| 2.11.0 | normalization of `H₄⁽⁰⁾` (×4 between eq. (Svertex) and l.166 of the CJP supplement) | `quartic_lower` | `quartic_lower_strong`: `κ⁻F₀ ≤ ¼H₄`, so the bound holds for both readings |
 
 ## Correction (v2.05.0): invariance on the field strengths
 

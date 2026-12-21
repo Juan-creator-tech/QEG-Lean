@@ -1377,3 +1377,11 @@ Gravity–electromagnetism paper, Theorem 4.3: the metric block is read off the 
 Quantum-gravity supplement, Lemma S-dressed (b): the gap of the dressed fast operator from
 Brascamp–Lieb in the ground-state representation (`FastGapBL.fast_gap`), composed into the bound on
 `η_b` (`eta_carrier_BL`).
+
+## v2.11.0
+
+Quantum-gravity supplement, Lemma S-dressed (a): the quartic fast potential is convex on the whole
+scale window (`H4_convex_window`), by the Hessian form along lines (`hess_nonneg`), which needs only
+`λ₂² ≤ 24λ₁λ₃`. Lemma (b) uses one measure `ψ₀²` and one Hessian `W + ∇²v`, with `W` the diagonal of
+the fast frequencies of the harmonic part. Gravity–electromagnetism paper, Theorem 4.3: the metric
+action is expanded about the background, `S₀(G + h) = c₀ + κ·E(h)`.

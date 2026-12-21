@@ -229,3 +229,9 @@ the structure `GenCoeff`.
   (`quad_action_secondVar`) → Fierz–Pauli kernel (`radiative_joint_action`, master clause 23).
 - Log-concave `ψ₀` (Lemma (a), cited Prékopa/Feynman–Kac) → Hessian `≥ W ≥ 1` → Brascamp–Lieb (cited)
   → Poincaré (`poincare_from_bl`) → gap `Δ_f = 1` (`fast_gap`) → `η_b < 10⁻¹⁹` (`eta_carrier_BL`).
+
+## v2.11.0
+
+- Scale window → `λ₂² ≤ 24λ₁λ₃` → Hessian form of each cell quartic nonnegative (`hess_nonneg`) →
+  `H₄` convex (`H4_convex_window`) → [Feynman–Kac, Prékopa, cited] → `ψ₀/Ω_f` log-concave → `∇²v ≥ 0`
+  → gap (`fast_gap`).
