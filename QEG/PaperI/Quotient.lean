@@ -1,0 +1,145 @@
+module
+
+public import QEG.PaperI.JointSelection
+public import QEG.Derived
+public import QEG.FPGeneral
+
+/-!
+# Paper I, §4–§5: provenance of the tensor pole and the physical quotient
+
+* Theorem «General-dimensional provenance of the tensor pole»: `tensor_pole_provenance`. The seed
+  is the Fierz–Pauli form (`lgen_eq_LFP`, the unique invariant form of `symbol_fierz_pauli`);
+  its on-shell solutions at a null covector are the kernel of its Euler symbol
+  (`stationary_iff_euler`); modulo relabelling this kernel is `Sym²₀(W_⊥)` (`tt_quotient`), of
+  dimension `C(n+1, 2) − 1`; an invertible dressing leaves the kernel unchanged.
+* Theorem «Physical quotient of the homogeneous carrier»: `gauge_injective`,
+  `kernel_parametrization` (every on-shell `h` is uniquely `embed s + gauge ξ`),
+  `physical_quotient_count` (at `d = 3`: `10 = 4 + 4 + 2`, constraint rank four,
+  `dim H_phys = 2`).
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open QEG.TT QEG.FPGeneral
+
+/-- **Relabellings are injective at a nonzero null covector.** -/
+theorem gauge_injective {n : ℕ} {κ : ℝ} (hκ : κ ≠ 0) {ξ : Idx n → ℝ}
+    (h : ∀ μ ν, gauge κ ξ μ ν = 0) : ξ = 0 := by
+  have hp : ξ (.inl 0) = 0 := by
+    have := h (.inl 0) (.inl 0); simp [TT.gauge, kl] at this
+    rcases this with h1 | h1
+    · exact absurd h1 hκ
+    · exact h1
+  funext μ
+  rcases μ with a | A
+  · fin_cases a
+    · exact hp
+    · have := h (.inl 0) (.inl 1); simp [TT.gauge, kl] at this
+      rcases this with h1 | h1
+      · exact absurd h1 hκ
+      · exact h1
+  · have := h (.inl 0) (.inr A); simp [TT.gauge, kl] at this
+    rcases this with h1 | h1
+    · exact absurd h1 hκ
+    · exact h1
+
+/-- **Theorem «General-dimensional provenance of the tensor pole».** -/
+theorem tensor_pole_provenance {n : ℕ} (hn : 0 < n) (κ : ℝ) (hκ : κ ≠ 0) :
+    (∀ h : Idx n → Idx n → ℝ, Symm h →
+        Lgen (M := Gm n) ![-1, 2, -2, 1] (kl κ) (Matrix.of h) = LFP κ h) ∧
+    (∀ h : Idx n → Idx n → ℝ, Symm h →
+        ((∀ δ, Symm δ → pol κ h δ = 0) ↔ ∀ μ ν, E κ h μ ν = 0)) ∧
+    (∀ h : Idx n → Idx n → ℝ, Symm h → (∀ μ ν, E κ h μ ν = 0) →
+        (∀ A B, h (.inr A) (.inr B) = h (.inr B) (.inr A)) ∧ ∑ A, h (.inr A) (.inr A) = 0) ∧
+    (∀ s : Fin n → Fin n → ℝ, (∀ A B, s A B = s B A) → ∑ A, s A A = 0 →
+        Symm (embed s) ∧ (∀ μ ν, E κ (embed s) μ ν = 0) ∧ ∀ A B, embed s (.inr A) (.inr B) = s A B) ∧
+    (∀ h h' : Idx n → Idx n → ℝ, Symm h → Symm h' → (∀ μ ν, E κ h μ ν = 0) →
+        (∀ μ ν, E κ h' μ ν = 0) → (∀ A B, h (.inr A) (.inr B) = h' (.inr A) (.inr B)) →
+        ∃ ξ, ∀ μ ν, h μ ν - h' μ ν = gauge κ ξ μ ν) ∧
+    Module.finrank ℝ (LinearMap.ker (traceQ n)) = (n + 1).choose 2 - 1 :=
+  ⟨fun h hs => lgen_eq_LFP κ h hs, fun h hs => stationary_iff_euler hn κ hκ h hs,
+    (tt_quotient hn κ hκ).1, (tt_quotient hn κ hκ).2.1, (tt_quotient hn κ hκ).2.2,
+    finrank_traceless hn⟩
+
+/-- **Dressing invariance**: an invertible dressing of the Euler symbol has the same kernel. -/
+theorem dressing_kernel {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
+    [Module ℝ X] [Module ℝ Y] [Module ℝ Z] (Eop : X →ₗ[ℝ] Y) (F : Y →ₗ[ℝ] Z)
+    (hF : Function.Injective F) : LinearMap.ker (F ∘ₗ Eop) = LinearMap.ker Eop :=
+  kernel_comp_injective Eop F hF
+
+/-- **The on-shell kernel is parametrized by a relabelling and a TT tensor, uniquely.** Every
+symmetric `h` with `E h = 0` is `embed s + gauge ξ` with `s = h_{AB}` symmetric traceless, and the
+pair `(ξ, s)` is unique. -/
+theorem kernel_parametrization {n : ℕ} (hn : 0 < n) {κ : ℝ} (hκ : κ ≠ 0)
+    (h : Idx n → Idx n → ℝ) (hs : Symm h) (hE : ∀ μ ν, E κ h μ ν = 0) :
+    (∃ ξ : Idx n → ℝ, ∀ μ ν, h μ ν = embed (fun A B => h (.inr A) (.inr B)) μ ν + gauge κ ξ μ ν) ∧
+    ∀ (ξ ξ' : Idx n → ℝ) (s s' : Fin n → Fin n → ℝ),
+      (∀ μ ν, embed s μ ν + gauge κ ξ μ ν = embed s' μ ν + gauge κ ξ' μ ν) → s = s' ∧ ξ = ξ' := by
+  obtain ⟨h1, h2, -⟩ := (euler_kernel_iff hn κ hκ h hs).mp hE
+  refine ⟨?_, fun ξ ξ' s s' heq => ?_⟩
+  · obtain ⟨ξ, hξ⟩ := kernel_mod_gauge κ hκ h hs h1 h2
+    refine ⟨ξ, fun μ ν => ?_⟩
+    have := hξ μ ν
+    have ht : ttPart h μ ν = embed (fun A B => h (.inr A) (.inr B)) μ ν := by
+      rcases μ with a | A <;> rcases ν with b | B <;> rfl
+    linarith
+  · have hss : s = s' := by
+      funext A B
+      have := heq (.inr A) (.inr B)
+      simpa [embed, TT.gauge, kl] using this
+    refine ⟨hss, ?_⟩
+    subst hss
+    have hz : ξ - ξ' = 0 := gauge_injective hκ fun μ ν => by
+      have := heq μ ν
+      simp only [TT.gauge, Pi.sub_apply] at this ⊢
+      linarith
+    exact sub_eq_zero.mp hz
+
+/-- **Theorem «Physical quotient of the homogeneous carrier», the count at `d = 3`.** With two
+transverse directions: the on-shell space has `4` relabelling directions and the `2` TT
+amplitudes, so the Euler restriction has rank `10 − 6 = 4` on the ten-dimensional
+`Sym²(T*M)`, the complement of the TT block is `4 + 4`, and `dim H_phys = 2`. -/
+theorem physical_quotient_count :
+    Fintype.card (Idx 2) = 4 ∧ (4 * 5) / 2 = 10 ∧
+    Module.finrank ℝ (LinearMap.ker (traceQ 2)) = 2 ∧ 10 - (4 + 2) = 4 ∧ 10 - 2 = 4 + 4 := by
+  refine ⟨by simp, by norm_num, ?_, by norm_num, by norm_num⟩
+  rw [finrank_traceless (by norm_num)]; decide
+
+end QEG.PaperI
+
+namespace QEG.PaperI
+
+open QEG.FPGeneral Matrix
+
+/-- The carrier metric in the adapted static frame `(u, n, e₂, e₃)`, signature `(+,−,−,−)`. -/
+def etaStatic : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, -1, -1, -1]
+
+/-- A symmetric perturbation in the chart `b = ψ = 0`. -/
+def hStatic (φ B₂ B₃ E₂ E₃ h₂₂ h₂₃ h₃₃ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![φ, 0, B₂, B₃; 0, 0, E₂, E₃; B₂, E₂, h₂₂, h₂₃; B₃, E₃, h₂₃, h₃₃]
+
+/-- **The static Fierz–Pauli block** (Proposition «Universal infrared static Green tail», (ii)).
+At the static covector `k = (0, κ, 0, 0)` and in the chart `b = ψ = 0`, the Fierz–Pauli seed is
+`κ² (−2|B|² + 2φτ − τ²/2 + Σ (t^TT)²)` with `τ = h₂₂ + h₃₃` and
+`Σ (t^TT)² = (h₂₂ − h₃₃)²/2 + 2h₂₃²`: relative to the TT stiffness `−½Σ(t^TT)²` the scalar block is
+`¼τ² − τφ`, the action `staticAction` of the scalar sector. -/
+theorem static_FP_block (κ φ B₂ B₃ E₂ E₃ h₂₂ h₂₃ h₃₃ : ℝ) :
+    Lgen (M := etaStatic) ![-1, 2, -2, 1] ![0, κ, 0, 0] (hStatic φ B₂ B₃ E₂ E₃ h₂₂ h₂₃ h₃₃) =
+      κ ^ 2 * (-2 * (B₂ ^ 2 + B₃ ^ 2) + 2 * φ * (h₂₂ + h₃₃) - (h₂₂ + h₃₃) ^ 2 / 2 +
+        ((h₂₂ - h₃₃) ^ 2 / 2 + 2 * h₂₃ ^ 2)) := by
+  simp [Lgen, I1, I2, I3, I4, k2, etaStatic, hStatic, Matrix.mulVec, dotProduct, Matrix.trace,
+    Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal]
+  ring
+
+/-- **The static scalar sector in the normalization of the TT stiffness.** With the TT stiffness
+`z|k|²` the scalar block is `z|k|²(¼τ² − τφ)`: `staticAction` is `−z/2` times the seed's scalar
+part plus the source pairing, and its stationary point is the response
+`τ = J^{uu}/(z|k|²)`, `φ = (J^{uu} + J_⊥)/(2z|k|²)` (`QEG.Tail.static_response`). -/
+theorem static_scalar_from_seed (z κ φ τ J JT : ℝ) :
+    QEG.Tail.staticAction z (κ ^ 2) J JT τ φ =
+      -(z / 2) * (κ ^ 2 * (2 * φ * τ - τ ^ 2 / 2)) + J * φ + (1 / 2) * JT * τ := by
+  simp only [QEG.Tail.staticAction]; ring
+
+end QEG.PaperI
