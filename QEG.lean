@@ -386,5 +386,10 @@ public import QEG.PaperI.Persistence
 public import QEG.PaperI.NewtonHooke
 public import QEG.PaperI.JointSelection
 public import QEG.PaperI.Quotient
+public import QEG.PaperI.GreenTail
+public import QEG.PaperI.FreeFall
+public import QEG.PaperI.Normalization
+public import QEG.PaperI.Degrees
+public import QEG.PaperI.ActionMetric
 
 @[expose] public section
