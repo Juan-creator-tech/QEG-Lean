@@ -390,6 +390,7 @@ public import QEG.PaperI.Bridge
 public import QEG.PaperI.TensorPole
 public import QEG.PaperI.Assembly
 public import QEG.PaperI.Locality
+public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
