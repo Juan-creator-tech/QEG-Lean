@@ -3805,3 +3805,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.SchurPole.invariant_scalar_of_norm
 #print axioms QEG.PaperI.ScaledRealization.action_dilation
 #print axioms QEG.PaperI.paperI_master_full
+#print axioms QEG.PaperI.FieldFock.dilation_frame_instance
