@@ -34,6 +34,8 @@ open Block Density Hist
 
 variable {n : ℕ}
 
+local notation "W" n => EuclideanSpace ℝ (Idx n)
+
 /-- **Paper I, master theorem.** -/
 theorem paperI_master (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (R : JointRealization hODE M n) (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
@@ -48,7 +50,11 @@ theorem paperI_master (hODE : Cited.ConstantCoefficientDimension) (M : CarrierMo
         Fin (Fintype.card (Idx n × Idx n)) → ℝ,
       densitySym cd = R.K ∧ ∃ u : ℝ, u ≠ 0 ∧
         (∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-          symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H)) ∧
+          symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H) ∧
+        ∃ p : ℝ, (∀ lam : ℝ, 0 < lam → ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+          ∀ k ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+          R.D h k = lam ^ p * R.D (fun x => h (lam • x)) (fun x => k (lam • x))) ∧
+          p = (Module.finrank ℝ (W n) : ℝ) - 2) ∧
     -- master theorem 5
     (∀ ξ, R.toPrimitiveRealization.Gb R.ds ξ = 0 → ξ ≠ 0 →
       R.toPrimitiveRealization.Gb ξ ξ / R.toPrimitiveRealization.Gb R.ds R.ds < 0) ∧
@@ -56,8 +62,7 @@ theorem paperI_master (hODE : Cited.ConstantCoefficientDimension) (M : CarrierMo
     n + 2 = 4 := by
   obtain ⟨hB, ht, -, -⟩ := M.quadratic_comparison
   refine ⟨⟨hB, ht⟩, M.reciprocal_response.1, ?_, ?_, (R.dimension_four hSF hSO hFFT hU).2⟩
-  · obtain ⟨cd, hcd, u, hu0, hu, -⟩ := R.toPrimitiveRealization.tensor_pole_master hFFT hU
-    exact ⟨cd, hcd, u, hu0, hu⟩
+  · exact R.toPrimitiveRealization.tensor_pole_master hFFT hU
   · exact (R.toHistoryRealization.lorentzian hSF hFFT hU).1
 
 end QEG.PaperI
