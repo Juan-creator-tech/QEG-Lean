@@ -3356,7 +3356,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.CarrierModel.resp_natural
 #print axioms QEG.PaperI.CarrierModel.relabelling_naturality_model
 #print axioms QEG.PaperI.newtonHooke_first_variation
-#print axioms QEG.PaperI.symmetric_commutant_real
 #print axioms QEG.PaperI.matrix_inv_neg
 #print axioms QEG.PaperI.action_sign_involution
 #print axioms QEG.PaperI.compliance_positive
@@ -3379,7 +3378,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.matrix_inv_smul
 #print axioms QEG.PaperI.inverse_modulus
 #print axioms QEG.PaperI.schur_modulus
-#print axioms QEG.PaperI.bare_source_scalar
 #print axioms QEG.PaperI.self_calibration
 #print axioms QEG.PaperI.fp_on_complement
 #print axioms QEG.PaperI.calibration_roots

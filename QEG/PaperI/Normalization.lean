@@ -9,8 +9,7 @@ Lemma «Single-carrier kinetic and source normalization».
 
 * Inheritance under exact reductions: `pullback_modulus`, `matrix_inv_smul`, `inverse_modulus`,
   `schur_modulus`.
-* Self-calibration on a retained block: `bare_source_scalar` (a recorded `g`-symmetric
-  endomorphism in the commutant is a scalar), `self_calibration` (the static reflexive identity
+* Self-calibration on a retained block: `self_calibration` (the static reflexive identity
   `ĥ⁻¹ g = I` gives `ĥ = g`).
 * Comparison of strains: `fp_on_complement` (on the `g_b`-complement of the relabelling orbit the
   Fierz–Pauli form is `q(h·h − (2b² + 2b + 1)(tr h)²)`), `calibration_roots`
@@ -64,15 +63,8 @@ theorem schur_modulus (P Q Kh : Matrix (Fin n) (Fin n) ℝ) {κ : ℝ} (hκ : κ
 
 /-! ## Self-calibration -/
 
-/-- **The bare source is a scalar multiple of the comparison.** A recorded endomorphism `T` of the
-block, `g`-symmetric and in the commutant of the block's automorphisms, is `t + T'` with `T'`
-`g`-skew (the non-real part of the commutant); symmetry makes it the scalar `t`. -/
-theorem bare_source_scalar (T T' : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) (hdec : T = t • 1 + T')
-    (hskew : T'ᵀ = -T') (hsym : Tᵀ = T) : T = t • 1 :=
-  symmetric_commutant_real T T' t hdec hskew hsym
-
 /-- **Self-calibration.** The bare source of a datum `v` is `J_v = −κ c g v` (`c` the scalar of
-`bare_source_scalar`); the prepared state is `−h⁻¹ J_v = ĥ⁻¹ (c g) v`; the static reflexive
+`bare_source_scalar_irreducible`); the prepared state is `−h⁻¹ J_v = ĥ⁻¹ (c g) v`; the static reflexive
 identity (reading the datum on its own block returns it) says this is `v` for every `v`; hence
 `ĥ = c g`. A factor `c` common to all blocks is absorbed into `κ`; a block-dependent one is a
 coupling, excluded by clause (f). -/

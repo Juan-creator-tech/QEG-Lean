@@ -7,7 +7,7 @@ public import QEG.PaperI.Persistence
 
 * Theorem «Carrier Newton–Hooke normal form and action-orientation quotient»:
   `newtonHooke_first_variation` (first variation of the pole action, hence `M ü + K u = J`),
-  `symmetric_commutant_real` (part (i)), `action_sign_involution` (part (ii)),
+  part (i) is `newton_hooke_scalars` (Schur on the irreducible block, `NormalizationComposite`), `action_sign_involution` (part (ii)),
   `compliance_positive` (part (iii)).
 * Theorem «Relabelling quotient of the symmetric carrier at a characteristic covector»:
   `relabel_scalar_injective`, `relabel_scalar_invariant`, `relabel_scalar_complete`,
@@ -53,19 +53,6 @@ theorem newtonHooke_first_variation (M K : Matrix (Fin n) (Fin n) ℝ) (hM : M�
     dotProduct_smul, smul_eq_mul, dotProduct_sub, sM, sK]
   rw [dotProduct_comm J η]
   ring
-
-/-- **Part (i).** On an irreducible block, an element of the commutant is `m + M'` with `M'`
-skew for the invariant inner product (the non-real part of `ℂ` or `ℍ`); a symmetric one is real. -/
-theorem symmetric_commutant_real (Mm M' : Matrix (Fin n) (Fin n) ℝ) (m : ℝ)
-    (hdec : Mm = m • 1 + M') (hskew : M'ᵀ = -M') (hsym : Mmᵀ = Mm) : Mm = m • 1 := by
-  have : M' = 0 := by
-    have h := hsym
-    rw [hdec, transpose_add, transpose_smul, transpose_one, hskew] at h
-    have h2 : (2 : ℝ) • M' = 0 := by
-      have : m • (1 : Matrix (Fin n) (Fin n) ℝ) + -M' - (m • 1 + M') = 0 := by rw [h, sub_self]
-      rw [two_smul]; rw [← neg_eq_zero, ← this]; abel
-    exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
-  rw [hdec, this, add_zero]
 
 /-- The inverse of `−A` is `−A⁻¹` (also for singular `A`, where both vanish). -/
 theorem matrix_inv_neg (A : Matrix (Fin n) (Fin n) ℝ) : (-A)⁻¹ = -A⁻¹ := by

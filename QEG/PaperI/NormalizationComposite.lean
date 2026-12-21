@@ -9,8 +9,7 @@ public import QEG.PaperI.Locality
 
 * `bare_source_scalar_irreducible`: the bare source of a retained block is a recorded endomorphism
   symmetric for the block comparison and commuting with the automorphisms of the block; on an
-  irreducible block it is a scalar (Schur, `SpecReal.symmetric_commutant_scalar`). This replaces the
-  decomposition hypothesis of `bare_source_scalar`.
+  irreducible block it is a scalar (Schur, `SpecReal.symmetric_commutant_scalar`).
 * `self_calibration_from_bareness`: the prepared state of a datum read on its own block is
   `ĥ⁻¹(c g) v`; the static reflexive identity, derived from bareness
   (`static_return_from_bareness`), gives `ĥ⁻¹(c g) = 1`, hence `ĥ = c g`.
