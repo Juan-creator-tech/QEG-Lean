@@ -3852,3 +3852,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Heisenberg.weyl_quadratic_generator
 #print axioms QEG.PaperI.Heisenberg.heisenberg_eq_hamilton
 #print axioms QEG.PaperI.Heisenberg.oscillator_generator
+#print axioms QEG.PaperI.refl_expand
+#print axioms QEG.PaperI.dsRefl_iso
+#print axioms QEG.PaperI.dsRefl_covector
+#print axioms QEG.PaperI.AnalyticRealization.history_parity_symbol
