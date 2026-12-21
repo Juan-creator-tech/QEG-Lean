@@ -3794,3 +3794,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.SVT.invariant_matrix_scalar
 #print axioms QEG.PaperI.SVT.unmarked_projector_classification
 #print axioms QEG.PaperI.paperI_master
+#print axioms QEG.PaperI.FieldFock.dilation_covariance_frame

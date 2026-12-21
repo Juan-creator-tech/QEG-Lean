@@ -445,6 +445,7 @@ public import QEG.PaperI.HistoryRealization
 public import QEG.PaperI.JointConverse
 public import QEG.PaperI.PaperIMaster
 public import QEG.PaperI.FieldVacuumComposed
+public import QEG.PaperI.DilationCovariance
 public import QEG.PaperI.HeisenbergSchrodinger
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall

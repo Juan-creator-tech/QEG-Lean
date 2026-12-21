@@ -72,7 +72,7 @@ earlier theorems, side conditions stated in the paper, or the standard results l
 | Thm. «Fock representation» | CCR derived | `PaperI/FockDerived` | `ladder_ccr`, `tt_fock_relations` |
 | Thm. «Field Fock», (i)–(ii) | Energy frame, `J = A|A|⁻¹`, uniqueness (finite family of modes) | `PaperI/FieldComplexStructure`, `PaperI/FieldVacuum` | `ker_zero`, `energy_frame`, `field_J`, `field_J_mode`, `J_unique` |
 | Prop. «Field vacuum» | Invariant state: no linear term, `J`-linear covariance, least energy | `PaperI/FieldVacuum` | `linear_term_vanishes`, `covariance_commutes`, `vacuum_least_energy` |
-| Props. «Intertwiners», «Dilation covariance» | Intertwiner forms, dilation covariance | `PaperI/Intertwiners` | `intertwiner_form`, `anti_intertwiner_form`, `dilation_covariance` |
+| Props. «Intertwiners», «Dilation covariance» | Intertwiner forms, dilation covariance | `PaperI/Intertwiners` | `intertwiner_form`, `anti_intertwiner_form`, `dilation_covariance`; `FieldFock.dilation_covariance_frame` (`PaperI/DilationCovariance`: `σᵀσ = λ`, `σJ = Jσ` via `J_unique`, `σ⁻¹R(t)σ = R(t/λ)`, `σ*g_𝒵 = λ² g_𝒵`) |
 | App. «Unique invariant form», «Null-shell reduction», «Rank eight» | FP uniqueness, null shell, `det C(k) = −ρ⁴/4` | `PaperI/TensorPole`, `PaperI/Quotient`, `PaperI/RankEight` | `tensor_pole`, `tensor_pole_provenance`, `rank_eight_form`, `invariants_gauge`, `rank_eight_det` |
 | App. «Central action character» | Orientation and unit glue | `PaperI/Gluing` | `orientation_and_unit_glue`, `chain_glue` |
 | S «Witness» | A model of the clauses | `PaperI/Witness` | `model`, `witness_quadratic` |
