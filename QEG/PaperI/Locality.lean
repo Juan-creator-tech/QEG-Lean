@@ -165,7 +165,8 @@ If its Euler operator satisfies the Helmholtz condition, it is the first variati
 action of the same order: there is a smooth density `L` with
 `d/dt ∫_Ω L(y, j^r(G + t h)(y)) dy |₀ = 𝓔_Δ(G)(h)` for compactly supported variations `h` in `Ω`
 (Vainberg–Tonti homotopy Lagrangian `L(y, J) = ∫₀¹ Δ(y, tJ)(J₀) dt`). -/
-def Cited.LocalInverseProblem [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] : Prop :=
+def Cited.LocalInverseProblem [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [BorelSpace E]
+    [μ.IsAddHaarMeasure] : Prop :=
   ∀ (r : ℕ) (Ω : Set E)
     (Δ : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → F →L[ℝ] ℝ),
     IsOpen Ω → Bornology.IsBounded Ω → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry Δ) →
@@ -181,8 +182,8 @@ def Cited.LocalInverseProblem [FiniteDimensional ℝ E] [FiniteDimensional ℝ F
 density of order `r`, the output of `mediation_finite_order`), the exactness of the reconstructed
 response gives the Helmholtz condition, and the local inverse problem supplies a finite-order
 action density. -/
-theorem finite_jet_representative [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
-    (hLIP : Cited.LocalInverseProblem (E := E) (F := F) μ) (r : ℕ) (Ω : Set E) (hΩ : IsOpen Ω)
+theorem finite_jet_representative [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [BorelSpace E]
+    [μ.IsAddHaarMeasure] (hLIP : Cited.LocalInverseProblem (E := E) (F := F) μ) (r : ℕ) (Ω : Set E) (hΩ : IsOpen Ω)
     (hb : Bornology.IsBounded Ω) (𝓔 : (E → F) → (E → F) → ℝ)
     (Δ : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → F →L[ℝ] ℝ)
     (hΔ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry Δ)) (h𝓔 : 𝓔 = eulerOf μ r Ω Δ)

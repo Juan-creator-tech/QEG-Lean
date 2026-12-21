@@ -117,7 +117,7 @@ that use it.
 | `PaperI.Cited.TensorLagrange` | Data polynomial of degree `< N` along the coordinate lines of a tensor grid are the restriction of one multivariate polynomial | standard |
 | `PaperI.Cited.Frobenius` | An involutive smooth constant-rank kernel distribution is integrable | Frobenius; Lee, *Smooth Manifolds*, Thm. 19.12 |
 | `PaperI.Cited.PeetreSlovak` | Regular local operators have locally finite order | Peetre 1960; Slovák 1988 |
-| `PaperI.Cited.LocalInverseProblem` | Helmholtz conditions ⇒ local Lagrangian (bounded domain) | Vainberg; Olver, *Applications of Lie Groups*, Thm. 5.92 |
+| `PaperI.Cited.LocalInverseProblem` | Helmholtz conditions ⇒ local Lagrangian (bounded domain, Haar (Lebesgue) measure) | Vainberg; Olver, *Applications of Lie Groups*, Thm. 5.92 |
 | `PaperI.Cited.FFTCurvature`, `PaperI.Cited.FFTOrthogonalSymbols` | First fundamental theorem of invariant theory for `O(G)` | Weyl, *The Classical Groups* |
 | `PaperI.Cited.ConstantCoefficientDimension` | A linear constant-coefficient ODE of order `N` has an `N`-dimensional smooth solution space | standard ODE theory |
 | `PaperI.Cited.SymbolUnique` | Uniqueness of the polynomially bounded symbol of a translation-invariant bilinear form | Schwartz kernel theorem; Hörmander |
