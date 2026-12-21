@@ -6,8 +6,8 @@ public import QEG.PaperI.Assembly
 # Paper I, §3: locality of constructions, regional mediation and the finite-jet representative
 
 * Lemma «Geometric constructions of the carrier are local»: `ProgressiveChange` is clause (c)
-  read on regions (a difference recorded inside `U` is preceded by a difference of the carrier
-  inside `U`); `construction_local` is the lemma.
+  read at a point (a difference read at `x` is reached from differences at its immediate
+  neighbours); `construction_local` is the lemma on every open region.
 * `helmholtz_from_reciprocity`: on every two-parameter family of configurations the closed
   returns make the response reciprocal (`reciprocity`), which is the Helmholtz condition of the
   Euler operator in Gateaux form.
@@ -27,20 +27,20 @@ section Constructions
 
 variable {X : Type*} [TopologicalSpace X] {M N : Type*}
 
-/-- **Clause (c), progressive change, on regions.** A difference recorded inside an open region
-`U` is reached from differences around it: it is preceded by a difference of the carrier inside
-`U`. -/
+/-- **Clause (c), progressive change, at a point.** A difference read at a point `x` is reached
+from differences at its immediate neighbours: every neighbourhood of `x` contains a difference of
+the carrier. -/
 def ProgressiveChange (Nc : (X → M) → X → N) : Prop :=
-  ∀ U : Set X, IsOpen U → ∀ G G' : X → M, (∃ x ∈ U, Nc G x ≠ Nc G' x) → ∃ y ∈ U, G y ≠ G' y
+  ∀ x (G G' : X → M), Nc G x ≠ Nc G' x → ∀ V ∈ 𝓝 x, ∃ y ∈ V, G y ≠ G' y
 
 /-- **Lemma «Geometric constructions of the carrier are local».** Either `N[G]|_U` is a function of
 `G|_U`, or a difference outside `U` is recorded inside `U` while the carrier inside `U` is
-unchanged; progressive change excludes the second alternative. -/
+unchanged; progressive change at each point of `U` excludes the second alternative. -/
 theorem construction_local {Nc : (X → M) → X → N} (hN : ProgressiveChange Nc) {U : Set X}
     (hU : IsOpen U) {G G' : X → M} (h : ∀ y ∈ U, G y = G' y) : ∀ x ∈ U, Nc G x = Nc G' x := by
   intro x hx
   by_contra hne
-  obtain ⟨y, hy, hGy⟩ := hN U hU G G' ⟨x, hx, hne⟩
+  obtain ⟨y, hy, hGy⟩ := hN x G G' hne U (hU.mem_nhds hx)
   exact hGy (h y hy)
 
 /-- A progressive construction depends only on the germ of the carrier. -/
