@@ -93,12 +93,13 @@ earlier theorems, side conditions stated in the paper, or the standard results l
 | Lemma «Refinement dilation of carrier states», exponent `p` | `ScaledRealization.D_scale`, `mult_pos_power`, `symbol_homogeneous` | derived from clause (f) on the response line and `δ_λ` as relabelling |
 | Cor. «Scale-free primitive Hessian»: homogeneous analytic germ is a polynomial | `homog_analytic_line`, `homog_analyticAt`, `homog_analytic_poly`, `AnalyticRealization.K_poly` | derived |
 | Cor. «Scale-free primitive Hessian»: local density | `density_hasSymbol`, `cplx_realDens`, `tensor_pole_density` | derived (Plancherel) |
-| Cor. «Scale-free primitive Hessian»: degree two | `tensor_pole_analytic` | FP when `N = 2`; selection of `N = 2` pending (simple pole on the TT block) |
+| Cor. «Scale-free primitive Hessian»: degree two | `tensor_pole_analytic`, `Block.block_boost`, `PrimitiveRealization.degree_two` | derived: null-boost invariance of the TT block, identity theorem, `minimal_spectral_closure_general`; `D ≥ 4` (two transverse directions) |
 
 Readings entered once: `FlatRealization` (configurations contain the chart fields; isometries fix
 `Ḡ` and act by pullback; relabelling flows act differentiably with derivative `ℒ_ζ Ḡ`; `Ḡ`
 stationary; `R_reg` at second order), `ScaledRealization` (clause (f) on the response line;
-`δ_λ` is a relabelling), `AnalyticRealization` (`R_resp`: analytic symbol germ).
+`δ_λ` is a relabelling), `AnalyticRealization` (`R_resp`: analytic symbol germ), `PrimitiveRealization`
+(the TT block of the primitive mode propagates and is primitive unmarked, clauses (b), (f)).
 
 ## Long version of Paper I, results used by Paper II
 
