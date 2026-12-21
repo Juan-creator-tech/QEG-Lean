@@ -3,6 +3,7 @@ module
 public import QEG.Unification.SelectedDensity
 public import QEG.Derived
 public import QEG.FPGeneral
+public import QEG.PaperII.EinsteinSeed
 
 /-!
 # The metric block on symmetric tensors: its kernel is the Fierz–Pauli kernel
@@ -192,5 +193,48 @@ theorem radiative_joint_gauge {n : ℕ} (hn : 1 ≤ n)
   simp only [blk', LinearMap.smul_apply, smul_eq_mul] at e
   calc blk₁ B u u' = κ * (κ⁻¹ * blk₁ B u u') := by field_simp
     _ = _ := by rw [e]; ring
+
+theorem Gm_symm : Matrix.transpose (FPGeneral.Gm 2) = FPGeneral.Gm 2 := by
+  ext μ ν; simp [FPGeneral.Gm, Matrix.transpose_apply, G_symm']
+
+theorem of_symm (u : SymT) : Matrix.transpose (Matrix.of (u : Idx 2 → Idx 2 → ℝ)) = Matrix.of u.1 := by
+  ext μ ν; simp [Matrix.transpose_apply]; exact (u.2 μ ν).symm
+
+/-- **Theorem 4.3 with the metric block the second variation of the Einstein–Hilbert density.**
+The metric block is the common modulus `κ` times the first variation of the quadratic
+Einstein–Hilbert action at the null momentum. Its coefficients are `½(-1, 2, -2, 1)`
+(`einstein_quadratic_eq_fp`), it is invariant under relabellings (`fp_invariant_general`), and the
+joint kernel and radiative content follow (`radiative_joint_gauge`). -/
+theorem radiative_joint_einstein {n : ℕ} (hn : 1 ≤ n)
+    (S₀ : SymT → ℝ) (S₂ : SymT → (Fin 4 → ℝ) → ℝ)
+    (hquad : ∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (wedge k₀ v)))
+    (G : SymT) (q : Matrix (Fin 6) (Fin 6) ℝ) (hs : ∀ a b, q a b = q b a)
+    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hG : ∀ v, S₂ G v = quad q (coords (wedge k₀ v)))
+    (κ : ℝ) (hκ : κ ≠ 0) (Kph : (Fin 4 → ℝ) → ℝ) (hK : ∃ v, Kph v ≠ 0)
+    (hblock : ∀ v, S₂ G v = κ * Kph v)
+    (h₀ : ∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0)
+    (h₂ : ∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0)
+    {B : SymT × (Fin 4 → ℝ) →ₗ[ℝ] SymT × (Fin 4 → ℝ) →ₗ[ℝ] ℝ}
+    (hB : IsHessian (totalAction S₀ S₂) (G, 0) B)
+    (hmetric : ∀ u u' : SymT, blk₁ B u u' = κ *
+      (PaperII.einsteinQuad (FPGeneral.Gm 2) (kl 1) (Matrix.of fun μ ν => u.1 μ ν + u'.1 μ ν) -
+      PaperII.einsteinQuad (FPGeneral.Gm 2) (kl 1) (Matrix.of u.1) -
+      PaperII.einsteinQuad (FPGeneral.Gm 2) (kl 1) (Matrix.of u'.1))) :
+    LinearMap.ker B = KerFPs.prod Ttr ∧
+      Nonempty (((KerFP (n := 2) 1 ⧸ GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
+      finrank ℝ ((KerFP (n := 2) 1 ⧸ GaugeFP 1) × Hph) = 4 := by
+  have ha : (![-(1/2), 1, -1, 1/2] : Fin 4 → ℝ) = ![-(1/2), 2 * (1/2), -2 * (1/2), 1/2] := by
+    norm_num
+  refine radiative_joint_gauge hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB
+    ![-(1/2), 1, -1, 1/2] (fun h => by simpa using congrFun h 3) (fun k ξ H hH => ?_)
+    (fun u u' => ?_)
+  · rw [ha, FPGeneral.fp_invariant_general Gm_symm (1/2) k ξ H hH]; ring
+  · have hsum : Matrix.transpose (Matrix.of fun μ ν => u.1 μ ν + u'.1 μ ν) =
+        Matrix.of fun μ ν => u.1 μ ν + u'.1 μ ν := by
+      ext μ ν; simp [Matrix.transpose_apply, u.2 μ ν, u'.2 μ ν]
+    rw [hmetric, PaperII.einstein_quadratic_eq_fp _ Gm_symm _ _ hsum,
+      PaperII.einstein_quadratic_eq_fp _ Gm_symm _ _ (of_symm u),
+      PaperII.einstein_quadratic_eq_fp _ Gm_symm _ _ (of_symm u')]
 
 end QEG.Unification.Joint

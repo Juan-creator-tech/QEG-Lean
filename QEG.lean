@@ -93,6 +93,9 @@ public import QEG.Unification.BareReturn
 public import QEG.Unification.SymmetricBlock
 public import QEG.Unification.AlphaLink
 public import QEG.Unification.UnitSource
+public import QEG.Gravity.RetainedWindow
+public import QEG.Gravity.VertexForm
+public import QEG.Principle.EtaWindowChain
 public import QEG.Unification.DerivativeGrading
 public import QEG.Unification.SectorSource
 public import QEG.Unification.StaticReadings

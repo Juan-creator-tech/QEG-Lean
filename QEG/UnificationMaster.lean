@@ -258,7 +258,8 @@ theorem unification_master :
       ħs = ħ) ∧
     -- 20. the static readings, for any unit shear and any unit volume change: the Hooke
     -- stiffnesses of the two blocks, the energy monopole a force (its law reads a compliance) and
-    -- the charge a prescribed flux (its law reads a stiffness), so `𝒢 = 1/K_E` is derived
+    -- the charge a prescribed flux fixed by Gauss (its law reads a stiffness), both against the
+    -- same Green pairing, so `𝒢 = 1/K_E` is derived
     (∀ (V W : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [NormedAddCommGroup W]
       [InnerProductSpace ℝ W] {κ : ℝ}, κ ≠ 0 → ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ),
       (Sshᵀ = Ssh ∧ trace Ssh = 0 ∧ trace (Ssh * Ssh) = 1 / 2) →
@@ -270,9 +271,10 @@ theorem unification_master :
       (∀ u₁ u₂ J₁ J₂ w₂ : V, KE • L u₁ = J₁ → KE • L u₂ = J₂ → L w₂ = J₂ →
         forceEnergy KE L (J₁ + J₂) (u₁ + u₂) - forceEnergy KE L J₁ u₁ -
           forceEnergy KE L J₂ u₂ = -𝒢 * inner ℝ J₁ w₂) →
-      (∃ D : W, D ≠ 0) → ∀ Kc : ℝ,
-      (∀ D₁ D₂ : W, fluxEnergy Ke (D₁ + D₂) - fluxEnergy Ke D₁ - fluxEnergy Ke D₂ =
-        Kc * inner ℝ D₁ D₂) →
+      ∀ (Gr : V →ₗ[ℝ] W), (∀ x y, inner ℝ (Gr x) (Gr y) = inner ℝ x (L y)) → ∀ Kc : ℝ,
+      (∀ w₁ w₂ J₁ J₂ : V, L w₁ = J₁ → L w₂ = J₂ →
+        fluxEnergy Ke (Gr w₁ + Gr w₂) - fluxEnergy Ke (Gr w₁) - fluxEnergy Ke (Gr w₂) =
+          Kc * inner ℝ J₁ w₂) →
       Kc = κ / 15 ∧ 𝒢 = 9 / κ ∧ 𝒢 * Kc = 3 / 5) ∧
     -- 21. the invariants of grades one and two under the Lorentz automorphisms of every stage
     -- of spacetime frames after the first change
@@ -308,8 +310,8 @@ theorem unification_master :
     -- Lorentz invariance of the selected quadratic form, and its Maxwell coefficient is nonzero
     -- because the phase block is the carrier form, `κ ≠ 0` times a nonzero reference block; the
     -- mixed blocks vanish; the metric configurations are symmetric tensors and the metric block is
-    -- `κ` times the first variation of a nonzero quadratic action invariant under relabellings,
-    -- so its coefficients are Fierz–Pauli and its kernel is the Fierz–Pauli kernel (derived, not
+    -- `κ` times the second variation of the Einstein–Hilbert density selected in clause 15, whose
+    -- coefficients are Fierz–Pauli, so its kernel is the Fierz–Pauli kernel (derived, not
     -- assumed); the phase block is the Maxwell symbol
     (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : Joint.SymT → ℝ) (S₂ : Joint.SymT → (Fin 4 → ℝ) → ℝ),
       (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
@@ -324,17 +326,11 @@ theorem unification_master :
       (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
       ∀ {B : Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
       Joint.IsHessian (Joint.totalAction S₀ S₂) (G, 0) B →
-      ∀ (a : Fin 4 → ℝ), a ≠ 0 →
-      (∀ (k ξ : QEG.TT.Idx 2 → ℝ) (H : Matrix (QEG.TT.Idx 2) (QEG.TT.Idx 2) ℝ),
-        Matrix.transpose H = H →
-        QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a k (H + QEG.FPGeneral.gaugeM k ξ) -
-          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a k H -
-          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a k (QEG.FPGeneral.gaugeM k ξ) = 0) →
       (∀ u u' : Joint.SymT, Joint.blk₁ B u u' = κ *
-        (QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a (QEG.TT.kl 1)
+        (QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1)
             (Matrix.of fun μ ν => u.1 μ ν + u'.1 μ ν) -
-          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a (QEG.TT.kl 1) (Matrix.of u.1) -
-          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a (QEG.TT.kl 1) (Matrix.of u'.1))) →
+          QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of u.1) -
+          QEG.PaperII.einsteinQuad (QEG.FPGeneral.Gm 2) (QEG.TT.kl 1) (Matrix.of u'.1))) →
       LinearMap.ker B = Joint.KerFPs.prod Ttr ∧
         Nonempty (((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
         Module.finrank ℝ ((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) = 4) ∧
@@ -405,8 +401,8 @@ theorem unification_master :
    fun _ _ _ _ _ _ _ s S T P Gb h κg c hT => one_source s S T P Gb h κg c hT,
    radiative_symplectic_split,
    fun _ _ _ _ π ι ħ ħs hħ hħs hc hs => sector_hbar π ι ħ ħs hħ hħs hc hs,
-   fun _ _ _ _ _ _ _ hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN hW Kc hC =>
-     static_readings_derived hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN hW Kc hC,
+   fun _ _ _ _ _ _ _ hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN Gr hGr Kc hC =>
+     static_readings_derived hκ Ssh Svol hsh hvol Ke KE hKe hKE L hL hne 𝒢 hN Gr hGr Kc hC,
    fun _ hn => ⟨fun L hinv f hf => QEG.Principle.lorentz_no_linear_invariant hn L hinv f hf,
      fun L hinv => QEG.Principle.lorentz_no_linear_invariant_rank3 hn L hinv,
      fun hW L hinv => QEG.Principle.frame_linear_curvature hW L hinv,
@@ -414,9 +410,9 @@ theorem unification_master :
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,
-   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ _ hB a ha hgauge hmetric =>
-     Joint.radiative_joint_gauge hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB
-       a ha hgauge hmetric,
+   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ _ hB hmetric =>
+     Joint.radiative_joint_einstein hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB
+       hmetric,
    Joint.joint_quotient,
    fun hn q hs hinv => ⟨fun J a x => selected_flat_density hn q hs hinv J a x,
      fun ha hJ => selected_flat_field_iff q ha hJ⟩,

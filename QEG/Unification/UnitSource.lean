@@ -94,12 +94,31 @@ theorem flux_coefficient (k : ℝ) (hne : ∃ D : V, D ≠ 0) (K : ℝ)
     rw [real_inner_self_eq_norm_sq]; exact pow_ne_zero 2 (norm_ne_zero_iff.mpr hD)
   exact (mul_right_cancel₀ hDD e).symm
 
+/-- **A prescribed flux reads a stiffness, against the same Green pairing (Gauss).** The flux of
+a source `J = L w` is `D = Gr w`, with `⟨Gr x, Gr y⟩ = ⟨x, L y⟩` (the flux energy at unit
+stiffness is the Green energy). If the cross energy of two prescribed fluxes is `K_c` times the
+unit-stiffness Green pairing of their sources, then `K_c = k`. -/
+theorem flux_coefficient_gauss {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+    (k : ℝ) (L : V →ₗ[ℝ] V) (hL : ∀ x y, inner ℝ (L x) y = inner ℝ x (L y))
+    (hne : ∃ w, inner ℝ (L w) w ≠ 0) (Gr : V →ₗ[ℝ] W)
+    (hGr : ∀ x y, inner ℝ (Gr x) (Gr y) = inner ℝ x (L y)) (K : ℝ)
+    (hlaw : ∀ w₁ w₂ J₁ J₂ : V, L w₁ = J₁ → L w₂ = J₂ →
+      fluxEnergy k (Gr w₁ + Gr w₂) - fluxEnergy k (Gr w₁) - fluxEnergy k (Gr w₂) =
+        K * inner ℝ J₁ w₂) :
+    K = k := by
+  obtain ⟨w, hw⟩ := hne
+  have e := hlaw w w _ _ rfl rfl
+  rw [flux_cross_term, hGr, ← hL] at e
+  exact (mul_right_cancel₀ hw e).symm
+
 end UnitSource
 
 /-- **Static readings with the Newton reading derived (Theorem 10.29).** The compressive block
 has the Hooke stiffness `K_E` and answers the energy monopole as a force; the transverse block has
-the Hooke stiffness `K_e` and answers the charge as a prescribed flux. Then the Coulomb coefficient
-is `K_e = κ/15`, the Newton coefficient is `𝒢 = 1/K_E = 9/κ`, and `𝒢 K_e = 3/5`. -/
+the Hooke stiffness `K_e` and answers the charge as a prescribed flux, whose field is fixed by Gauss
+(`D = Gr w`, `L w = J`). Both laws are read against the same unit-stiffness Green pairing
+`⟨J₁, L⁻¹J₂⟩`, the common `1/r`. Then the Coulomb coefficient is `K_e = κ/15`, the Newton
+coefficient is `𝒢 = 1/K_E = 9/κ`, and `𝒢 K_e = 3/5`. -/
 theorem static_readings_derived {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [NormedAddCommGroup W] [InnerProductSpace ℝ W] {κ : ℝ} (hκ : κ ≠ 0)
     (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ)
@@ -112,9 +131,10 @@ theorem static_readings_derived {V W : Type*} [NormedAddCommGroup V] [InnerProdu
     (hnewton : ∀ u₁ u₂ J₁ J₂ w₂ : V, KE • L u₁ = J₁ → KE • L u₂ = J₂ → L w₂ = J₂ →
       forceEnergy KE L (J₁ + J₂) (u₁ + u₂) - forceEnergy KE L J₁ u₁ - forceEnergy KE L J₂ u₂ =
         -𝒢 * inner ℝ J₁ w₂)
-    (hW : ∃ D : W, D ≠ 0) (Kc : ℝ)
-    (hcoulomb : ∀ D₁ D₂ : W, fluxEnergy Ke (D₁ + D₂) - fluxEnergy Ke D₁ - fluxEnergy Ke D₂ =
-      Kc * inner ℝ D₁ D₂) :
+    (Gr : V →ₗ[ℝ] W) (hGr : ∀ x y, inner ℝ (Gr x) (Gr y) = inner ℝ x (L y)) (Kc : ℝ)
+    (hcoulomb : ∀ w₁ w₂ J₁ J₂ : V, L w₁ = J₁ → L w₂ = J₂ →
+      fluxEnergy Ke (Gr w₁ + Gr w₂) - fluxEnergy Ke (Gr w₁) - fluxEnergy Ke (Gr w₂) =
+        Kc * inner ℝ J₁ w₂) :
     Kc = κ / 15 ∧ 𝒢 = 9 / κ ∧ 𝒢 * Kc = 3 / 5 := by
   have h1 := (stiffness_reading κ Ssh Ke).mp hKe
   have h2 := (stiffness_reading κ Svol KE).mp hKE
@@ -122,7 +142,7 @@ theorem static_readings_derived {V W : Type*} [NormedAddCommGroup V] [InnerProdu
   rw [comparison_unit_volume Svol hvol.1 hvol.2.1 hvol.2.2] at h2
   have hKE0 : KE ≠ 0 := by rw [h2]; exact mul_ne_zero hκ (by norm_num)
   have hG := force_coefficient hKE0 L hL hne 𝒢 hnewton
-  have hc := flux_coefficient Ke hW Kc hcoulomb
+  have hc := flux_coefficient_gauss Ke L hL hne Gr hGr Kc hcoulomb
   exact (static_readings_intrinsic hκ Ssh Svol hsh hvol Ke KE 𝒢 hKe hKE hG).imp
     (fun h => hc ▸ h) (fun h => ⟨h.1, by rw [hc]; exact h.2⟩)
 

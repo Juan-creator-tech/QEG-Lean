@@ -207,3 +207,12 @@ the structure `GenCoeff`.
 - Hooke readings of the static blocks → force-type monopole reads `1/K_E`, prescribed charge flux
   reads `K_e` (`force_coefficient`, `flux_coefficient`) → `𝒢 = 9/κ`, `K_e = κ/15`, `𝒢 K_e = 3/5`
   (`static_readings_derived`, master clause 20).
+
+## v2.08.0
+
+- Einstein–Hilbert density (clause 15) → quadratic action `½(-1,2,-2,1)` (`einstein_quadratic_eq_fp`)
+  → relabelling invariant (`fp_invariant_general`) → Fierz–Pauli kernel of the metric block
+  (`radiative_joint_einstein`, master clause 23).
+- Occupation basis of the retained window → window bounds (`ladK_bound`, `sqK_bound`, `mixK_bound`)
+  → eigenvalue bounds (`coord_eig`, `pair_eig`) → vertex form bound (`vertex_form_bound`) →
+  `η_b < 10⁻¹⁹` at the carrier point (`eta_carrier_window`).

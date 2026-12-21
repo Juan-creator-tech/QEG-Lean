@@ -1347,3 +1347,16 @@ the Coulomb coefficient the stiffness of the transverse block, from the cross en
 stationary force-type sources, `-(1/k)⟨J₁, L⁻¹J₂⟩`, and of two prescribed fluxes, `k⟨D₁, D₂⟩`
 ([III] Lemma on unit-source interactions, Theorem 10.29; `QEG/Unification/UnitSource`,
 `static_readings_derived`, master clause 20).
+
+## v2.08.0
+
+Gravity–electromagnetism paper, Theorem 4.3: the metric block is the common modulus times the
+second variation of the Einstein–Hilbert density (`radiative_joint_einstein`, master clause 23).
+Section 7: Newton and Coulomb coefficients against the same Green pairing, the flux fixed by Gauss
+(`flux_coefficient_gauss`, `static_readings_derived`, master clause 20).
+
+Quantum-gravity paper, supplement after Lemma S-dressed: the vertex is a sum of six degree-one and
+twenty-one degree-two tensor terms (`VertexForm`); on the retained window of at most four quanta
+the compressed coordinates have norms at most `3 U₂^{1/2}` and the degree-two monomials at most
+`12 U₂` (`RetainedWindow`); with Lemma S-dressed (e) this gives the relative bound and
+`η_b < 10⁻¹⁹` (`eta_window`, `eta_carrier_window`).

@@ -3059,3 +3059,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.force_coefficient
 #print axioms QEG.Unification.flux_coefficient
 #print axioms QEG.Unification.static_readings_derived
+#print axioms QEG.Unification.flux_coefficient_gauss
+#print axioms QEG.Unification.Joint.radiative_joint_einstein
+#print axioms QEG.Gravity.VertexForm.tform_spectral
+#print axioms QEG.Gravity.VertexForm.vertex_form_bound
+#print axioms QEG.Gravity.VertexForm.eta_from_vertex
+#print axioms QEG.Gravity.VertexForm.eta_window
+#print axioms QEG.Gravity.RetainedWindow.edge_bound
+#print axioms QEG.Gravity.RetainedWindow.ladK_bound
+#print axioms QEG.Gravity.RetainedWindow.sqK_bound
+#print axioms QEG.Gravity.RetainedWindow.mixK_bound
+#print axioms QEG.Gravity.RetainedWindow.coord_eig
+#print axioms QEG.Gravity.RetainedWindow.pair_eig
+#print axioms QEG.Principle.eta_carrier_window
