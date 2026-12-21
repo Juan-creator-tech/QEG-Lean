@@ -3826,3 +3826,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.return_plane_spectrum
 #print axioms QEG.PaperI.return_plane_closed
 #print axioms QEG.PaperI.generator_orthogonal
+#print axioms QEG.PaperI.spatial_stabilizer

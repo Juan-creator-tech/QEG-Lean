@@ -514,4 +514,21 @@ theorem spatial_metric {V : Type*} [AddCommGroup V] [Module ℝ V] (G : LinearMa
     simp only [γ]
     rw [h1, h1, hg]
 
+/-- **Corollary «Derived local Lorentz and spatial frame groups», stabilizer.** An isometry of the
+carrier comparison fixing the history direction `u` maps the slice `u^⊥` onto itself and is an
+isometry of the positive spatial metric `γ` there: the stabilizer of `u` is the orthogonal group of
+the positive form `γ` on `u^⊥` (`O(d)`). -/
+theorem spatial_stabilizer {V : Type*} [AddCommGroup V] [Module ℝ V] (G : LinearMap.BilinForm ℝ V)
+    (hsymm : ∀ x y, G x y = G y x) (u : V) (hu : G u u = 1)
+    (hneg : ∀ v, G u v = 0 → v ≠ 0 → G v v < 0) (g : V ≃ₗ[ℝ] V)
+    (hg : ∀ x y, G (g x) (g y) = G x y) (hgu : g u = u) :
+    (∀ v, G u v = 0 → G u (g v) = 0) ∧
+      ∀ v, G u v = 0 → v ≠ 0 → 0 < G u (g v) * G u (g v) - G (g v) (g v) ∧
+        G u (g v) * G u (g v) - G (g v) (g v) = G u v * G u v - G v v := by
+  have h1 : ∀ v, G u (g v) = G u v := fun v => by rw [← hg u v, hgu]
+  refine ⟨fun v hv => by rw [h1, hv], fun v hv hv0 => ?_⟩
+  rw [h1, hg, hv]
+  refine ⟨?_, rfl⟩
+  linarith [hneg v hv hv0]
+
 end QEG.PaperI
