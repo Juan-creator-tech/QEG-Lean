@@ -161,6 +161,19 @@ def Cited.SpinCover : Prop :=
       ∀ ω : n → n → ℝ, (∀ a b, ω a b = -ω b a) →
         ∑ a, ∑ b, (ω a b / 4) • (γ a * γ b) = 0 → ω = 0
 
+/-- **The spin lift is faithful** (Corollary «Spin connection is a carrier lift», with the cited
+injectivity of `ω ↦ ¼ ω_{ab} γ^a γ^b`): two antisymmetric connection coefficients with the same
+spin lift coincide, so the lift of the carrier connection is determined by it. -/
+theorem spin_lift_injective (hSC : Cited.SpinCover) {R : Type} [Ring R] [Nontrivial R] [Algebra ℝ R]
+    {n : Type} [Fintype n] [DecidableEq n] (γ : n → R) (η : n → n → ℝ)
+    (hγ : ∀ a b, γ a * γ b + γ b * γ a = (2 * η a b) • (1 : R)) (hη : (Matrix.of η).det ≠ 0)
+    (ω ω' : n → n → ℝ) (hω : ∀ a b, ω a b = -ω b a) (hω' : ∀ a b, ω' a b = -ω' b a)
+    (h : ∑ a, ∑ b, (ω a b / 4) • (γ a * γ b) = ∑ a, ∑ b, (ω' a b / 4) • (γ a * γ b)) : ω = ω' := by
+  have hd := hSC γ η hγ hη (fun a b => ω a b - ω' a b) (fun a b => by rw [hω, hω']; ring) (by
+    simp only [sub_div, sub_smul, Finset.sum_sub_distrib, h, sub_self])
+  funext a b
+  exact sub_eq_zero.1 (congrFun (congrFun hd a) b)
+
 /-! ### Regional gluing -/
 
 /-- **Configurations on `A ∪ B` are the fibre product over the interface.** -/

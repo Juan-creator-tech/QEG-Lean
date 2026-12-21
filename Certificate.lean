@@ -3781,3 +3781,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.Helicity.one_character_two_helicities
 #print axioms QEG.PaperI.Heisenberg.weyl_system_unique
 #print axioms QEG.PaperI.SpecReal.ostrogradsky_from_closure_general
+#print axioms QEG.PaperI.Constructions.spin_lift_injective
