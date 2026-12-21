@@ -435,13 +435,13 @@ unmarked stationary state is constructed from it (hence `O(G)`-invariant); by th
 fundamental theorem it is `κ(G_{ac}G_{bd} − G_{ad}G_{bc})`; its scalar curvature vanishes
 (`carrier_scalar_curvature_zero`); hence `κ = 0` and the carrier is flat (`n ≥ 2`). -/
 theorem carrier_flat (hFFT : Cited.FFTCurvature) (hn : 2 ≤ n) (G Ginv : Matrix (Fin n) (Fin n) ℝ)
-    (hdet : G.det ≠ 0) (hGi : Ginvᵀ = Ginv) (hinv : Ginv * G = 1)
+    (hGs : Gᵀ = G) (hdet : G.det ≠ 0) (hGi : Ginvᵀ = Ginv) (hinv : Ginv * G = 1)
     (Φ : Matrix (Fin n) (Fin n) ℝ → Fin n → Fin n → Fin n → Fin n → ℝ)
     (hΦ : ∀ A G', Φ (Aᵀ * G' * A) = pull4 A (Φ G'))
     (hsym1 : ∀ a b c d, Φ G a b c d = -Φ G b a c d) (hsym2 : ∀ a b c d, Φ G a b c d = Φ G c d a b)
     (hbianchi : ∀ a b c d, Φ G a b c d + Φ G a c d b + Φ G a d b c = 0)
     (hR : scalarCurv Ginv (Φ G) = 0) : ∀ a b c d, Φ G a b c d = 0 := by
-  obtain ⟨κ, hκ⟩ := hFFT n G (Φ G) hdet
+  obtain ⟨κ, hκ⟩ := hFFT n G (Φ G) hGs hdet
     (fun A hA a b c d => congrFun (congrFun (congrFun (congrFun
       (constructed_tensor_natural Φ hΦ G A hA) a) b) c) d) hsym1 hsym2 hbianchi
   have hform : Φ G = fun a b c d => κ * (G a c * G b d - G a d * G b c) := by

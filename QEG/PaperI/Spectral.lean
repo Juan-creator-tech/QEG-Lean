@@ -90,7 +90,7 @@ theorem history_degree {ι : Type*} (s : Finset ι) (z : ι → ℝ) (m : ι →
 `p(∂_s) u = 0` for a real polynomial `p ≠ 0` of degree `d` has dimension `d`. -/
 def Cited.ConstantCoefficientDimension : Prop :=
   ∀ p : ℝ[X], p ≠ 0 → ∃ (B : Fin p.natDegree → ℝ → ℝ), LinearIndependent ℝ B ∧
-    ∀ u : ℝ → ℝ, (ContDiff ℝ ⊤ u ∧ ∀ s, (∑ i ∈ Finset.range (p.natDegree + 1),
+    ∀ u : ℝ → ℝ, (ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) u ∧ ∀ s, (∑ i ∈ Finset.range (p.natDegree + 1),
       p.coeff i * iteratedDeriv i u s) = 0) ↔ u ∈ Submodule.span ℝ (Set.range B)
 
 /-- **History data of a symbol with zeros `z_j` of multiplicities `m_j`**: with the classical
@@ -100,7 +100,7 @@ theorem history_data_count (hODE : Cited.ConstantCoefficientDimension) {ι : Typ
     (s : Finset ι) (z : ι → ℝ) (m : ι → ℕ) :
     let p := ∏ j ∈ s, (X ^ 2 + C (z j)) ^ m j
     ∃ B : Fin (2 * ∑ j ∈ s, m j) → ℝ → ℝ, LinearIndependent ℝ B ∧
-      ∀ u : ℝ → ℝ, (ContDiff ℝ ⊤ u ∧ ∀ t, (∑ i ∈ Finset.range (p.natDegree + 1),
+      ∀ u : ℝ → ℝ, (ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) u ∧ ∀ t, (∑ i ∈ Finset.range (p.natDegree + 1),
         p.coeff i * iteratedDeriv i u t) = 0) ↔ u ∈ Submodule.span ℝ (Set.range B) := by
   intro p
   have hp : p ≠ 0 :=
@@ -375,7 +375,7 @@ theorem scalar_curvature_zero {X : Type*} (σ : ℝ → X → X) (iso : X → X 
 `G_{ac}G_{bd} − G_{ad}G_{bc}`. -/
 def Cited.FFTCurvature : Prop :=
   ∀ (n : ℕ) (G : Matrix (Fin n) (Fin n) ℝ) (Rm : Fin n → Fin n → Fin n → Fin n → ℝ),
-    G.det ≠ 0 →
+    Gᵀ = G → G.det ≠ 0 →
     (∀ A : Matrix (Fin n) (Fin n) ℝ, Aᵀ * G * A = G → ∀ a b c d,
       ∑ a' , ∑ b', ∑ c', ∑ d', A a' a * A b' b * A c' c * A d' d * Rm a' b' c' d' = Rm a b c d) →
     (∀ a b c d, Rm a b c d = -Rm b a c d) → (∀ a b c d, Rm a b c d = Rm c d a b) →

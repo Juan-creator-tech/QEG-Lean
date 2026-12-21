@@ -128,17 +128,21 @@ theorem radical_involutive (G : E → E →L[ℝ] E →L[ℝ] ℝ) (X Y Z : E �
   rw [fderiv_const_apply, ContinuousLinearMap.zero_apply, zero_sub, neg_eq_zero] at this
   exact this
 
-/-- **The Frobenius theorem** (cited): an involutive smooth distribution of constant rank `k` on an
-open set of `ℝⁿ` is integrable: near every point there are smooth coordinates in which it is
-spanned by the first `k` coordinate directions. -/
+/-- **The Frobenius theorem** (cited), for the kernel distribution of a smooth field of bilinear
+forms: the kernel of a `C^∞` field `G` of constant rank `k` on an open set of `ℝⁿ` is a smooth
+distribution; if it is involutive it is integrable — near every point there are smooth coordinates
+in which it is spanned by the first `k` coordinate directions. -/
 def Cited.Frobenius : Prop :=
-  ∀ (n k : ℕ) (hk : k ≤ n) (U : Set (Fin n → ℝ)) (Dst : (Fin n → ℝ) → Submodule ℝ (Fin n → ℝ)),
-    IsOpen U → (∀ p ∈ U, Module.finrank ℝ (Dst p) = k) →
-    (∀ X Y : (Fin n → ℝ) → (Fin n → ℝ), ContDiff ℝ ⊤ X → ContDiff ℝ ⊤ Y →
-      (∀ p ∈ U, X p ∈ Dst p) → (∀ p ∈ U, Y p ∈ Dst p) → ∀ p ∈ U, vbracket X Y p ∈ Dst p) →
+  ∀ (n k : ℕ) (hk : k ≤ n) (U : Set (Fin n → ℝ))
+    (G : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ),
+    IsOpen U → ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G U →
+    (∀ p ∈ U, Module.finrank ℝ (LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) = k) →
+    (∀ X Y : (Fin n → ℝ) → (Fin n → ℝ), ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) X →
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) Y →
+      (∀ p ∈ U, X p ∈ LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) → (∀ p ∈ U, Y p ∈ LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) → ∀ p ∈ U, vbracket X Y p ∈ LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) →
     ∀ x ∈ U, ∃ (W : Set (Fin n → ℝ)) (ψ : (Fin n → ℝ) → (Fin n → ℝ)), IsOpen W ∧ x ∈ W ∧
-      W ⊆ U ∧ ContDiffOn ℝ ⊤ ψ W ∧ (∀ p ∈ W, (fderiv ℝ ψ p).IsInvertible) ∧
-      ∀ p ∈ W, (Dst p).map (fderiv ℝ ψ p : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) =
+      W ⊆ U ∧ ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ W ∧ (∀ p ∈ W, (fderiv ℝ ψ p).IsInvertible) ∧
+      ∀ p ∈ W, (LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))).map (fderiv ℝ ψ p : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) =
         Submodule.span ℝ (Set.range fun i : Fin k => Pi.single (Fin.castLE hk i) (1 : ℝ))
 
 /-- **Lemma «The physical quotient is a manifold».** If the radical of `G` has constant rank and `G`
@@ -147,15 +151,16 @@ is invariant along it (`ℒ_X G = 0` for sections `X` of the radical), the radic
 in which the radical is spanned by the first coordinate directions. -/
 theorem radical_integrable (hF : Cited.Frobenius) {n k : ℕ} (hk : k ≤ n) (U : Set (Fin n → ℝ))
     (hU : IsOpen U) (G : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ)
+    (hG : ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G U)
     (hrank : ∀ p ∈ U, Module.finrank ℝ (LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) = k)
     (hinv : ∀ X Y Z : (Fin n → ℝ) → (Fin n → ℝ),
       (∀ p ∈ U, X p ∈ LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) → ∀ p ∈ U, lieG G X Y Z p = 0) :
     ∀ x ∈ U, ∃ (W : Set (Fin n → ℝ)) (ψ : (Fin n → ℝ) → (Fin n → ℝ)), IsOpen W ∧ x ∈ W ∧
-      W ⊆ U ∧ ContDiffOn ℝ ⊤ ψ W ∧ (∀ p ∈ W, (fderiv ℝ ψ p).IsInvertible) ∧
+      W ⊆ U ∧ ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ W ∧ (∀ p ∈ W, (fderiv ℝ ψ p).IsInvertible) ∧
       ∀ p ∈ W, (LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))).map
         (fderiv ℝ ψ p : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) =
         Submodule.span ℝ (Set.range fun i : Fin k => Pi.single (Fin.castLE hk i) (1 : ℝ)) := by
-  refine hF n k hk U (fun p => LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) hU hrank ?_
+  refine hF n k hk U G hU hG hrank ?_
   intro X Y _ _ hX hY p hp
   rw [LinearMap.mem_ker]
   ext v

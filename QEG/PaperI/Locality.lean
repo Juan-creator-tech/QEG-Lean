@@ -110,15 +110,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Type*}
 /-- Regular smooth dependence (Slovák): smooth families of configurations give smooth families of
 responses. -/
 def RegularOp (𝓡 : (E → F) → E → N) : Prop :=
-  ∀ Gt : ℝ → E → F, ContDiff ℝ ⊤ (Function.uncurry Gt) →
-    ContDiff ℝ ⊤ (fun p : ℝ × E => 𝓡 (Gt p.1) p.2)
+  ∀ Gt : ℝ → E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry Gt) →
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : ℝ × E => 𝓡 (Gt p.1) p.2)
 
 /-- **The Peetre–Slovák theorem** (cited): a germ-local regular operator has locally finite order:
 near every point and every smooth configuration `G₀` its value depends only on a finite jet. -/
 def Cited.PeetreSlovak : Prop :=
   ∀ (𝓡 : (E → F) → E → N), GermLocal 𝓡 → RegularOp 𝓡 → ∀ (x : E) (G₀ : E → F),
-    ContDiff ℝ ⊤ G₀ → ∃ (s r : ℕ) (ε : ℝ) (W : Set E), 0 < ε ∧ W ∈ 𝓝 x ∧
-      ∀ G G' : E → F, ContDiff ℝ ⊤ G → ContDiff ℝ ⊤ G' →
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G₀ → ∃ (s r : ℕ) (ε : ℝ) (W : Set E), 0 < ε ∧ W ∈ 𝓝 x ∧
+      ∀ G G' : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G' →
         (∀ y ∈ W, ∀ i ≤ r, ‖iteratedFDeriv ℝ i G y - iteratedFDeriv ℝ i G₀ y‖ < ε) →
         (∀ y ∈ W, ∀ i ≤ r, ‖iteratedFDeriv ℝ i G' y - iteratedFDeriv ℝ i G₀ y‖ < ε) →
         ∀ y ∈ W, (∀ i ≤ s, iteratedFDeriv ℝ i G y = iteratedFDeriv ℝ i G' y) → 𝓡 G y = 𝓡 G' y
@@ -128,9 +128,9 @@ and regular smooth dependence the response is germ-local (`mediation_germ_local`
 Peetre–Slovák, locally of finite order. -/
 theorem mediation_finite_order (hPS : Cited.PeetreSlovak (E := E) (F := F) (N := N))
     {𝓡 : (E → F) → E → N} (hmed : RegionalMediation 𝓡) (hreg : RegularOp 𝓡) (x : E)
-    (G₀ : E → F) (hG₀ : ContDiff ℝ ⊤ G₀) :
+    (G₀ : E → F) (hG₀ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G₀) :
     ∃ (s r : ℕ) (ε : ℝ) (W : Set E), 0 < ε ∧ W ∈ 𝓝 x ∧
-      ∀ G G' : E → F, ContDiff ℝ ⊤ G → ContDiff ℝ ⊤ G' →
+      ∀ G G' : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G' →
         (∀ y ∈ W, ∀ i ≤ r, ‖iteratedFDeriv ℝ i G y - iteratedFDeriv ℝ i G₀ y‖ < ε) →
         (∀ y ∈ W, ∀ i ≤ r, ‖iteratedFDeriv ℝ i G' y - iteratedFDeriv ℝ i G₀ y‖ < ε) →
         ∀ y ∈ W, (∀ i ≤ s, iteratedFDeriv ℝ i G y = iteratedFDeriv ℝ i G' y) → 𝓡 G y = 𝓡 G' y :=
@@ -151,7 +151,7 @@ def Cited.LocalInverseProblem (Ω : Set E) (𝓔 : (E → F) → (E → F) → �
   (∀ G h k : E → F, ∃ d₁ d₂ : ℝ, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d₁ 0 ∧
       HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂) →
     ∃ (r : ℕ) (L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ),
-      ∀ G h : E → F, ContDiff ℝ ⊤ G → ContDiff ℝ ⊤ h → HasCompactSupport h → tsupport h ⊆ Ω →
+      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → HasCompactSupport h → tsupport h ⊆ Ω →
         HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (𝓔 G h) 0
 
 /-- **Prop. «Finite-jet action representative under regional mediation».** Under regional
@@ -163,7 +163,7 @@ theorem finite_jet_representative (Ω : Set E) (𝓔 : (E → F) → (E → F) �
     (hHelm : ∀ G h k : E → F, ∃ d₁ d₂ : ℝ, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d₁ 0 ∧
       HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂) :
     ∃ (r : ℕ) (L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ),
-      ∀ G h : E → F, ContDiff ℝ ⊤ G → ContDiff ℝ ⊤ h → HasCompactSupport h → tsupport h ⊆ Ω →
+      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → HasCompactSupport h → tsupport h ⊆ Ω →
         HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (𝓔 G h) 0 :=
   by unfold Cited.LocalInverseProblem at hLIP; exact hLIP hHelm
 
