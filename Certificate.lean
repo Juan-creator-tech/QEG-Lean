@@ -3799,3 +3799,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.JointRealization.field_block_vacuum
 #print axioms QEG.PaperI.JointRealization.tt_gen_sq
 #print axioms QEG.PaperI.dressing_keeps_pole
+#print axioms QEG.PaperI.Taylor.coeff_zero_of_poly
+#print axioms QEG.PaperI.Taylor.taylor_terms
