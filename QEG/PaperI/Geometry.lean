@@ -376,4 +376,13 @@ theorem lie_derivative_metric (J : Jet ι) (hJ : J.Admissible) (ξ : ι → ℝ)
 
 end Relabelling
 
+/-- **Lemma «Refinement dilation of carrier states», `σ_λ G = λ² G`.** Dilating every increment by
+`λ` replaces the comparison `F` by `v ↦ F(λv)`; since `F(tv) = t²F(v)` (quadratic comparison), the
+metric reconstructed by polarization, `G(u, v) = ¼[F(u+v) − F(u−v)]`, becomes `λ²G`. -/
+theorem refinement_dilation_metric {E : Type*} [AddCommGroup E] [Module ℝ E] (F : E → ℝ)
+    (hF : ∀ (t : ℝ) v, F (t • v) = t ^ 2 * F v) (lam : ℝ) (u v : E) :
+    (1 / 4) * (F (lam • (u + v)) - F (lam • (u - v))) =
+      lam ^ 2 * ((1 / 4) * (F (u + v) - F (u - v))) := by
+  rw [hF, hF]; ring
+
 end QEG.PaperI
