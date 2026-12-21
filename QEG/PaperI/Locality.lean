@@ -189,3 +189,24 @@ theorem helmholtz_of_planes (𝓔 : (E → F) → (E → F) → ℝ)
 end Jets
 
 end QEG.PaperI
+
+namespace QEG.PaperI
+
+/-- **Prop. «Formal content of the reflexive clause», static clause, from bareness.** The complete
+data are a set of recorded distinctions. A bare preparation of `v` adds exactly the datum `ρ v`;
+a bare reading adds exactly the datum read. The pair is an operation of the one bearer, and a
+composite of two bare operations generates no datum beyond the prepared one (single-carrier
+completeness): the data after reading `DΦ v` are those after preparing `v`. The datum read on the
+port is a datum of the port, not one recorded before (`hfresh`), and the port records its data
+faithfully (`hρ`). Then `DΦ v = v`. -/
+theorem static_return_from_bareness {Dst L : Type*} (R : Set Dst) (ρ : L → Dst)
+    (hρ : Function.Injective ρ) (hfresh : ∀ w, ρ w ∉ R) (DΦ : L → L)
+    (hpair : ∀ v, insert (ρ (DΦ v)) (insert (ρ v) R) = insert (ρ v) R) : DΦ = id := by
+  funext v
+  have hmem : ρ (DΦ v) ∈ insert (ρ v) R := by
+    rw [← hpair v]; exact Set.mem_insert _ _
+  rcases hmem with h | h
+  · exact hρ h
+  · exact absurd h (hfresh _)
+
+end QEG.PaperI
