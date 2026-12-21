@@ -3845,3 +3845,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.BlockReturn.exp_eq_ret
 #print axioms QEG.PaperI.generator_comm
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.ofReturn
+#print axioms QEG.PaperI.HistoryRealization.block_persistent
