@@ -6,14 +6,16 @@ public import QEG.PaperI.PoleContent
 /-!
 # Paper I: the degree of the tensor symbol is two (the primitive block)
 
-On the null plane `k = a dx⁺ + b dx⁻` the scalar symbol of the transverse traceless polarization
-`ε = e_A ⊗ e_A − e_B ⊗ e_B` is invariant under the null boosts (linear isometries of `G` fixing `ε`,
-`block_boost`, from the derived isometry invariance) and homogeneous of degree `N`; on the positive
-quadrant it is `c (ab)^{N/2}`, and by the identity theorem everywhere. The representing polynomial
-`C c' X^{N/2}` in `q_G = 2ab` is primitive unmarked (`PrimitiveRealization`: the primitive block
-propagates and carries no unrecorded response coordinate), so by `minimal_spectral_closure_general`
-it has degree one: `N = 2`. `PrimitiveRealization.degree_two` closes the tensor pole: the quadratic
-symbol is the Fierz–Pauli symbol up to one constant.
+The carrier comparison `G` is any nondegenerate symmetric form; its signature is not used. In a
+sign frame of `G` (`exists_sign_frame`), the plane `(0,1)` carries covectors `k = a e⁰ + b e¹` with
+`q_G(k) = σ₀ a² + σ₁ b²` (`frame_qG`), and the transverse traceless polarization
+`ε = e_A ⊗ e_A − e_B ⊗ e_B` is fixed by the isometries of `G` acting on that plane (rotations when
+`σ₀ = σ₁`, boosts when `σ₀ = −σ₁`; `block_iso`, from the derived isometry invariance). A
+homogeneous analytic block symbol of degree `2j` invariant under them is `c q_G^j` on the plane
+(`block_power`: by rotation to the axis, or on the null quadrant and the identity theorem). The
+representing polynomial `C c X^j` in `q_G` has degree one by the history count of the primitive
+unmarked block (`block_degree_one`), so `N = 2`, and `PrimitiveRealization.degree_two` closes the
+tensor pole: the quadratic symbol is the Fierz–Pauli symbol of `G` up to one constant.
 -/
 
 @[expose] public section
@@ -35,27 +37,6 @@ theorem ky_smul (t a b : ℝ) : t • (ky a b : W n) = ky (t * a) (t * b) := by
   apply (WithLp.linearEquiv 2 ℝ (Idx n → ℝ)).injective
   funext μ; rcases μ with i | i <;> [fin_cases i; skip] <;> simp [ky, kv]
 
-/-- The null boost `dx⁺ ↦ λ dx⁺`, `dx⁻ ↦ λ⁻¹ dx⁻`, identity on the transverse directions. -/
-noncomputable def boost (lam : ℝ) : Matrix (Idx n) (Idx n) ℝ :=
-  Matrix.diagonal fun μ => match μ with
-    | .inl 0 => lam
-    | .inl 1 => lam⁻¹
-    | .inr _ => 1
-
-theorem boost_iso {lam : ℝ} (hl : lam ≠ 0) : (boost lam)ᵀ * Gm n * boost lam = Gm n := by
-  ext μ ν
-  simp only [boost, Matrix.diagonal_transpose, Matrix.diagonal_mul, Matrix.mul_diagonal]
-  rcases μ with i | i <;> rcases ν with j | j <;>
-    [fin_cases i <;> fin_cases j; fin_cases i; fin_cases j; skip] <;> simp [Gm, G, hl]
-
-theorem boost_ky {lam : ℝ} (a b : ℝ) :
-    lin (boost lam)ᵀ (ky a b : W n) = ky (lam * a) (lam⁻¹ * b) := by
-  apply (WithLp.linearEquiv 2 ℝ (Idx n → ℝ)).injective
-  funext μ
-  simp only [lin, Matrix.toEuclideanLin, boost, Matrix.diagonal_transpose]
-  rcases μ with i | i <;> [fin_cases i; skip] <;>
-    simp [ky, kv, Matrix.mulVec_diagonal]
-
 /-- A transverse traceless polarization `ε = e_A ⊗ e_A − e_B ⊗ e_B`. -/
 def eps (A B : Fin n) : Idx n × Idx n → ℝ
   | (.inr i, .inr j) => if i = j then (if i = A then 1 else if i = B then -1 else 0) else 0
@@ -63,19 +44,6 @@ def eps (A B : Fin n) : Idx n × Idx n → ℝ
 
 noncomputable def epsv (A B : Fin n) : Fin (Fintype.card (Idx n × Idx n)) → ℂ :=
   fun p => ((eps A B (eP.symm p) : ℝ) : ℂ)
-
-theorem Pt_boost_eps (A B : Fin n) (lam : ℝ) : Pt (boost lam) *ᵥ epsv A B = epsv A B := by
-  funext i
-  simp only [mulVec, dotProduct, Pt, epsv, tmat, boost]
-  rw [← Equiv.sum_comp eP]
-  obtain ⟨⟨a1, a2⟩, rfl⟩ := eP.surjective i
-  rw [Equiv.symm_apply_apply, Fintype.sum_prod_type]
-  simp only [Matrix.diagonal_apply, Equiv.symm_apply_apply]
-  rw [Finset.sum_eq_single a1 (fun c _ hc => by simp [hc]) (by simp)]
-  rw [Finset.sum_eq_single a2 (fun c _ hc => by simp [hc]) (by simp)]
-  simp only [if_true]
-  rcases a1 with i1 | i1 <;> rcases a2 with i2 | i2 <;>
-    [fin_cases i1 <;> fin_cases i2; fin_cases i1; fin_cases i2; skip] <;> simp [eps]
 
 /-- The scalar symbol of the transverse traceless block on the null plane. -/
 noncomputable def blockSym (K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n)))
@@ -86,15 +54,236 @@ theorem ky_decomp (a b : ℝ) : (ky a b : W n) = a • ky 1 0 + b • ky 0 1 := 
   apply (WithLp.linearEquiv 2 ℝ (Idx n → ℝ)).injective
   funext μ; rcases μ with i | i <;> [fin_cases i; skip] <;> simp [ky, kv]
 
-theorem boost_inv {lam : ℝ} (hl : lam ≠ 0) : boost lam⁻¹ * boost lam = (1 : Matrix (Idx n) (Idx n) ℝ) := by
-  ext μ ν
-  simp only [boost, Matrix.diagonal_mul_diagonal, Matrix.one_apply, Matrix.diagonal_apply]
-  rcases μ with i | i <;> [fin_cases i; skip] <;> split_ifs <;> simp_all
 
-theorem boost_det {lam : ℝ} (hl : lam ≠ 0) : |(boost lam : Matrix (Idx n) (Idx n) ℝ).det| = 1 := by
-  simp only [boost, Matrix.det_diagonal, Fintype.prod_sum_type, Fin.prod_univ_two,
-    Finset.prod_const_one, mul_one]
-  rw [mul_inv_cancel₀ hl, abs_one]
+/-- A linear map of covector space acting by `M` on the plane `(0,1)` and trivially on the
+transverse directions. -/
+noncomputable def blk (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Idx n) (Idx n) ℝ :=
+  Matrix.fromBlocks M 0 0 1
+
+theorem blk_mul (M N : Matrix (Fin 2) (Fin 2) ℝ) : (blk M : Matrix (Idx n) (Idx n) ℝ) * blk N = blk (M * N) := by
+  simp [blk, Matrix.fromBlocks_multiply]
+
+theorem blk_one : (blk 1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
+  simp [blk, Matrix.fromBlocks_one]
+
+theorem blk_det (M : Matrix (Fin 2) (Fin 2) ℝ) : (blk M : Matrix (Idx n) (Idx n) ℝ).det = M.det := by
+  simp [blk]
+
+theorem blk_transpose (M : Matrix (Fin 2) (Fin 2) ℝ) : (blk M : Matrix (Idx n) (Idx n) ℝ)ᵀ = blk Mᵀ := by
+  simp [blk, Matrix.fromBlocks_transpose]
+
+theorem diag_split (σ : Idx n → ℝ) :
+    Matrix.diagonal σ = Matrix.fromBlocks (Matrix.diagonal (σ ∘ Sum.inl)) 0 0
+      (Matrix.diagonal (σ ∘ Sum.inr)) := by
+  rw [Matrix.fromBlocks_diagonal]; congr 1; funext μ; rcases μ with i | i <;> rfl
+
+/-- `blk M` is an isometry of the sign-diagonal form when `M` is one on the plane. -/
+theorem blk_iso (σ : Idx n → ℝ) (M : Matrix (Fin 2) (Fin 2) ℝ)
+    (hM : Mᵀ * Matrix.diagonal (σ ∘ Sum.inl) * M = Matrix.diagonal (σ ∘ Sum.inl)) :
+    (blk M)ᵀ * Matrix.diagonal σ * blk M = Matrix.diagonal σ := by
+  rw [blk_transpose, diag_split]
+  simp only [blk, Matrix.fromBlocks_multiply]
+  simp [hM]
+
+theorem blk_ky (M : Matrix (Fin 2) (Fin 2) ℝ) (a b : ℝ) :
+    lin (blk M)ᵀ (ky a b : W n) = ky (M 0 0 * a + M 1 0 * b) (M 0 1 * a + M 1 1 * b) := by
+  apply (WithLp.linearEquiv 2 ℝ (Idx n → ℝ)).injective
+  funext μ
+  rw [blk_transpose]
+  simp only [lin, Matrix.toEuclideanLin, blk]
+  rcases μ with i | i <;> [fin_cases i; skip] <;>
+    simp [ky, kv, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two,
+      Matrix.fromBlocks, Matrix.one_apply] <;> ring
+
+/-- The polarization matrix of `ε`. -/
+def epsM (A B : Fin n) : Matrix (Idx n) (Idx n) ℝ := fun μ ν => eps A B (μ, ν)
+
+theorem epsM_blocks (A B : Fin n) :
+    epsM A B = Matrix.fromBlocks 0 0 0
+      (Matrix.diagonal fun i => if i = A then 1 else if i = B then -1 else 0) := by
+  ext μ ν
+  rcases μ with i | i <;> rcases ν with j | j <;> simp [epsM, eps, Matrix.fromBlocks, Matrix.diagonal]
+
+theorem Pt_vec (B : Matrix (Idx n) (Idx n) ℝ) (H : Matrix (Idx n) (Idx n) ℝ) :
+    Pt B *ᵥ (fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ)) =
+      fun p => (((Bᵀ * H * B) (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := by
+  funext i
+  have hv := congrFun (tmat_vec B H) (eP.symm i)
+  simp only [mulVec, dotProduct, Matrix.transpose_apply] at hv
+  rw [← hv]
+  simp only [Pt, mulVec, dotProduct]
+  rw [← Equiv.sum_comp eP]
+  push_cast
+  simp only [Equiv.symm_apply_apply]
+
+/-- The plane maps fix the transverse polarization. -/
+theorem Pt_blk_eps (A B : Fin n) (M : Matrix (Fin 2) (Fin 2) ℝ) :
+    Pt (blk M) *ᵥ epsv A B = epsv A B := by
+  have e : epsv A B = fun p => ((epsM A B (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := rfl
+  rw [e, Pt_vec]
+  congr 1; funext p; congr 2
+  rw [blk_transpose, epsM_blocks]
+  simp [blk, Matrix.fromBlocks_multiply]
+
+theorem tmat_mul (B C : Matrix (Idx n) (Idx n) ℝ) : tmat (B * C) = tmat B * tmat C := by
+  ext p r
+  simp only [tmat, Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_mul_sum]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  ring
+
+theorem Pt_mul (B C : Matrix (Idx n) (Idx n) ℝ) : Pt (B * C) = Pt C * Pt B := by
+  ext i j
+  simp only [Pt, Matrix.mul_apply, tmat_mul]
+  push_cast
+  rw [← Equiv.sum_comp eP]
+  simp only [Equiv.symm_apply_apply]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  ring
+
+theorem Pt_one : Pt (1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
+  ext i j
+  simp only [Pt, tmat, Matrix.one_apply]
+  by_cases h : i = j
+  · subst h; simp
+  · have : eP.symm j ≠ eP.symm i := fun e => h (eP.symm.injective e).symm
+    rcases hj : eP.symm j with ⟨a1, a2⟩
+    rcases hi : eP.symm i with ⟨b1, b2⟩
+    rw [hj, hi] at this
+    by_cases h1 : a1 = b1
+    · have h2 : a2 ≠ b2 := fun h2 => this (by rw [h1, h2])
+      simp [h, h2]
+    · simp [h, h1]
+
+/-- The symbol in a frame: `K_F(y) = Pt(F⁻¹)ᴴ K(F⁻ᵀ y) Pt(F⁻¹)`. -/
+noncomputable def frameK (Finv : Matrix (Idx n) (Idx n) ℝ)
+    (K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)
+    (y : W n) : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ :=
+  (Pt Finv)ᴴ * K (lin Finvᵀ y) * Pt Finv
+
+/-- The rotations of the plane, `c² + s² = 1`. -/
+noncomputable def rotM (c s : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![c, -s; s, c]
+
+/-- The boosts of the plane, `λ ≠ 0`, acting as `λ`, `λ⁻¹` on `a + b`, `a − b`. -/
+noncomputable def boostM (l : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![(l + l⁻¹) / 2, (l - l⁻¹) / 2; (l - l⁻¹) / 2, (l + l⁻¹) / 2]
+
+theorem rotM_iso (s0 c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
+    (rotM c s)ᵀ * Matrix.diagonal ![s0, s0] * rotM c s = Matrix.diagonal ![s0, s0] := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [rotM, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal] <;> first | ring1 | linear_combination s0 * h | linear_combination (-s0) * h
+
+theorem rotM_inv (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : rotM c (-s) * rotM c s = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [rotM, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    first | ring1 | linear_combination h | linear_combination (-1 : ℝ) * h
+
+theorem rotM_det (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : |(rotM c s).det| = 1 := by
+  rw [rotM, Matrix.det_fin_two_of]; rw [show c * c - -s * s = 1 by linear_combination h]; simp
+
+theorem boostM_iso (s0 l : ℝ) (hl : l ≠ 0) :
+    (boostM l)ᵀ * Matrix.diagonal ![s0, -s0] * boostM l = Matrix.diagonal ![s0, -s0] := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [boostM, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal] <;> field_simp <;> ring
+
+theorem boostM_inv (l : ℝ) (hl : l ≠ 0) : boostM l⁻¹ * boostM l = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [boostM, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    field_simp <;> ring
+
+theorem boostM_det (l : ℝ) (hl : l ≠ 0) : |(boostM l).det| = 1 := by
+  rw [boostM, Matrix.det_fin_two_of]
+  rw [show (l + l⁻¹) / 2 * ((l + l⁻¹) / 2) - (l - l⁻¹) / 2 * ((l - l⁻¹) / 2) = 1 by
+    field_simp; ring]
+  simp
+
+/-- **Sign frames exist** for every nondegenerate symmetric comparison (spectral theorem and
+rescaling by `|λ|^{-1/2}`): `Fᵀ G F = diag(σ)`, `σ = ±1`. -/
+theorem exists_sign_frame {ι : Type*} [Fintype ι] [DecidableEq ι] (G : Matrix ι ι ℝ)
+    (hs : Gᵀ = G) (hd : G.det ≠ 0) :
+    ∃ F Finv : Matrix ι ι ℝ, ∃ σ : ι → ℝ, Finv * F = 1 ∧ (∀ μ, σ μ = 1 ∨ σ μ = -1) ∧
+      Fᵀ * G * F = Matrix.diagonal σ := by
+  have hH : G.IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial, hs]
+  obtain ⟨U, hU⟩ : ∃ U : Matrix ι ι ℝ, U = (hH.eigenvectorUnitary : Matrix ι ι ℝ) := ⟨_, rfl⟩
+  obtain ⟨l, hl⟩ : ∃ l : ι → ℝ, l = hH.eigenvalues := ⟨_, rfl⟩
+  have hspec : G = U * Matrix.diagonal l * Uᵀ := by
+    have := hH.spectral_theorem
+    rw [Unitary.conjStarAlgAut_apply] at this
+    rw [hU, hl, ← Matrix.conjTranspose_eq_transpose_of_trivial, ← Matrix.star_eq_conjTranspose]
+    convert this using 3
+    congr 1
+  have hUU : Uᵀ * U = 1 := by
+    rw [hU, ← Matrix.conjTranspose_eq_transpose_of_trivial, ← Matrix.star_eq_conjTranspose]
+    exact Unitary.star_mul_self_of_mem hH.eigenvectorUnitary.2
+  have hl0 : ∀ i, l i ≠ 0 := by
+    intro i h0
+    apply hd
+    rw [hH.det_eq_prod_eigenvalues]
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [← hl, h0])
+  have hsq : ∀ i, 0 < Real.sqrt |l i| := fun i => Real.sqrt_pos.2 (abs_pos.2 (hl0 i))
+  refine ⟨U * Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹),
+    Matrix.diagonal (fun i => Real.sqrt |l i|) * Uᵀ, fun i => l i / |l i|, ?_, ?_, ?_⟩
+  · calc Matrix.diagonal (fun i => Real.sqrt |l i|) * Uᵀ * (U * Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹))
+        = Matrix.diagonal (fun i => Real.sqrt |l i|) * (Uᵀ * U) * Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹) := by
+          simp only [Matrix.mul_assoc]
+      _ = 1 := by
+          rw [hUU, Matrix.mul_one, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+          congr 1; funext i; exact mul_inv_cancel₀ (hsq i).ne'
+  · intro μ
+    rcases lt_or_gt_of_ne (hl0 μ) with h | h
+    · right; show l μ / |l μ| = -1; rw [abs_of_neg h, div_neg, div_self (hl0 μ)]
+    · left; show l μ / |l μ| = 1; rw [abs_of_pos h, div_self (hl0 μ)]
+  · rw [hspec, Matrix.transpose_mul, Matrix.diagonal_transpose]
+    calc Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹) * Uᵀ * (U * Matrix.diagonal l * Uᵀ) *
+          (U * Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹))
+        = Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹) * (Uᵀ * U) * Matrix.diagonal l * (Uᵀ * U) *
+          Matrix.diagonal (fun i => (Real.sqrt |l i|)⁻¹) := by simp only [Matrix.mul_assoc]
+      _ = _ := by
+          rw [hUU, Matrix.mul_one, Matrix.mul_one, Matrix.diagonal_mul_diagonal,
+            Matrix.diagonal_mul_diagonal]
+          congr 1; funext i
+          have h1 := Real.mul_self_sqrt (abs_nonneg (l i))
+          have h2 := (hsq i).ne'
+          have h3 : Real.sqrt |l i| ^ 2 = |l i| := Real.sq_sqrt (abs_nonneg _)
+          have h4 : |l i| ≠ 0 := abs_ne_zero.2 (hl0 i)
+          field_simp
+          rw [h3]; field_simp
+
+/-- In a sign frame, the comparison of a plane covector is `q_G(k) = σ₀ a² + σ₁ b²`. -/
+theorem frame_qG (G F Finv : Matrix (Idx n) (Idx n) ℝ) (hFi : Finv * F = 1) (σ : Idx n → ℝ)
+    (hσ : ∀ μ, σ μ = 1 ∨ σ μ = -1) (hfr : Fᵀ * G * F = Matrix.diagonal σ) (a b : ℝ) :
+    (Finvᵀ *ᵥ kv a b) ⬝ᵥ (G⁻¹ *ᵥ (Finvᵀ *ᵥ kv a b)) = σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2 := by
+  have hFi' : F * Finv = 1 := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).1 hFi
+  have hσσ : Matrix.diagonal σ * Matrix.diagonal σ = 1 := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]; congr 1; funext μ
+    rcases hσ μ with h | h <;> rw [h] <;> norm_num
+  have hGF : G = Finvᵀ * Matrix.diagonal σ * Finv := by
+    rw [← hfr]
+    calc G = (F * Finv)ᵀ * G * (F * Finv) := by rw [hFi']; simp
+      _ = Finvᵀ * (Fᵀ * G * F) * Finv := by
+          rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+  have hinv : G⁻¹ = F * Matrix.diagonal σ * Fᵀ := by
+    refine Matrix.inv_eq_left_inv ?_
+    rw [hGF]
+    calc F * Matrix.diagonal σ * Fᵀ * (Finvᵀ * Matrix.diagonal σ * Finv)
+        = F * Matrix.diagonal σ * (Finv * F)ᵀ * Matrix.diagonal σ * Finv := by
+          rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+      _ = 1 := by
+          rw [hFi, Matrix.transpose_one, Matrix.mul_one, Matrix.mul_assoc F, hσσ, Matrix.mul_one,
+            hFi']
+  have key : ∀ (P X : Matrix (Idx n) (Idx n) ℝ) (v : Idx n → ℝ),
+      (Pᵀ *ᵥ v) ⬝ᵥ (X *ᵥ (Pᵀ *ᵥ v)) = v ⬝ᵥ ((P * X * Pᵀ) *ᵥ v) := by
+    intro P X v
+    symm
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+      ← Matrix.mulVec_transpose]
+  rw [key, hinv]
+  have e : Finv * (F * Matrix.diagonal σ * Fᵀ) * Finvᵀ = Matrix.diagonal σ := by
+    calc Finv * (F * Matrix.diagonal σ * Fᵀ) * Finvᵀ
+        = (Finv * F) * Matrix.diagonal σ * (Finv * F)ᵀ := by
+          rw [Matrix.transpose_mul Finv F]; simp only [Matrix.mul_assoc]
+      _ = _ := by rw [hFi]; simp
+  rw [e]
+  simp [Matrix.mulVec_diagonal, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, kv]
+  ring
 
 end QEG.PaperI.Block
 
@@ -105,28 +294,40 @@ open Block Density Polynomial
 variable {n : ℕ}
 local notation "W" n => EuclideanSpace ℝ (Idx n)
 
-/-- **The primitive block of an analytic flat realization** (`n ≥ 2` transverse directions). The
-transverse traceless polarization `ε = e_A ⊗ e_A − e_B ⊗ e_B` spans part of the primitive
-propagating block. Two readings of the text (Theorem «Minimal spectral closure», proof):
-«the generated term closure of the unmarked propagating operation requires one nontrivial
-homogeneous history, since a block whose symbol has no zero carries no history and does not
-propagate» (`block_ne`, `block_hist`); and the definition of a primitive unmarked realization
+/-- **The primitive block of an analytic flat realization** (`n ≥ 2` transverse directions).
+The block is read in a sign frame `F` of the carrier comparison, `Fᵀ G F = diag(σ)` with
+`σ = ±1` (such a frame exists for every nondegenerate symmetric `G`, `exists_sign_frame`; the
+signature is not fixed here). In the frame, the covectors of the plane `(0,1)` are
+`k = a e⁰ + b e¹` with `q_G(k) = σ₀ a² + σ₁ b²` (`frame_qG`), and the transverse traceless
+polarization is `ε = e_A ⊗ e_A − e_B ⊗ e_B`. Two readings of the text (Theorem «Minimal spectral
+closure», proof): «the generated term closure of the unmarked propagating operation requires one
+nontrivial homogeneous history, since a block whose symbol has no zero carries no history and does
+not propagate» (`block_ne`, `block_hist`); and the definition of a primitive unmarked realization
 (Definition «Φ-closed»: «its complete data are the stage data together with those of the generated
 class, with no supplied datum»), read on the Cauchy data of the block: every history of the block
-symbol is a history of a realization of the generated class at the first closed level
-(`block_unmarked`). That the block has degree one is then derived by counting histories
+symbol `Φ(q_G)` is a history of a realization of the generated class at the first closed level
+(`block_unmarked`). That the block symbol is a function of `q_G` on the plane is derived from the
+isometry invariance (`degree_two`), and that it has degree one is derived by counting histories
 (`PoleContent.history_dim`), as in Part (ii) of Theorem «Minimal physical closure». -/
 structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (n : ℕ) extends AnalyticRealization M n where
+  F : Matrix (Idx n) (Idx n) ℝ
+  Finv : Matrix (Idx n) (Idx n) ℝ
+  F_inv : Finv * F = 1
+  σ : Idx n → ℝ
+  σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1
+  frame : Fᵀ * G * F = Matrix.diagonal σ
   A : Fin n
   B : Fin n
   hAB : A ≠ B
-  block_ne : ∃ a b, blockSym K A B a b ≠ 0
+  block_ne : ∃ a b, blockSym (frameK Finv K) A B a b ≠ 0
   block_hist : ∀ Φ : PoleContent.Sym,
-    (∀ a b, blockSym K A B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) →
+    (∀ a b, blockSym (frameK Finv K) A B a b =
+      ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
       ∃ u : ℝ → ℝ, u ≠ 0 ∧ PoleContent.IsHist Φ.1 u
   block_unmarked : ∀ Φ : PoleContent.Sym,
-    (∀ a b, blockSym K A B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) →
+    (∀ a b, blockSym (frameK Finv K) A B a b =
+      ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
       ∃ Ψ : PoleContent.Sym, (∀ j, 0 < j → (PoleContent.genGrading hODE).closed j → Ψ.1.natDegree ≤ j) ∧
         ∀ u, PoleContent.IsHist Φ.1 u → PoleContent.IsHist Ψ.1 u
 
@@ -134,27 +335,91 @@ namespace AnalyticRealization
 
 variable {M : CarrierModel} (R : AnalyticRealization M n)
 
-theorem block_boost (hU : Cited.SymbolUnique (W n)) (A B : Fin n) {lam : ℝ} (hl : lam ≠ 0)
-    (a b : ℝ) : blockSym R.K A B a b = blockSym R.K A B (lam * a) (lam⁻¹ * b) := by
+/-- **Plane isometries in a sign frame** leave the frame symbol invariant (from the derived
+isometry invariance of `D`). -/
+theorem frame_iso (hU : Cited.SymbolUnique (W n)) (F Finv : Matrix (Idx n) (Idx n) ℝ)
+    (hFi : Finv * F = 1) (σ : Idx n → ℝ) (hfr : Fᵀ * R.G * F = Matrix.diagonal σ)
+    (Q Qinv : Matrix (Fin 2) (Fin 2) ℝ) (hQi : Qinv * Q = 1) (hQd : |Q.det| = 1)
+    (hQ : Qᵀ * Matrix.diagonal (σ ∘ Sum.inl) * Q = Matrix.diagonal (σ ∘ Sum.inl)) (y : W n) :
+    frameK Finv R.K y = (Pt (blk Q))ᴴ * frameK Finv R.K (lin (blk Q)ᵀ y) * Pt (blk Q) := by
+  have hFi' : F * Finv = 1 := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).1 hFi
+  obtain ⟨B, hB⟩ : ∃ B, B = F * blk Q * Finv := ⟨_, rfl⟩
+  have hBi : (F * blk Qinv * Finv) * B = 1 := by
+    rw [hB]
+    calc F * blk Qinv * Finv * (F * blk Q * Finv) = F * blk Qinv * (Finv * F) * blk Q * Finv := by
+          simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [hFi, Matrix.mul_one, Matrix.mul_assoc F, blk_mul, hQi, blk_one,
+          Matrix.mul_one, hFi']
+  have hdet : |B.det| = 1 := by
+    have h1 : F.det * Finv.det = 1 := by rw [← Matrix.det_mul, hFi', Matrix.det_one]
+    rw [hB, Matrix.det_mul, Matrix.det_mul, blk_det, abs_mul, abs_mul, hQd, mul_one, ← abs_mul,
+      h1, abs_one]
+  have hGF : R.G = Finvᵀ * Matrix.diagonal σ * Finv := by
+    rw [← hfr]
+    calc R.G = (F * Finv)ᵀ * R.G * (F * Finv) := by rw [hFi']; simp
+      _ = Finvᵀ * (Fᵀ * R.G * F) * Finv := by
+          rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+  have hiso : Bᵀ * R.G * B = R.G := by
+    have e1 : Bᵀ * R.G * B = Finvᵀ * ((blk Q)ᵀ * (Fᵀ * R.G * F) * blk Q) * Finv := by
+      rw [hB, Matrix.transpose_mul, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+    rw [e1, hfr, blk_iso σ Q hQ, ← hGF]
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
-    cplx_pull_invariant R.D (Pt (boost lam)) (Pt_real _) (boost lam)
-      (fun h' _ g' _ => R.D_iso_invariant (boost lam) (boost_iso hl) h' g') hh hg
-  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt (boost lam))
-    (boost lam) (boost lam⁻¹) (boost_inv hl) (boost_det hl) hinv (ky a b)
-  rw [boost_ky] at e
-  unfold blockSym
-  rw [e, ← mulVec_mulVec, ← mulVec_mulVec, ← pair_mulVec, Pt_boost_eps]
+    cplx_pull_invariant R.D (Pt B) (Pt_real _) B
+      (fun h' _ g' _ => R.D_iso_invariant B hiso h' g') hh hg
+  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt B) B _ hBi hdet
+    hinv (lin Finvᵀ y)
+  have hlin : lin Bᵀ (lin Finvᵀ y) = lin Finvᵀ (lin (blk Q)ᵀ y) := by
+    rw [lin_comp, lin_comp]; congr 1
+    rw [← Matrix.transpose_mul, ← Matrix.transpose_mul, hB]; congr 1
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hFi, Matrix.one_mul]
+  have hPt : Pt B * Pt Finv = Pt Finv * Pt (blk Q) := by
+    rw [hB, Pt_mul, Pt_mul, Matrix.mul_assoc, Matrix.mul_assoc, ← Pt_mul, hFi, Pt_one,
+      Matrix.mul_one]
+  unfold frameK
+  rw [e, hlin]
+  calc (Pt Finv)ᴴ * ((Pt B)ᴴ * R.K (lin Finvᵀ (lin (blk Q)ᵀ y)) * Pt B) * Pt Finv
+      = (Pt B * Pt Finv)ᴴ * R.K (lin Finvᵀ (lin (blk Q)ᵀ y)) * (Pt B * Pt Finv) := by
+        rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
+    _ = _ := by rw [hPt, Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-theorem block_real (hU : Cited.SymbolUnique (W n)) (A B : Fin n) (a b : ℝ) :
-    (blockSym R.K A B a b).im = 0 := by
-  unfold blockSym pair
-  simp only [mulVec, dotProduct, Complex.im_sum, epsv, Complex.star_def, Complex.conj_ofReal]
+/-- The frame block symbol is invariant under the plane isometries. -/
+theorem block_iso (hU : Cited.SymbolUnique (W n)) (F Finv : Matrix (Idx n) (Idx n) ℝ)
+    (hFi : Finv * F = 1) (σ : Idx n → ℝ) (hfr : Fᵀ * R.G * F = Matrix.diagonal σ)
+    (A B : Fin n) (Q Qinv : Matrix (Fin 2) (Fin 2) ℝ) (hQi : Qinv * Q = 1) (hQd : |Q.det| = 1)
+    (hQ : Qᵀ * Matrix.diagonal (σ ∘ Sum.inl) * Q = Matrix.diagonal (σ ∘ Sum.inl)) (a b : ℝ) :
+    blockSym (frameK Finv R.K) A B a b =
+      blockSym (frameK Finv R.K) A B (Q 0 0 * a + Q 1 0 * b) (Q 0 1 * a + Q 1 1 * b) := by
+  unfold blockSym
+  rw [R.frame_iso hU F Finv hFi σ hfr Q Qinv hQi hQd hQ, blk_ky, ← mulVec_mulVec,
+    ← mulVec_mulVec, ← pair_mulVec, Pt_blk_eps]
+
+/-- Pairing a real vector with a real matrix is real. -/
+theorem pair_real {m : ℕ} (u : Fin m → ℂ) (hu : ∀ p, (u p).im = 0) (K : Matrix (Fin m) (Fin m) ℂ)
+    (hK : ∀ p q, (K p q).im = 0) : (pair u (K *ᵥ u)).im = 0 := by
+  unfold pair
+  simp only [mulVec, dotProduct, Complex.im_sum]
   refine Finset.sum_eq_zero fun p _ => ?_
   rw [Finset.mul_sum, Complex.im_sum]
   refine Finset.sum_eq_zero fun q _ => ?_
-  have hr := R.K_real hU (ky a b) p q
-  rw [← Complex.re_add_im (R.K (ky a b) p q), hr]
+  rw [← Complex.re_add_im (u p), ← Complex.re_add_im (u q), ← Complex.re_add_im (K p q), hu p,
+    hu q, hK p q]
   simp
+
+theorem block_real (hU : Cited.SymbolUnique (W n)) (Finv : Matrix (Idx n) (Idx n) ℝ)
+    (A B : Fin n) (a b : ℝ) : (blockSym (frameK Finv R.K) A B a b).im = 0 := by
+  unfold blockSym frameK
+  rw [← mulVec_mulVec, ← mulVec_mulVec, ← pair_mulVec]
+  refine pair_real _ (fun p => ?_) _ (R.K_real hU _)
+  simp only [mulVec, dotProduct, Complex.im_sum, Pt, epsv]
+  refine Finset.sum_eq_zero fun q _ => ?_
+  simp
+
+/-- Homogeneity of the frame symbol. -/
+theorem frame_hom (Finv : Matrix (Idx n) (Idx n) ℝ) (N : ℕ)
+    (hhom : ∀ t : ℝ, ∀ y, R.K (t • y) = ((t ^ N : ℝ) : ℂ) • R.K y) (t : ℝ) (y : W n) :
+    frameK Finv R.K (t • y) = ((t ^ N : ℝ) : ℂ) • frameK Finv R.K y := by
+  unfold frameK
+  rw [map_smul, hhom, Matrix.mul_smul, Matrix.smul_mul]
 
 end AnalyticRealization
 
@@ -184,7 +449,8 @@ theorem hist_degree_le (hODE : Cited.ConstantCoefficientDimension) (Φ Ψ : Pole
 at most one because its histories are generated data realized at the first closed level, which is
 level one (`gen_closed_iff`). -/
 theorem block_degree_one (Φ : PoleContent.Sym)
-    (hrep : ∀ a b, blockSym R.K R.A R.B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) :
+    (hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
+      ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) :
     Φ.1.natDegree = 1 := by
   obtain ⟨u, hu, hh⟩ := R.block_hist Φ hrep
   have hpos : 1 ≤ Φ.1.natDegree :=
@@ -194,66 +460,148 @@ theorem block_degree_one (Φ : PoleContent.Sym)
   have := hist_degree_le hODE Φ Ψ hsub
   omega
 
-/-- **The degree of the symbol is two** (Corollary «The scale-free primitive Hessian»: the
-primitive block has a simple pole). -/
-theorem degree_two (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) :
-    ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ,
-      densitySym cd = R.K ∧ ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-        symbolQ (c6 cd) k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H := by
-  rcases R.toAnalyticRealization.tensor_pole_analytic hFFT hU with ⟨N, hev, h2, -, hhom⟩ | h
-  · exfalso
-    obtain ⟨j, rfl⟩ : ∃ j, N = 2 * j := by obtain ⟨j, hj⟩ := hev; exact ⟨j, by omega⟩
-    set f := fun a b => blockSym R.K R.A R.B a b
-    have hsc : ∀ t a b, f (t * a) (t * b) = ((t ^ (2 * j) : ℝ) : ℂ) * f a b := by
-      intro t a b
-      simp only [f, blockSym]
-      rw [← ky_smul, hhom, Matrix.smul_mulVec, pair, pair, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      simp only [Pi.smul_apply, smul_eq_mul]; ring
-    set c := f 1 1
-    -- on the positive quadrant `f a b = c (ab)^j`
-    have hquad : ∀ a b, 0 < a → 0 < b → f a b = c * ((a * b) ^ j : ℝ) := by
-      intro a b ha hb
-      set t := Real.sqrt (a * b)
-      have ht : 0 < t := Real.sqrt_pos.2 (mul_pos ha hb)
-      have htt : t * t = a * b := Real.mul_self_sqrt (mul_pos ha hb).le
-      have e1 := R.toAnalyticRealization.block_boost hU R.A R.B (lam := t / a) (by positivity) a b
-      have h1 : t / a * a = t := by field_simp
-      have h2' : (t / a)⁻¹ * b = t := by
-        rw [inv_div]; field_simp; nlinarith [htt]
-      rw [h1, h2'] at e1
-      have e2 := hsc t 1 1
+/-- **On the plane the block symbol is a power of `q_G`** (the scalar germ of Proposition
+«The analytic one-pole tangent is quadratic», on the plane of the frame): a homogeneous analytic
+block symbol of even degree `2j` invariant under the plane isometries (rotations when `σ₀ = σ₁`,
+boosts when `σ₀ = −σ₁`) is `f(1,0) σ₀ʲ q_G^j`. -/
+theorem block_power (hU : Cited.SymbolUnique (W n)) (j : ℕ)
+    (hhom : ∀ t : ℝ, ∀ y, R.K (t • y) = ((t ^ (2 * j) : ℝ) : ℂ) • R.K y) (a b : ℝ) :
+    blockSym (frameK R.Finv R.K) R.A R.B a b =
+      blockSym (frameK R.Finv R.K) R.A R.B 1 0 *
+        (((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) ^ j : ℝ) : ℂ) := by
+  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℂ, f = fun a b => blockSym (frameK R.Finv R.K) R.A R.B a b :=
+    ⟨_, rfl⟩
+  have hfab : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b = f a b := by intro a b; rw [hf]
+  rw [hfab, hfab]
+  have hsc : ∀ t a b, f (t * a) (t * b) = ((t ^ (2 * j) : ℝ) : ℂ) * f a b := by
+    intro t a b
+    simp only [hf, blockSym]
+    rw [← ky_smul, R.toAnalyticRealization.frame_hom R.Finv (2 * j) hhom, Matrix.smul_mulVec,
+      pair, pair, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    simp only [Pi.smul_apply, smul_eq_mul]; ring
+  have hiso : ∀ (Q Qinv : Matrix (Fin 2) (Fin 2) ℝ), Qinv * Q = 1 → |Q.det| = 1 →
+      Qᵀ * Matrix.diagonal (R.σ ∘ Sum.inl) * Q = Matrix.diagonal (R.σ ∘ Sum.inl) →
+      ∀ a b, f a b = f (Q 0 0 * a + Q 1 0 * b) (Q 0 1 * a + Q 1 1 * b) := by
+    intro Q Qinv hQi hQd hQ a b
+    rw [← hfab, ← hfab]
+    exact R.toAnalyticRealization.block_iso hU R.F R.Finv R.F_inv R.σ R.frame R.A R.B Q Qinv hQi
+      hQd hQ a b
+  have hσ0 := R.σ_sign (.inl 0)
+  have hσ1 := R.σ_sign (.inl 1)
+  have hs2 : R.σ (.inl 0) ^ 2 = 1 := by rcases hσ0 with h | h <;> rw [h] <;> norm_num
+  have hsj : (R.σ (.inl 0)) ^ j * (R.σ (.inl 0)) ^ j = 1 := by
+    rw [← mul_pow, ← sq, hs2, one_pow]
+  -- analyticity of the frame symbol entries and of `f`
+  obtain ⟨N0, hN0⟩ : ∃ N0, N0 = 2 * j := ⟨_, rfl⟩
+  have hKan : ∀ p q k, AnalyticAt ℝ (fun k => R.K k p q) k := by
+    intro p q k
+    refine homog_analyticAt (fun k => R.K k p q) (R.K_analytic p q) (2 * j : ℕ) ?_ k
+    intro t ht k'
+    have := congrFun (congrFun (hhom t k') p) q
+    simp only [Matrix.smul_apply, smul_eq_mul] at this
+    rw [this, Real.rpow_natCast, Complex.real_smul]
+  have hlk : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => lin R.Finvᵀ (ky z.1 z.2 : W n)) Set.univ := by
+    intro z _
+    have e : (fun z : ℝ × ℝ => lin R.Finvᵀ (ky z.1 z.2 : W n)) =
+        fun z => z.1 • lin R.Finvᵀ (ky 1 0) + z.2 • lin R.Finvᵀ (ky 0 1) := by
+      funext z; rw [ky_decomp, map_add, map_smul, map_smul]
+    rw [e]
+    exact (analyticAt_fst.smul analyticAt_const).add (analyticAt_snd.smul analyticAt_const)
+  have hfan : ∀ z : ℝ × ℝ, AnalyticAt ℝ (fun z : ℝ × ℝ => f z.1 z.2) z := by
+    intro z
+    simp only [hf, blockSym, frameK, pair, mulVec, dotProduct, Matrix.mul_apply]
+    refine Finset.analyticAt_fun_sum _ fun p _ => analyticAt_const.mul ?_
+    refine Finset.analyticAt_fun_sum _ fun q _ => AnalyticAt.mul ?_ analyticAt_const
+    refine Finset.analyticAt_fun_sum _ fun b _ => AnalyticAt.mul ?_ analyticAt_const
+    refine Finset.analyticAt_fun_sum _ fun c _ => analyticAt_const.mul ?_
+    exact (hKan c b _).comp (hlk z trivial)
+  -- the radial form `f(a,b) = (a²+b²)^j f(1,0)` (rotation case) and the null form (boost case)
+  revert a b
+  rcases eq_or_ne (R.σ (.inl 1)) (R.σ (.inl 0)) with heq | hne
+  · -- rotations
+    have hdiag : R.σ ∘ Sum.inl = ![R.σ (.inl 0), R.σ (.inl 0)] := by
+      funext i; fin_cases i <;> simp [heq]
+    intro a b
+    have hrad : f a b = (((a ^ 2 + b ^ 2) ^ j : ℝ) : ℂ) * f 1 0 := by
+      obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt (a ^ 2 + b ^ 2) := ⟨_, rfl⟩
+      have hr2 : r ^ 2 = a ^ 2 + b ^ 2 := by rw [hr, Real.sq_sqrt (by positivity)]
+      have e2 := hsc r 1 0
+      simp only [mul_one, mul_zero] at e2
+      rw [show (a ^ 2 + b ^ 2) ^ j = r ^ (2 * j) by rw [pow_mul, hr2]]
+      rcases eq_or_ne r 0 with h0 | h0
+      · have ha : a = 0 := by nlinarith [sq_nonneg a, sq_nonneg b]
+        have hb : b = 0 := by nlinarith [sq_nonneg a, sq_nonneg b]
+        rw [ha, hb, ← e2, h0]
+      · have hrp : 0 < r := lt_of_le_of_ne (by rw [hr]; positivity) (Ne.symm h0)
+        have hcs : (a / r) ^ 2 + (b / r) ^ 2 = 1 := by
+          rw [div_pow, div_pow, ← add_div, ← hr2, div_self (pow_ne_zero 2 h0)]
+        have e1 := hiso (rotM (a / r) (b / r)) (rotM (a / r) (-(b / r))) (rotM_inv _ _ hcs)
+          (rotM_det _ _ hcs) (by rw [hdiag]; exact rotM_iso _ _ _ hcs) a b
+        simp only [rotM, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at e1
+        have h1 : a / r * a + b / r * b = r := by
+          field_simp; nlinarith [hr2]
+        have h2 : -(b / r) * a + a / r * b = 0 := by field_simp; ring
+        rw [h1, h2] at e1
+        rw [show f a b = f r 0 from e1, ← e2]
+    rw [hrad, heq]
+    have : ((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 0) * b ^ 2) ^ j) =
+        (a ^ 2 + b ^ 2) ^ j := by
+      rw [← mul_add, mul_pow, ← mul_assoc, hsj, one_mul]
+    rw [this]; ring
+  · -- boosts
+    have hopp : R.σ (.inl 1) = - R.σ (.inl 0) := by
+      rcases hσ0 with h0 | h0 <;> rcases hσ1 with h1 | h1
+      · exact absurd (h1.trans h0.symm) hne
+      · rw [h0, h1]
+      · rw [h0, h1]; norm_num
+      · exact absurd (h1.trans h0.symm) hne
+    have hdiag : R.σ ∘ Sum.inl = ![R.σ (.inl 0), -R.σ (.inl 0)] := by
+      funext i; fin_cases i <;> simp [hopp]
+    obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ → ℂ, g = fun s t => f ((s + t) / 2) ((s - t) / 2) := ⟨_, rfl⟩
+    have gb : ∀ l : ℝ, l ≠ 0 → ∀ s t, g s t = g (l * s) (l⁻¹ * t) := by
+      intro l hl s t
+      have e1 := hiso (boostM l) (boostM l⁻¹) (boostM_inv l hl) (boostM_det l hl)
+        (by rw [hdiag]; exact boostM_iso _ l hl) ((s + t) / 2) ((s - t) / 2)
+      simp only [boostM, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at e1
+      rw [hg]
+      simp only
+      rw [e1]; congr 1 <;> field_simp <;> ring
+    have gsc : ∀ t s u, g (t * s) (t * u) = ((t ^ (2 * j) : ℝ) : ℂ) * g s u := by
+      intro t s u
+      rw [hg]
+      simp only
+      rw [← hsc]; congr 1 <;> ring
+    set c := g 1 1
+    have hquad : ∀ s t, 0 < s → 0 < t → g s t = c * (((s * t) ^ j : ℝ) : ℂ) := by
+      intro s t hs ht
+      obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt (s * t) := ⟨_, rfl⟩
+      have hrp : 0 < r := by rw [hr]; exact Real.sqrt_pos.2 (mul_pos hs ht)
+      have hrr : r * r = s * t := by rw [hr]; exact Real.mul_self_sqrt (mul_pos hs ht).le
+      have e1 := gb (r / s) (by positivity) s t
+      have h1 : r / s * s = r := by field_simp
+      have h2 : (r / s)⁻¹ * t = r := by rw [inv_div]; field_simp; nlinarith [hrr]
+      rw [h1, h2] at e1
+      have e2 := gsc r 1 1
       simp only [mul_one] at e2
-      show f a b = _
-      simp only [f] at e2 ⊢
-      rw [e1, e2, pow_mul, ← htt]
+      rw [e1, e2, pow_mul, ← hrr]
       push_cast; ring
-    -- analyticity of the block function on the plane
-    have hKan : ∀ p q k, AnalyticAt ℝ (fun k => R.K k p q) k := by
-      intro p q k
-      refine homog_analyticAt (fun k => R.K k p q) (R.K_analytic p q) (2 * j : ℕ) ?_ k
-      intro t ht k'
-      have := congrFun (congrFun (hhom t k') p) q
-      simp only [Matrix.smul_apply, smul_eq_mul] at this
-      rw [this, Real.rpow_natCast, Complex.real_smul]
-    have hky : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => (ky z.1 z.2 : W n)) Set.univ := by
-      intro z _
-      have e : (fun z : ℝ × ℝ => (ky z.1 z.2 : W n)) = fun z => z.1 • ky 1 0 + z.2 • ky 0 1 :=
-        funext fun z => ky_decomp z.1 z.2
-      rw [e]
-      exact (analyticAt_fst.smul analyticAt_const).add (analyticAt_snd.smul analyticAt_const)
-    have hfan : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => f z.1 z.2 - c * (((z.1 * z.2) ^ j : ℝ) : ℂ)) Set.univ := by
+    have hgan : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => g z.1 z.2 - c * (((z.1 * z.2) ^ j : ℝ) : ℂ))
+        Set.univ := by
       intro z _
       refine AnalyticAt.sub ?_ (analyticAt_const.mul ?_)
-      · simp only [f, blockSym, pair, mulVec, dotProduct]
-        refine Finset.analyticAt_fun_sum _ fun p _ => analyticAt_const.mul ?_
-        refine Finset.analyticAt_fun_sum _ fun q _ => AnalyticAt.mul ?_ analyticAt_const
-        exact (hKan p q _).comp (hky z trivial)
+      · have hφ : AnalyticAt ℝ (fun z : ℝ × ℝ => ((z.1 + z.2) / 2, (z.1 - z.2) / 2)) z :=
+          ((analyticAt_fst.add analyticAt_snd).div_const).prod
+            ((analyticAt_fst.sub analyticAt_snd).div_const)
+        rw [hg]
+        exact (hfan _).comp hφ
       · have : AnalyticAt ℝ (fun z : ℝ × ℝ => (z.1 * z.2) ^ j) z :=
           (analyticAt_fst.mul analyticAt_snd).pow j
         exact Complex.ofRealCLM.analyticAt _ |>.comp this
-    have hzero : ∀ a b, f a b = c * (((a * b) ^ j : ℝ) : ℂ) := by
-      have hev : (fun z : ℝ × ℝ => f z.1 z.2 - c * (((z.1 * z.2) ^ j : ℝ) : ℂ)) =ᶠ[nhds (1, 1)] 0 := by
+    have hzero : ∀ s t, g s t = c * (((s * t) ^ j : ℝ) : ℂ) := by
+      have hev : (fun z : ℝ × ℝ => g z.1 z.2 - c * (((z.1 * z.2) ^ j : ℝ) : ℂ)) =ᶠ[nhds (1, 1)] 0 := by
         have hopen : IsOpen {z : ℝ × ℝ | 0 < z.1 ∧ 0 < z.2} :=
           (isOpen_lt (continuous_const (y := (0:ℝ))) continuous_fst).inter
             (isOpen_lt (continuous_const (y := (0:ℝ))) continuous_snd)
@@ -261,37 +609,56 @@ theorem degree_two (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique 
           with z hz
         simp only [Pi.zero_apply, sub_eq_zero]
         exact hquad z.1 z.2 hz.1 hz.2
-      intro a b
-      have := hfan.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
-        (Set.mem_univ _) hev (Set.mem_univ (a, b))
+      intro s t
+      have := hgan.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+        (Set.mem_univ _) hev (Set.mem_univ (s, t))
       simpa [sub_eq_zero] using this
-    -- the representing polynomial
+    have hc : c = f 1 0 := by simp only [c, hg]; norm_num
+    intro a b
+    have e := hzero (a + b) (a - b)
+    simp only [hg] at e
+    rw [show (a + b + (a - b)) / 2 = a by ring, show (a + b - (a - b)) / 2 = b by ring] at e
+    rw [e, hc, hopp]
+    have : ((R.σ (.inl 0)) ^ j * (R.σ (.inl 0) * a ^ 2 + -R.σ (.inl 0) * b ^ 2) ^ j) =
+        ((a + b) * (a - b)) ^ j := by
+      rw [show R.σ (.inl 0) * a ^ 2 + -R.σ (.inl 0) * b ^ 2 = R.σ (.inl 0) * ((a + b) * (a - b))
+        by ring, mul_pow, ← mul_assoc, hsj, one_mul]
+    rw [this]
+
+/-- **The degree of the symbol is two** (Corollary «The scale-free primitive Hessian»: the
+primitive block has a simple pole). -/
+theorem degree_two (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (W n)) :
+    ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ,
+      densitySym cd = R.K ∧ ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
+        symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H := by
+  rcases R.toAnalyticRealization.tensor_pole_analytic hFFT hU with ⟨N, hev, h2, -, hhom⟩ | h
+  · exfalso
+    obtain ⟨j, rfl⟩ : ∃ j, N = 2 * j := by obtain ⟨j, hj⟩ := hev; exact ⟨j, by omega⟩
+    have hp := R.block_power hU j hhom
+    set c := blockSym (frameK R.Finv R.K) R.A R.B 1 0
     have hcr : c = (c.re : ℂ) := by
-      have := R.toAnalyticRealization.block_real hU R.A R.B 1 1
+      have := R.toAnalyticRealization.block_real hU R.Finv R.A R.B 1 0
       conv_lhs => rw [← Complex.re_add_im c]
-      simp only [c, f] at this ⊢; rw [this]; simp
+      simp only [c] at this ⊢; rw [this]; simp
     have hc0 : c.re ≠ 0 := by
       intro h0
       obtain ⟨a0, b0, hne⟩ := R.block_ne
       apply hne
-      have := hzero a0 b0
-      simp only [f] at this
-      rw [this, hcr, h0]; simp
-    set Φ : PoleContent.Sym := ⟨C (c.re / 2 ^ j) * X ^ j,
-      mul_ne_zero (C_ne_zero.2 (div_ne_zero hc0 (pow_ne_zero _ two_ne_zero))) (pow_ne_zero _ X_ne_zero)⟩
-    have hrep : ∀ a b, blockSym R.K R.A R.B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ) := by
+      rw [hp, hcr, h0]; simp
+    have hsj : (R.σ (.inl 0)) ^ j ≠ 0 := by
+      rcases R.σ_sign (.inl 0) with h | h <;> rw [h] <;> simp
+    set Φ : PoleContent.Sym := ⟨C (c.re * R.σ (.inl 0) ^ j) * X ^ j,
+      mul_ne_zero (C_ne_zero.2 (mul_ne_zero hc0 hsj)) (pow_ne_zero _ X_ne_zero)⟩
+    have hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
+        ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ) := by
       intro a b
-      have := hzero a b
-      simp only [f] at this
-      rw [this, hcr]
+      rw [hp, hcr]
       simp only [Φ, eval_mul, eval_C, eval_pow, eval_X]
-      push_cast
-      field_simp
-      ring
+      push_cast; ring
     have hdeg := R.block_degree_one Φ hrep
     have : Φ.1.natDegree = j := by
       simp only [Φ]
-      exact natDegree_C_mul_X_pow j _ (div_ne_zero hc0 (pow_ne_zero _ two_ne_zero))
+      exact natDegree_C_mul_X_pow j _ (mul_ne_zero hc0 hsj)
     exact h2 (by omega)
   · exact h
 

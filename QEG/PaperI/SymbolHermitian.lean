@@ -78,7 +78,7 @@ theorem tensor_pole_model' (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbo
       symbolQ c k H = ∑ i, ∑ j, H i.1 i.2 * K k i j * H j.1 j.2)
     (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K)) :
     ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-      symbolQ c k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H :=
+      symbolQ c k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H :=
   R.tensor_pole_model hFFT hU c K hQ
     (K_symm_of_hermitian K fun y => symbol_hermitian hU R.D R.D_symm (Kc K) hK hKc hKb y) hK hKc hKb
 

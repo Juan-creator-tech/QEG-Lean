@@ -326,7 +326,7 @@ theorem tensor_pole_density (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symb
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       (∀ x i, (h x i).im = 0) → (∀ x i, (g x i).im = 0) → R.D h g = realDens cd h g) :
     ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-      symbolQ (c6 cd) k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H := by
+      symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H := by
   have hK : HasSymbol (cplx R.D) (Kc (Kd cd)) := by
     intro h hh g hg
     have e : cplx R.D h g = cplx (realDens cd) h g := by

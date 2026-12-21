@@ -2,6 +2,7 @@ module
 
 public import QEG.PaperI.ONaturality
 public import QEG.PaperI.HessianNatural
+public import QEG.PaperI.GenMetric
 
 /-!
 # Paper I: the flat realization of the carrier model and the tensor pole from the model
@@ -149,8 +150,13 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   resp_diff : HasFDerivAt M.resp E' Gbar
   /-- The unmarked carrier is stationary. -/
   stat : M.resp Gbar = 0
+  /-- The constant carrier comparison of `Ḡ` in flat carrier coordinates: any nondegenerate
+  symmetric matrix (its signature is derived later). -/
+  G : Matrix (Idx n) (Idx n) ℝ
+  G_symm : Gᵀ = G
+  G_unit : IsUnit G.det
   /-- Linear isometries of `G` are automorphisms fixing `Ḡ`, acting on fields by pullback. -/
-  iso : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * Gm n * B = Gm n → ∃ g ∈ M.Aut M.n,
+  iso : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * G * B = G → ∃ g ∈ M.Aut M.n,
     M.relab g Gbar = Gbar ∧ ∀ h, M.relab g (emb h) = emb (pull (Pt B) B h)
   /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
   first-order action is the Lie derivative. -/
@@ -168,7 +174,7 @@ def D (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : ℝ := R.E
 
 /-- **The Hessian is invariant under the tensor pullback along every isometry**, from the
 naturality of the response (clause (a)) at the fixed carrier. -/
-theorem D_iso_invariant (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * Gm n * B = Gm n)
+theorem D_iso_invariant (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = R.G)
     (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
     R.D (pull (Pt B) B h) (pull (Pt B) B g) = R.D h g := by
   obtain ⟨σ, hσ, hfix, hpull⟩ := R.iso B hB
@@ -221,8 +227,8 @@ theorem tensor_pole_model (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbol
     (hKs : ∀ k, (K k)ᵀ = K k)
     (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K)) :
     ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-      symbolQ c k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H :=
-  tensor_pole_natural hFFT hU Gm_det_ne c K hQ hKs (cplx R.D) hK hKc hKb
+      symbolQ c k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H :=
+  GenMetric.tensor_pole_natural_gen hFFT hU R.G R.G_symm R.G_unit c K hQ hKs (cplx R.D) hK hKc hKb
     (fun h hh ζ hζ => cplx_relab_annihilates R.D
       (fun h' _ ζ' hζ' hr => R.D_relab_annihilates h' ζ' hζ' hr) hh hζ)
     (fun B hB h hh g hg => cplx_pull_invariant R.D (Pt B) (Pt_real B) B

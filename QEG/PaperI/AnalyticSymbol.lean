@@ -146,13 +146,13 @@ theorem Pt_neg_one : Pt (-1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
   · have : eP.symm j ≠ eP.symm i := fun e => h (eP.symm.injective e).symm
     simp [this, h]
 
-theorem iso_neg_one : (-1 : Matrix (Idx n) (Idx n) ℝ)ᵀ * Gm n * (-1) = Gm n := by simp
+theorem iso_neg_one : (-1 : Matrix (Idx n) (Idx n) ℝ)ᵀ * R.G * (-1) = R.G := by simp
 
 /-- **The symbol is even** (the reflection `−1 ∈ O(G)`). -/
 theorem K_even (hU : Cited.SymbolUnique (W n)) (y : W n) : R.K (-y) = R.K y := by
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
     cplx_pull_invariant R.D (Pt (-1)) (Pt_real _) (-1)
-      (fun h' _ g' _ => R.D_iso_invariant (-1) iso_neg_one h' g') hh hg
+      (fun h' _ g' _ => R.D_iso_invariant (-1) R.iso_neg_one h' g') hh hg
   have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt (-1)) (-1) (-1)
     (by simp) (by rw [Matrix.det_neg, Matrix.det_one, mul_one, abs_pow, abs_neg, abs_one, one_pow])
     hinv (-y)
@@ -219,12 +219,12 @@ theorem tensor_pole_analytic (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Sym
     (∃ N : ℕ, Even N ∧ N ≠ 2 ∧ (∃ y, R.K y ≠ 0) ∧ ∀ t : ℝ, ∀ y, R.K (t • y) = ((t ^ N : ℝ) : ℂ) • R.K y) ∨
     ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ,
       densitySym cd = R.K ∧ ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-        symbolQ (c6 cd) k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H := by
+        symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H := by
   -- the FP branch, for a symbol of the density form
   have fp : ∀ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) →
       Fin (Fintype.card (Idx n × Idx n)) → ℝ, densitySym cd = R.K →
       ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
-        symbolQ (c6 cd) k H = u * Lgen (M := Gm n) ![-1, 2, -2, 1] k H := by
+        symbolQ (c6 cd) k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H := by
     intro cd hcd
     have hK : HasSymbol (cplx R.D) (Kc (Kd cd)) := by rw [Kc_Kd, hcd]; exact R.K_symbol
     have hKc : Continuous (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_continuous cd
