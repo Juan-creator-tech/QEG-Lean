@@ -29,6 +29,11 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | 2.14.0 | `htrans : b ≠ −1` | `PaperI.dewitt_selected` | transversality of the complement (`dewitt_from_calibration`, `minus_one_degenerate_matrix`) |
 | 2.14.0 | simplicity and positivity built into the candidate type | `PaperI.minimal_spectral_closure` | all real symbols as candidates (`minimal_spectral_closure_general`) |
 | 2.14.0 | `Cited.Weinless` (false as stated) | `PaperI.Constructions` | removed; finite-dimensional uniqueness proved (`FieldFock.J_unique`) |
+| 2.14.0 | `hO` (O(G)-naturality of the quadratic symbol) | `PaperI.Hann.tensor_pole_from_relabelling` | isometry invariance of the Hessian (`O_natural_from_invariance`), itself from clause (a) (`FlatRealization.D_iso_invariant`) |
+| 2.14.0 | `hann` (Hessian annihilates relabellings, complex test fields) | `PaperI.Hann.tensor_pole_from_relabelling` | `FlatRealization.D_relab_annihilates` + `cplx_relab_annihilates` |
+| 2.14.0 | `hKs` (symmetric symbol) | `PaperI.FlatRealization.tensor_pole_model` | reciprocity (`symbol_hermitian`) |
+| 2.14.0 | `hscale` (scale exponent of the Hessian) | `PaperI.symbol_dilation` | `ScaledRealization.D_scale` (clause (f) on the response line) |
+| 2.14.0 | `hK` as polynomial symbol | `PaperI.FlatRealization.tensor_pole_model` | `R_resp` germ + homogeneity (`AnalyticRealization.K_poly`); degree-two selection pending |
 | 1.86.0 | `hYw : Y_ν = c w` | `neutral_descendant_hypercharge` | `Y_ν` is the weight of the phase action on the closure datum (`neutral_descendant_hypercharge_derived`) |
 | 1.86.0 | `hfix`, path `γ` | `rotation_loop_null` | quaternion equivariance of `G_m` and path-component membership (`rotation_loop_null_Gm`) |
 | 1.86.0 | `hcmp : E_cmp L = 𝒯L + C` | `tube_bounds` | `comparison_energy`, `tube_bounds_derived` |

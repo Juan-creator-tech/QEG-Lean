@@ -284,3 +284,13 @@ the structure `GenCoeff`.
 - Quantum chain: `internal_return_nontrivial` → helicity planes → canonical orbit action →
   `faithful_iff` (`J = ħ`) → `ladder_ccr` → `energy_frame` → `field_J` → `J_unique` →
   `covariance_commutes`, `vacuum_least_energy`.
+- Tensor chain from the model (second round): `CarrierModel.resp_natural` (clause (a)) →
+  `hessian_natural` (fixed carrier) → `FlatRealization.D_iso_invariant` → `cplx_pull_invariant` →
+  `O_natural_from_invariance` (Fourier change of variables `formOf_pull` + `symbol_linear`,
+  `symbolQ_transform`) → `tensor_pole_natural` (no `hO`). Relabelling flow + stationarity +
+  reciprocity → `D_relab_annihilates` → `cplx_relab_annihilates` → `tensor_pole_model`.
+  Reciprocity → `symbol_hermitian` → `tensor_pole_model'` (no `hKs`). Density form →
+  `density_hasSymbol` (Plancherel, Mathlib) → `tensor_pole_density`. Refinement dilation
+  (`ScaledRealization`) → `mult_pos_power` → `D_scale` → `symbol_homogeneous`; `R_resp`
+  (`AnalyticRealization`) → `homog_analytic_poly` → `K_poly`; `−1 ∈ O(G)` → `K_even`;
+  `symbol_conj` → `K_real`; `tensor_pole_analytic` (FP, or even degree `≠ 2`).
