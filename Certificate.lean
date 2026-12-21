@@ -3771,3 +3771,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.B_ne
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.retained
 #print axioms QEG.PaperI.HistoryRealization.lorentzian
+#print axioms QEG.PaperI.PrimitiveRealization.tt_block_form_gen
+#print axioms QEG.PaperI.Hist.polH_traces
+#print axioms QEG.PaperI.PrimitiveRealization.ttB_eq
+#print axioms QEG.PaperI.PrimitiveRealization.TTModeData.gen_sq
+#print axioms QEG.PaperI.JointRealization.dimension_four

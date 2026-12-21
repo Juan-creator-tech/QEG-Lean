@@ -317,3 +317,12 @@ inertia preserved, one returned datum whose orbit is a history), the carrier met
 `blockB_eq` → `ModeData.history` (history equation `a ü − c u = 0` derived from the symbol) →
 `ModeData.B_ne` → `ModeData.retained` → `lorentzian_signature` (`RetainedBlock.sign`,
 `retained_return`, `Cited.SchurFrobenius`).
+
+## Paper I, master theorem 6
+
+`JointRealization.dimension_four`: with the history clause on the full transverse traceless block
+of one mode `ξ₀ ⊥ ds` (`TTModeData`: return with generator `A` preserving the block, natural under
+`SO(n)` with a continuous sign character, orbits are histories of the block), `n = 2`, `D = 4`.
+Chain: `tensor_pole_master` → `tt_block_form_gen` → `ttB_eq` → `TTModeData.gen_sq`
+(`a A² = c(ξ₀)` derived from the symbol) → master theorem 5 (`c/a < 0`, so `A² = −ω²`, `ω ≠ 0`) →
+`commutes_with_rotations` (`Cited.SOConnected`) → `tt_return_dimension`.
