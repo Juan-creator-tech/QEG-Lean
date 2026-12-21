@@ -210,4 +210,29 @@ theorem weyl_phase_dilation (lam ħ : ℝ) (hl : lam ≠ 0) (hħ : ħ ≠ 0) (z 
   refine ⟨h, ?_⟩
   rw [h]; field_simp
 
+/-- **Corollary «One central action character with two TT helicities».** The frequency complex
+structure `J_freq` is the scalar action of `i` (`J_freq² = −1`, symplectic, `Ω(x, J_freq x) > 0`);
+the polarization quarter-turn `K_pol` commutes with it, squares to `−1`, is symplectic, and is not
+`±J_freq`; the Cauchy space splits into the two helicity summands `K_pol = ±J_freq`, on which the
+forward flow is the rotation by `±ωt` of the polarization plane; both summands carry the
+restriction of the one boundary form `Ω`. -/
+theorem one_character_two_helicities (hm : 0 < m) (hω : 0 < ω) :
+    (∀ x, Jf m ω (Jf m ω x) = -x) ∧ (∀ x y, Ω (Jf m ω x) (Jf m ω y) = Ω x y) ∧
+    (∀ x, x ≠ 0 → 0 < Ω x (Jf m ω x)) ∧
+    (∀ x, Kp (Jf m ω x) = Jf m ω (Kp x)) ∧ (∀ x, Kp (Kp x) = -x) ∧
+    (∀ x y, Ω (Kp x) (Kp y) = Ω x y) ∧ Kp ≠ Jf m ω ∧ (Kp ≠ fun x => -Jf m ω x) ∧
+    (∀ x, projP m ω x ∈ Γp m ω ∧ projM m ω x ∈ Γm m ω ∧ x = projP m ω x + projM m ω x) ∧
+    ∀ x t, (x ∈ Γp m ω → flow m ω x t = liftRot (ω * t) x) ∧
+      (x ∈ Γm m ω → flow m ω x t = liftRot (-(ω * t)) x) := by
+  have hm0 := hm.ne'
+  have hω0 := hω.ne'
+  refine ⟨Jf_sq hm0 hω0, Jf_symplectic hm0 hω0, Ω_Jf_pos hm hω, Kp_Jf_comm, Kp_sq, Kp_symplectic,
+    ?_, ?_, helicity_split hm0 hω0, flow_helicity⟩
+  · intro h
+    have := congrFun (congrFun h ![1, 0, 0, 0]) 1
+    simp [Kp, Jf] at this
+  · intro h
+    have := congrFun (congrFun h ![1, 0, 0, 0]) 1
+    simp [Kp, Jf] at this
+
 end QEG.Helicity

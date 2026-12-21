@@ -3778,3 +3778,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.JointRealization.dimension_four
 #print axioms QEG.PaperI.FieldFock.invariant_state_occupation
 #print axioms QEG.PaperI.FieldFock.field_state_is_vacuum
+#print axioms QEG.Helicity.one_character_two_helicities

@@ -1469,3 +1469,16 @@ factors (`vertex1_ray`, `vertex2_ray_diag`, `vertex2_ray_off`), and the degree-t
 pair coefficients of the second variation (`vertex2_taylor_pairs`). Lemma S-dressed: the storage
 expectation is that of the step-`n` quartic (`eta_carrier_vacuum`). Gravity–electromagnetism paper,
 Section 7: the minima of the force and flux readings and their attainment (`static_readings_closure`).
+
+## Paper I, third round (v2.14.0 in preparation)
+
+| Paper I | Lean | Status |
+|---|---|---|
+| 1640 `R_resp` regular locus | `CarrierModel.Reg`, `Reg_open`, `Reg_cone`, `resp_cont` (on `Reg`) | reading of `R_resp` on the regular locus (l. 989, 1002, 1642) |
+| 1742 Thm. Closed returns make the response reciprocal | `CarrierModel.reciprocal_response` (local history action and reciprocity at regular points) | from the model |
+| 2224 Lemma Refinement dilation | `ScaledRealization.dil` (on `Reg`), `D_dilation`, `D_scale` | from the model and the dilation reading of (f) |
+| 2288, 2339, 2431, 2486 tensor pole, one-pole tangent, scale-free Hessian | `PrimitiveRealization.tensor_pole_master` (`degree_two`, `block_power_frame`, `K_const_kills`, `block_degree_le_one`, `fp_coefficient_ne`, `exponent_eq`) | general nondegenerate `G`; `𝕂₀ = 0` by gauge; `U(0) ≠ 0`; `p = D − 2` |
+| 2648 Thm. Lorentzian signature | `HistoryRealization.lorentzian` (`ModeData.history`, `ModeData.retained`, `tt_block_form`) | history equation of each mode derived from the Fierz–Pauli symbol |
+| 3047 Thm. Joint selection, D = 4 | `JointRealization.dimension_four` (`TTModeData.gen_sq`, `tt_block_form_gen`) | `A² = c/a` derived from the symbol, sign from 2648 |
+| 4043 Cor. One central character, two helicities | `Helicity.one_character_two_helicities` | stated |
+| 4504 Prop. Represented field state is the Fock vacuum | `FieldFock.invariant_state_occupation`, `field_state_is_vacuum` (`Cited.QuasiFreeCriterion`) | quasi-free positivity criterion cited |
