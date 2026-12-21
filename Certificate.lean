@@ -3856,3 +3856,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.dsRefl_iso
 #print axioms QEG.PaperI.dsRefl_covector
 #print axioms QEG.PaperI.AnalyticRealization.history_parity_symbol
+#print axioms QEG.PaperI.quadric_transitive
+#print axioms QEG.PaperI.invariant_scalar_quadric
