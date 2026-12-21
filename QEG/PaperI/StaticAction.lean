@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.GreenTailComposed
+public import QEG.FierzPauli
 
 /-!
 # Paper I, Proposition «Universal infrared static Green tail»: the static Euler–Lagrange equations
@@ -214,6 +215,19 @@ theorem static_EL {z : ℝ} {ρ JT φ τ : E3 → ℝ} (hρ : Continuous ρ) (hJ
         rw [← integral_const_mul]; congr 1; funext x; ring
       rw [e3]; ring
     linarith
+
+/-- **The static scalar action is the Fierz–Pauli action on the static scalar block** (proof of
+Proposition «Universal infrared static Green tail», (ii)). At static `k = (0, 0, 0, κ)`, on the
+scalar block in the chart `b = ψ = 0` (`h_uu = φ`, transverse trace part `½τ δ_AB`, `h_nn = h_un = 0`),
+the Fierz–Pauli Lagrangian with coefficients `(−1, 2, −2, 1)` is `2κ²(¼τ² − τφ)`; with the static
+normalization `z/2` and `κ² ↔ |∇|²` this is the gradient part of `staticL`. -/
+theorem fp_static_scalar (κ φ τ : ℝ) :
+    QEG.FP.Lag ![0, 0, 0, κ] ![-1, 2, -2, 1]
+      (fun μ ν => if μ = ν then ![φ, τ / 2, τ / 2, 0] μ else 0) =
+      2 * κ ^ 2 * ((1 / 4) * τ ^ 2 - τ * φ) := by
+  simp [QEG.FP.Lag, QEG.FP.k2, QEG.FP.hh, QEG.FP.hk2, QEG.FP.hkk, QEG.FP.hK, QEG.FP.tr,
+    QEG.FP.raise, QEG.FP.η, Fin.sum_univ_four]
+  ring
 
 /-- **Proposition «Universal infrared static Green tail», from the stationarity of the static
 action.** The weak field equations are not assumed: they are the first variations of the leading

@@ -3863,3 +3863,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.ibp_grad
 #print axioms QEG.PaperI.static_EL
 #print axioms QEG.PaperI.universal_green_tail_action
+#print axioms QEG.PaperI.fp_static_scalar
