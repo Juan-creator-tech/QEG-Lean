@@ -531,4 +531,66 @@ theorem spatial_stabilizer {V : Type*} [AddCommGroup V] [Module ℝ V] (G : Line
   refine ⟨?_, rfl⟩
   linarith [hneg v hv hv0]
 
+/-- **Corollary «Local Lorentz and spatial frame groups», the stabilizer is `O(d)`.** Conversely to
+`spatial_stabilizer`, a linear map fixing `u`, preserving `u^⊥` and preserving `G` (equivalently
+the spatial metric `γ = −G`) on `u^⊥` is a `G`-isometry: the stabilizer of `u` is exactly the
+isometry group of `(u^⊥, γ)`. -/
+theorem stabilizer_of_spatial {V : Type*} [AddCommGroup V] [Module ℝ V] (G : LinearMap.BilinForm ℝ V)
+    (hsymm : ∀ x y, G x y = G y x) (u : V) (hu : G u u = 1) (T : V →ₗ[ℝ] V) (hTu : T u = u)
+    (hperp : ∀ v, G u v = 0 → G u (T v) = 0)
+    (hγ : ∀ v w, G u v = 0 → G u w = 0 → G (T v) (T w) = G v w) :
+    ∀ x y, G (T x) (T y) = G x y := by
+  intro x y
+  -- split along `u` and `u^⊥`
+  have hsplit : ∀ z, G u (z - G u z • u) = 0 := fun z => by
+    simp [map_sub, map_smul, hu]
+  have hx : x = G u x • u + (x - G u x • u) := by abel
+  have hy : y = G u y • u + (y - G u y • u) := by abel
+  set x' := x - G u x • u
+  set y' := y - G u y • u
+  have hTx : T x = G u x • u + T x' := by
+    conv_lhs => rw [hx]
+    rw [map_add, map_smul, hTu]
+  have hTy : T y = G u y • u + T y' := by
+    conv_lhs => rw [hy]
+    rw [map_add, map_smul, hTu]
+  have e1 : G u (T x') = 0 := hperp x' (hsplit x)
+  have e2 : G u (T y') = 0 := hperp y' (hsplit y)
+  have e3 := hγ x' y' (hsplit x) (hsplit y)
+  have e4 : G (T x') u = 0 := by rw [hsymm]; exact e1
+  have e5 : G x' u = 0 := by rw [hsymm]; exact hsplit x
+  rw [hTx, hTy]
+  conv_rhs => rw [hx, hy]
+  simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+  have e6 : G u y' = 0 := hsplit y
+  rw [e2, e3, e4, e5, e6, hu]
+
+open Matrix in
+/-- **The unmarked linear frame group is `O(η)`**: in a frame `F` with `FᵀGF = η`, `g` is a
+`G`-isometry exactly when `F⁻¹ g F` preserves `η` (for the Lorentzian `η = diag(1, −1, …, −1)` of
+master theorem 5, `O(1, D−1)`). -/
+theorem frame_group {m : Type*} [Fintype m] [DecidableEq m] (G F Eη : Matrix m m ℝ)
+    (hF : IsUnit F.det) (hEη : Fᵀ * G * F = Eη) (g : Matrix m m ℝ) :
+    gᵀ * G * g = G ↔ (F⁻¹ * g * F)ᵀ * Eη * (F⁻¹ * g * F) = Eη := by
+  have hFF : F * F⁻¹ = 1 := Matrix.mul_nonsing_inv F hF
+  have hFF' : F⁻¹ * F = 1 := Matrix.nonsing_inv_mul F hF
+  have hFt : (F⁻¹)ᵀ * Fᵀ = 1 := by rw [← Matrix.transpose_mul, hFF, Matrix.transpose_one]
+  have hFt' : Fᵀ * (F⁻¹)ᵀ = 1 := by rw [← Matrix.transpose_mul, hFF', Matrix.transpose_one]
+  have key : (F⁻¹ * g * F)ᵀ * Eη * (F⁻¹ * g * F) = Fᵀ * (gᵀ * G * g) * F := by
+    rw [← hEη]
+    simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (F⁻¹)ᵀ Fᵀ, hFt, Matrix.one_mul, ← Matrix.mul_assoc F F⁻¹, hFF,
+      Matrix.one_mul]
+  rw [key]
+  constructor
+  · intro h; rw [h, hEη]
+  · intro h
+    calc gᵀ * G * g = ((F⁻¹)ᵀ * Fᵀ) * (gᵀ * G * g) * (F * F⁻¹) := by
+          rw [hFt, hFF, Matrix.one_mul, Matrix.mul_one]
+      _ = (F⁻¹)ᵀ * (Fᵀ * (gᵀ * G * g) * F) * F⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = (F⁻¹)ᵀ * (Fᵀ * G * F) * F⁻¹ := by rw [h, hEη]
+      _ = G := by
+          simp only [Matrix.mul_assoc]
+          rw [hFF, Matrix.mul_one, ← Matrix.mul_assoc, hFt, Matrix.one_mul]
+
 end QEG.PaperI

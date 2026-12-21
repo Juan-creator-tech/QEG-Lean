@@ -3866,3 +3866,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.fp_static_scalar
 #print axioms QEG.PaperI.FieldFock.generator_of_flow
 #print axioms QEG.PaperI.FieldFock.dilation_covariance_flow
+#print axioms QEG.PaperI.stabilizer_of_spatial
+#print axioms QEG.PaperI.frame_group
