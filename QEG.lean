@@ -401,6 +401,7 @@ public import QEG.PaperI.GreenTailComposed
 public import QEG.PaperI.InternalReturn
 public import QEG.PaperI.HelicityPlanes
 public import QEG.PaperI.OrbitAction
+public import QEG.PaperI.Matching
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
