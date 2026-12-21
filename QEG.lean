@@ -408,6 +408,7 @@ public import QEG.PaperI.OscillatorSpectrum
 public import QEG.PaperI.ReturnToMode
 public import QEG.PaperI.BlockPersistence
 public import QEG.PaperI.StageTangent
+public import QEG.PaperI.QuadraticGenerator
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
 public import QEG.PaperI.Gluing

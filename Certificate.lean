@@ -3849,3 +3849,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.euler_tangent
 #print axioms QEG.PaperI.stage_stable_tangent
 #print axioms QEG.PaperI.Orbit.action_parametrization
+#print axioms QEG.PaperI.Heisenberg.weyl_quadratic_generator
+#print axioms QEG.PaperI.Heisenberg.heisenberg_eq_hamilton
+#print axioms QEG.PaperI.Heisenberg.oscillator_generator
