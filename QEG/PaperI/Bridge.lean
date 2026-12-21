@@ -374,6 +374,20 @@ open Matrix
 
 variable {n : ℕ}
 
+
+/-- **Proposition «Persistence supplies a positive variational representative», from
+persistence.** If every history of `ü + W u = 0` is bounded (persistence), `W` is
+real-diagonalizable with positive spectrum (`persistence_equivalence`), and the multiplier
+`A = Pᵀ P` is symmetric positive definite with `A W` symmetric positive definite: the solution set
+is the Euler–Lagrange system of `½ ∫ (⟨u̇, A u̇⟩ − ⟨u, A W u⟩)`. -/
+theorem persistence_multiplier_of_bounded (hBD : Cited.BoundedOrbitsDiagonal)
+    (hRB : Cited.RecurrentLinearBounded) {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ)
+    (hbdd : ∀ u u' : ℝ → Fin n → ℝ, (∀ t, HasDerivAt u (u' t) t) →
+      (∀ t, HasDerivAt u' (-(W.mulVec (u t))) t) → ∃ b, ∀ t, ‖u t‖ ≤ b) :
+    ∃ A : Matrix (Fin n) (Fin n) ℝ, A.PosDef ∧ (A * W)ᵀ = A * W ∧ (A * W).PosDef := by
+  obtain ⟨-, hBC, -, -⟩ := persistence_equivalence hBD hRB W
+  obtain ⟨P, d, hP, hd, hW⟩ := hBC hbdd
+  exact ⟨Pᵀ * P, persistence_multiplier W P d hP hd hW⟩
 /-- The scalar curvature `G^{ac} G^{bd} R_{abcd}`. -/
 noncomputable def scalarCurv (Ginv : Matrix (Fin n) (Fin n) ℝ)
     (Rm : Fin n → Fin n → Fin n → Fin n → ℝ) : ℝ :=

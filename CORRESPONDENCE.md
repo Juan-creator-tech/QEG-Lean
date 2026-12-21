@@ -1482,3 +1482,12 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 3047 Thm. Joint selection, D = 4 | `JointRealization.dimension_four` (`TTModeData.gen_sq`, `tt_block_form_gen`) | `A² = c/a` derived from the symbol, sign from 2648; direction «⇐» on the TT block: `tt_return_exists_two` (`PaperI/JointConverse`) |
 | 4043 Cor. One central character, two helicities | `Helicity.one_character_two_helicities` | stated |
 | 4504 Prop. Represented field state is the Fock vacuum | `FieldFock.FieldState` (quasi-free form, return invariance, purity: reading of (a)/(f)), `FieldState.ℓ_eq_zero` (linear term derived), `invariant_state_occupation`, `FieldState.is_vacuum` (`Cited.QuasiFreeCriterion`, `Cited.QuasiFreePurity`); chained to the TT block of the joint realization: `JointRealization.field_block_vacuum` | quasi-free positivity and purity criteria cited |
+
+### Paper I, compositions after the inventory of partial rows (21/12/2026)
+
+| Paper | Lean | Note |
+|---|---|---|
+| 1943 Prop. Persistence supplies a variational representative | `persistence_multiplier_of_bounded` | multiplier from boundedness of histories via `persistence_equivalence` |
+| 2031 Prop. Finite-jet action representative | `finite_jet_representative_of_returns` | Helmholtz from vanishing plane circulations (`helmholtz_of_planes`) |
+| 2779 Thm. Newton–Hooke normal form (i) | `newton_hooke_scalars` | Schur on the irreducible block; the decomposition-hypothesis versions removed |
+| 3229 Prop. Universal infrared static Green tail | `universal_green_tail_relab` | conservation of the static stress from relabelling invariance (`staticStress_of_relabelling`) |

@@ -221,6 +221,28 @@ theorem helmholtz_on_chart (Ω : Set E) (𝓔 : (E → F) → (E → F) → ℝ)
       HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂) : Helmholtz Ω 𝓔 :=
   fun G h' k _ _ _ _ _ _ _ => h G h' k
 
+/-- **Proposition «Finite-jet action representative», composed with the closed returns.** The
+Helmholtz condition is not assumed: on every plane of configurations the closed returns make the
+circulations of the response vanish, and `helmholtz_of_planes` gives the Helmholtz condition, which
+the local inverse problem turns into a local action of finite order. -/
+theorem finite_jet_representative_of_returns [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
+    [BorelSpace E] [μ.IsAddHaarMeasure] (hLIP : Cited.LocalInverseProblem (E := E) (F := F) μ)
+    (r : ℕ) (Ω : Set E) (hΩ : IsOpen Ω) (hb : Bornology.IsBounded Ω)
+    (𝓔 : (E → F) → (E → F) → ℝ)
+    (Δ : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → F →L[ℝ] ℝ)
+    (hΔ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry Δ)) (h𝓔 : 𝓔 = eulerOf μ r Ω Δ)
+    (hplane : ∀ G h k : E → F, Continuous (planeResponse 𝓔 G h k) ∧
+      (∀ a b c : ℝ × ℝ, triCirc (planeResponse 𝓔 G h k) (a, b, c) = 0) ∧
+      ∃ e' : ℝ × ℝ →L[ℝ] ℝ × ℝ →L[ℝ] ℝ, HasFDerivAt (planeResponse 𝓔 G h k) e' 0)
+    (hgat : ∀ G h k : E → F, ∃ d, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d 0) :
+    ∃ L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ,
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry L) ∧
+      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h →
+        HasCompactSupport h → tsupport h ⊆ Ω →
+        HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (𝓔 G h) 0 :=
+  finite_jet_representative (μ := μ) hLIP r Ω hΩ hb 𝓔 Δ hΔ h𝓔
+    (helmholtz_on_chart Ω 𝓔 (helmholtz_of_planes 𝓔 hplane hgat))
+
 end Jets
 
 end QEG.PaperI

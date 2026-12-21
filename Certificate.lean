@@ -3807,3 +3807,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldFock.dilation_frame_instance
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.σ_AB
 #print axioms QEG.PaperI.PrimitiveRealization.indefinite_tt_reducible
+#print axioms QEG.PaperI.persistence_multiplier_of_bounded
+#print axioms QEG.PaperI.finite_jet_representative_of_returns
+#print axioms QEG.PaperI.universal_green_tail_relab

@@ -2,6 +2,7 @@ module
 
 public import QEG.PaperI.GreenTail
 public import QEG.Tail
+public import QEG.Derived
 
 /-!
 # Paper I, Proposition «Universal infrared static Green tail», composed
@@ -83,5 +84,36 @@ theorem universal_green_tail_EL (hWL : Cited.WeylLiouville) {K : Set (Fin 3 → 
     continuous_finsetSum _ fun i _ => ((hS.smooth i i).continuous).comp h0
   refine universal_green_tail hWL hS hρ hR hsupp hz hφ hdec fun f hf hcs => ?_
   exact weak_scalar_equation (hρ.comp h0) hcsρ hJc hcsJ hEφ hEτ f hf hcs
+
+/-- **Proposition «Universal infrared static Green tail», with the conservation of the source
+derived.** The static stress is not assumed conserved: a static symmetric `C¹` source of compact
+support whose coupling is invariant under every relabelling is conserved
+(`Conservation.staticStress_of_relabelling`), and the tail follows from the static Euler–Lagrange
+equations. -/
+theorem universal_green_tail_relab (hWL : Cited.WeylLiouville) {K : Set (Fin 3 → ℝ)}
+    (hK : IsCompact K) {S : (Fin 3 → ℝ) → Fin 3 → Fin 3 → ℝ}
+    (hSs : ∀ i j, ContDiff ℝ 1 (fun x => S x i j)) (hSK : ∀ x i j, x ∉ K → S x i j = 0)
+    (hsym : ∀ x i j, S x i j = S x j i)
+    (hinv : ∀ ξ : (Fin 3 → ℝ) → Fin 3 → ℝ,
+      (∀ ν, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun x => ξ x ν)) →
+      (∀ ν, HasCompactSupport (fun x => ξ x ν)) →
+      ∫ x, ∑ μ, ∑ ν, S x μ ν * (fderiv ℝ (fun y => ξ y ν) x (QEG.Moments.e μ) +
+        fderiv ℝ (fun y => ξ y μ) x (QEG.Moments.e ν)) = 0)
+    {ρ : (Fin 3 → ℝ) → ℝ}
+    (hρ : Continuous ρ) {R : ℝ} (hR : 0 < R)
+    (hsupp : ∀ x : Fin 3 → ℝ, R < ‖WithLp.toLp 2 x‖ → ρ x = 0 ∧ ∀ i, S x i i = 0)
+    {z : ℝ} (hz : 0 < z) {φ τ : EuclideanSpace ℝ (Fin 3) → ℝ} (hφ : LocallyIntegrable φ)
+    (hdec : ∃ C R' : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3), R' ≤ ‖x‖ → |φ x| ≤ C / ‖x‖)
+    (hEφ : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      z * (∫ x, τ x * lap f x) + (∫ x, ρ (WithLp.ofLp x) * f x) = 0)
+    (hEτ : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      -(1 / 2) * z * (∫ x, τ x * lap f x) + z * (∫ x, φ x * lap f x) +
+        (1 / 2) * (∫ x, (∑ i, S (WithLp.ofLp x) i i) * f x) = 0) :
+    ∀ᵐ x, 2 * R ≤ ‖x‖ →
+      |φ x - (∫ y, ρ y) / (8 * Real.pi * z * ‖x‖)| ≤
+        2 * R * (∫ y : EuclideanSpace ℝ (Fin 3), |ρ (WithLp.ofLp y) + ∑ i, S (WithLp.ofLp y) i i|) /
+          (8 * Real.pi * z * ‖x‖ ^ 2) :=
+  universal_green_tail_EL hWL (QEG.Conservation.staticStress_of_relabelling hK S hSs hSK hsym hinv)
+    hρ hR hsupp hz hφ hdec hEφ hEτ
 
 end QEG.PaperI
