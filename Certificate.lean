@@ -3871,3 +3871,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.SpecReal.pole_counting_second_order
 #print axioms QEG.PaperI.piQEG_kernel_span
 #print axioms QEG.PaperI.piQEG_kernel_independent
+#print axioms QEG.PaperI.charge_conserved
