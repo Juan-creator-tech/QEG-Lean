@@ -414,6 +414,9 @@ public import QEG.PaperI.SpectralRealizations
 public import QEG.PaperI.SupplementConstructions
 public import QEG.PaperI.QuadraticCharacterizations
 public import QEG.PaperI.TopologicalSectors
+public import QEG.PaperI.FPTwoDim
+public import QEG.PaperI.ConfigCongruence
+public import QEG.PaperI.FieldComplexStructure
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
