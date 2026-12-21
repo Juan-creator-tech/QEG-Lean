@@ -326,3 +326,12 @@ of one mode `ξ₀ ⊥ ds` (`TTModeData`: return with generator `A` preserving t
 Chain: `tensor_pole_master` → `tt_block_form_gen` → `ttB_eq` → `TTModeData.gen_sq`
 (`a A² = c(ξ₀)` derived from the symbol) → master theorem 5 (`c/a < 0`, so `A² = −ω²`, `ω ≠ 0`) →
 `commutes_with_rotations` (`Cited.SOConnected`) → `tt_return_dimension`.
+
+
+## Paper I, master theorem
+
+`PaperI.paperI_master` (`QEG/PaperI/PaperIMaster.lean`) composes, on one `CarrierModel` and one
+`JointRealization`, master theorems 1 (quadratic comparison), 2 (reciprocal response on the
+regular locus), 4 (Fierz–Pauli tensor pole with nonzero coefficient), 5 (Lorentzian signature,
+timelike history direction) and 6 (`D = 4`). Cited inputs: `ConstantCoefficientDimension`,
+`SchurFrobenius`, `SOConnected`, `FFTOrthogonalSymbols`, `SymbolUnique`.
