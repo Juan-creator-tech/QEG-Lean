@@ -226,18 +226,19 @@ theorem unification_master :
         deriv (fun s : ℝ => deriv (fun t : ℝ => S₀ (G + s • u) + S₂ (G + s • u) (t • v)) 0) 0
           = 0) ∧
     -- 18. on Maxwell's equations (from the phase action with current `𝔧`) the covariant
-    -- divergence of the phase stress `c Z_ph 𝔗`, `Z_ph = ħ/(4πα)`, is the Lorentz force density
+    -- divergence of the phase stress `c Z_ph 𝔗`, `Z_ph = ħ/(4πα)`, is the Lorentz force density;
+    -- `α` is the coupling of the charged return ruler of Paper IV, derived there
     (∀ {g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ}, LorentzField g →
       ∀ {a : Fin 4 → (Fin 4 → ℝ) → ℝ}, (∀ ν, ContDiff ℝ 2 (a ν)) →
-      ∀ {ħ α c : ℝ}, α ≠ 0 → ∀ (𝔧 : Fin 4 → (Fin 4 → ℝ) → ℝ),
+      ∀ {ħ c : ℝ}, ∀ (𝔧 : Fin 4 → (Fin 4 → ℝ) → ℝ),
       ContDiff ℝ 1 (sqrtDet g) → (∀ μ ν, ContDiff ℝ 1 (fun y => invMet g y μ ν)) →
       (∀ ν, Continuous (𝔧 ν)) →
       (∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) →
         (∀ ν, HasCompactSupport (φ ν)) →
         deriv (vDeltaS (curvedC (sqrtDet g) (fun i j y => invMet g y i j))
-          (fun ν y => 4 * Real.pi * α * 𝔧 ν y) a φ) 0 = 0) →
+          (fun ν y => 4 * Real.pi * QEG.Principle.alphaQEG * 𝔧 ν y) a φ) 0 = 0) →
       ∀ (x : Fin 4 → ℝ) (ν : Fin 4),
-      c * (ħ / (4 * Real.pi * α)) * (∑ μ, dd (Td g a μ ν) μ x -
+      c * (ħ / (4 * Real.pi * QEG.Principle.alphaQEG)) * (∑ μ, dd (Td g a μ ν) μ x -
           ∑ μ, ∑ l, chris (invMet g x) (dgAt g x) l μ ν * Td g a μ l x) =
         c * ħ * ∑ ρ, 𝔧 ρ x * curv a ν ρ x) ∧
     -- 19. one source, one symplectic form, one action unit
@@ -295,11 +296,13 @@ theorem unification_master :
     -- strengths: its homogeneity and its Maxwell form on the plane wave are derived from the
     -- Lorentz invariance of the selected quadratic form, and its Maxwell coefficient is nonzero
     -- because the phase block is the carrier form, `κ ≠ 0` times a nonzero reference block; the
-    -- mixed blocks vanish, the metric block is Fierz–Pauli and the phase block the Maxwell symbol
-    (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → ℝ)
-      (S₂ : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) → (Fin 4 → ℝ) → ℝ),
+    -- mixed blocks vanish; the metric configurations are symmetric tensors and the metric block is
+    -- `κ` times the first variation of a nonzero quadratic action invariant under relabellings,
+    -- so its coefficients are Fierz–Pauli and its kernel is the Fierz–Pauli kernel (derived, not
+    -- assumed); the phase block is the Maxwell symbol
+    (∀ {n : ℕ}, 1 ≤ n → ∀ (S₀ : Joint.SymT → ℝ) (S₂ : Joint.SymT → (Fin 4 → ℝ) → ℝ),
       (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
-      ∀ (G : QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) (q : Matrix (Fin 6) (Fin 6) ℝ),
+      ∀ (G : Joint.SymT) (q : Matrix (Fin 6) (Fin 6) ℝ),
       (∀ a b, q a b = q b a) →
       QEG.Principle.LorentzStageInv2 n
         (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
@@ -308,11 +311,20 @@ theorem unification_master :
       (∀ v, S₂ G v = κ * Kph v) →
       (∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0) →
       (∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0) →
-      ∀ {B : (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ]
-        (QEG.TT.Idx 2 → QEG.TT.Idx 2 → ℝ) × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
+      ∀ {B : Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] Joint.SymT × (Fin 4 → ℝ) →ₗ[ℝ] ℝ},
       Joint.IsHessian (Joint.totalAction S₀ S₂) (G, 0) B →
-      LinearMap.ker (Joint.blk₁ B) = Joint.KerFP 1 →
-      LinearMap.ker B = (Joint.KerFP 1).prod Ttr ∧
+      ∀ (a : Fin 4 → ℝ), a ≠ 0 →
+      (∀ (k ξ : QEG.TT.Idx 2 → ℝ) (H : Matrix (QEG.TT.Idx 2) (QEG.TT.Idx 2) ℝ),
+        Matrix.transpose H = H →
+        QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a k (H + QEG.FPGeneral.gaugeM k ξ) -
+          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a k H -
+          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a k (QEG.FPGeneral.gaugeM k ξ) = 0) →
+      (∀ u u' : Joint.SymT, Joint.blk₁ B u u' = κ *
+        (QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a (QEG.TT.kl 1)
+            (Matrix.of fun μ ν => u.1 μ ν + u'.1 μ ν) -
+          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a (QEG.TT.kl 1) (Matrix.of u.1) -
+          QEG.FPGeneral.Lgen (M := QEG.FPGeneral.Gm 2) a (QEG.TT.kl 1) (Matrix.of u'.1))) →
+      LinearMap.ker B = Joint.KerFPs.prod Ttr ∧
         Nonempty (((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) ≃ₗ[ℝ] Hrad) ∧
         Module.finrank ℝ ((Joint.KerFP (n := 2) 1 ⧸ Joint.GaugeFP 1) × Hph) = 4) ∧
     -- 24. the joint kernel modulo the joint gauge directions is `Hrad`, of dimension `2 + 2`
@@ -378,7 +390,7 @@ theorem unification_master :
    linear_curvature_invariant,
    fun Q hQs hQ hT => radiative_one_relative Q hQs hQ hT,
    fun _ _ _ _ _ _ S₀ S₂ hS G u v => mixed_hessian_zero S₀ S₂ hS G u v,
-   fun hg _ ha _ _ _ hα 𝔧 hs hWc h𝔧 hEL x ν => action_lorentz_force hg ha hα 𝔧 hs hWc h𝔧 hEL x ν,
+   fun hg _ ha _ _ 𝔧 hs hWc h𝔧 hEL x ν => action_lorentz_force_qeg hg ha 𝔧 hs hWc h𝔧 hEL x ν,
    fun _ _ _ _ _ _ _ s S T P Gb h κg c hT => one_source s S T P Gb h κg c hT,
    radiative_symplectic_split,
    fun _ _ _ _ π ι ħ ħs hħ hħs hc hs => sector_hbar π ι ħ ħs hħ hħs hc hs,
@@ -391,8 +403,9 @@ theorem unification_master :
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,
-   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ _ hB hFP =>
-     Joint.radiative_joint_carrier hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB hFP,
+   fun hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ _ hB a ha hgauge hmetric =>
+     Joint.radiative_joint_gauge hn S₀ S₂ hquad G q hs hinv hG κ hκ Kph hK hblock h₀ h₂ hB
+       a ha hgauge hmetric,
    Joint.joint_quotient,
    fun hn q hs hinv => ⟨fun J a x => selected_flat_density hn q hs hinv J a x,
      fun ha hJ => selected_flat_field_iff q ha hJ⟩,

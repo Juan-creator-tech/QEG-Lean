@@ -1328,3 +1328,16 @@ The module-by-module map of the chains is `CHAINS.md`.
 | Paper | Lean |
 |---|---|
 | Theorem 5.1: one modulus, with the bare return derived from the selector clause | `bare_return_identity`, `common_modulus_bare` (`Unification/BareReturn`); master clause 5 |
+
+## Gravity–electromagnetism paper (v2.07.0)
+
+Theorem 4.3 (joint kernel, radiative content): the metric configurations are symmetric tensors
+(`QEG.Unification.Joint.SymT`). The metric block is the common modulus times the first variation of
+the general quadratic action at the null momentum; its relabelling invariance fixes the coefficients
+to Fierz–Pauli (`fp_block_from_gauge`, from Paper I's `fp_unique_null` and `lgen_eq_LFP`), and the
+kernel of a nonzero multiple of the Fierz–Pauli polarization is the Fierz–Pauli kernel
+(`fp_block_kernel`, via `stationary_iff_euler`). The theorem is `radiative_joint_gauge`, master
+clause 23; the kernel of the metric block is no longer an input.
+
+Section 6 (Lorentz force): the coupling in `Z_ph = ħ/(4πα)` is `alphaQEG = 1/alphaInvRet` of the
+charged return ruler (`action_lorentz_force_qeg`, master clause 18).

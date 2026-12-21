@@ -3049,3 +3049,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.unification_master
 #print axioms QEG.Unification.bare_return_identity
 #print axioms QEG.Unification.common_modulus_bare
+#print axioms QEG.Unification.Joint.fp_block_kernel
+#print axioms QEG.Unification.Joint.fp_block_from_gauge
+#print axioms QEG.Unification.Joint.radiative_joint_symmetric
+#print axioms QEG.Unification.Joint.radiative_joint_gauge
+#print axioms QEG.Unification.action_lorentz_force_qeg

@@ -110,6 +110,8 @@ and reuses its proof: Paper V `bose_series`, `bose_integral`, `moment_three`,
 In v1.95.0 `Gravity.Sandwich.pair_symm` reuses `FPGeneral.dot_sym`, the last statement of the list that was still proved twice.
 
 | 2.06.0 | `hret` (`𝕂 = κ 𝕂̂`, the bare return reads the same datum) | `common_modulus_from_return` | selector clause: no physical observable distinguishes the returned reading from the recorded datum, so they are equal (`same_reading`, `bare_return_identity`, `common_modulus_bare`, master clause 5) |
+| 2.07.0 | `hFP` (`ker blk₁ B = KerFP`, on all matrices) | `radiative_joint_carrier` | metric configurations restricted to symmetric tensors (`SymT`); the metric block is `κ` times the first variation of a nonzero quadratic action invariant under relabellings, so its coefficients are Fierz–Pauli (`fp_unique_null`, `lgen_eq_LFP`) and its kernel the Fierz–Pauli kernel (`fp_block_from_gauge`, `fp_block_kernel`, `radiative_joint_gauge`, master clause 23) |
+| 2.07.0 | `hα` (`α ≠ 0`, free coupling) | `action_lorentz_force` | `α` is the charged-return coupling `alphaQEG` of Paper IV (`action_lorentz_force_qeg`, master clause 18) |
 
 ## Correction (v2.05.0): invariance on the field strengths
 

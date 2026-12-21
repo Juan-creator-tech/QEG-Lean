@@ -195,3 +195,12 @@ the dressed vacuum below those of the Gaussian vacuum), the Gaussian moments `Y_
 ground energy `½ tr W`, Perron–Frobenius (uniqueness of the ground state). The identification of the
 coefficients of the generated operator with the chain expansion of the Feshbach–Schur operator is
 the structure `GenCoeff`.
+
+## v2.07.0
+
+- Principle → relabelling invariance of the quadratic action → Fierz–Pauli coefficients
+  (`fp_unique_null`) → `L_a = a₄ L_FP` on symmetric tensors (`lgen_eq_LFP`) → metric block
+  `κ a₄ pol_FP` (`fp_block_from_gauge`) → kernel `KerFP` (`fp_block_kernel`) → joint kernel and
+  radiative content (`radiative_joint_gauge`, master clause 23).
+- Charged return ruler → `alphaQEG` → Lorentz force density of the phase stress
+  (`action_lorentz_force_qeg`, master clause 18).
