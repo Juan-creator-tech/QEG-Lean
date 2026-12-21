@@ -3795,3 +3795,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.SVT.unmarked_projector_classification
 #print axioms QEG.PaperI.paperI_master
 #print axioms QEG.PaperI.FieldFock.dilation_covariance_frame
+#print axioms QEG.PaperI.helicity_generator
+#print axioms QEG.PaperI.JointRealization.field_block_vacuum
+#print axioms QEG.PaperI.JointRealization.tt_gen_sq

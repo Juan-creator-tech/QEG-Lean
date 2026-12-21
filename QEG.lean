@@ -444,6 +444,7 @@ public import QEG.PaperI.FPUniqueGeneral
 public import QEG.PaperI.HistoryRealization
 public import QEG.PaperI.JointConverse
 public import QEG.PaperI.PaperIMaster
+public import QEG.PaperI.HelicityBlock
 public import QEG.PaperI.FieldVacuumComposed
 public import QEG.PaperI.DilationCovariance
 public import QEG.PaperI.HeisenbergSchrodinger

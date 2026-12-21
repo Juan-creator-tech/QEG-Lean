@@ -694,13 +694,13 @@ namespace JointRealization
 variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
   (R : JointRealization hODE M n)
 
-include R in
-/-- **Master theorem 6: «Joint selection of signature, history direction and dimension»**, from
-the model: the carrier has `D = 4` (two transverse directions besides the history and propagation
-directions). -/
-theorem dimension_four (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
+/-- **The return generator on the TT block squares to `−ω²`**, with `ω² = −c/a` read from the
+symbol (the transverse signs derived from master theorem 5). -/
+theorem tt_gen_sq (hSF : Cited.SchurFrobenius)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
-    n = 2 ∧ n + 2 = 4 := by
+    ∃ ω : ℝ, ω ≠ 0 ∧ ω ^ 2 = -(R.toPrimitiveRealization.Gb R.ξ₀ R.ξ₀ /
+        R.toPrimitiveRealization.Gb R.ds R.ds) ∧
+      ∀ h : Matrix (Fin n) (Fin n) ℝ, hᵀ = h → h.trace = 0 → R.tt.Ag (R.tt.Ag h) = -(ω ^ 2) • h := by
   have hsig := (R.toHistoryRealization.lorentzian hSF hFFT hU).1
   have hξ0 : R.ξ₀ ≠ 0 := by
     intro h0; apply R.ξ₀_nc; rw [h0]; simp
@@ -752,16 +752,38 @@ theorem dimension_four (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
       exact (div_pos_iff_of_pos_right haa).1 h3
     rcases R.tt.σ_sign (.inr i) with e1 | e1 <;> rcases R.tt.σ_sign (.inr R.A) with e2 | e2 <;>
       simp only [e1, e2] at hp ⊢ <;> norm_num at hp
-  have hcomm := commutes_with_rotations hSO (R.tt.Ag : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] _) R.tt.χ
-    R.tt.hχc R.tt.hχv R.tt.hχ1 (fun Q hQ h hs ht => R.tt.hnat Q hQ h hs ht)
-  refine tt_return_dimension hnz _ (fun h hs ht => R.tt.Apres h ⟨hs, ht⟩) hcomm ω hω0 ?_
-  intro h hs ht
+  refine ⟨ω, hω0, hω2, fun h hs ht => ?_⟩
   have e := R.tt.gen_sq hFFT hU (R.tt.σ (.inr R.A)) hσt h ⟨hs, ht⟩
-  show R.tt.Ag (R.tt.Ag h) = -(ω ^ 2) • h
   rw [hω2, neg_neg]
   have : R.tt.Ag (R.tt.Ag h) = a⁻¹ • (c • h) := by
     rw [← e, smul_smul, inv_mul_cancel₀ ha, one_smul]
   rw [this, smul_smul, div_eq_inv_mul]
+
+/-- **The return generator on the TT block commutes with the spatial rotations** (connectedness
+of `SO(n)` makes the character trivial). -/
+theorem tt_gen_comm (hSO : Cited.SOConnected) :
+    ∀ Q ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ, ∀ h : Matrix (Fin n) (Fin n) ℝ,
+      hᵀ = h → h.trace = 0 → R.tt.Ag (Q * h * Qᵀ) = Q * R.tt.Ag h * Qᵀ :=
+  commutes_with_rotations hSO (R.tt.Ag : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] _) R.tt.χ
+    R.tt.hχc R.tt.hχv R.tt.hχ1 (fun Q hQ h hs ht => R.tt.hnat Q hQ h hs ht)
+
+include R in
+/-- **Master theorem 6: «Joint selection of signature, history direction and dimension»**, from
+the model: the carrier has `D = 4` (two transverse directions besides the history and propagation
+directions). -/
+theorem dimension_four (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    n = 2 ∧ n + 2 = 4 := by
+  obtain ⟨ω, hω0, -, hsq⟩ := R.tt_gen_sq hSF hFFT hU
+  have hnz : ∃ h : Matrix (Fin n) (Fin n) ℝ, hᵀ = h ∧ h.trace = 0 ∧ h ≠ 0 := by
+    refine ⟨single R.A R.A 1 - single R.B R.B 1, by simp [transpose_sub], ?_, ?_⟩
+    · simp [trace_sub]
+    · intro h0
+      have := congrFun (congrFun h0 R.A) R.A
+      have hBA : R.B ≠ R.A := R.hAB.symm
+      simp [single_apply, hBA] at this
+  exact tt_return_dimension hnz _ (fun h hs ht => R.tt.Apres h ⟨hs, ht⟩) (R.tt_gen_comm hSO) ω hω0
+    (fun h hs ht => hsq h hs ht)
 
 end JointRealization
 

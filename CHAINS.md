@@ -335,3 +335,9 @@ Chain: `tensor_pole_master` → `tt_block_form_gen` → `ttB_eq` → `TTModeData
 regular locus), 4 (Fierz–Pauli tensor pole with nonzero coefficient), 5 (Lorentzian signature,
 timelike history direction) and 6 (`D = 4`). Cited inputs: `ConstantCoefficientDimension`,
 `SchurFrobenius`, `SOConnected`, `FFTOrthogonalSymbols`, `SymbolUnique`.
+
+The field block is chained to the joint realization: `JointRealization.field_block_vacuum`
+(`QEG/PaperI/HelicityBlock.lean`) reads the return generator of the TT block, which commutes with
+`SO(2)` and squares to `−ω²` with `ω² = −c/a` from the symbol (`tt_gen_sq`, `tt_gen_comm`), as the
+helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), and concludes with
+`FieldFock.FieldState.is_vacuum` that its represented state is the Fock vacuum.
