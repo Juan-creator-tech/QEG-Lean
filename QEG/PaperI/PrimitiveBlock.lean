@@ -107,18 +107,26 @@ local notation "W" n => EuclideanSpace ℝ (Idx n)
 
 /-- **The primitive block of an analytic flat realization** (`n ≥ 2` transverse directions). The
 transverse traceless polarization `ε = e_A ⊗ e_A − e_B ⊗ e_B` spans part of the primitive
-propagating block: its scalar symbol on the null plane is not identically zero (the primitive mode
-propagates), and every polynomial representing it in `q_G = 2ab` is primitive unmarked
-(Theorem «Minimal spectral closure» applied to the primitive block, clauses (b), (f)). -/
+propagating block. Two readings of the text (Theorem «Minimal spectral closure», proof):
+«the generated term closure of the unmarked propagating operation requires one nontrivial
+homogeneous history, since a block whose symbol has no zero carries no history and does not
+propagate» (`block_ne`, `block_hist`); and clause (f), «no unrecorded response coordinate exists»,
+read on the block: its symbol carries no independently selectable Cauchy data over a closed lower
+level of the pole-count grading (`block_f`). That a higher degree carries such data is derived
+(`PoleContent.history_dim`, the factor property of `genGrading`). -/
 structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (n : ℕ) extends AnalyticRealization M n where
   A : Fin n
   B : Fin n
   hAB : A ≠ B
   block_ne : ∃ a b, blockSym K A B a b ≠ 0
-  block_primitive : ∀ Φ : PoleContent.Sym,
+  block_hist : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym K A B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) →
-      (PoleContent.genGrading hODE).PrimitiveUnmarked Φ
+      ∃ u : ℝ → ℝ, u ≠ 0 ∧ PoleContent.IsHist Φ.1 u
+  block_f : ∀ Φ : PoleContent.Sym,
+    (∀ a b, blockSym K A B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) →
+      ∀ j, 0 < j → j < Φ.1.natDegree → (PoleContent.genGrading hODE).closed j →
+        ¬ (PoleContent.genGrading hODE).freeOver Φ j
 
 namespace AnalyticRealization
 
@@ -152,6 +160,17 @@ namespace PrimitiveRealization
 
 variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
   (R : PrimitiveRealization hODE M n)
+
+/-- **The block symbol is primitive unmarked**, derived from the two readings: its grade is closed
+and positive because it carries a nontrivial history, and it carries no free coordinates over a
+lower closed level by clause (f). -/
+theorem block_primitive (Φ : PoleContent.Sym)
+    (hrep : ∀ a b, blockSym R.K R.A R.B a b = ((Φ.1.eval (2 * a * b) : ℝ) : ℂ)) :
+    (PoleContent.genGrading hODE).PrimitiveUnmarked Φ := by
+  obtain ⟨u, hu, hh⟩ := R.block_hist Φ hrep
+  have hcl : (PoleContent.genGrading hODE).closed Φ.1.natDegree := ⟨Φ, rfl, u, hu, hh⟩
+  refine ⟨hcl, ?_, R.block_f Φ hrep⟩
+  exact (PoleContent.gen_closed_iff hODE _).1 hcl
 
 /-- **The degree of the symbol is two** (Corollary «The scale-free primitive Hessian»: the
 primitive block has a simple pole). -/

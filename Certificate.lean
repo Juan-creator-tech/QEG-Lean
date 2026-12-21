@@ -3719,3 +3719,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Provenance.conj_of_commute
 #print axioms QEG.PaperI.Provenance.commutant_diag
 #print axioms QEG.PaperI.Provenance.natural_is_spectral
+#print axioms QEG.PaperI.PrimitiveRealization.block_primitive

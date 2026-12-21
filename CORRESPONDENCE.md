@@ -99,7 +99,8 @@ Readings entered once: `FlatRealization` (configurations contain the chart field
 `Ḡ` and act by pullback; relabelling flows act differentiably with derivative `ℒ_ζ Ḡ`; `Ḡ`
 stationary; `R_reg` at second order), `ScaledRealization` (clause (f) on the response line;
 `δ_λ` is a relabelling), `AnalyticRealization` (`R_resp`: analytic symbol germ), `PrimitiveRealization`
-(the TT block of the primitive mode propagates and is primitive unmarked, clauses (b), (f)).
+(the primitive TT block propagates: nonzero symbol with a nontrivial history; clause (f) read on the block:
+no free Cauchy coordinates over a closed lower level; `block_primitive` is derived from these).
 
 ## Long version of Paper I, results used by Paper II
 
