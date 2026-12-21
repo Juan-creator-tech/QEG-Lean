@@ -437,6 +437,7 @@ public import QEG.PaperI.HomogAnalytic
 public import QEG.PaperI.AnalyticSymbol
 public import QEG.PaperI.PrimitiveBlock
 public import QEG.PaperI.SVTBlocks
+public import QEG.PaperI.ProjectorProvenance
 public import QEG.PaperI.CensusSpaces
 public import QEG.PaperI.ProjectorSpectral
 public import QEG.PaperI.FPUniqueGeneral

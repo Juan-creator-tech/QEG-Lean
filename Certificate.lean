@@ -3791,3 +3791,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.tt_return_exists_two
 #print axioms QEG.PaperI.exists_equal_sign_pair
 #print axioms QEG.PaperI.HistoryRealization.sheets_exchanged
+#print axioms QEG.PaperI.SVT.invariant_matrix_scalar
+#print axioms QEG.PaperI.SVT.unmarked_projector_classification

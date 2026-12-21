@@ -81,7 +81,7 @@ earlier theorems, side conditions stated in the paper, or the standard results l
 | S «Topological sectors» | Minority line, convex fibres | `PaperI/TopologicalSectors` | `fibre_convex`, `minority_line_unique` |
 | S «Cauchy predictivity», «Hodge return», «Doubled Cauchy space» | Lorentzian inertia, `n = 2`, `𝕁² = −1` | `PaperI/CauchyPredictivity`, `PaperI/HodgeReturn`, `PaperI/DoubledCauchy` | `hyperbolic_iff`, `definite_not_hyperbolic`, `scalar_of_commutes_SO`, `commutant_rotation`, `square_minus_one`, `J_sq`, `flow_not_diagonal` |
 | S «Further realizations of the spectral class» | Ostrogradsky, matrix closure, ladder, Chernoff | `PaperI/SpectralRealizations` | `symmetric_commutant_scalar`, `symbol_scalar`, `ostrogradsky_from_closure`, `ker_mul_invertible`, `modal_ladder`, `generator_skew`, `energy_conserved` |
-| S «Further constructions» | Invariance counterexamples, spin lift, gluing, census, provenance, Weinless density | `PaperI/SupplementConstructions` | `rank_one_not_invariant`, `rank_one_not_involutive`, `spin_implements`, `gluing_bijective`, `cross_term`, `svt_dimension`, `census_three`, `projector_provenance`, `return_differences_dense` |
+| S «Further constructions» | Invariance counterexamples, spin lift, gluing, census, provenance, Weinless density | `PaperI/SupplementConstructions` | `rank_one_not_invariant`, `rank_one_not_involutive`, `spin_implements`, `gluing_bijective`, `cross_term`, `svt_dimension`, `census_three_finrank`, `census_TT` (`PaperI/CensusSpaces`), `projector_provenance`, `unmarked_projector_classification` (`PaperI/ProjectorProvenance`), `return_differences_dense` |
 
 ### Second round (21/12): naturality, realizations and symbols
 
