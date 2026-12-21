@@ -3886,3 +3886,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.coupling_annihilates_relabellings
 #print axioms QEG.PaperI.FieldFock.energy_frame_of_symplectic
 #print axioms QEG.PaperI.leaf_descent
+#print axioms QEG.PaperI.goodPath_all
+#print axioms QEG.PaperI.path_indep
+#print axioms QEG.PaperI.global_action
+#print axioms QEG.PaperI.global_action_unique
