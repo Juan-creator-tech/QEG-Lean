@@ -115,7 +115,7 @@ def RegularOp (𝓡 : (E → F) → E → N) : Prop :=
 
 /-- **The Peetre–Slovák theorem** (cited): a germ-local regular operator has locally finite order:
 near every point and every smooth configuration `G₀` its value depends only on a finite jet. -/
-def Cited.PeetreSlovak : Prop :=
+def Cited.PeetreSlovak [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] : Prop :=
   ∀ (𝓡 : (E → F) → E → N), GermLocal 𝓡 → RegularOp 𝓡 → ∀ (x : E) (G₀ : E → F),
     ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G₀ → ∃ (s r : ℕ) (ε : ℝ) (W : Set E), 0 < ε ∧ W ∈ 𝓝 x ∧
       ∀ G G' : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G' →
@@ -126,7 +126,8 @@ def Cited.PeetreSlovak : Prop :=
 /-- **Theorem «Regional mediation as a sufficient locality criterion».** Under regional mediation
 and regular smooth dependence the response is germ-local (`mediation_germ_local`) and, by
 Peetre–Slovák, locally of finite order. -/
-theorem mediation_finite_order (hPS : Cited.PeetreSlovak (E := E) (F := F) (N := N))
+theorem mediation_finite_order [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
+    (hPS : Cited.PeetreSlovak (E := E) (F := F) (N := N))
     {𝓡 : (E → F) → E → N} (hmed : RegionalMediation 𝓡) (hreg : RegularOp 𝓡) (x : E)
     (G₀ : E → F) (hG₀ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G₀) :
     ∃ (s r : ℕ) (ε : ℝ) (W : Set E), 0 < ε ∧ W ∈ 𝓝 x ∧
@@ -143,29 +144,56 @@ noncomputable def jet (r : ℕ) (G : E → F) (y : E) :
 
 variable [MeasurableSpace E] (μ : Measure E)
 
-/-- **The local inverse problem of the calculus of variations** (cited: Vainberg, Tonti,
-Anderson–Duchamp): a response of finite order that satisfies the Helmholtz condition on a
-contractible chart `Ω` is the first variation of a finite-order local action
-`∫_Ω L(y, j^r G(y)) dy`. -/
-def Cited.LocalInverseProblem (Ω : Set E) (𝓔 : (E → F) → (E → F) → ℝ) : Prop :=
-  (∀ G h k : E → F, ∃ d₁ d₂ : ℝ, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d₁ 0 ∧
-      HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂) →
-    ∃ (r : ℕ) (L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ),
-      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → HasCompactSupport h → tsupport h ⊆ Ω →
-        HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (𝓔 G h) 0
+/-- The Euler operator of a finite-order source density `Δ` on a chart `Ω`:
+`𝓔_Δ(G)(h) = ∫_Ω Δ(y, j^r G(y))(h(y)) dy`. -/
+noncomputable def eulerOf (r : ℕ) (Ω : Set E)
+    (Δ : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → F →L[ℝ] ℝ)
+    (G h : E → F) : ℝ :=
+  ∫ y in Ω, Δ y (jet r G y) (h y) ∂μ
 
-/-- **Prop. «Finite-jet action representative under regional mediation».** Under regional
-mediation the Euler operator is germ-local (`mediation_germ_local`), hence of locally finite order
-(Peetre–Slovák); the closed returns give the Helmholtz condition (`helmholtz_from_reciprocity`);
-the local inverse problem then supplies a finite-order density. -/
-theorem finite_jet_representative (Ω : Set E) (𝓔 : (E → F) → (E → F) → ℝ)
-    (hLIP : Cited.LocalInverseProblem μ Ω 𝓔)
-    (hHelm : ∀ G h k : E → F, ∃ d₁ d₂ : ℝ, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d₁ 0 ∧
-      HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂) :
-    ∃ (r : ℕ) (L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ),
-      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → HasCompactSupport h → tsupport h ⊆ Ω →
-        HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (𝓔 G h) 0 :=
-  by unfold Cited.LocalInverseProblem at hLIP; exact hLIP hHelm
+/-- Helmholtz condition (symmetry of the second variation) for compactly supported variations in
+`Ω`, at smooth configurations. -/
+def Helmholtz (Ω : Set E) (𝓔 : (E → F) → (E → F) → ℝ) : Prop :=
+  ∀ G h k : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) k →
+    HasCompactSupport h → HasCompactSupport k → tsupport h ⊆ Ω → tsupport k ⊆ Ω →
+    ∃ d₁ d₂ : ℝ, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d₁ 0 ∧
+      HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂
+
+/-- **The local inverse problem of the calculus of variations** (cited: Vainberg, Tonti,
+Anderson–Duchamp). Let `Ω` be a bounded open chart and `Δ` a smooth source density of order `r`.
+If its Euler operator satisfies the Helmholtz condition, it is the first variation of a local
+action of the same order: there is a smooth density `L` with
+`d/dt ∫_Ω L(y, j^r(G + t h)(y)) dy |₀ = 𝓔_Δ(G)(h)` for compactly supported variations `h` in `Ω`
+(Vainberg–Tonti homotopy Lagrangian `L(y, J) = ∫₀¹ Δ(y, tJ)(J₀) dt`). -/
+def Cited.LocalInverseProblem [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] : Prop :=
+  ∀ (r : ℕ) (Ω : Set E)
+    (Δ : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → F →L[ℝ] ℝ),
+    IsOpen Ω → Bornology.IsBounded Ω → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry Δ) →
+    Helmholtz Ω (eulerOf μ r Ω Δ) →
+    ∃ L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ,
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry L) ∧
+      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → HasCompactSupport h →
+        tsupport h ⊆ Ω →
+        HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (eulerOf μ r Ω Δ G h) 0
+
+/-- **Prop. «Finite-jet action representative under regional mediation».** On a bounded chart
+`Ω` where the Euler operator is of finite order `r` (`h𝓔`: it is the Euler operator of a smooth
+density of order `r`, the output of `mediation_finite_order`), the exactness of the reconstructed
+response gives the Helmholtz condition, and the local inverse problem supplies a finite-order
+action density. -/
+theorem finite_jet_representative [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
+    (hLIP : Cited.LocalInverseProblem (E := E) (F := F) μ) (r : ℕ) (Ω : Set E) (hΩ : IsOpen Ω)
+    (hb : Bornology.IsBounded Ω) (𝓔 : (E → F) → (E → F) → ℝ)
+    (Δ : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → F →L[ℝ] ℝ)
+    (hΔ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry Δ)) (h𝓔 : 𝓔 = eulerOf μ r Ω Δ)
+    (hHelm : Helmholtz Ω 𝓔) :
+    ∃ L : E → ((i : Fin (r + 1)) → ContinuousMultilinearMap ℝ (fun _ : Fin i => E) F) → ℝ,
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (Function.uncurry L) ∧
+      ∀ G h : E → F, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G → ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h → HasCompactSupport h →
+        tsupport h ⊆ Ω →
+        HasDerivAt (fun t : ℝ => ∫ y in Ω, L y (jet r (G + t • h) y) ∂μ) (𝓔 G h) 0 := by
+  subst h𝓔
+  exact hLIP r Ω Δ hΩ hb hΔ hHelm
 
 /-- **The Helmholtz condition of the Euler operator, from the closed returns.** On every plane of
 configurations where the pulled-back response satisfies the hypotheses of
@@ -185,6 +213,12 @@ theorem helmholtz_of_planes (𝓔 : (E → F) → (E → F) → ℝ)
   refine ⟨d₁, d₂, h₁, h₂, ?_⟩
   rw [← m1, ← m2]
   exact helmholtz_from_reciprocity 𝓔 G h k hc hcirc hd
+
+/-- The Helmholtz condition delivered by the closed returns restricts to every chart. -/
+theorem helmholtz_on_chart (Ω : Set E) (𝓔 : (E → F) → (E → F) → ℝ)
+    (h : ∀ G h k : E → F, ∃ d₁ d₂ : ℝ, HasDerivAt (fun t : ℝ => 𝓔 (G + t • h) k) d₁ 0 ∧
+      HasDerivAt (fun t : ℝ => 𝓔 (G + t • k) h) d₂ 0 ∧ d₁ = d₂) : Helmholtz Ω 𝓔 :=
+  fun G h' k _ _ _ _ _ _ _ => h G h' k
 
 end Jets
 
