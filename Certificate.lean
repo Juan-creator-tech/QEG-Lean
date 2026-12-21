@@ -3779,3 +3779,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldFock.invariant_state_occupation
 #print axioms QEG.PaperI.FieldFock.field_state_is_vacuum
 #print axioms QEG.Helicity.one_character_two_helicities
+#print axioms QEG.PaperI.Heisenberg.weyl_system_unique

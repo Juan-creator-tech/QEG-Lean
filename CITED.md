@@ -139,3 +139,8 @@ elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
   state of the Weyl relations exactly when `T − 1 ≥ 0`. Consumed by
   `FieldFock.invariant_state_occupation` (Paper I, Prop. «The represented field state is the Fock
   vacuum»).
+
+- `Heisenberg.Cited.SchroedingerRepresentation` (Weyl 1928; Folland, *Harmonic Analysis in Phase
+  Space*, Ch. 1): existence of an irreducible strongly continuous Schrödinger representation of the
+  Heisenberg group of a finite-dimensional symplectic space with character `exp(iA/ħ)`. Consumed by
+  `Heisenberg.weyl_system_unique` (Paper I, Thm. «Carrier Heisenberg extension», (ii)–(iii)).
