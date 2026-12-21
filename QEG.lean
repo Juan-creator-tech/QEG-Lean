@@ -417,6 +417,8 @@ public import QEG.PaperI.TopologicalSectors
 public import QEG.PaperI.FPTwoDim
 public import QEG.PaperI.ConfigCongruence
 public import QEG.PaperI.FieldComplexStructure
+public import QEG.PaperI.FieldVacuum
+public import QEG.PaperI.RankEight
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
