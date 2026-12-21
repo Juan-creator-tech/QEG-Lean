@@ -67,7 +67,7 @@ variable {M : CarrierModel} (R : FlatRealization M n)
 
 /-- The Hessian form of the realization is symmetric (reciprocity of the response). -/
 theorem D_symm (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : R.D h g = R.D g h :=
-  M.reciprocal_response.2.2 R.Gbar R.E' R.resp_diff _ _
+  M.reciprocal_response.2.2 R.Gbar R.Gbar_reg R.E' R.resp_diff _ _
 
 /-- **Theorem «Carrier-determined primitive tensor pole», from the model, with the symmetry of the
 symbol derived.** -/

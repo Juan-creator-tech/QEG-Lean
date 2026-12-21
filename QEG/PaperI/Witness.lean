@@ -90,7 +90,10 @@ noncomputable def model : CarrierModel where
   relab := 1
   relab_smul g x := rfl
   resp := fun _ => 0
-  resp_cont := continuous_const
+  Reg := Set.univ
+  Reg_open := isOpen_univ
+  Reg_cone := fun _ _ _ _ => Set.mem_univ _
+  resp_cont := continuous_const.continuousOn
   resp_recorded := fun _ _ _ => rfl
   circ_recorded := ⟨fun _ => 0, fun a b c => by simp [triCirc, segInt]⟩
 

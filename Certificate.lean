@@ -3740,7 +3740,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Provenance.conj_of_commute
 #print axioms QEG.PaperI.Provenance.commutant_diag
 #print axioms QEG.PaperI.Provenance.natural_is_spectral
-#print axioms QEG.PaperI.PrimitiveRealization.block_degree_one
+#print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
+#print axioms QEG.PaperI.PrimitiveRealization.block_zero_of_const
+#print axioms QEG.PaperI.AnalyticRealization.polyBounded_relab
+#print axioms QEG.PaperI.AnalyticRealization.K_relab
+#print axioms QEG.PaperI.AnalyticRealization.K_const_kills
 #print axioms QEG.PaperI.PrimitiveRealization.hist_degree_le
 #print axioms QEG.FPGeneral.exists_k2_ne
 #print axioms QEG.FPGeneral.dot_M_symm
@@ -3749,8 +3753,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.GenMetric.tensor_pole_gen
 #print axioms QEG.PaperI.GenMetric.O_natural_gen
 #print axioms QEG.PaperI.GenMetric.tensor_pole_natural_gen
-#print axioms QEG.PaperI.noCoupling_of_unmarked
-#print axioms QEG.PaperI.rigid_level_selected_unmarked
 #print axioms QEG.PaperI.FlatRealization.D_trans_invariant
 #print axioms QEG.PaperI.FlatRealization.cplx_trans_invariant
 #print axioms QEG.PaperI.AnalyticRealization.K_symbol

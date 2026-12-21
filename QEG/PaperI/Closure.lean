@@ -96,10 +96,10 @@ theorem primitive_no_coupling (gr : A → ℕ) (P : A → Prop) {a : A} (ha : P 
   filter_upwards [hUo.mem_nhds hx] with y hy
   exact hconst y hy
 
-/-- **Clause (f) on a graded candidate space.** The principle supplies no coupling: the level of
-the primitive unmarked realization `a` of an operation carries no coupling (a coupling would be a
-continuous datum distinguishing inequivalent realizations with the same stage data, which no
-change has recorded). -/
+/-- **Clause (f), «Nothing supplied», on a graded candidate space**, read literally: «no coupling
+exists», a coupling being «a continuous invariant, under the automorphisms of the stage data, that
+distinguishes inequivalent realizations of a primitive operation» (`CarriesCoupling`). Applied to
+the level of the primitive unmarked realization `a`: that level carries no coupling. -/
 def NoCouplingSupplied (H : Type*) [Group H] [MulAction H A] (gr : A → ℕ) (a : A) : Prop :=
   ¬ CarriesCoupling H (gr ⁻¹' {gr a})
 
@@ -120,29 +120,6 @@ theorem rigid_level_selected (gr : A → ℕ) (N : Set ℕ) (r : ℕ) (hr : Rigi
   simp only [mem_iUnion] at this
   obtain ⟨b, hb, hab⟩ := this
   exact ⟨s, b, hb, hab⟩
-
-/-- **Definition «Φ-closed», primitive unmarked realization**: «its complete data are the stage
-data together with those of the generated class, with no supplied datum», and it is defined up to
-`∼_prim`. All candidates share the stage data, and the generated structure sees the level and not
-the candidate within it, so every candidate of the level of `a` is the same realization up to
-congruence. -/
-def UnmarkedRealization (H : Type*) [Group H] [MulAction H A] (gr : A → ℕ) (a : A) : Prop :=
-  ∀ b, gr b = gr a → ∃ g : H, g • a = b
-
-/-- **Clause (f) derived from the definition**: the level of a primitive unmarked realization
-carries no coupling (proof of Part (i): a coupling would be a supplied continuous datum). -/
-theorem noCoupling_of_unmarked (gr : A → ℕ) {a : A} (ha : UnmarkedRealization G gr a) :
-    NoCouplingSupplied G gr a :=
-  primitive_no_coupling (G := G) gr (fun b => gr b = gr a) rfl (fun _ h => h)
-    (fun b hb => ha b hb)
-
-/-- **Theorem «Minimal physical closure», part (i), from the definition**: the primitive unmarked
-realization lies in the rigid level when every other nontrivial level carries a coupling. -/
-theorem rigid_level_selected_unmarked (gr : A → ℕ) (N : Set ℕ) (r : ℕ) (hr : Rigid G (gr ⁻¹' {r}))
-    (hothers : ∀ k ∈ N, k ≠ r → CarriesCoupling G (gr ⁻¹' {k})) {a : A} (haN : gr a ∈ N)
-    (ha : UnmarkedRealization G gr a) :
-    gr a = r ∧ ∃ s : Finset A, ∃ b ∈ s, a ∈ MulAction.orbit G b :=
-  rigid_level_selected gr N r hr hothers haN (noCoupling_of_unmarked gr ha)
 
 /-- **The rigid quadratic level is admissible**: by `rigid_no_coupling` a rigid level satisfies
 the no-coupling condition of part (i). -/

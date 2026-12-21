@@ -67,8 +67,13 @@ structure CarrierModel extends Carrier where
   relab_smul : ∀ (g : toCarrier.G) (x : toCarrier.Pres), g • x = relab g x
   /-- The retained response of the carrier: a covector at each configuration. -/
   resp : toCarrier.Pres → toCarrier.Pres →L[ℝ] ℝ
-  /-- `R_resp`: the response depends continuously on the configuration. -/
-  resp_cont : Continuous resp
+  /-- The regular locus of `R_resp` (the nondegenerate configurations): an open cone, stable
+  under the common dilation of all increments. -/
+  Reg : Set toCarrier.Pres
+  Reg_open : IsOpen Reg
+  Reg_cone : ∀ t : ℝ, 0 < t → ∀ G ∈ Reg, t • G ∈ Reg
+  /-- `R_resp`: on the regular locus the response depends continuously on the configuration. -/
+  resp_cont : ContinuousOn resp Reg
   /-- (a): the response pairing of a state and a variation is a recorded scalar of the stage, so
   the automorphisms of the complete data leave it unchanged. -/
   resp_recorded : InvariantFun (toCarrier.stage n) (fun p : toCarrier.Pres × toCarrier.Pres =>
@@ -129,15 +134,22 @@ circulation of the response around every closed history vanishes; the response i
 of a history action; wherever it is differentiable its derivative is symmetric. -/
 theorem reciprocal_response :
     (∀ a b c, triCirc M.resp (a, b, c) = 0) ∧
-    (∃ S : M.Cfg → ℝ, ∀ G, HasFDerivAt S (M.resp G) G) ∧
-    ∀ G (E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ), HasFDerivAt M.resp E' G → ∀ h k, E' h k = E' k h := by
+    (∀ G ∈ M.Reg, ∃ U ∈ nhds G, ∃ S : M.Cfg → ℝ, ∀ G' ∈ U, HasFDerivAt S (M.resp G') G') ∧
+    ∀ G ∈ M.Reg, ∀ (E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ), HasFDerivAt M.resp E' G →
+      ∀ h k, E' h k = E' k h := by
   have hcirc : ∀ a b c, triCirc M.resp (a, b, c) = 0 :=
     carrier_circulation_zero M.resp M.circ_recorded
-  refine ⟨hcirc, ⟨fun G => segInt M.resp 0 G, fun G => history_action_exists isOpen_univ
-    (starConvex_univ 0) (Set.mem_univ _) M.resp M.resp_cont.continuousOn
-    (fun a b c _ _ _ => hcirc a b c) G (Set.mem_univ _)⟩, fun G E' hd h k => ?_⟩
-  exact reciprocity isOpen_univ (starConvex_univ 0) (Set.mem_univ _) M.resp
-    M.resp_cont.continuousOn (fun a b c _ _ _ => hcirc a b c) (Set.mem_univ G) hd h k
+  have hball : ∀ G ∈ M.Reg, ∃ r > 0, Metric.ball G r ⊆ M.Reg :=
+    fun G hG => Metric.isOpen_iff.mp M.Reg_open G hG
+  refine ⟨hcirc, fun G hG => ?_, fun G hG E' hd h k => ?_⟩
+  · obtain ⟨r, hr, hsub⟩ := hball G hG
+    refine ⟨Metric.ball G r, Metric.ball_mem_nhds G hr, fun G' => segInt M.resp G G', ?_⟩
+    exact history_action_exists Metric.isOpen_ball ((convex_ball G r).starConvex (Metric.mem_ball_self hr))
+      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c _ _ _ => hcirc a b c)
+  · obtain ⟨r, hr, hsub⟩ := hball G hG
+    exact reciprocity Metric.isOpen_ball ((convex_ball G r).starConvex (Metric.mem_ball_self hr))
+      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c _ _ _ => hcirc a b c)
+      (Metric.mem_ball_self hr) hd h k
 
 /-- **The response is natural under the automorphisms of the stage**, by clause (a) applied to the
 response pairing and the product action of relabellings on (state, variation). -/

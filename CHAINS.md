@@ -303,5 +303,5 @@ symbol is `U(0)` times the Fierz–Pauli symbol of `G⁻¹`, with `U(0) ≠ 0`, 
 is `p = D − 2`. Chain: clause (a) → `hessian_natural` → `D_iso_invariant`, `D_trans_invariant`,
 `D_relab_annihilates` → `symbol_hermitian`, `K_symbol`, `K_even`, `K_real` → `K_poly` (R_resp +
 dilation, `D_scale`) → `tensor_pole_analytic` (`fp_unique_general`) → `block_power` (sign frame,
-plane isometries) → `block_degree_one` (history count, Definition «Φ-closed») → `degree_two` →
+plane isometries) → `block_zero_of_const` (𝕂₀ = 0 by gauge) and `block_degree_le_one` (history count, clause (f) «no unrecorded response coordinate») → `degree_two` →
 `fp_coefficient_ne`, `exponent_eq`.

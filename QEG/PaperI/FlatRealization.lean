@@ -150,6 +150,8 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   resp_diff : HasFDerivAt M.resp E' Gbar
   /-- The unmarked carrier is stationary. -/
   stat : M.resp Gbar = 0
+  /-- The unmarked carrier is a regular configuration (`R_resp` applies at it). -/
+  Gbar_reg : Gbar ∈ M.Reg
   /-- The constant carrier comparison of `Ḡ` in flat carrier coordinates: any nondegenerate
   symmetric matrix (its signature is derived later). -/
   G : Matrix (Idx n) (Idx n) ℝ
@@ -229,7 +231,7 @@ theorem D_relab_annihilates (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) �
   have hY0 : Y 0 = R.emb h := by simp only [Y, h0, ContinuousLinearMap.id_apply]
   rw [hX0, hY0, R.stat, ContinuousLinearMap.zero_apply, add_zero] at e
   unfold D
-  rw [M.reciprocal_response.2.2 R.Gbar R.E' R.resp_diff]
+  rw [M.reciprocal_response.2.2 R.Gbar R.Gbar_reg R.E' R.resp_diff]
   exact e
 
 theorem Gm_det_ne : (Gm n).det ≠ 0 := by

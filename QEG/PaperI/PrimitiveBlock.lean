@@ -14,7 +14,8 @@ sign frame of `G` (`exists_sign_frame`), the plane `(0,1)` carries covectors `k 
 homogeneous analytic block symbol of degree `2j` invariant under them is `c q_G^j` on the plane
 (`block_power`: by rotation to the axis, or on the null quadrant and the identity theorem). The
 representing polynomial `C c X^j` in `q_G` has degree one by the history count of the primitive
-unmarked block (`block_degree_one`), so `N = 2`, and `PrimitiveRealization.degree_two` closes the
+unmarked block (`block_degree_le_one`) and is positive because a constant symbol vanishes on
+symmetric tensors (`K_const_kills`), so `N = 2`, and `PrimitiveRealization.degree_two` closes the
 tensor pole: the quadratic symbol is the Fierz–Pauli symbol of `G` up to one constant.
 -/
 
@@ -302,7 +303,8 @@ signature is not fixed here). In the frame, the covectors of the plane `(0,1)` a
 polarization is `ε = e_A ⊗ e_A − e_B ⊗ e_B`. Two readings of the text (Theorem «Minimal spectral
 closure», proof): «the generated term closure of the unmarked propagating operation requires one
 nontrivial homogeneous history, since a block whose symbol has no zero carries no history and does
-not propagate» (`block_ne`, `block_hist`); and the definition of a primitive unmarked realization
+not propagate» (`block_ne`; that the symbol vanishes at `k = 0` is derived from the annihilation
+of relabellings, `K_const_kills`); and the definition of a primitive unmarked realization
 (Definition «Φ-closed»: «its complete data are the stage data together with those of the generated
 class, with no supplied datum»), read on the Cauchy data of the block: every history of the block
 symbol `Φ(q_G)` is a history of a realization of the generated class at the first closed level
@@ -320,11 +322,10 @@ structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : 
   A : Fin n
   B : Fin n
   hAB : A ≠ B
+  /-- `ε` is traceless for `G` (transverse traceless block); in a sign frame of dimension at least
+  four two transverse directions of equal sign can always be chosen. -/
+  σ_AB : σ (.inr A) = σ (.inr B)
   block_ne : ∃ a b, blockSym (frameK Finv K) A B a b ≠ 0
-  block_hist : ∀ Φ : PoleContent.Sym,
-    (∀ a b, blockSym (frameK Finv K) A B a b =
-      ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
-      ∃ u : ℝ → ℝ, u ≠ 0 ∧ PoleContent.IsHist Φ.1 u
   block_unmarked : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym (frameK Finv K) A B a b =
       ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
@@ -414,6 +415,89 @@ theorem block_real (hU : Cited.SymbolUnique (W n)) (Finv : Matrix (Idx n) (Idx n
   refine Finset.sum_eq_zero fun q _ => ?_
   simp
 
+theorem polyBounded_relab
+    (K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)
+    (hKb : PolyBounded K) : PolyBounded (fun k => K k * relabSym k) := by
+  obtain ⟨C, N, hC⟩ := hKb
+  refine ⟨Fintype.card (Idx n × Idx n) * (max C 0) * (4 * Real.pi), N + 1, fun k p a => ?_⟩
+  simp only [Matrix.mul_apply]
+  refine (norm_sum_le _ _).trans ?_
+  have hterm : ∀ q, ‖K k p q * relabSym k q a‖ ≤
+      max C 0 * (4 * Real.pi) * (1 + ‖k‖) ^ (N + 1) := by
+    intro q
+    rw [norm_mul, pow_succ]
+    have h1 := hC k p q
+    have h2 := relabSym_bound k q a
+    have hp : 0 ≤ (1 + ‖k‖) ^ N := by positivity
+    calc ‖K k p q‖ * ‖relabSym k q a‖ ≤ (max C 0 * (1 + ‖k‖) ^ N) * (4 * Real.pi * (1 + ‖k‖)) := by
+          apply mul_le_mul (h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hp)) h2
+            (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  refine (Finset.sum_le_sum fun q _ => hterm q).trans ?_
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring_nf; exact le_refl _
+
+/-- **The symbol annihilates the relabellings**: `𝕂(k)(k ⊙ ·) = 0` (Lemma «Relabelling-invariant
+analytic tensor symbol», first step). -/
+theorem K_relab (hU : Cited.SymbolUnique (W n)) (y : W n) : R.K y * relabSym y = 0 :=
+  symbol_annihilation hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound relabOp relabSym
+    (fun ζ hζ => relabOp_test ζ hζ) (fun ζ hζ k => relabOp_fourier ζ hζ k) relabSym_continuous
+    (polyBounded_relab R.K R.K_bound)
+    (fun h hh ζ hζ => cplx_relab_annihilates R.D
+      (fun h' _ ζ' hζ' hr => R.D_relab_annihilates h' ζ' hζ' hr) hh hζ) y
+
+/-- **`𝕂₀ = 0` on symmetric tensors**: a constant symbol annihilating every `k ⊙ ζ` annihilates
+every symmetric tensor, since `2H = Σ_μ e^μ ⊙ H(e_μ, ·)`. -/
+theorem K_const_kills (hU : Cited.SymbolUnique (W n)) (y : W n) (hc : ∀ z, R.K z = R.K y)
+    (H : Matrix (Idx n) (Idx n) ℝ) (hH : Hᵀ = H) :
+    R.K y *ᵥ (fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ)) = 0 := by
+  set e : Idx n → W n := fun μ => EuclideanSpace.single μ 1
+  set w : Idx n → Fin (Fintype.card (Idx n)) → ℂ := fun μ a => ((H μ (eι.symm a) : ℝ) : ℂ)
+  have hsum : (∑ μ, relabSym (e μ) *ᵥ w μ) =
+      ((2 * Real.pi * Complex.I) * 2) • fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := by
+    funext p
+    simp only [Finset.sum_apply, mulVec, dotProduct, relabSym, w, Pi.smul_apply, smul_eq_mul]
+    obtain ⟨⟨i1, i2⟩, rfl⟩ := eP.surjective p
+    simp only [Equiv.symm_apply_apply]
+    have hs : ∀ c j : Idx n, (e c).ofLp j = if j = c then 1 else 0 := fun c j => by
+      simp [e, EuclideanSpace.single]
+    have hin : ∀ c, (∑ x : Idx n, gaugeSym (fun i => (e c).ofLp i) (i1, i2) x * H c x) =
+        (if c = i1 then H c i2 else 0) + (if c = i2 then H c i1 else 0) := by
+      intro c
+      simp only [gaugeSym, hs, add_mul, ite_mul, zero_mul, Finset.sum_add_distrib,
+        Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      rcases eq_or_ne c i1 with rfl | h1 <;> rcases eq_or_ne c i2 with rfl | h2 <;>
+        simp [*, Ne.symm]
+    have hμ : ∀ c, (∑ a : Fin (Fintype.card (Idx n)), 2 * (Real.pi : ℂ) * Complex.I *
+        ((gaugeSym (fun i => (e c).ofLp i) (i1, i2) (eι.symm a) : ℝ) : ℂ) *
+          ((H c (eι.symm a) : ℝ) : ℂ)) =
+        2 * (Real.pi : ℂ) * Complex.I *
+          ((∑ x : Idx n, gaugeSym (fun i => (e c).ofLp i) (i1, i2) x * H c x : ℝ) : ℂ) := by
+      intro c
+      rw [← Equiv.sum_comp eι]
+      simp only [Equiv.symm_apply_apply]
+      push_cast
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun x _ => by ring
+    rw [Finset.sum_congr rfl fun c _ => hμ c, ← Finset.mul_sum]
+    simp only [hin]
+    rw [← Complex.ofReal_sum]
+    have hr : (∑ c : Idx n, ((if c = i1 then H c i2 else 0) + (if c = i2 then H c i1 else 0))) =
+        H i1 i2 + H i2 i1 := by
+      simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    have h12 : H i2 i1 = H i1 i2 := by simpa using congrFun (congrFun hH i1) i2
+    rw [hr, h12]
+    push_cast
+    ring
+  have hzero : R.K y *ᵥ (∑ μ, relabSym (e μ) *ᵥ w μ) = 0 := by
+    rw [Matrix.mulVec_sum]
+    refine Finset.sum_eq_zero fun μ _ => ?_
+    rw [Matrix.mulVec_mulVec, ← hc (e μ), R.K_relab hU (e μ), Matrix.zero_mulVec]
+  rw [hsum, Matrix.mulVec_smul] at hzero
+  have hne : (2 * Real.pi * Complex.I * 2 : ℂ) ≠ 0 := by
+    simp [Real.pi_ne_zero, Complex.I_ne_zero]
+  exact (smul_eq_zero.1 hzero).resolve_left hne
+
 /-- Homogeneity of the frame symbol. -/
 theorem frame_hom (Finv : Matrix (Idx n) (Idx n) ℝ) (N : ℕ)
     (hhom : ∀ t : ℝ, ∀ y, R.K (t • y) = ((t ^ N : ℝ) : ℂ) • R.K y) (t : ℝ) (y : W n) :
@@ -445,20 +529,35 @@ theorem hist_degree_le (hODE : Cited.ConstantCoefficientDimension) (Φ Ψ : Pole
   have : 2 * Φ.1.natDegree ≤ 2 * Ψ.1.natDegree := le_trans (by exact_mod_cast hle) hc
   omega
 
-/-- **The block symbol has degree one**, derived: positive because it carries a nontrivial history,
-at most one because its histories are generated data realized at the first closed level, which is
-level one (`gen_closed_iff`). -/
-theorem block_degree_one (Φ : PoleContent.Sym)
+/-- **The block symbol has degree at most one**, derived: its histories are generated data realized
+at the first closed level, which is level one (`gen_closed_iff`), and a symbol of degree `k`
+carries `2k` independent histories (`hist_degree_le`). -/
+theorem block_degree_le_one (Φ : PoleContent.Sym)
     (hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
       ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) :
-    Φ.1.natDegree = 1 := by
-  obtain ⟨u, hu, hh⟩ := R.block_hist Φ hrep
-  have hpos : 1 ≤ Φ.1.natDegree :=
-    (PoleContent.gen_closed_iff hODE _).1 ⟨Φ, rfl, u, hu, hh⟩
+    Φ.1.natDegree ≤ 1 := by
   obtain ⟨Ψ, hΨ, hsub⟩ := R.block_unmarked Φ hrep
   have hΨ1 : Ψ.1.natDegree ≤ 1 := hΨ 1 one_pos ((PoleContent.gen_closed_iff hODE 1).2 le_rfl)
   have := hist_degree_le hODE Φ Ψ hsub
   omega
+
+/-- **A constant symbol carries no block**: if the Hessian symbol is constant, the block symbol
+vanishes (`𝕂₀ = 0` from the annihilation of relabellings). -/
+theorem block_zero_of_const (hU : Cited.SymbolUnique (W n)) (hc : ∀ z, R.K z = R.K 0) (a b : ℝ) :
+    blockSym (frameK R.Finv R.K) R.A R.B a b = 0 := by
+  have hE : (epsM R.A R.B)ᵀ = epsM R.A R.B := by
+    ext μ ν; rcases μ with i | i <;> rcases ν with j | j <;> simp only [epsM, eps, Matrix.transpose_apply]
+    split_ifs <;> simp_all
+  obtain ⟨H, hH⟩ : ∃ H, H = R.Finvᵀ * epsM R.A R.B * R.Finv := ⟨_, rfl⟩
+  have hHs : Hᵀ = H := by
+    rw [hH, Matrix.transpose_mul, Matrix.transpose_mul, hE, Matrix.transpose_transpose,
+      Matrix.mul_assoc]
+  have hv : Pt R.Finv *ᵥ epsv R.A R.B = fun p => ((H (eP.symm p).1 (eP.symm p).2 : ℝ) : ℂ) := by
+    rw [hH]; exact Pt_vec R.Finv (epsM R.A R.B)
+  unfold blockSym frameK
+  rw [← mulVec_mulVec, ← mulVec_mulVec, ← pair_mulVec, hv, hc,
+    R.toAnalyticRealization.K_const_kills hU 0 hc H hHs]
+  simp [pair]
 
 /-- **On the plane the block symbol is a power of `q_G`** (the scalar germ of Proposition
 «The analytic one-pole tangent is quadratic», on the plane of the frame): a homogeneous analytic
@@ -655,10 +754,19 @@ theorem degree_two (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique 
       rw [hp, hcr]
       simp only [Φ, eval_mul, eval_C, eval_pow, eval_X]
       push_cast; ring
-    have hdeg := R.block_degree_one Φ hrep
+    have hdeg := R.block_degree_le_one Φ hrep
     have : Φ.1.natDegree = j := by
       simp only [Φ]
       exact natDegree_C_mul_X_pow j _ (mul_ne_zero hc0 hsj)
+    have hj0 : j ≠ 0 := by
+      rintro rfl
+      have hconst : ∀ z, R.K z = R.K 0 := by
+        intro z
+        have := hhom 0 z
+        rw [zero_smul] at this
+        rw [this]; simp
+      obtain ⟨a0, b0, hne⟩ := R.block_ne
+      exact hne (R.block_zero_of_const hU hconst a0 b0)
     exact h2 (by omega)
   · exact h
 
