@@ -429,6 +429,7 @@ public import QEG.PaperI.HannComposite
 public import QEG.PaperI.ONaturality
 public import QEG.PaperI.HessianNatural
 public import QEG.PaperI.FlatRealization
+public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.GreenTail
 public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
