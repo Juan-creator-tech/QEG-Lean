@@ -3828,3 +3828,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.generator_orthogonal
 #print axioms QEG.PaperI.spatial_stabilizer
 #print axioms QEG.PaperI.JointRealization.stiffness_ratio_pos
+#print axioms QEG.PaperI.nondegenerate_orbit_open

@@ -128,6 +128,14 @@ def Cited.InertiaOpen : Prop :=
   ∀ (n : ℕ) (G₀ : Matrix (Fin n) (Fin n) ℝ), G₀ᵀ = G₀ → G₀.det ≠ 0 →
     ∀ᶠ G in nhds G₀, Gᵀ = G → Congr G G₀
 
+/-- **Lemma «Moduli rigidity of grade two», (i): nondegenerate orbits are open.** The congruence
+class of a nondegenerate symmetric comparison contains every symmetric comparison close to it
+(`Cited.InertiaOpen`, Sylvester's law with the continuity of the eigenvalues). -/
+theorem nondegenerate_orbit_open (hI : Cited.InertiaOpen) {n : ℕ} (G₀ : Matrix (Fin n) (Fin n) ℝ)
+    (hs : G₀ᵀ = G₀) (hd : G₀.det ≠ 0) :
+    ∃ U ∈ nhds G₀, ∀ G ∈ U, Gᵀ = G → Congr G G₀ :=
+  ⟨_, hI n G₀ hs hd, fun _ hG => hG⟩
+
 /-- **On a connected nondegenerate stratum the signature is constant**: all values of a
 continuous field of nondegenerate symmetric matrices on a connected space are congruent. -/
 theorem signature_constant (hI : Cited.InertiaOpen) {n : ℕ} {X : Type*} [TopologicalSpace X]
