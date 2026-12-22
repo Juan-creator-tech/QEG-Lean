@@ -101,4 +101,32 @@ theorem isotypic_kernel_iff [Nontrivial V] (H : Matrix (Fin r) (Fin r) ℝ) :
         LinearMap.smul_apply, LinearMap.proj_apply, smul_smul, Pi.zero_apply]
       rw [← Finset.sum_smul, this, zero_smul]
 
+/-- **Schur reduction of a self-adjoint equivariant operator, for every Schur type.** On an
+irreducible real orthogonal representation (whatever its commutant, `ℝ`, `ℂ` or `ℍ`), a
+self-adjoint operator commuting with the representation is a real scalar: its eigenspace for any
+eigenvalue (which exists, by self-adjointness) is a nonzero invariant subspace, hence everything.
+This is the step «non-real generators of a complex or quaternionic commutant are skew-adjoint, so
+the self-adjoint `𝕂_E(k)` is a real scalar» of Proposition «The analytic one-pole tangent is
+quadratic». -/
+theorem selfAdjoint_schur {E H : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [Nontrivial E] (σ : H → E →ₗ[ℝ] E)
+    (hirr : ∀ W : Submodule ℝ E, (∀ g, ∀ w ∈ W, σ g w ∈ W) → W = ⊥ ∨ W = ⊤)
+    (A : E →ₗ[ℝ] E) (hA : A.IsSymmetric) (hc : ∀ g, σ g ∘ₗ A = A ∘ₗ σ g) :
+    ∃ c : ℝ, A = c • LinearMap.id := by
+  obtain ⟨c, hc'⟩ : ∃ c : ℝ, Module.End.HasEigenvalue A c :=
+    ⟨_, hA.hasEigenvalue_iSup_of_finiteDimensional⟩
+  set W := Module.End.eigenspace A c
+  have hinv : ∀ g, ∀ w ∈ W, σ g w ∈ W := by
+    intro g w hw
+    rw [Module.End.mem_eigenspace_iff] at hw ⊢
+    have := congrArg (fun F => F w) (hc g)
+    simp only [LinearMap.comp_apply] at this
+    rw [← this, hw, map_smul]
+  rcases hirr W hinv with h | h
+  · exact absurd h hc'
+  · refine ⟨c, LinearMap.ext fun v => ?_⟩
+    have hv : v ∈ W := h ▸ Submodule.mem_top
+    rw [Module.End.mem_eigenspace_iff] at hv
+    simp [hv]
+
 end QEG.PaperI
