@@ -5,6 +5,7 @@ public import QEG.PaperI.JointConverse
 public import QEG.PaperI.FieldVacuumComposed
 public import QEG.PaperI.NormalizationComposite
 public import QEG.PaperI.MassExclusion
+public import QEG.PaperI.FlatFromModel
 
 /-!
 # Paper I, master theorem
@@ -116,5 +117,30 @@ theorem ScaledRealization.no_mass_term {M : CarrierModel} (R : ScaledRealization
     μ2 = 0 := by
   obtain ⟨p, hp⟩ := R.cplx_scale
   exact mass_term_excluded hU (cplx R.D) qG hq k₁ hk₁ z μ2 hz hK hKc hKb p hp
+
+/-- **Paper I, master theorem, from the realization on sections.** The flat data of the joint
+realization (the constant comparison `Ḡ = G` of the chart, its affine relabellings and the Lie
+derivative of the flow) are those derived from the realization of the unmarked stationary carrier on
+sections (`UnmarkedSection.toFlatRealization`): flatness is a theorem (Corollary «The unmarked
+stationary carrier is flat»), not a field. -/
+theorem paperI_master_sections (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
+    (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (S : UnmarkedSection M n)
+    (R : JointRealization hODE M n) (hR : R.toFlatRealization = S.toFlatRealization hCN hGF)
+    (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    R.Gbar = S.Gbar ∧ R.Gbar = R.emb (constField R.G) ∧
+    ((∃ B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, M.F v = B v v) ∧
+      (∀ t v, M.F (t • v) = t ^ 2 * M.F v)) ∧
+    (∀ a b c, segment ℝ a b ⊆ M.Reg → segment ℝ b c ⊆ M.Reg → segment ℝ c a ⊆ M.Reg →
+      triCirc M.resp (a, b, c) = 0) ∧
+    (∀ ξ, R.toPrimitiveRealization.Gb R.ds ξ = 0 → ξ ≠ 0 →
+      R.toPrimitiveRealization.Gb ξ ξ / R.toPrimitiveRealization.Gb R.ds R.ds < 0) ∧
+    n + 2 = 4 := by
+  obtain ⟨h1, h2, -, h5, h6⟩ := paperI_master hODE M R hSF hSO hFFT hU
+  have hG : R.toFlatRealization.Gbar = S.Gbar := by rw [hR]; rfl
+  have hflat : R.toFlatRealization.Gbar =
+      R.toFlatRealization.emb (constField R.toFlatRealization.G) := by
+    rw [hR]; exact (S.toFlatRealization hCN hGF).Gbar_flat
+  exact ⟨hG, hflat, h1, h2, h5, h6⟩
 
 end QEG.PaperI

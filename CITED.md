@@ -153,3 +153,5 @@ elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
   Thm. 7.10, any nondegenerate signature): a `C²` nondegenerate symmetric matrix field with
   vanishing Riemann tensor admits, around every point, a smooth chart in which it is constant.
   Consumed by `Connection.flat_chart` (Paper I, Cor. «The unmarked stationary carrier is flat»).
+| `Cited.CurvatureNatural` | `PaperI/FlatFromModel` | naturality of the Riemann tensor and the scalar curvature under diffeomorphisms (Lee, *Introduction to Riemannian Manifolds*, Prop. 7.6; any signature) |
+| `Cited.GlobalFlatCoordinates` | `PaperI/FlatFromModel` | a flat semi-Riemannian metric on `ℝⁿ` whose isometries act transitively on points and frames is constant in a global chart (geodesic completeness of frame-homogeneous spaces; Killing–Hopf, Wolf, *Spaces of Constant Curvature*, Thm. 2.4.9; O'Neill, *Semi-Riemannian Geometry*, Ch. 8) |
