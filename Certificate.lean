@@ -3964,3 +3964,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.AnalyticRealization.realization_source_conserved
 #print axioms QEG.PaperI.Constructions.spin_lift_faithful
 #print axioms QEG.PaperI.CarrierModel.single_valued_action
+#print axioms QEG.PaperI.pdq_even

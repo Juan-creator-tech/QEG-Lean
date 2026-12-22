@@ -131,6 +131,17 @@ theorem polygonal_reach {U : Set C} (hUo : IsOpen U) (hU : IsConnected U) {x : C
   obtain ⟨z, -, ⟨-, hzA⟩, ⟨-, hzA'⟩⟩ := this
   exact hzA' hzA
 
+/-- **The canonical one-form `p dq` is even under history reversal** (remark of Theorem «Sequential
+neutrality and the lifted action»): reversal acts on phase space by `(q, p) ↦ (q, −p)` together with
+the reversal of the orbit, and `∮ p dq` is unchanged; whereas the circulation of a one-form on
+configuration space is odd under reversal (`segInt_reverse`, `polyInt_reverse`). -/
+theorem pdq_even (q p q' : ℝ → ℝ) :
+    ∫ t in (0 : ℝ)..1, (-p (1 - t)) * (-q' (1 - t)) = ∫ t in (0 : ℝ)..1, p t * q' t := by
+  have := intervalIntegral.integral_comp_sub_left (fun s => p s * q' s) (a := 0) (b := 1) (1 : ℝ)
+  simp only [sub_zero, sub_self] at this
+  simp only [neg_mul_neg]
+  exact this
+
 namespace CarrierModel
 
 variable (M : CarrierModel)
