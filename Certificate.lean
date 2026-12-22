@@ -3937,3 +3937,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.energy_pos
 #print axioms QEG.PaperI.energyGram_posDef
 #print axioms QEG.PaperI.field_vacuum_energy
+#print axioms QEG.PaperI.energyGram_flow
+#print axioms QEG.PaperI.field_vacuum_flow

@@ -248,4 +248,73 @@ theorem field_vacuum_energy {ι : Type} [Fintype ι] [DecidableEq ι]
   obtain ⟨-, -, hl, hT⟩ := field_vacuum_red hQF hP _ hΩu (energyGram c f) _ hS hSu hSS hħ ω
   exact ⟨hE, hl, hT⟩
 
+/-- **On a family of modes invariant under the flow, the energy Hessian is `Ω A`.** If
+`A f_j = Σ_k A_{kj} f_k` (`A(q, v) = (v, c²Δq)`), then `2 E = Ω_red-Gram · A`, so the generator of the
+energy frame `Ω⁻¹(2E)` is the matrix of the flow. -/
+theorem energyGram_flow {ι : Type} [Fintype ι] [DecidableEq ι] (c : ℝ) (f : ι → SData)
+    (Am : Matrix ι ι ℝ)
+    (hA : ∀ j, (((f j).1.2, fun x => c ^ 2 * lap (f j).1.1 x) : (E3 → ℝ) × (E3 → ℝ)) =
+      ∑ k, Am k j • (f k).1) :
+    (2 : ℝ) • energyGram c f =
+      omegaGram (fun i => Submodule.inclusion SData_le_CData (f i)) * Am := by
+  ext i j
+  have hmem : (∑ k, Am k j • (f k).1) ∈ CData :=
+    Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (SData_le_CData (f k).2)
+  have h := energy_eq_omega c (f i) (f j)
+  rw [hA j] at h
+  have hlin : omegaRed (f i).1 (∑ k, Am k j • (f k).1) =
+      ∑ k, Am k j * omegaB (Submodule.inclusion SData_le_CData (f i))
+        (Submodule.inclusion SData_le_CData (f k)) := by
+    have heq : omegaRed (f i).1 (∑ k, Am k j • (f k).1) =
+        omegaB (Submodule.inclusion SData_le_CData (f i))
+          (∑ k, Am k j • Submodule.inclusion SData_le_CData (f k)) := by
+      have hc : (∑ k, Am k j • (f k).1) =
+          ((∑ k, Am k j • Submodule.inclusion SData_le_CData (f k) : CData) :
+            (E3 → ℝ) × (E3 → ℝ)) := by
+        simp [Submodule.coe_sum, Submodule.coe_smul]
+      rw [hc]; rfl
+    rw [heq, map_sum]
+    simp [map_smul]
+  simp only [Matrix.smul_apply, energyGram, Matrix.of_apply, smul_eq_mul, Matrix.mul_apply,
+    omegaGram]
+  rw [h, hlin]
+  rw [Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => by ring
+
+/-- **The field state on a flow-invariant family of modes.** With the energy Hessian `H = 2E`
+(positive definite), `S = √H` and `B = S Ω⁻¹ S`: `B = S A S⁻¹` is the flow `A` in the energy frame,
+and every represented field state is the Fock vacuum. -/
+theorem field_vacuum_flow {ι : Type} [Fintype ι] [DecidableEq ι]
+    (hQF : FieldFock.Cited.QuasiFreeCriterion) (hP : FieldFock.Cited.QuasiFreePurity)
+    (c : ℝ) (hc : c ≠ 0) (f : ι → SData) (hf : LinearIndependent ℝ f) (Am : Matrix ι ι ℝ)
+    (hA : ∀ j, (((f j).1.2, fun x => c ^ 2 * lap (f j).1.1 x) : (E3 → ℝ) × (E3 → ℝ)) =
+      ∑ k, Am k j • (f k).1)
+    (hΩu : IsUnit (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))) {ħ : ℝ}
+    (hħ : 0 < ħ)
+    (ω : FieldFock.FieldState (CFC.sqrt ((2 : ℝ) • energyGram c f) *
+      (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
+        CFC.sqrt ((2 : ℝ) • energyGram c f)) ħ) :
+    CFC.sqrt ((2 : ℝ) • energyGram c f) * Am * (CFC.sqrt ((2 : ℝ) • energyGram c f))⁻¹ =
+      CFC.sqrt ((2 : ℝ) • energyGram c f) *
+        (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
+          CFC.sqrt ((2 : ℝ) • energyGram c f) ∧ ω.ℓ = 0 ∧ ω.T = 1 := by
+  have hE : ((2 : ℝ) • energyGram c f).PosDef := (energyGram_posDef c hc f hf).smul (by norm_num)
+  have h0 : 0 ≤ (2 : ℝ) • energyGram c f := hE.posSemidef.nonneg
+  have hSS := CFC.sqrt_mul_sqrt_self ((2 : ℝ) • energyGram c f) h0
+  have hsa : IsSelfAdjoint (CFC.sqrt ((2 : ℝ) • energyGram c f)) :=
+    (CFC.sqrt_nonneg _).isSelfAdjoint
+  have hS : (CFC.sqrt ((2 : ℝ) • energyGram c f))ᵀ = CFC.sqrt ((2 : ℝ) • energyGram c f) := by
+    have := hsa.star_eq
+    rwa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at this
+  have hSu : IsUnit (CFC.sqrt ((2 : ℝ) • energyGram c f)) := (CFC.isUnit_sqrt_iff _ h0).mpr hE.isUnit
+  obtain ⟨-, -, hl, hT⟩ := field_vacuum_red hQF hP _ hΩu _ _ hS hSu hSS hħ ω
+  obtain ⟨-, -, hconj, -, -⟩ := FieldFock.energy_frame_of_symplectic _ _ _
+    (omegaGram_antisymm _) hΩu hS hSu hSS
+  have hHA : (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
+      ((2 : ℝ) • energyGram c f) = Am := by
+    rw [energyGram_flow c f Am hA, ← Matrix.mul_assoc,
+      Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hΩu), Matrix.one_mul]
+  rw [hHA] at hconj
+  exact ⟨hconj, hl, hT⟩
+
 end QEG.PaperI
