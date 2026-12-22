@@ -368,6 +368,19 @@ def CompletelyReduced {N : ℕ} (η : Matrix (Fin 2) (Fin 2) ℝ)
   (∀ i, E i ≠ ⊥) ∧ (∀ i, E i ≤ ttSub η) ∧ (∀ i, TTInvariant η (E i)) ∧
     (∀ i U, U ≤ E i → TTInvariant η U → U = ⊥ ∨ U = E i) ∧ iSupIndep E ∧ (⨆ i, E i) = ttSub η
 
+/-- **The block is the primitive unmarked realization** (Definition «Φ-closed level», reading of
+clauses (a) and (f) of the principle: the complete data of the physical block are the stage data and
+the generated terms, with no supplied datum). Every complete reduction of the transverse tensors
+into `N` irreducible summands carrying the normalized simple pole is a primitive unmarked candidate
+of the pole-content grading: it is not a closed lower subresponse together with freely specifiable
+history data (`freeOver`). Theorem «Minimal spectral closure» is then derived
+(`PoleContent.block_minimal_closure`). -/
+def UnmarkedBlock (hODE : Cited.ConstantCoefficientDimension) (η : Matrix (Fin 2) (Fin 2) ℝ) :
+    Prop :=
+  ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+    CompletelyReduced η E →
+      (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩
+
 /-- A line is irreducible: its subspaces are `⊥` and itself. -/
 theorem line_irreducible (v : Matrix (Fin 2) (Fin 2) ℝ) (U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ))
     (hU : U ≤ ℝ ∙ v) : U = ⊥ ∨ U = ℝ ∙ v := by
@@ -474,9 +487,7 @@ structure ModeData (ds ξ : Idx n → ℝ) where
   complete reduction of the traceless symmetric tensors of the transverse plane (comparison
   `η = diag(σ_A, σ_B)`) into `N` irreducible summands under the stabilizer, carrying the normalized
   simple pole of the block, is a primitive unmarked candidate of the pole-content grading. -/
-  prim : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
-    CompletelyReduced !![σ (.inr A), 0; 0, σ (.inr B)] E →
-      (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩
+  prim : UnmarkedBlock hODE !![σ (.inr A), 0; 0, σ (.inr B)]
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0

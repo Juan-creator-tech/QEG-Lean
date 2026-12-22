@@ -38,9 +38,7 @@ structure ReturnData (ds ξ : Idx n → ℝ) where
   A : Fin n
   B : Fin n
   hAB : A ≠ B
-  prim : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
-    CompletelyReduced !![σ (.inr A), 0; 0, σ (.inr B)] E →
-      (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩
+  prim : UnmarkedBlock hODE !![σ (.inr A), 0; 0, σ (.inr B)]
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0

@@ -114,9 +114,7 @@ theorem ModeData.ofReturn (hH : Cited.HoelderLine)
     (F Finv : Matrix (Idx n) (Idx n) ℝ) (F_inv : Finv * F = 1) (σ : Idx n → ℝ)
     (σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1) (frame : Fᵀ * R.G * F = diagonal σ) (A B : Fin n)
     (hAB : A ≠ B)
-    (prim : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
-      CompletelyReduced !![σ (.inr A), 0; 0, σ (.inr B)] E →
-        (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩)
+    (prim : UnmarkedBlock hODE !![σ (.inr A), 0; 0, σ (.inr B)])
     (s0 t0 : ℝ) (hds : ds = Finvᵀ *ᵥ kv s0 0) (hξ : ξ = Finvᵀ *ᵥ kv 0 t0)
     (BR : BlockReturn (EuclideanSpace ℝ (Fin 2)))
     (nat_R : ∀ a b θ w, BR.H.Ret a b (rotW θ w) = rotW θ (BR.H.Ret a b w))
