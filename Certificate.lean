@@ -3970,3 +3970,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.relabellingQuotientEquiv
 #print axioms QEG.PaperI.Hodge.hodgeT_Iplus
 #print axioms QEG.PaperI.Hodge.hodgeT_rot
+#print axioms QEG.PaperI.Provenance.natural_projector_subspace

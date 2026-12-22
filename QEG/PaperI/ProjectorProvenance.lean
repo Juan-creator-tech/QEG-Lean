@@ -1,146 +1,105 @@
 module
 
-public import QEG.PaperI.SVTBlocks
-public import QEG.Commutant
+public import Mathlib
 
 /-!
-# Paper I, Supplement, Corollary «Projector provenance», at the unmarked stage
+# Supplement, Corollary «Projector provenance»: quotient and marked projectors
 
-At the unmarked stage the automorphisms of the stage include the orthogonal group of the carrier
-comparison, and a projector that is a datum of the stage is equivariant under them
-(`projector_provenance`, from naturality). On symmetric two-tensors in dimension `d ≥ 3`,
-an equivariant idempotent is one of the four spectral projectors of the constructed trace datum:
-`0`, the trace projector, the traceless projector, or the identity
-(`unmarked_projector_classification`). Every other projector is selected by no recorded datum.
+The spectral case is `natural_is_spectral`. Here the other two cases: when the recorded data at a
+stage are a subspace `N` (a null or constraint distribution, or the span of a marked source,
+momentum or state label) together with the carrier inner product, a linear map natural under
+every automorphism of these data (every isometry preserving `N`) is `a P_N + b P_{N⊥}`; a projector
+among them is one of `0`, `P_N`, `P_{N⊥}`, `1`: an orthogonal projector of constructed data.
 -/
 
 @[expose] public section
 
-open Matrix
+namespace QEG.PaperI.Provenance
 
-namespace QEG.PaperI.SVT
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
-variable {d : ℕ}
+open Submodule
 
-/-- **An orthogonally invariant matrix is scalar.** -/
-theorem invariant_matrix_scalar (X : Matrix (Fin d) (Fin d) ℝ)
-    (hX : ∀ Q : Matrix (Fin d) (Fin d) ℝ, Q * Qᵀ = 1 → Q * X * Qᵀ = X) (i0 : Fin d) :
-    X = X i0 i0 • (1 : Matrix (Fin d) (Fin d) ℝ) := by
-  let ℓ : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] ℝ :=
-    { toFun := fun M => (Xᵀ * M).trace
-      map_add' := fun a b => by simp [Matrix.mul_add, trace_add]
-      map_smul' := fun c a => by simp [Matrix.mul_smul, trace_smul] }
-  have hinv : ∀ Q : Matrix (Fin d) (Fin d) ℝ, Q * Qᵀ = 1 → ∀ M, ℓ (Q * M * Qᵀ) = ℓ M := by
-    intro Q hQ M
-    have hQ' : Qᵀ * Q = 1 := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).1 hQ
-    have hXQ : Qᵀ * X * Q = X := by
-      have := hX Qᵀ (by rw [Matrix.transpose_transpose]; exact hQ')
-      rwa [Matrix.transpose_transpose] at this
-    show (Xᵀ * (Q * M * Qᵀ)).trace = (Xᵀ * M).trace
-    rw [show Xᵀ * (Q * M * Qᵀ) = (Xᵀ * Q * M) * Qᵀ by simp only [Matrix.mul_assoc],
-      trace_mul_comm, show Qᵀ * (Xᵀ * Q * M) = (Qᵀ * Xᵀ * Q) * M by simp only [Matrix.mul_assoc]]
-    congr 2
-    have := congrArg Matrix.transpose hXQ
-    simpa [Matrix.transpose_mul, Matrix.mul_assoc] using this
-  have key := invariant_functional ℓ hinv i0
-  have hl : ∀ i j, ℓ (Matrix.single i j 1) = X i j := by
-    intro i j
-    show (Xᵀ * Matrix.single i j 1).trace = X i j
-    simp [Matrix.trace, Matrix.mul_apply, Matrix.single_apply, transpose_apply, ite_and,
-      Finset.sum_ite_eq, Finset.sum_ite_eq', eq_comm]
-  have ht : ∀ i j : Fin d, (Matrix.single i j (1 : ℝ)).trace = if i = j then (1 : ℝ) else 0 := by
-    intro i j
-    by_cases h : i = j
-    · subst h; simp [Matrix.trace, Matrix.single_apply]
-    · simp [Matrix.trace, Matrix.single_apply, h]
-  ext i j
-  have e := key (Matrix.single i j 1)
-  rw [hl, hl, ht] at e
-  by_cases hij : i = j
-  · subst hij; simp [e]
-  · simp [hij, e]
+/-- The reflection in `(ℝ ∙ v)ᗮ` is `x ↦ x − 2⟨v,x⟩/‖v‖² v`. -/
+theorem refl_perp_apply (v x : V) :
+    (ℝ ∙ v)ᗮ.reflection x = x - 2 • ((inner ℝ v x / ‖v‖ ^ 2) • v) := by
+  rw [reflection_orthogonal_apply, reflection_singleton_apply]
+  simp only [RCLike.ofReal_real_eq_id, id]
+  abel
 
+theorem refl_perp_preserves (N : Submodule ℝ V) {v : V} (hv : v ∈ N ∨ v ∈ Nᗮ) :
+    ∀ x ∈ N, (ℝ ∙ v)ᗮ.reflection x ∈ N := by
+  intro x hx
+  rw [refl_perp_apply]
+  rcases hv with hv | hv
+  · exact N.sub_mem hx (N.nsmul_mem (N.smul_mem _ hv) 2)
+  · have : inner ℝ v x = 0 := Submodule.inner_left_of_mem_orthogonal hx hv
+    simp [this, hx]
 
-/-- **Corollary «Projector provenance», at the unmarked stage.** A projector on symmetric
-two-tensors in dimension `d ≥ 3` that is a datum of the stage (equivariant under the orthogonal
-group of the comparison) is one of the four spectral projectors of the trace datum: it acts as
-`c` on the traceless part and as `a` on the trace part, with `a, c ∈ {0, 1}`. -/
-theorem unmarked_projector_classification (hd : 3 ≤ d)
-    (P : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] Matrix (Fin d) (Fin d) ℝ)
-    (hsym : ∀ M : Matrix (Fin d) (Fin d) ℝ, Mᵀ = M → (P M)ᵀ = P M)
-    (heq : ∀ Q : Matrix (Fin d) (Fin d) ℝ, Q * Qᵀ = 1 → ∀ M, P (Q * M * Qᵀ) = Q * P M * Qᵀ)
-    (hidem : ∀ M : Matrix (Fin d) (Fin d) ℝ, Mᵀ = M → P (P M) = P M) :
-    ∃ a c : ℝ, (a = 0 ∨ a = 1) ∧ (c = 0 ∨ c = 1) ∧
-      ∀ M : Matrix (Fin d) (Fin d) ℝ, Mᵀ = M →
-        P M = c • (M - (M.trace / d) • 1) + a • ((M.trace / d) • 1) := by
-  have hd0 : (d : ℝ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  let i0 : Fin d := ⟨0, by omega⟩
-  -- the trace of `P` is a multiple of the trace
-  let φ : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] ℝ :=
-    { toFun := fun M => (P M).trace
-      map_add' := fun a b => by simp [trace_add]
-      map_smul' := fun c a => by simp [trace_smul] }
-  have hφinv : ∀ Q : Matrix (Fin d) (Fin d) ℝ, Q * Qᵀ = 1 → ∀ M, φ (Q * M * Qᵀ) = φ M := by
-    intro Q hQ M
-    show (P (Q * M * Qᵀ)).trace = (P M).trace
-    have hQ' : Qᵀ * Q = 1 := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).1 hQ
-    rw [heq Q hQ, trace_mul_comm, ← Matrix.mul_assoc, hQ', Matrix.one_mul]
-  have hφ := invariant_functional φ hφinv i0
-  -- `P 1` is scalar
-  have hP1 := invariant_matrix_scalar (P 1) (fun Q hQ => by
-    rw [← heq Q hQ, Matrix.mul_one, hQ]) i0
-  set β := P 1 i0 i0
-  -- `P` is a scalar on traceless symmetric tensors
-  obtain ⟨c, hc⟩ := QEG.Commutant.commutant (T := P) (by simpa using hd)
-    (fun h hs ht => ⟨hsym h hs, by
-      have := hφ h; simp only [φ, LinearMap.coe_mk, AddHom.coe_mk] at this; rw [this, ht, mul_zero]⟩)
-    (fun Q hQ h _ _ => by
-      rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff] at hQ
-      exact heq Q (by simpa [Matrix.star_eq_conjTranspose] using hQ.1) h)
-  have hdecomp : ∀ M : Matrix (Fin d) (Fin d) ℝ, Mᵀ = M →
-      P M = c • (M - (M.trace / d) • 1) + β • ((M.trace / d) • 1) := by
-    intro M hM
-    have hh : (M - (M.trace / d) • 1)ᵀ = M - (M.trace / d) • 1 := by
-      rw [transpose_sub, hM, transpose_smul, transpose_one]
-    have htr : (M - (M.trace / d) • 1).trace = 0 := by
-      rw [trace_sub, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]; field_simp; ring
-    have e : M = (M - (M.trace / d) • 1) + (M.trace / d) • 1 := by abel
-    conv_lhs => rw [e]
-    rw [map_add, map_smul, hc _ hh htr, hP1, smul_comm]
-  -- idempotency
-  let h0 : Matrix (Fin d) (Fin d) ℝ := Matrix.single i0 ⟨1, by omega⟩ 1 + Matrix.single ⟨1, by omega⟩ i0 1
-  have hi01 : i0 ≠ ⟨1, by omega⟩ := by simp [i0, Fin.ext_iff]
-  have hh0s : h0ᵀ = h0 := by simp [h0, transpose_add, add_comm]
-  have hh0t : h0.trace = 0 := by
-    simp only [h0, Matrix.trace, Matrix.diag, Matrix.add_apply, Matrix.single_apply]
-    apply Finset.sum_eq_zero
-    intro i _
-    have h1 : ¬(i0 = i ∧ (⟨1, by omega⟩ : Fin d) = i) := fun ⟨a, b⟩ => hi01 (a.trans b.symm)
-    have h2 : ¬((⟨1, by omega⟩ : Fin d) = i ∧ i0 = i) := fun ⟨a, b⟩ => hi01 (b.trans a.symm)
-    simp [h1, h2]
-  have hh0 : h0 ≠ 0 := by
-    intro hz; have := congrFun (congrFun hz i0) ⟨1, by omega⟩
-    simp [h0, Matrix.single_apply, hi01] at this
-  have hcc : c * c = c := by
-    have e := hidem h0 hh0s
-    rw [hc h0 hh0s hh0t, map_smul, hc h0 hh0s hh0t, smul_smul] at e
-    have e2 : (c * c - c) • h0 = 0 := by rw [sub_smul, e, sub_self]
-    rcases smul_eq_zero.mp e2 with h | h
-    · linarith
-    · exact absurd h hh0
-  have hββ : β * β = β := by
-    have e := hidem 1 (by simp)
-    rw [hP1, map_smul, hP1, smul_smul] at e
-    have := congrFun (congrFun e i0) i0
-    simpa using this
-  refine ⟨β, c, ?_, ?_, hdecomp⟩
-  · have : β * (β - 1) = 0 := by linarith
-    rcases mul_eq_zero.mp this with h | h
-    · left; exact h
-    · right; linarith
-  · have : c * (c - 1) = 0 := by linarith
-    rcases mul_eq_zero.mp this with h | h
-    · left; exact h
-    · right; linarith
+/-- A vector negated by the reflection in `K` lies in `Kᗮ`. -/
+theorem mem_orth_of_refl_neg (K : Submodule ℝ V) {y : V} (h : K.reflection y = -y) : y ∈ Kᗮ := by
+  rw [← reflection_eq_self_iff, reflection_orthogonal_apply, h, neg_neg]
 
-end QEG.PaperI.SVT
+/-- **Corollary «Projector provenance», quotient and marked cases.** A linear map commuting with
+every isometry that preserves `N` is `a P_N + b P_{N⊥}`. -/
+theorem natural_map_subspace (N : Submodule ℝ V) (P : V →ₗ[ℝ] V)
+    (hc : ∀ g : V ≃ₗᵢ[ℝ] V, (∀ x ∈ N, g x ∈ N) → ∀ x, P (g x) = g (P x)) :
+    ∃ a b : ℝ, ∀ x, P x = a • N.starProjection x + b • Nᗮ.starProjection x := by
+  -- `P` preserves `N` and `Nᗮ` (reflection in `N`)
+  have hgN : ∀ x ∈ N, N.reflection x ∈ N := fun x hx => by
+    rw [reflection_mem_subspace_eq_self hx]; exact hx
+  have hPN : ∀ x ∈ N, P x ∈ N := fun x hx => by
+    rw [← reflection_eq_self_iff, ← hc _ hgN, reflection_mem_subspace_eq_self hx]
+  have hPN' : ∀ x ∈ Nᗮ, P x ∈ Nᗮ := fun x hx => by
+    apply mem_orth_of_refl_neg
+    rw [← hc _ hgN, reflection_mem_subspace_orthogonalComplement_eq_neg hx, map_neg]
+  -- every vector of `N` or `Nᗮ` is an eigenvector
+  have heig : ∀ v, (v ∈ N ∨ v ∈ Nᗮ) → P v ∈ ℝ ∙ v := by
+    intro v hv
+    have h := hc _ (refl_perp_preserves N hv) v
+    rw [reflection_orthogonalComplement_singleton_eq_neg, map_neg] at h
+    have := mem_orth_of_refl_neg (ℝ ∙ v)ᗮ h.symm
+    rwa [orthogonal_orthogonal] at this
+  -- scalar on each piece
+  have hsc : ∀ K : Submodule ℝ V, (∀ x ∈ K, P x ∈ K) → (∀ v ∈ K, P v ∈ ℝ ∙ v) →
+      ∃ a : ℝ, ∀ x ∈ K, P x = a • x := by
+    intro K hK hv
+    obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
+      (f := P.restrict hK) (fun w hli => by
+        obtain ⟨c, hc'⟩ := Submodule.mem_span_singleton.mp (hv w.1 w.2)
+        have hw : (P.restrict hK) w = c • w := Subtype.ext (by simp [LinearMap.restrict_apply, hc'])
+        have := LinearIndependent.pair_iff.mp hli c (-1) (by rw [hw]; simp)
+        norm_num at this)
+    exact ⟨a, fun x hx => by
+      have := congrArg (fun F => (F ⟨x, hx⟩ : K).1) ha
+      simpa [LinearMap.restrict_apply] using this⟩
+  obtain ⟨a, ha⟩ := hsc N hPN fun v hv => heig v (Or.inl hv)
+  obtain ⟨b, hb⟩ := hsc Nᗮ hPN' fun v hv => heig v (Or.inr hv)
+  refine ⟨a, b, fun x => ?_⟩
+  conv_lhs => rw [← starProjection_add_starProjection_orthogonal (K := N) x]
+  rw [map_add, ha _ (N.starProjection_apply_mem x), hb _ (Nᗮ.starProjection_apply_mem x)]
+
+/-- **A natural projector is an orthogonal projector of the data**: `0`, `P_N`, `P_{N⊥}` or `1`. -/
+theorem natural_projector_subspace (N : Submodule ℝ V) (hN : N ≠ ⊥) (hN' : N ≠ ⊤)
+    (P : V →ₗ[ℝ] V) (hP : ∀ x, P (P x) = P x)
+    (hc : ∀ g : V ≃ₗᵢ[ℝ] V, (∀ x ∈ N, g x ∈ N) → ∀ x, P (g x) = g (P x)) :
+    ∃ a b : ℝ, (a = 0 ∨ a = 1) ∧ (b = 0 ∨ b = 1) ∧
+      ∀ x, P x = a • N.starProjection x + b • Nᗮ.starProjection x := by
+  obtain ⟨a, b, hab⟩ := natural_map_subspace N P hc
+  have idem : ∀ c : ℝ, ∀ K : Submodule ℝ V, K ≠ ⊥ → (∀ x ∈ K, P x = c • x) → c = 0 ∨ c = 1 := by
+    intro c K hK hPK
+    obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK
+    have e := hP x
+    rw [hPK x hx, map_smul, hPK x hx, smul_smul] at e
+    have : (c * c - c) • x = 0 := by rw [sub_smul, e, sub_self]
+    have := (smul_eq_zero.mp this).resolve_right hx0
+    rcases mul_eq_zero.mp (show c * (c - 1) = 0 by linarith) with h | h
+    · exact Or.inl h
+    · exact Or.inr (by linarith)
+  refine ⟨a, b, idem a N hN fun x hx => ?_, idem b Nᗮ ?_ fun x hx => ?_, hab⟩
+  · rw [hab, starProjection_eq_self_iff.mpr hx,
+      starProjection_orthogonal_apply_eq_zero hx]; simp
+  · intro h; exact hN' (by rw [← orthogonal_orthogonal N, h, Submodule.bot_orthogonal_eq_top])
+  · rw [hab, (starProjection_apply_eq_zero_iff N).mpr hx, starProjection_eq_self_iff.mpr hx]; simp
+
+end QEG.PaperI.Provenance
