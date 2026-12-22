@@ -4164,3 +4164,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FinPoly.tensorLagrange
 #print axioms QEG.PaperI.Reached.local
 #print axioms QEG.PaperI.density_of_natural
+#print axioms QEG.PaperI.LeafSpace.descended_signature
+#print axioms QEG.PaperI.LeafSpace.descended_signature_stratum
+#print axioms QEG.PaperI.radical_integrable

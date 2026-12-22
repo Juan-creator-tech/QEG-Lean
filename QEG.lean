@@ -504,6 +504,8 @@ public import QEG.PaperI.OrbitCoupling
 public import QEG.PaperI.InertiaTheorem
 public import QEG.PaperI.SpectralFactor
 public import QEG.PaperI.FirstGerm
+public import QEG.PaperI.LeafSpace
+public import QEG.PaperI.SignatureStrata
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization

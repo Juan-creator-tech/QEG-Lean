@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 16, S 43, P 30, H 2, N 2, T 8 (101 statements). Main paper: F 16, S 31, P 24, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
+Total: F 18, S 43, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 18, S 31, P 22, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
 
 ## Main paper
 
@@ -37,8 +37,8 @@ Total: F 16, S 43, P 30, H 2, N 2, T 8 (101 statements). Main paper: F 16, S 31,
 | 1212 | Quadratic comparison | `RawCarrier.quadratic_of_postulate` | F | `F_grade` is the definition of the primitive comparison (l. 1234). | `EH.chain_nonempty` |
 | 1287 | Remark: one-dimensional charts | `RawCarrier.quadratic_of_postulate` | F | No lower bound on the dimension is used. |  |
 | 1392 | Stage-stability | `return_isometry`, `return_tangent`, `relative_unit_of_postulate` | F |  |  |
-| 1448 | Physical quotient is a manifold | `radical_involutive`, `radical_integrable`, `leaf_descent_lie` | P | Minor: descent is stated in a Frobenius chart, not composed with `radical_integrable`. |  |
-| 1472 | Bilinear reconstruction | `bilinear_reconstruction`, `metric_half_hessian`, `radical_invariant`, `quotient_nondegenerate`, `signature_constant`, `ChainData.section_polarization` | P | "Smooth vector subbundle" and smoothness of the descended metric not stated. | `EH.chain_nonempty` |
+| 1448 | Physical quotient is a manifold | `radical_involutive`, `LeafSpace.physical_quotient`, `radical_integrable` | F | Frobenius cited, as in the text. Invariance is required of the smooth local sections of the radical. |  |
+| 1472 | Bilinear reconstruction | `bilinear_reconstruction`, `metric_half_hessian`, `radical_invariant`, `quotient_nondegenerate`, `LeafSpace.radical_subbundle`, `signature_constant_rank`, `nondegenerate_stratum`, `physical_quotient`, `descended_signature`, `descended_signature_stratum` | F | Cites the constant-rank theorem, as the text does. | `EH.chain_nonempty` |
 | 1509 | Complete comparison | `complete_comparison_iff`, `readout_of_postulate`, `readout_isometry` | F | Cites Witt, as the text does. |  |
 | 1559 | Constructions are local | `Reached.local`, `distant_reading_not_reached` | F | Clause (c) is read as construction in steps, each from a point or its immediate neighbours. |  |
 | 1590 | Natural density and connection | `density_exists`, `density_of_natural`, `no_order_zero_connection`, `levi_civita_unique`, `levi_civita_iff` | F |  |  |
@@ -138,3 +138,5 @@ Total: F 16, S 43, P 30, H 2, N 2, T 8 (101 statements). Main paper: F 16, S 31,
   (`CongruenceFromPostulate.lean`: naturality, which was a hypothesis, is derived from the postulate).
 * 22/12/2026: l. 824, 906, 1044, 1101, 1212, 1287, 1392, 1509, 1559, 1590 S → F and l. 1157 P → F, with the starting point checked. `InertiaOpen` and `TensorLagrange` were citations and are now
   theorems (`inertia_open`, `tensorLagrange`); `RosenlichtCoupling` is derived from Rosenlicht's theorem.
+* 23/12/2026: l. 1448, 1472 P → F. The hypothesis of `radical_integrable` asked `ℒ_X G = 0` for every function `X`, differentiable or not, and no degenerate field satisfies it:
+  it is restated for the smooth local sections of the radical, as in the text. The signature on a connected stratum of constant rank is proved without `InertiaOpen`.

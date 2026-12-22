@@ -117,6 +117,7 @@ that use it.
 | `PaperI.Cited.RosenlichtCoupling` | A continuous invariant nowhere locally constant on an open dense set, for `r ≥ 4`, `n ≥ 2` | **Derived** in Lean from `Cited.Rosenlicht` (`coupling_of_rosenlicht`); it remains as an argument of older theorems |
 | `PaperI.Cited.OneParameterGroup` | Continuous one-parameter matrix groups are `exp(tA)` | standard Lie theory |
 | `PaperI.Cited.TensorLagrange` | Data polynomial along the coordinate lines of a box are the restriction of one multivariate polynomial | **Proved** in Lean (`tensorLagrange`) |
+| `LeafSpace.Cited.ConstantRankKernel` | The kernel of a smooth field of constant rank has a smooth local frame (constant-rank theorem) | Lee, *Introduction to Smooth Manifolds*, Thm. 10.34 |
 | `PaperI.Cited.Frobenius` | An involutive smooth constant-rank kernel distribution is integrable | Frobenius; Lee, *Smooth Manifolds*, Thm. 19.12 |
 | `PaperI.Cited.PeetreSlovak` | Regular local operators have locally finite order | Peetre 1960; Slovák 1988 |
 | `PaperI.Cited.LocalInverseProblem` | Helmholtz conditions ⇒ local Lagrangian (bounded domain, Haar (Lebesgue) measure) | Vainberg; Olver, *Applications of Lie Groups*, Thm. 5.92 |

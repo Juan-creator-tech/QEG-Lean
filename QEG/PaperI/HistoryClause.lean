@@ -146,25 +146,26 @@ def Cited.Frobenius : Prop :=
         Submodule.span ℝ (Set.range fun i : Fin k => Pi.single (Fin.castLE hk i) (1 : ℝ))
 
 /-- **Lemma «The physical quotient is a manifold».** If the radical of `G` has constant rank and `G`
-is invariant along it (`ℒ_X G = 0` for sections `X` of the radical), the radical is involutive
+is invariant along it (`ℒ_X G = 0` for the smooth local sections `X` of the radical), the radical is involutive
 (`radical_involutive`) and therefore integrable (Frobenius): near every point there are coordinates
 in which the radical is spanned by the first coordinate directions. -/
 theorem radical_integrable (hF : Cited.Frobenius) {n k : ℕ} (hk : k ≤ n) (U : Set (Fin n → ℝ))
     (hU : IsOpen U) (G : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ)
     (hG : ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G U)
     (hrank : ∀ p ∈ U, Module.finrank ℝ (LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) = k)
-    (hinv : ∀ X Y Z : (Fin n → ℝ) → (Fin n → ℝ),
-      (∀ p ∈ U, X p ∈ LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) → ∀ p ∈ U, lieG G X Y Z p = 0) :
+    (hinv : ∀ (X Y Z : (Fin n → ℝ) → (Fin n → ℝ)) (p : Fin n → ℝ), p ∈ U → ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) X p →
+      ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) Y p → ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) Z p →
+      (∀ᶠ q in nhds p, X q ∈ LinearMap.ker ((G q : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))) → lieG G X Y Z p = 0) :
     ∀ x ∈ U, ∃ (W : Set (Fin n → ℝ)) (ψ : (Fin n → ℝ) → (Fin n → ℝ)), IsOpen W ∧ x ∈ W ∧
       W ⊆ U ∧ ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ W ∧ (∀ p ∈ W, (fderiv ℝ ψ p).IsInvertible) ∧
       ∀ p ∈ W, (LinearMap.ker ((G p : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) : (Fin n → ℝ) →ₗ[ℝ] ((Fin n → ℝ) →L[ℝ] ℝ))).map
         (fderiv ℝ ψ p : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) =
         Submodule.span ℝ (Set.range fun i : Fin k => Pi.single (Fin.castLE hk i) (1 : ℝ)) := by
   refine hF n k hk U G hU hG hrank ?_
-  intro X Y _ _ hX hY p hp
+  intro X Y hXs hYs hX hY p hp
   rw [LinearMap.mem_ker]
   ext v
-  have hL := hinv X Y (fun _ => v) hX p hp
+  have hL := hinv X Y (fun _ => v) p hp hXs.contDiffAt hYs.contDiffAt contDiffAt_const (Filter.eventually_of_mem (hU.mem_nhds hp) hX)
   have hYp : (G p) (Y p) = 0 := LinearMap.mem_ker.mp (hY p hp)
   have hev : (fun q => G q (Y q) v) =ᶠ[nhds p] fun _ => (0 : ℝ) := by
     filter_upwards [hU.mem_nhds hp] with q hq
