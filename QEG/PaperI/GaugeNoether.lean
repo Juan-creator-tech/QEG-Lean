@@ -357,4 +357,146 @@ theorem omega_gauge_invariant (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
   · exact ((hint hh₁ hh₂ hK₁ hK₂).add (hint hh₁ hg₂ hK₁ hg₂K)).sub (hint hh₂ hg₁ hK₂ hg₁K)
   · exact hint hg₂ hg₁ hg₂K hg₁K
 
+/-! ## Independence of the representative of `Θ` -/
+
+/-- **`Ω` depends only on the symbol.** Two symmetric coefficient arrays with the same symbol
+`Σ C^{μν}_{ab} k_μ k_ν` differ by a `D` antisymmetric in `(μ, ν)` and in `(a, b)`; the difference of
+the time components of the symplectic currents is a spatial divergence `∂_i(D^{0i}_{ab} h₁^b h₂^a)`,
+whose integral over a slice vanishes for spatially compact fields (Iyer–Wald). -/
+theorem omega_representative_independent (C C' : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
+    (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a) (hC' : ∀ μ ν a b, C' μ ν a b = C' ν μ b a)
+    (hsym : ∀ a b (k : Fin 4 → ℝ), ∑ μ, ∑ ν, C μ ν a b * k μ * k ν = ∑ μ, ∑ ν, C' μ ν a b * k μ * k ν)
+    {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2 h₁) (hh₂ : ContDiff ℝ 2 h₂) (K : Set E3)
+    (hK : IsCompact K) (hK₁ : ∀ t x, x ∉ K → h₁ (t, x) = 0) (hK₂ : ∀ t x, x ∉ K → h₂ (t, x) = 0)
+    (t : ℝ) :
+    ∫ x, curr C' h₁ h₂ 0 (t, x) = ∫ x, curr C h₁ h₂ 0 (t, x) := by
+  classical
+  set D := fun μ ν a b => C' μ ν a b - C μ ν a b
+  -- `D` is antisymmetric in `(μ, ν)`: its symbol vanishes
+  have hD0 : ∀ a b (k : Fin 4 → ℝ), ∑ μ, ∑ ν, D μ ν a b * k μ * k ν = 0 := by
+    intro a b k
+    have := hsym a b k
+    simp only [D, sub_mul, Finset.sum_sub_distrib]; linarith
+  have hDanti : ∀ μ ν a b, D μ ν a b = -D ν μ a b := by
+    intro μ ν a b
+    have h := tri_single (ι := Fin 4) (fun i j _ => D i j a b) μ ν ν
+    -- the quadratic form vanishes, so its polarization does
+    have hq : ∀ k : Fin 4 → ℝ, ∑ i, ∑ j, D i j a b * k i * k j = 0 := hD0 a b
+    have e1 := hq (Pi.single μ 1 + Pi.single ν 1)
+    have e2 := hq (Pi.single μ 1)
+    have e3 := hq (Pi.single ν 1)
+    simp only [Pi.add_apply, Pi.single_apply, mul_add, add_mul, Finset.sum_add_distrib,
+      mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
+      if_true] at e1 e2 e3
+    linarith
+  have hDab : ∀ μ ν a b, D μ ν a b = -D μ ν b a := by
+    intro μ ν a b
+    have h1 : D μ ν a b = D ν μ b a := by simp only [D, hC, hC']
+    rw [h1, hDanti ν μ b a]
+  have hD00 : ∀ a b, D 0 0 a b = 0 := fun a b => by
+    have := hDanti 0 0 a b; linarith
+  -- the difference of the currents is a spatial divergence
+  set Y : Fin 3 → ST → ℝ := fun i p => ∑ a, ∑ b, D 0 i.succ a b * h₁ p b * h₂ p a
+  have hdiff : ∀ p, curr C' h₁ h₂ 0 p - curr C h₁ h₂ 0 p =
+      ∑ i, fderiv ℝ (Y i) p (dirv i.succ) := by
+    intro p
+    have hd₁ := hh₁.differentiable (by norm_num) p
+    have hd₂ := hh₂.differentiable (by norm_num) p
+    have hY : ∀ i, fderiv ℝ (Y i) p (dirv i.succ) =
+        ∑ a, ∑ b, D 0 i.succ a b * (d1 h₁ i.succ p b * h₂ p a + h₁ p b * d1 h₂ i.succ p a) := by
+      intro i
+      have hs : HasFDerivAt (Y i) (∑ a, ∑ b, D 0 i.succ a b •
+          (h₁ p b • (pr a).comp (fderiv ℝ h₂ p) + h₂ p a • (pr b).comp (fderiv ℝ h₁ p))) p := by
+        refine HasFDerivAt.fun_sum fun a _ => HasFDerivAt.fun_sum fun b _ => ?_
+        have := ((hasFDerivAt_comp (hh₁.differentiable (by norm_num)) b p).mul
+          (hasFDerivAt_comp (hh₂.differentiable (by norm_num)) a p)).const_mul (D 0 i.succ a b)
+        simpa [mul_assoc] using this
+      rw [hs.fderiv]
+      simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+        ContinuousLinearMap.add_apply, ContinuousLinearMap.coe_comp', Function.comp_apply,
+        ContinuousLinearMap.proj_apply, pr, smul_eq_mul, d1]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    simp only [hY]
+    -- expand the currents
+    have hexp : curr C' h₁ h₂ 0 p - curr C h₁ h₂ 0 p =
+        ∑ ν, ∑ a, ∑ b, D 0 ν a b * (d1 h₁ ν p b * h₂ p a - d1 h₂ ν p b * h₁ p a) := by
+      simp only [curr, theta, D]
+      simp only [sub_mul, Finset.sum_sub_distrib, mul_sub]
+      ring
+    rw [hexp, Fin.sum_univ_succ]
+    simp only [hD00, zero_mul, Finset.sum_const_zero, zero_add]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    -- `D^{0i}_{ab} (∂h₁^b h₂^a − ∂h₂^b h₁^a) = D^{0i}_{ab} (∂h₁^b h₂^a + h₁^b ∂h₂^a)`
+    have hswap : ∑ a, ∑ b, D 0 i.succ a b * (d1 h₂ i.succ p b * h₁ p a) =
+        -∑ a, ∑ b, D 0 i.succ a b * (h₁ p b * d1 h₂ i.succ p a) := by
+      rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [hDab]; ring
+    have e : ∀ a b, D 0 i.succ a b * (d1 h₁ i.succ p b * h₂ p a - d1 h₂ i.succ p b * h₁ p a) =
+        D 0 i.succ a b * (d1 h₁ i.succ p b * h₂ p a) - D 0 i.succ a b * (d1 h₂ i.succ p b * h₁ p a) :=
+      fun a b => by ring
+    simp only [e, Finset.sum_sub_distrib, hswap, mul_add, Finset.sum_add_distrib]
+    ring
+  -- each spatial divergence integrates to zero
+  have hYc : ∀ i, ContDiff ℝ 1 (Y i) := by
+    intro i
+    exact ContDiff.sum fun a _ => ContDiff.sum fun b _ =>
+      (contDiff_const.mul (contDiff_pi.1 (hh₁.of_le (by norm_num)) b)).mul
+        (contDiff_pi.1 (hh₂.of_le (by norm_num)) a)
+  have hzero : ∀ i, ∫ x, fderiv ℝ (Y i) (t, x) (dirv i.succ) = 0 := by
+    intro i
+    set Yt : E3 → ℝ := fun x => Y i (t, x)
+    have hYt : ContDiff ℝ 1 Yt := (hYc i).comp (contDiff_const.prodMk contDiff_id)
+    have hcs : HasCompactSupport Yt :=
+      HasCompactSupport.intro hK fun x hx => by simp [Yt, Y, hK₁ t x hx, hK₂ t x hx]
+    have hsl : ∀ x, fderiv ℝ (Y i) (t, x) (dirv i.succ) =
+        fderiv ℝ Yt x (EuclideanSpace.single i 1) := by
+      intro x
+      have hin : HasFDerivAt (fun y : E3 => ((t, y) : ST)) (ContinuousLinearMap.inr ℝ ℝ E3) x :=
+        hasFDerivAt_prodMk_right t x
+      have := (((hYc i).differentiable (by norm_num) (t, x)).hasFDerivAt.comp x hin).fderiv
+      rw [show fderiv ℝ Yt x = _ from this]
+      rfl
+    simp only [hsl]
+    have hcd : Continuous fun x => fderiv ℝ Yt x (EuclideanSpace.single i 1) :=
+      (hYt.continuous_fderiv (by norm_num)).clm_apply continuous_const
+    have h1 : MeasureTheory.Integrable fun x =>
+        fderiv ℝ (fun _ : E3 => (1 : ℝ)) x (EuclideanSpace.single i 1) * Yt x := by simp
+    have h2 : MeasureTheory.Integrable fun x => (1 : ℝ) * fderiv ℝ Yt x (EuclideanSpace.single i 1) := by
+      simpa using hcd.integrable_of_hasCompactSupport (hcs.fderiv_apply (𝕜 := ℝ) _)
+    have h3 : MeasureTheory.Integrable fun x => (1 : ℝ) * Yt x := by
+      simpa using hYt.continuous.integrable_of_hasCompactSupport hcs
+    have := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable h1 h2 h3
+      (fun x _ => differentiableAt_const _) (fun x _ => hYt.differentiable (by norm_num) x)
+    simpa using this
+  -- integrate
+  have hint : ∀ {C₀ : Fin 4 → Fin 4 → Fin m → Fin m → ℝ},
+      MeasureTheory.Integrable fun x : E3 => curr C₀ h₁ h₂ 0 (t, x) := by
+    intro C₀
+    have hc : Continuous fun x : E3 => curr C₀ h₁ h₂ 0 (t, x) :=
+      (curr_contDiff C₀ hh₁ hh₂ 0).continuous.comp (continuous_const.prodMk continuous_id)
+    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro hK fun x hx => ?_)
+    simp [curr, theta, hK₁ t x hx, hK₂ t x hx]
+  have hdivint : ∀ i, MeasureTheory.Integrable fun x : E3 => fderiv ℝ (Y i) (t, x) (dirv i.succ) := by
+    intro i
+    have hc : Continuous fun x : E3 => fderiv ℝ (Y i) (t, x) (dirv i.succ) :=
+      (((hYc i).continuous_fderiv (by norm_num)).clm_apply continuous_const).comp
+        (continuous_const.prodMk continuous_id)
+    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro hK fun x hx => ?_)
+    -- `Y i` vanishes on the open set `ℝ × Kᶜ`
+    have hev : Y i =ᶠ[nhds ((t, x) : ST)] fun _ => 0 := by
+      have hopen : IsOpen {q : ST | q.2 ∉ K} :=
+        hK.isClosed.isOpen_compl.preimage continuous_snd
+      filter_upwards [hopen.mem_nhds (show ((t, x) : ST).2 ∉ K from hx)] with q hq
+      simp [Y, hK₁ q.1 q.2 hq, hK₂ q.1 q.2 hq]
+    simp [hev.fderiv_eq]
+  have := MeasureTheory.integral_sub (hint (C₀ := C')) (hint (C₀ := C))
+  rw [show (fun x => curr C' h₁ h₂ 0 (t, x) - curr C h₁ h₂ 0 (t, x)) =
+    fun x => ∑ i, fderiv ℝ (Y i) (t, x) (dirv i.succ) from funext fun x => hdiff (t, x),
+    MeasureTheory.integral_finsetSum _ fun i _ => hdivint i] at this
+  simp only [hzero, Finset.sum_const_zero] at this
+  linarith
+
 end QEG.PaperI.Symplectic

@@ -3948,3 +3948,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.AnalyticRealization.noether_cubic
 #print axioms QEG.PaperI.AnalyticRealization.realization_gauge_degenerate
 #print axioms QEG.PaperI.Symplectic.omega_gauge_invariant
+#print axioms QEG.PaperI.Symplectic.omega_representative_independent
