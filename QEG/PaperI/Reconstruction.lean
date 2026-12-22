@@ -120,6 +120,25 @@ theorem readout_factors_gram (B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ) (hBs : �
     funext ((M.complete_data_iff_gram B hBs hB u w).mpr hgram)
   rw [h1, h2]
 
+/-- **Lemma «Configuration space», (i): no other configuration variable.** At each point the complete
+data are the comparisons `F_x`; for quadratic comparisons `F(v) = B(v, v)` with `B` symmetric, two
+comparisons agree exactly when their carrier forms agree (polarization). Hence any configuration
+variable `Ψ`, a readout of the complete data, is a function of the section `G = B` alone, and `G`
+is itself such a readout: no configuration variable beyond `x ↦ G_x` exists. -/
+theorem no_other_configuration_variable {V : Type*} [AddCommGroup V] [Module ℝ V] {X : Type*}
+    (Ψ : (V → ℝ) → X) (B₁ B₂ : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (h₁ : ∀ u v, B₁ u v = B₁ v u)
+    (h₂ : ∀ u v, B₂ u v = B₂ v u) :
+    ((fun v => B₁ v v) = (fun v => B₂ v v) ↔ B₁ = B₂) ∧
+      (B₁ = B₂ → Ψ (fun v => B₁ v v) = Ψ (fun v => B₂ v v)) := by
+  refine ⟨⟨fun hF => ?_, fun h => by rw [h]⟩, fun h => by rw [h]⟩
+  ext u w
+  have e := congrFun hF (u + w)
+  have eu := congrFun hF u
+  have ew := congrFun hF w
+  simp only [map_add, LinearMap.add_apply] at e
+  rw [h₁ w u, h₂ w u] at e
+  linarith
+
 end CarrierModel
 
 end QEG.PaperI
