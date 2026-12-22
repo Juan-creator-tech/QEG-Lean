@@ -262,4 +262,69 @@ theorem piQEG_kernel_independent (x y : ℤ) (h : (x + y, -x, -y) = ((0 : ℤ), 
   simp only [Prod.mk.injEq] at h
   omega
 
+/-- **Lemma «Propagation of the primitive mechanical degree», from the field action.** Let the
+quadratic carrier action be `S⁽²⁾[h] = ∫ Q(∂h) μ` on a `D`-dimensional carrier, with `Q` homogeneous
+of degree two in the derivative (`action_degree`), and let `red m K q` be a modal reduction of it to a
+coordinate `q`: `S⁽²⁾[red m K q] = ∫ (½ m q̇² − ½ K q²)`. If the modal coefficients have degrees
+`p_m, p_K` under the carrier dilation (`σ_λ (red m K q) = red (λ^{p_m} m) (λ^{p_K} K) (σ_λ q)`, the
+definition of degree), then `p_m = D − 3` and `p_K = D − 5`. The dilation maps the static solutions
+of the sourced modal law `K q = J` to solutions exactly when `deg J = D − 4`. -/
+theorem mechanical_degree_from_action {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (μ : Measure E) [μ.IsAddHaarMeasure] (Q : (E →L[ℝ] F) → ℝ)
+    (hQ : ∀ (c : ℝ) L, Q (c • L) = c ^ 2 * Q L)
+    (red : ℝ → ℝ → (ℝ → ℝ) → E → F)
+    (hdiff : ∀ m K q, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → Differentiable ℝ (red m K q))
+    (hred : ∀ m K q, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∫ x, Q (fderiv ℝ (red m K q) x) ∂μ = modalAction m K 0 q)
+    (pm pK : ℤ)
+    (hdeg : ∀ lam : ℝ, 0 < lam → ∀ m K q, (fun y => red m K q (lam⁻¹ • y)) =
+      red (lam ^ pm * m) (lam ^ pK * K) (dil lam q))
+    (m K : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) :
+    pm = (Module.finrank ℝ E : ℤ) - 3 ∧ pK = (Module.finrank ℝ E : ℤ) - 5 ∧
+      ∀ (J : ℝ) (pJ : ℤ), J ≠ 0 → ((∀ lam : ℝ, 0 < lam →
+        (lam ^ pK * K) * (lam * (J / K)) = lam ^ pJ * J) ↔
+          pJ = (Module.finrank ℝ E : ℤ) - 4) := by
+  set D : ℕ := Module.finrank ℝ E
+  -- the reduced sourced action with a unit source is homogeneous of degree `D − 2`
+  have hhom : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∀ lam : ℝ, 0 < lam →
+        modalAction (lam ^ pm * m) (lam ^ pK * K) (lam ^ ((D : ℤ) - 2 - 2) * 1) (dil lam q) =
+          lam ^ ((D : ℤ) - 2) * modalAction m K 1 q := by
+    intro q hq hcs lam hl
+    have hqd : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (dil lam q) :=
+      contDiff_const.mul (hq.comp (contDiff_const.mul contDiff_id))
+    have hdc : HasCompactSupport (dil lam q) := by
+      have h1 : HasCompactSupport (fun t => q (lam⁻¹ * t)) :=
+        hcs.comp_homeomorph (Homeomorph.mulLeft₀ lam⁻¹ (inv_ne_zero hl.ne'))
+      exact h1.mul_left
+    have e1 := action_degree μ Q hQ (hdiff m K q hq) lam hl
+    rw [hdeg lam hl, hred _ _ _ hqd hdc, hred _ _ _ hq hcs] at e1
+    have hsrc := source_scaling q hl
+    have hpow : lam ^ ((D : ℤ) - 2) = lam ^ D * lam⁻¹ ^ 2 := by
+      rw [zpow_sub₀ hl.ne', zpow_natCast, inv_pow]; norm_cast
+    have hpow2 : lam ^ ((D : ℤ) - 2 - 2) * lam ^ 2 = lam ^ ((D : ℤ) - 2) := by
+      rw [← zpow_natCast lam 2, ← zpow_add₀ hl.ne']; congr 1; push_cast; ring
+    simp only [modalAction] at e1 ⊢
+    rw [hpow]
+    rw [hpow] at hpow2
+    have : lam ^ ((D : ℤ) - 2 - 2) * 1 * ∫ t, dil lam q t =
+        lam ^ D * lam⁻¹ ^ 2 * (1 * ∫ t, q t) := by rw [hsrc, ← hpow2]; ring
+    simp only [mul_zero, zero_mul, add_zero] at e1
+    linarith
+  obtain ⟨h1, h2, -⟩ := modal_degree_equations m K 1 hm hK one_ne_zero pm pK _ _ hhom
+  refine ⟨by omega, by omega, fun J pJ hJ => ⟨fun h => ?_, fun h lam hl => ?_⟩⟩
+  · have e := h 2 two_pos
+    have hJr : J ≠ 0 := hJ
+    have : (2 : ℝ) ^ (pK + 1) = 2 ^ pJ := by
+      rw [zpow_add_one₀ two_ne_zero]
+      have : (2 : ℝ) ^ pK * K * (2 * (J / K)) = 2 ^ pK * 2 * J := by field_simp
+      rw [this] at e
+      exact mul_right_cancel₀ hJr e
+    have := zpow_right_injective₀ (by norm_num : (0 : ℝ) < 2) (by norm_num) this
+    omega
+  · have hJr : J ≠ 0 := hJ
+    have : pJ = pK + 1 := by omega
+    rw [this, zpow_add_one₀ hl.ne']; field_simp
+
 end QEG.PaperI

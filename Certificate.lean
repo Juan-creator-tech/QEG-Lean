@@ -3958,3 +3958,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.CarrierModel.complete_data_iff_gram
 #print axioms QEG.PaperI.CarrierModel.readout_factors_gram
 #print axioms QEG.PaperI.relabelling_quotient
+#print axioms QEG.PaperI.mechanical_degree_from_action
