@@ -124,7 +124,7 @@ that use it.
 | `PaperI.Cited.SymbolUnique` | Uniqueness of the polynomially bounded symbol of a translation-invariant bilinear form | Schwartz kernel theorem; Hörmander |
 | `PaperI.Cited.SchurFrobenius` | Commutant of an irreducible real set is a real division algebra, `ℝ`, `ℂ` or `ℍ` | Schur; Frobenius; Bröcker–tom Dieck |
 | `PaperI.QuadChar.Cited.InvariantInnerProduct` | The automorphism group of a continuous positive homogeneous function is compact, hence preserves an inner product | Haar averaging; Knapp, *Lie Groups Beyond an Introduction*, Prop. 4.6 |
-| `PaperI.Constructions.Cited.SpinCover` | `ω ↦ ¼ω_{ab}γ^aγ^b` is injective on antisymmetric `ω` (Lie algebra of the spin double cover) | Lawson–Michelsohn, *Spin Geometry*, II.4 |
+| ~~`PaperI.Constructions.Cited.SpinCover`~~ | **Proved (22/12)**: `spinCover_holds` (commutator `spin_implements` + independence of the gamma vectors `gamma_independent`); no longer cited. The global existence of the spin structure is the hypothesis «oriented spin carrier» of the corollary | Lawson–Michelsohn, *Spin Geometry*, II.4 (for context) |
 
 Proved instead of cited in this round: Kay–Weinless uniqueness of the positive-frequency complex
 structure on a finite family of modes (`PaperI.FieldFock.J_unique`), the commutant of `SO(n)` on

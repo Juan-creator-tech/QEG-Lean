@@ -174,6 +174,69 @@ theorem spin_lift_injective (hSC : Cited.SpinCover) {R : Type} [Ring R] [Nontriv
   funext a b
   exact sub_eq_zero.1 (congrFun (congrFun hd a) b)
 
+/-- In a nontrivial real algebra, `r • 1 = 0` forces `r = 0`. -/
+theorem smul_one_eq_zero {R : Type*} [Ring R] [Nontrivial R] [Algebra ℝ R] {r : ℝ}
+    (h : r • (1 : R) = 0) : r = 0 := by
+  rw [Algebra.smul_def, mul_one] at h
+  exact (algebraMap ℝ R).injective (by rw [h, map_zero])
+
+/-- **The gamma vectors of a nondegenerate Clifford relation are linearly independent.** -/
+theorem gamma_independent {R : Type*} [Ring R] [Nontrivial R] [Algebra ℝ R] {n : Type*} [Fintype n]
+    [DecidableEq n] (γ : n → R) (η : n → n → ℝ)
+    (hcl : ∀ a b, γ a * γ b + γ b * γ a = (2 * η a b) • (1 : R)) (hη : (Matrix.of η).det ≠ 0)
+    (c : n → ℝ) (hc : ∑ b, c b • γ b = 0) : c = 0 := by
+  have hrow : ∀ a, ∑ b, η a b * c b = 0 := by
+    intro a
+    have e : (∑ b, c b • γ b) * γ a + γ a * (∑ b, c b • γ b) = (2 * ∑ b, η a b * c b) • (1 : R) := by
+      rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_smul]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [smul_mul_assoc, mul_smul_comm, ← smul_add, add_comm, hcl a b, smul_smul]
+      congr 1; ring
+    rw [hc, zero_mul, mul_zero, add_zero] at e
+    have := smul_one_eq_zero e.symm
+    linarith
+  have hv : Matrix.mulVec (Matrix.of η) c = 0 := funext fun a => by
+    simp [Matrix.mulVec, dotProduct, hrow a]
+  exact Matrix.eq_zero_of_mulVec_eq_zero hη hv
+
+/-- **The algebraic content of the spin lift is proved, not cited**: `ω ↦ ¼ ω_{ab}γ^aγ^b` is
+injective on antisymmetric `ω` (its commutator with `γ^c` is `ω` acting on the gamma vectors,
+`spin_implements`, and the gamma vectors are independent). -/
+theorem spinCover_holds : Cited.SpinCover := by
+  intro R _ _ _ n _ _ γ η hcl hη ω hω h0
+  have hηs : ∀ a b, η a b = η b a := by
+    intro a b
+    have e := hcl a b
+    rw [add_comm, hcl b a] at e
+    have : (2 * η b a - 2 * η a b) • (1 : R) = 0 := by rw [sub_smul, e, sub_self]
+    have := smul_one_eq_zero this
+    linarith
+  have key : ∀ c b, ∑ a, η c a * ω b a = 0 := by
+    intro c
+    have e := spin_implements γ η hηs hcl ω hω c
+    rw [h0, zero_mul, mul_zero, sub_zero] at e
+    have e' : ∑ b, (∑ a, η c a * ω b a) • γ b = 0 := by
+      have : ∑ b, (∑ a, η c a * ω b a) • γ b = ∑ a, ∑ b, (η c a * ω b a) • γ b := by
+        rw [Finset.sum_comm (f := fun a b => (η c a * ω b a) • γ b)]
+        exact Finset.sum_congr rfl fun b _ => Finset.sum_smul
+      rw [this, e]
+    exact fun b => congrFun (gamma_independent γ η hcl hη _ e') b
+  funext a b
+  have hv : Matrix.mulVec (Matrix.of η) (fun x => ω b x) = 0 := funext fun c => by
+    simp [Matrix.mulVec, dotProduct, key c b]
+  have := congrFun (Matrix.eq_zero_of_mulVec_eq_zero hη hv) a
+  simp only [Pi.zero_apply] at this
+  rw [hω a b, this, neg_zero]; rfl
+
+/-- **Corollary «Spin connection is a carrier lift», with no citation**: two antisymmetric connection
+coefficients with the same spin lift coincide. -/
+theorem spin_lift_faithful {R : Type} [Ring R] [Nontrivial R] [Algebra ℝ R]
+    {n : Type} [Fintype n] [DecidableEq n] (γ : n → R) (η : n → n → ℝ)
+    (hγ : ∀ a b, γ a * γ b + γ b * γ a = (2 * η a b) • (1 : R)) (hη : (Matrix.of η).det ≠ 0)
+    (ω ω' : n → n → ℝ) (hω : ∀ a b, ω a b = -ω b a) (hω' : ∀ a b, ω' a b = -ω' b a)
+    (h : ∑ a, ∑ b, (ω a b / 4) • (γ a * γ b) = ∑ a, ∑ b, (ω' a b / 4) • (γ a * γ b)) : ω = ω' :=
+  spin_lift_injective spinCover_holds γ η hγ hη ω ω' hω hω' h
+
 /-! ### Regional gluing -/
 
 /-- **Configurations on `A ∪ B` are the fibre product over the interface.** -/
