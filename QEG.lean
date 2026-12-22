@@ -463,6 +463,7 @@ public import QEG.PaperI.SectionRealization
 public import QEG.PaperI.FlatFromModel
 public import QEG.PaperI.SymbolRadical
 public import QEG.PaperI.PhysicalQuotient
+public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.ModalSource
 public import QEG.PaperI.CosmologicalTerm
 public import QEG.PaperI.FieldDilation

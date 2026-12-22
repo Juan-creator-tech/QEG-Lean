@@ -4008,3 +4008,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Radical.physical_quotient_dim
 #print axioms QEG.PaperI.PrimitiveRealization.symbol_radical
 #print axioms QEG.PaperI.JointRealization.physical_quotient
+#print axioms QEG.PaperI.Datum.helicity_two_once
+#print axioms QEG.PaperI.Datum.intertwiner_range
+#print axioms QEG.PaperI.JointRealization.tt_history_split
