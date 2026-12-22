@@ -3908,3 +3908,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.boost_naturality
 #print axioms QEG.PaperI.amplitude_factor
 #print axioms QEG.PaperI.rank_one_active_scaling
+#print axioms QEG.PaperI.Reached.germLocal
+#print axioms QEG.PaperI.Reached.local
+#print axioms QEG.PaperI.reached_difference_quotient
+#print axioms QEG.PaperI.distant_reading_not_reached

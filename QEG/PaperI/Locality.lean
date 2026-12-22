@@ -52,6 +52,76 @@ theorem progressive_germ_local {Nc : (X → M) → X → N} (hN : ProgressiveCha
 
 end Constructions
 
+/-! ## Clause (c) read on the carrier: readings reached from immediate neighbours -/
+
+section Reached
+
+variable {X M : Type} [TopologicalSpace X]
+
+/-- **Clause (c), progressive change, as the generation of a reading of the carrier.** A reading
+of the carrier configuration `G : X → M` is reached in finitely many steps, each of which uses only
+what is at a point or what is reached from its immediate neighbours: a value read at the point
+(`point`), a combination of readings at the same point (`comb`), or the limit, at the point, of a
+comparison of a reading at the point with the same reading at its neighbours (`limit`; difference
+quotients, hence derivatives, connections and curvatures, are of this kind). -/
+inductive Reached : {β : Type} → ((X → M) → X → β) → Prop
+  | point {β : Type} (f : X → M → β) : Reached fun G x => f x (G x)
+  | comb {β γ δ : Type} {A : (X → M) → X → β} {B : (X → M) → X → γ} (h : X → β → γ → δ) :
+      Reached A → Reached B → Reached fun G x => h x (A G x) (B G x)
+  | limit {β γ : Type} [TopologicalSpace γ] [Nonempty γ] {A : (X → M) → X → β}
+      (k : X → X → β → β → γ) :
+      Reached A → Reached fun G x => limUnder (𝓝[≠] x) fun y => k x y (A G y) (A G x)
+
+/-- **Lemma «Geometric constructions of the carrier are local», germ form.** A reading reached
+from immediate neighbours (clause (c)) depends only on the germ of the carrier at each point. -/
+theorem Reached.germLocal {β : Type} {A : (X → M) → X → β} (hA : Reached A) : GermLocal A := by
+  induction hA with
+  | point f =>
+    intro x G G' h
+    simp only [h.self_of_nhds]
+  | comb h _ _ ihA ihB =>
+    intro x G G' hGG'
+    simp only [ihA x G G' hGG', ihB x G G' hGG']
+  | @limit β γ _ _ A k _ ih =>
+    intro x G G' hGG'
+    obtain ⟨U, hUsub, hUo, hxU⟩ := mem_nhds_iff.mp hGG'
+    have hU : ∀ y ∈ U, A G y = A G' y := fun y hy =>
+      ih y G G' (Filter.eventually_of_mem (hUo.mem_nhds hy) fun z hz => hUsub hz)
+    have heq : (fun y => k x y (A G y) (A G x)) =ᶠ[𝓝[≠] x]
+        fun y => k x y (A G' y) (A G' x) :=
+      Filter.eventually_of_mem (mem_nhdsWithin_of_mem_nhds (hUo.mem_nhds hxU)) fun y hy => by
+        simp only [hU y hy, hU x hxU]
+    simp only [limUnder, Filter.map_congr heq]
+
+/-- **Lemma «Geometric constructions of the carrier are local».** For a reading reached from
+immediate neighbours and every open region `U`, `N[G]|_U` depends only on `G|_U`. -/
+theorem Reached.local {β : Type} {A : (X → M) → X → β} (hA : Reached A) {U : Set X}
+    (hU : IsOpen U) {G G' : X → M} (h : ∀ y ∈ U, G y = G' y) : ∀ x ∈ U, A G x = A G' x :=
+  fun x hx => hA.germLocal x G G' (Filter.eventually_of_mem (hU.mem_nhds hx) h)
+
+/-- The first-order reading of a real carrier, the difference quotient at a point, is reached from
+immediate neighbours (the order-one constructions of the natural connection are of this kind). -/
+theorem reached_difference_quotient :
+    Reached (X := ℝ) (M := ℝ) fun G x => limUnder (𝓝[≠] x) fun y => (y - x)⁻¹ * (G y - G x) :=
+  Reached.limit (A := fun G x => G x) (fun x y a b => (y - x)⁻¹ * (a - b))
+    (Reached.point fun _ m => m)
+
+/-- **The excluded type.** A construction that reads at `x` the carrier at a separated point `z₀`
+(as `Δ_G⁻¹` and the mean `R̄` read the carrier outside `U`) is not local, hence is not reached from
+immediate neighbours. -/
+theorem distant_reading_not_reached [T1Space X] {x z₀ : X} (hxz : x ≠ z₀) {a b : M}
+    (hab : a ≠ b) : ¬ Reached (X := X) (M := M) fun G _ => G z₀ := by
+  intro hR
+  classical
+  have h := hR.germLocal x (fun _ => a) (Function.update (fun _ => a) z₀ b)
+    (Filter.eventually_of_mem (isOpen_compl_singleton.mem_nhds hxz) fun y hy => by
+      rw [Function.update_of_ne hy])
+  simp at h
+  exact hab h
+
+end Reached
+
+
 /-! ## The Helmholtz condition from the closed returns -/
 
 /-- The response on the plane of configurations `G + a h + b k`. -/
