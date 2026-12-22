@@ -171,3 +171,62 @@ theorem generator_orthogonal {n : Type} [Fintype n] [DecidableEq n] (A S : Matri
   · linarith
 
 end QEG.PaperI
+
+namespace QEG.PaperI
+
+open Matrix
+open scoped Matrix.Norms.Operator
+
+/-- **No real eigenvalue**: if `A² = −ω²` with `ω ≠ 0`, then `A v = λ v` forces `v = 0`. -/
+theorem return_no_real_eigenvalue {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ)
+    (ω : ℝ) (hω : ω ≠ 0) (hA : A * A = -(ω ^ 2) • (1 : Matrix n n ℝ)) (lam : ℝ) (v : n → ℝ)
+    (hv : A *ᵥ v = lam • v) : v = 0 := by
+  have h := congrArg (fun M => M *ᵥ v) hA
+  simp only [← mulVec_mulVec, hv, mulVec_smul, smul_mulVec, one_mulVec, smul_smul] at h
+  have hc : (lam * lam + ω ^ 2) • v = 0 := by rw [add_smul, h]; simp
+  have hω2 : 0 < ω ^ 2 := by positivity
+  have hp : lam * lam + ω ^ 2 ≠ 0 := by nlinarith [mul_self_nonneg lam]
+  exact (smul_eq_zero.mp hc).resolve_left hp
+
+/-- **The return is the rotation `exp(tA) = cos(ωt) 1 + (sin(ωt)/ω) A`** when `A² = −ω²`. -/
+theorem return_exp_rotation {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ)
+    (ω : ℝ) (hω : ω ≠ 0) (hA : A * A = -(ω ^ 2) • (1 : Matrix n n ℝ)) (t : ℝ) :
+    NormedSpace.exp (t • A) = Real.cos (ω * t) • (1 : Matrix n n ℝ) + (Real.sin (ω * t) / ω) • A := by
+  set f : ℝ → Matrix n n ℝ := fun s => Real.cos (ω * s) • (1 : Matrix n n ℝ) + (Real.sin (ω * s) / ω) • A
+  have hf : ∀ s, HasDerivAt f (A * f s) s := by
+    intro s
+    have hc : HasDerivAt (fun s => Real.cos (ω * s)) (-Real.sin (ω * s) * ω) s := by
+      have := ((hasDerivAt_id s).const_mul ω).cos; simp only [id, mul_one] at this; exact this
+    have hs : HasDerivAt (fun s => Real.sin (ω * s) / ω) (Real.cos (ω * s) * ω / ω) s := by
+      have := ((hasDerivAt_id s).const_mul ω).sin; simp only [id, mul_one] at this
+      exact this.div_const ω
+    have h2 := (hc.smul_const (1 : Matrix n n ℝ)).add (hs.smul_const A)
+    refine h2.congr_deriv ?_
+    simp only [f, mul_add, Matrix.mul_smul, mul_one, hA, smul_smul]
+    rw [mul_div_cancel_right₀ _ hω]
+    match_scalars <;> field_simp <;> ring
+  have hg : ∀ s, HasDerivAt (fun s => NormedSpace.exp (s • (-A)) * f s) 0 s := by
+    intro s
+    have he := hasDerivAt_exp_smul_const (𝕂 := ℝ) (-A) s
+    have h2 := he.mul (hf s)
+    refine h2.congr_deriv ?_
+    noncomm_ring
+  have hconst : ∀ s, NormedSpace.exp (s • (-A)) * f s = 1 := by
+    intro s
+    have := is_const_of_deriv_eq_zero (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) s 0
+    rw [this]; simp [f]
+  have hinv : NormedSpace.exp (t • A) * NormedSpace.exp (t • (-A)) = 1 := by
+    rw [← Matrix.exp_add_of_commute _ _ (((Commute.refl A).neg_right.smul_left t).smul_right t)]
+    simp
+  calc NormedSpace.exp (t • A) = NormedSpace.exp (t • A) * (NormedSpace.exp (t • (-A)) * f t) := by
+        rw [hconst t, mul_one]
+    _ = f t := by rw [← mul_assoc, hinv, one_mul]
+
+/-- **The return is periodic** with period `2π/ω`. -/
+theorem return_periodic {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ)
+    (ω : ℝ) (hω : ω ≠ 0) (hA : A * A = -(ω ^ 2) • (1 : Matrix n n ℝ)) :
+    NormedSpace.exp ((2 * Real.pi / ω) • A) = 1 := by
+  rw [return_exp_rotation A ω hω hA, show ω * (2 * Real.pi / ω) = 2 * Real.pi by field_simp]
+  simp
+
+end QEG.PaperI
