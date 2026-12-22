@@ -4118,3 +4118,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.OneWorld.single
 #print axioms QEG.PaperI.OneWorld.one
 #print axioms QEG.PaperI.one_chain_nonempty
+#print axioms QEG.PaperI.Carrier.operation_single_iff
+#print axioms QEG.PaperI.Carrier.internality_of_postulate
+#print axioms QEG.PaperI.Carrier.internality_tuple_of_postulate
+#print axioms QEG.PaperI.Carrier.internality_componentwise
+#print axioms QEG.PaperI.Carrier.internality_permutation
+#print axioms QEG.PaperI.Carrier.componentwise_of_postulate
+#print axioms QEG.PaperI.Carrier.weight_of_postulate
+#print axioms QEG.PaperI.Carrier.extension_of_postulate
+#print axioms QEG.PaperI.Carrier.naturality_of_postulate
+#print axioms QEG.PaperI.Carrier.character_integer
+#print axioms QEG.PaperI.Carrier.phase_faithful
+#print axioms QEG.PaperI.Carrier.character_of_postulate
