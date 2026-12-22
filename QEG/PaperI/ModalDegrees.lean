@@ -327,4 +327,60 @@ theorem mechanical_degree_from_action {E F : Type*} [NormedAddCommGroup E] [Inne
     have : pJ = pK + 1 := by omega
     rw [this, zpow_add_one₀ hl.ne']; field_simp
 
+/-- **The temporal and spatial factors of a dilation of the complete comparison coincide**
+(Lemma «No sector weights», used in Theorem «Rank-one active scaling»): if an active map `D` of
+increments has positive factors `l_t` on a timelike increment `u` and `l_s` on a spacelike increment
+`w` (both non-null for the comparison `G`) and dilates the comparison by one factor, `G(Dv, Dv) =
+μ G(v, v)`, then `l_t = l_s`. -/
+theorem sector_factors_equal {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (Dm : V →ₗ[ℝ] V) (μ lt ls : ℝ) (hlt : 0 < lt) (hls : 0 < ls)
+    {u w : V} (hu : G u u ≠ 0) (hw : G w w ≠ 0) (hDu : Dm u = lt • u) (hDw : Dm w = ls • w)
+    (hdil : ∀ v, G (Dm v) (Dm v) = μ * G v v) : lt = ls := by
+  have e1 := hdil u
+  have e2 := hdil w
+  simp only [hDu, map_smul, LinearMap.smul_apply, smul_eq_mul] at e1
+  simp only [hDw, map_smul, LinearMap.smul_apply, smul_eq_mul] at e2
+  have h1 : lt ^ 2 = μ := by
+    have : (lt * lt - μ) * G u u = 0 := by linarith
+    have := (mul_eq_zero.mp this).resolve_right hu; nlinarith
+  have h2 : ls ^ 2 = μ := by
+    have : (ls * ls - μ) * G w w = 0 := by linarith
+    have := (mul_eq_zero.mp this).resolve_right hw; nlinarith
+  have : lt ^ 2 = ls ^ 2 := by rw [h1, h2]
+  nlinarith [sq_nonneg (lt - ls), sq_nonneg (lt + ls)]
+
+/-- **Theorem «Rank-one active scaling of the primitive carrier law», derived.** The temporal and
+spatial factors of a dilation of the complete comparison coincide (`sector_factors_equal`); an
+amplitude factor that, with the background factor, dilates the complete comparison `Ḡ + h` is not
+independent (`amplitude_factor`); and the degrees of the modal coefficients are not assumed but come
+from the field action of degree `D − 2` (`mechanical_degree_from_action`), giving at `D = 4`
+`p_m = 1`, `p_K = −1`, and `deg J = 0` for the sourced law. -/
+theorem rank_one_active_scaling_derived {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (Gc : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (Dm : V →ₗ[ℝ] V) (μ lt ls : ℝ) (hlt : 0 < lt) (hls : 0 < ls)
+    {u w : V} (hu : Gc u u ≠ 0) (hw : Gc w w ≠ 0) (hDu : Dm u = lt • u) (hDw : Dm w = ls • w)
+    (hdilc : ∀ v, Gc (Dm v) (Dm v) = μ * Gc v v)
+    {W : Type*} [AddCommGroup W] [Module ℝ W] (Gbar : W) (hG : Gbar ≠ 0) (a b ν : ℝ)
+    (hamp : ∀ h : W, a • Gbar + b • h = ν • (Gbar + h))
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (hE : Module.finrank ℝ E = 4) (meas : Measure E) [meas.IsAddHaarMeasure]
+    (Q : (E →L[ℝ] F) → ℝ) (hQ : ∀ (c : ℝ) L, Q (c • L) = c ^ 2 * Q L)
+    (red : ℝ → ℝ → (ℝ → ℝ) → E → F)
+    (hdiff : ∀ m K q, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → Differentiable ℝ (red m K q))
+    (hred : ∀ m K q, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∫ x, Q (fderiv ℝ (red m K q) x) ∂meas = modalAction m K 0 q)
+    (pm pK : ℤ)
+    (hdeg : ∀ lam : ℝ, 0 < lam → ∀ m K q, (fun y => red m K q (lam⁻¹ • y)) =
+      red (lam ^ pm * m) (lam ^ pK * K) (dil lam q))
+    (m K : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) :
+    lt = ls ∧ a = b ∧ pm = 1 ∧ pK = -1 ∧
+      ∀ (J : ℝ) (pJ : ℤ), J ≠ 0 → ((∀ lam : ℝ, 0 < lam →
+        (lam ^ pK * K) * (lam * (J / K)) = lam ^ pJ * J) ↔ pJ = 0) := by
+  have h1 := sector_factors_equal Gc Dm μ lt ls hlt hls hu hw hDu hDw hdilc
+  obtain ⟨ha, hb⟩ := amplitude_factor Gbar hG a b ν hamp
+  obtain ⟨hpm, hpK, hJ⟩ := mechanical_degree_from_action meas Q hQ red hdiff hred pm pK hdeg m K hm hK
+  rw [hE] at hpm hpK hJ
+  refine ⟨h1, by rw [ha, hb], by omega, by omega, fun J pJ hJ0 => ?_⟩
+  rw [hJ J pJ hJ0]; constructor <;> intro h <;> omega
+
 end QEG.PaperI
