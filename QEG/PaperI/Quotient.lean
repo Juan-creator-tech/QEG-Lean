@@ -246,6 +246,54 @@ theorem relabelling_quotient {n : ℕ} {κ : ℝ} (hκ : κ ≠ 0) :
       · rw [hs (.inr A) (.inl 1)]; exact (h2 A).symm
     · simp [kl]; exact (h3 A B).symm
 
+/-- Symmetric tensors on the transverse space. -/
+def symW (n : ℕ) : Submodule ℝ (Fin n → Fin n → ℝ) where
+  carrier := {t | ∀ A B, t A B = t B A}
+  add_mem' := fun ha hb A B => by simp [ha A B, hb A B]
+  zero_mem' := fun _ _ => rfl
+  smul_mem' := fun c t ht A B => by simp [ht A B]
+
+/-- The complete invariants of the relabelling quotient: `Ξ ∝ h₋₋`, `A^cmp ∝ h₋A` and the
+transverse block `h_AB` (carrying `τ` and `t^TT`). -/
+noncomputable def invL (n : ℕ) : symSub n →ₗ[ℝ] ℝ × (Fin n → ℝ) × symW n where
+  toFun h := (h.1 (.inl 1) (.inl 1), fun A => h.1 (.inl 1) (.inr A),
+    ⟨fun A B => h.1 (.inr A) (.inr B), fun A B => h.2 (.inr A) (.inr B)⟩)
+  map_add' a b := by ext <;> simp
+  map_smul' c a := by ext <;> simp
+
+theorem invL_surjective (n : ℕ) : Function.Surjective (invL n) := by
+  rintro ⟨x, y, t⟩
+  refine ⟨⟨fun μ ν => match μ, ν with
+      | .inl 1, .inl 1 => x
+      | .inl 1, .inr A => y A
+      | .inr A, .inl 1 => y A
+      | .inr A, .inr B => t.1 A B
+      | _, _ => 0, ?_⟩, ?_⟩
+  · intro μ ν
+    rcases μ with a | A <;> rcases ν with b | B
+    · fin_cases a <;> fin_cases b <;> rfl
+    · fin_cases a <;> rfl
+    · fin_cases b <;> rfl
+    · exact t.2 A B
+  · rfl
+
+/-- **Theorem «Relabelling quotient», the isomorphism of the quotient**: the invariants
+`(Ξ, A^cmp, h_⊥)` identify `Sym²/im 𝒟_k` with `ℝ ⊕ W_⊥* ⊕ Sym²(W_⊥*)`, i.e.
+`span{Ξ} ⊕ W_⊥* ⊕ (span{τ} ⊕ Sym²₀(W_⊥*))`. -/
+noncomputable def relabellingQuotientEquiv {n : ℕ} {κ : ℝ} (hκ : κ ≠ 0) :
+    (symSub n ⧸ LinearMap.range (gaugeL (n := n) κ)) ≃ₗ[ℝ] ℝ × (Fin n → ℝ) × symW n :=
+  (Submodule.quotEquivOfEq _ _ (by
+    ext h
+    rw [(relabelling_quotient (n := n) hκ).2.2 h, LinearMap.mem_ker]
+    simp only [invL, LinearMap.coe_mk, AddHom.coe_mk, Prod.mk_eq_zero]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, funext h2, Subtype.ext (funext fun A => funext fun B => h3 A B)⟩
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, fun A => congrFun h2 A,
+        fun A B => congrFun (congrFun (congrArg Subtype.val h3) A) B⟩)).trans
+    ((invL n).quotKerEquivOfSurjective (invL_surjective n))
+
 /-- **Theorem «Physical quotient of the homogeneous carrier», the count at `d = 3`.** With two
 transverse directions: the on-shell space has `4` relabelling directions and the `2` TT
 amplitudes, so the Euler restriction has rank `10 − 6 = 4` on the ten-dimensional
