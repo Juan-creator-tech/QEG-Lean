@@ -148,6 +148,42 @@ theorem realization_gauge_degenerate (R : AnalyticRealization M 2) (hU : Cited.S
   refine Finset.sum_congr rfl fun ρ _ => ?_
   simp
 
+/-- The cubic condition of the realization on the four-dimensional chart. -/
+theorem realization_cubic (R : AnalyticRealization M 2) (hU : Cited.SymbolUnique (W 2))
+    (cd : Idx 2 → Idx 2 → Fin (Fintype.card (Idx 2 × Idx 2)) → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ)
+    (hcd : densitySym cd = R.K) (e : Idx 2 ≃ Fin 4) :
+    ∀ a c, ∀ k : Fin 4 → ℝ, Symplectic.tri (fun μ ν ρ => ∑ b,
+      (fun μ ν => symCoeff cd (e.symm μ) (e.symm ν)) μ ν a b *
+        (fun ρ => relabCoeff (e.symm ρ)) ρ b c) k k k = 0 := by
+  intro a c k
+  have := R.noether_cubic hU cd hcd a c (fun i => k (e i))
+  simp only [Symplectic.tri] at this ⊢
+  rw [← this]
+  rw [← Equiv.sum_comp e.symm]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [← Equiv.sum_comp e.symm]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [← Equiv.sum_comp e.symm]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  simp
+
+/-- **The source of the realization's sourced law is conserved** (proof of Corollary «Inertia and
+free fall» and of Proposition «Universal infrared static Green tail»: relabelling invariance of the
+carrier action makes the source divergence-free). For any smooth field `h` on the four-dimensional
+chart, the source `J := 𝕂h` of the realization's Euler operator satisfies
+`Σ_ρ Σ_q 𝒟^ρ_{q c} ∂_ρ J_q = 0`, i.e. `∂_μ J^{μν} = 0` (with `𝒟` the linearized relabelling
+`(𝒟ξ)_{μν} = ∂_μξ_ν + ∂_νξ_μ`). -/
+theorem realization_source_conserved (R : AnalyticRealization M 2) (hU : Cited.SymbolUnique (W 2))
+    (cd : Idx 2 → Idx 2 → Fin (Fintype.card (Idx 2 × Idx 2)) → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ)
+    (hcd : densitySym cd = R.K) (e : Idx 2 ≃ Fin 4)
+    {h : Symplectic.ST → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ}
+    (hh : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h) (p : Symplectic.ST) (c : Fin (Fintype.card (Idx 2))) :
+    ∑ ρ, ∑ q, relabCoeff (e.symm ρ) q c *
+      fderiv ℝ (fun x => Symplectic.euler (fun μ ν => symCoeff cd (e.symm μ) (e.symm ν))
+        (fun μ ν => Symplectic.d2 h μ ν x) q) p (Symplectic.dirv ρ) = 0 :=
+  Symplectic.source_div_free _ (fun μ ν a b => symCoeff_symm cd _ _ a b) _
+    (realization_cubic R hU cd hcd e) hh p c
+
 end AnalyticRealization
 
 end QEG.PaperI

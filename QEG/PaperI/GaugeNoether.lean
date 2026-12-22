@@ -548,4 +548,88 @@ theorem omega_sector (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) (P : Set 
       simp
   rw [curr, hterm hP₁ hd₁ hP₂, hterm hP₂ hd₂ hP₁, ← mul_sub, ← Finset.sum_sub_distrib]
 
+/-- Derivative of the Euler operator of a smooth field: `∂_ρ (𝕂h)_b = −Σ C^{μν}_{ba} ∂_ρ∂_μ∂_ν h^a`. -/
+theorem euler_d1 (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) {h : ST → Fin m → ℝ}
+    (hh : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h) (p : ST) (b : Fin m) (ρ : Fin 4) :
+    fderiv ℝ (fun q => euler C (fun μ ν => d2 h μ ν q) b) p (dirv ρ) =
+      -∑ μ, ∑ ν, ∑ a, C μ ν b a * d3 h ρ μ ν p a := by
+  have hd : ∀ μ ν a, DifferentiableAt ℝ (fun q => d2 h μ ν q a) p := fun μ ν a =>
+    (contDiff_pi.1 (d2_smooth hh μ ν) a).differentiable (by simp) p
+  have hs : HasFDerivAt (fun q => euler C (fun μ ν => d2 h μ ν q) b)
+      (-∑ μ, ∑ ν, ∑ a, C μ ν b a • fderiv ℝ (fun q => d2 h μ ν q a) p) p := by
+    unfold euler
+    exact (HasFDerivAt.fun_sum fun μ _ => HasFDerivAt.fun_sum fun ν _ => HasFDerivAt.fun_sum
+      fun a _ => (hd μ ν a).hasFDerivAt.const_mul (C μ ν b a)).neg
+  rw [hs.fderiv]
+  simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.sum_apply,
+    ContinuousLinearMap.smul_apply, smul_eq_mul]
+  congr 1
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
+    Finset.sum_congr rfl fun a _ => ?_
+  congr 1
+  unfold d3
+  exact (fderiv_comp_apply ((d2_smooth hh μ ν).differentiable (by simp) p) (dirv ρ) a).symm
+
+/-- **The source of the sourced law is conserved (Noether–Bianchi identity).** For a constant
+coefficient operator `𝕂h = −Σ C ∂∂h` with symmetric coefficients whose symbol annihilates the
+linearized relabellings to third order (the cubic condition, `noether_cubic`), the source
+`J := 𝕂h` of any smooth field satisfies `Σ_ρ Σ_b G^ρ_{bc} ∂_ρ J_b = 0` pointwise: the weak covariant
+conservation `∂_μ J^{μν} = 0` on the flat carrier, used in Corollary «Inertia and free fall» and
+in Proposition «Universal infrared static Green tail». -/
+theorem source_div_free (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
+    (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a) (G : Fin 4 → Fin m → Fin r → ℝ)
+    (hcub : ∀ a c, ∀ k : Fin 4 → ℝ, tri (fun μ ν ρ => ∑ b, C μ ν a b * G ρ b c) k k k = 0)
+    {h : ST → Fin m → ℝ} (hh : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h) (p : ST) (c : Fin r) :
+    ∑ ρ, ∑ b, G ρ b c * fderiv ℝ (fun q => euler C (fun μ ν => d2 h μ ν q) b) p (dirv ρ) = 0 := by
+  simp only [euler_d1 C hh p]
+  have key : ∀ a, ∑ ν, ∑ μ, ∑ ρ, (∑ b, C μ ν b a * G ρ b c) * d3 h ρ μ ν p a = 0 := by
+    intro a
+    have hW : (fun ν μ ρ => ∑ b, C μ ν b a * G ρ b c) = fun ν μ ρ => ∑ b, C ν μ a b * G ρ b c := by
+      funext ν μ ρ; refine Finset.sum_congr rfl fun b _ => ?_; rw [hC ν μ a b]
+    have hc' : ∀ k : Fin 4 → ℝ, tri (fun ν μ ρ => ∑ b, C μ ν b a * G ρ b c) k k k = 0 := by
+      rw [hW]; exact hcub a c
+    exact cubic_contract_symm _ hc' (fun ν μ ρ => d3 h ρ μ ν p a)
+      (fun i j l => by
+        show d3 h l j i p a = d3 h l i j p a
+        rw [d3_symm23 hh])
+      (fun i j l => by
+        show d3 h l j i p a = d3 h j l i p a
+        rw [d3_symm12 hh])
+  set X : Fin 4 → Fin m → Fin 4 → Fin 4 → Fin m → ℝ :=
+    fun ρ b μ ν a => G ρ b c * (C μ ν b a * d3 h ρ μ ν p a)
+  have e1 : ∑ ρ, ∑ b, G ρ b c * -∑ μ, ∑ ν, ∑ a, C μ ν b a * d3 h ρ μ ν p a =
+      -∑ ρ, ∑ b, ∑ μ, ∑ ν, ∑ a, X ρ b μ ν a := by
+    simp only [X, mul_neg, Finset.sum_neg_distrib, Finset.mul_sum]
+  have e2 : ∑ ρ, ∑ b, ∑ μ, ∑ ν, ∑ a, X ρ b μ ν a = ∑ a, ∑ ν, ∑ μ, ∑ ρ, ∑ b, X ρ b μ ν a := by
+    calc ∑ ρ, ∑ b, ∑ μ, ∑ ν, ∑ a, X ρ b μ ν a
+        = ∑ ρ, ∑ b, ∑ μ, ∑ a, ∑ ν, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ ρ, ∑ b, ∑ a, ∑ μ, ∑ ν, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ ρ, ∑ a, ∑ b, ∑ μ, ∑ ν, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ a, ∑ ρ, ∑ b, ∑ μ, ∑ ν, X ρ b μ ν a := Finset.sum_comm
+      _ = ∑ a, ∑ ρ, ∑ b, ∑ ν, ∑ μ, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ a, ∑ ρ, ∑ ν, ∑ b, ∑ μ, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ a, ∑ ν, ∑ ρ, ∑ b, ∑ μ, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ a, ∑ ν, ∑ ρ, ∑ μ, ∑ b, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ a, ∑ ν, ∑ μ, ∑ ρ, ∑ b, X ρ b μ ν a :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+  have e3 : ∀ a, ∑ ν, ∑ μ, ∑ ρ, ∑ b, X ρ b μ ν a =
+      ∑ ν, ∑ μ, ∑ ρ, (∑ b, C μ ν b a * G ρ b c) * d3 h ρ μ ν p a := by
+    intro a
+    refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun μ _ =>
+      Finset.sum_congr rfl fun ρ _ => ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    simp only [X]; ring
+  rw [e1, e2, Finset.sum_congr rfl fun a _ => e3 a, Finset.sum_eq_zero fun a _ => key a, neg_zero]
+
 end QEG.PaperI.Symplectic
