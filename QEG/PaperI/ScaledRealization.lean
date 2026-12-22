@@ -106,7 +106,7 @@ theorem dilRelab (lam : ℝ) (hl : 0 < lam) : ∃ g ∈ M.Aut M.n, M.relab g R.G
       M.relab g (R.emb h) = lam ^ 2 • R.emb (fun x => h (lam • x)) := by
   have hdet : (lam • (1 : Matrix (Idx n) (Idx n) ℝ)).det ≠ 0 := by
     rw [Matrix.det_smul, Matrix.det_one, mul_one]; exact pow_ne_zero _ hl.ne'
-  obtain ⟨g, hg, hpull⟩ := R.pullAff (lam • 1) 0 hdet
+  obtain ⟨g, hg, hpull⟩ := R.pullAff_aut (lam • 1) 0 hdet
   refine ⟨g, hg, ?_, fun h _ => ?_⟩
   · rw [R.Gbar_flat, hpull]
     simp only [add_zero]

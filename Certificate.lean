@@ -3978,3 +3978,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Symplectic.omegaData_nondegenerate
 #print axioms QEG.Fock.helicity_spectrum
 #print axioms QEG.Fock.helicity_full_turn
+#print axioms QEG.PaperI.FlatRealization.pullAff_aut

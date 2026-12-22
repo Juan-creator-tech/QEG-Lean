@@ -195,18 +195,39 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   /-- Lemma «Configuration space, relabelling action», (ii): an affine relabelling
   `φ(x) = Bx + c` of the chart is a primitive congruence (an automorphism of the complete data) and
   acts on the fields by pullback, `H ↦ Bᵀ H(φ ·) B`. -/
-  pullAff : ∀ (B : Matrix (Idx n) (Idx n) ℝ) (c : W n), B.det ≠ 0 → ∃ g ∈ M.Aut M.n,
+  pullAff : ∀ (B : Matrix (Idx n) (Idx n) ℝ) (c : W n), B.det ≠ 0 → ∃ g : M.G,
     ∀ h, M.relab g (emb h) = emb (pull (Pt B) B (fun x => h (x + c)))
+  /-- The realization is the *unmarked* carrier: no change has yet been recorded at its stage
+  (clause (a): points carry no label, no external state space is supplied). -/
+  unmarked : M.n = 0
   /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
   first-order action is the Lie derivative. -/
   flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
-    ∃ g : ℝ → M.G, (∀ t, g t ∈ M.Aut M.n) ∧ M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
+    ∃ g : ℝ → M.G, M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
       HasDerivAt (fun t => M.relab (g t) Gbar) (emb (relabOp ζ)) 0 ∧
       ∀ x, ∃ v, HasDerivAt (fun t => M.relab (g t) x) v 0
 
 namespace FlatRealization
 
 variable {M : CarrierModel} (R : FlatRealization M n)
+
+include R in
+/-- **Lemma «Configuration space», (ii): every relabelling of the unmarked carrier is a primitive
+congruence**, derived: at the unmarked stage every relabelling is an automorphism (`aut_zero`). -/
+theorem mem_aut (g : M.G) : g ∈ M.Aut M.n := by
+  rw [R.unmarked, M.toCarrier.aut_zero]; trivial
+
+theorem pullAff_aut (B : Matrix (Idx n) (Idx n) ℝ) (c : W n) (hB : B.det ≠ 0) : ∃ g ∈ M.Aut M.n,
+    ∀ h, M.relab g (R.emb h) = R.emb (pull (Pt B) B (fun x => h (x + c))) := by
+  obtain ⟨g, hg⟩ := R.pullAff B c hB
+  exact ⟨g, R.mem_aut g, hg⟩
+
+theorem flow_aut (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ) (hζ : ζ ∈ Test (W n) (Fintype.card (Idx n))) (hr : ∀ x i, (ζ x i).im = 0) :
+    ∃ g : ℝ → M.G, (∀ t, g t ∈ M.Aut M.n) ∧ M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
+      HasDerivAt (fun t => M.relab (g t) R.Gbar) (R.emb (relabOp ζ)) 0 ∧
+      ∀ x, ∃ v, HasDerivAt (fun t => M.relab (g t) x) v 0 := by
+  obtain ⟨g, h0, hd, hv⟩ := R.flow ζ hζ hr
+  exact ⟨g, fun t => R.mem_aut (g t), h0, hd, hv⟩
 
 /-- The Hessian form of the realization on fields. -/
 def D (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : ℝ := R.E' (R.emb h) (R.emb g)
@@ -222,7 +243,7 @@ theorem iso (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = R.G) : ∃ g
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, h0] at this
     simp at this
     exact (isUnit_iff_ne_zero.mp R.G_unit) this.symm
-  obtain ⟨g, hg, hpull⟩ := R.pullAff B 0 hdet
+  obtain ⟨g, hg, hpull⟩ := R.pullAff_aut B 0 hdet
   refine ⟨g, hg, ?_, fun h _ => ?_⟩
   · rw [R.Gbar_flat, hpull]
     simp only [add_zero]
@@ -232,7 +253,7 @@ theorem iso (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = R.G) : ∃ g
 /-- **Translations of flat coordinates are automorphisms fixing `Ḡ`, acting by shift.** -/
 theorem trans (c : W n) : ∃ g ∈ M.Aut M.n, M.relab g R.Gbar = R.Gbar ∧
     ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (R.emb h) = R.emb (fun x => h (x + c)) := by
-  obtain ⟨g, hg, hpull⟩ := R.pullAff 1 c (by simp)
+  obtain ⟨g, hg, hpull⟩ := R.pullAff_aut 1 c (by simp)
   refine ⟨g, hg, ?_, fun h _ => ?_⟩
   · rw [R.Gbar_flat, hpull, pull_one]; rfl
   · rw [hpull, pull_one]
@@ -279,7 +300,7 @@ relabelling flow, the stationarity of the carrier and the reciprocity of the res
 theorem D_relab_annihilates (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ)
     (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ) (hζ : ζ ∈ Test (W n) _) (hr : ∀ x i, (ζ x i).im = 0) :
     R.D h (relabOp ζ) = 0 := by
-  obtain ⟨g, hg, h0, hX, hY⟩ := R.flow ζ hζ hr
+  obtain ⟨g, hg, h0, hX, hY⟩ := R.flow_aut ζ hζ hr
   obtain ⟨v, hv⟩ := hY (R.emb h)
   set X := fun t => M.relab (g t) R.Gbar
   set Y := fun t => M.relab (g t) (R.emb h)

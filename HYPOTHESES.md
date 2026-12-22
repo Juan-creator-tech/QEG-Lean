@@ -171,3 +171,4 @@ for Lorentz invariance of `quad q (coords A)` on every `4 × 4` matrix `A`. On n
 matrices this forces `q₃₃ = q₀₃ = 0`, so the clause on the selected density was vacuous. From
 v2.05.0 the hypothesis is `LorentzStageInv2`, invariance on the antisymmetric two-tensors only, as
 in the paper; `maxwell_form_inv2` shows that it holds for the Maxwell form, with `q₃₃ ≠ 0`.
+| 22/12 | `pullAff`/`pullDiff`/`flow` asserted that every chart diffeomorphism is an automorphism of the stage (conclusion of Lemma «Configuration space» (ii)) | `FlatRealization`, `SectionRealization` | the fields now only say that relabellings act on configurations by pullback; the realization is the unmarked carrier (`unmarked : M.n = 0`, «points carry no label»), and membership in `Aut` is derived by `aut_zero` (`FlatRealization.mem_aut`, `pullAff_aut`, `flow_aut`) |

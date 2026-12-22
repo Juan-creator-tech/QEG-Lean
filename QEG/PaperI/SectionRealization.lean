@@ -53,13 +53,15 @@ structure SectionRealization (M : CarrierModel) (n : ℕ) where
   sec : Gbar = emb (vecF Gf)
   /-- Lemma «Configuration space», (ii): every relabelling of the chart is a primitive congruence
   acting on fields by pullback. -/
-  pullDiff : ∀ φ ψ : (W n) → (W n), IsDiffeo φ ψ → ∃ g ∈ M.Aut M.n,
+  pullDiff : ∀ φ ψ : (W n) → (W n), IsDiffeo φ ψ → ∃ g : M.G,
     ∀ h, M.relab g (emb h) = emb (pullT φ h)
+  /-- The carrier is unmarked: no change recorded at its stage. -/
+  unmarked : M.n = 0
   /-- The flow of a compactly supported real vector field `X` (components in a chart `ψ`) acts
   differentiably, and on `Ḡ` its first-order action is the Lie derivative computed in that chart. -/
   flow : ∀ φ ψ : (W n) → (W n), IsDiffeo φ ψ →
     ∀ X ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (X x i).im = 0) →
-    ∃ g : ℝ → M.G, (∀ t, g t ∈ M.Aut M.n) ∧ M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
+    ∃ g : ℝ → M.G, M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
       HasDerivAt (fun t => M.relab (g t) Gbar) (emb (pullT φ (lieT X (pullT ψ (vecF Gf))))) 0 ∧
       ∀ x, ∃ v, HasDerivAt (fun t => M.relab (g t) x) v 0
 
@@ -123,6 +125,7 @@ noncomputable def toFlat : FlatRealization M n where
   resp_diff := S.resp_diff
   stat := S.stat
   Gbar_reg := S.Gbar_reg
+  unmarked := S.unmarked
   G := C.G₀
   G_symm := C.G₀_symm
   G_unit := C.G₀_unit
@@ -141,8 +144,8 @@ noncomputable def toFlat : FlatRealization M n where
     have hA := isDiffeo_affine B Binv hBi c
     -- the relabelling `χ = ψ ∘ a ∘ φ` of the original chart
     have hχ := isDiffeo_comp (isDiffeo_comp C.diffeo hA) (⟨hψ, hφ, hψφ, hφψ⟩ : IsDiffeo C.ψ C.φ)
-    obtain ⟨g, hg, hpull⟩ := S.pullDiff _ _ hχ
-    refine ⟨g, hg, fun h => ?_⟩
+    obtain ⟨g, hpull⟩ := S.pullDiff _ _ hχ
+    refine ⟨g, fun h => ?_⟩
     show M.relab g (S.emb (pullT C.φ h)) = S.emb (pullT C.φ (pull (Pt B) B fun x => h (x + c)))
     have hdφ : Differentiable ℝ C.φ := hφ.differentiable (by simp)
     have hdψ : Differentiable ℝ C.ψ := hψ.differentiable (by simp)
@@ -160,8 +163,8 @@ noncomputable def toFlat : FlatRealization M n where
     have hGi : C.G₀ * Ginv = 1 := Matrix.mul_nonsing_inv _ C.G₀_unit
     set X : (W n) → Fin (Fintype.card (Idx n)) → ℂ := fun x => lowerM Ginv *ᵥ ζ x
     have hX : X ∈ Test (W n) _ := test_mulVec _ hζ
-    obtain ⟨g, hg, h0, hd, hY⟩ := S.flow C.φ C.ψ C.diffeo X hX (lowerM_real _ hr)
-    refine ⟨g, hg, h0, ?_, hY⟩
+    obtain ⟨g, h0, hd, hY⟩ := S.flow C.φ C.ψ C.diffeo X hX (lowerM_real _ hr)
+    refine ⟨g, h0, ?_, hY⟩
     have hXd : Differentiable ℝ X := hX.1.differentiable (by simp)
     have hlow : (fun x => lowerM C.G₀ *ᵥ X x) = ζ := by
       funext x
