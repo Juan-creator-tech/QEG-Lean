@@ -3974,3 +3974,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.schur_division
 #print axioms QEG.PaperI.equivariant_inverse
 #print axioms QEG.PaperI.AnalyticRealization.universal_green_tail_realization
+#print axioms QEG.PaperI.Symplectic.omega_constrained
+#print axioms QEG.PaperI.Symplectic.omegaData_nondegenerate

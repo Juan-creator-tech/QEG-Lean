@@ -548,6 +548,92 @@ theorem omega_sector (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) (P : Set 
       simp
   rw [curr, hterm hP₁ hd₁ hP₂, hterm hP₂ hd₂ hP₁, ← mul_sub, ← Finset.sum_sub_distrib]
 
+/-- First derivatives of a field with values in the kernel of a constraint matrix stay in it. -/
+theorem d1_constraint {s : ℕ} (A : Fin s → Fin m → ℝ) {h : ST → Fin m → ℝ}
+    (hd : ∀ p, DifferentiableAt ℝ h p) (hL : ∀ p j, ∑ a, A j a * h p a = 0) (ν : Fin 4) (p : ST)
+    (j : Fin s) : ∑ a, A j a * d1 h ν p a = 0 := by
+  have hz : (fun q => ∑ a, A j a * h q a) = fun _ => 0 := funext fun q => hL q j
+  have hda : ∀ a, DifferentiableAt ℝ (fun q => h q a) p := fun a =>
+    ((pr a).differentiableAt).comp p (hd p)
+  have hs : HasFDerivAt (fun q => ∑ a, A j a * h q a)
+      (∑ a, A j a • fderiv ℝ (fun q => h q a) p) p :=
+    HasFDerivAt.fun_sum fun a _ => (hda a).hasFDerivAt.const_mul (A j a)
+  have h0 : (∑ a, A j a • fderiv ℝ (fun q => h q a) p) (dirv ν) = 0 := by
+    rw [← hs.fderiv, hz]; simp
+  simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, smul_eq_mul] at h0
+  rw [← h0]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [d1, fderiv_comp_apply (hd p)]
+
+/-- **The symplectic current on a constrained sector** (Proposition «Covariant symplectic
+structure», reduced form). For fields whose values satisfy linear constraints `A h = 0` (e.g. the
+transverse traceless conditions `h_{0μ} = 0`, `tr h = 0`), if on the constrained subspace the
+coefficients satisfy `C^{00}(x, y) = κ x·y` and `C^{0i}(x, y) = 0`, the current is
+`κ Σ_a (∂_t h₁^a h₂^a − ∂_t h₂^a h₁^a)`. -/
+theorem omega_constrained {s : ℕ} (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) (A : Fin s → Fin m → ℝ)
+    (κ : ℝ)
+    (h00 : ∀ x y : Fin m → ℝ, (∀ j, ∑ a, A j a * x a = 0) → (∀ j, ∑ a, A j a * y a = 0) →
+      ∑ a, ∑ b, C 0 0 a b * (y b * x a) = κ * ∑ a, y a * x a)
+    (h0i : ∀ i : Fin 3, ∀ x y : Fin m → ℝ, (∀ j, ∑ a, A j a * x a = 0) →
+      (∀ j, ∑ a, A j a * y a = 0) → ∑ a, ∑ b, C 0 i.succ a b * (y b * x a) = 0)
+    {h₁ h₂ : ST → Fin m → ℝ} (hd₁ : ∀ p, DifferentiableAt ℝ h₁ p)
+    (hd₂ : ∀ p, DifferentiableAt ℝ h₂ p) (hL₁ : ∀ p j, ∑ a, A j a * h₁ p a = 0)
+    (hL₂ : ∀ p j, ∑ a, A j a * h₂ p a = 0) (p : ST) :
+    curr C h₁ h₂ 0 p = κ * ∑ a, (d1 h₁ 0 p a * h₂ p a - d1 h₂ 0 p a * h₁ p a) := by
+  have hterm : ∀ {h k : ST → Fin m → ℝ}, (∀ p, DifferentiableAt ℝ h p) →
+      (∀ p j, ∑ a, A j a * h p a = 0) → (∀ p j, ∑ a, A j a * k p a = 0) →
+      theta C h k 0 p = κ * ∑ a, d1 h 0 p a * k p a := by
+    intro h k hdh hLh hLk
+    unfold theta
+    rw [Fin.sum_univ_succ]
+    have hz : ∀ i : Fin 3, ∑ a, ∑ b, C 0 i.succ a b * (d1 h i.succ p b * k p a) = 0 := fun i =>
+      h0i i (k p) (d1 h i.succ p) (hLk p) (d1_constraint A hdh hLh i.succ p)
+    simp only [hz, Finset.sum_const_zero, add_zero]
+    rw [h00 (k p) (d1 h 0 p) (hLk p) (d1_constraint A hdh hLh 0 p)]
+  rw [curr, hterm hd₁ hL₁ hL₂, hterm hd₂ hL₂ hL₁, ← mul_sub, ← Finset.sum_sub_distrib]
+
+/-- The reduced symplectic form on Cauchy data `(h, ḣ)` of a slice. -/
+noncomputable def omegaData (κ : ℝ) (x y : (E3 → Fin m → ℝ) × (E3 → Fin m → ℝ)) : ℝ :=
+  κ * ∫ z, ∑ a, (x.2 z a * y.1 z a - y.2 z a * x.1 z a)
+
+/-- **The reduced symplectic form is nondegenerate** on any space of continuous compactly
+supported Cauchy data closed under `(h, ḣ) ↦ (ḣ, −h)`: pairing with that datum gives
+`κ ∫ (|ḣ|² + |h|²)`. -/
+theorem omegaData_nondegenerate {κ : ℝ} (hκ : κ ≠ 0)
+    (D : Set ((E3 → Fin m → ℝ) × (E3 → Fin m → ℝ)))
+    (hcont : ∀ x ∈ D, Continuous x.1 ∧ Continuous x.2 ∧ HasCompactSupport x.1 ∧ HasCompactSupport x.2)
+    (hswap : ∀ x ∈ D, ((x.2, -x.1) : (E3 → Fin m → ℝ) × (E3 → Fin m → ℝ)) ∈ D)
+    {x : (E3 → Fin m → ℝ) × (E3 → Fin m → ℝ)} (hx : x ∈ D) (h0 : ∀ y ∈ D, omegaData κ x y = 0) :
+    x = 0 := by
+  obtain ⟨c1, c2, k1, k2⟩ := hcont x hx
+  have e := h0 _ (hswap x hx)
+  simp only [omegaData] at e
+  set f : E3 → ℝ := fun z => ∑ a, (x.2 z a * x.2 z a + x.1 z a * x.1 z a)
+  have hf0 : 0 ≤ f := fun z => Finset.sum_nonneg fun a _ => by nlinarith
+  have hfc : Continuous f := continuous_finsetSum _ fun a _ =>
+    (((continuous_apply a).comp c2).mul ((continuous_apply a).comp c2)).add
+      (((continuous_apply a).comp c1).mul ((continuous_apply a).comp c1))
+  have hfs : HasCompactSupport f := by
+    apply HasCompactSupport.intro (k1.isCompact.union k2.isCompact)
+    intro z hz
+    simp only [Set.mem_union, not_or] at hz
+    have h1 : x.1 z = 0 := image_eq_zero_of_notMem_tsupport hz.1
+    have h2 : x.2 z = 0 := image_eq_zero_of_notMem_tsupport hz.2
+    simp [f, h1, h2]
+  have hint : ∫ z, f z = 0 := by
+    have := (mul_eq_zero.mp e).resolve_left hκ
+    simpa [f] using this
+  have hz := (MeasureTheory.integral_eq_zero_iff_of_nonneg hf0 (hfc.integrable_of_hasCompactSupport hfs)).mp hint
+  have hfz : f = 0 := (hfc.ae_eq_iff_eq MeasureTheory.volume continuous_const).mp hz
+  have hcomp : ∀ z a, x.1 z a = 0 ∧ x.2 z a = 0 := by
+    intro z a
+    have hz' := congrFun hfz z
+    have hsum : ∑ b, (x.2 z b * x.2 z b + x.1 z b * x.1 z b) = 0 := hz'
+    have hle := (Finset.sum_eq_zero_iff_of_nonneg (fun b _ => by nlinarith)).mp hsum a (Finset.mem_univ a)
+    constructor <;> nlinarith [mul_self_nonneg (x.1 z a), mul_self_nonneg (x.2 z a)]
+  exact Prod.ext (funext fun z => funext fun a => (hcomp z a).1)
+    (funext fun z => funext fun a => (hcomp z a).2)
+
 /-- Derivative of the Euler operator of a smooth field: `∂_ρ (𝕂h)_b = −Σ C^{μν}_{ba} ∂_ρ∂_μ∂_ν h^a`. -/
 theorem euler_d1 (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) {h : ST → Fin m → ℝ}
     (hh : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h) (p : ST) (b : Fin m) (ρ : Fin 4) :
