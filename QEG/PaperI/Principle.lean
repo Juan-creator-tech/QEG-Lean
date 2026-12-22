@@ -8,10 +8,10 @@ public import QEG.StaticReturn
 
 Paper I has one principle, *there is exactly one substrate, prior to everything*. A description
 of the substrate is a presentation of it, and a change is what makes two descriptions distinct.
-This module gives the formal reading of the principle and derives from it the clauses (a)–(f) of
-the Proposition «Consequences of the single substrate».
+The postulate itself is `World.SingleSubstrate` (`FirstCause.lean`). This module describes the record of
+the successive changes and proves properties of it.
 
-**The formal reading.** A `Carrier` consists of a group `G` of relabellings of presentations, a
+**The record.** A `Carrier` consists of a group `G` of relabellings of presentations, a
 type `Dist` of recorded distinctions on which the relabellings act by transport, and the
 sequence `chg : ℕ → Dist` of the distinctions produced by the successive changes. The principle
 says that the substrate is the only bearer and that its data are the distinctions produced by
@@ -32,7 +32,9 @@ From this reading:
 * (e) `history_reverse_distinctions`, `reversal_fixes`: a history and its reversal record the same
   distinctions, so reversal is unmarked;
 * (f) `dilation_fixes`: a common dilation changes no recorded distinction (no dimensional ruler);
-* `toSingleSubstrate`: the clauses of `Principle.SingleSubstrate` are all derived, none assumed.
+* `toSingleSubstrate`: the clauses of `Principle.SingleSubstrate` hold for this record. That
+  orientation and dilation act trivially on recorded distinctions is part of the definition of the
+  action, not a theorem.
 -/
 
 @[expose] public section

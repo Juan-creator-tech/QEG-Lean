@@ -11,7 +11,7 @@ public import QEG.PaperI.FlatFromModel
 # Paper I, master theorem
 
 `paperI_master` composes the chain of Paper I on one carrier model `M` (the single principle,
-with clauses (a)–(f) read once as fields of `CarrierModel`) and one joint realization `R` of its
+the field `single` of `CarrierModel`) and one joint realization `R` of its
 retained response:
 
 1. «Quadratic comparison» (master theorem 1);

@@ -197,9 +197,6 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   acts on the fields by pullback, `H ↦ Bᵀ H(φ ·) B`. -/
   pullAff : ∀ (B : Matrix (Idx n) (Idx n) ℝ) (c : W n), B.det ≠ 0 → ∃ g : M.G,
     ∀ h, M.relab g (emb h) = emb (pull (Pt B) B (fun x => h (x + c)))
-  /-- The realization is the *unmarked* carrier: no change has yet been recorded at its stage
-  (clause (a): points carry no label, no external state space is supplied). -/
-  unmarked : M.n = 0
   /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
   first-order action is the Lie derivative. -/
   flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
@@ -215,7 +212,7 @@ include R in
 /-- **Lemma «Configuration space», (ii): every relabelling of the unmarked carrier is a primitive
 congruence**, derived: at the unmarked stage every relabelling is an automorphism (`aut_zero`). -/
 theorem mem_aut (g : M.G) : g ∈ M.Aut M.n := by
-  rw [R.unmarked, M.toCarrier.aut_zero]; trivial
+  rw [show M.n = 0 from rfl, M.toCarrier.aut_zero]; trivial
 
 theorem pullAff_aut (B : Matrix (Idx n) (Idx n) ℝ) (c : W n) (hB : B.det ≠ 0) : ∃ g ∈ M.Aut M.n,
     ∀ h, M.relab g (R.emb h) = R.emb (pull (Pt B) B (fun x => h (x + c))) := by

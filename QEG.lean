@@ -391,6 +391,8 @@ public import QEG.PaperI.NewtonHookeRealization
 public import QEG.PaperI.JointSelection
 public import QEG.PaperI.Quotient
 public import QEG.PaperI.Bridge
+public import QEG.PaperI.Outputs
+public import QEG.PaperI.FirstCause
 public import QEG.PaperI.TensorPole
 public import QEG.PaperI.Assembly
 public import QEG.PaperI.Locality

@@ -4013,3 +4013,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.JointRealization.tt_history_split
 #print axioms QEG.PaperI.PrimitiveRealization.TTReturnData.exists_mode
 #print axioms QEG.PaperI.paperI_master_return
+#print axioms QEG.PaperI.World.no_uncaused_difference
+#print axioms QEG.PaperI.comparison_character
+#print axioms QEG.PaperI.response_natural
+#print axioms QEG.PaperI.circulation_zero
+#print axioms QEG.PaperI.rot_not_single
+#print axioms QEG.PaperI.CarrierModel.dil
+#print axioms QEG.PaperI.Witness.model

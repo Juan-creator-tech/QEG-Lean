@@ -7,7 +7,7 @@ public import QEG.PaperI.GlobalAction
 # Paper I, Theorem «Sequential neutrality and the lifted action»: the single-valued action
 
 On a connected open set `U` of regular configurations, every closed polygonal history has zero
-circulation (`poly_circulation_zero`, from the recorded circulation `circ_recorded`): the periods of
+circulation (`poly_circulation_zero`, from `CarrierModel.circ_zero`, a consequence of the postulate): the periods of
 the response vanish. The accumulated response along polygonal histories from a reference state is
 therefore independent of the history (`polyInt_path_indep`), every point of `U` is reached by one
 (`polygonal_reach`), and the resulting functional is single valued with `D𝒮 = 𝓔` on all of `U`

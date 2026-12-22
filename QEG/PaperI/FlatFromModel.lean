@@ -155,16 +155,13 @@ def IsUnmarked (G : (W n) → Matrix (Idx n) (Idx n) ℝ) : Prop :=
     ∀ (x : W n) (A : Matrix (Idx n) (Idx n) ℝ), Aᵀ * G x * A = G x →
       ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = x ∧ jacW φ x = A ∧ pullT φ (vecF G) = vecF G
 
-/-- **The realization of the unmarked stationary carrier on sections.** Three readings of clauses of
-the principle enter: `unmarked_state` (clause (a)), `dil` (clause (f)) and `selector` (clause (b)).
+/-- **The realization of the unmarked stationary carrier on sections.** Two readings of clauses of
+the principle still enter as fields: `unmarked_state` (clause (a)) and `selector` (clause (b)).
+Clause (f) is derived from the postulate (`CarrierModel.dil`).
 That the carrier is congruent to its dilations is derived (`UnmarkedSection.selected`). -/
 structure UnmarkedSection (M : CarrierModel) (n : ℕ) extends SectionRealization M n where
   /-- Clause (a): the state is unmarked. -/
   unmarked_state : IsUnmarked Gf
-  /-- Clause (f), no dimensional ruler, on the carrier law (Lemma «Refinement dilation»): a common
-  dilation of all increments changes the response pairing by a common positive factor. -/
-  dil : ∀ lam : ℝ, 0 < lam → ∃ c : ℝ, 0 < c ∧
-    ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h
   /-- Clause (b), the selector clause: no unrecorded datum selects between two realizations whose
   recorded data agree. A regular, stationary, unmarked section with the inertia of `Ḡ` has the same
   recorded data as `Ḡ`, hence is related to it by a relabelling. -/
@@ -191,7 +188,7 @@ theorem vecF_smul_field (c : ℝ) (G : (W n) → Matrix (Idx n) (Idx n) ℝ) :
 
 /-- **The dilated states `cḠ` are stationary** (Lemma «Refinement dilation»). -/
 theorem dilated_stationary (c : ℝ) (hc : 0 < c) : M.resp (c • S.Gbar) = 0 := by
-  obtain ⟨c', -, h⟩ := S.dil (Real.sqrt c) (Real.sqrt_pos.mpr hc)
+  obtain ⟨c', -, h⟩ := M.dil (Real.sqrt c) (Real.sqrt_pos.mpr hc)
   rw [Real.sq_sqrt hc.le] at h
   ext k
   have := h S.Gbar S.Gbar_reg (c⁻¹ • k)

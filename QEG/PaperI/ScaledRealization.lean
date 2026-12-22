@@ -5,9 +5,9 @@ public import QEG.PaperI.DensitySymbol
 /-!
 # Paper I: the refinement dilation and the scale exponent of the Hessian, from the model
 
-`ScaledRealization` adds to a flat realization the two readings of Lemma «Refinement dilation of
-carrier states»: clause (f) on the value line of the response (a common dilation `G ↦ λ²G` changes
-the response pairing by a common positive factor) and the dilation `δ_λ` of flat coordinates as a
+`ScaledRealization` is a flat realization with the consequences of Lemma «Refinement dilation of
+carrier states»; it adds no field: clause (f) on the value line of the response (a common dilation `G ↦ λ²G` changes
+the response pairing by a common positive factor, `CarrierModel.dil`) and the dilation `δ_λ` of flat coordinates as a
 relabelling (`δ_λ^*Ḡ = λ²Ḡ`, `δ_λ^*h = λ² h∘δ_λ`). From them: the factor is continuous and
 multiplicative, hence `λ^p` (`mult_pos_power`); the Hessian obeys `D(h,k) = λ^p D(h∘δ_λ, k∘δ_λ)`
 (`D_scale`, via `hessian_natural_scaled`); and its symbol is homogeneous of degree `D − p`
@@ -63,17 +63,22 @@ theorem hessian_natural_scaled {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 variable {n : ℕ}
 local notation "W" n => EuclideanSpace ℝ (Idx n)
 
-/-- **A flat realization with refinement dilation.** Clause (f) on the value line of the response:
+/-- **A flat realization with refinement dilation.** It adds no field: the behaviour under dilations
+is the theorem `CarrierModel.dil`, derived from the postulate. Clause (f) on the value line of the
+response:
 a common dilation of all increments, `G ↦ λ² G` (the comparison is quadratic), changes the response
 pairing at most by a common positive factor; and the dilation `δ_λ(x) = λx` of flat carrier
 coordinates is a relabelling, pulling `Ḡ` back to `λ² Ḡ` and fields back by `h ↦ λ² h∘δ_λ`. -/
-structure ScaledRealization (M : CarrierModel) (n : ℕ) extends FlatRealization M n where
-  dil : ∀ lam : ℝ, 0 < lam → ∃ c : ℝ, 0 < c ∧
-    ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h
+structure ScaledRealization (M : CarrierModel) (n : ℕ) extends FlatRealization M n
 
 namespace ScaledRealization
 
 variable {M : CarrierModel} (R : ScaledRealization M n)
+
+include R in
+/-- Clause (f) on the response, from the postulate (`CarrierModel.dil`). -/
+theorem dil (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧
+    ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h := M.dil lam hl
 
 theorem Pt_smul_one (lam : ℝ) :
     Pt (lam • (1 : Matrix (Idx n) (Idx n) ℝ)) = ((lam ^ 2 : ℝ) : ℂ) • 1 := by

@@ -6,8 +6,7 @@ public import QEG.PaperI.Persistence
 /-!
 # Paper I: the bridge from the principle to the later stages
 
-The later sections of Paper I use three consequences of the single substrate, which are proved
-here once from the model `Carrier` of `QEG.PaperI.Principle`:
+General facts on physical scalars and on closed histories, for the model `Carrier` of `QEG.PaperI.Principle`:
 
 * reversal and the common dilations are automorphisms of every stage of the symmetries
   (`reversal_mem`, `dilation_mem`);
@@ -22,6 +21,9 @@ here once from the model `Carrier` of `QEG.PaperI.Principle`:
   its recorded distinctions is unchanged by reversal (`history_record_reversal`); for the
   circulation of the response, which reversal negates, this gives `Ω = 0`
   (`carrier_circulation_zero`), the hypothesis of the history action and of reciprocity.
+
+`UnitFree` and the factorization `hrec` are hypotheses here. For the comparison and the response of a
+`CarrierModel` the corresponding statements are proved from the postulate in `FirstCause.lean`.
 -/
 
 @[expose] public section

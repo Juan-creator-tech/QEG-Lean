@@ -43,14 +43,14 @@ From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm
 ## Paper I (current version), formalized in order
 
 Labels of the current `QEG_Paper_I.tex` and its Supplementary Material (`S`). The clauses
-(a)–(f) of the single principle are read once, as the fields of `CarrierModel`
+of the single principle enter through the postulate `CarrierModel.single`, except (d) (`F_grade`) and those listed in `CHAINS.md` as fields of the realizations
 (`QEG/PaperI/Model.lean`); every other statement is a theorem whose hypotheses are those fields,
 earlier theorems, side conditions stated in the paper, or the standard results listed in
 `CITED.md` (section «Paper I»). `#print axioms` for all of them is in `Certificate.lean`.
 
 | Paper | Statement | Lean file | Main theorems |
 |---|---|---|---|
-| Principle, Prop. «Consequences», clauses (a)–(f) | Model of the principle | `PaperI/Principle`, `PaperI/Model` | `Carrier`, `CarrierModel`; `aut_zero`, `physical_iff_generated`, `selector`, `naturality`; `F_unitFree`, `F_reversible`, `F_primitive` |
+| Principle, Prop. «Consequences», clauses (a)–(f) | Model of the principle | `PaperI/Principle`, `PaperI/Model` | `Carrier`, `CarrierModel`; `aut_zero`, `physical_iff_generated`, `selector`, `naturality`; `single`, `World.no_uncaused_difference`, `F_reversible`, `F_primitive` |
 | Thm. «Quadratic comparison» | Quadratic comparison from (d) | `PaperI/Model`, `PaperI/Comparison` | `quadratic_comparison`, `comparison_rigid` |
 | Thm. «Reciprocal response», history action | Zero circulation, history action, symmetric derivative | `PaperI/Model`, `PaperI/Reciprocity` | `reciprocal_response`, `relabelling_naturality_model`, `resp_natural` |
 | Lemma «Finite comparison is polynomial» | Lemma 1101 | `PaperI/FinitePolynomial` | `finite_comparison_polynomial`, `finite_comparison_data_polynomial` |
@@ -1546,7 +1546,7 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 |---|---|---|
 | 1640 `R_resp` regular locus | `CarrierModel.Reg`, `Reg_open`, `Reg_cone`, `resp_cont` (on `Reg`) | reading of `R_resp` on the regular locus (l. 989, 1002, 1642) |
 | 1742 Thm. Closed returns make the response reciprocal | `CarrierModel.reciprocal_response` (local history action and reciprocity at regular points) | from the model |
-| 2224 Lemma Refinement dilation | `ScaledRealization.dil` (on `Reg`), `D_dilation`, `D_scale` | from the model and the dilation reading of (f) |
+| 2224 Lemma Refinement dilation | `CarrierModel.dil` (on `Reg`), `D_dilation`, `D_scale` | from the postulate (`CarrierModel.single`) and `R_resp` |
 | 2288, 2339, 2431, 2486 tensor pole, one-pole tangent, scale-free Hessian | `PrimitiveRealization.tensor_pole_master` (`degree_two`, `block_power_frame`, `K_const_kills`, `block_degree_le_one`, `fp_coefficient_ne`, `exponent_eq`) | general nondegenerate `G`; `𝕂₀ = 0` by gauge; `U(0) ≠ 0`; `p = D − 2`; pole-preserving dressing `z_E q F_E(q)`: `dressing_keeps_pole`; D = 3: `tt_block_zero`; Taylor form (odd terms vanish, each term relabelling-annihilating and equivariant): `Taylor.taylor_terms`; Schur reduction `𝕂_E(k) = φ(k) I_E` and `φ = Φ(q)` (definite case): `SchurPole.block_scalar`, `SchurPole.invariant_scalar_of_norm`; `S[σ_λ G] = c(λ) S[G] + const`: `ScaledRealization.action_dilation` |
 | 2648 Thm. Lorentzian signature | `HistoryRealization.lorentzian` (`ModeData.history`, `ModeData.retained`, `tt_block_form`) | history equation of each mode derived from the Fierz–Pauli symbol; sheet exchange by reversal: `HistoryRealization.sheets_exchanged` |
 | 3047 Thm. Joint selection, D = 4 | `JointRealization.dimension_four` (`TTModeData.gen_sq`, `tt_block_form_gen`) | `A² = c/a` derived from the symbol, sign from 2648; direction «⇐» on the TT block: `tt_return_exists_two` (`PaperI/JointConverse`) |

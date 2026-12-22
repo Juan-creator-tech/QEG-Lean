@@ -55,8 +55,6 @@ structure SectionRealization (M : CarrierModel) (n : ℕ) where
   acting on fields by pullback. -/
   pullDiff : ∀ φ ψ : (W n) → (W n), IsDiffeo φ ψ → ∃ g : M.G,
     ∀ h, M.relab g (emb h) = emb (pullT φ h)
-  /-- The carrier is unmarked: no change recorded at its stage. -/
-  unmarked : M.n = 0
   /-- The flow of a compactly supported real vector field `X` (components in a chart `ψ`) acts
   differentiably, and on `Ḡ` its first-order action is the Lie derivative computed in that chart. -/
   flow : ∀ φ ψ : (W n) → (W n), IsDiffeo φ ψ →
@@ -125,7 +123,6 @@ noncomputable def toFlat : FlatRealization M n where
   resp_diff := S.resp_diff
   stat := S.stat
   Gbar_reg := S.Gbar_reg
-  unmarked := S.unmarked
   G := C.G₀
   G_symm := C.G₀_symm
   G_unit := C.G₀_unit
