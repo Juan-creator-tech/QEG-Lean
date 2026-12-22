@@ -326,10 +326,12 @@ inertia preserved, one returned datum whose orbit is a history), the carrier met
 
 `JointRealization.dimension_four`: with the history clause on the full transverse traceless block
 of one mode `ξ₀ ⊥ ds` (`TTModeData`: return with generator `A` preserving the block, natural under
-`SO(n)` with a continuous sign character, orbits are histories of the block), `n = 2`, `D = 4`.
+`SO(n)` with a continuous sign character, one returned datum whose orbit is a history of the block),
+`n = 2`, `D = 4`.
 Chain: `tensor_pole_master` → `tt_block_form_gen` → `ttB_eq` → `TTModeData.gen_sq`
-(`a A² = c(ξ₀)` derived from the symbol) → master theorem 5 (`c/a < 0`, so `A² = −ω²`, `ω ≠ 0`) →
-`commutes_with_rotations` (`Cited.SOConnected`) → `tt_return_dimension`.
+(`a A² = c(ξ₀)` on the returned datum, derived from the symbol) → master theorem 5 (`c/a < 0`, so
+`A² = −ω²` there, `ω ≠ 0`) → `commutes_with_rotations` (`Cited.SOConnected`) → `tt_all_of_one` (`tt_irr`),
+`A² = −ω²` on the block → `tt_return_dimension`.
 
 
 ## Paper I, master theorem
@@ -403,7 +405,7 @@ structures is conditional on them.
 | `ReturnData.nat_R`, `TTReturnData.nat_R` | (b), (e): naturality up to the unmarked orientation (l. 683-686) | One sentence of the text | exact commutation: `generator_sign`, `character_continuous`, `character_connected` |
 | `ReturnData.single_form` | (e): the postulate for the recorded inertia form (`recordedFormWorld`, l. 686-688, 2592-2593) | One sentence of the text | `recorded_form_preserved` |
 | `ReturnData.hhist` | one returned datum is a history (l. 2584-2585) | The history equation holds for its orbit in one normalization `κ > 0` of the coordinate | `ModeData.ofReturn`, `paperI_master_return` |
-| `TTReturnData.pres`, `TTReturnData.hhist` (for every datum of the block) | derived in the text (l. 2613-2618, 3001-3008), **not yet derived in Lean** | The return preserves the TT block and all its orbits are histories | `TTModeData` |
+| `TTReturnData.hhist` | one returned datum of the TT block is a history (l. 2584-2585) | The history equation holds for its orbit in one normalization `κ > 0` | with `tt_irr` (the block is irreducible under `SO(n)`, a theorem; the text takes it from `ν(W) = 1`), `JointRealization.tt_gen_sq` on every datum (l. 2613-2618) |
 | `PrimitiveRealization.block_prim` | premise of Theorem «Minimal spectral closure» | The scalar symbol is primitive unmarked: no datum besides those of the generated class | `degree_two` |
 
 The return is read on a transverse 2-plane of each block (the whole block for `n = 2`) and on the TT block; the

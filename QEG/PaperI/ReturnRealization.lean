@@ -98,7 +98,7 @@ structure ReturnJoint (hODE : Cited.ConstantCoefficientDimension) (M : CarrierMo
 noncomputable def ReturnJoint.toJoint {hODE : Cited.ConstantCoefficientDimension}
     {M : CarrierModel} (R : ReturnJoint hODE M n) (hH : Cited.HoelderLine)
     (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
-    (hOT : Cited.FiniteDimOneParameter (TE n)) : JointRealization hODE M n where
+    (hOT : Cited.FiniteDimOneParameter (ttS n)) : JointRealization hODE M n where
   toHistoryRealization := R.toReturnRealization.toHistory hH hO
   ξ₀ := R.ξ₀
   ξ₀_perp := R.ξ₀_perp
@@ -109,7 +109,7 @@ noncomputable def ReturnJoint.toJoint {hODE : Cited.ConstantCoefficientDimension
 theorem paperI_master_return (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (R : ReturnJoint hODE M n) (hH : Cited.HoelderLine)
     (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
-    (hOT : Cited.FiniteDimOneParameter (TE n))
+    (hOT : Cited.FiniteDimOneParameter (ttS n))
     (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     ((∃ B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, M.F v = B v v) ∧

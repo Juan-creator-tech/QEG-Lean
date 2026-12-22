@@ -183,7 +183,7 @@ traceless block of the joint realization, with the return generator `A`, `A² = 
 uniquely a sum of two returns of opposite orientation, whose data lie in the block; and it is one
 return exactly when `q̇(0) = A q(0)`. -/
 theorem JointRealization.tt_history_split (R : JointRealization hODE M n)
-    (hSF : Cited.SchurFrobenius) (hFFT : Cited.FFTOrthogonalSymbols)
+    (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected) (hFFT : Cited.FFTOrthogonalSymbols)
     (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     ∃ (W : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) (A : W →ₗ[ℝ] W) (ω : ℝ),
       (∀ h, h ∈ W ↔ hᵀ = h ∧ h.trace = 0) ∧ (∀ w, (A w : Matrix (Fin n) (Fin n) ℝ) = R.tt.Ag w) ∧
@@ -191,7 +191,7 @@ theorem JointRealization.tt_history_split (R : JointRealization hODE M n)
         R.toPrimitiveRealization.Gb R.ds R.ds) ∧
       (∀ q v : W, ∃! p : W × W, ∀ s, hst ω q v s = ret A ω s p.1 + ret A ω (-s) p.2) ∧
       ∀ q v : W, (∃ w, ∀ s, hst ω q v s = ret A ω s w) ↔ v = A q := by
-  obtain ⟨ω, hω, hω2, hsq⟩ := R.tt_gen_sq hSF hFFT hU
+  obtain ⟨ω, hω, hω2, hsq⟩ := R.tt_gen_sq hSF hSO hFFT hU
   let W : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
     { carrier := {h | hᵀ = h ∧ h.trace = 0}
       add_mem' := by

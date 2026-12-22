@@ -11,7 +11,7 @@ The generator, the group `R(s) = exp(sA)`, the preservation of the block by `A` 
 `±1` character of the rotations used by `TTModeData` are obtained from the history return of the block:
 
 * the generator from `BlockReturn.exists_generator` (Hölder; one-parameter groups);
-* `A` preserves the block because the returns do and subspaces are closed (`generator_preserves`);
+* the return is one of the block itself, and its generator is read on all tensors (`exp_intertwine`);
 * the return is natural under a rotation `Q ∈ SO(n)` up to the orientation of the history (reversal
   is unmarked, clause (e)); this gives `A(QhQᵀ) = χ(Q) Q(Ah)Qᵀ` with `χ(Q) = ±1` (`generator_sign`);
 * the continuity of `χ` and `χ(1) = 1` are derived (`character_continuous`): where `A h ≠ 0`,
@@ -24,81 +24,7 @@ open Matrix Block Density Hist QEG.TT
 
 attribute [local instance] Matrix.frobeniusNormedAddCommGroup Matrix.frobeniusNormedSpace
 
-/-! ### The tensors of the transverse space as a Euclidean space -/
-
 variable {n : ℕ}
-
-/-- The tensors `h_{AB}` of the transverse space with the Euclidean norm `Σ h_{AB}²`. -/
-abbrev TE (n : ℕ) := EuclideanSpace ℝ (Fin n × Fin n)
-
-/-- The matrix of a tensor. -/
-def toM : TE n ≃ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ where
-  toFun w := Matrix.of fun i j => w (i, j)
-  invFun h := WithLp.toLp 2 fun p => h p.1 p.2
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-theorem toM_apply (w : TE n) (i j) : toM w i j = w (i, j) := rfl
-
-theorem norm_sq_toM (w : TE n) : ‖w‖ ^ 2 = ((toM w)ᵀ * toM w).trace := by
-  rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, trace, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [diag_apply, Matrix.mul_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [transpose_apply, toM_apply, Real.norm_eq_abs, sq_abs, sq]
-
-/-- The rotation of tensors `h ↦ Q h Qᵀ`. -/
-noncomputable def rotT (Q : Matrix (Fin n) (Fin n) ℝ) : TE n →L[ℝ] TE n :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun w => toM.symm (Q * toM w * Qᵀ)
-      map_add' := fun a b => by rw [map_add, Matrix.mul_add, Matrix.add_mul, map_add]
-      map_smul' := fun c a => by simp }
-
-theorem toM_rotT (Q : Matrix (Fin n) (Fin n) ℝ) (w : TE n) :
-    toM (rotT Q w) = Q * toM w * Qᵀ := toM.apply_symm_apply _
-
-theorem rotT_norm {Q : Matrix (Fin n) (Fin n) ℝ} (hQ : Q ∈ specialOrthogonalGroup (Fin n) ℝ)
-    (w : TE n) : ‖rotT Q w‖ = ‖w‖ := by
-  have hQ1 : Qᵀ * Q = 1 := (mem_orthogonalGroup_iff' (Fin n) ℝ).mp
-    (mem_specialOrthogonalGroup_iff.mp hQ).1
-  have h : ‖rotT Q w‖ ^ 2 = ‖w‖ ^ 2 := by
-    rw [norm_sq_toM, norm_sq_toM, toM_rotT,
-      show (Q * toM w * Qᵀ)ᵀ * (Q * toM w * Qᵀ) = Q * ((toM w)ᵀ * (Qᵀ * Q) * toM w * Qᵀ) by
-        simp [transpose_mul, Matrix.mul_assoc], hQ1, Matrix.mul_one, trace_mul_comm,
-      Matrix.mul_assoc, hQ1, Matrix.mul_one]
-  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h
-
-theorem rotT_continuous (w : TE n) : Continuous fun Q : Matrix (Fin n) (Fin n) ℝ => rotT Q w := by
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun p => ?_)
-  have hc : Continuous fun Q : Matrix (Fin n) (Fin n) ℝ => Q * toM w * Qᵀ :=
-    (continuous_id.matrix_mul continuous_const).matrix_mul continuous_id.matrix_transpose
-  exact hc.matrix_elem p.1 p.2
-
-/-- The traceless symmetric tensors. -/
-def ttS (n : ℕ) : Submodule ℝ (TE n) where
-  carrier := {w | (toM w)ᵀ = toM w ∧ (toM w).trace = 0}
-  add_mem' := by
-    rintro a b ⟨h1, h2⟩ ⟨h3, h4⟩
-    exact ⟨by rw [map_add, transpose_add, h1, h3], by rw [map_add, trace_add, h2, h4, add_zero]⟩
-  zero_mem' := ⟨by rw [map_zero, transpose_zero], by rw [map_zero, trace_zero]⟩
-  smul_mem' := by
-    rintro c a ⟨h1, h2⟩
-    exact ⟨by rw [map_smul, transpose_smul, h1], by rw [map_smul, trace_smul, h2, smul_zero]⟩
-
-/-- An endomorphism of tensors read on matrices. -/
-noncomputable def onM (L : TE n →L[ℝ] TE n) :
-    Matrix (Fin n) (Fin n) ℝ →L[ℝ] Matrix (Fin n) (Fin n) ℝ :=
-  LinearMap.toContinuousLinearMap (toM.toLinearMap ∘ₗ L.toLinearMap ∘ₗ toM.symm.toLinearMap)
-
-theorem onM_apply (L : TE n →L[ℝ] TE n) (h : Matrix (Fin n) (Fin n) ℝ) :
-    onM L h = toM (L (toM.symm h)) := rfl
-
-/-- Reading tensors as matrices preserves derivatives. -/
-theorem toM_deriv {f : ℝ → TE n} {f' : TE n} {s : ℝ} (h : HasDerivAt f f' s) :
-    HasDerivAt (fun s => toM (f s)) (toM f') s :=
-  (LinearMap.toContinuousLinearMap (toM (n := n)).toLinearMap).hasFDerivAt.comp_hasDerivAt s h
 
 namespace PrimitiveRealization
 
@@ -106,10 +32,9 @@ variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
   (R : PrimitiveRealization hODE M n)
 
 /-- **The history return of the full transverse traceless block**: an adapted sign frame, and the
-return of the block (Proposition «Formal content of the reflexive clause»), which preserves the
-block, is natural under the transverse rotations up to the unmarked orientation of the history
-(clause (e)), and whose orbits are histories of the block in some normalization of the additive
-coordinate. -/
+return of the block (Proposition «Formal content of the reflexive clause»), natural under the transverse
+rotations up to the unmarked orientation of the history (clause (e)), with one returned datum whose orbit is
+a history of the block in some normalization of the additive coordinate. -/
 structure TTReturnData (ds ξ : Idx n → ℝ) where
   F : Matrix (Idx n) (Idx n) ℝ
   Finv : Matrix (Idx n) (Idx n) ℝ
@@ -121,43 +46,54 @@ structure TTReturnData (ds ξ : Idx n → ℝ) where
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
   hξ : ξ = Finvᵀ *ᵥ kv 0 t0
-  BR : BlockReturn M.Bearer (TE n)
-  pres : ∀ a b, ∀ w ∈ ttS n, BR.H.Ret a b w ∈ ttS n
-  nat_R : ∀ Q ∈ specialOrthogonalGroup (Fin n) ℝ,
-    (∀ a b, ∀ w ∈ ttS n, BR.H.Ret a b (rotT Q w) = rotT Q (BR.H.Ret a b w)) ∨
-      ∀ a b, ∀ w ∈ ttS n, BR.H.Ret a b (rotT Q w) = rotT Q (BR.H.Ret b a w)
-  hhist : ∀ (t : ℝ ≃o ℝ) (Gen : TE n →L[ℝ] TE n),
+  /-- The return of the block: the configuration of the returned datum evolves by automorphisms of the
+  block. -/
+  BR : BlockReturn M.Bearer (ttS n)
+  nat_R : ∀ Q (hQ : Q ∈ specialOrthogonalGroup (Fin n) ℝ),
+    (∀ a b, ∀ w : ttS n, (BR.H.Ret a b ⟨rotT Q w, rotT_mem hQ w.2⟩ : TE n) = rotT Q (BR.H.Ret a b w)) ∨
+      ∀ a b, ∀ w : ttS n, (BR.H.Ret a b ⟨rotT Q w, rotT_mem hQ w.2⟩ : TE n) = rotT Q (BR.H.Ret b a w)
+  /-- One returned datum is a history of the block. -/
+  hhist : ∀ (t : ℝ ≃o ℝ) (Gen : ttS n →L[ℝ] ttS n),
     (∀ a b w, BR.H.Ret a b w = NormedSpace.exp ((t b - t a) • Gen) w) →
-    ∃ κ : ℝ, 0 < κ ∧ ∀ w ∈ ttS n,
-      R.IsTTHistory Finv s0 t0 fun s => toM (NormedSpace.exp (s • (κ • Gen)) w)
+    ∃ κ : ℝ, 0 < κ ∧ ∃ w : ttS n, w ≠ 0 ∧
+      R.IsTTHistory Finv s0 t0 fun s => toM (NormedSpace.exp (s • (κ • Gen)) w : TE n)
 
 variable {R}
 
 /-- **The data of the TT block obtained from its return.** -/
-theorem TTReturnData.exists_mode (hH : Cited.HoelderLine) (hO : Cited.FiniteDimOneParameter (TE n))
+theorem TTReturnData.exists_mode (hH : Cited.HoelderLine) (hO : Cited.FiniteDimOneParameter (ttS n))
     {ds ξ : Idx n → ℝ} (rd : R.TTReturnData ds ξ) :
     ∃ md : R.TTModeData ds ξ, md.F = rd.F ∧ md.σ = rd.σ ∧ ∃ A : TE n →L[ℝ] TE n,
       md.Ag = onM A ∧ ∀ s, md.Rr s = onM (NormedSpace.exp (s • A)) := by
   obtain ⟨t, Gen, hrep⟩ := rd.BR.exists_generator hH hO
-  obtain ⟨κ, -, hh⟩ := rd.hhist t Gen hrep
-  have hexp : ∀ (s : ℝ) w, NormedSpace.exp (s • (κ • Gen)) w =
+  obtain ⟨κ, -, w₀, hw₀, hh⟩ := rd.hhist t Gen hrep
+  -- the generator, extended by zero to the orthogonal complement of the block
+  let A : TE n →L[ℝ] TE n := (ttS n).subtypeL ∘L (κ • Gen) ∘L (ttS n).orthogonalProjection
+  have hA : ∀ w : ttS n, A ((ttS n).subtypeL w) = (ttS n).subtypeL ((κ • Gen) w) := fun w => by
+    simp [A]
+  have hexpA : ∀ (s : ℝ) (w : ttS n), NormedSpace.exp (s • A) (w : TE n) =
+      (NormedSpace.exp (s • (κ • Gen)) w : ttS n) := fun s w =>
+    exp_intertwine (ttS n).subtypeL (κ • Gen) A hA s w
+  have hexp : ∀ (s : ℝ) (w : ttS n), NormedSpace.exp (s • (κ • Gen)) w =
       rd.BR.H.Ret (t.symm 0) (t.symm (s * κ)) w := fun s w => by
     rw [smul_smul, rd.BR.exp_eq_ret t Gen hrep]
-  have hexp' : ∀ (s : ℝ) w, NormedSpace.exp ((-s) • (κ • Gen)) w =
+  have hexp' : ∀ (s : ℝ) (w : ttS n), NormedSpace.exp ((-s) • (κ • Gen)) w =
       rd.BR.H.Ret (t.symm (s * κ)) (t.symm 0) w := fun s w => by
     rw [hrep, smul_smul]; simp
-  have hpresE : ∀ (r : ℝ), ∀ w ∈ ttS n, NormedSpace.exp (r • (κ • Gen)) w ∈ ttS n :=
-    fun r w hw => by rw [hexp]; exact rd.pres _ _ w hw
-  have hpresA := generator_preserves (κ • Gen) (ttS n) hpresE
+  have hpresE : ∀ (r : ℝ), ∀ w ∈ ttS n, NormedSpace.exp (r • A) w ∈ ttS n := fun r w hw => by
+    rw [hexpA r ⟨w, hw⟩]; exact Subtype.property _
+  have hpresA := generator_preserves A (ttS n) hpresE
   have hsign : ∀ Q ∈ (specialOrthogonalGroup (Fin n) ℝ : Set (Matrix (Fin n) (Fin n) ℝ)),
-      (∀ w ∈ ttS n, (κ • Gen) (rotT Q w) = rotT Q ((κ • Gen) w)) ∨
-        ∀ w ∈ ttS n, (κ • Gen) (rotT Q w) = -rotT Q ((κ • Gen) w) := by
+      (∀ w ∈ ttS n, A (rotT Q w) = rotT Q (A w)) ∨
+        ∀ w ∈ ttS n, A (rotT Q w) = -rotT Q (A w) := by
     intro Q hQ
-    refine generator_sign (κ • Gen) (rotT Q) (ttS n) ?_
+    refine generator_sign A (rotT Q) (ttS n) ?_
     rcases rd.nat_R Q hQ with h | h
-    · exact Or.inl fun r w hw => by rw [hexp, hexp, h _ _ w hw]
-    · exact Or.inr fun r w hw => by rw [hexp, hexp', h _ _ w hw]
-  obtain ⟨χ, hc, hv, h1, hnat⟩ := character_continuous (κ • Gen) (ttS n) (fun Q w => rotT Q w)
+    · exact Or.inl fun r w hw => by
+        rw [hexpA r ⟨_, rotT_mem hQ hw⟩, hexpA r ⟨w, hw⟩, hexp, hexp]; exact h _ _ ⟨w, hw⟩
+    · exact Or.inr fun r w hw => by
+        rw [hexpA r ⟨_, rotT_mem hQ hw⟩, hexpA (-r) ⟨w, hw⟩, hexp, hexp']; exact h _ _ ⟨w, hw⟩
+  obtain ⟨χ, hc, hv, h1, hnat⟩ := character_continuous A (ttS n) (fun Q w => rotT Q w)
     rotT_continuous (fun Q => map_zero _) _ (fun Q hQ w => rotT_norm hQ w) 1
     (fun w => toM.injective (by rw [toM_rotT]; simp)) hsign
   have hmem : ∀ h : Matrix (Fin n) (Fin n) ℝ, IsTT h → toM.symm h ∈ ttS n := fun h hh' => by
@@ -174,28 +110,35 @@ theorem TTReturnData.exists_mode (hH : Cited.HoelderLine) (hO : Cited.FiniteDimO
     t0 := rd.t0
     hds := rd.hds
     hξ := rd.hξ
-    Rr := fun s => onM (NormedSpace.exp (s • (κ • Gen)))
-    Ag := onM (κ • Gen)
+    Rr := fun s => onM (NormedSpace.exp (s • A))
+    Ag := onM A
     hR0 := ?_
     hgen := fun s w => ?_
     Rpres := fun s h hh' => hpresE s _ (hmem h hh')
     Apres := fun h hh' => hpresA _ (hmem h hh')
-    hist := fun h hh' => hh _ (hmem h hh')
+    h₀ := toM (w₀ : TE n)
+    h₀_tt := ⟨w₀.2.1, w₀.2.2⟩
+    h₀_ne := fun h => hw₀ (Subtype.ext (toM.injective (h.trans (map_zero _).symm)))
+    hist := ?_
     χ := χ
     hχc := hc.continuousOn
     hχv := hv
     hχ1 := h1
-    hnat := fun Q hQ h hs ht => ?_ }, rfl, rfl, κ • Gen, rfl, fun _ => rfl⟩
+    hnat := fun Q hQ h hs ht => ?_ }, rfl, rfl, A, rfl, fun _ => rfl⟩
   · ext1 h
     rw [onM_apply, zero_smul, NormedSpace.exp_zero]
     exact toM.apply_symm_apply h
-  · have h2 := toM_deriv (exp_apply_deriv (κ • Gen) (toM.symm w) s)
-    have h3 : toM.symm (onM (κ • Gen) w) = (κ • Gen) (toM.symm w) := by
+  · have h2 := toM_deriv (exp_apply_deriv A (toM.symm w) s)
+    have h3 : toM.symm (onM A w) = A (toM.symm w) := by
       rw [onM_apply, toM.symm_apply_apply]
-    have h4 : onM (NormedSpace.exp (s • (κ • Gen))) (onM (κ • Gen) w) =
-        toM (NormedSpace.exp (s • (κ • Gen)) ((κ • Gen) (toM.symm w))) := by
+    have h4 : onM (NormedSpace.exp (s • A)) (onM A w) =
+        toM (NormedSpace.exp (s • A) (A (toM.symm w))) := by
       rw [onM_apply, h3]
     rw [h4]; exact h2
+  · have e : (fun s => onM (NormedSpace.exp (s • A)) (toM (w₀ : TE n))) =
+        fun s => toM (NormedSpace.exp (s • (κ • Gen)) w₀ : TE n) := funext fun s => by
+      rw [onM_apply, toM.symm_apply_apply, hexpA]
+    rw [e]; exact hh
   · have h2 := hnat Q hQ _ (hmem h ⟨hs, ht⟩)
     have h3 : rotT Q (toM.symm h) = toM.symm (Q * h * Qᵀ) := toM.injective (by
       rw [toM_rotT, toM.apply_symm_apply, toM.apply_symm_apply])
@@ -203,7 +146,7 @@ theorem TTReturnData.exists_mode (hH : Cited.HoelderLine) (hO : Cited.FiniteDimO
 
 /-- The data of the TT block chosen from the return. -/
 noncomputable def TTReturnData.toMode (hH : Cited.HoelderLine)
-    (hO : Cited.FiniteDimOneParameter (TE n)) {ds ξ : Idx n → ℝ} (rd : R.TTReturnData ds ξ) :
+    (hO : Cited.FiniteDimOneParameter (ttS n)) {ds ξ : Idx n → ℝ} (rd : R.TTReturnData ds ξ) :
     R.TTModeData ds ξ :=
   (rd.exists_mode hH hO).choose
 

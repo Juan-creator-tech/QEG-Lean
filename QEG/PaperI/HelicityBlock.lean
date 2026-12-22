@@ -112,7 +112,7 @@ theorem field_block_vacuum (R : JointRealization hODE M n) (hSF : Cited.SchurFro
       ∀ ħ : ℝ, 0 < ħ → ∀ ω : FieldFock.FieldState M (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
         ω.ℓ = 0 ∧ ω.T = 1 := by
   obtain ⟨hn, -⟩ := R.dimension_four hSF hSO hFFT hU
-  obtain ⟨w, hw0, hw2, hsq⟩ := R.tt_gen_sq hSF hFFT hU
+  obtain ⟨w, hw0, hw2, hsq⟩ := R.tt_gen_sq hSF hSO hFFT hU
   subst hn
   obtain ⟨β, hβ, -, -⟩ := helicity_generator (R.tt.Ag : Matrix (Fin 2) (Fin 2) ℝ →ₗ[ℝ] _)
     (fun h hs ht => let t := R.tt.Apres h ⟨hs, ht⟩; ⟨t.1, t.2⟩) (R.tt_gen_comm hSO) w hw0 hsq
@@ -170,7 +170,7 @@ theorem JointRealization.stiffness_ratio_pos {n : ℕ} {hODE : Cited.ConstantCoe
     {M : CarrierModel} (R : JointRealization hODE M n) (hSF : Cited.SchurFrobenius)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     0 < -(R.toPrimitiveRealization.Gb R.ξ₀ R.ξ₀ / R.toPrimitiveRealization.Gb R.ds R.ds) := by
-  obtain ⟨ω, hω, hω2, -⟩ := R.tt_gen_sq hSF hFFT hU
-  rw [← hω2]; positivity
+  refine neg_pos.mpr ((R.toHistoryRealization.lorentzian hSF hFFT hU).1 R.ξ₀ R.ξ₀_perp fun h0 => ?_)
+  apply R.ξ₀_nc; rw [h0]; simp
 
 end QEG.PaperI

@@ -1,5 +1,6 @@
 module
 
+public import QEG.PaperI.TTIrreducible
 public import QEG.PaperI.PrimitiveBlock
 public import QEG.PaperI.TensorPole
 public import QEG.PaperI.Return
@@ -839,10 +840,9 @@ theorem ttB_eq
   rw [hc]; ring
 
 /-- **Mode data of the full transverse traceless block** (history clause on `W_ξ` of all
-transverse traceless polarizations): an adapted sign frame whose transverse directions have one
-sign, the return `R(s)` of the block with generator `A`, preserving the block, natural under the
-rotations `SO(n)` of the transverse directions with a continuous `±1` character, whose orbits are
-histories of the block. -/
+transverse traceless polarizations): an adapted sign frame, the return `R(s)` of the block with generator `A`, preserving the block, natural under the
+rotations `SO(n)` of the transverse directions with a continuous `±1` character, and one returned datum
+whose orbit is a history of the block. -/
 structure TTModeData (ds ξ : Idx n → ℝ) where
   F : Matrix (Idx n) (Idx n) ℝ
   Finv : Matrix (Idx n) (Idx n) ℝ
@@ -860,7 +860,11 @@ structure TTModeData (ds ξ : Idx n → ℝ) where
   hgen : ∀ s w, HasDerivAt (fun s => Rr s w) (Rr s (Ag w)) s
   Rpres : ∀ s h, IsTT h → IsTT (Rr s h)
   Apres : ∀ h, IsTT h → IsTT (Ag h)
-  hist : ∀ h, IsTT h → R.IsTTHistory Finv s0 t0 fun s => Rr s h
+  /-- The returned datum `u(0)`, whose orbit is a history of the block. -/
+  h₀ : Matrix (Fin n) (Fin n) ℝ
+  h₀_tt : IsTT h₀
+  h₀_ne : h₀ ≠ 0
+  hist : R.IsTTHistory Finv s0 t0 fun s => Rr s h₀
   χ : Matrix (Fin n) (Fin n) ℝ → ℝ
   hχc : ContinuousOn χ (Matrix.specialOrthogonalGroup (Fin n) ℝ)
   hχv : ∀ Q ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ, χ Q = 1 ∨ χ Q = -1
@@ -884,13 +888,17 @@ theorem c_eq : R.Gb ξ ξ = md.σ (.inl 1) * md.t0 ^ 2 := by
   conv_lhs => rw [md.hξ]
   rw [e]; ring
 
-/-- **The square of the return generator on the block, derived from the symbol**:
-`a A² = c(ξ)` on transverse traceless data. -/
+/-- **The square of the return generator on the returned datum, derived from the symbol**:
+`a A² = c(ξ)` on it. -/
 theorem gen_sq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
-    (sg : ℝ) (hσt : ∀ i, md.σ (.inr i) = sg) (h : Matrix (Fin n) (Fin n) ℝ) (hh : IsTT h) :
-    R.Gb ds ds • md.Ag (md.Ag h) = R.Gb ξ ξ • h := by
+    (sg : ℝ) (hσt : ∀ i, md.σ (.inr i) = sg) :
+    R.Gb ds ds • md.Ag (md.Ag md.h₀) = R.Gb ξ ξ • md.h₀ := by
+  obtain ⟨h, hdef⟩ : ∃ h, h = md.h₀ := ⟨_, rfl⟩
+  have hh : IsTT h := hdef ▸ md.h₀_tt
+  have hhist := md.hist
+  rw [← hdef] at hhist ⊢
   obtain ⟨cd, hcd, u, hu0, hu, -⟩ := R.tensor_pole_master hFFT hU
-  obtain ⟨f', f'', h1, h2, h3⟩ := md.hist h hh
+  obtain ⟨f', f'', h1, h2, h3⟩ := hhist
   have hf' : f' = fun s => md.Rr s (md.Ag h) := funext fun s => (h1 s).unique (md.hgen s h)
   rw [hf'] at h2
   have hf'' : ∀ s, f'' s = md.Rr s (md.Ag (md.Ag h)) := fun s => (h2 s).unique (md.hgen s _)
@@ -952,9 +960,20 @@ namespace JointRealization
 variable {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
   (R : JointRealization hODE M n)
 
+/-- **The return generator on the TT block commutes with the spatial rotations** (connectedness
+of `SO(n)` makes the character trivial). -/
+theorem tt_gen_comm (hSO : Cited.SOConnected) :
+    ∀ Q ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ, ∀ h : Matrix (Fin n) (Fin n) ℝ,
+      hᵀ = h → h.trace = 0 → R.tt.Ag (Q * h * Qᵀ) = Q * R.tt.Ag h * Qᵀ :=
+  commutes_with_rotations hSO (R.tt.Ag : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] _) R.tt.χ
+    R.tt.hχc R.tt.hχv R.tt.hχ1 (fun Q hQ h hs ht => R.tt.hnat Q hQ h hs ht)
+
 /-- **The return generator on the TT block squares to `−ω²`**, with `ω² = −c/a` read from the
-symbol (the transverse signs derived from master theorem 5). -/
-theorem tt_gen_sq (hSF : Cited.SchurFrobenius)
+symbol (the transverse signs derived from master theorem 5). It holds on the returned datum. The data
+with `A² h = −ω² h` form a subspace invariant under the rotations, because `A` is linear and commutes with
+them; by irreducibility it is the block (the text argues with the subspace of the data whose orbit is a
+history, l. 2613-2618). -/
+theorem tt_gen_sq (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     ∃ ω : ℝ, ω ≠ 0 ∧ ω ^ 2 = -(R.toPrimitiveRealization.Gb R.ξ₀ R.ξ₀ /
         R.toPrimitiveRealization.Gb R.ds R.ds) ∧
@@ -1010,20 +1029,41 @@ theorem tt_gen_sq (hSF : Cited.SchurFrobenius)
       exact (div_pos_iff_of_pos_right haa).1 h3
     rcases R.tt.σ_sign (.inr i) with e1 | e1 <;> rcases R.tt.σ_sign (.inr R.A) with e2 | e2 <;>
       simp only [e1, e2] at hp ⊢ <;> norm_num at hp
-  refine ⟨ω, hω0, hω2, fun h hs ht => ?_⟩
-  have e := R.tt.gen_sq hFFT hU (R.tt.σ (.inr R.A)) hσt h ⟨hs, ht⟩
-  rw [hω2, neg_neg]
-  have : R.tt.Ag (R.tt.Ag h) = a⁻¹ • (c • h) := by
-    rw [← e, smul_smul, inv_mul_cancel₀ ha, one_smul]
-  rw [this, smul_smul, div_eq_inv_mul]
-
-/-- **The return generator on the TT block commutes with the spatial rotations** (connectedness
-of `SO(n)` makes the character trivial). -/
-theorem tt_gen_comm (hSO : Cited.SOConnected) :
-    ∀ Q ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ, ∀ h : Matrix (Fin n) (Fin n) ℝ,
-      hᵀ = h → h.trace = 0 → R.tt.Ag (Q * h * Qᵀ) = Q * R.tt.Ag h * Qᵀ :=
-  commutes_with_rotations hSO (R.tt.Ag : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] _) R.tt.χ
-    R.tt.hχc R.tt.hχv R.tt.hχ1 (fun Q hQ h hs ht => R.tt.hnat Q hQ h hs ht)
+  refine ⟨ω, hω0, hω2, ?_⟩
+  have e := R.tt.gen_sq hFFT hU (R.tt.σ (.inr R.A)) hσt
+  have e0 : R.tt.Ag (R.tt.Ag R.tt.h₀) = -(ω ^ 2) • R.tt.h₀ := by
+    rw [hω2, neg_neg]
+    have : R.tt.Ag (R.tt.Ag R.tt.h₀) = a⁻¹ • (c • R.tt.h₀) := by
+      rw [← e, smul_smul, inv_mul_cancel₀ ha, one_smul]
+    rw [this, smul_smul, div_eq_inv_mul]
+  have hn2 : 2 ≤ n := by
+    have h1 := R.A.isLt
+    have h2 := R.B.isLt
+    have h3 : (R.A : ℕ) ≠ R.B := fun h => R.hAB (Fin.ext h)
+    omega
+  let U : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
+    { carrier := {h | (hᵀ = h ∧ h.trace = 0) ∧ R.tt.Ag (R.tt.Ag h) = -(ω ^ 2) • h}
+      zero_mem' := ⟨⟨transpose_zero, trace_zero _ _⟩, by simp⟩
+      add_mem' := by
+        rintro x y ⟨⟨x1, x2⟩, x3⟩ ⟨⟨y1, y2⟩, y3⟩
+        exact ⟨⟨by rw [transpose_add, x1, y1], by rw [trace_add, x2, y2, add_zero]⟩, by
+          rw [map_add, map_add, x3, y3, smul_add]⟩
+      smul_mem' := by
+        rintro r x ⟨⟨x1, x2⟩, x3⟩
+        exact ⟨⟨by rw [transpose_smul, x1], by rw [trace_smul, x2, smul_zero]⟩, by
+          rw [map_smul, map_smul, x3, smul_comm]⟩ }
+  have hinv : ∀ Q ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ, ∀ h ∈ U, Q * h * Qᵀ ∈ U := by
+    rintro Q hQ h ⟨⟨h1, h2⟩, h3⟩
+    have hQ1 : Qᵀ * Q = 1 := (mem_orthogonalGroup_iff' (Fin n) ℝ).mp
+      (mem_specialOrthogonalGroup_iff.mp hQ).1
+    obtain ⟨a1, a2⟩ := R.tt.Apres h ⟨h1, h2⟩
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · rw [transpose_mul, transpose_mul, transpose_transpose, h1, Matrix.mul_assoc]
+    · rw [trace_mul_comm, ← Matrix.mul_assoc, hQ1, Matrix.one_mul, h2]
+    · rw [R.tt_gen_comm hSO Q hQ h h1 h2, R.tt_gen_comm hSO Q hQ _ a1 a2, h3, Matrix.mul_smul,
+        Matrix.smul_mul]
+  exact fun h hs ht => (tt_all_of_one hn2 U (fun h hh => hh.1) hinv
+    (show R.tt.h₀ ∈ U from ⟨⟨R.tt.h₀_tt.1, R.tt.h₀_tt.2⟩, e0⟩) R.tt.h₀_ne h hs ht).2
 
 include R in
 /-- **Master theorem 6: «Joint selection of signature, history direction and dimension»**, from
@@ -1032,7 +1072,7 @@ directions). -/
 theorem dimension_four (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     n = 2 ∧ n + 2 = 4 := by
-  obtain ⟨ω, hω0, -, hsq⟩ := R.tt_gen_sq hSF hFFT hU
+  obtain ⟨ω, hω0, -, hsq⟩ := R.tt_gen_sq hSF hSO hFFT hU
   have hnz : ∃ h : Matrix (Fin n) (Fin n) ℝ, hᵀ = h ∧ h.trace = 0 ∧ h ≠ 0 := by
     refine ⟨single R.A R.A 1 - single R.B R.B 1, by simp [transpose_sub], ?_, ?_⟩
     · simp [trace_sub]

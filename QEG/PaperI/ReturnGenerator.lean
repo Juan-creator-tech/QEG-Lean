@@ -92,6 +92,28 @@ theorem character_continuous {X : Type*} [TopologicalSpace X] (A : E →L[ℝ] E
       · rw [e, one_smul]; exact h1 w hw
       · rw [e, neg_one_smul]; exact h1 w hw
 
+/-- A one-parameter group on a subspace, read on the whole space. -/
+theorem exp_intertwine {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (ι : F →L[ℝ] E) (A : F →L[ℝ] F)
+    (A' : E →L[ℝ] E) (h : ∀ w, A' (ι w) = ι (A w)) (s : ℝ) (w : F) :
+    NormedSpace.exp (s • A') (ι w) = ι (NormedSpace.exp (s • A) w) := by
+  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace F := FiniteDimensional.complete ℝ F
+  have hd : ∀ r, HasDerivAt (fun r : ℝ => NormedSpace.exp ((s - r) • A') (ι (NormedSpace.exp (r • A) w))) 0 r := by
+    intro r
+    have h1 : HasDerivAt (fun r : ℝ => NormedSpace.exp ((s - r) • A')) (-(NormedSpace.exp ((s - r) • A') * A')) r := by
+      have := (hasDerivAt_exp_smul_const (𝕂 := ℝ) A' (s - r)).scomp r ((hasDerivAt_id r).const_sub s)
+      simpa [Function.comp_def] using this
+    have h2 := ι.hasFDerivAt.comp_hasDerivAt r (exp_apply_deriv A w r)
+    have h3 := h1.clm_apply h2
+    have hc : NormedSpace.exp (r • A) (A w) = A (NormedSpace.exp (r • A) w) := by
+      have : Commute (NormedSpace.exp (r • A)) A := ((Commute.refl A).smul_left r).exp_left
+      exact congrArg (fun L : F →L[ℝ] F => L w) this.eq
+    refine h3.congr_deriv ?_
+    simp [hc, h]
+  have hconst := is_const_of_deriv_eq_zero (fun r => (hd r).differentiableAt) (fun r => (hd r).deriv) 0 s
+  simpa using hconst
+
 end Generator
 
 /-- **On a connected family the character is `1`**: the return commutes with the connected group. -/
