@@ -9,15 +9,15 @@ convention, nothing to prove.
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 58, P 28, H 5, N 2, T 8 (101 statements). Main paper: F 46, P 22, H 5, N 0, T 6. Supplement: F 12, P 6, H 0, N 2, T 2.
+Total: F 58, P 31, H 2, N 2, T 8 (101 statements). Main paper: F 46, P 25, H 2, N 0, T 6. Supplement: F 12, P 6, H 0, N 2, T 2.
 
 ## Main paper
 
 | l. | Statement | Lean | Verdict | Missing, or field | Nonvacuity |
 |---|---|---|---|---|---|
 | 419 | Single substrate | `World.SingleSubstrate` | T | Postulate. |  |
-| 430 | Consequences of the single substrate | `World.no_uncaused_difference`, `bearer_unique`, `aut_zero`, `uniform_presentations`, `selector`, `descriptions_card`, `stages_wellOrdered`, `refinement_records_nothing`, `reversal_fixes`, `dilation_fixes` | H | (d) enters as `CarrierModel.F_grade`; (e) as `BlockReturn.start/junction`; uses of (a),(b),(f) enter as separate `SingleSubstrate` postulates on `positionWorld`, `recordedFormWorld`, `stateWorld`, `candidateWorld`, `sourceWorld`, `formWorld`. |  |
-| 539 | Reflexive clause | `BarePort.static_return`, `static_return_from_bareness`, `positions_transitive`, `one_parameter_group`, `exists_generator`, `stage_stable` | H | Fields `BlockReturn.lin`, `cont`, `start/junction`; `FieldReturn.nat_T/nat_rot`, `real`. "No third kind" not stated. |  |
+| 430 | Consequences of the single substrate | `World.no_uncaused_difference`, `bearer_unique`, `World.part_iff`, `aut_zero`, `uniform_presentations`, `selector`, `descriptions_card`, `stages_wellOrdered`, `refinement_records_nothing`, `reversal_fixes`, `dilation_fixes`, `junction_of` | P | For the chain, the postulate is stated once, on one world; `candidateWorld` and `formWorld` keep their own instances. Clause (f) is not derived: it is read in the descriptions of the parts, and each application rests on such a premise. "Every structure is realized at the lowest order" in (c) is not stated in general. (`F_grade` is the definition of the primitive comparison, l. 1234.) |  |
+| 539 | Reflexive clause | `BarePort.static_return`, `static_return_from_bareness`, `junction_of`, `symmetry_all`, `positions_transitive`, `one_parameter_group`, `exists_additive`, `additive_unique`, `exists_generator`, `stage_stable` | P | Premises: `lin`, `cont` (regularity), `real`, and that the orbits are histories (`RawClause.hist`). "No third kind" not stated. |  |
 | 708 | Primitive internality | `internality`, `internality_tuple`, `operation_physical_iff` | F |  |  |
 | 729 | Weights descend | `weight_descends` | F |  |  |
 | 743 | Extension is recorded data | `extension_recorded`, `extension_excluded_or_redundant` | F |  |  |
@@ -65,7 +65,7 @@ Total: F 58, P 28, H 5, N 2, T 8 (101 statements). Main paper: F 46, P 22, H 5, 
 | 2864 | Relabelling quotient | `relabelling_quotient`, `relabellingQuotientEquiv`, `invariants_gauge` | F |  |  |
 | 2915 | General-dimensional provenance | `tensor_pole_provenance`, `kernel_parametrization`, `dressing_kernel`, `physical_quotient_dim` | F |  |  |
 | 2947 | Translations rotate the quadrature | `translation_rotation`, `quadRot_deriv`, `quadrature_sq`, `no_quadrature_descent`, `planeWave_injective`, `planeWave_translation` | F |  |  |
-| 2990 | Return acts on the TT datum | `helicity_two_once`, `intertwiner_range`, `doubled_flow`, `tt_history_split`, `no_adjoined_copy` | H | Hypothesis `hcopy`: an adjoined copy is a second bearer. |  |
+| 2990 | Return acts on the TT datum | `helicity_two_once`, `intertwiner_range`, `doubled_flow`, `tt_history_split`, `adjoined_copy` | H | Premise `second`: a copy not contained in the carrier block is a second bearer. `real` is a premise. |  |
 | 3047 | Joint selection | `JointRealization.dimension_four`, `paperI_chain`, `tt_return_exists_two`, `exists_plane`, `chain_of_pole`, `joint_selection_iff` | F |  | `EH.chain_nonempty` |
 | 3193 | Physical quotient | `physical_quotient`, `symbol_radical`, `euler_rank`, `noether_null`, `positive_residue` | F |  | two TT directions at each null covector |
 | 3229 | Universal static Green tail | `realization_static_stress`, `universal_green_tail_source`, `universal_green_tail_action`, `static_EL`, `static_field_equations`, `vector_tail`, `tt_tail`, `dressed_inverse`, `StaticTail.poisson`, `StaticTail.green_tail` | P | (i) only for the spatial components; (iv); general analytic F_stat; `φ = O(1/r)` is a hypothesis (it selects the Green response). Flat coordinates with comparison ±diag(1,−1,−1,−1). | response with `Q₀ = 8πz` in `green_tail` |
@@ -86,7 +86,7 @@ Total: F 58, P 28, H 5, N 2, T 8 (101 statements). Main paper: F 46, P 22, H 5, 
 | 4330 | Remark: marked covers | `descends_iff`, `cover_descends_iff`, `half_integral`, `universal_cover_free` | F |  | every `q ≠ 0` |
 | 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | P | Algebraic (polynomial domain): Hilbert Fock space and completeness of the spectrum missing. |  |
 | 4429 | One-particle structure | `energy_eq_omega`, `energy_pos`, `field_J`, `J_unique`, `kay_unique` | P | Finite families of modes only; energy completion, one-particle Hilbert space, infinite-dimensional Kay uniqueness and (iii) missing. |  |
-| 4504 | Field state is the Fock vacuum | `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | H | Fields `FieldState.single`, `inv`. Also finite families only; implementer with positive generator missing. |  |
+| 4504 | Field state is the Fock vacuum | `state_returned`, `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | P | Finite families of modes only; the cyclic vector and the implementer with positive generator are missing. |  |
 | 4549 | Dilation covariance | `omega_dilation`, `dilation_covariance_frame`, `dilation_covariance_flow`, `dilation_covariance_field` | P | Second quantization / intertwining of the Fock representations missing. |  |
 | 4622 | Intertwiners of the return | `intertwiner_form`, `anti_intertwiner_form` | F |  |  |
 | 4695 | Unique two-derivative form | `fp_unique_general` | F | Cites the FFT. |  |
@@ -129,3 +129,4 @@ Total: F 58, P 28, H 5, N 2, T 8 (101 statements). Main paper: F 46, P 22, H 5, 
   tail (l. 3229) asked for compact support of the field instead of the source, which forces `Q₀ = 0`; the symplectic theorems (l. 3796) asked for one compact support for all times,
   which excludes radiation.
 * 22/12/2026: l. 906, 3047, 3193, 4330 P → F.
+* 22/12/2026: l. 430, 539, 4504 H → P (one statement of the postulate, `OnePostulate.lean`; the junction, the invariance of the state and the additive coordinate are derived).

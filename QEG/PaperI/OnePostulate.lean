@@ -1,0 +1,470 @@
+module
+
+public import QEG.PaperI.PaperIChain
+public import QEG.PaperI.ChainExample
+public import QEG.PaperI.InternalReturn
+public import QEG.PaperI.ReturnDatum
+public import QEG.PaperI.HistoryClause
+
+/-!
+# Paper I on one postulate
+
+There is one world `W`, and the postulate is stated once, for it: `W.SingleSubstrate`. The quantities that the text reads along the chain are parts of that world (`World.Part`):
+the comparison and the response of the carrier, the source covector, the frames and the scale of the section, the continuation of a history at a junction, its positions, the
+return under the automorphisms of the stage, the recorded inertia form, the contents of a represented state and its value after a return. The instance of the postulate for each
+reading is then a theorem (`Part.single`): `RawCarrier.carrier`, `RawSection.toSection`, `RawReturn.toReturn`, `RawClause.toClause`, `RawState.toState`, `OneChain.toChain`.
+
+**What a `Part` contains.** Being a part of a world that satisfies the postulate is equivalent to satisfying the postulate for that reading (`World.part_iff`). So the change
+is one statement of the postulate, not fewer premises: the premises are the descriptions, that is, which data are recorded with each quantity. They are
+* the datum recorded at the junction (`continuationWorld`, l. 603-627), the stage data `(G, ds, ξ)` (`symmetryWorld`, l. 683-686), the generator and the metric of the block
+  (`returnedStateWorld`, l. 4516-4521);
+* the stage data of the carrier (`carrierWorld`), the comparison values of a frame (`frameKind`) and the scale of increments (`numberWorld`);
+* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), additional
+  content of a state (`stateWorld`, l. 4534-4540).
+
+**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
+section; `an` and `pole` with its sign frame and `block_prim`; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; `real` (l. 3009-3012); the orbit clause `RawClause.hist`; `unmarked`; `WeylState`.
+
+`internal_return_of_world` and `adjoined_copy` use the same postulate but are not steps of `OneChain`.
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open MeasureTheory Matrix QEG.TT QEG.PaperI.Symbol QEG.PaperI.Hann QEG.FPGeneral Block Density Hist Heisenberg
+open scoped Matrix.Norms.Operator MatrixOrder
+
+/-! ### parts of a world -/
+
+/-- **A part of the world**: quantities of `W'` that are quantities of `W`, with presentations that have one description in `W` when they have one in `W'`. -/
+structure World.Part (W' W : World) where
+  b : W'.B ≃ W.B
+  i : W'.ι → W.ι
+  x : ∀ j, W'.X j → W.X (i j)
+  d : ∀ j p q, W'.desc j p = W'.desc j q → W.desc (i j) (x j p) = W.desc (i j) (x j q)
+  o : ∀ j p, W.O (i j) (x j p) = W'.O j p
+
+/-- **The postulate of the world gives that of each part.** -/
+theorem World.Part.single {W' W : World} (P : W'.Part W) (hW : W.SingleSubstrate) : W'.SingleSubstrate := by
+  obtain ⟨⟨b, hb⟩, h⟩ := World.singleSubstrate_iff.1 hW
+  refine World.singleSubstrate_iff.2 ⟨⟨P.b.symm b, fun a => by rw [Equiv.eq_symm_apply]; exact hb _⟩, fun j p q hd => ?_⟩
+  rw [← P.o, ← P.o]
+  exact h _ _ _ (P.d j p q hd)
+
+/-- **A `Part` is the postulate of that reading**: a world with the postulate that has `W'` as a part exists exactly when `W'` satisfies the postulate. -/
+theorem World.part_iff (W' : World) : (∃ W : World, W.SingleSubstrate ∧ Nonempty (W'.Part W)) ↔ W'.SingleSubstrate :=
+  ⟨fun ⟨_, hW, ⟨P⟩⟩ => P.single hW, fun h => ⟨W', h, ⟨⟨Equiv.refl _, id, fun _ => id, fun _ _ _ => id, fun _ _ => rfl⟩⟩⟩⟩
+
+/-- the world of a family of readings on one bearer type -/
+def World.bundle (B : Type) {κ : Type} (w : κ → World) : World where
+  B := B
+  ι := Σ k, (w k).ι
+  X j := (w j.1).X j.2
+  D j := (w j.1).D j.2
+  desc j := (w j.1).desc j.2
+  O j := (w j.1).O j.2
+
+theorem World.bundle_single {B : Type} {κ : Type} (w : κ → World) (hB : ∃ b : B, ∀ a, a = b) (h : ∀ k, (w k).SingleSubstrate) :
+    (World.bundle B w).SingleSubstrate :=
+  World.singleSubstrate_iff.2 ⟨hB, fun j x y hd => (World.singleSubstrate_iff.1 (h j.1)).2 j.2 x y hd⟩
+
+/-- each member is a part of the bundle -/
+def World.bundlePart {B : Type} {κ : Type} (w : κ → World) (k : κ) (e : (w k).B ≃ B) : (w k).Part (World.bundle B w) where
+  b := e
+  i j := ⟨k, j⟩
+  x _ p := p
+  d _ _ _ h := h
+  o _ _ := rfl
+
+/-! ### the readings that were fields -/
+
+/-- **Histories described by the datum recorded at a point.** A presentation is a history, given by a position and the datum there; its description at `b` is the datum
+recorded at `b`, and what is read is the datum at a later point (through the continuous functionals of the block). -/
+def continuationWorld (Bearer : Type) {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (hist : ℝ → E → ℝ → E) : World where
+  B := Bearer
+  ι := (ℝ × ℝ) × (E →L[ℝ] ℝ)
+  X _ := ℝ × E
+  D _ := E
+  desc i h := hist h.1 h.2 i.1.1
+  O i h := i.2 (hist h.1 h.2 i.1.2)
+
+/-- **At a junction the history goes on** (l. 622-627): the history that starts at `b` from the datum recorded there and the given history have one description at `b`,
+because the first one takes that value at its own origin; hence they are one history. -/
+theorem junction_of {Bearer E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {hist : ℝ → E → ℝ → E} (start : ∀ a w, hist a w a = w)
+    (h : (continuationWorld Bearer hist).SingleSubstrate) (a b : ℝ) (w : E) : hist b (hist a w b) = hist a w := by
+  funext c
+  exact (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun f =>
+    World.no_uncaused_difference h ((b, c), f) (x := (b, hist a w b)) (y := (a, w)) (start b _)
+
+open Classical in
+/-- **A primitive operation seen through the automorphisms of the stage** (clause (b)). The presentations are the automorphisms `g` of the recorded data; the description of `g` is
+the recorded data transported by `g`; what is read is whether the operation transported by `g` is the given one. -/
+noncomputable def symmetryWorld (Bearer : Type) {S D : Type} (data : S → D) (same : S → Prop) : World where
+  B := Bearer
+  ι := Unit
+  X _ := S
+  D _ := D
+  desc _ := data
+  O _ g := if same g then 1 else 0
+
+/-- **naturality** (l. 683-686). The content is in `data`: these are all the recorded data of the stage. An automorphism that preserves the recorded data preserves the operation -/
+theorem symmetry_all {Bearer S D : Type} {data : S → D} {same : S → Prop} (h : (symmetryWorld Bearer data same).SingleSubstrate) {e : S} (he : same e) (g : S)
+    (hg : data g = data e) : same g := by
+  classical
+  by_contra hn
+  have := World.no_uncaused_difference h () (x := g) (y := e) hg
+  simp [symmetryWorld, he, hn] at this
+
+open Classical in
+/-- **A state read through linear automorphisms of the block.** The presentation by an invertible `R` has as description the recorded data of the block transported by `R`: its generator `B`
+(hence the symplectic form and `J`) and its metric. What is read is the generating functional. -/
+noncomputable def returnedStateWorld (Bearer : Type) {m : Type} [Fintype m] [DecidableEq m] (B : Matrix m m ℝ) (φ : (m → ℝ) → ℂ) : World where
+  B := Bearer
+  ι := (m → ℝ) × Bool
+  X _ := (Matrix m m ℝ)ˣ
+  D _ := Matrix m m ℝ × Matrix m m ℝ
+  desc _ R := (R.1ᵀ * B * R.1, R.1ᵀ * R.1)
+  O i R := if i.2 then (φ (R.1 *ᵥ i.1)).re else (φ (R.1 *ᵥ i.1)).im
+
+theorem exp_isometry {m : Type} [Fintype m] [DecidableEq m] {B : Matrix m m ℝ} (hB : Bᵀ = -B) (t : ℝ) :
+    (NormedSpace.exp (t • B))ᵀ * NormedSpace.exp (t • B) = 1 ∧ (NormedSpace.exp (t • B))ᵀ * B * NormedSpace.exp (t • B) = B := by
+  have h1 : (t • B)ᵀ = -(t • B) := by rw [transpose_smul, hB, smul_neg]
+  have h2 : Commute (-(t • B)) (t • B) := (Commute.refl (t • B)).neg_left
+  have h3 : (NormedSpace.exp (t • B))ᵀ * NormedSpace.exp (t • B) = 1 := by
+    rw [← Matrix.exp_transpose, h1, ← Matrix.exp_add_of_commute _ _ h2, neg_add_cancel, NormedSpace.exp_zero]
+  have h4 : Commute B (NormedSpace.exp (t • B)) := ((Commute.refl B).smul_right t).exp_right
+  exact ⟨h3, by rw [mul_assoc, h4.eq, ← mul_assoc, h3, one_mul]⟩
+
+/-- **The returns return the state** (l. 4516-4521): a return preserves the recorded data of the block, so the state read after it has the description of the state itself. -/
+theorem state_returned {Bearer m : Type} [Fintype m] [DecidableEq m] {B : Matrix m m ℝ} {φ : (m → ℝ) → ℂ} (h : (returnedStateWorld Bearer B φ).SingleSubstrate) (hB : Bᵀ = -B)
+    (t : ℝ) (x : m → ℝ) : φ (NormedSpace.exp (t • B) *ᵥ x) = φ x := by
+  obtain ⟨h1, h2⟩ := exp_isometry hB t
+  let E : (Matrix m m ℝ)ˣ := ⟨NormedSpace.exp (t • B), (NormedSpace.exp (t • B))ᵀ, mul_eq_one_comm.1 h1, h1⟩
+  have hd : ((NormedSpace.exp (t • B))ᵀ * B * NormedSpace.exp (t • B), (NormedSpace.exp (t • B))ᵀ * NormedSpace.exp (t • B))
+      = ((1 : Matrix m m ℝ)ᵀ * B * 1, (1 : Matrix m m ℝ)ᵀ * 1) := by rw [h1, h2]; simp
+  refine Complex.ext ?_ ?_
+  · simpa [returnedStateWorld, E] using World.no_uncaused_difference h (x, true) (x := E) (y := (1 : (Matrix m m ℝ)ˣ)) hd
+  · simpa [returnedStateWorld, E] using World.no_uncaused_difference h (x, false) (x := E) (y := (1 : (Matrix m m ℝ)ˣ)) hd
+
+/-- a copy of the polarization space inside the carrier block `Sym²(T*M)`: symmetric values, natural under the transverse rotations -/
+def InCarrier (T : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ →ₗ[ℝ] Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ) : Prop :=
+  (∀ H, Datum.IsW H → (T H)ᵀ = T H) ∧ ∀ H, Datum.IsW H → T (Datum.dRot H) = Datum.dRot (T H)
+
+/-- **A copy of the polarization space takes its values in `W_k`** (l. 3027-3031). The premise `second` is the sentence of the text «a copy not contained in the carrier block is a second bearer
+of the datum». The postulate excludes the second bearer (`bearer_unique`), and inside the carrier block `W_k` occurs once (`intertwiner_range`). -/
+theorem adjoined_copy {W : World} (hW : W.SingleSubstrate) (carrier copy : W.B)
+    (T : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ →ₗ[ℝ] Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
+    (second : ¬ InCarrier T → copy ≠ carrier) (H) (hH : Datum.IsW H) : Datum.IsW (T H) := by
+  have h : InCarrier T := by
+    by_contra hn
+    exact second hn (World.bearer_unique hW _ _)
+  exact Datum.intertwiner_range T h.1 h.2 H hH
+
+/-- **The internal return acts by a nontrivial central character** (Theorem l. 4219), from the postulate of a world of which the reading `formWorld` is a part. A separate corollary, not a step of `OneChain`. -/
+theorem internal_return_of_world {W : World} (hW : W.SingleSubstrate) {Z H : Type} [AddCommGroup Z] [Module ℝ Z] [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] {Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ} (hRC : Cited.RealCharacters) (ρ : Rep Ω H)
+    (hanti : ∀ x y, Ω y x = -Ω x y) (hΩ : ∃ x y, Ω x y ≠ 0) (hχc : Continuous ρ.χ) (P : (formWorld W.B ρ).Part W) :
+    ∃ ħ : ℝ, ħ ≠ 0 ∧ ∀ A, ρ.χ A = Complex.exp (Complex.I * (A / ħ : ℝ)) :=
+  internal_return_nontrivial hRC ρ hanti hΩ hχc (P.single hW)
+
+/-! ### the carrier -/
+variable {n : ℕ}
+
+/-- **A carrier of the world `W`**: a `ChartCarrier` without its postulate; its comparison and its response are read in `W`. -/
+structure RawCarrier (W : World) (n : ℕ) where
+  C : Type
+  [cg : NormedAddCommGroup C]
+  [cs : NormedSpace ℝ C]
+  Sec : Submodule ℝ (Fld n)
+  emb : Fld n →ₗ[ℝ] C
+  Dist : Type
+  [da : MulAction (Relab Sec emb) Dist]
+  chg : ℕ → Dist
+  V : Type
+  [ng : NormedAddCommGroup V]
+  [ns : NormedSpace ℝ V]
+  [fd : FiniteDimensional ℝ V]
+  [nt : Nontrivial V]
+  F : V → ℝ
+  F_cont : Continuous F
+  F_null : F 0 = 0
+  F_ne : F ≠ 0
+  F_grade : ∃ k, GradeLE k F ∧ ∀ k' (F' : V → ℝ), Reversible F' → GradeLE k' F' → F' ≠ 0 → k ≤ k'
+  resp : C → C →L[ℝ] ℝ
+  Reg : Set C
+  Reg_open : IsOpen Reg
+  Reg_cone : ∀ t : ℝ, 0 < t → ∀ G ∈ Reg, t • G ∈ Reg
+  zero_not_reg : (0 : C) ∉ Reg
+  resp_cont : ContinuousOn resp Reg
+  part : (carrierWorld W.B (({ G := Relab Sec emb, Pres := C, Dist := Dist, chg := chg } : Carrier).Aut 0) F resp Reg).Part W
+
+attribute [instance] RawCarrier.cg RawCarrier.cs RawCarrier.da RawCarrier.ng RawCarrier.ns RawCarrier.fd RawCarrier.nt
+
+/-- the carrier, with its postulate derived from that of the world -/
+noncomputable def RawCarrier.carrier {W : World} (K : RawCarrier W n) (hW : W.SingleSubstrate) : ChartCarrier n where
+  C := K.C
+  Sec := K.Sec
+  emb := K.emb
+  Dist := K.Dist
+  chg := K.chg
+  Bearer := W.B
+  V := K.V
+  F := K.F
+  F_cont := K.F_cont
+  F_null := K.F_null
+  F_ne := K.F_ne
+  F_grade := K.F_grade
+  resp := K.resp
+  Reg := K.Reg
+  Reg_open := K.Reg_open
+  Reg_cone := K.Reg_cone
+  zero_not_reg := K.zero_not_reg
+  resp_cont := K.resp_cont
+  single := K.part.single hW
+
+/-! ### the section -/
+
+/-- **An unmarked section of the carrier, in the world `W`**: the source covector, the frames and the scale of the section are read in `W`. -/
+structure RawSection (W : World) (K : ChartCarrier n) where
+  Gbar : K.C
+  E' : K.C →L[ℝ] K.C →L[ℝ] ℝ
+  resp_diff : HasFDerivAt K.resp E' Gbar
+  J : K.model.Cfg →L[ℝ] ℝ
+  law : K.model.resp Gbar = -J
+  Gbar_reg : Gbar ∈ K.Reg
+  Gf : EuclideanSpace ℝ (Idx n) → Matrix (Idx n) (Idx n) ℝ
+  Gf_smooth : ∀ a b, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) fun y => Gf y a b
+  Gf_symm : ∀ y, (Gf y)ᵀ = Gf y
+  Gf_det : ∀ y, (Gf y).det ≠ 0
+  sec : Gbar = K.emb (vecF Gf)
+  sections : RegularSections Gf K.Sec
+  stable : ∀ φ ψ : EuclideanSpace ℝ (Idx n) → EuclideanSpace ℝ (Idx n), IsDiffeo φ ψ → Admissible Gf φ → ∀ h ∈ K.Sec, pullT φ h ∈ K.Sec ∧ pullT ψ h ∈ K.Sec
+  cont : ∀ φ ψ : EuclideanSpace ℝ (Idx n) → EuclideanSpace ℝ (Idx n), IsDiffeo φ ψ → Admissible Gf φ →
+    ∃ T : K.C ≃L[ℝ] K.C, ∀ h ∈ K.Sec, T (K.emb h) = K.emb (pullT φ h)
+  smooth : SmoothFamilies K.emb
+  source : (sourceWorld K.Bearer J).Part W
+  frames : (ratioWorld K.Bearer (frameKind Gf)).Part W
+  scale : (numberWorld K.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1) (isometricNumber Gf)).Part W
+
+def RawSection.toSection {W : World} {K : ChartCarrier n} (S : RawSection W K) (hW : W.SingleSubstrate) : ChartSection K where
+  Gbar := S.Gbar
+  E' := S.E'
+  resp_diff := S.resp_diff
+  law := ⟨S.J, S.law, S.source.single hW⟩
+  Gbar_reg := S.Gbar_reg
+  Gf := S.Gf
+  Gf_smooth := S.Gf_smooth
+  Gf_symm := S.Gf_symm
+  Gf_det := S.Gf_det
+  sec := S.sec
+  sections := S.sections
+  stable := S.stable
+  cont := S.cont
+  smooth := S.smooth
+  single_frames := S.frames.single hW
+  single_scale := S.scale.single hW
+
+/-! ### the return -/
+
+open FieldBlock in
+/-- **A return of the field block, in the world `W`**: a `FieldReturn` in which the junctions, the positions of the history, and the naturality under the automorphisms of
+the stage are read in `W`. -/
+structure RawReturn (W : World) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx n → ℝ) where
+  E : Type
+  [ng : NormedAddCommGroup E]
+  [ns : NormedSpace ℂ E]
+  ev : E →ₗ[ℂ] (slice ds → Idx n × Idx n → ℂ)
+  ev_inj : Function.Injective ev
+  T : slice ds → E → E
+  ev_T : ∀ y u x, ev (T y u) x = ev u (x + y)
+  mode : ∀ ξ, Transverse G ds ξ → ∀ w ∈ polT G⁻¹ ds ξ, ∃ u, IsMode ξ w (ev u)
+  tt : ∀ ξ, Transverse G ds ξ → ∀ (w : TI n) u, IsMode ξ w (ev u) → w ∈ polT G⁻¹ ds ξ
+  /-- `hist a u` is the history of the datum that is `u` at `a` -/
+  hist : ℝ → E → ℝ → E
+  start : ∀ a u, hist a u a = u
+  cont : ∀ u, Continuous fun p : ℝ × ℝ => hist p.1 u p.2
+  lin : ∀ a b, ∃ L : E →L[ℝ] E, ∀ u, hist a u b = L u
+  linC : ∀ a b (c : ℂ) u, hist a (c • u) b = c • hist a u b
+  junction : (continuationWorld W.B hist).Part W
+  positions : ∀ hj, (positionWorld W.B (HistoryReturn.ofHistories hist start hj cont)).Part W
+  translations : (symmetryWorld W.B (fun (y : slice ds) (x : slice ds) => (G, ds ⬝ᵥ ((x : Idx n → ℝ) + y))) fun y : slice ds => (∀ a b u, hist a (T y u) b = T y (hist a u b)) ∨ ∀ a b u, hist a (T y u) b = T y (hist b u a)).Part W
+  rotations : ∀ ξ, Transverse G ds ξ → (symmetryWorld W.B (fun Λ : {Λ : Matrix (Idx n) (Idx n) ℝ // Λᵀ * G * Λ = G ∧ Λᵀ *ᵥ ds = ds ∧ Λᵀ *ᵥ ξ = ξ} => (Λ.1ᵀ * G * Λ.1, Λ.1ᵀ *ᵥ ds, Λ.1ᵀ *ᵥ ξ)) fun Λ =>
+    (∀ a b w u w₁ u', IsMode ξ w (ev u) → IsMode ξ (act Λ.1 w) (ev u') → IsMode ξ w₁ (ev (hist a u b)) → IsMode ξ (act Λ.1 w₁) (ev (hist a u' b))) ∨
+    ∀ a b w u w₁ u', IsMode ξ w (ev u) → IsMode ξ (act Λ.1 w) (ev u') → IsMode ξ w₁ (ev (hist b u a)) → IsMode ξ (act Λ.1 w₁) (ev (hist a u' b))).Part W
+  /-- The configuration of the returned datum evolves by automorphisms of the real block `W_ξ`, in whichever form it is read (l. 3009-3012). A premise. -/
+  real : ∀ ξ, Transverse G ds ξ → ∀ (w : TI n) u, IsMode ξ w (ev u) → ∀ a b p, (ev (hist a u b) 0 p).im = 0
+
+attribute [local instance] RawReturn.ng RawReturn.ns
+
+open FieldBlock in
+noncomputable def RawReturn.toReturn {W : World} {G : Matrix (Idx n) (Idx n) ℝ} {ds : Idx n → ℝ} (R : RawReturn W G ds) (hW : W.SingleSubstrate) : FieldReturn W.B G ds :=
+  have hj := junction_of R.start (R.junction.single hW)
+  { E := R.E
+    ev := R.ev
+    ev_inj := R.ev_inj
+    T := R.T
+    ev_T := R.ev_T
+    mode := R.mode
+    tt := R.tt
+    BR := { hist := R.hist, start := R.start, junction := hj, cont := R.cont, lin := R.lin, single := (R.positions hj).single hW }
+    linC := R.linC
+    nat_T := fun y => symmetry_all (R.translations.single hW) (e := (0 : slice ds)) (Or.inl fun a b u => by
+      have h0 : ∀ v, R.T 0 v = v := fun v => R.ev_inj (funext fun x => by rw [R.ev_T, add_zero])
+      rw [h0, h0]) y (funext fun x => by
+      have h1 : ds ⬝ᵥ (y : Idx n → ℝ) = 0 := y.2
+      simp [dotProduct_add, h1])
+    real := R.real
+    nat_rot := fun ξ hξ Λ h1 h2 h3 => symmetry_all ((R.rotations ξ hξ).single hW) (e := ⟨1, by simp, by simp, by simp⟩)
+      (Or.inl fun a b w u w₁ u' hu hu' hw => by
+        have ha : ∀ v : TI n, act (1 : Matrix (Idx n) (Idx n) ℝ) v = v := fun v => by ext p; simp [act, mI]
+        rw [ha] at hu' ⊢
+        have : u' = u := R.ev_inj (funext fun x => funext fun p => by rw [hu', hu])
+        rw [this]; exact hw) ⟨Λ, h1, h2, h3⟩ (by simp [h1, h2, h3]) }
+
+/-- a coordinate of the history in which the return depends only on the difference of positions -/
+def HistoryReturn.Additive {W : Type*} [TopologicalSpace W] (H : HistoryReturn W) (t : ℝ ≃o ℝ) : Prop :=
+  ∀ a b c d, t b - t a = t d - t c → H.Ret a b = H.Ret c d
+
+/-- translation in a coordinate -/
+def shift (t : ℝ ≃o ℝ) (c : ℝ) : ℝ ≃o ℝ := (t.trans (OrderIso.addRight c)).trans t.symm
+
+theorem shift_apply (t : ℝ ≃o ℝ) (c x : ℝ) : t (shift t c x) = t x + c := by simp [shift]
+
+theorem shift_mem {W : Type*} [TopologicalSpace W] {H : HistoryReturn W} {t : ℝ ≃o ℝ} (h : H.Additive t) (c : ℝ) : shift t c ∈ H.preserving := fun a b =>
+  h _ _ _ _ (by rw [shift_apply, shift_apply]; ring)
+
+/-- **An additive coordinate exists** (l. 629-672), from the postulate for the positions. -/
+theorem exists_additive {Bearer W : Type} [TopologicalSpace W] [T2Space W] {H : HistoryReturn W} (hH : Cited.HoelderLine) (h : (positionWorld Bearer H).SingleSubstrate) :
+    ∃ t, H.Additive t := by
+  obtain ⟨t, R, hR, -⟩ := H.one_parameter_group H.preserving hH (positions_transitive h) fun σ hσ => hσ
+  exact ⟨t, fun a b c d e => by rw [hR, hR, e]⟩
+
+/-- **It is unique up to `λt + c`, `λ > 0`**, if the return is not trivial (l. 664-667). -/
+theorem additive_unique {W : Type*} [TopologicalSpace W] [T2Space W] {H : HistoryReturn W} {t ψ : ℝ ≃o ℝ} (ht : H.Additive t) (hψ : H.Additive ψ) :
+    (∀ a b, H.Ret a b = 1) ∨ ∃ l : ℝ, 0 < l ∧ ∃ c, ∀ x, ψ (t.symm x) = l * x + c := by
+  have htr : ∀ a b, ∃ σ ∈ H.preserving, σ a = b := fun a b => ⟨shift t (t b - t a), shift_mem ht _, t.injective (by rw [shift_apply]; ring)⟩
+  rcases H.trivial_or_free H.preserving htr fun σ hσ => hσ with h | hfree
+  · exact Or.inl h
+  refine Or.inr ?_
+  let A : ℝ → ℝ := fun c => ψ (shift t c 0) - ψ 0
+  have key : ∀ c x, ψ (shift t c x) = ψ x + A c := fun c x => by
+    have h1 : (shift ψ (A c))⁻¹ * shift t c = 1 := hfree _ (mul_mem (inv_mem (shift_mem hψ _)) (shift_mem ht c)) 0 (by
+      show (shift ψ (A c)).symm (shift t c 0) = 0
+      rw [OrderIso.symm_apply_eq]
+      exact ψ.injective (by rw [shift_apply]; simp only [A]; ring))
+    rw [← inv_mul_eq_one.1 h1, shift_apply]
+  have hs : ∀ x c, t.symm (x + c) = shift t c (t.symm x) := fun x c => by simp [shift]
+  have hf := coordinate_affine_unique (fun x => ψ (t.symm x)) (fun x y h => ψ.monotone (t.symm.monotone h)) A fun x c => by
+    show ψ (t.symm (x + c)) = _
+    rw [hs, key]
+  refine ⟨A 1, ?_, _, hf⟩
+  have h1 : ψ (t.symm 0) < ψ (t.symm 1) := ψ.strictMono (t.symm.strictMono one_pos)
+  have h2 : ψ (t.symm 1) = A 1 * 1 + ψ (t.symm 0) := hf 1
+  linarith
+
+open FieldBlock PrimitiveRealization in
+/-- **The two sentences of the text on the return, in the world `W`**: the recorded inertia form is read in `W`; and in every additive coordinate, up to its unit, the orbits are
+histories of the block (l. 2659-2664). That there is an additive coordinate is derived (`exists_additive`). -/
+structure RawClause (W : World) {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} (P : PrimitiveRealization hODE M n) {ds : Idx n → ℝ}
+    (R : FieldReturn M.Bearer P.G ds) where
+  form : ∀ ξ hξ, (recordedFormWorld M.Bearer (fun v w : polT P.G⁻¹ ds ξ => symB P ds v w) fun a b w => (R.retBlock ξ hξ).H.Ret a b w).Part W
+  hist : ∀ ξ hξ (t : ℝ ≃o ℝ), (R.retBlock ξ hξ).H.Additive t →
+    ∃ κ : ℝ, 0 < κ ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => ((R.retBlock ξ hξ).H.Ret (t.symm 0) (t.symm (κ * s)) w : TI n)
+
+theorem RawClause.toClause {W : World} {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} {P : PrimitiveRealization hODE M n} {ds : Idx n → ℝ}
+    {R : FieldBlock.FieldReturn M.Bearer P.G ds} (C : RawClause W P R) (hW : W.SingleSubstrate) (hH : Cited.HoelderLine) : FieldBlock.FieldClause P R :=
+  ⟨fun ξ hξ => (C.form ξ hξ).single hW, fun ξ hξ => by
+    obtain ⟨t, ht⟩ := exists_additive hH (R.retBlock ξ hξ).single
+    obtain ⟨κ, hκ, h⟩ := C.hist ξ hξ t ht
+    have hκ' : 0 < κ⁻¹ := inv_pos.2 hκ
+    have hs : ∀ s, (t.trans (OrderIso.mulLeft₀ κ⁻¹ hκ')).symm s = t.symm (κ * s) := fun s => by
+      rw [OrderIso.symm_apply_eq]; simp [hκ.ne']
+    refine ⟨t.trans (OrderIso.mulLeft₀ κ⁻¹ hκ'), fun a b c d w e => ?_, fun w => ?_⟩
+    · have e' : κ⁻¹ * t b - κ⁻¹ * t a = κ⁻¹ * t d - κ⁻¹ * t c := e
+      rw [← mul_sub, ← mul_sub] at e'
+      exact congrArg (fun f : Equiv.Perm _ => f w) (ht a b c d (mul_left_cancel₀ hκ'.ne' e'))
+    · simpa only [hs, mul_zero] using h w⟩
+
+/-! ### the represented state -/
+
+/-- **A represented state of the block, in the world `W`**: its contents and its value after a return are read in `W`. -/
+structure RawState {m : Type} [Fintype m] [DecidableEq m] (W : World) (B : Matrix m m ℝ) (ħ : ℝ) where
+  φ : (m → ℝ) → ℂ
+  state : FieldFock.WeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ φ
+  contents : (FieldFock.stateWorld W.B ħ φ (Fintype.equivFin m)).Part W
+  returned : (returnedStateWorld W.B B φ).Part W
+
+/-- the state, invariant under the returns and with no additional content, from the postulate -/
+def RawState.toState {m : Type} [Fintype m] [DecidableEq m] {W : World} {B : Matrix m m ℝ} {ħ : ℝ} (ω : RawState W B ħ) (hW : W.SingleSubstrate) (hB : Bᵀ = -B) (M : CarrierModel)
+    (hM : M.Bearer = W.B) : FieldFock.FieldState M B ħ where
+  φ := ω.φ
+  inv := state_returned (ω.returned.single hW) hB
+  state := ω.state
+  single := by rw [hM]; exact ω.contents.single hW
+
+/-! ### the chain -/
+
+/-- **The chain in the world `W`**: the fields of `ChainData`, with every reading taken in `W`. -/
+structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
+    (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (K : RawCarrier W n) where
+  S : RawSection W (K.carrier hW)
+  comparison : ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ v, K.F (L v) = v ⬝ᵥ (S.Gf y *ᵥ v)
+  an : AnalyticData ((S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF)
+  pole : PoleData hODE an
+  ds : Idx n → ℝ
+  ds_nc : pole.real.Gb ds ds ≠ 0
+  field : RawReturn W pole.real.G ds
+  clause : RawClause W pole.real (field.toReturn hW)
+  unmarked : n = 2 → ∀ ξ, FieldBlock.Transverse pole.real.G ds ξ → ∀ (f : FieldBlock.Frame pole.real.G ds ξ) (A B : Fin n), A ≠ B →
+    PrimitiveRealization.UnmarkedBlock hODE !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
+  ξ₀ : Idx n → ℝ
+  ξ₀_perp : pole.real.Gb ds ξ₀ = 0
+  ξ₀_nc : pole.real.Gb ξ₀ ξ₀ ≠ 0
+
+/-- the chain data, every instance of the postulate being that of `W` -/
+noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
+    {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
+    (C : OneChain W hW hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine) : ChainData hODE hI hCN hGF hCF (K.carrier hW) where
+  S := C.S.toSection hW
+  comparison := C.comparison
+  an := C.an
+  pole := C.pole
+  ds := C.ds
+  ds_nc := C.ds_nc
+  field := C.field.toReturn hW
+  clause := C.clause.toClause hW hH
+  unmarked := C.unmarked
+  ξ₀ := C.ξ₀
+  ξ₀_perp := C.ξ₀_perp
+  ξ₀_nc := C.ξ₀_nc
+
+theorem skew (β : ℝ) : (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ = -!![0, -β; β, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp
+
+/-- **The conclusions of `paperI_chain` over one world**: flat and constant section, quadratic comparison and its polarization, exact response, signs, dimension four, the generator of the
+return at `ξ₀`, and the vacuum of every represented state of that generator. The postulate enters once (`hW`); the premises are those listed at the head of the file. -/
+theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
+    (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
+    (K : RawCarrier W n) (C : OneChain W hW hODE hI hCN hGF hCF K)
+    (hH : Cited.HoelderLine) (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
+    (hOT : Cited.FiniteDimOneParameter (ttS n)) (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
+    (hQF : FieldFock.Cited.QuasiFreeCriterion) :
+    ((∀ x, QEG.Connection.riemann (toPi C.S.Gf) x = 0) ∧
+      C.S.Gbar = ((C.S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF).emb
+        (constField ((C.S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF).G)) ∧
+    ((∃ B : K.V →ₗ[ℝ] K.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, K.F v = B v v) ∧
+      (∀ t v, K.F (t • v) = t ^ 2 * K.F v) ∧
+      ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4) ∧
+    (∀ a b c, segment ℝ a b ⊆ K.Reg → segment ℝ b c ⊆ K.Reg → segment ℝ c a ⊆ K.Reg → triCirc K.resp (a, b, c) = 0) ∧
+    (∀ ξ, C.pole.real.Gb C.ds ξ = 0 → ξ ≠ 0 → C.pole.real.Gb ξ ξ / C.pole.real.Gb C.ds C.ds < 0) ∧
+    n + 2 = 4 ∧
+    ∃ β : ℝ, β ^ 2 = -(C.pole.real.Gb C.ξ₀ C.ξ₀ / C.pole.real.Gb C.ds C.ds) ∧ β ≠ 0 ∧
+      (∀ v, (C.toChain hH).gen₀ hH hO v 0 = -β * v 1 ∧ (C.toChain hH).gen₀ hH hO v 1 = β * v 0) ∧
+      ∀ ħ : ℝ, 0 < ħ → ∀ ω : RawState W (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
+        (ω.toState hW (skew β) (K.carrier hW).model rfl).ℓ = 0 ∧ (ω.toState hW (skew β) (K.carrier hW).model rfl).T = 1 := by
+  obtain ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, h9⟩ := paperI_chain hODE hI hCN hGF hCF (K.carrier hW) (C.toChain hH) hH hO hOT hSF hSO hFFT hU hQF
+  exact ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, fun ħ hħ ω => h9 ħ hħ _⟩
+
+end QEG.PaperI

@@ -438,6 +438,11 @@ the text uses without stating them for all `k`; `K_bound` is a technical premise
 
 ## Clauses of the principle that enter as fields of the realization
 
+**One statement of the postulate (22/12/2026).** `QEG/PaperI/OnePostulate.lean` states `SingleSubstrate` once, for one world `W`, and reads every quantity of the chain as a part of `W`.
+`OneChain.toChain` then derives, for the table below: `law` (its postulate), `BlockReturn.junction`, `BlockReturn.single`, `nat_T`, `nat_rot`, `FieldClause.form`, `FieldState.inv`,
+`FieldState.single`, and in `FieldClause.hist` the existence of the additive coordinate. Being a part is equivalent to the postulate for that reading (`World.part_iff`), so what remains
+as premise is the description of each reading, and the fields listed at the head of that file. `OnePostulateWitness.lean` shows that each `ChainData` is a chain over one world and that one with nonzero response exists.
+
 `SingleSubstrate` derives clauses (a), (c), (e) and the dilation part of (f) from the `Carrier`. The
 applications of clauses (a), (b), (d) and (f) to a particular realization are not derived from it:
 they enter as fields of the realization structures, listed here. A theorem that uses one of these

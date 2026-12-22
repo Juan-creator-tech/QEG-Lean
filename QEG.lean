@@ -494,6 +494,8 @@ public import QEG.PaperI.FieldClauseWitness
 public import QEG.PaperI.SmallCompletions
 public import QEG.PaperI.SmallCompletions2
 public import QEG.PaperI.JointIff
+public import QEG.PaperI.OnePostulate
+public import QEG.PaperI.OnePostulateWitness
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization

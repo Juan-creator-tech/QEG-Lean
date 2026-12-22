@@ -1,0 +1,188 @@
+module
+
+public import QEG.PaperI.OnePostulate
+
+/-!
+# Paper I: the chain over one world exists
+
+* `OneWorld.world`: the world whose quantities are all the readings of a given chain;
+* `OneWorld.single`: it satisfies the postulate;
+* `OneWorld.one`: the given chain is a chain over that one world, so nothing is lost with respect to `ChainData`, and nothing is gained in strength;
+* `one_chain_nonempty`: with the cited theorems there is a world that satisfies the postulate and a chain over it with a response that is not identically zero.
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open MeasureTheory Matrix QEG.TT QEG.PaperI.Symbol QEG.PaperI.Hann QEG.FPGeneral Block Density Hist FieldBlock
+open scoped Matrix.Norms.Operator MatrixOrder
+
+variable {n : ℕ}
+
+theorem symmetry_single {B S D : Type} {data : S → D} {same : S → Prop} (hB : ∃ b : B, ∀ a, a = b) (h : ∀ g, same g) : (symmetryWorld B data same).SingleSubstrate :=
+  World.singleSubstrate_iff.2 ⟨hB, fun _ x y _ => (if_pos (h x)).trans (if_pos (h y)).symm⟩
+
+/-- the reading of a vacuum through linear maps satisfies the postulate: it depends only on `RᵀR` -/
+theorem vacuum_returned {Br m : Type} [Fintype m] [DecidableEq m] {B : Matrix m m ℝ} {ħ : ℝ} (hB : ∃ b : Br, ∀ a, a = b) :
+    (returnedStateWorld Br B (FieldFock.gaussFn 1 ħ)).SingleSubstrate := by
+  have key : ∀ (x y : Matrix m m ℝ) (v : m → ℝ), xᵀ * x = yᵀ * y → FieldFock.gaussFn 1 ħ (x *ᵥ v) = FieldFock.gaussFn 1 ħ (y *ᵥ v) := fun x y v h => by
+    have e : ∀ z : Matrix m m ℝ, (z *ᵥ v) ⬝ᵥ (z *ᵥ v) = v ⬝ᵥ ((zᵀ * z) *ᵥ v) := fun z => by
+      rw [← mulVec_mulVec, dotProduct_mulVec v, vecMul_transpose]
+    simp only [FieldFock.gaussFn, one_mulVec, e, h]
+  refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
+  have h := key x.1 y.1 i.1 (congrArg Prod.snd hd)
+  exact congrArg (fun c : ℂ => if i.2 then c.re else c.im) h
+
+/-- if the orbits are histories in one additive coordinate, they are in every one, up to the unit -/
+theorem additive_hist {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} {P : PrimitiveRealization hODE M n} {ds ξ : Idx n → ℝ}
+    {H : HistoryReturn (polT P.G⁻¹ ds ξ)}
+    (h : ∃ t : ℝ ≃o ℝ, (∀ a b c d w, t b - t a = t d - t c → H.Ret a b w = H.Ret c d w) ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => (H.Ret (t.symm 0) (t.symm s) w : TI n))
+    {ψ : ℝ ≃o ℝ} (hψ : H.Additive ψ) : ∃ κ : ℝ, 0 < κ ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => (H.Ret (ψ.symm 0) (ψ.symm (κ * s)) w : TI n) := by
+  obtain ⟨t, ht, hh⟩ := h
+  have ht' : H.Additive t := fun a b c d e => Equiv.ext fun w => ht a b c d w e
+  rcases additive_unique ht' hψ with h1 | ⟨l, hl, c, hc⟩
+  · refine ⟨1, one_pos, fun w => ?_⟩
+    simpa only [h1] using hh w
+  · refine ⟨l, hl, fun w => ?_⟩
+    have e : ∀ s, H.Ret (ψ.symm 0) (ψ.symm (l * s)) = H.Ret (t.symm 0) (t.symm s) := fun s => hψ _ _ _ _ (by
+      rw [hc, hc, OrderIso.apply_symm_apply, OrderIso.apply_symm_apply]; ring)
+    simpa only [e] using hh w
+
+namespace OneWorld
+
+/-- the readings of a chain -/
+inductive Reading (X St : Type) : Type
+  | carrier | source | frames | scale | continuation | positions | translations
+  | rotation (ξ : X)
+  | form (ξ : X)
+  | contents (ω : St)
+  | returned (ω : St)
+
+variable {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen} {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates}
+  {hCF : Hann.Cited.CompactFlow} {K : ChartCarrier n} (C : ChainData hODE hI hCN hGF hCF K)
+
+attribute [local instance] FieldReturn.ng FieldReturn.ns
+
+/-- the transverse covectors -/
+abbrev Cov : Type := {ξ // Transverse C.pole.real.G C.ds ξ}
+/-- the represented states of the two-dimensional blocks: the vacua (`FieldState.is_vacuum` shows that there are no others on an invertible skew block) -/
+abbrev States (K : ChartCarrier n) : Type := {p : Σ p : Matrix (Fin 2) (Fin 2) ℝ × ℝ, FieldFock.FieldState K.model p.1 p.2 // p.2.φ = FieldFock.gaussFn 1 p.1.2}
+
+/-- each reading, as a world -/
+noncomputable def read : Reading (Cov C) (States K) → World
+  | .carrier => carrierWorld K.Bearer (({ G := Relab K.Sec K.emb, Pres := K.C, Dist := K.Dist, chg := K.chg } : Carrier).Aut 0) K.F K.resp K.Reg
+  | .source => sourceWorld K.Bearer C.S.law.J
+  | .frames => ratioWorld K.Bearer (frameKind C.S.Gf)
+  | .scale => numberWorld K.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1) (isometricNumber C.S.Gf)
+  | .continuation => continuationWorld K.Bearer C.field.BR.hist
+  | .positions => positionWorld K.Bearer (HistoryReturn.ofHistories C.field.BR.hist C.field.BR.start C.field.BR.junction C.field.BR.cont)
+  | .translations => symmetryWorld K.Bearer (fun (y : slice C.ds) (x : slice C.ds) => (C.pole.real.G, C.ds ⬝ᵥ ((x : Idx n → ℝ) + y))) fun y : slice C.ds => (∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist a u b)) ∨
+      ∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist b u a)
+  | .rotation ξ => symmetryWorld K.Bearer (fun Λ : {Λ : Matrix (Idx n) (Idx n) ℝ // Λᵀ * C.pole.real.G * Λ = C.pole.real.G ∧ Λᵀ *ᵥ C.ds = C.ds ∧ Λᵀ *ᵥ ξ.1 = ξ.1} =>
+      (Λ.1ᵀ * C.pole.real.G * Λ.1, Λ.1ᵀ *ᵥ C.ds, Λ.1ᵀ *ᵥ ξ.1)) fun Λ =>
+      (∀ a b w u w₁ u', IsMode ξ.1 w (C.field.ev u) → IsMode ξ.1 (act Λ.1 w) (C.field.ev u') → IsMode ξ.1 w₁ (C.field.ev (C.field.BR.hist a u b)) →
+        IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))) ∨
+      ∀ a b w u w₁ u', IsMode ξ.1 w (C.field.ev u) → IsMode ξ.1 (act Λ.1 w) (C.field.ev u') → IsMode ξ.1 w₁ (C.field.ev (C.field.BR.hist b u a)) →
+        IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))
+  | .form ξ => recordedFormWorld K.model.Bearer (fun v w : polT C.pole.real.G⁻¹ C.ds ξ.1 => symB C.pole.real C.ds v w) fun a b w => (C.field.retBlock ξ.1 ξ.2).H.Ret a b w
+  | .contents ω => FieldFock.stateWorld K.Bearer ω.1.1.2 ω.1.2.φ (Fintype.equivFin (Fin 2))
+  | .returned ω => returnedStateWorld K.Bearer ω.1.1.1 ω.1.2.φ
+
+/-- the one world of the chain -/
+noncomputable def world : World := World.bundle K.Bearer (read C)
+
+theorem bearer : ∃ b : K.Bearer, ∀ a, a = b := (World.singleSubstrate_iff.1 K.single).1
+
+/-- **it satisfies the postulate** -/
+theorem single : (world C).SingleSubstrate := by
+  have hB := bearer (K := K)
+  refine World.bundle_single _ hB fun k => ?_
+  cases k with
+  | carrier => exact K.single
+  | source => exact C.S.law.single
+  | frames => exact C.S.single_frames
+  | scale => exact C.S.single_scale
+  | continuation =>
+    refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
+    have hd' : C.field.BR.hist x.1 x.2 i.1.1 = C.field.BR.hist y.1 y.2 i.1.1 := hd
+    show i.2 (C.field.BR.hist x.1 x.2 i.1.2) = i.2 (C.field.BR.hist y.1 y.2 i.1.2)
+    rw [← C.field.BR.junction x.1 i.1.1, ← C.field.BR.junction y.1 i.1.1, hd']
+  | positions => exact C.field.BR.single
+  | translations => exact symmetry_single hB C.field.nat_T
+  | rotation ξ => exact symmetry_single hB fun Λ => C.field.nat_rot ξ.1 ξ.2 Λ.1 Λ.2.1 Λ.2.2.1 Λ.2.2.2
+  | form ξ => exact C.clause.form ξ.1 ξ.2
+  | contents ω => exact ω.1.2.single
+  | returned ω =>
+    have h := vacuum_returned (ħ := ω.1.1.2) (B := ω.1.1.1) hB
+    rw [← ω.2] at h
+    exact h
+
+/-- the carrier of the chain, read in its world -/
+noncomputable def rawK : RawCarrier (world C) n where
+  C := K.C
+  Sec := K.Sec
+  emb := K.emb
+  Dist := K.Dist
+  chg := K.chg
+  V := K.V
+  F := K.F
+  F_cont := K.F_cont
+  F_null := K.F_null
+  F_ne := K.F_ne
+  F_grade := K.F_grade
+  resp := K.resp
+  Reg := K.Reg
+  Reg_open := K.Reg_open
+  Reg_cone := K.Reg_cone
+  zero_not_reg := K.zero_not_reg
+  resp_cont := K.resp_cont
+  part := World.bundlePart (read C) .carrier (Equiv.refl _)
+
+theorem rawK_carrier : (rawK C).carrier (single C) = K := rfl
+
+/-- **every chain is a chain over one world** -/
+noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK C) where
+  S := { Gbar := C.S.Gbar, E' := C.S.E', resp_diff := C.S.resp_diff, J := C.S.law.J, law := C.S.law.law, Gbar_reg := C.S.Gbar_reg, Gf := C.S.Gf
+         Gf_smooth := C.S.Gf_smooth, Gf_symm := C.S.Gf_symm, Gf_det := C.S.Gf_det, sec := C.S.sec, sections := C.S.sections, stable := C.S.stable
+         cont := C.S.cont, smooth := C.S.smooth
+         source := World.bundlePart (read C) .source (Equiv.refl _)
+         frames := World.bundlePart (read C) .frames (Equiv.refl _)
+         scale := World.bundlePart (read C) .scale (Equiv.refl _) }
+  comparison := C.comparison
+  an := C.an
+  pole := C.pole
+  ds := C.ds
+  ds_nc := C.ds_nc
+  field := { E := C.field.E, ev := C.field.ev, ev_inj := C.field.ev_inj, T := C.field.T, ev_T := C.field.ev_T, mode := C.field.mode, tt := C.field.tt
+             hist := C.field.BR.hist, start := C.field.BR.start, cont := C.field.BR.cont, lin := C.field.BR.lin, linC := C.field.linC
+             junction := World.bundlePart (read C) .continuation (Equiv.refl _)
+             positions := fun _ => World.bundlePart (read C) .positions (Equiv.refl _)
+             translations := World.bundlePart (read C) .translations (Equiv.refl _)
+             rotations := fun ξ hξ => World.bundlePart (read C) (.rotation ⟨ξ, hξ⟩) (Equiv.refl _)
+             real := C.field.real }
+  clause := { form := fun ξ hξ => World.bundlePart (read C) (.form ⟨ξ, hξ⟩) (Equiv.refl _), hist := fun ξ hξ t ht => additive_hist (C.clause.hist ξ hξ) ht }
+  unmarked := C.unmarked
+  ξ₀ := C.ξ₀
+  ξ₀_perp := C.ξ₀_perp
+  ξ₀_nc := C.ξ₀_nc
+
+/-- every represented vacuum is a state of the same world -/
+noncomputable def state {B : Matrix (Fin 2) (Fin 2) ℝ} {ħ : ℝ} (ω : FieldFock.FieldState K.model B ħ) (hω : ω.φ = FieldFock.gaussFn 1 ħ) :
+    RawState (world C) B ħ where
+  φ := ω.φ
+  state := ω.state
+  contents := World.bundlePart (read C) (.contents ⟨⟨(B, ħ), ω⟩, hω⟩) (Equiv.refl _)
+  returned := World.bundlePart (read C) (.returned ⟨⟨(B, ħ), ω⟩, hω⟩) (Equiv.refl _)
+
+end OneWorld
+
+/-- **There is a world that satisfies the postulate and a complete chain over it, with a nonzero response.** -/
+theorem one_chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural)
+    (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : QEG.PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) :
+    ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2), K.resp ≠ 0 ∧ Nonempty (OneChain W hW hODE hI hCN hGF hCF K) := by
+  obtain ⟨C⟩ := EH.chain_nonempty hI hCN hGF hCF hODE hFFT hU
+  exact ⟨OneWorld.world C, OneWorld.single C, OneWorld.rawK C, EH.resp_ne hU C, ⟨OneWorld.one C⟩⟩
+
+end QEG.PaperI
