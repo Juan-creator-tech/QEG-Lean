@@ -114,7 +114,7 @@ theorem ModeData.ofReturn (hH : Cited.HoelderLine)
     (F Finv : Matrix (Idx n) (Idx n) ℝ) (F_inv : Finv * F = 1) (σ : Idx n → ℝ)
     (σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1) (frame : Fᵀ * R.G * F = diagonal σ) (A B : Fin n)
     (hAB : A ≠ B)
-    (prim : UnmarkedBlock hODE !![σ (.inr A), 0; 0, σ (.inr B)])
+    (staged : StagedBlock hODE M.toCarrier !![σ (.inr A), 0; 0, σ (.inr B)])
     (s0 t0 : ℝ) (hds : ds = Finvᵀ *ᵥ kv s0 0) (hξ : ξ = Finvᵀ *ᵥ kv 0 t0)
     (BR : BlockReturn (EuclideanSpace ℝ (Fin 2)))
     (nat_R : ∀ a b θ w, BR.H.Ret a b (rotW θ w) = rotW θ (BR.H.Ret a b w))
@@ -142,7 +142,7 @@ theorem ModeData.ofReturn (hH : Cited.HoelderLine)
     A := A
     B := B
     hAB := hAB
-    prim := prim
+    staged := staged
     s0 := s0
     t0 := t0
     hds := hds

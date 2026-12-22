@@ -3,6 +3,7 @@ module
 public import QEG.PaperI.PrimitiveBlock
 public import QEG.PaperI.TensorPole
 public import QEG.PaperI.Return
+public import QEG.PaperI.StagedClosure
 
 /-!
 # Paper I: the history clause on the mode blocks and the Lorentzian signature, from the model
@@ -381,6 +382,45 @@ def UnmarkedBlock (hODE : Cited.ConstantCoefficientDimension) (η : Matrix (Fin 
     CompletelyReduced η E →
       (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩
 
+/-- Relabellings act trivially on block candidates: a candidate is a count of summands and a
+normalized symbol, both invariant structure. -/
+instance blockCandAction (G : Type*) [Group G] : MulAction G PoleContent.BlockCand where
+  smul _ p := p
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- **The block as the realization of the propagating operation on the stages of the carrier.** The
+propagating operation of the block, read on the stages (`StagedOperation`) with the pole-content
+grading, is realized at a stage `stg ≥ 1`, after the first change. Every complete reduction of the
+transverse tensors into `N` irreducible summands carrying the normalized simple pole is a candidate
+realized at that stage. -/
+structure StagedBlock (hODE : Cited.ConstantCoefficientDimension) (C : Carrier)
+    (η : Matrix (Fin 2) (Fin 2) ℝ) where
+  stg : ℕ
+  stg_pos : 1 ≤ stg
+  op : StagedOperation C PoleContent.BlockCand
+  op_gr : op.Gr = PoleContent.blockGrading hODE
+  red : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+    CompletelyReduced η E → op.realizedAt stg ⟨(N, PoleContent.simplePole), hN⟩
+
+/-- **The block is the primitive unmarked realization, derived.** By Theorem «Minimal physical
+closure», part (ii), on the stages (`StagedOperation.primitiveUnmarked_of_realized`): the first
+closed grade of the pole-content grading is `1` (`PoleContent.block_closed_iff`), the block is
+realized at a stage `≥ 1`, so each of its complete reductions is primitive unmarked. -/
+theorem StagedBlock.unmarked {hODE : Cited.ConstantCoefficientDimension} {C : Carrier}
+    {η : Matrix (Fin 2) (Fin 2) ℝ} (S : StagedBlock hODE C η) : UnmarkedBlock hODE η := by
+  classical
+  intro N hN E hE
+  have hr := S.red N hN E hE
+  have hne : ∃ j, 0 < j ∧ S.op.Gr.closed j := ⟨1, one_pos, by
+    rw [S.op_gr]; exact (PoleContent.block_closed_iff hODE 1).mpr le_rfl⟩
+  have h1 : Nat.find hne = 1 := by
+    apply le_antisymm
+    · exact Nat.find_min' hne ⟨one_pos, by rw [S.op_gr]; exact (PoleContent.block_closed_iff hODE 1).mpr le_rfl⟩
+    · exact (Nat.find_spec hne).1
+  have := S.op.primitiveUnmarked_of_realized hne (h1 ▸ S.stg_pos) hr
+  rwa [S.op_gr] at this
+
 /-- A line is irreducible: its subspaces are `⊥` and itself. -/
 theorem line_irreducible (v : Matrix (Fin 2) (Fin 2) ℝ) (U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ))
     (hU : U ≤ ℝ ∙ v) : U = ⊥ ∨ U = ℝ ∙ v := by
@@ -483,11 +523,10 @@ structure ModeData (ds ξ : Idx n → ℝ) where
   A : Fin n
   B : Fin n
   hAB : A ≠ B
-  /-- Theorem «Minimal spectral closure» read on the mode block (Definition «Pole content»): every
-  complete reduction of the traceless symmetric tensors of the transverse plane (comparison
-  `η = diag(σ_A, σ_B)`) into `N` irreducible summands under the stabilizer, carrying the normalized
-  simple pole of the block, is a primitive unmarked candidate of the pole-content grading. -/
-  prim : UnmarkedBlock hODE !![σ (.inr A), 0; 0, σ (.inr B)]
+  /-- The mode block is the realization of its propagating operation on the stages of the carrier
+  (Definition «Pole content», with the transverse comparison `η = diag(σ_A, σ_B)`); that it is primitive
+  unmarked is derived (`StagedBlock.unmarked`). -/
+  staged : StagedBlock hODE M.toCarrier !![σ (.inr A), 0; 0, σ (.inr B)]
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
@@ -522,7 +561,7 @@ theorem σ_AB : md.σ (.inr md.A) = md.σ (.inr md.B) := by
     rcases md.σ_sign (.inr md.A) with h1 | h1 <;> rw [h1] <;> norm_num
   have hred := indefinite_complete_reduction (md.σ (.inr md.A)) hs
   rw [← hopp] at hred
-  have := PoleContent.block_minimal_closure hODE (md.prim 2 two_pos _ hred)
+  have := PoleContent.block_minimal_closure hODE (md.staged.unmarked 2 two_pos _ hred)
   exact absurd this.1 (by decide)
 
 theorem a_eq : R.Gb ds ds = md.σ (.inl 0) * md.s0 ^ 2 := by
