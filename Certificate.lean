@@ -4027,3 +4027,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldFock.FieldState.is_fock
 #print axioms QEG.PaperI.FieldFock.FieldState.T_inv
 #print axioms QEG.PaperI.FlatRealization.no_cosmological_term_flat
+#print axioms QEG.PaperI.ResponseLaw.unforced
+#print axioms QEG.PaperI.FlatRealization.stat
+#print axioms QEG.PaperI.positions_transitive
+#print axioms QEG.PaperI.recorded_form_preserved
+#print axioms QEG.PaperI.character_connected

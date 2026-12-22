@@ -10,7 +10,7 @@ public import QEG.PaperI.PaperIMaster
 `HistoryRealization` carries the mode data of every transverse block as a field. Here the
 realization is built instead from the history return of each block (`ReturnData`: the sign frame of
 the block, its primitive pole content, and the history return `R_{[a,b]}`, natural under the
-transverse rotations, preserving the recorded block form, with a returned datum whose orbit solves
+transverse rotations up to the orientation of the history, with the block form recorded and a returned datum whose orbit solves
 the block equation in some normalization of the additive coordinate). The mode data are then
 obtained from the return (`ModeData.ofReturn`: the generator of the return, by Hölder's theorem and
 the finite-dimensional one-parameter theorem), and the master theorems hold on the realization so
@@ -45,13 +45,17 @@ structure ReturnData (ds ξ : Idx n → ℝ) where
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
   hξ : ξ = Finvᵀ *ᵥ kv 0 t0
-  BR : BlockReturn (EuclideanSpace ℝ (Fin 2))
-  nat_R : ∀ a b θ w, BR.H.Ret a b (rotW θ w) = rotW θ (BR.H.Ret a b w)
-  pres_R : ∀ a b v w, R.blockB Finv A B s0 0 (BR.H.Ret a b v) (BR.H.Ret a b w) =
-    R.blockB Finv A B s0 0 v w
+  BR : BlockReturn M.Bearer (EuclideanSpace ℝ (Fin 2))
+  /-- Primitive congruence applied to the evolution: the return is natural under the transverse rotations, up
+  to the orientation of the history, which is unmarked. -/
+  nat_R : ∀ θ, (∀ a b w, BR.H.Ret a b (rotW θ w) = rotW θ (BR.H.Ret a b w)) ∨
+    ∀ a b w, BR.H.Ret a b (rotW θ w) = rotW θ (BR.H.Ret b a w)
+  /-- The postulate for the recorded inertia form of the block. -/
+  single_form : (recordedFormWorld M.Bearer (fun v w => R.blockB Finv A B s0 0 v w)
+    fun a b w => BR.H.Ret a b w).SingleSubstrate
   hhist : ∀ (t : ℝ ≃o ℝ) (Gen : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)),
     (∀ a b w, BR.H.Ret a b w = NormedSpace.exp ((t b - t a) • Gen) w) →
-    ∃ κ : ℝ, ∃ u₀, u₀ ≠ 0 ∧
+    ∃ κ : ℝ, 0 < κ ∧ ∃ u₀, u₀ ≠ 0 ∧
       R.IsBlockHistory Finv A B s0 t0 fun s => NormedSpace.exp (s • (κ • Gen)) u₀
 
 variable {R}
@@ -61,7 +65,7 @@ noncomputable def ReturnData.toMode (hH : Cited.HoelderLine)
     (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) {ds ξ : Idx n → ℝ}
     (rd : R.ReturnData ds ξ) : R.ModeData ds ξ :=
   (PrimitiveRealization.ModeData.ofReturn R hH hO rd.F rd.Finv rd.F_inv rd.σ rd.σ_sign rd.frame rd.A rd.B rd.hAB
-    rd.pair rd.unmarked rd.s0 rd.t0 rd.hds rd.hξ rd.BR rd.nat_R rd.pres_R rd.hhist).choose
+    rd.pair rd.unmarked rd.s0 rd.t0 rd.hds rd.hξ rd.BR rd.nat_R rd.single_form rd.hhist).choose
 
 end PrimitiveRealization
 

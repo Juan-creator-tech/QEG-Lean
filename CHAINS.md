@@ -394,8 +394,19 @@ structures is conditional on them.
 |---|---|---|---|
 | `ModeData.unmarked`, `ReturnData.unmarked` (`UnmarkedBlock`), for `n = 2` | premise of Theorem «Minimal spectral closure»: «an unmarked primitive propagating block» | The block has no datum besides those of the generated class (`Graded.PrimitiveUnmarked`) | `block_minimal_closure`, `ModeData.σ_AB` |
 | `ModeData.pair`, `ReturnData.pair`, for `n ≥ 3` | none | Choice of a plane with equal signs, which exists (`exists_equal_sign_pair`) | `ModeData.σ_AB` |
+| `FlatRealization.law`, `SectionRealization.law` (`ResponseLaw`) | (b), selector clause, l. 1640 (iii) | The response equals minus a source covector not determined by `G`, and no source mark is recorded (`sourceWorld`): the text applies the clause in one sentence, and the field is that sentence | `ResponseLaw.unforced`, `FlatRealization.stat` |
 | `FieldState.inv` | (e): the returns return the state | Invariance of the generating functional | `FieldState.T_inv`, `FieldState.ℓ_inv` |
 | `FieldState.single` | (a): the postulate for the contents of the state (`stateWorld`) | No truncated correlations and no occupation, l. 4534-4539: the text applies the principle in one sentence, and the field is that sentence | `FieldState.quasiFree`, `FieldState.is_vacuum`, `FieldState.is_fock` |
-| `ReturnData` (`BR`, `nat_R`, `pres_R`, `hhist`), `TTReturnData` (`BR`, `pres`, `nat_R`, `hhist`) | (e), the history clause on a transverse 2-plane of each block (the whole block for `n = 2`; the text has it on `W_ξ`) and on the TT block | The return of the block: composite law, naturality (for the TT block, up to the unmarked orientation), the recorded form or block preserved, returned orbits are histories | `ModeData`, `TTModeData` (generator, `±1` character and its continuity derived), `paperI_master_return` |
+| `BlockReturn.start`, `BlockReturn.junction` | (e): «the datum is the recorded datum of the same bearer, not a replacement» (l. 622-627) | The history continued from a junction is the same history | `BlockReturn.H` with the composite law and `R_{[a,a]} = 1` (`HistoryReturn.ofHistories`) |
+| `BlockReturn.single` | (b), (f): the postulate for the positions of the history (`positionWorld`), «no clock, source or boundary mark» (l. 629-634) | One sentence of the text | `positions_transitive`; with `HistoryReturn.preserving`, `one_parameter_group`, `exists_generator` |
+| `BlockReturn.cont`, `BlockReturn.lin` | `R_resp` (l. 638-642); `R_{[a,b]} ∈ GL(W)` (l. 620) | Regularity and linearity of the return | the same |
+| `ReturnData.nat_R`, `TTReturnData.nat_R` | (b), (e): naturality up to the unmarked orientation (l. 683-686) | One sentence of the text | exact commutation: `generator_sign`, `character_continuous`, `character_connected` |
+| `ReturnData.single_form` | (e): the postulate for the recorded inertia form (`recordedFormWorld`, l. 686-688, 2592-2593) | One sentence of the text | `recorded_form_preserved` |
+| `ReturnData.hhist` | one returned datum is a history (l. 2584-2585) | The history equation holds for its orbit in one normalization `κ > 0` of the coordinate | `ModeData.ofReturn`, `paperI_master_return` |
+| `TTReturnData.pres`, `TTReturnData.hhist` (for every datum of the block) | derived in the text (l. 2613-2618, 3001-3008), **not yet derived in Lean** | The return preserves the TT block and all its orbits are histories | `TTModeData` |
 | `PrimitiveRealization.block_prim` | premise of Theorem «Minimal spectral closure» | The scalar symbol is primitive unmarked: no datum besides those of the generated class | `degree_two` |
+
+The return is read on a transverse 2-plane of each block (the whole block for `n = 2`) and on the TT block; the
+text obtains it on `W_ξ` from the return of the field block and its translations (l. 2667-2674), which is not
+formalized. `SectionRealization.pullDiff` and `flow` are also fields that the text derives (l. 1687-1696).
 

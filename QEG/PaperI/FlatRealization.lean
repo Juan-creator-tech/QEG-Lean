@@ -3,6 +3,7 @@ module
 public import QEG.PaperI.ONaturality
 public import QEG.PaperI.HessianNatural
 public import QEG.PaperI.GenMetric
+public import QEG.PaperI.ResponseLaw
 
 /-!
 # Paper I: the flat realization of the carrier model and the tensor pole from the model
@@ -178,8 +179,9 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   /-- The retained response is differentiable at the carrier (`R_reg` at second order). -/
   E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ
   resp_diff : HasFDerivAt M.resp E' Gbar
-  /-- The unmarked carrier is stationary. -/
-  stat : M.resp Gbar = 0
+  /-- No source is recorded: the law of the unforced regime holds at the carrier (Lemma «Configuration
+  space», (iii)); that `Ḡ` is stationary is the theorem `stat`. -/
+  law : ResponseLaw M Gbar
   /-- The unmarked carrier is a regular configuration (`R_resp` applies at it). -/
   Gbar_reg : Gbar ∈ M.Reg
   /-- The constant carrier comparison of `Ḡ` in flat carrier coordinates: any nondegenerate
@@ -207,6 +209,9 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
 namespace FlatRealization
 
 variable {M : CarrierModel} (R : FlatRealization M n)
+
+/-- **The unmarked carrier is stationary**, from the unforced law. -/
+theorem stat : M.resp R.Gbar = 0 := R.law.unforced
 
 include R in
 /-- **Lemma «Configuration space», (ii): every relabelling of the unmarked carrier is a primitive

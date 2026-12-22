@@ -41,8 +41,9 @@ structure SectionRealization (M : CarrierModel) (n : ℕ) where
   E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ
   /-- `R_reg` at second order. -/
   resp_diff : HasFDerivAt M.resp E' Gbar
-  /-- The carrier is stationary. -/
-  stat : M.resp Gbar = 0
+  /-- No source is recorded: the law of the unforced regime holds at the carrier (Lemma «Configuration
+  space», (iii)); that `Ḡ` is stationary is the theorem `stat`. -/
+  law : ResponseLaw M Gbar
   /-- `R_resp` applies at the carrier. -/
   Gbar_reg : Gbar ∈ M.Reg
   /-- Lemma «Configuration space», (i): the carrier is the section `x ↦ G_x`. -/
@@ -121,7 +122,7 @@ noncomputable def toFlat : FlatRealization M n where
   Gbar := S.Gbar
   E' := S.E'
   resp_diff := S.resp_diff
-  stat := S.stat
+  law := S.law
   Gbar_reg := S.Gbar_reg
   G := C.G₀
   G_symm := C.G₀_symm

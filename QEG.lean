@@ -409,6 +409,7 @@ public import QEG.PaperI.OrbitAction
 public import QEG.PaperI.Matching
 public import QEG.PaperI.OscillatorSpectrum
 public import QEG.PaperI.HelicitySpectrum
+public import QEG.PaperI.ReturnGenerator
 public import QEG.PaperI.ReturnToMode
 public import QEG.PaperI.ReturnToTT
 public import QEG.PaperI.BlockPersistence
@@ -459,6 +460,7 @@ public import QEG.PaperI.HannComposite
 public import QEG.PaperI.ONaturality
 public import QEG.PaperI.GenMetric
 public import QEG.PaperI.HessianNatural
+public import QEG.PaperI.ResponseLaw
 public import QEG.PaperI.FlatRealization
 public import QEG.PaperI.DiffeoPullback
 public import QEG.PaperI.SectionRealization
