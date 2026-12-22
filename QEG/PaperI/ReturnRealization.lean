@@ -39,7 +39,8 @@ structure ReturnData (ds ξ : Idx n → ℝ) where
   A : Fin n
   B : Fin n
   hAB : A ≠ B
-  staged : StagedBlock hODE M.toCarrier !![σ (.inr A), 0; 0, σ (.inr B)]
+  pair : 3 ≤ n → σ (.inr A) = σ (.inr B)
+  unmarked : n = 2 → UnmarkedBlock hODE !![σ (.inr A), 0; 0, σ (.inr B)]
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
@@ -60,7 +61,7 @@ noncomputable def ReturnData.toMode (hH : Cited.HoelderLine)
     (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) {ds ξ : Idx n → ℝ}
     (rd : R.ReturnData ds ξ) : R.ModeData ds ξ :=
   (PrimitiveRealization.ModeData.ofReturn R hH hO rd.F rd.Finv rd.F_inv rd.σ rd.σ_sign rd.frame rd.A rd.B rd.hAB
-    rd.staged rd.s0 rd.t0 rd.hds rd.hξ rd.BR rd.nat_R rd.pres_R rd.hhist).choose
+    rd.pair rd.unmarked rd.s0 rd.t0 rd.hds rd.hξ rd.BR rd.nat_R rd.pres_R rd.hhist).choose
 
 end PrimitiveRealization
 

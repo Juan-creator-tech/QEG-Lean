@@ -69,20 +69,42 @@ theorem history_dim (hODE : Cited.ConstantCoefficientDimension) (Φ : ℝ[X]) (h
 /-- The nonzero symbols. -/
 abbrev Sym : Type := {Φ : ℝ[X] // Φ ≠ 0}
 
-/-- **The pole-content grading on all symbols.** Level `j` is closed when some symbol of degree `j`
-carries a nontrivial history; a symbol carries free coordinates over level `j` when it carries
-`2j + 1` independent histories, more than the `2j` data of any level-`j` realization. -/
+/-- The number of independent histories of a symbol: the dimension of its space of histories. -/
+noncomputable def histDim (Φ : ℝ[X]) : ℕ :=
+  Module.finrank ℝ (Submodule.span ℝ {u : ℝ → ℝ | IsHist Φ u})
+
+/-- **A zero of multiplicity counted `k` times gives `2k` data**: a symbol of degree `k` has a
+`2k`-dimensional space of histories. -/
+theorem histDim_eq (hODE : Cited.ConstantCoefficientDimension) (Φ : Sym) :
+    histDim Φ.1 = 2 * Φ.1.natDegree := by
+  obtain ⟨B, hB, hsol⟩ := history_dim hODE Φ.1 Φ.2
+  have : {u : ℝ → ℝ | IsHist Φ.1 u} = (Submodule.span ℝ (Set.range B) : Set (ℝ → ℝ)) :=
+    Set.ext fun u => hsol u
+  rw [histDim, this, Submodule.span_eq, finrank_span_eq_card hB, Fintype.card_fin]
+
+/-- A symbol without zeros has no nonzero history. -/
+theorem no_hist_of_degree_zero (hODE : Cited.ConstantCoefficientDimension) {Φ : Sym}
+    (h0 : Φ.1.natDegree = 0) {u : ℝ → ℝ} (hh : IsHist Φ.1 u) : u = 0 := by
+  obtain ⟨B, -, hsol⟩ := history_dim hODE Φ.1 Φ.2
+  have hmem := (hsol u).mp hh
+  have hempty : Set.range B = ∅ := by
+    rw [Set.range_eq_empty_iff, h0]; exact Fin.isEmpty'
+  rwa [hempty, Submodule.span_empty, Submodule.mem_bot] at hmem
+
+/-- **The pole-content grading on all symbols.** The coordinates of the response are its independent
+histories. The generated class of the propagating operation requires one nontrivial homogeneous
+history; «one simple pole pair is a faithful nontrivial realization of the generated terms» (l. 2204):
+two coordinates. -/
 noncomputable def genGrading (hODE : Cited.ConstantCoefficientDimension) : Graded Sym where
   gr Φ := Φ.1.natDegree
-  closed j := ∃ Φ : Sym, Φ.1.natDegree = j ∧ ∃ u, u ≠ 0 ∧ IsHist Φ.1 u
-  freeOver Φ j := ∃ B : Fin (2 * j + 1) → ℝ → ℝ, LinearIndependent ℝ B ∧ ∀ i, IsHist Φ.1 (B i)
-  factor j k _ hjk Φ hΦ := by
-    obtain ⟨B, hB, hsol⟩ := history_dim hODE Φ.1 Φ.2
-    have hle : 2 * j + 1 ≤ 2 * Φ.1.natDegree := by
-      have h' : Φ.1.natDegree = k := hΦ
-      omega
-    refine ⟨fun i => B (Fin.castLE hle i), hB.comp _ (Fin.castLE_injective hle), fun i => ?_⟩
-    exact (hsol _).mpr (Submodule.subset_span ⟨_, rfl⟩)
+  coords Φ := histDim Φ.1
+  gen := 2
+  realizes Φ := ∃ u, u ≠ 0 ∧ IsHist Φ.1 u
+  gen_le Φ := by
+    rintro ⟨u, hu, hh⟩
+    have : Φ.1.natDegree ≠ 0 := fun h0 => hu (no_hist_of_degree_zero hODE h0 hh)
+    change 2 ≤ histDim Φ.1; rw [histDim_eq hODE]; omega
+  factor a b _ h := by rw [histDim_eq hODE, histDim_eq hODE]; omega
 
 /-- **Level `j` is closed exactly when `j ≥ 1`.** -/
 theorem gen_closed_iff (hODE : Cited.ConstantCoefficientDimension) (j : ℕ) :
@@ -91,7 +113,7 @@ theorem gen_closed_iff (hODE : Cited.ConstantCoefficientDimension) (j : ℕ) :
   · rintro ⟨Φ, hdeg, u, hu, hh⟩
     by_contra hj
     obtain ⟨B, -, hsol⟩ := history_dim hODE Φ.1 Φ.2
-    have h0 : 2 * Φ.1.natDegree = 0 := by omega
+    have h0 : 2 * Φ.1.natDegree = 0 := by change Φ.1.natDegree = j at hdeg; omega
     have hmem := (hsol u).mp hh
     have hempty : Set.range B = ∅ := by
       rw [Set.range_eq_empty_iff]
@@ -208,19 +230,21 @@ theorem block_history_dim (hODE : Cited.ConstantCoefficientDimension) (p : Block
     exact (hsol 0).mpr (Submodule.zero_mem _)
 
 /-- **The pole-content grading on completely reduced blocks.** The grade of `N` summands with a
-symbol of degree `k` is `N k`; a block carries free coordinates over level `j` when it carries
-`2j + 1` independent histories, more than the `2j` data of any level-`j` realization. -/
+symbol of degree `k` is `N k`; the coordinates are the independent histories, those of `Φ` in each
+summand. The generated class requires one nontrivial homogeneous history. -/
 noncomputable def blockGrading (hODE : Cited.ConstantCoefficientDimension) : Graded BlockCand where
   gr p := p.1.1 * p.1.2.1.natDegree
-  closed j := ∃ p : BlockCand, p.1.1 * p.1.2.1.natDegree = j ∧ ∃ u, u ≠ 0 ∧ IsBlockHist p u
-  freeOver p j := ∃ B : Fin (2 * j + 1) → (Fin p.1.1 → ℝ → ℝ), LinearIndependent ℝ B ∧
-    ∀ i, IsBlockHist p (B i)
-  factor j k _ hjk p hp := by
-    obtain ⟨B, hB, hsol⟩ := block_history_dim hODE p
-    have hle : 2 * j + 1 ≤ 2 * (p.1.1 * p.1.2.1.natDegree) := by
-      have h' : p.1.1 * p.1.2.1.natDegree = k := hp
-      omega
-    exact ⟨fun i => B (Fin.castLE hle i), hB.comp _ (Fin.castLE_injective hle), fun i => hsol _⟩
+  coords p := p.1.1 * histDim p.1.2.1
+  gen := 2
+  realizes p := ∃ u, u ≠ 0 ∧ IsBlockHist p u
+  gen_le p := by
+    rintro ⟨u, hu, hh⟩
+    have h0 : p.1.2.1.natDegree ≠ 0 := fun h0 =>
+      hu (funext fun i => no_hist_of_degree_zero hODE h0 (hh i))
+    have := Nat.mul_le_mul p.2 (show 2 ≤ 2 * p.1.2.1.natDegree by omega)
+    rw [histDim_eq hODE]; simpa using this
+  factor a b _ h := by
+    rw [histDim_eq hODE, histDim_eq hODE, Nat.mul_left_comm, Nat.mul_left_comm a.1.1]; exact Nat.mul_lt_mul_of_pos_left h two_pos
 
 /-- **Level `j` of the block grading is closed exactly when `j ≥ 1`.** -/
 theorem block_closed_iff (hODE : Cited.ConstantCoefficientDimension) (j : ℕ) :
@@ -229,7 +253,7 @@ theorem block_closed_iff (hODE : Cited.ConstantCoefficientDimension) (j : ℕ) :
   · rintro ⟨p, hdeg, u, hu, hh⟩
     by_contra hj
     have hk : p.1.2.1.natDegree = 0 := by
-      have : p.1.1 * p.1.2.1.natDegree = 0 := by omega
+      have : p.1.1 * p.1.2.1.natDegree = 0 := by change p.1.1 * p.1.2.1.natDegree = j at hdeg; omega
       rcases Nat.mul_eq_zero.mp this with h | h
       · exact absurd h p.2.ne'
       · exact h
@@ -243,7 +267,7 @@ theorem block_closed_iff (hODE : Cited.ConstantCoefficientDimension) (j : ℕ) :
     exact hmem
   · intro hj
     obtain ⟨Φ, hΦ, u, hu, hh⟩ := (gen_closed_iff hODE j).mpr hj
-    refine ⟨⟨(1, Φ), one_pos⟩, by simpa using hΦ, fun _ => u, fun h => hu (congrFun h 0),
+    refine ⟨⟨(1, Φ), one_pos⟩, (one_mul _).trans hΦ, fun _ => u, fun h => hu (congrFun h 0),
       fun _ => hh⟩
 
 /-- **Theorem «Minimal spectral closure», on blocks.** A primitive unmarked completely reduced block

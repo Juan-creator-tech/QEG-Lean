@@ -232,7 +232,7 @@ theorem field_vacuum_energy {ι : Type} [Fintype ι] [DecidableEq ι]
     (c : ℝ) (hc : c ≠ 0) (f : ι → SData) (hf : LinearIndependent ℝ f)
     (hΩu : IsUnit (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))) {ħ : ℝ}
     (hħ : 0 < ħ)
-    {C : Carrier} (ω : FieldFock.FieldState C (CFC.sqrt (energyGram c f) *
+    {M : CarrierModel} (ω : FieldFock.FieldState M (CFC.sqrt (energyGram c f) *
       (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
         CFC.sqrt (energyGram c f)) ħ) :
     (energyGram c f).PosDef ∧ ω.ℓ = 0 ∧ ω.T = 1 := by
@@ -291,7 +291,7 @@ theorem field_vacuum_flow {ι : Type} [Fintype ι] [DecidableEq ι]
       ∑ k, Am k j • (f k).1)
     (hΩu : IsUnit (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))) {ħ : ℝ}
     (hħ : 0 < ħ)
-    {C : Carrier} (ω : FieldFock.FieldState C (CFC.sqrt ((2 : ℝ) • energyGram c f) *
+    {M : CarrierModel} (ω : FieldFock.FieldState M (CFC.sqrt ((2 : ℝ) • energyGram c f) *
       (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
         CFC.sqrt ((2 : ℝ) • energyGram c f)) ħ) :
     CFC.sqrt ((2 : ℝ) • energyGram c f) * Am * (CFC.sqrt ((2 : ℝ) • energyGram c f))⁻¹ =

@@ -155,38 +155,53 @@ theorem rigid_admissible (gr : A → ℕ) {r : ℕ} (hr : Rigid G (gr ⁻¹' {r}
     ¬ CarriesCoupling G (gr ⁻¹' {r}) :=
   rigid_no_coupling G hr
 
-/-- A graded candidate space with Φ-closed levels and the factor property: every candidate of a
-grade `k` above a closed grade `j` is a closed grade-`j` subresponse together with freely
-specifiable response coordinates. -/
+/-- **A primitive operation `Φ` with a canonical grading that has the factor property** (Definition
+«Φ-generated closure, candidate moduli and canonical grading»). `coords a` is the number of
+independent coordinates of the response of the candidate `a`, and `gen` the number of those that are
+terms of the generated class `𝔊_Φ(𝔇)`. -/
 structure Graded (A : Type*) where
   gr : A → ℕ
-  /-- Level `j` realizes the complete generated class faithfully. -/
-  closed : ℕ → Prop
-  /-- The candidate `a` is a grade-`j` subresponse together with freely specifiable coordinates. -/
-  freeOver : A → ℕ → Prop
-  /-- The factor property. -/
-  factor : ∀ j k, 0 < j → j < k → ∀ a, gr a = k → freeOver a j
+  coords : A → ℕ
+  gen : ℕ
+  /-- The candidate realizes the whole generated class faithfully. -/
+  realizes : A → Prop
+  /-- A faithful realization contains every term of the generated class. -/
+  gen_le : ∀ a, realizes a → gen ≤ coords a
+  /-- The factor property: a candidate contains one of every lower grade, and the passage to the whole
+  candidate adds freely specifiable coordinates of the response. -/
+  factor : ∀ a b, 0 < gr b → gr b < gr a → coords b < coords a
 
-/-- A realization is *primitive unmarked* when it realizes the complete generated class (its
-grade is closed) and carries no unrecorded response coordinate: it is not a closed lower
-subresponse together with freely specifiable coordinates (Proposition «Consequences», (b), (f)). -/
+/-- The level `𝔉_j` is *`Φ`-closed*: the whole generated class is realized faithfully at grade `j`. -/
+def Graded.closed {A : Type*} (C : Graded A) (j : ℕ) : Prop := ∃ a, C.gr a = j ∧ C.realizes a
+
+/-- A realization is *primitive unmarked* when its complete data are the stage data together with those of
+the generated class, with no supplied datum: it realizes the generated class and has no coordinate
+besides its terms. -/
 def Graded.PrimitiveUnmarked {A : Type*} (C : Graded A) (a : A) : Prop :=
-  C.closed (C.gr a) ∧ 0 < C.gr a ∧ ∀ j, 0 < j → j < C.gr a → C.closed j → ¬ C.freeOver a j
+  C.realizes a ∧ 0 < C.gr a ∧ C.coords a = C.gen
+
+/-- **Coordinates above a closed grade are supplied data.** If a level `0 < j < gr a` is closed, `a` has
+coordinates that are not terms of the generated class: the grade-`j` subresponse already realizes the
+whole class, and the passage to `a` adds coordinates. -/
+theorem Graded.supplied {A : Type*} (C : Graded A) {j : ℕ} (hj : 0 < j) (hcl : C.closed j) {a : A}
+    (hlt : j < C.gr a) : C.gen < C.coords a := by
+  obtain ⟨b, rfl, hb⟩ := hcl
+  exact (C.gen_le b hb).trans_lt (C.factor a b hj hlt)
 
 open Classical in
 /-- **Theorem «Minimal physical closure», part (ii).** The primitive unmarked realization is at the
-first nontrivial closed grade `j_*`. -/
+first nontrivial closed grade `j_*`. Below `j_*` the generated class is not realized; above `j_*` the
+added coordinates are supplied data (`Graded.supplied`), which a primitive unmarked realization does
+not have. -/
 theorem first_closed_level {A : Type*} (C : Graded A) (hne : ∃ j, 0 < j ∧ C.closed j)
     {a : A} (ha : C.PrimitiveUnmarked a) :
     C.gr a = Nat.find (p := fun j => 0 < j ∧ C.closed j) hne := by
-  classical
-  set j := Nat.find (p := fun j => 0 < j ∧ C.closed j) hne
-  have hj : 0 < j ∧ C.closed j := Nat.find_spec (p := fun j => 0 < j ∧ C.closed j) hne
+  obtain ⟨hj, hcl⟩ := Nat.find_spec (p := fun j => 0 < j ∧ C.closed j) hne
   apply le_antisymm
   · by_contra hlt
     push Not at hlt
-    exact ha.2.2 j hj.1 hlt hj.2 (C.factor j _ hj.1 hlt a rfl)
-  · exact Nat.find_min' (p := fun j => 0 < j ∧ C.closed j) hne ⟨ha.2.1, ha.1⟩
+    exact absurd ha.2.2 (C.supplied hj hcl hlt).ne'
+  · exact Nat.find_min' (p := fun j => 0 < j ∧ C.closed j) hne ⟨ha.2.1, a, rfl, ha.1⟩
 
 open Classical in
 /-- **Simultaneously generated data are never discarded.** If a component produced in the same

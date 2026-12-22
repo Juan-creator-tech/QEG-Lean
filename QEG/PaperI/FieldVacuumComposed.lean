@@ -1,7 +1,7 @@
 module
 
 public import QEG.PaperI.FieldVacuum
-public import QEG.PaperI.StagedClosure
+public import QEG.PaperI.Model
 
 /-!
 # Paper I, Proposition «The represented field state is the Fock vacuum», composed
@@ -16,7 +16,7 @@ holds exactly when `T − 1 ≥ 0`. Return invariance of the state makes `T` com
 occupation above the vacuum is `tr(|B| N) ≥ 0`, zero exactly for `N = 0`. The represented state
 of the block (`FieldState`, read once from clauses (a)/(f) and the reflexive clause) has no
 linear term (`FieldState.ℓ_eq_zero`, derived from `ker B = 0`), and is the Fock vacuum `T = 1`
-(`FieldState.is_vacuum`, with the occupation excluded by the staged reading of the clauses).
+(`FieldState.is_vacuum`, with the occupation excluded by the postulate).
 -/
 
 @[expose] public section
@@ -92,88 +92,138 @@ def Cited.QuasiFreePurity : Prop :=
     J * J = -1 → Jᵀ * J = 1 → Tᵀ = T → Commute T J → QuasiFreeState J T ħ →
       (PureWeylState J ħ (gaussFn T ħ) ↔ T = 1)
 
-/-- **The occupation candidates of the field block**: the occupations `N ≥ 0` commuting with the
-generator, the quasi-free invariant states `T = 1 + 2N` of the block (`invariant_state_occupation`). -/
-abbrev OccCand (B : Matrix n n ℝ) : Type := {N : Matrix n n ℝ // N.PosSemidef ∧ Commute N B}
+/-- The generating functional is the exponential of a polynomial of degree two, with linear term `ℓ` and
+covariance `T`: the state is quasi-free. -/
+def QuasiFreeForm (ħ : ℝ) (φ : (n → ℝ) → ℂ) (ℓ : n → ℝ) (T : Matrix n n ℝ) : Prop :=
+  Tᵀ = T ∧ ∀ x, φ x = Complex.exp (Complex.I * ((ℓ ⬝ᵥ x : ℝ) : ℂ)) * gaussFn T ħ x
 
-/-- Relabellings act trivially on occupation candidates (an occupation is a datum of the block's
-own modes). -/
-instance occCandAction (G : Type*) [Group G] (B : Matrix n n ℝ) : MulAction G (OccCand B) where
-  smul _ p := p
-  one_smul _ := rfl
-  mul_smul _ _ _ := rfl
+open Classical in
+/-- The covariance of a state (`1` if the state is not quasi-free). -/
+noncomputable def covariance (ħ : ℝ) (φ : (n → ℝ) → ℂ) : Matrix n n ℝ :=
+  if h : ∃ ℓ T, QuasiFreeForm ħ φ ℓ T then h.choose_spec.choose else 1
 
-/-- **The content grading of the state.** The grade counts the independent data of the state: the
-vacuum `N = 0`, built from the recorded data `(𝒵, Ω, R(t), J, ħ)` alone, has grade `1`, and an
-occupation adds its `rank N` independent occupation numbers, grade `1 + rank N`. The grading, its closed levels and
-`freeOver` are definitions of this file. Every positive level
-realizes the Weyl relations of the block, so every positive grade is closed. The factor property
-holds: a candidate above grade `j` carries occupation numbers beyond the first `j − 1`, freely
-specifiable coordinates of the state. -/
-noncomputable def occGrading (B : Matrix n n ℝ) : QEG.PaperI.Graded (OccCand B) where
-  gr N := 1 + N.1.rank
-  closed j := 1 ≤ j
-  freeOver N j := j < 1 + N.1.rank
-  factor _ _ _ hjk _ hN := hN ▸ hjk
+open Classical in
+/-- The linear datum of a state (`0` if the state is not quasi-free). -/
+noncomputable def linearDatum (ħ : ℝ) (φ : (n → ℝ) → ℂ) : n → ℝ :=
+  if h : ∃ ℓ T, QuasiFreeForm ħ φ ℓ T then h.choose else 0
 
-theorem rank_eq_zero {N : Matrix n n ℝ} (h : N.rank = 0) : N = 0 := by
-  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
-  have : Matrix.toLin' N = 0 := h
-  exact Matrix.toLin'.injective (by rw [this, map_zero])
+open Classical in
+/-- The two presentations of the state of the block, both with the recorded data `(𝒵, Ω, R(t), J, ħ)` of the
+block and nothing else: the represented state, and the state that these data generate. They have one
+description. The quantities are the two contents that an alternative to the Fock vacuum carries: truncated
+correlations, in the case that is not quasi-free, and occupation numbers `N = (T − 1)/2`. The generated
+state has neither. -/
+noncomputable def stateWorld (Bearer : Type) (ħ : ℝ) (φ : (n → ℝ) → ℂ) (e : n ≃ Fin (Fintype.card n)) :
+    QEG.PaperI.World where
+  B := Bearer
+  ι := Option (Fin (Fintype.card n) × Fin (Fintype.card n))
+  X _ := Bool
+  D _ := Unit
+  desc _ _ := ()
+  O
+    | none, represented => if represented ∧ ¬ ∃ ℓ T, QuasiFreeForm ħ φ ℓ T then 1 else 0
+    | some i, represented =>
+      if represented then ((1 / 2 : ℝ) • (covariance ħ φ - 1)) (e.symm i.1) (e.symm i.2) else 0
 
-/-- **The state as the realization of the represented-state operation on the stages of the
-carrier**: the operation is read on the stages with the content grading, and the occupations of
-the state are realized at a stage `stg ≥ 1`. -/
-structure StagedOccupation (C : QEG.PaperI.Carrier) (B : Matrix n n ℝ) where
-  stg : ℕ
-  stg_pos : 1 ≤ stg
-  op : QEG.PaperI.StagedOperation C (OccCand B)
-  op_gr : op.Gr = occGrading B
-
-/-- **The occupation of the state vanishes**, from the staged reading of the clauses. By Theorem «Minimal physical closure»,
-part (ii), on the stages (`StagedOperation.primitiveUnmarked_of_realized`): the first closed grade
-is `1`, so a realized occupation is at grade `1`, the vacuum. -/
-theorem StagedOccupation.occ_zero {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ}
-    (S : StagedOccupation C B) {N : OccCand B} (hN : S.op.realizedAt S.stg N) : N.1 = 0 := by
+/-- **Exclusion of additional state data.** Truncated correlations and an occupation `N ≠ 0` are differences
+in the state that the recorded data do not contain, and the substrate records no difference that no change
+has generated. -/
+theorem no_additional_data {Bearer : Type} {ħ : ℝ} {φ : (n → ℝ) → ℂ} {e : n ≃ Fin (Fintype.card n)}
+    (h : (stateWorld Bearer ħ φ e).SingleSubstrate) :
+    (∃ ℓ T, QuasiFreeForm ħ φ ℓ T) ∧ (1 / 2 : ℝ) • (covariance ħ φ - 1) = 0 := by
   classical
-  have hne : ∃ j, 0 < j ∧ S.op.Gr.closed j := ⟨1, one_pos, by rw [S.op_gr]; exact le_rfl⟩
-  have h1 : Nat.find hne = 1 := by
-    apply le_antisymm
-    · exact Nat.find_min' hne ⟨one_pos, by rw [S.op_gr]; exact le_rfl⟩
-    · exact (Nat.find_spec hne).1
-  have hgr := S.op.first_closed hne (h1 ▸ S.stg_pos) hN
-  rw [h1, S.op_gr] at hgr
-  simp only [occGrading] at hgr
-  exact rank_eq_zero (by omega)
+  constructor
+  · by_contra hno
+    have := QEG.PaperI.World.no_uncaused_difference h none (x := true) (y := false) rfl
+    simp [stateWorld, hno] at this
+  · ext i j
+    have := QEG.PaperI.World.no_uncaused_difference h (some (e i, e j)) (x := true) (y := false) rfl
+    simp only [stateWorld, if_true, Equiv.symm_apply_apply] at this
+    simpa using this
 
 /-- **The represented state of the primitive field block.** The modes in the energy frame
-(`R(t) = exp(tB)`, `B` skew and invertible). The state is a recorded datum of the block:
-* its generating functional is the exponential of a polynomial of degree at most two,
-  `ω(W(x)) = exp(i ℓ·x − xᵀTx/4ħ)` (quasi-free form: clause (f), no truncated correlations recorded);
-* reflexive clause: the returns of both orientations return the state, so the linear datum and the
-  covariance are invariant under `R(t)`;
-* it is a state of the Weyl relations of the block;
-* the state is the realization of the represented-state operation on the stages of the carrier
-  (`StagedOccupation`): each of its occupations is realized at the stage of the block. This field reads
-  clauses (b) and (d) on the state and carries the content `N = 0` (`StagedOccupation.occ_zero`). -/
-structure FieldState (C : QEG.PaperI.Carrier) (B : Matrix n n ℝ) (ħ : ℝ) where
-  ℓ : n → ℝ
-  T : Matrix n n ℝ
-  T_symm : Tᵀ = T
-  ℓ_inv : ∀ t : ℝ, (NormedSpace.exp (t • B))ᵀ *ᵥ ℓ = ℓ
-  T_inv : ∀ t : ℝ, (NormedSpace.exp (t • B))ᵀ * T * NormedSpace.exp (t • B) = T
-  state : WeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ
-    (fun x => Complex.exp (Complex.I * ((ℓ ⬝ᵥ x : ℝ) : ℂ)) * gaussFn T ħ x)
-  staged : StagedOccupation C B
-  occ_realized : ∀ (N : Matrix n n ℝ) (hN : N.PosSemidef) (hc : Commute N B),
-    T = 1 + (2 : ℝ) • N → staged.op.realizedAt staged.stg ⟨N, hN, hc⟩
+(`R(t) = exp(tB)`, `B` skew and invertible); the state is given by its generating functional
+`φ(x) = ω(W(x))`.
+* `inv`: the state is a recorded datum of the block, and by the reflexive clause the returns, which act on
+  the Weyl elements by `R(t)`, return it;
+* `state`: it is a state of the Weyl relations of the block;
+* `single`: the postulate for the contents of the state (`stateWorld`). -/
+structure FieldState (M : QEG.PaperI.CarrierModel) (B : Matrix n n ℝ) (ħ : ℝ) where
+  φ : (n → ℝ) → ℂ
+  inv : ∀ (t : ℝ) x, φ (NormedSpace.exp (t • B) *ᵥ x) = φ x
+  state : WeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ φ
+  single : (stateWorld M.Bearer ħ φ (Fintype.equivFin n)).SingleSubstrate
 
 namespace FieldState
 
-variable {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ} {ħ : ℝ} (ω : FieldState C B ħ)
+variable {M : QEG.PaperI.CarrierModel} {B : Matrix n n ℝ} {ħ : ℝ} (ω : FieldState M B ħ)
+
+/-- The covariance of the represented state. -/
+noncomputable def T : Matrix n n ℝ := covariance ħ ω.φ
+
+/-- The linear datum of the represented state. -/
+noncomputable def ℓ : n → ℝ := linearDatum ħ ω.φ
+
+/-- **The represented state is quasi-free**: it carries no truncated correlations. -/
+theorem quasiFree : QuasiFreeForm ħ ω.φ ω.ℓ ω.T := by
+  classical
+  have h := (no_additional_data ω.single).1
+  have h2 := h.choose_spec.choose_spec
+  simpa only [T, ℓ, covariance, linearDatum, dif_pos h] using h2
+
+theorem T_symm : ω.Tᵀ = ω.T := ω.quasiFree.1
+
+theorem norm_φ (x : n → ℝ) : ‖ω.φ x‖ = Real.exp (-(x ⬝ᵥ (ω.T *ᵥ x)) / (4 * ħ)) := by
+  rw [ω.quasiFree.2 x, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul, gaussFn,
+    Complex.norm_exp]
+  congr 1
+  rw [show (-((x ⬝ᵥ (ω.T *ᵥ x) : ℝ) : ℂ) / (4 * ħ)) = ((-(x ⬝ᵥ (ω.T *ᵥ x)) / (4 * ħ) : ℝ) : ℂ) by
+    push_cast; rfl, Complex.ofReal_re]
+
+theorem quad_inv (hħ : 0 < ħ) (t : ℝ) (x : n → ℝ) :
+    (NormedSpace.exp (t • B) *ᵥ x) ⬝ᵥ (ω.T *ᵥ (NormedSpace.exp (t • B) *ᵥ x)) = x ⬝ᵥ (ω.T *ᵥ x) := by
+  have h := congrArg norm (ω.inv t x)
+  rw [norm_φ, norm_φ, Real.exp_eq_exp, div_left_inj' (by positivity)] at h
+  exact neg_injective h
+
+theorem symm_zero {S : Matrix n n ℝ} (hS : Sᵀ = S) (h : ∀ x : n → ℝ, x ⬝ᵥ (S *ᵥ x) = 0) : S = 0 := by
+  ext i j
+  have hb : ∀ a b, Pi.single a (1 : ℝ) ⬝ᵥ (S *ᵥ Pi.single b 1) = S a b := fun a b => by simp
+  have hs : S j i = S i j := congrFun (congrFun hS i) j
+  have h1 := h (Pi.single i 1 + Pi.single j 1)
+  rw [mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add, h, h, hb, hb, hs] at h1
+  simp only [Matrix.zero_apply]; linarith
+
+/-- **Return invariance gives `R(t)ᵀ T R(t) = T`.** -/
+theorem T_inv (hħ : 0 < ħ) (t : ℝ) :
+    (NormedSpace.exp (t • B))ᵀ * ω.T * NormedSpace.exp (t • B) = ω.T := by
+  refine sub_eq_zero.mp (symm_zero ?_ fun x => ?_)
+  · rw [transpose_sub, transpose_mul, transpose_mul, transpose_transpose, ω.T_symm, Matrix.mul_assoc]
+  · rw [sub_mulVec, dotProduct_sub, sub_eq_zero, ← ω.quad_inv hħ t x, Matrix.mul_assoc, ← mulVec_mulVec,
+      ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+
+/-- **Return invariance of the linear datum**: `ℓ ∘ (R(t) − 1) = 0`. -/
+theorem ℓ_inv (hħ : 0 < ħ) (t : ℝ) : (NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ = ω.ℓ := by
+  have hexp : ∀ x : n → ℝ, Complex.exp (Complex.I *
+      (((NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ - ω.ℓ) ⬝ᵥ x : ℝ)) = 1 := by
+    intro x
+    have h := ω.inv t x
+    rw [ω.quasiFree.2, ω.quasiFree.2, gaussFn, gaussFn, ω.quad_inv hħ t x] at h
+    have h1 := mul_right_cancel₀ (Complex.exp_ne_zero _) h
+    have h2 : ω.ℓ ⬝ᵥ (NormedSpace.exp (t • B) *ᵥ x) = ((NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ) ⬝ᵥ x := by
+      rw [dotProduct_mulVec, mulVec_transpose]
+    rw [h2] at h1
+    rw [sub_dotProduct, Complex.ofReal_sub, mul_sub, Complex.exp_sub, h1,
+      div_self (Complex.exp_ne_zero _)]
+  refine sub_eq_zero.mp (dotProduct_self_eq_zero.mp ?_)
+  set m := (NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ - ω.ℓ with hm
+  by_contra hd
+  have h := hexp ((Real.pi / (m ⬝ᵥ m)) • m)
+  rw [dotProduct_smul, smul_eq_mul, div_mul_cancel₀ _ hd, mul_comm, Complex.exp_pi_mul_I] at h
+  norm_num at h
 
 /-- **A linear term vanishes**: `ℓ ∘ (R(t) − 1) = 0` forces `ℓ ∘ B = 0`, and `ker B = 0`. -/
-theorem ℓ_eq_zero (hu : IsUnit B) : ω.ℓ = 0 := by
+theorem ℓ_eq_zero (hu : IsUnit B) (hħ : 0 < ħ) : ω.ℓ = 0 := by
   have hd : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • B)) (NormedSpace.exp ((0 : ℝ) • B) * B)
       0 := hasDerivAt_exp_smul_const (𝕂 := ℝ) B 0
   have hdT : HasDerivAt (fun t : ℝ => (NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ)
@@ -185,7 +235,7 @@ theorem ℓ_eq_zero (hu : IsUnit B) : ω.ℓ = 0 := by
     have := (LinearMap.toContinuousLinearMap L).hasFDerivAt.comp_hasDerivAt (x := (0:ℝ)) hd
     exact this
   have hconst : HasDerivAt (fun t : ℝ => (NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ) 0 0 := by
-    have : (fun t : ℝ => (NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ) = fun _ => ω.ℓ := funext ω.ℓ_inv
+    have : (fun t : ℝ => (NormedSpace.exp (t • B))ᵀ *ᵥ ω.ℓ) = fun _ => ω.ℓ := funext (ω.ℓ_inv hħ)
     rw [this]; exact hasDerivAt_const _ _
   have h0 := hdT.unique hconst
   simp only [zero_smul, NormedSpace.exp_zero, one_mul] at h0
@@ -195,26 +245,34 @@ theorem ℓ_eq_zero (hu : IsUnit B) : ω.ℓ = 0 := by
 
 /-- **The represented field state is the Fock vacuum** (Proposition «The represented field state
 is the Fock vacuum»): the linear term vanishes, the covariance commutes with `J` by return
-invariance, the state is quasi-free with `T = 1 + 2N`, `N ≥ 0`, and the occupation vanishes by
-minimal closure on the stages. -/
+invariance, the state is quasi-free with `T = 1 + 2N`, `N ≥ 0`, and the occupation vanishes by the
+postulate (`no_additional_data`). -/
 theorem is_vacuum (hQF : Cited.QuasiFreeCriterion) (hB : Bᵀ = -B) (hu : IsUnit B) (hħ : 0 < ħ) :
     ω.ℓ = 0 ∧ (∃ N : Matrix n n ℝ, ω.T = 1 + (2 : ℝ) • N ∧ N.PosSemidef ∧ Commute N B) ∧
       ω.T = 1 := by
-  have hl := ω.ℓ_eq_zero hu
+  have hl := ω.ℓ_eq_zero hu hħ
   have hW : WeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ (gaussFn ω.T ħ) := by
-    have := ω.state
-    simp only [hl, zero_dotProduct, Complex.ofReal_zero, mul_zero, Complex.exp_zero,
-      one_mul] at this
-    exact this
+    have h : ω.φ = gaussFn ω.T ħ := funext fun x => by
+      rw [ω.quasiFree.2 x, hl]; simp
+    exact h ▸ ω.state
   have hstate : QuasiFreeState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ω.T ħ := by
     intro m x c
     obtain ⟨r, hr, e⟩ := hW.2 m x c
     exact ⟨r, hr, by simpa [gaussFn, mul_assoc] using e⟩
-  have hocc := invariant_state_occupation hQF B ω.T hB hu ħ hħ ω.T_symm ω.T_inv hstate
+  have hocc := invariant_state_occupation hQF B ω.T hB hu ħ hħ ω.T_symm (ω.T_inv hħ) hstate
   obtain ⟨N, hTN, hN, hc⟩ := hocc
-  have h0 := ω.staged.occ_zero (ω.occ_realized N hN hc hTN)
+  have h0 : N = 0 := by
+    have h1 : (1 / 2 : ℝ) • (ω.T - 1) = 0 := (no_additional_data ω.single).2
+    rwa [hTN, add_sub_cancel_left, smul_smul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul] at h1
   refine ⟨hl, ⟨N, hTN, hN, hc⟩, ?_⟩
-  rw [hTN, show N = 0 from h0, smul_zero, add_zero]
+  rw [hTN, h0, smul_zero, add_zero]
+
+/-- **The generating functional of the represented state is that of the Fock vacuum.** -/
+theorem is_fock (hQF : Cited.QuasiFreeCriterion) (hB : Bᵀ = -B) (hu : IsUnit B) (hħ : 0 < ħ) :
+    ω.φ = gaussFn 1 ħ := by
+  obtain ⟨hl, -, hT⟩ := ω.is_vacuum hQF hB hu hħ
+  funext x
+  rw [ω.quasiFree.2 x, hl, hT]; simp
 
 end FieldState
 

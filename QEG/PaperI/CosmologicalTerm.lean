@@ -17,11 +17,13 @@ public import QEG.Isotropy
   tensor, is `Λ G⁻¹`, and stationarity gives `Λ = 0`.
 * `ScaledRealization.no_cosmological_term_dilated`: by the refinement dilation the first variation
   vanishes on every dilated flat state `λ² Ḡ`.
+* `FlatRealization.no_cosmological_term_flat`: it vanishes on every constant comparison
+  of the signature of `Ḡ`.
 -/
 
 namespace QEG.PaperI
 
-open Matrix QEG.Connection
+open Matrix QEG.Connection QEG.TT
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -147,5 +149,25 @@ theorem ScaledRealization.no_cosmological_term_dilated {M : CarrierModel} {n : �
   have := hdil R.Gbar R.Gbar_reg ((lam ^ 2)⁻¹ • h)
   rw [smul_smul, mul_inv_cancel₀ hl2, one_smul, R.stat] at this
   simpa using this
+
+/-- **The same holds on every flat state** (Corollary, last sentence): a constant comparison of the
+signature of `Ḡ` is `Bᵀ G B`, the pullback of `Ḡ` by a linear relabelling, and the response is natural. -/
+theorem FlatRealization.no_cosmological_term_flat {M : CarrierModel} {n : ℕ} (R : FlatRealization M n)
+    (B : Matrix (Idx n) (Idx n) ℝ) (hB : B.det ≠ 0) :
+    M.resp (R.emb (constField (Bᵀ * R.G * B))) = 0 := by
+  obtain ⟨g, hg, hpull⟩ := R.pullAff_aut B 0 hB
+  have h1 : M.relab g R.Gbar = R.emb (constField (Bᵀ * R.G * B)) := by
+    rw [R.Gbar_flat, hpull]
+    simp only [add_zero]
+    rw [show (fun x => constField R.G x) = constField R.G from rfl, pull_constField]
+  rw [← h1]
+  ext k
+  have h2 := response_natural M.single (⟨g, hg⟩ : M.toCarrier.Aut 0) R.Gbar (M.relab g⁻¹ k)
+  have h3 : ((⟨g, hg⟩ : M.toCarrier.Aut 0) • M.relab g⁻¹ k : M.Cfg) = k := by
+    change g • M.relab g⁻¹ k = k
+    rw [M.relab_smul, ← ContinuousLinearMap.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+  have h4 : ((⟨g, hg⟩ : M.toCarrier.Aut 0) • R.Gbar : M.Cfg) = M.relab g R.Gbar := M.relab_smul g _
+  rw [h3, h4, R.stat] at h2
+  exact h2
 
 end QEG.PaperI

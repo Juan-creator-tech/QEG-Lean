@@ -163,48 +163,20 @@ theorem histOp_nil (u : ℝ → ℝ) : histOp [] u = u := rfl
 /-- Candidate primitive symbols: finitely many simple positive zeros. -/
 def PoleCand : Type := {zs : List ℝ // zs.Nodup ∧ ∀ z ∈ zs, 0 < z}
 
-/-- **The pole-count grading, derived.** Level `j` is closed when some candidate with `j` zeros
-carries a nontrivial homogeneous history (the propagating operation requires one); a candidate
-`a` is a level-`j` subresponse with free coordinates when it carries a history that its first
-`j` zeros do not carry. -/
+/-- **The pole-count grading.** The propagating operation requires one nontrivial homogeneous history; each
+simple positive zero carries the two histories `cos(√z s)`, `sin(√z s)`, so a candidate with `j` zeros has
+`2j` coordinates, and the generated class, one history with its datum and its derivative, has two. -/
 noncomputable def poleGrading : Graded PoleCand where
   gr a := a.1.length
-  closed j := ∃ a : PoleCand, a.1.length = j ∧ ∃ u : ℝ → ℝ, u ≠ 0 ∧ histOp a.1 u = 0
-  freeOver a j := ∃ u : ℝ → ℝ, histOp a.1 u = 0 ∧ histOp (a.1.take j) u ≠ 0
-  factor j k _ hjk a ha := by
-    obtain ⟨zs, hnd, hpos⟩ := a
-    simp only at ha ⊢
-    -- the history `cos(√z s)` of the zero `z = zs[j]`, not among the first `j` zeros
-    have hj : j < zs.length := by omega
-    set z := zs.get ⟨j, hj⟩
-    refine ⟨fun s => Real.cos (Real.sqrt z * s), ?_, ?_⟩
-    · rw [histOp_cos]
-      have hz : 0 < z := hpos z (List.get_mem _ _)
-      have hmem : z ∈ zs := List.get_mem _ _
-      have : (zs.map fun w => w - Real.sqrt z ^ 2).prod = 0 := by
-        rw [List.prod_eq_zero_iff]
-        exact List.mem_map.mpr ⟨z, hmem, by rw [Real.sq_sqrt hz.le, sub_self]⟩
-      funext s; simp [this]
-    · rw [histOp_cos]
-      have hz : 0 < z := hpos z (List.get_mem _ _)
-      have hprod : ((zs.take j).map fun w => w - Real.sqrt z ^ 2).prod ≠ 0 := by
-        rw [Ne, List.prod_eq_zero_iff]
-        rintro hmem
-        obtain ⟨w, hw, hw0⟩ := List.mem_map.mp hmem
-        rw [Real.sq_sqrt hz.le, sub_eq_zero] at hw0
-        subst hw0
-        -- `zs[j]` occurs among the first `j` entries: impossible for a list without repetition
-        obtain ⟨i, hi, hiw⟩ := List.getElem_of_mem hw
-        rw [List.length_take] at hi
-        have hi' : i < j := lt_of_lt_of_le hi (min_le_left _ _)
-        have heq : zs[i] = zs[j] := by
-          simpa [List.getElem_take, z] using hiw
-        have := (List.Nodup.getElem_inj_iff hnd).mp heq
-        omega
-      intro h0
-      have := congrFun h0 0
-      simp only [mul_zero, Real.cos_zero, mul_one, Pi.zero_apply] at this
-      exact hprod this
+  coords a := 2 * a.1.length
+  gen := 2
+  realizes a := ∃ u : ℝ → ℝ, u ≠ 0 ∧ histOp a.1 u = 0
+  gen_le := by
+    rintro ⟨zs, h⟩ ⟨u, hu, hh⟩
+    have : zs ≠ [] := by rintro rfl; exact hu hh
+    have := List.length_pos_iff.mpr this
+    simp only; omega
+  factor a b _ h := by omega
 
 /-- **Level `j` is closed exactly when `j ≥ 1`** (derived: a candidate with no zero carries only
 the zero history; one positive zero carries `cos(√z s)`). -/
@@ -212,7 +184,7 @@ theorem poleGrading_closed_iff (j : ℕ) : poleGrading.closed j ↔ 1 ≤ j := b
   constructor
   · rintro ⟨⟨zs, hnd, hpos⟩, hlen, u, hu, hh⟩
     by_contra hj
-    have : zs = [] := List.eq_nil_of_length_eq_zero (by simp at hlen; omega)
+    have : zs = [] := List.eq_nil_of_length_eq_zero (by change zs.length = j at hlen; omega)
     subst this
     exact hu (by simpa [histOp_nil] using hh)
   · intro hj
@@ -225,7 +197,7 @@ theorem poleGrading_closed_iff (j : ℕ) : poleGrading.closed j ↔ 1 ≤ j := b
       obtain ⟨i, -, rfl⟩ := List.mem_map.mp hz
       have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
       linarith
-    refine ⟨⟨zs, hnd, hpos⟩, by simp [zs], fun s => Real.cos (1 * s), ?_, ?_⟩
+    refine ⟨⟨zs, hnd, hpos⟩, by simp [poleGrading, zs], fun s => Real.cos (1 * s), ?_, ?_⟩
     · intro h0
       have := congrFun h0 0
       simp at this

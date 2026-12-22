@@ -377,7 +377,6 @@ public import QEG.PaperI.Principle
 public import QEG.PaperI.HistoryReturn
 public import QEG.PaperI.StaticReturn
 public import QEG.PaperI.Closure
-public import QEG.PaperI.StagedClosure
 public import QEG.PaperI.Comparison
 public import QEG.PaperI.Rigidity
 public import QEG.PaperI.ComparisonClosure

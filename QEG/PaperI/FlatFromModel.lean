@@ -168,28 +168,26 @@ noncomputable def frameKind (G : (W n) → Matrix (Idx n) (Idx n) ℝ) (r : Fram
   same p q := p.1.2ᵀ * G p.1.1 * p.1.2 = q.1.2ᵀ * G q.1.1 * q.1.2
   scaled _ _ _ := False
 
-/-- The curvature numbers of a state in a frame: the coefficients, in the frame itself, of the change of
-its increments around an infinitesimal parallelogram of the frame. -/
-noncomputable def curvatureNumber (G : (W n) → Matrix (Idx n) (Idx n) ℝ)
-    (i : Idx n × Idx n × Idx n × Idx n) (p : Frame n) : ℝ :=
-  ∑ α, ∑ β, ∑ γ, ∑ δ, p.1.2⁻¹ i.1 α * riemann (toPi G) (eW n p.1.1) α β γ δ *
-    p.1.2 β i.2.1 * p.1.2 γ i.2.2.1 * p.1.2 δ i.2.2.2
-
-/-- The common dilation of the increments of a frame. -/
-def frameDil (s : ℝ) (p q : Frame n) : Prop := q.1.1 = p.1.1 ∧ q.1.2 = s • p.1.2
+open Classical in
+/-- The states `σ_λ Ḡ = λ² Ḡ`, `λ > 0`, read by «isometric to `σ_μ Ḡ`». They differ only in the comparison
+length. -/
+noncomputable def isometricNumber (G : (W n) → Matrix (Idx n) (Idx n) ℝ) (μ lam : {s : ℝ // 0 < s}) : ℝ :=
+  if ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF (μ.1 ^ 2 • G)) = vecF (lam.1 ^ 2 • G) then 1 else 0
 
 /-- **The realization of the unmarked stationary carrier on sections.** The postulate is assumed also for
 the frames of the state, in two readings:
 
 * `single_frames`: frames with the same comparison values are not distinguished (clause (a)); this is
   the homogeneity and isotropy of the unmarked state in the paper's definition of markedness;
-* `single_curvature`: the curvature numbers of a frame do not change under a common dilation of its
-  increments (clause (f), no dimensional ruler).
+* `single_scale`: a common dilation, which carries `σ_λ Ḡ` to `σ_{tλ} Ḡ`, changes nothing recorded
+  (clause (f)): «realizing one of them requires a datum that fixes that length, a dimensional ruler that
+  the principle does not supply».
 
-They are conditions on the state besides `CarrierModel.single`. -/
+They are the postulate for quantities of the state, besides `CarrierModel.single`. -/
 structure UnmarkedSection (M : CarrierModel) (n : ℕ) extends SectionRealization M n where
   single_frames : (ratioWorld M.Bearer (frameKind Gf)).SingleSubstrate
-  single_curvature : (numberWorld M.Bearer frameDil (curvatureNumber Gf)).SingleSubstrate
+  single_scale : (numberWorld M.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1)
+    (isometricNumber Gf)).SingleSubstrate
 
 namespace UnmarkedSection
 
@@ -260,22 +258,57 @@ theorem isoMap_self {φ ψ : (W n) → (W n)} (hd : IsDiffeo φ ψ) (hp : pullT 
   have := isoMap_of_pullT (c := 1) hd (by rw [one_smul]; exact hp)
   rwa [one_smul_toPi] at this
 
-/-- **The Riemann tensor of the unmarked carrier vanishes** (Corollary «The unmarked stationary carrier is
-flat»): a nonzero curvature number would be multiplied by `s²` by a dilation of the frame, a
-dimensional ruler. -/
-theorem riemann_zero (x : Idx n → ℝ) : riemann (toPi S.Gf) x = 0 := by
-  have hdet : ((2 : ℝ) • (1 : Matrix (Idx n) (Idx n) ℝ)).det ≠ 0 := by
-    rw [det_smul, det_one, mul_one]; positivity
-  have hinv : ((2 : ℝ) • (1 : Matrix (Idx n) (Idx n) ℝ))⁻¹ = (2⁻¹ : ℝ) • 1 := by
-    apply Matrix.inv_eq_left_inv; simp [smul_smul]
-  funext a b c d
-  have h := number_dilated S.single_curvature (a, b, c, d) (s := 2) two_pos
-    (a := ⟨((eW n).symm x, 1), by simp⟩) (b := ⟨((eW n).symm x, (2 : ℝ) • 1), hdet⟩) ⟨rfl, rfl⟩
-  simp only [curvatureNumber, hinv, inv_one, ContinuousLinearEquiv.apply_symm_apply, Matrix.smul_apply,
-    Matrix.one_apply, smul_eq_mul, mul_ite, ite_mul, mul_one, one_mul, mul_zero, zero_mul,
-    Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true] at h
-  have h2 : riemann (toPi S.Gf) x a b c d = 0 := by linarith
-  simpa using h2
+/-- **No dimensional ruler selects one of the states `c Ḡ`**: they are isometric to `Ḡ`, from the
+postulate. -/
+theorem selected (c : ℝ) (hc : 0 < c) :
+    ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF S.Gf) = vecF (c • S.Gf) := by
+  classical
+  have h := number_dilated S.single_scale ⟨1, one_pos⟩ (s := √c) (Real.sqrt_pos.mpr hc)
+    (a := (⟨1, one_pos⟩ : {s : ℝ // 0 < s})) (b := ⟨√c, Real.sqrt_pos.mpr hc⟩) (by simp)
+  have h1 : ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF ((1 : ℝ) ^ 2 • S.Gf)) = vecF ((1 : ℝ) ^ 2 • S.Gf) := by
+    refine ⟨fun x => x, fun x => x, ⟨contDiff_id, contDiff_id, fun _ => rfl, fun _ => rfl⟩, ?_⟩
+    rw [pullT_vecF]; congr 1; funext x; rw [jacW_id]; simp
+  by_contra hno
+  have h2 : ¬ ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF ((1 : ℝ) ^ 2 • S.Gf)) = vecF ((√c) ^ 2 • S.Gf) := by
+    rwa [Real.sq_sqrt hc.le, one_pow, one_smul]
+  simp only [isometricNumber, if_pos h1, if_neg h2] at h
+  exact one_ne_zero h
+
+/-- **The unmarked stationary carrier is flat** (Corollary). The curvature is invariant under the isometries
+of each point and its scalar is constant, so it has constant sectional curvature; `σ_λ Ḡ` has scalar
+curvature `λ⁻² R̄` and is isometric to `Ḡ` (`selected`); hence `R̄ = 0`. -/
+theorem riemann_zero (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural) (x : Idx n → ℝ) : riemann (toPi S.Gf) x = 0 := by
+  have hM := S.metricField
+  refine stationary_flat_field' (toPi S.Gf)
+    (fun a b => (hM.1 a b).of_le (by norm_cast)) hM.2.1 hM.2.2 ?_
+    (fun G₁ G₂ φ => MetricField G₁ ∧ MetricField G₂ ∧ IsoMap G₁ G₂ φ)
+    (fun G₁ G₂ φ h y => (hCN _ G₁ G₂ φ h.1 h.2.1 h.2.2 y).2) ?_ ?_ (by simp [Idx]) x
+  · -- isotropy of the curvature
+    intro y A hA
+    obtain ⟨φ, ψ, hd, hfix, hjac, hp⟩ := S.unmarked_frames ((eW n).symm y) A (by simpa [toPi] using hA)
+    have hiso := S.isoMap_self hd hp
+    have hfix' : mapPi φ y = y := by simp only [mapPi, hfix, ContinuousLinearEquiv.apply_symm_apply]
+    have hj : jac (mapPi φ) y = A := by
+      rw [jac_mapPi (hd.1.differentiable (by simp) _), hjac]
+    have := (hCN _ _ _ _ hM hM hiso y).1
+    rw [hfix', hj] at this
+    intro a b c d
+    exact (congrFun (congrFun (congrFun (congrFun this a) b) c) d).symm
+  · -- unmarked points
+    intro y z
+    obtain ⟨φ, ψ, hd, hxy, hp⟩ := S.unmarked_points hI ((eW n).symm y) ((eW n).symm z)
+    exact ⟨mapPi φ, ⟨hM, hM, S.isoMap_self hd hp⟩, by simp only [mapPi, hxy, ContinuousLinearEquiv.apply_symm_apply]⟩
+  · -- no ruler
+    intro c hc
+    obtain ⟨φ, ψ, hd, hp⟩ := S.selected c⁻¹ (inv_pos.mpr hc)
+    have h := isoMap_of_pullT hd hp
+    refine ⟨mapPi φ, ⟨hM, ⟨fun a b => ?_, fun y => ?_, fun y => ?_⟩, ?_⟩⟩
+    · exact contDiff_const.mul (hM.1 a b)
+    · rw [transpose_smul, hM.2.1]
+    · rw [det_smul]; exact mul_ne_zero (pow_ne_zero _ hc.ne') (hM.2.2 y)
+    · refine ⟨h.1, h.2.1, fun y => ?_⟩
+      have := h.2.2 y
+      rw [Matrix.mul_smul, Matrix.smul_mul, this, smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
 
 /-- **The unmarked stationary carrier has a global flat chart.** -/
 noncomputable def globalFlatChart (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural)
@@ -291,7 +324,7 @@ noncomputable def globalFlatChart (hI : Cited.InertiaOpen) (hCN : Cited.Curvatur
     obtain ⟨φ, ψ, hd, hfix, hjac, hp⟩ := S.unmarked_frames ((eW n).symm y) A (by simpa [toPi] using hA)
     refine ⟨mapPi φ, S.isoMap_self hd hp, by simp only [mapPi, hfix, ContinuousLinearEquiv.apply_symm_apply], ?_⟩
     rw [jac_mapPi (hd.1.differentiable (by simp) _), hjac]
-  have hex := hGF _ (toPi S.Gf) hM (S.riemann_zero) hpts hfr
+  have hex := hGF _ (toPi S.Gf) hM (S.riemann_zero hI hCN) hpts hfr
   choose κ κinv hκ hκinv hκκ hκκ' G₀ hG₀ using hex
   have hdκ : Differentiable ℝ κ := hκ.differentiable (by simp)
   have hdκi : Differentiable ℝ κinv := hκinv.differentiable (by simp)

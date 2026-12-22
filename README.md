@@ -17,7 +17,8 @@ it, so that relabelling the presentation of the data relabels the output; the da
 records of yes/no distinctions (`QEG/Readings.lean`: `LabelFree`, `Generated`, `Record`).
 
 Every proposition, theorem and corollary of Sections 3–8 of the manuscript is proved from
-this principle together with the data of each statement (the state or source considered).
+this principle together with the data of each statement (the state or source considered) and, for Paper I,
+the definition `F_grade` and the fields listed in `CHAINS.md` (readings of the text on each realization).
 No `axiom` is declared and there is no `sorry`: every theorem depends only on Lean's
 foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certificate.lean`).
 

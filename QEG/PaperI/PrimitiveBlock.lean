@@ -326,8 +326,7 @@ not propagate» (`block_ne`; that the symbol vanishes at `k = 0` is derived from
 of relabellings, `K_const_kills`); and the definition of a primitive unmarked realization
 (Definition «Φ-closed»: «its complete data are the stage data together with those of the generated
 class, with no supplied datum»), read on the Cauchy data of the block: every history of the block
-symbol `Φ(q_G)` realizes the generated class with no freely specifiable coordinate over a lower
-closed level, that is, `Φ` is a primitive unmarked candidate of the pole-content grading
+symbol `Φ(q_G)` realizes the generated class and no other coordinate, that is, `Φ` is a primitive unmarked candidate of the pole-content grading
 (`block_prim`, Theorem «Minimal spectral closure»: «one simple pole pair … lies in the first
 Φ-closed level of the pole-count grading»; further Cauchy data are unrecorded response coordinates,
 clause (f)). That the block symbol is a function of `q_G` on the plane is derived from the

@@ -1,8 +1,10 @@
 # Chains to the single principle
 
-Every result of the formalization hangs from the one postulate of Paper I, *there is exactly one
-substrate, prior to everything*. The postulate is the structure `QEG.Principle.SingleSubstrate`,
-whose clauses (a)–(f) are the clauses of Paper I's proposition on the consequences of the single
+The results of the formalization are chained to the one postulate of Paper I, *there is exactly one
+substrate, prior to everything*. For Paper I the postulate is `World.SingleSubstrate` (section «Link 1»);
+the definition `F_grade` and the readings of the clauses on particular realizations, listed at the end
+of this file, enter as fields and are not consequences of `CarrierModel.single`. For the later papers the
+chain starts from the structure `QEG.Principle.SingleSubstrate`, whose clauses (a)–(f) are the clauses of Paper I's proposition on the consequences of the single
 substrate. There is one substrate, `QEG.Principle.qegSubstrate`. Its sectors are the aspects used
 across the papers, and its stages are read in each sector through `Sector.stage_eq`.
 
@@ -264,6 +266,8 @@ the structure `GenCoeff`.
 
 ## v2.14.0: Paper I in order
 
+*Historical: the fields of `CarrierModel` named here are those of that version. The present ones are in «Link 1».*
+
 - The principle is read once: `Carrier` (one bearer, relabellings, recorded distinctions; clauses
   (a), (b), (c), (e), (f) are theorems of `PaperI/Principle`) extended by `CarrierModel`, whose
   fields are the readings of the clauses on the data the paper acts on (increments, the unit-free
@@ -343,7 +347,7 @@ helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), a
 `FieldFock.FieldState.is_vacuum` that its represented state is the Fock vacuum.
 
 `PaperI.paperI_master_full` adds the exchange of the sheets and the Fock vacuum of the field block
-(cited inputs also `QuasiFreeCriterion`, `QuasiFreePurity`).
+(cited inputs also `QuasiFreeCriterion`).
 
 ## Link 1 of Paper I: from the postulate to the base model
 
@@ -363,19 +367,20 @@ are the ratios of its values.
 | these and the rule | `val_same`, `val_scaled` | Prop. l. 430 (b), (f) |
 | `val_same`, `val_scaled` | `comparison_even`, `comparison_dilation`, `comparison_character` (the last with `R_reg`) | Lemma l. 1044 |
 | definition of the primitive comparison (`CarrierModel.F_grade`, a field) | `primitive_comparison_grade_two` | Prop. l. 430 (d): **not derived from the postulate** |
-| `F_grade`, `comparison_even`, `R_reg` | `CarrierModel.quadratic_comparison` | Theorem l. 1225 |
+| `F_grade`, `comparison_even`, `R_reg` | `CarrierModel.quadratic_comparison` | Theorem l. 1212 |
 | `val_same` | `response_natural`, `CarrierModel.resp_natural` | Lemma l. 1640 (ii) |
 | `val_same` | `circulation_zero`, `CarrierModel.circ_zero` | Theorem l. 1742 |
 | `val_scaled` | `response_dilation`, `CarrierModel.dil` | Lemma l. 2224 |
 | `UnmarkedSection.single_frames`, a further condition | `unmarked_frames`, `unmarked_points` (with Sylvester, cited) | markedness, Corollary l. 2254 |
-| `UnmarkedSection.single_curvature`, a further condition | `UnmarkedSection.riemann_zero` | Corollary l. 2254 |
+| `UnmarkedSection.single_scale`, the postulate for the choice of one of the states `σ_λ Ḡ` («a dimensional ruler») | `UnmarkedSection.selected`, `UnmarkedSection.riemann_zero` (with the naturality of curvature, cited) | Corollary l. 2254 |
+| `response_natural`, stationarity | `FlatRealization.no_cosmological_term_flat` | Corollary l. 2254, last step |
 
 What this rests on besides the postulate are definitions: the kinds of presentations, and which of them
 record the same distinctions. With them the postulate is equivalent to «one bearer, and no difference
 without a change of description» (`singleSubstrate_iff`). A response with circulation violates it
 (`rot_not_single`); a model with nonzero comparison and response (`plane_single`, `Witness.model`) and the
-flat state (`flat_frames_single`) satisfy the corresponding conditions. `single_frames` and `single_curvature` are the postulate assumed
-also for the frames of the state; they are not consequences of `CarrierModel.single`. The propositional fields of the structures of Paper I are
+flat state (`flat_frames_single`, for `single_frames` only) satisfy the corresponding conditions. `single_frames` and `single_scale` are the postulate assumed
+also for the frames and the scale of the state; they are not consequences of `CarrierModel.single`. The propositional fields of the structures of Paper I are
 listed by `scripts/list-data-fields.lean`.
 
 ## Clauses of the principle that enter as fields of the realization
@@ -387,9 +392,10 @@ structures is conditional on them.
 
 | Field | Clause read | What it amounts to | What follows |
 |---|---|---|---|
-| `ModeData.staged`, `ReturnData.staged` (`StagedBlock`) | (b) `StagedOperation.congruent`: two realizations of one stage are congruent; (d) `red`: each complete reduction is a realization at the stage | Equivalent to the former field `prim`, that is, to `UnmarkedBlock` (`stagedBlock_iff`), and to the irreducibility of the TT block. The staged form writes out the proof of Theorem «Minimal physical closure» (ii); it does not remove the assumption | `block_minimal_closure`, `ModeData.σ_AB` |
-| `FieldState.staged`, `FieldState.occ_realized` | (b), (d) on the represented state, with the grading `1 + rank N` defined in the file | Carries the content `N = 0`; replaces the former field `pure` | `FieldState.is_vacuum` |
-| `FieldState` shape | (f), no truncated correlations recorded | The state is quasi-free | `ℓ_eq_zero`, `invariant_state_occupation` |
-| `ReturnData` (`BR`, `nat_R`, `pres_R`, `hhist`), `TTReturnData` (`BR`, `pres`, `nat_R`, `hhist`) | (e), the history clause on each transverse block and on the TT block | The return of the block: composite law, naturality (for the TT block, up to the unmarked orientation), the recorded form or block preserved, returned orbits are histories | `ModeData`, `TTModeData` (generator, `±1` character and its continuity derived), `paperI_master_return` |
-| `PrimitiveRealization.block_prim` | (f) on the scalar block | The scalar symbol is a primitive unmarked candidate | `degree_two` |
+| `ModeData.unmarked`, `ReturnData.unmarked` (`UnmarkedBlock`), for `n = 2` | premise of Theorem «Minimal spectral closure»: «an unmarked primitive propagating block» | The block has no datum besides those of the generated class (`Graded.PrimitiveUnmarked`) | `block_minimal_closure`, `ModeData.σ_AB` |
+| `ModeData.pair`, `ReturnData.pair`, for `n ≥ 3` | none | Choice of a plane with equal signs, which exists (`exists_equal_sign_pair`) | `ModeData.σ_AB` |
+| `FieldState.inv` | (e): the returns return the state | Invariance of the generating functional | `FieldState.T_inv`, `FieldState.ℓ_inv` |
+| `FieldState.single` | (a): the postulate for the contents of the state (`stateWorld`) | No truncated correlations and no occupation, l. 4534-4539: the text applies the principle in one sentence, and the field is that sentence | `FieldState.quasiFree`, `FieldState.is_vacuum`, `FieldState.is_fock` |
+| `ReturnData` (`BR`, `nat_R`, `pres_R`, `hhist`), `TTReturnData` (`BR`, `pres`, `nat_R`, `hhist`) | (e), the history clause on a transverse 2-plane of each block (the whole block for `n = 2`; the text has it on `W_ξ`) and on the TT block | The return of the block: composite law, naturality (for the TT block, up to the unmarked orientation), the recorded form or block preserved, returned orbits are histories | `ModeData`, `TTModeData` (generator, `±1` character and its continuity derived), `paperI_master_return` |
+| `PrimitiveRealization.block_prim` | premise of Theorem «Minimal spectral closure» | The scalar symbol is primitive unmarked: no datum besides those of the generated class | `degree_two` |
 

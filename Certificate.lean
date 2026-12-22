@@ -3986,8 +3986,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.ScaledRealization.no_cosmological_term_dilated
 #print axioms QEG.PaperI.AnalyticRealization.universal_green_tail_source
 #print axioms QEG.PaperI.static_field_equations
-#print axioms QEG.PaperI.PrimitiveRealization.StagedBlock.unmarked
-#print axioms QEG.PaperI.StagedOperation.primitiveUnmarked_of_realized
 #print axioms QEG.PaperI.FieldFock.FieldState.is_vacuum
 #print axioms QEG.PaperI.ScaledRealization.resp_scale
 #print axioms QEG.PaperI.ScaledRealization.stationary_dilation_iff
@@ -3997,7 +3995,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PoleContent.dressed_grade
 #print axioms QEG.PaperI.Modal.modal_block_diagonal
 #print axioms QEG.PaperI.UnmarkedSection.riemann_zero
-#print axioms QEG.PaperI.PrimitiveRealization.stagedBlock_iff
 #print axioms QEG.PaperI.Radical.physical_quotient_dim
 #print axioms QEG.PaperI.PrimitiveRealization.symbol_radical
 #print axioms QEG.PaperI.JointRealization.physical_quotient
@@ -4022,3 +4019,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.plane_single
 #print axioms QEG.PaperI.number_dilated
 #print axioms QEG.PaperI.UnmarkedSection.riemann_zero
+
+#print axioms QEG.PaperI.UnmarkedSection.selected
+#print axioms QEG.PaperI.Graded.supplied
+#print axioms QEG.PaperI.PoleContent.histDim_eq
+#print axioms QEG.PaperI.FieldFock.no_additional_data
+#print axioms QEG.PaperI.FieldFock.FieldState.is_fock
+#print axioms QEG.PaperI.FieldFock.FieldState.T_inv
+#print axioms QEG.PaperI.FlatRealization.no_cosmological_term_flat

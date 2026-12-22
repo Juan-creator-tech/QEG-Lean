@@ -40,7 +40,7 @@ theorem field_vacuum_red {ι : Type} [Fintype ι] [DecidableEq ι]
     (hQF : FieldFock.Cited.QuasiFreeCriterion)
     (e : ι → CData) (hΩu : IsUnit (omegaGram e)) (E S : Matrix ι ι ℝ) (hS : Sᵀ = S)
     (hSu : IsUnit S) (hSE : S * S = E) {ħ : ℝ} (hħ : 0 < ħ)
-    {C : Carrier} (ω : FieldFock.FieldState C (S * (omegaGram e)⁻¹ * S) ħ) :
+    {M : CarrierModel} (ω : FieldFock.FieldState M (S * (omegaGram e)⁻¹ * S) ħ) :
     (S⁻¹)ᵀ * omegaGram e * S⁻¹ = (S * (omegaGram e)⁻¹ * S)⁻¹ ∧ (S⁻¹)ᵀ * E * S⁻¹ = 1 ∧
       ω.ℓ = 0 ∧ ω.T = 1 := by
   obtain ⟨hBa, hBu, -, hE1, hΩB⟩ :=
