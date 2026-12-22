@@ -268,4 +268,93 @@ theorem gauge_degenerate (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
   exact omega_late_vanishing C hC hh (hgs.of_le (by simp)) hs (gauge_solves C G hcub hξ) K hK hKh
     (fun t x hx => hvan _ (hξK t x hx)) T (fun t x ht => hvan _ (hξT t x ht))
 
+/-! ## Gauge invariance of `Ω` -/
+
+theorem d1_add {h g : ST → Fin m → ℝ} {p : ST} (hh : DifferentiableAt ℝ h p)
+    (hg : DifferentiableAt ℝ g p) (ν : Fin 4) : d1 (h + g) ν p = d1 h ν p + d1 g ν p := by
+  simp only [d1]; rw [fderiv_add hh hg]; rfl
+
+theorem curr_add_left (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) {h g k : ST → Fin m → ℝ} {p : ST}
+    (hh : DifferentiableAt ℝ h p) (hg : DifferentiableAt ℝ g p) (μ : Fin 4) :
+    curr C (h + g) k μ p = curr C h k μ p + curr C g k μ p := by
+  simp only [curr, theta, d1_add hh hg, Pi.add_apply, mul_add, add_mul, Finset.sum_add_distrib]
+  ring
+
+theorem curr_antisymm (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) (h k : ST → Fin m → ℝ) (μ : Fin 4)
+    (p : ST) : curr C h k μ p = -curr C k h μ p := by
+  simp only [curr]; ring
+
+/-- **`Ω` is invariant under compactly supported relabellings of both arguments**: it depends
+only on the classes of the solutions modulo linearized relabellings (the reduced space). -/
+theorem omega_gauge_invariant (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
+    (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a) (G : Fin 4 → Fin m → Fin r → ℝ)
+    (hcub : ∀ a c, ∀ k : Fin 4 → ℝ, tri (fun μ ν ρ => ∑ b, C μ ν a b * G ρ b c) k k k = 0)
+    {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2 h₁) (hh₂ : ContDiff ℝ 2 h₂)
+    (hs₁ : ∀ p a, euler C (fun μ ν => d2 h₁ μ ν p) a = 0)
+    (hs₂ : ∀ p a, euler C (fun μ ν => d2 h₂ μ ν p) a = 0) (K : Set E3) (hK : IsCompact K)
+    (hK₁ : ∀ t x, x ∉ K → h₁ (t, x) = 0) (hK₂ : ∀ t x, x ∉ K → h₂ (t, x) = 0)
+    {ξ₁ ξ₂ : ST → Fin r → ℝ} (hξ₁ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ₁)
+    (hξ₂ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ₂) (T : ℝ)
+    (hξK₁ : ∀ t x, x ∉ K → ∀ᶠ q in nhds ((t, x) : ST), ξ₁ q = 0)
+    (hξK₂ : ∀ t x, x ∉ K → ∀ᶠ q in nhds ((t, x) : ST), ξ₂ q = 0)
+    (hξT₁ : ∀ t x, T ≤ t → ∀ᶠ q in nhds ((t, x) : ST), ξ₁ q = 0)
+    (hξT₂ : ∀ t x, T ≤ t → ∀ᶠ q in nhds ((t, x) : ST), ξ₂ q = 0) (t : ℝ) :
+    ∫ x, curr C (h₁ + gaugeF G ξ₁) (h₂ + gaugeF G ξ₂) 0 (t, x) = ∫ x, curr C h₁ h₂ 0 (t, x) := by
+  have hgs : ∀ {ξ : ST → Fin r → ℝ}, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ →
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (gaugeF G ξ) := by
+    intro ξ hξ
+    refine contDiff_pi.2 fun b => ?_
+    unfold gaugeF
+    exact ContDiff.sum fun ρ _ => ContDiff.sum fun c _ =>
+      contDiff_const.mul (contDiff_pi.1 (d1_smooth hξ ρ) c)
+  have hvan : ∀ {ξ : ST → Fin r → ℝ} (p : ST), (∀ᶠ q in nhds p, ξ q = 0) → gaugeF G ξ p = 0 := by
+    intro ξ p hp
+    funext b
+    have hd : ∀ ρ, d1 ξ ρ p = 0 := by
+      intro ρ
+      have hp' : ξ =ᶠ[nhds p] fun _ => 0 := hp
+      simp only [d1, hp'.fderiv_eq]
+      simp
+    simp [gaugeF, hd]
+  have hdiff : ∀ {f : ST → Fin m → ℝ}, ContDiff ℝ 2 f → ∀ p, DifferentiableAt ℝ f p :=
+    fun hf p => hf.differentiable (by norm_num) p
+  have hg₁ : ContDiff ℝ 2 (gaugeF G ξ₁) := (hgs hξ₁).of_le (by norm_cast)
+  have hg₂ : ContDiff ℝ 2 (gaugeF G ξ₂) := (hgs hξ₂).of_le (by norm_cast)
+  -- expand bilinearly
+  have hexp : ∀ x, curr C (h₁ + gaugeF G ξ₁) (h₂ + gaugeF G ξ₂) 0 (t, x) =
+      curr C h₁ h₂ 0 (t, x) + curr C h₁ (gaugeF G ξ₂) 0 (t, x) -
+        curr C h₂ (gaugeF G ξ₁) 0 (t, x) - curr C (gaugeF G ξ₂) (gaugeF G ξ₁) 0 (t, x) := by
+    intro x
+    rw [curr_add_left C (hdiff hh₁ _) (hdiff hg₁ _), curr_antisymm C h₁,
+      curr_add_left C (hdiff hh₂ _) (hdiff hg₂ _), curr_antisymm C (gaugeF G ξ₁),
+      curr_add_left C (hdiff hh₂ _) (hdiff hg₂ _)]
+    simp only [curr]
+    ring
+  -- the three gauge terms have zero slice integral
+  have z1 := gauge_degenerate C hC G hcub hh₁ hs₁ K hK hK₁ hξ₂ T hξK₂ hξT₂ t
+  have z2 := gauge_degenerate C hC G hcub hh₂ hs₂ K hK hK₂ hξ₁ T hξK₁ hξT₁ t
+  have z3 := gauge_degenerate C hC G hcub hg₂ (gauge_solves C G hcub hξ₂) K hK
+    (fun t x hx => hvan _ (hξK₂ t x hx)) hξ₁ T hξK₁ hξT₁ t
+  -- integrability of each term (continuous, compactly supported in space)
+  have hint : ∀ {f g : ST → Fin m → ℝ}, ContDiff ℝ 2 f → ContDiff ℝ 2 g →
+      (∀ t x, x ∉ K → f (t, x) = 0) → (∀ t x, x ∉ K → g (t, x) = 0) →
+      MeasureTheory.Integrable fun x : E3 => curr C f g 0 (t, x) := by
+    intro f g hf hg hfK hgK
+    have hc : Continuous fun x : E3 => curr C f g 0 (t, x) :=
+      (curr_contDiff C hf hg 0).continuous.comp (continuous_const.prodMk continuous_id)
+    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro hK fun x hx => ?_)
+    simp [curr, theta, hfK t x hx, hgK t x hx]
+  have hg₁K : ∀ t x, x ∉ K → gaugeF G ξ₁ (t, x) = 0 := fun t x hx => hvan _ (hξK₁ t x hx)
+  have hg₂K : ∀ t x, x ∉ K → gaugeF G ξ₂ (t, x) = 0 := fun t x hx => hvan _ (hξK₂ t x hx)
+  simp_rw [hexp]
+  rw [MeasureTheory.integral_sub, MeasureTheory.integral_sub, MeasureTheory.integral_add,
+    z1, z2, z3]
+  · ring
+  · exact hint hh₁ hh₂ hK₁ hK₂
+  · exact hint hh₁ hg₂ hK₁ hg₂K
+  · exact (hint hh₁ hh₂ hK₁ hK₂).add (hint hh₁ hg₂ hK₁ hg₂K)
+  · exact hint hh₂ hg₁ hK₂ hg₁K
+  · exact ((hint hh₁ hh₂ hK₁ hK₂).add (hint hh₁ hg₂ hK₁ hg₂K)).sub (hint hh₂ hg₁ hK₂ hg₁K)
+  · exact hint hg₂ hg₁ hg₂K hg₁K
+
 end QEG.PaperI.Symplectic
