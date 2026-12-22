@@ -43,7 +43,7 @@ namespace QEG.PaperI
 
 open QEG QEG.Readings QEG.Principle
 
-/-- **The single substrate.** One bearer: a group of relabellings of its presentations, the type
+/-- **The record of changes** of the substrate: a group of relabellings of its presentations, the type
 of its recorded distinctions, and the distinction produced by each change. -/
 structure Carrier where
   /-- The relabellings of presentations. -/

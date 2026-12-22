@@ -3347,7 +3347,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.modal_degree_equations
 #print axioms QEG.PaperI.modal_degree_table
 #print axioms QEG.PaperI.rank_one_active_scaling
-#print axioms QEG.PaperI.CarrierModel.F_unitFree
 #print axioms QEG.PaperI.CarrierModel.F_reversible
 #print axioms QEG.PaperI.CarrierModel.F_primitive
 #print axioms QEG.PaperI.CarrierModel.quadratic_comparison
@@ -3575,9 +3574,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Sectors.fibre_convex
 #print axioms QEG.PaperI.Sectors.eigen_of_fibre
 #print axioms QEG.PaperI.Sectors.minority_line_unique
-#print axioms QEG.PaperI.Witness.smul_def
 #print axioms QEG.PaperI.Witness.grade_two
-#print axioms QEG.PaperI.Witness.unit_sq_pos
 #print axioms QEG.PaperI.Witness.witness_quadratic
 -- Paper I (current version), second round: naturality, realizations, symbols
 #print axioms QEG.PaperI.Symbol.fourier_dir_deriv
@@ -3790,8 +3787,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.tt_return_exists_two
 #print axioms QEG.PaperI.exists_equal_sign_pair
 #print axioms QEG.PaperI.HistoryRealization.sheets_exchanged
-#print axioms QEG.PaperI.SVT.invariant_matrix_scalar
-#print axioms QEG.PaperI.SVT.unmarked_projector_classification
 #print axioms QEG.PaperI.paperI_master
 #print axioms QEG.PaperI.FieldFock.dilation_covariance_frame
 #print axioms QEG.PaperI.helicity_generator
