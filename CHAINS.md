@@ -350,23 +350,31 @@ helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), a
 The postulate is `World.SingleSubstrate` (`QEG/PaperI/FirstCause.lean`): exactly one thing is prior to every
 other, where the things are the substrate and the differences between presentations, and a change
 produces a difference exactly when it makes two descriptions distinct. `CarrierModel.single` is this
-postulate for the quantities of the carrier (`carrierWorld`) and is its only physical condition apart from `F_grade`,
-clause (d), which is still a field.
+postulate for the quantities of the carrier (`carrierWorld`) and is its only physical condition.
+
+There is one rule of description for every kind of presentation (`Kind.OneDescription`): a description omits
+the way of presenting the same recorded distinctions and a common scale, and what is read of a quantity
+are the ratios of its values.
 
 | From | Follows | Paper |
 |---|---|---|
-| postulate | `World.bearer_unique`, `World.uncaused_eq`, `World.no_uncaused_difference`: one bearer, recorded data only | Prop. l. 430 (a) |
-| (a) | `comparison_even`, `comparison_dilation`, `comparison_character` (the last with `R_reg`) | Lemma l. 1044 |
-| (a) | `response_natural`, `CarrierModel.resp_recorded`, `CarrierModel.resp_natural` | Lemma l. 1640 (ii) |
-| (a) | `circulation_zero`, `CarrierModel.circ_zero` | Theorem l. 1742 |
-| (a), `circ_zero`, `R_resp` | `accumulated_dilation`, `CarrierModel.dil` | Lemma l. 2224 |
+| postulate | `World.bearer_unique`, `World.uncaused_eq`, `World.no_uncaused_difference` | Prop. l. 430 (a) |
+| these and the rule | `val_same`, `val_scaled` | Prop. l. 430 (b), (f) |
+| `val_same`, `val_scaled` | `comparison_even`, `comparison_dilation`, `comparison_character` (the last with `R_reg`) | Lemma l. 1044 |
+| `val_same` | `pair_response_base`, `CarrierModel.F_grade_two`, `CarrierModel.F_grade` | Prop. l. 430 (d) |
+| `F_grade`, `comparison_character`, `R_reg` | `CarrierModel.quadratic_comparison` | Theorem l. 1225 |
+| `val_same` | `response_natural`, `CarrierModel.resp_natural` | Lemma l. 1640 (ii) |
+| `val_same` | `circulation_zero`, `CarrierModel.circ_zero` | Theorem l. 1742 |
+| `val_scaled` | `response_dilation`, `CarrierModel.dil` | Lemma l. 2224 |
+| `val_same`, `val_scaled` on the frames of the state | `UnmarkedSection.unmarked_frames`, `unmarked_points`, `selected` | Corollary l. 2254 |
+| the previous line, cited curvature naturality and Sylvester | `UnmarkedSection.riemann_zero` | Corollary l. 2254 |
 
-Definitions on which this rests: which quantities the world contains, and what the description of each
-presentation is (`describe`, `pairSetoid`, `scaleSetoid`, the orbits of the relabellings). With them the
-postulate is equivalent to «one bearer, and no difference without a change of description» (`singleSubstrate_iff`).
-A response with circulation violates the postulate (`rot_not_single`), and the postulate holds for a
-model with nonzero comparison and response (`plane_single`, `Witness.model`). The number of
-propositional fields of the structures of Paper I is listed by `scripts/list-data-fields.lean`.
+What this rests on besides the postulate are definitions: the kinds of presentations, and which of them
+record the same distinctions. With them the postulate is equivalent to «one bearer, and no difference
+without a change of description» (`singleSubstrate_iff`). A response with circulation violates it
+(`rot_not_single`); a model with nonzero comparison and response (`plane_single`, `Witness.model`) and the
+flat state (`flat_frames_single`) satisfy it. The propositional fields of the structures of Paper I are
+listed by `scripts/list-data-fields.lean`.
 
 ## Clauses of the principle that enter as fields of the realization
 
@@ -380,11 +388,6 @@ structures is conditional on them.
 | `ModeData.staged`, `ReturnData.staged` (`StagedBlock`) | (b) `StagedOperation.congruent`: two realizations of one stage are congruent; (d) `red`: each complete reduction is a realization at the stage | Equivalent to the former field `prim`, that is, to `UnmarkedBlock` (`stagedBlock_iff`), and to the irreducibility of the TT block. The staged form writes out the proof of Theorem «Minimal physical closure» (ii); it does not remove the assumption | `block_minimal_closure`, `ModeData.σ_AB` |
 | `FieldState.staged`, `FieldState.occ_realized` | (b), (d) on the represented state, with the grading `1 + rank N` defined in the file | Carries the content `N = 0`; replaces the former field `pure` | `FieldState.is_vacuum` |
 | `FieldState` shape | (f), no truncated correlations recorded | The state is quasi-free | `ℓ_eq_zero`, `invariant_state_occupation` |
-| `UnmarkedSection.unmarked_state` | (a) with the definition of markedness | Hypothesis of Corollary «The unmarked stationary carrier is flat»: homogeneity and isotropy of `Ḡ` | constant curvature |
-| `UnmarkedSection.selector` | (b), the selector clause | Regular stationary unmarked sections with the inertia of `Ḡ` are congruent to it | `UnmarkedSection.selected` |
 | `ReturnData` (`BR`, `nat_R`, `pres_R`, `hhist`), `TTReturnData` (`BR`, `pres`, `nat_R`, `hhist`) | (e), the history clause on each transverse block and on the TT block | The return of the block: composite law, naturality (for the TT block, up to the unmarked orientation), the recorded form or block preserved, returned orbits are histories | `ModeData`, `TTModeData` (generator, `±1` character and its continuity derived), `paperI_master_return` |
 | `PrimitiveRealization.block_prim` | (f) on the scalar block | The scalar symbol is a primitive unmarked candidate | `degree_two` |
 
-Congruence of the carrier with its dilations is a theorem (`UnmarkedSection.selected`), from the theorem
-`CarrierModel.dil` and the field
-`selector`; with `unmarked_state` it gives `Riemann = 0` (`riemann_zero`).

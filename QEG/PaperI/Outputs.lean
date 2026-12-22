@@ -4,13 +4,11 @@ public import QEG.PaperI.Bridge
 public import QEG.PaperI.Comparison
 
 /-!
-# Paper I: descriptions of histories and of pairs of increments
+# Paper I: descriptions of histories
 
 * What a history records is its initial state, its final state and the distinctions it traverses
   (`HistDesc`, `describe`). A history with distinct ends is oriented by them; a closed history and its
   reversal have one description (`describe_reverse_closed`).
-* Under the ratio of two comparisons, two pairs of increments have one description when they differ by the sense of each increment and a
-  common dilation (`pairSetoid`).
 * `rot`: a continuous one-form, natural under every rotation, with nonzero circulation. Naturality alone
   does not make a response closed; the postulate excludes this one (`rot_not_single`, in
   `FirstCause.lean`).
@@ -72,36 +70,5 @@ theorem rot_circulation : polyInt rot [(0, 0), (1, 0), (0, 1), (0, 0)] = 1 := by
   simp [polyInt, rot_segInt]
 
 end Rotation
-
-/-! ## Comparisons -/
-
-section Comparisons
-
-variable (V : Type*) [AddCommGroup V] [Module ℝ V]
-
-/-- The description of a ratio of two comparisons. Two pairs of increments have one description when they differ by the sense of each increment and
-a common dilation: before any change neither is recorded. -/
-def pairSetoid : Setoid (V × V) where
-  r a b := ∃ e f : ℤˣ, ∃ t : ℝ, 0 < t ∧
-    b = ((((e : ℤ) : ℝ) * t) • a.1, (((f : ℤ) : ℝ) * t) • a.2)
-  iseqv := by
-    have sq : ∀ e : ℤˣ, ((e : ℤ) : ℝ) * ((e : ℤ) : ℝ) = 1 := fun e => by
-      rcases Int.units_eq_one_or e with h | h <;> simp [h]
-    refine ⟨fun a => ⟨1, 1, 1, one_pos, by simp⟩, ?_, ?_⟩
-    · rintro a b ⟨e, f, t, ht, rfl⟩
-      refine ⟨e, f, t⁻¹, inv_pos.mpr ht, Prod.ext ?_ ?_⟩
-      · simp only [smul_smul]
-        rw [show ((e : ℤ) : ℝ) * t⁻¹ * (((e : ℤ) : ℝ) * t) =
-          (((e : ℤ) : ℝ) * ((e : ℤ) : ℝ)) * (t⁻¹ * t) by ring, sq, inv_mul_cancel₀ ht.ne', one_mul,
-          one_smul]
-      · simp only [smul_smul]
-        rw [show ((f : ℤ) : ℝ) * t⁻¹ * (((f : ℤ) : ℝ) * t) =
-          (((f : ℤ) : ℝ) * ((f : ℤ) : ℝ)) * (t⁻¹ * t) by ring, sq, inv_mul_cancel₀ ht.ne', one_mul,
-          one_smul]
-    · rintro a b c ⟨e, f, t, ht, rfl⟩ ⟨e', f', t', ht', rfl⟩
-      refine ⟨e' * e, f' * f, t' * t, mul_pos ht' ht, Prod.ext ?_ ?_⟩ <;>
-        · simp only [smul_smul]; push_cast; congr 1; ring
-
-end Comparisons
 
 end QEG.PaperI.Outputs

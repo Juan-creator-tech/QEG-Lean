@@ -4015,3 +4015,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.rot_not_single
 #print axioms QEG.PaperI.CarrierModel.dil
 #print axioms QEG.PaperI.Witness.model
+#print axioms QEG.PaperI.val_same
+#print axioms QEG.PaperI.val_scaled
+#print axioms QEG.PaperI.pair_response_base
+#print axioms QEG.PaperI.response_dilation
+#print axioms QEG.PaperI.CarrierModel.F_grade
+#print axioms QEG.PaperI.UnmarkedSection.congr_of_same
+#print axioms QEG.PaperI.UnmarkedSection.congr_of_scaled
+#print axioms QEG.PaperI.UnmarkedSection.unmarked_points
+#print axioms QEG.PaperI.flat_frames_single
+#print axioms QEG.PaperI.plane_single
