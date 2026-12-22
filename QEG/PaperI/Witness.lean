@@ -98,7 +98,7 @@ noncomputable def model : CarrierModel where
   zero_not_reg := by simp
   resp_cont := continuous_const.continuousOn
   resp_recorded := fun _ _ _ => rfl
-  circ_recorded := ⟨fun _ => 0, fun a b c _ _ _ => by simp [triCirc, segInt]⟩
+  circ_recorded := ⟨fun _ => 0, fun l _ _ => polyInt_zero l⟩
 
 /-- The master theorems apply to the witness: its comparison is the quadratic form `v²/2`. -/
 theorem witness_quadratic : ∃ B : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧

@@ -183,6 +183,101 @@ theorem carrier_circulation_zero_on (𝓔 : C → C →L[ℝ] ℝ) (S : Set C)
   simp only [triRev, Equiv.coe_fn_mk] at h2
   linarith
 
+/-! ## Polygonal histories -/
+
+/-- The response accumulated along a polygonal history (the list of its successive
+configurations). -/
+noncomputable def polyInt (𝓔 : C → C →L[ℝ] ℝ) : List C → ℝ
+  | [] => 0
+  | [_] => 0
+  | p :: q :: l => segInt 𝓔 p q + polyInt 𝓔 (q :: l)
+
+/-- Every edge of a polygonal history lies in `S`. -/
+def PolySeg (S : Set C) : List C → Prop
+  | [] => True
+  | [_] => True
+  | p :: q :: l => segment ℝ p q ⊆ S ∧ PolySeg S (q :: l)
+
+theorem polyInt_zero (l : List C) : polyInt (fun _ => (0 : C →L[ℝ] ℝ)) l = 0 := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    cases l with
+    | nil => rfl
+    | cons b l => simp only [polyInt, ih, add_zero]; simp [segInt]
+
+theorem polyInt_append_pair (𝓔 : C → C →L[ℝ] ℝ) (l : List C) (p q : C) :
+    polyInt 𝓔 (l ++ [p, q]) = polyInt 𝓔 (l ++ [p]) + segInt 𝓔 p q := by
+  induction l with
+  | nil => simp [polyInt]
+  | cons a l ih =>
+    cases l with
+    | nil => simp [polyInt]
+    | cons b l => simp only [List.cons_append] at ih ⊢; simp only [polyInt, ih]; ring
+
+theorem polySeg_append_pair (S : Set C) (l : List C) (p q : C) :
+    PolySeg S (l ++ [p, q]) ↔ PolySeg S (l ++ [p]) ∧ segment ℝ p q ⊆ S := by
+  induction l with
+  | nil => simp [PolySeg]
+  | cons a l ih =>
+    cases l with
+    | nil => simp [PolySeg]
+    | cons b l => simp only [List.cons_append] at ih ⊢; simp only [PolySeg, ih, and_assoc]
+
+theorem polyInt_reverse (𝓔 : C → C →L[ℝ] ℝ) (l : List C) :
+    polyInt 𝓔 l.reverse = -polyInt 𝓔 l := by
+  induction l with
+  | nil => simp [polyInt]
+  | cons a l ih =>
+    cases l with
+    | nil => simp [polyInt]
+    | cons b rest =>
+      rw [show (a :: b :: rest).reverse = rest.reverse ++ [b, a] by simp, polyInt_append_pair,
+        show rest.reverse ++ [b] = (b :: rest).reverse by simp, ih, segInt_reverse]
+      simp only [polyInt]; ring
+
+theorem polySeg_reverse (S : Set C) (l : List C) : PolySeg S l.reverse ↔ PolySeg S l := by
+  induction l with
+  | nil => simp [PolySeg]
+  | cons a l ih =>
+    cases l with
+    | nil => simp [PolySeg]
+    | cons b rest =>
+      rw [show (a :: b :: rest).reverse = rest.reverse ++ [b, a] by simp, polySeg_append_pair,
+        show rest.reverse ++ [b] = (b :: rest).reverse by simp, ih, segment_symm]
+      simp only [PolySeg]; tauto
+
+theorem polyInt_triangle (𝓔 : C → C →L[ℝ] ℝ) (a b c : C) :
+    polyInt 𝓔 [a, b, c, a] = triCirc 𝓔 (a, b, c) := by
+  simp [polyInt, triCirc]; ring
+
+/-- **The circulation of a regular closed polygonal history vanishes** (equation
+`qegclosedreturncirculation`): the circulation is a function of the recorded distinctions, which
+reversal leaves unchanged, and it is odd under reversal. -/
+theorem poly_circulation_zero (𝓔 : C → C →L[ℝ] ℝ) (S : Set C)
+    (hrec : ∃ f : Multiset (Sym2 C) → ℝ, ∀ l : List C, l.head? = l.getLast? → PolySeg S l →
+      polyInt 𝓔 l = f ↑(Carrier.histDist l))
+    {l : List C} (hcl : l.head? = l.getLast?) (hs : PolySeg S l) : polyInt 𝓔 l = 0 := by
+  obtain ⟨f, hf⟩ := hrec
+  have hcl' : l.reverse.head? = l.reverse.getLast? := by
+    rw [List.head?_reverse, List.getLast?_reverse, hcl]
+  have hrev := hf l.reverse hcl' ((polySeg_reverse S l).mpr hs)
+  have h1 := hf l hcl hs
+  rw [polyInt_reverse,
+    show (↑(Carrier.histDist l.reverse) : Multiset (Sym2 C)) = ↑(Carrier.histDist l) from
+      Multiset.coe_eq_coe.mpr (Carrier.history_reverse_distinctions l), ← h1] at hrev
+  linarith
+
+/-- The triangular form of the recorded circulation, from the polygonal one. -/
+theorem triangle_recorded (𝓔 : C → C →L[ℝ] ℝ) (S : Set C)
+    (hrec : ∃ f : Multiset (Sym2 C) → ℝ, ∀ l : List C, l.head? = l.getLast? → PolySeg S l →
+      polyInt 𝓔 l = f ↑(Carrier.histDist l)) :
+    ∃ f : Multiset (Sym2 C) → ℝ, ∀ a b c, segment ℝ a b ⊆ S → segment ℝ b c ⊆ S →
+      segment ℝ c a ⊆ S → triCirc 𝓔 (a, b, c) = f ↑(Carrier.histDist [a, b, c, a]) := by
+  obtain ⟨f, hf⟩ := hrec
+  exact ⟨f, fun a b c h1 h2 h3 => by
+    rw [← polyInt_triangle]; exact hf _ rfl ⟨h1, h2, h3, trivial⟩⟩
+
 /-- **The circulation of a regular closed triangular history vanishes** (segments in `S`). -/
 theorem carrier_circulation_zero_seg (𝓔 : C → C →L[ℝ] ℝ) (S : Set C)
     (hrec : ∃ f : Multiset (Sym2 C) → ℝ, ∀ a b c, segment ℝ a b ⊆ S → segment ℝ b c ⊆ S →

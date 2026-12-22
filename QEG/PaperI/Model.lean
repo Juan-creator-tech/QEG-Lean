@@ -83,9 +83,8 @@ structure CarrierModel extends Carrier where
   /-- (a), (e): the circulation of the response around a closed history of regular
   configurations is an output of that history, hence a function of the distinctions it
   records. -/
-  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ a b c, segment ℝ a b ⊆ Reg →
-    segment ℝ b c ⊆ Reg → segment ℝ c a ⊆ Reg →
-    triCirc resp (a, b, c) = f ↑(Carrier.histDist [a, b, c, a])
+  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ l : List toCarrier.Pres,
+    l.head? = l.getLast? → PolySeg Reg l → polyInt resp l = f ↑(Carrier.histDist l)
 
 attribute [instance] CarrierModel.ng CarrierModel.ns CarrierModel.fd CarrierModel.nt
   CarrierModel.act CarrierModel.inc CarrierModel.cg CarrierModel.cs
@@ -154,7 +153,7 @@ theorem reciprocal_response :
       ∀ h k, E' h k = E' k h := by
   have hcirc : ∀ a b c, segment ℝ a b ⊆ M.Reg → segment ℝ b c ⊆ M.Reg → segment ℝ c a ⊆ M.Reg →
       triCirc M.resp (a, b, c) = 0 :=
-    fun a b c h1 h2 h3 => carrier_circulation_zero_seg M.resp M.Reg M.circ_recorded h1 h2 h3
+    fun a b c h1 h2 h3 => carrier_circulation_zero_seg M.resp M.Reg (triangle_recorded M.resp M.Reg M.circ_recorded) h1 h2 h3
   have hball : ∀ G ∈ M.Reg, ∃ r > 0, Metric.ball G r ⊆ M.Reg :=
     fun G hG => Metric.isOpen_iff.mp M.Reg_open G hG
   refine ⟨hcirc, fun G hG => ?_, fun G hG E' hd h k => ?_⟩
