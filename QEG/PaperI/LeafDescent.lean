@@ -60,3 +60,36 @@ theorem leaf_descent (G : Ek × Em → (Ek × Em) → (Ek × Em) → ℝ)
       rw [show w = (w.1, w.2) from rfl, hsplit]
       exact hb w.2
     exact (hrad (0, y) (0, b)).mp this
+
+/-- The Lie derivative of a field of bilinear forms along a vector field `X`, evaluated on constant
+vector fields `u`, `v` of the chart: `(L_X G)(u, v) = X(G(u, v)) + G(DX·u, v) + G(u, DX·v)` (in a
+chart the brackets with constant fields are `[X, u] = −DX·u`). -/
+noncomputable def lieLeafG (G : Ek × Em → (Ek × Em) → (Ek × Em) → ℝ) (X : Ek × Em → Ek × Em)
+    (p u v : Ek × Em) : ℝ :=
+  fderiv ℝ (fun q => G q u v) p (X p) + G p (fderiv ℝ X p u) v + G p u (fderiv ℝ X p v)
+
+/-- **Lemma «The physical quotient is a manifold», with the invariance hypothesis as stated.** In a
+Frobenius chart of the radical (radical `ℝ^k × {0}`), if every carrier datum is invariant along the
+radical, `L_X G = 0` for every differentiable vector field `X` tangent to the leaves, then `G` is
+basic and descends to a nondegenerate form on the local leaf space. The leaf invariance `∂_x G = 0`
+used by `leaf_descent` is `L_X G = 0` for the constant fields `X = (a, 0)`. -/
+theorem leaf_descent_lie (G : Ek × Em → (Ek × Em) → (Ek × Em) → ℝ)
+    (hbil : ∀ p, ∀ u v w : Ek × Em, ∀ c : ℝ, G p (u + c • v) w = G p u w + c * G p v w)
+    (hsymm : ∀ p u v, G p u v = G p v u)
+    (hdiff : ∀ u v, Differentiable ℝ fun p => G p u v)
+    (hL : ∀ X : Ek × Em → Ek × Em, Differentiable ℝ X → (∀ p, (X p).2 = 0) →
+      ∀ p u v, lieLeafG G X p u v = 0)
+    (hrad : ∀ p (v : Ek × Em), (∀ w, G p v w = 0) ↔ v.2 = 0) :
+    ∃ Gb : Em → Em → Em → ℝ,
+      (∀ x y a b a' b', G (x, y) (a, b) (a', b') = Gb y b b') ∧
+      ∀ y b, (∀ b', Gb y b b' = 0) → b = 0 := by
+  refine leaf_descent G hbil hsymm hdiff (fun u v p a => ?_) hrad
+  have h := hL (fun _ => ((a, 0) : Ek × Em)) (differentiable_const _) (fun _ => rfl) p u v
+  have hb0 : ∀ w : Ek × Em, G p 0 w = 0 := fun w => by
+    have := hbil p 0 0 w 1
+    simp only [one_smul, add_zero, one_mul] at this
+    linarith
+  have hc : fderiv ℝ (fun _ : Ek × Em => ((a, 0) : Ek × Em)) p = 0 := fderiv_const_apply _
+  simp only [lieLeafG, hc, ContinuousLinearMap.zero_apply] at h
+  rw [hb0, hsymm p u 0, hb0] at h
+  simpa using h
