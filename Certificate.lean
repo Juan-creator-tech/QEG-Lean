@@ -3988,3 +3988,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.fp_coefficient_eq_U0
 #print axioms QEG.PaperI.return_periodic
 #print axioms QEG.PaperI.pair_neutral_generators
+#print axioms QEG.PaperI.first_variation_flat
+#print axioms QEG.PaperI.ScaledRealization.no_cosmological_term_dilated
