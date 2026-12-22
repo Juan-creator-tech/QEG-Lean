@@ -58,4 +58,25 @@ theorem unit_rate_chart (ω lam : ℝ) (hω : 0 < ω) (hlam : 0 < lam) :
 carrier cone `ω = c|p|`, the stiffness is `c²|p|²`. -/
 theorem carrier_time_stiffness (c p : ℝ) : (1 : ℝ) * (c * p) ^ 2 = c ^ 2 * p ^ 2 := by ring
 
+open Matrix in
+/-- **The action metric `g_J = √(MK) g₀`.** It is unchanged by every positive reparametrization of
+the history chart (`M ↦ λM`, `K ↦ K/λ`), and in the unit-rate chart `λ = ω` (with `K = Mω²`,
+`M > 0`, `ω > 0`) the reparametrized coefficients both equal `√(MK) = Mω`, so the mode Lagrangian
+reads `½ g_J(q̇, q̇) − ½ g_J(q, q)`. -/
+theorem jacobi_metric {ι : Type*} [Fintype ι] (g₀ : Matrix ι ι ℝ) (M ω : ℝ) (hM : 0 < M)
+    (hω : 0 < ω) :
+    (∀ lam : ℝ, 0 < lam →
+      Real.sqrt ((lam * M) * ((M * ω ^ 2) / lam)) • g₀ = Real.sqrt (M * (M * ω ^ 2)) • g₀) ∧
+    ω * M = Real.sqrt (M * (M * ω ^ 2)) ∧ (M * ω ^ 2) / ω = Real.sqrt (M * (M * ω ^ 2)) ∧
+    ∀ v q : ι → ℝ, ((1 / 2) * M * ω ^ 2 * (v ⬝ᵥ (g₀ *ᵥ v)) - (1 / 2) * (M * ω ^ 2) * (q ⬝ᵥ (g₀ *ᵥ q))) / ω =
+      (1 / 2) * (v ⬝ᵥ ((Real.sqrt (M * (M * ω ^ 2)) • g₀) *ᵥ v)) -
+        (1 / 2) * (q ⬝ᵥ ((Real.sqrt (M * (M * ω ^ 2)) • g₀) *ᵥ q)) := by
+  have hs : Real.sqrt (M * (M * ω ^ 2)) = M * ω := by
+    rw [show M * (M * ω ^ 2) = (M * ω) ^ 2 by ring, Real.sqrt_sq (by positivity)]
+  refine ⟨fun lam hlam => by rw [action_metric_invariant M _ lam hlam], by rw [hs]; ring,
+    by rw [hs]; field_simp, fun v q => ?_⟩
+  rw [hs, Matrix.smul_mulVec, Matrix.smul_mulVec, dotProduct_smul, dotProduct_smul, smul_eq_mul,
+    smul_eq_mul]
+  field_simp
+
 end QEG.PaperI
