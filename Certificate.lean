@@ -3933,3 +3933,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.HistoryRealization.newton_hooke_mode
 #print axioms QEG.PaperI.faithful_character_orbit
 #print axioms QEG.PaperI.field_vacuum_red
+#print axioms QEG.PaperI.energy_eq_omega
+#print axioms QEG.PaperI.energy_pos
+#print axioms QEG.PaperI.energyGram_posDef
+#print axioms QEG.PaperI.field_vacuum_energy
