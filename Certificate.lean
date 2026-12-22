@@ -3932,3 +3932,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.persistence_variational_MK
 #print axioms QEG.PaperI.HistoryRealization.newton_hooke_mode
 #print axioms QEG.PaperI.faithful_character_orbit
+#print axioms QEG.PaperI.field_vacuum_red
