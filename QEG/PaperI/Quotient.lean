@@ -195,6 +195,57 @@ theorem euler_rank {n : ℕ} (hn : 0 < n) {κ : ℝ} (hκ : κ ≠ 0) :
     simp [Module.finrank_fintype_fun_eq_card, Fintype.card_option]
   omega
 
+/-- The relabelling map `𝒟_k ξ = k ⊗ ξ + ξ ⊗ k` as a linear map into symmetric tensors. -/
+noncomputable def gaugeL {n : ℕ} (κ : ℝ) : (Idx n → ℝ) →ₗ[ℝ] symSub n where
+  toFun ξ := ⟨gauge κ ξ, gauge_symm κ ξ⟩
+  map_add' a b := by ext μ ν; simp [TT.gauge]; ring
+  map_smul' c a := by ext μ ν; simp [TT.gauge]; ring
+
+/-- **Theorem «Relabelling quotient at a characteristic covector».** The relabelling map is
+injective of rank `D = n + 2`, and a symmetric tensor is a relabelling exactly when its components
+without a `+` index vanish: `h₋₋` (the invariant `Ξ`), `h₋A` (the invariants `A^cmp`) and `h_AB`
+(the invariants `τ`, `t^TT`). These are therefore a complete set of invariants on the quotient. -/
+theorem relabelling_quotient {n : ℕ} {κ : ℝ} (hκ : κ ≠ 0) :
+    Function.Injective (gaugeL (n := n) κ) ∧
+      Module.finrank ℝ (LinearMap.range (gaugeL (n := n) κ)) = n + 2 ∧
+      ∀ h : symSub n, h ∈ LinearMap.range (gaugeL (n := n) κ) ↔
+        h.1 (.inl 1) (.inl 1) = 0 ∧ (∀ A, h.1 (.inl 1) (.inr A) = 0) ∧
+          ∀ A B, h.1 (.inr A) (.inr B) = 0 := by
+  have hinj : Function.Injective (gaugeL (n := n) κ) := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro ξ hξ
+    exact gauge_injective hκ fun μ ν => by
+      have := congrArg (fun h : symSub n => h.1 μ ν) hξ
+      simpa [gaugeL] using this
+  refine ⟨hinj, ?_, fun h => ⟨?_, ?_⟩⟩
+  · rw [LinearMap.finrank_range_of_inj hinj]
+    simp [Module.finrank_fintype_fun_eq_card, Idx]; ring
+  · rintro ⟨ξ, rfl⟩
+    refine ⟨by simp [gaugeL, TT.gauge, kl], fun A => by simp [gaugeL, TT.gauge, kl],
+      fun A B => by simp [gaugeL, TT.gauge, kl]⟩
+  · rintro ⟨h1, h2, h3⟩
+    -- `ξ_+ = h₊₋ / κ`, `ξ_− = h₊₊ / (2κ)`... read off the `+` components
+    refine ⟨fun μ => match μ with
+      | .inl 0 => h.1 (.inl 0) (.inl 0) / (2 * κ)
+      | .inl 1 => h.1 (.inl 0) (.inl 1) / κ
+      | .inr A => h.1 (.inl 0) (.inr A) / κ, ?_⟩
+    have hs := h.2
+    ext μ ν
+    simp only [gaugeL, LinearMap.coe_mk, AddHom.coe_mk, TT.gauge]
+    rcases μ with a | A <;> rcases ν with b | B
+    · fin_cases a <;> fin_cases b <;> simp [kl]
+      · field_simp; ring
+      · field_simp
+      · field_simp; exact (hs (.inl 1) (.inl 0)).symm
+      · exact h1.symm
+    · fin_cases a <;> simp [kl]
+      · field_simp
+      · exact (h2 B).symm
+    · fin_cases b <;> simp [kl]
+      · field_simp; exact (hs (.inr A) (.inl 0)).symm
+      · rw [hs (.inr A) (.inl 1)]; exact (h2 A).symm
+    · simp [kl]; exact (h3 A B).symm
+
 /-- **Theorem «Physical quotient of the homogeneous carrier», the count at `d = 3`.** With two
 transverse directions: the on-shell space has `4` relabelling directions and the `2` TT
 amplitudes, so the Euler restriction has rank `10 − 6 = 4` on the ten-dimensional

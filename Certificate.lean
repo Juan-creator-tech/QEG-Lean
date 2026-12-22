@@ -3957,3 +3957,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.CarrierModel.quotient_nondegenerate
 #print axioms QEG.PaperI.CarrierModel.complete_data_iff_gram
 #print axioms QEG.PaperI.CarrierModel.readout_factors_gram
+#print axioms QEG.PaperI.relabelling_quotient
