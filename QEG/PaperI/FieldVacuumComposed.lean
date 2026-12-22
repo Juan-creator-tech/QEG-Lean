@@ -103,16 +103,22 @@ instance occCandAction (G : Type*) [Group G] (B : Matrix n n ℝ) : MulAction G 
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
 
-/-- **The content grading of the state.** The vacuum `N = 0` is the state built from the recorded
-data `(𝒵, Ω, R(t), J, ħ)` alone, grade `1`. A nonzero occupation adds its occupation numbers, which
-are freely specifiable coordinates of the state beyond the vacuum, grade `2`. Every positive level
+/-- **The content grading of the state.** The grade counts the independent data of the state: the
+vacuum `N = 0`, built from the recorded data `(𝒵, Ω, R(t), J, ħ)` alone, has grade `1`, and an
+occupation adds its `rank N` independent occupation numbers, grade `1 + rank N`. Every positive level
 realizes the Weyl relations of the block, so every positive grade is closed. The factor property
-holds: a candidate of grade `2` is the vacuum together with its occupation numbers. -/
+holds: a candidate above grade `j` carries occupation numbers beyond the first `j − 1`, freely
+specifiable coordinates of the state. -/
 noncomputable def occGrading (B : Matrix n n ℝ) : QEG.PaperI.Graded (OccCand B) where
-  gr N := if N.1 = 0 then 1 else 2
+  gr N := 1 + N.1.rank
   closed j := 1 ≤ j
-  freeOver N j := j < if N.1 = 0 then 1 else 2
+  freeOver N j := j < 1 + N.1.rank
   factor _ _ _ hjk _ hN := hN ▸ hjk
+
+theorem rank_eq_zero {N : Matrix n n ℝ} (h : N.rank = 0) : N = 0 := by
+  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+  have : Matrix.toLin' N = 0 := h
+  exact Matrix.toLin'.injective (by rw [this, map_zero])
 
 /-- **The state as the realization of the represented-state operation on the stages of the
 carrier**: the operation is read on the stages with the content grading, and the occupations of
@@ -136,9 +142,8 @@ theorem StagedOccupation.occ_zero {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ}
     · exact (Nat.find_spec hne).1
   have hgr := S.op.first_closed hne (h1 ▸ S.stg_pos) hN
   rw [h1, S.op_gr] at hgr
-  by_contra h0
-  simp only [occGrading, h0, if_false] at hgr
-  omega
+  simp only [occGrading] at hgr
+  exact rank_eq_zero (by omega)
 
 /-- **The represented state of the primitive field block.** The modes in the energy frame
 (`R(t) = exp(tB)`, `B` skew and invertible). The state is a recorded datum of the block:
