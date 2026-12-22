@@ -30,9 +30,8 @@ v2.13.0) has this field. No carrier
 satisfies this, so the theorems of Paper I that start from `FlatRealization` (the tensor pole, the signature, `D = 4`,
 `paperI_master` and its variants) were vacuous in those commits. The text of the paper asks it only of regular sections;
 the field now says that, the proofs were adapted and use only these fields, and an instance of the structure is constructed
-(`QEG/PaperI/SectionWitness.lean`). The return part of the
-chain has an instance too (`QEG/PaperI/PlaneWitness.lean`). An instance of the complete chain `paperI_chain`, with a nonzero
-response, is not constructed yet: see «Consistency» in `CHAINS.md`.
+(`QEG/PaperI/SectionWitness.lean`). An instance of the complete chain
+`paperI_chain`, with a nonzero response, is `EH.chain_nonempty` (`QEG/PaperI/EHChain.lean`), given the cited theorems: see «Consistency» in `CHAINS.md`.
 
 ## Contents
 

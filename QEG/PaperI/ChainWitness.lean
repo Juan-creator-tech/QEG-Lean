@@ -8,8 +8,8 @@ public import QEG.PaperI.PaperIChain
 
 `chain_of_pole`: in `D = 4`, an unmarked section with the symbol of its Hessian and a primitive block, whose
 comparison has inertia `(1, 3)`, extends to a complete `ChainData`: the return of the field block and the data of all
-its transverse blocks exist. What remains for an example of the whole chain is therefore a carrier whose response has a
-propagating block.
+its transverse blocks exist. The carrier whose response has a propagating block, which completes the
+example, is in `EHChain`.
 -/
 
 @[expose] public section

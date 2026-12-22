@@ -10,7 +10,7 @@ public import QEG.PaperI.Witness
 A `ChartSection` (`Witness.flatSection`), hence an `UnmarkedSection` and, with the cited theorems, a
 `FlatRealization`: the flat carrier with a constant comparison `G₀`, on the configuration space of its values at
 infinity, with the response `0`. The conditions of these structures are therefore consistent. The response of this
-example is zero, so it is not an example of the structures that ask for a propagating block.
+example is zero, so it is not an example of the structures that ask for a propagating block; that one is in `EHChain`.
 
 * `metric_affine`: a diffeomorphism that carries a constant comparison to a constant comparison is affine.
 -/

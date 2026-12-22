@@ -523,5 +523,14 @@ public import QEG.PaperI.FieldReturnWitness
 public import QEG.PaperI.QuarterTurn
 public import QEG.PaperI.PlaneWitness
 public import QEG.PaperI.ChainWitness
+public import QEG.PaperI.EHDensity
+public import QEG.PaperI.EHInvariant
+public import QEG.PaperI.EHSpace
+public import QEG.PaperI.Superposition
+public import QEG.PaperI.EHAction
+public import QEG.PaperI.EHCarrier
+public import QEG.PaperI.EHPole
+public import QEG.PaperI.EHChain
+public import QEG.PaperI.ChainExample
 
 @[expose] public section

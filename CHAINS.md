@@ -403,18 +403,31 @@ structures, the main ones listed below, and on the cited theorems that are its a
 block» of Theorem l. 3033: `block_ne_iff`), and the regularity
 fields of the section (`resp_diff`, `Gbar_reg`).
 
-**Consistency.** The structures on sections have an instance in the repository, with response zero: `ChartSection`
-(`Witness.section_nonempty`), hence `UnmarkedSection`, and `FlatRealization` (`Witness.flat_nonempty`, with the four cited theorems from which it is derived). The return part
-of the chain can also be fulfilled, on any propagating block with `D = 4` and inertia `(1, 3)`, with one bearer and the cited theorems
-`FFTOrthogonalSymbols` and `SymbolUnique`: the finite sums of modes, with
-the return `R(s) = cos(ω_ξ s) + sin(ω_ξ s) J_ξ`, `J_ξ` the vector product by `ξ/|ξ|` and `ω_ξ = |ξ|/|ds|`, satisfy `FieldReturn`
-(`RetWitness.fieldReturn`) and every condition of `PlaneData` (`RetWitness.exists_plane`); `chain_of_pole` then gives a
-`ChainData` from its section, its symbol and its block. An instance of the
-section, the symbol and the block together, with a nonzero response, is **not** constructed yet. A linear response cannot provide it:
-`ChartCarrier.single` with `ChartSection.cont` asks for naturality under all relabellings of the chart, not only to first
-order, and the Fierz–Pauli response does not vanish on `φ^*Ḡ − Ḡ`. The first variation of the Einstein–Hilbert action is
-the natural candidate. Until an instance exists, `paperI_chain` is a derivation from the fields, without a proof in Lean
-that they can hold together.
+**Consistency.** The conditions of the whole chain hold together, with a nonzero response: `EH.chain_nonempty` gives a
+carrier and a `ChainData` on it (`PaperI/EHChain`). It takes the cited theorems of its arguments (`InertiaOpen`, `CurvatureNatural`,
+`GlobalFlatCoordinates`, `CompactFlow`, `ConstantCoefficientDimension`, `FFTOrthogonalSymbols`, `SymbolUnique`) and nothing else. The example:
+
+* configurations: the sections `constant + compactly supported variation` of `ℝ⁴`, normed by `sup |h|` and `sup (1 + |x|)⁴ |∂h|` (`EHSpace`);
+  the space is not complete, and completeness is not asked;
+* relabellings: the diffeomorphisms of the chart that preserve these sections and act continuously on them, by pullback;
+* response: the derivative of `∫ 𝓛(G, ∂G)`, with `√|G| R = 𝓛 + ∂_μ V^μ` (`EHDensity.scalar_density`), on the configurations
+  nondegenerate at every point, and `0` elsewhere. The action is invariant (`EHAction.act_natural`, from `CurvatureNatural`) and of degree one under a common dilation
+  (`act_dil`), so the postulate holds (`Superposition.single_of_potential`);
+* section: `diag(1, −1, −1, −1)`, stationary (`act_stationary`); its Hessian is a density in the first derivatives (`act_hess`), whose
+  transverse traceless block is a nonzero multiple of `a² − b²` (`EHChain.block_value`);
+* primitive comparison: the quadratic form of the section (`EHCarrier.cmpF`). No field of `ChainData` links the comparison `F` of the carrier to
+  the section `Gf`, although in the text `Ḡ` is the polarization of `F`; in the example they agree;
+* return: the finite sums of modes with `R(s) = cos(ω_ξ s) + sin(ω_ξ s) J_ξ`, `J_ξ` the vector product by `ξ/|ξ|` and
+  `ω_ξ = |ξ|/|ds|` (`RetWitness.fieldReturn`, `RetWitness.exists_plane`, `chain_of_pole`).
+
+`ChainExample` applies `paperI_chain` to it (`EH.applied`), shows that its relabellings contain the compactly supported diffeomorphisms and the
+invertible affine maps (`relab_compact`, `relab_affine`), and that the represented states that conclusion 6 quantifies over, which are
+not a field of `ChainData`, exist (`fock_state`, with the cited `QuasiFreeCriterion`). In every chain the response is not identically zero (`resp_ne`). With the sign taken, the
+time-derivative term of the transverse traceless density at `diag(1, −1, −1, −1)` is negative (`Ld_ep`); the chain does not ask for a sign.
+
+It is an example for consistency only: no theorem of the chain uses it. A response linear in `G − Ḡ` would not do: `ChartCarrier.single`
+with `ChartSection.cont` asks for naturality under all relabellings of the chart, not only to first order. The example with response zero
+(`Witness.section_nonempty`, `Witness.flat_nonempty`) is kept.
 
 The additive coordinate of the history and its normalization `κ` are read on each block; the text has one history
 parameter for the whole field block, so this assumes less.
