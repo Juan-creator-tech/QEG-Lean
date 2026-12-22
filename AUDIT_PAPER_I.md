@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 18, S 43, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 18, S 31, P 22, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
+Total: F 23, S 38, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 23, S 26, P 22, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
 
 ## Main paper
 
@@ -42,20 +42,20 @@ Total: F 18, S 43, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 18, S 31,
 | 1509 | Complete comparison | `complete_comparison_iff`, `readout_of_postulate`, `readout_isometry` | F | Cites Witt, as the text does. |  |
 | 1559 | Constructions are local | `Reached.local`, `distant_reading_not_reached` | F | Clause (c) is read as construction in steps, each from a point or its immediate neighbours. |  |
 | 1590 | Natural density and connection | `density_exists`, `density_of_natural`, `no_order_zero_connection`, `levi_civita_unique`, `levi_civita_iff` | F |  |  |
-| 1640 | Configuration space, action, response type | `no_other_configuration_variable`, `tangent_same_signature`, `relabelled_same`, `pull_comparison`, `flow_deriv`, `lie_derivative_metric`, `coordinate_affine_unique` | S | Field `law` is one sentence of the text; cites HoelderLine, CompactFlow. |  |
+| 1640 | Configuration space, action, response type | `configuration_is_section`, `no_other_configuration_variable`, `tangent_same_signature`, `pull_comparison`, `relabelled_same`, `flow_deriv`, `lie_derivative_metric`, `ResponseLaw.unforced`, `dewitt_ratio_free`, `exists_additive`, `additive_unique` | F | (i) from the postulate and polarization; `SmoothFamilies`, `cont`, `stable` are the differentiable structure of the configuration space, as the text defines it. |  |
 | 1742 | Reciprocal response | `reciprocal_response`, `circulation_zero`, `poly_circulation_zero` | P | Closed histories are polygonal only; the text says every closed regular history. |  |
 | 1875 | Sequential neutrality, lifted action | `history_action`, `global_action`, `single_valued_action`, `pdq_even` | P | Universal cover, lifted action, and deck increments = period homomorphism missing. |  |
-| 1943 | Positive variational representative | `persistence_multiplier_of_bounded`, `persistence_variational_MK` | S | Cites BoundedOrbitsDiagonal, RecurrentLinearBounded. |  |
+| 1943 | Positive variational representative | `persistence_MK`, `persistence_multiplier_of_bounded`, `persistence_variational_MK` | F | Stated for `M ü + K u = 0`, as in the text. |  |
 | 1966 | Relabelling naturality | `resp_natural`, `relabelling_naturality_model`, `action_natural_const` | P | Region form S[phi*G; phi^-1 Omega] = S[G; Omega] missing. |  |
 | 2008 | Regional mediation | `RegionalMediation` | T |  |  |
-| 2017 | Locality criterion | `mediation_germ_local`, `mediation_finite_order` | S | Cites PeetreSlovak. |  |
+| 2017 | Locality criterion | `mediation_germ_local`, `mediation_finite_order` | F | Cites PeetreSlovak. |  |
 | 2031 | Finite-jet representative | `finite_jet_representative`, `finite_jet_representative_of_returns`, `representative_unique` | P | That the difference of two densities is a horizontal divergence plus locally variationally constant pieces. Existence cites LocalInverseProblem. |  |
-| 2054 | Cotangent source pairing | `source_pairing` | S |  |  |
+| 2054 | Cotangent source pairing | `source_pairing`, `ResponseLaw` | F | J typed where 𝓔 takes values. |  |
 | 2100 | Pole content | `blockGrading`, `BlockCand`, `CompletelyReduced` | T | The general determinant (Smith-form) definition is not formalized. |  |
 | 2141 | Zeros count history data | `oscillatory_pair`, `exponential_pair`, `history_dim`, `history_data_count`, `block_history_dim`, `kernel_comp_injective` | P | Explicit families for non-real pairs and polynomial prefactors of multiple zeros missing; matrix block only with one common symbol. |  |
 | 2176 | Minimal spectral closure | `minimal_spectral_closure_general`, `block_minimal_closure`, `dressed_minimal_closure` | P | Minor: analytic symbol only as polynomial times unit. |  |
 | 2224 | Refinement dilation | `metric_dilation`, `resp_scale`, `action_dilation`, `stationary_dilation_iff`, `scalar_smul` | S |  |  |
-| 2254 | Stationary carrier is flat | `UnmarkedSection.riemann_zero`, `globalFlatChart`, `no_cosmological_term_flat` | S | Cites CurvatureNatural, GlobalFlatCoordinates, InertiaOpen. |  |
+| 2254 | Stationary carrier is flat | `UnmarkedSection.riemann_zero`, `globalFlatChart`, `no_cosmological_term_flat`, `paperI_one_postulate` | F | Clause 1 of the one-postulate chain; inertia_open proved; cites CurvatureNatural, GlobalFlatCoordinates. |  |
 | 2288 | Analytic tensor symbol | `taylor_term_invariant`, `taylor_terms`, `K_even`, `tensor_pole_analytic`, `symbol_zero_order`, `symbol_odd_zero` | P | On the realization only the scale-free symbol is composed, not a general analytic germ. |  |
 | 2339 | One-pole tangent is quadratic | `quadric_transitive`, `invariant_scalar_quadric`, `block_scalar`, `one_pole_factor`, `one_pole_tangent` | P | K_E = Phi(q_G) I_E for a general analytic germ not composed on the realization. |  |
 | 2388 | Remark: local order | - | T |  |  |
@@ -140,3 +140,4 @@ Total: F 18, S 43, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 18, S 31,
   theorems (`inertia_open`, `tensorLagrange`); `RosenlichtCoupling` is derived from Rosenlicht's theorem.
 * 23/12/2026: l. 1448, 1472 P → F. The hypothesis of `radical_integrable` asked `ℒ_X G = 0` for every function `X`, differentiable or not, and no degenerate field satisfies it:
   it is restated for the smooth local sections of the radical, as in the text. The signature on a connected stratum of constant rank is proved without `InertiaOpen`.
+* 23/12/2026: l. 1640, 1943, 2017, 2054, 2254 S → F, after checking each starting point. Part (i) of l. 1640 now follows from the postulate; `tangent_same_signature` uses the proved `inertia_open`; l. 1943 stated for `M ü + K u = 0`.

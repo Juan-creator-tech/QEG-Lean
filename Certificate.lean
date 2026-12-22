@@ -4167,3 +4167,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.LeafSpace.descended_signature
 #print axioms QEG.PaperI.LeafSpace.descended_signature_stratum
 #print axioms QEG.PaperI.radical_integrable
+#print axioms QEG.PaperI.configuration_variable_of_postulate
+#print axioms QEG.PaperI.configuration_is_section
+#print axioms QEG.PaperI.persistence_MK

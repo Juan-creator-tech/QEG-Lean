@@ -115,4 +115,19 @@ theorem orbit_labels (Q Q' : QuadraticForm ℝ V) : Equivalent Q Q' ↔ sigPos Q
 
 end
 
+open Matrix in
+/-- **Lemma «Configuration space», (i): same signature in a neighbourhood.** A configuration close
+to a nondegenerate one is nondegenerate with the same signature (`inertia_open`, proved): along every
+tangent line `G + ε h`, `h` symmetric, the values near `ε = 0` are congruent to `G`. -/
+theorem tangent_same_signature (G h : Matrix (Fin n) (Fin n) ℝ)
+    (hGs : Gᵀ = G) (hhs : hᵀ = h) (hG : G.det ≠ 0) :
+    ∀ᶠ ε in nhds (0 : ℝ), (G + ε • h).det ≠ 0 ∧ PaperI.Congr (G + ε • h) G := by
+  have hc : Continuous fun ε : ℝ => G + ε • h := continuous_const.add (continuous_id.smul continuous_const)
+  have h0 : (fun ε : ℝ => G + ε • h) 0 = G := by simp
+  have hloc := (hc.tendsto 0).eventually (h0 ▸ inertia_open n G hGs hG)
+  filter_upwards [PaperI.tangent_nondegenerate G h hG, hloc] with ε h1 h2
+  have h3 := h2 (by rw [transpose_add, transpose_smul, hGs, hhs])
+  rw [zero_smul, add_zero] at h3
+  exact ⟨h1, h3⟩
+
 end QEG.PaperI
