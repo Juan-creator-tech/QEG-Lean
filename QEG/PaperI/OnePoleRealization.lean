@@ -45,6 +45,25 @@ theorem one_pole_tangent (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolU
   · rw [hFP k H hs, fp_on_TT _ k H htr htl]; ring
   · simpa using (hasDerivAt_id (0 : ℝ)).const_mul (-u)
 
+/-- **Corollary «The scale-free primitive Hessian is the local Fierz–Pauli form», the coefficient.**
+With `K_FP := −Lgen(G⁻¹)(−1, 2, −2, 1)`, normalized so that `K_FP = q_G(k)` times the block form on
+the transverse traceless block, the symbol is `c K_FP` with `c = U(0)`, the unit of the one-pole
+tangent: `c ≠ 0` and on the TT block the symbol is `U(0) q_G(k) tr(G⁻¹HG⁻¹H)`. -/
+theorem fp_coefficient_eq_U0 (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ,
+      densitySym cd = R.K ∧ ∃ c : ℝ, c ≠ 0 ∧
+        (∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
+          symbolQ (c6 cd) k H = c * -(Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H)) ∧
+        ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H → H *ᵥ (R.G⁻¹ *ᵥ k) = 0 →
+          trace (R.G⁻¹ * H) = 0 →
+          -(Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H) = k2 R.G⁻¹ k * trace (R.G⁻¹ * H * R.G⁻¹ * H) ∧
+          symbolQ (c6 cd) k H = c * k2 R.G⁻¹ k * trace (R.G⁻¹ * H * R.G⁻¹ * H) := by
+  obtain ⟨cd, hcd, u, hu, hFP, -⟩ := R.tensor_pole_master hFFT hU
+  refine ⟨cd, hcd, -u, neg_ne_zero.mpr hu, fun k H hs => by rw [hFP k H hs]; ring,
+    fun k H hs htr htl => ⟨by rw [fp_on_TT _ k H htr htl]; ring, ?_⟩⟩
+  rw [hFP k H hs, fp_on_TT _ k H htr htl]; ring
+
 end PrimitiveRealization
 
 end QEG.PaperI
