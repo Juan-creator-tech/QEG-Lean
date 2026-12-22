@@ -499,4 +499,53 @@ theorem omega_representative_independent (C C' : Fin 4 → Fin 4 → Fin m → F
   simp only [hzero, Finset.sum_const_zero] at this
   linarith
 
+/-! ## The reduced form on a polarization sector -/
+
+/-- **`Ω` on a polarization sector.** If the fields take values in a set `P` of components on
+which `C^{00}_{ab} = κ δ_{ab}` and `C^{0i}_{ab} = 0` (a sector with canonical momentum
+`π_a = κ ∂_t h_a`), then `ω⁰ = κ Σ_a (∂_t h₁^a h₂^a − ∂_t h₂^a h₁^a)`: on the slice, `Ω` is `κ` times
+the reduced form `∫ (v₁ q₂ − v₂ q₁)` of the Cauchy data `(q, v) = (h, ∂_t h)` (`omegaRed`). -/
+theorem omega_sector (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ) (P : Set (Fin m)) (κ : ℝ)
+    (h00 : ∀ a ∈ P, ∀ b ∈ P, C 0 0 a b = if a = b then κ else 0)
+    (h0i : ∀ i : Fin 3, ∀ a ∈ P, ∀ b ∈ P, C 0 i.succ a b = 0) {h₁ h₂ : ST → Fin m → ℝ}
+    (hP₁ : ∀ p a, a ∉ P → h₁ p a = 0) (hP₂ : ∀ p a, a ∉ P → h₂ p a = 0)
+    (hd₁ : ∀ p, DifferentiableAt ℝ h₁ p) (hd₂ : ∀ p, DifferentiableAt ℝ h₂ p) (p : ST) :
+    curr C h₁ h₂ 0 p = κ * ∑ a, (d1 h₁ 0 p a * h₂ p a - d1 h₂ 0 p a * h₁ p a) := by
+  classical
+  -- derivatives of the fields vanish off the sector
+  have hdP : ∀ {h : ST → Fin m → ℝ}, (∀ p a, a ∉ P → h p a = 0) → (∀ p, DifferentiableAt ℝ h p) →
+      ∀ ν p a, a ∉ P → d1 h ν p a = 0 := by
+    intro h hP hd ν p a ha
+    have : (fun q => h q a) = fun _ => 0 := funext fun q => hP q a ha
+    rw [d1, fderiv_comp_apply (hd p), this]
+    simp
+  have hterm : ∀ {h k : ST → Fin m → ℝ}, (∀ p a, a ∉ P → h p a = 0) →
+      (∀ p, DifferentiableAt ℝ h p) → (∀ p a, a ∉ P → k p a = 0) →
+      theta C h k 0 p = κ * ∑ a, d1 h 0 p a * k p a := by
+    intro h k hPh hdh hPk
+    unfold theta
+    rw [Fin.sum_univ_succ]
+    have hzero : ∀ i : Fin 3, ∑ a, ∑ b, C 0 i.succ a b * (d1 h i.succ p b * k p a) = 0 := by
+      intro i
+      refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => ?_
+      by_cases ha : a ∈ P
+      · by_cases hb : b ∈ P
+        · rw [h0i i a ha b hb, zero_mul]
+        · rw [hdP hPh hdh _ p b hb]; ring
+      · rw [hPk p a ha]; ring
+    simp only [hzero, Finset.sum_const_zero, add_zero]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    by_cases ha : a ∈ P
+    · rw [Finset.sum_eq_single a]
+      · rw [h00 a ha a ha, if_pos rfl]
+      · intro b _ hba
+        by_cases hb : b ∈ P
+        · rw [h00 a ha b hb, if_neg (Ne.symm hba)]; ring
+        · rw [hdP hPh hdh _ p b hb]; ring
+      · simp
+    · rw [hPk p a ha]
+      simp
+  rw [curr, hterm hP₁ hd₁ hP₂, hterm hP₂ hd₂ hP₁, ← mul_sub, ← Finset.sum_sub_distrib]
+
 end QEG.PaperI.Symplectic
