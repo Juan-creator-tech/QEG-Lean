@@ -3902,3 +3902,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.ScaledRealization.pull_dilation
 #print axioms QEG.PaperI.refinement_dilation_metric
 #print axioms QEG.PaperI.omega_dilation
+#print axioms QEG.PaperI.gram_dilation

@@ -43,3 +43,23 @@ theorem omega_dilation (lam : ℝ) (hl : 0 < lam) (a b : (E3 → ℝ) × (E3 →
     Measure.integral_comp_inv_smul_of_nonneg volume (fun y => a.2 y * b.1 y - b.2 y * a.1 y) hl.le]
   simp only [finrank_euclideanSpace, Fintype.card_fin, smul_eq_mul]
   field_simp
+
+open Matrix in
+/-- **From the field identity to the mode matrices** (`hΩ` of `dilation_covariance_frame`). If a
+bilinear form `β` satisfies `β(Tx, Ty) = λ²β(x, y)` and `T e_j = Σ_i σ_{ij} e'_i`, then the Gram
+matrices satisfy `σᵀ Γ(e') σ = λ² Γ(e)`. -/
+theorem gram_dilation {Z : Type*} [AddCommGroup Z] [Module ℝ Z] {ι : Type*} [Fintype ι]
+    (β : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ) (T : Z →ₗ[ℝ] Z) (lam : ℝ)
+    (hβ : ∀ x y, β (T x) (T y) = lam ^ 2 * β x y) (e e' : ι → Z) (σ : Matrix ι ι ℝ)
+    (hT : ∀ j, T (e j) = ∑ i, σ i j • e' i) :
+    σᵀ * Matrix.of (fun i j => β (e' i) (e' j)) * σ = lam ^ 2 • Matrix.of (fun i j => β (e i) (e j)) := by
+  ext i j
+  have := hβ (e i) (e j)
+  rw [hT, hT] at this
+  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
+    Finset.mul_sum] at this
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.smul_apply,
+    smul_eq_mul, ← this, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+
+end QEG.PaperI
