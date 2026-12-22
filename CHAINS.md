@@ -404,8 +404,13 @@ block» of Theorem l. 3033: `block_ne_iff`), and the regularity
 fields of the section (`resp_diff`, `Gbar_reg`).
 
 **Consistency.** The structures on sections have an instance in the repository, with response zero: `ChartSection`
-(`Witness.section_nonempty`), hence `UnmarkedSection`, and `FlatRealization` (`Witness.flat_nonempty`, with the four cited theorems from which it is derived). An instance of the
-whole `ChainData`, whose response has a propagating block, is **not** constructed yet. A linear response cannot provide it:
+(`Witness.section_nonempty`), hence `UnmarkedSection`, and `FlatRealization` (`Witness.flat_nonempty`, with the four cited theorems from which it is derived). The return part
+of the chain can also be fulfilled, on any propagating block with `D = 4` and inertia `(1, 3)`, with one bearer and the cited theorems
+`FFTOrthogonalSymbols` and `SymbolUnique`: the finite sums of modes, with
+the return `R(s) = cos(ω_ξ s) + sin(ω_ξ s) J_ξ`, `J_ξ` the vector product by `ξ/|ξ|` and `ω_ξ = |ξ|/|ds|`, satisfy `FieldReturn`
+(`RetWitness.fieldReturn`) and every condition of `PlaneData` (`RetWitness.exists_plane`); `chain_of_pole` then gives a
+`ChainData` from its section, its symbol and its block. An instance of the
+section, the symbol and the block together, with a nonzero response, is **not** constructed yet. A linear response cannot provide it:
 `ChartCarrier.single` with `ChartSection.cont` asks for naturality under all relabellings of the chart, not only to first
 order, and the Fierz–Pauli response does not vanish on `φ^*Ḡ − Ḡ`. The first variation of the Einstein–Hilbert action is
 the natural candidate. Until an instance exists, `paperI_chain` is a derivation from the fields, without a proof in Lean

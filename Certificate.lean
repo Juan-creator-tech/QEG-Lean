@@ -4055,3 +4055,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.block_ne_iff
 #print axioms QEG.PaperI.Witness.section_nonempty
 #print axioms QEG.PaperI.Witness.flat_nonempty
+#print axioms QEG.PaperI.FieldBlock.FieldReturn.retBlock_mode
+#print axioms QEG.PaperI.FieldBlock.RetWitness.fieldReturn
+#print axioms QEG.PaperI.FieldBlock.RetWitness.fieldReturn_mode
+#print axioms QEG.PaperI.FieldBlock.RetWitness.Fr.turn
+#print axioms QEG.PaperI.FieldBlock.RetWitness.definite_unmarked
+#print axioms QEG.PaperI.FieldBlock.RetWitness.exists_plane
+#print axioms QEG.PaperI.chain_of_pole

@@ -244,12 +244,14 @@ theorem mode_uniq {ds ξ : Idx n → ℝ} {w w' : TI n} {u : slice ds → Idx n 
 /-- the return of `W_ξ`, with its naturality -/
 theorem FieldReturn.block_nat {Bearer : Type} {G : Matrix (Idx n) (Idx n) ℝ} {ds : Idx n → ℝ}
     (R : FieldReturn Bearer G ds) (ξ : Idx n → ℝ) (hξ : Transverse G ds ξ) :
-    ∃ B : BlockReturn Bearer (polT G⁻¹ ds ξ), ∀ Λ : Matrix (Idx n) (Idx n) ℝ, Λᵀ * G * Λ = G → Λᵀ *ᵥ ds = ds →
+    ∃ B : BlockReturn Bearer (polT G⁻¹ ds ξ), (∀ a b (w : polT G⁻¹ ds ξ) u, IsMode ξ w (R.ev u) →
+      IsMode ξ (B.hist a w b) (R.ev (R.BR.hist a u b))) ∧
+      ∀ Λ : Matrix (Idx n) (Idx n) ℝ, Λᵀ * G * Λ = G → Λᵀ *ᵥ ds = ds →
       Λᵀ *ᵥ ξ = ξ →
       (∀ a b (w w' : polT G⁻¹ ds ξ), (w' : TI n) = act Λ w → (B.hist a w' b : TI n) = act Λ (B.hist a w b)) ∨
       ∀ a b (w w' : polT G⁻¹ ds ξ), (w' : TI n) = act Λ w → (B.hist a w' b : TI n) = act Λ (B.hist b w a) := by
   obtain ⟨B, hB⟩ := R.block ξ hξ
-  refine ⟨B, fun Λ h1 h2 h3 => ?_⟩
+  refine ⟨B, hB, fun Λ h1 h2 h3 => ?_⟩
   rcases R.nat_rot ξ hξ Λ h1 h2 h3 with h | h
   · left; intro a b w w' hw
     obtain ⟨u, hu⟩ := R.mode ξ hξ w w.2
@@ -272,7 +274,12 @@ theorem retBlock_nat (ξ : Idx n → ℝ) (hξ : Transverse G ds ξ) :
       Λᵀ *ᵥ ξ = ξ →
       (∀ a b (w w' : polT G⁻¹ ds ξ), (w' : TI n) = act Λ w → ((R.retBlock ξ hξ).hist a w' b : TI n) = act Λ ((R.retBlock ξ hξ).hist a w b)) ∨
       ∀ a b (w w' : polT G⁻¹ ds ξ), (w' : TI n) = act Λ w → ((R.retBlock ξ hξ).hist a w' b : TI n) = act Λ ((R.retBlock ξ hξ).hist b w a) :=
-  (R.block_nat ξ hξ).choose_spec
+  (R.block_nat ξ hξ).choose_spec.2
+
+/-- `retBlock` is the restriction of the return of the field block to the modes of covector `ξ`. -/
+theorem retBlock_mode (ξ : Idx n → ℝ) (hξ : Transverse G ds ξ) : ∀ a b (w : polT G⁻¹ ds ξ) u, IsMode ξ w (R.ev u) →
+    IsMode ξ ((R.retBlock ξ hξ).hist a w b) (R.ev (R.BR.hist a u b)) :=
+  (R.block_nat ξ hξ).choose_spec.1
 
 /-- `BR` is the return `D` of `W_ξ` read through the parametrization `j` of a subspace of tensors. -/
 def ReadsIn {G : Matrix (Idx n) (Idx n) ℝ} {ds ξ : Idx n → ℝ} {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]

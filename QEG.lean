@@ -519,5 +519,9 @@ public import QEG.PaperI.FreeFall
 public import QEG.PaperI.Normalization
 public import QEG.PaperI.Degrees
 public import QEG.PaperI.ActionMetric
+public import QEG.PaperI.FieldReturnWitness
+public import QEG.PaperI.QuarterTurn
+public import QEG.PaperI.PlaneWitness
+public import QEG.PaperI.ChainWitness
 
 @[expose] public section
