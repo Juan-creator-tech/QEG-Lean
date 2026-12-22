@@ -3942,3 +3942,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Symplectic.div_curr
 #print axioms QEG.PaperI.Symplectic.curr_closed
 #print axioms QEG.PaperI.Symplectic.omega_slice_independent
+#print axioms QEG.PaperI.Symplectic.omega_late_vanishing
+#print axioms QEG.PaperI.Symplectic.gauge_solves
+#print axioms QEG.PaperI.Symplectic.gauge_degenerate

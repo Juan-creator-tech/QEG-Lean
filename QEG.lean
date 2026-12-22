@@ -459,6 +459,7 @@ public import QEG.PaperI.FaithfulOrbit
 public import QEG.PaperI.FieldVacuumRed
 public import QEG.PaperI.FieldEnergy
 public import QEG.PaperI.SymplecticField
+public import QEG.PaperI.GaugeNoether
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization

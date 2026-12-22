@@ -177,4 +177,34 @@ theorem omega_slice_independent (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a)
     simp only [hsp]
     linarith
 
+/-- **Solutions that vanish at late times are degeneracy directions of `Ω`** (Lee–Wald). If `h_g`
+solves the linearized equation, is spatially supported in `K` and vanishes for all `t ≥ T`, then
+`Ω(h, h_g) = 0` on every slice, for every spatially compact solution `h`: the slice integral is
+constant and vanishes at late times. -/
+theorem omega_late_vanishing (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a)
+    {h hg : ST → Fin m → ℝ} (hh : ContDiff ℝ 2 h) (hhg : ContDiff ℝ 2 hg)
+    (hs : ∀ p a, euler C (fun μ ν => d2 h μ ν p) a = 0)
+    (hsg : ∀ p a, euler C (fun μ ν => d2 hg μ ν p) a = 0) (K : Set E3) (hK : IsCompact K)
+    (hKh : ∀ t x, x ∉ K → h (t, x) = 0) (hKg : ∀ t x, x ∉ K → hg (t, x) = 0) (T : ℝ)
+    (hT : ∀ t x, T ≤ t → hg (t, x) = 0) :
+    ∀ t, ∫ x, curr C h hg 0 (t, x) = 0 := by
+  have hconst := omega_slice_independent C hC hh hhg hs hsg K hK hKh hKg
+  -- at a late slice the current vanishes pointwise
+  have hlate : ∫ x, curr C h hg 0 (T + 1, x) = 0 := by
+    have hz : ∀ x, curr C h hg 0 (T + 1, x) = 0 := by
+      intro x
+      have hv : hg (T + 1, x) = 0 := hT _ x (by linarith)
+      have hd : ∀ ν, d1 hg ν (T + 1, x) = 0 := by
+        intro ν
+        have hev : hg =ᶠ[nhds ((T + 1, x) : ST)] fun _ => 0 := by
+          have hopen : IsOpen {q : ST | T < q.1} := isOpen_lt continuous_const continuous_fst
+          filter_upwards [hopen.mem_nhds (show T < (T + 1, x).1 by simp)] with q hq
+          exact hT q.1 q.2 hq.le
+        simp only [d1, hev.fderiv_eq]
+        simp
+      simp [curr, theta, hv, hd]
+    simp [hz]
+  intro t
+  rw [hconst t, ← hconst (T + 1), hlate]
+
 end QEG.PaperI.Symplectic
