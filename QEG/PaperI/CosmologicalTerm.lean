@@ -157,7 +157,7 @@ theorem FlatRealization.no_cosmological_term_flat {M : CarrierModel} {n : ℕ} (
     M.resp (R.emb (constField (Bᵀ * R.G * B))) = 0 := by
   obtain ⟨g, hg, hpull⟩ := R.pullAff_aut B 0 hB
   have h1 : M.relab g R.Gbar = R.emb (constField (Bᵀ * R.G * B)) := by
-    rw [R.Gbar_flat, hpull]
+    rw [R.Gbar_flat, hpull _ (constField_mem _)]
     simp only [add_zero]
     rw [show (fun x => constField R.G x) = constField R.G from rfl, pull_constField]
   rw [← h1]

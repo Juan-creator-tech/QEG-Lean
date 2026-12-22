@@ -385,6 +385,38 @@ flat state (`flat_frames_single`, for `single_frames` only) satisfy the correspo
 also for the frames and the scale of the state; they are not consequences of `CarrierModel.single`. The propositional fields of the structures of Paper I are
 listed by `scripts/list-data-fields.lean`.
 
+## Paper I on one chain
+
+`paperI_chain` (`QEG/PaperI/PaperIChain.lean`) composes the derived pieces on one carrier `K` whose relabellings are the
+diffeomorphisms of its chart acting by pullback (`ChartCarrier`), with the postulate `ChartCarrier.single`. `ChainData`
+starts from the unmarked section `S`; the flat realization is the one derived from `S`
+(`UnmarkedSection.toFlatRealization`), the symbol (`AnalyticData`) is that of its Hessian, the primitive block
+(`PoleData`) is that of this symbol, and there is one history return, that of the field block (`FieldReturn`). The return
+of each mode block `W_ξ` is its restriction (`FieldReturn.mode_ret`, `retBlock`, l. 2658-2674); what is read besides on
+the block is `PlaneData`. The return of the whole TT block at `ξ₀` is the same restriction (`ChainData.exists_tt`), with
+the transverse signs from the signature (`transverse_signs`) and the history clause from that of the plane
+(`history_planeTT`). No hypothesis links two realizations. Conclusions: flat carrier, quadratic comparison, response
+without circulation, Lorentzian signature with timelike history direction, `D = 4`, and at `ξ₀` the return generator
+`β` times the quarter turn, `β² = −c(ξ₀)/a`, with the Fock vacuum as represented state. It rests on the fields of these
+structures, the main ones listed below, and on the cited theorems that are its arguments. Not in the table:
+`PoleData.block_ne` (the block propagates), `hAB : A ≠ B` (two transverse directions, which is the premise «nonzero primitive tensor
+block» of Theorem l. 3033: `block_ne_iff`), and the regularity
+fields of the section (`resp_diff`, `Gbar_reg`).
+
+**Consistency.** The structures on sections have an instance in the repository, with response zero: `ChartSection`
+(`Witness.section_nonempty`), hence `UnmarkedSection`, and `FlatRealization` (`Witness.flat_nonempty`, with the four cited theorems from which it is derived). An instance of the
+whole `ChainData`, whose response has a propagating block, is **not** constructed yet. A linear response cannot provide it:
+`ChartCarrier.single` with `ChartSection.cont` asks for naturality under all relabellings of the chart, not only to first
+order, and the Fierz–Pauli response does not vanish on `φ^*Ḡ − Ḡ`. The first variation of the Einstein–Hilbert action is
+the natural candidate. Until an instance exists, `paperI_chain` is a derivation from the fields, without a proof in Lean
+that they can hold together.
+
+The additive coordinate of the history and its normalization `κ` are read on each block; the text has one history
+parameter for the whole field block, so this assumes less.
+
+`AnalyticData`: `K_analytic` is `R_resp` (l. 1004-1008); `K_symbol_of_trans` and `K_cont` are regularity premises that
+the text uses without stating them for all `k`; `K_bound` is a technical premise for the uniqueness of the symbol.
+
 ## Clauses of the principle that enter as fields of the realization
 
 `SingleSubstrate` derives clauses (a), (c), (e) and the dilation part of (f) from the `Carrier`. The
@@ -407,8 +439,19 @@ structures is conditional on them.
 | `ReturnData.hhist` | one returned datum is a history (l. 2584-2585) | The history equation holds for its orbit in one normalization `κ > 0` of the coordinate | `ModeData.ofReturn`, `paperI_master_return` |
 | `TTReturnData.hhist` | one returned datum of the TT block is a history (l. 2584-2585) | The history equation holds for its orbit in one normalization `κ > 0` | with `tt_irr` (the block is irreducible under `SO(n)`, a theorem; the text takes it from `ν(W) = 1`), `JointRealization.tt_gen_sq` on every datum (l. 2613-2618) |
 | `PrimitiveRealization.block_prim` | premise of Theorem «Minimal spectral closure» | The scalar symbol is primitive unmarked: no datum besides those of the generated class | `degree_two` |
+| `FieldReturn.BR`, `linC` | history clause for a field block (l. 571-574, 620) | The return is a strongly continuous group of linear homeomorphisms of the configuration chart, here complex (modes `e^{iξ}`) | `FieldReturn.retBlock` |
+| `FieldReturn.nat_T`, `nat_rot` | (b), (e): naturality up to the unmarked orientation (l. 683-686, 2587-2592, 2667-2669) | One sentence of the text | `commT`, `mode_ret`, `retBlock_nat`; from them `ReturnData.nat_R`, `TTReturnData.nat_R` |
+| `FieldReturn.mode`, `tt` | none | Definition of the retained block: at each transverse covector it has exactly the TT amplitudes (Theorem l. 2916, not linked in Lean) | `mode_ret` |
+| `FieldReturn.real` | (a), l. 2990-3023 | The return acts on the real polarization block: complex amplitudes would contain `W_ξ` twice | with it `B² = −ω²` excludes `n ≥ 3` |
+| `PlaneData.unmarked`, `pair`, `single_form`, `hhist` | as `ReturnData` | In `paperI_chain` these are the only data read on a mode block; for `n ≥ 3`, `hhist` takes the returned datum in the plane `A, B` | `PlaneData.toReturn`, `PlaneData.exists_tt` |
+| `PrimitiveOperation.single`, `ComparisonOperation.single` | (f): the postulate for the candidates of the level of the realization (`candidateWorld`), l. 850-885 | Only a discrete label is left to a candidate: that descriptions are discrete is the reading of (f), for the whole level | `PrimitiveOperation.no_coupling`, `rigid_level_selected`, `ComparisonOperation.degree_two` |
+| `internal_return_nontrivial`, argument `single` | (a), (c): the postulate for the forms with which the represented relations hold (`formWorld`), l. 4250-4270 | The represented data are the operators and their product; the comparison with the realization that adds a second operation, clause (c), is in the definition of the world | `form_recorded`, `ħ ≠ 0` |
+| `ChartSection.cont` | `R_resp` | Continuity of the pullback on the configuration space | `ChartSection.pullDiff` |
 
-The return is read on a transverse 2-plane of each block (the whole block for `n = 2`) and on the TT block; the
-text obtains it on `W_ξ` from the return of the field block and its translations (l. 2667-2674), which is not
-formalized. `SectionRealization.pullDiff` and `flow` are also fields that the text derives (l. 1687-1696).
+That relabellings act on configurations by pullback is a field of `SectionRealization` (`pullDiff`); on the carrier whose
+relabellings are the diffeomorphisms of the chart it is a theorem (`ChartSection.pullDiff`), from the continuity of the
+pullback on the configuration space (`ChartSection.cont`, `R_resp`) for the relabellings that the text uses
+(`Admissible`). The calculus of the configuration space is a field (`SectionRealization.smooth`, `R_resp`); the first-order action of a flow is
+then a theorem (`Hann.lie_deriv`, `Hann.flow_deriv`, `SectionRealization.toFlat`, l. 1694-1698), with the existence of
+the flow of a compactly supported field cited (`Hann.Cited.CompactFlow`).
 

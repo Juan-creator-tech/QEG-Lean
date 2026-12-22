@@ -1,0 +1,223 @@
+module
+
+public import QEG.PaperI.ReturnRealization
+public import QEG.PaperI.HelicityBlock
+public import QEG.PaperI.FieldReturnToMode
+public import QEG.PaperI.ChartCarrier
+
+/-!
+# Paper I: the master theorem composed on one chain
+
+`paperI_master_sections` derives the flat carrier from the realization on sections, and
+`paperI_master_return` derives the mode data from the history return. Here both are composed: every
+structure is built on the previous one, starting from the unmarked section `S` on a carrier `K` whose
+relabellings are the diffeomorphisms of its chart (`ChartCarrier`), with the postulate `ChartCarrier.single`.
+
+* `AnalyticData F`: the symbol of the response Hessian of the flat realization `F` (`R_resp`);
+* `PoleData A`: the sign frame and the primitive propagating block of that symbol;
+* `ChainData`: an unmarked section, the analytic data of **its** flat realization, the pole data of that
+  symbol, the return of the field block, and what is read on its transverse blocks (the return of each block is
+  the restriction of that of the field block, l. 2658-2674);
+* `paperI_chain`: the carrier is flat, the comparison quadratic, the response reciprocal, the signature
+  Lorentzian with the history direction timelike, `D = 4`, and the represented state of the field block
+  is the Fock vacuum.
+
+The main fields of these structures are listed in `CHAINS.md`.
+-/
+
+@[expose] public section
+
+namespace QEG.PaperI
+
+open MeasureTheory Matrix QEG.TT QEG.PaperI.Symbol QEG.PaperI.Hann QEG.FPGeneral Block Density Hist
+  QEG.Connection
+
+variable {n : ℕ} {M : CarrierModel}
+local notation "W" n => EuclideanSpace ℝ (Idx n)
+
+/-- `R_resp` on the Hessian of a given flat realization: its symbol. -/
+structure AnalyticData (F : FlatRealization M n) where
+  K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ
+  K_symbol_of_trans : (∀ c : W n, ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
+      ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)), cplx F.D (fun x => h (x + c))
+      (fun x => g (x + c)) = cplx F.D h g) → HasSymbol (cplx F.D) K
+  K_cont : Continuous K
+  /-- Technical premise, for the uniqueness of the symbol; the text does not state it. -/
+  K_bound : PolyBounded K
+  K_analytic : ∀ p q, AnalyticAt ℝ (fun k => K k p q) 0
+
+/-- The analytic realization on `F`. -/
+noncomputable def AnalyticData.real {F : FlatRealization M n} (A : AnalyticData F) :
+    AnalyticRealization M n where
+  toFlatRealization := F
+  K := A.K
+  K_symbol_of_trans := A.K_symbol_of_trans
+  K_cont := A.K_cont
+  K_bound := A.K_bound
+  K_analytic := A.K_analytic
+
+/-- The primitive propagating block of a given symbol, in a sign frame of the comparison. -/
+structure PoleData (hODE : Cited.ConstantCoefficientDimension) {Fl : FlatRealization M n}
+    (An : AnalyticData Fl) where
+  F : Matrix (Idx n) (Idx n) ℝ
+  Finv : Matrix (Idx n) (Idx n) ℝ
+  F_inv : Finv * F = 1
+  σ : Idx n → ℝ
+  σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1
+  frame : Fᵀ * Fl.G * F = Matrix.diagonal σ
+  A : Fin n
+  B : Fin n
+  hAB : A ≠ B
+  σ_AB : σ (.inr A) = σ (.inr B)
+  block_ne : ∃ a b, blockSym (frameK Finv An.K) A B a b ≠ 0
+  /-- The block is an unmarked primitive propagating block (premise of Theorem «Minimal spectral
+  closure»). -/
+  block_prim : ∀ Φ : PoleContent.Sym,
+    (∀ a b, blockSym (frameK Finv An.K) A B a b =
+      ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
+      (PoleContent.genGrading hODE).PrimitiveUnmarked Φ
+
+/-- The primitive realization on the given symbol. -/
+noncomputable def PoleData.real {hODE : Cited.ConstantCoefficientDimension} {Fl : FlatRealization M n}
+    {An : AnalyticData Fl} (P : PoleData hODE An) : PrimitiveRealization hODE M n where
+  toAnalyticRealization := An.real
+  F := P.F
+  Finv := P.Finv
+  F_inv := P.F_inv
+  σ := P.σ
+  σ_sign := P.σ_sign
+  frame := P.frame
+  A := P.A
+  B := P.B
+  hAB := P.hAB
+  σ_AB := P.σ_AB
+  block_ne := P.block_ne
+  block_prim := P.block_prim
+
+/-- **The chain of Paper I on a carrier.** Each entry is built on the previous one: the unmarked
+section, the symbol of the Hessian of its flat realization, the primitive block of that symbol, the return of
+the field block, and the data read on its transverse blocks, whose returns are restrictions of that one. -/
+structure ChainData (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
+    (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
+    (K : ChartCarrier n) where
+  S : ChartSection K
+  an : AnalyticData (S.toUnmarked.toFlatRealization hI hCN hGF hCF)
+  pole : PoleData hODE an
+  /-- The history covector, non-characteristic for the pole. -/
+  ds : Idx n → ℝ
+  ds_nc : pole.real.Gb ds ds ≠ 0
+  /-- The history return of the field block, one for all its modes (Prop. «Formal content of the reflexive
+  clause»). -/
+  field : FieldBlock.FieldReturn K.Bearer pole.real.G ds
+  /-- What is read on each transverse block, whose return is the restriction of `field`. -/
+  ret : ∀ ξ (h : FieldBlock.Transverse pole.real.G ds ξ), FieldBlock.PlaneData pole.real field ξ h
+  ξ₀ : Idx n → ℝ
+  ξ₀_perp : pole.real.Gb ds ξ₀ = 0
+  ξ₀_nc : pole.real.Gb ξ₀ ξ₀ ≠ 0
+
+namespace ChainData
+
+variable {K : ChartCarrier n} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
+  {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow}
+
+theorem transverse (C : ChainData hODE hI hCN hGF hCF K) {ξ : Idx n → ℝ} (h1 : C.pole.real.Gb C.ds ξ = 0)
+    (h2 : C.pole.real.Gb ξ ξ ≠ 0) : FieldBlock.Transverse C.pole.real.G C.ds ξ :=
+  ⟨(C.pole.real.Gb_apply _ _).symm.trans h1, fun h => h2 ((C.pole.real.Gb_apply _ _).trans h)⟩
+
+/-- What is read on the block at `ξ₀`. -/
+noncomputable def plane₀ (C : ChainData hODE hI hCN hGF hCF K) :
+    FieldBlock.PlaneData C.pole.real C.field C.ξ₀ (C.transverse C.ξ₀_perp C.ξ₀_nc) := C.ret C.ξ₀ _
+
+/-- The realization with its returns. -/
+noncomputable def toReturn (C : ChainData hODE hI hCN hGF hCF K) : ReturnRealization hODE K.model n where
+  toPrimitiveRealization := C.pole.real
+  ds := C.ds
+  ds_nc := C.ds_nc
+  ret := fun ξ h1 h2 => (C.ret ξ (C.transverse h1 h2)).toReturn
+
+/-- **The return data of the transverse traceless block at `ξ₀`.** Its return is the restriction of the return of the
+field block (`ReadsIn … rd.BR`), with the transverse signs from the signature and the history clause from that of the plane. -/
+theorem exists_tt (C : ChainData hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine)
+    (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : Cited.SchurFrobenius)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    ∃ rd : C.pole.real.TTReturnData C.ds C.ξ₀,
+      FieldBlock.FieldReturn.ReadsIn (C.field.retBlock C.ξ₀ (C.transverse C.ξ₀_perp C.ξ₀_nc))
+        (fun v => C.plane₀.f.lift (FieldBlock.ttL n v)) rd.BR := by
+  let d := C.plane₀
+  have hsg := fun i => FieldBlock.transverse_signs (C.toReturn.toHistory hH hO) hSF hFFT hU d.f i d.A
+  have hs2 : d.f.σ (.inr d.A) ^ 2 = 1 := by
+    rcases d.f.σ_sign (.inr d.A) with h | h <;> rw [h] <;> norm_num
+  have hs0 : d.f.s0 ≠ 0 := fun h0 => C.ds_nc (by
+    have h1 : C.ds = 0 := d.f.hds.trans (by rw [h0, show kv (n := n) 0 0 = 0 from ?_, mulVec_zero]; funext i; rcases i with i | i <;> [fin_cases i <;> simp [kv]; simp [kv]])
+    rw [h1]; simp)
+  have ht0 : d.f.t0 ≠ 0 := fun h0 => C.ξ₀_nc (by
+    have h1 : C.ξ₀ = 0 := d.f.hξ.trans (by rw [h0, show kv (n := n) 0 0 = 0 from ?_, mulVec_zero]; funext i; rcases i with i | i <;> [fin_cases i <;> simp [kv]; simp [kv]])
+    rw [h1]; simp)
+  exact d.exists_tt hFFT hU _ hs2 hsg hs0 ht0
+
+/-- The joint realization of the chain. -/
+noncomputable def toReturnJoint (C : ChainData hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine)
+    (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : Cited.SchurFrobenius)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    ReturnJoint hODE K.model n where
+  toReturnRealization := C.toReturn
+  ξ₀ := C.ξ₀
+  ξ₀_perp := C.ξ₀_perp
+  ξ₀_nc := C.ξ₀_nc
+  tt := (C.exists_tt hH hO hSF hFFT hU).choose
+
+/-- **The generator of the return of the block at `ξ₀`**, in the normalization of the history. -/
+noncomputable def gen₀ (C : ChainData hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine)
+    (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) :
+    EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+  ((C.toReturn.toHistory hH hO).mode C.ξ₀ C.ξ₀_perp C.ξ₀_nc).Bg
+
+end ChainData
+
+/-- **Paper I, master theorem on one chain.** On a carrier that satisfies the postulate, with the chain
+of realizations `C` built on its unmarked section:
+1. the unmarked carrier is flat, and in its flat chart it is a constant comparison;
+2. the comparison is the diagonal of a symmetric bilinear form, with character `t²`;
+3. the response has no circulation around closed regular triangles;
+4. the signature is Lorentzian and the history direction timelike: `c(ξ)/a < 0` on every `ξ ⊥ ds`, `ξ ≠ 0`;
+5. `D = 4`;
+6. the generator of the return of the block at `ξ₀` is `!![0, −β; β, 0]` with `β² = −c(ξ₀)/a`, `β ≠ 0`, and every
+   represented state of the block with this generator has no linear term and is the Fock vacuum. -/
+theorem paperI_chain (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
+    (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
+    (K : ChartCarrier n) (C : ChainData hODE hI hCN hGF hCF K)
+    (hH : Cited.HoelderLine) (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
+    (hOT : Cited.FiniteDimOneParameter (ttS n)) (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
+    (hQF : FieldFock.Cited.QuasiFreeCriterion) :
+    ((∀ x, riemann (toPi C.S.Gf) x = 0) ∧
+      C.S.Gbar = (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).emb
+        (constField (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).G)) ∧
+    ((∃ B : K.V →ₗ[ℝ] K.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, K.F v = B v v) ∧
+      (∀ t v, K.F (t • v) = t ^ 2 * K.F v)) ∧
+    (∀ a b c, segment ℝ a b ⊆ K.Reg → segment ℝ b c ⊆ K.Reg → segment ℝ c a ⊆ K.Reg →
+      triCirc K.resp (a, b, c) = 0) ∧
+    (∀ ξ, C.pole.real.Gb C.ds ξ = 0 → ξ ≠ 0 →
+      C.pole.real.Gb ξ ξ / C.pole.real.Gb C.ds C.ds < 0) ∧
+    n + 2 = 4 ∧
+    ∃ β : ℝ, β ^ 2 = -(C.pole.real.Gb C.ξ₀ C.ξ₀ / C.pole.real.Gb C.ds C.ds) ∧ β ≠ 0 ∧
+      (∀ v, C.gen₀ hH hO v 0 = -β * v 1 ∧ C.gen₀ hH hO v 1 = β * v 0) ∧
+      ∀ ħ : ℝ, 0 < ħ → ∀ ω : FieldFock.FieldState K.model (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
+        ω.ℓ = 0 ∧ ω.T = 1 := by
+  let J := (C.toReturnJoint hH hO hSF hFFT hU).toJoint hH hO hOT
+  obtain ⟨h1, h2, -, h5, h6⟩ := paperI_master hODE K.model J hSF hSO hFFT hU
+  refine ⟨⟨C.S.toUnmarked.riemann_zero hI hCN, (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).Gbar_flat⟩, h1, h2, h5, h6,
+    ?_⟩
+  have hξ0 : C.ξ₀ ≠ 0 := fun h0 => C.ξ₀_nc (by rw [h0]; simp)
+  obtain ⟨β, hβ, hβ0, hgen⟩ := FieldBlock.mode_generator
+    ((C.toReturn.toHistory hH hO).mode C.ξ₀ C.ξ₀_perp C.ξ₀_nc) hFFT hU C.ds_nc (h5 C.ξ₀ C.ξ₀_perp hξ0)
+  refine ⟨β, hβ, hβ0, hgen, fun ħ hħ ω => ?_⟩
+  have hB : (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ = -!![0, -β; β, 0] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hu : IsUnit (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) := by
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]
+    simpa using (mul_self_ne_zero.2 hβ0).isUnit
+  obtain ⟨hl, -, hT⟩ := ω.is_vacuum hQF hB hu hħ
+  exact ⟨hl, hT⟩
+
+end QEG.PaperI

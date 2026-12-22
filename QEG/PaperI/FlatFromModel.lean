@@ -351,8 +351,8 @@ noncomputable def globalFlatChart (hI : Cited.InertiaOpen) (hCN : Cited.Curvatur
 /-- **The flat realization of the unmarked stationary carrier, derived.** Its constant comparison,
 affine relabellings and Lie derivative are theorems of the realization on sections. -/
 noncomputable def toFlatRealization (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural)
-    (hGF : Cited.GlobalFlatCoordinates) : FlatRealization M n :=
-  S.toSectionRealization.toFlat (S.globalFlatChart hI hCN hGF)
+    (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) : FlatRealization M n :=
+  S.toSectionRealization.toFlat (S.globalFlatChart hI hCN hGF) hCF
 
 end UnmarkedSection
 

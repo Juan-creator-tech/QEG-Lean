@@ -22,6 +22,17 @@ the definition `F_grade` and the fields listed in `CHAINS.md` (readings of the t
 No `axiom` is declared and there is no `sorry`: every theorem depends only on Lean's
 foundational axioms `propext`, `Classical.choice` and `Quot.sound` (see `Certificate.lean`).
 
+## Correction (22 December 2026)
+
+In the commits from `cda3c45` (22 December 2026, 00:54) to `8995340` (the same day), the field `pullAff` of
+`FlatRealization` asked the relabellings to act by pullback on *every* function of the chart. No tagged version (up to
+v2.13.0) has this field. No carrier
+satisfies this, so the theorems of Paper I that start from `FlatRealization` (the tensor pole, the signature, `D = 4`,
+`paperI_master` and its variants) were vacuous in those commits. The text of the paper asks it only of regular sections;
+the field now says that, the proofs are unchanged, and an instance of the structure is constructed
+(`QEG/PaperI/SectionWitness.lean`). An instance of the complete chain `paperI_chain`, with a nonzero response, is not
+constructed yet: see «Consistency» in `CHAINS.md`.
+
 ## Contents
 
 - `QEG/` — the full development; `QEG/Substrate.lean` states the conclusions of Paper I

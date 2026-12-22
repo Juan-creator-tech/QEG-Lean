@@ -124,8 +124,9 @@ derivative of the flow) are those derived from the realization of the unmarked s
 sections (`UnmarkedSection.toFlatRealization`): flatness is a theorem (Corollary «The unmarked
 stationary carrier is flat»), not a field. -/
 theorem paperI_master_sections (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
-    (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (S : UnmarkedSection M n)
-    (R : JointRealization hODE M n) (hR : R.toFlatRealization = S.toFlatRealization hI hCN hGF)
+    (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates)
+    (hCF : Hann.Cited.CompactFlow) (S : UnmarkedSection M n)
+    (R : JointRealization hODE M n) (hR : R.toFlatRealization = S.toFlatRealization hI hCN hGF hCF)
     (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     R.Gbar = S.Gbar ∧ R.Gbar = R.emb (constField R.G) ∧
@@ -140,7 +141,7 @@ theorem paperI_master_sections (hODE : Cited.ConstantCoefficientDimension) (M : 
   have hG : R.toFlatRealization.Gbar = S.Gbar := by rw [hR]; rfl
   have hflat : R.toFlatRealization.Gbar =
       R.toFlatRealization.emb (constField R.toFlatRealization.G) := by
-    rw [hR]; exact (S.toFlatRealization hI hCN hGF).Gbar_flat
+    rw [hR]; exact (S.toFlatRealization hI hCN hGF hCF).Gbar_flat
   exact ⟨hG, hflat, h1, h2, h5, h6⟩
 
 end QEG.PaperI

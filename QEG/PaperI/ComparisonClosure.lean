@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.Rigidity
+public import QEG.PaperI.RigidLevel
 
 /-!
 # Paper I, Theorem «Minimal physical closure», (i), on the primitive comparison
@@ -8,11 +9,10 @@ public import QEG.PaperI.Rigidity
 The candidates for the primitive comparison are the forms `P_v` of each degree `r` on the chart of
 increments, `v` their coefficient vector, two forms being congruent when one is the other in another
 chart (`FormCong`). The comparison is reversible (clause (e): `P(−x) = P(x)`), vanishes on no change
-(`P(0) = 0`) and is recorded (`P ≠ 0`); clause (f) read on the realization: no continuous datum
-distinguishes it from inequivalent candidates of its degree, so the forms of its degree near `v` are
-congruent to it (`no_supplied_choice`). Then the degree is two (`degree_two`): it is even and
-positive, and at every even degree `r ≥ 4` congruence classes are not isolated
-(`grade_nonisolated`, Rosenlicht, cited).
+(`P(0) = 0`) and is recorded (`P ≠ 0`); nothing is supplied besides the stage data, so the forms of its degree
+with the same discrete label are congruent (`single`, the postulate for the candidates of the degree,
+`candidateWorld`). Then the degree is two (`degree_two`): it is even and positive, and at every even degree
+`r ≥ 4` there are uncountably many congruence classes (`grade_uncountable_orbits`; Rosenlicht, cited).
 -/
 
 @[expose] public section
@@ -22,17 +22,20 @@ open Topology
 namespace QEG.PaperI
 
 /-- **The primitive comparison as a primitive operation.** -/
-structure ComparisonOperation (n : ℕ) where
+structure ComparisonOperation (Bearer : Type) (n : ℕ) where
   r : ℕ
   v : Sym (Fin n) r → ℝ
   reversible : ∀ x : Fin n → ℝ, symPoly v (-x) = symPoly v x
   null : symPoly v 0 = 0
   recorded : ∃ x : Fin n → ℝ, symPoly v x ≠ 0
-  no_supplied_choice : ∃ V ∈ 𝓝 v, ∀ w ∈ V, FormCong w v
+  /-- The discrete label left to the forms of degree `r`. -/
+  label : (Sym (Fin n) r → ℝ) → ℕ
+  /-- The postulate for the forms of degree `r`: nothing is supplied besides the stage data. -/
+  single : (candidateWorld Bearer (fun v w : Sym (Fin n) r → ℝ => FormCong w v) Set.univ label).SingleSubstrate
 
 namespace ComparisonOperation
 
-variable {n : ℕ} (C : ComparisonOperation n)
+variable {Bearer : Type} {n : ℕ} (C : ComparisonOperation Bearer n)
 
 theorem symPoly_neg {r : ℕ} (v : Sym (Fin n) r → ℝ) (x : Fin n → ℝ) :
     symPoly v (-x) = (-1) ^ r * symPoly v x := by
@@ -73,9 +76,11 @@ theorem degree_two (hR : Cited.RosenlichtCoupling) (hn : 2 ≤ n) : C.r = 2 := b
   have h4 : 4 ≤ C.r := by
     obtain ⟨k, hk⟩ := hev
     omega
-  obtain ⟨V, hV, hVc⟩ := C.no_supplied_choice
-  obtain ⟨w, hwV, hw⟩ := grade_nonisolated hR n C.r hn h4 C.v V hV
-  exact hw (hVc w hwV)
+  obtain ⟨S, hS, hSd⟩ := grade_uncountable_orbits hR n C.r hn h4
+  refine hS (Set.countable_coe_iff.1 (Function.Injective.countable (f := fun x : S => C.label x) fun x y hxy => ?_))
+  have hrefl : ∀ v : Sym (Fin n) C.r → ℝ, FormCong v v := fun v => ⟨1, by simp, fun x => by simp⟩
+  have h1 := candidate_same (same := fun v w : Sym (Fin n) C.r → ℝ => FormCong w v) hrefl C.single (a := (x : Sym (Fin n) C.r → ℝ)) (b := y) (Set.mem_univ _) (Set.mem_univ _) hxy
+  exact Subtype.ext (hSd x x.2 y y.2 h1).symm
 
 end ComparisonOperation
 

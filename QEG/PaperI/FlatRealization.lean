@@ -167,6 +167,40 @@ theorem pull_one (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) :
     pull (Pt (1 : Matrix (Idx n) (Idx n) ℝ)) 1 h = h := by
   funext x; simp [pull, Pt_one', lin_one]
 
+/-- **The regular sections of a flat chart** (l. 1646-1649, 1675-1680): a constant tensor plus a compactly supported
+smooth variation. The relabellings act by pullback on these fields, not on every function of the chart: on every
+function no continuous action exists (the polynomial fields are eigenvectors of a dilation with unbounded
+eigenvalues). -/
+def ChartField (n : ℕ) : Submodule ℝ ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) where
+  carrier := {h | ∃ v, (fun x => h x - v) ∈ Test (W n) (Fintype.card (Idx n × Idx n))}
+  add_mem' := by
+    rintro a b ⟨v, hv⟩ ⟨w, hw⟩
+    refine ⟨v + w, ?_⟩
+    have e : (fun x => (a + b) x - (v + w)) = (fun x => a x - v) + fun x => b x - w := by
+      funext x; simp only [Pi.add_apply]; abel
+    rw [e]; exact ⟨hv.1.add hw.1, hv.2.add hw.2⟩
+  zero_mem' := ⟨0, by
+    have h0 : (fun _ => 0 : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) ∈ Test (W n) _ :=
+      ⟨contDiff_const, HasCompactSupport.zero⟩
+    simpa using h0⟩
+  smul_mem' := by
+    rintro c a ⟨v, hv⟩
+    refine ⟨c • v, ?_⟩
+    have e : (fun x => (c • a) x - c • v) = fun x => c • (a x - v) := by funext x; simp [smul_sub]
+    rw [e]
+    exact ⟨hv.1.const_smul c, hv.2.mono fun x hx h0 => hx (by simp only [h0, smul_zero])⟩
+
+theorem const_mem (v : Fin (Fintype.card (Idx n × Idx n)) → ℂ) : (fun _ : W n => v) ∈ ChartField n :=
+  ⟨v, by
+    have h0 : (fun _ => 0 : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) ∈ Test (W n) _ :=
+      ⟨contDiff_const, HasCompactSupport.zero⟩
+    simpa using h0⟩
+
+theorem test_mem {h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ}
+    (hh : h ∈ Test (W n) (Fintype.card (Idx n × Idx n))) : h ∈ ChartField n := ⟨0, by simpa using hh⟩
+
+theorem constField_mem (G : Matrix (Idx n) (Idx n) ℝ) : (constField G : (W n) → _) ∈ ChartField n := const_mem _
+
 /-- **The flat realization of a carrier model on a chart.** The configurations of the carrier
 contain the symmetric-tensor fields of the chart (`emb`, used on real-valued fields); the unmarked
 carrier `Ḡ` is stationary; the relabellings act on configurations by pullback: a linear isometry
@@ -196,15 +230,14 @@ structure FlatRealization (M : CarrierModel) (n : ℕ) where
   Gbar_flat : Gbar = emb (constField G)
   /-- Lemma «Configuration space, relabelling action», (ii): an affine relabelling
   `φ(x) = Bx + c` of the chart is a primitive congruence (an automorphism of the complete data) and
-  acts on the fields by pullback, `H ↦ Bᵀ H(φ ·) B`. -/
+  acts on the regular sections by pullback, `H ↦ Bᵀ H(φ ·) B`. -/
   pullAff : ∀ (B : Matrix (Idx n) (Idx n) ℝ) (c : W n), B.det ≠ 0 → ∃ g : M.G,
-    ∀ h, M.relab g (emb h) = emb (pull (Pt B) B (fun x => h (x + c)))
-  /-- The flow of a compactly supported real vector field acts differentiably; on `Ḡ` its
-  first-order action is the Lie derivative. -/
+    ∀ h ∈ ChartField n, M.relab g (emb h) = emb (pull (Pt B) B (fun x => h (x + c)))
+  /-- The flow of a compactly supported real vector field acts on `Ḡ`, and its first-order action is the Lie
+  derivative. For the realization derived from sections this is a theorem (`SectionRealization.toFlat`). -/
   flow : ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), (∀ x i, (ζ x i).im = 0) →
-    ∃ g : ℝ → M.G, M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
-      HasDerivAt (fun t => M.relab (g t) Gbar) (emb (relabOp ζ)) 0 ∧
-      ∀ x, ∃ v, HasDerivAt (fun t => M.relab (g t) x) v 0
+    ∃ g : ℝ → M.G, M.relab (g 0) Gbar = Gbar ∧
+      HasDerivAt (fun t => M.relab (g t) Gbar) (emb (relabOp ζ)) 0
 
 namespace FlatRealization
 
@@ -220,16 +253,9 @@ theorem mem_aut (g : M.G) : g ∈ M.Aut M.n := by
   rw [show M.n = 0 from rfl, M.toCarrier.aut_zero]; trivial
 
 theorem pullAff_aut (B : Matrix (Idx n) (Idx n) ℝ) (c : W n) (hB : B.det ≠ 0) : ∃ g ∈ M.Aut M.n,
-    ∀ h, M.relab g (R.emb h) = R.emb (pull (Pt B) B (fun x => h (x + c))) := by
+    ∀ h ∈ ChartField n, M.relab g (R.emb h) = R.emb (pull (Pt B) B (fun x => h (x + c))) := by
   obtain ⟨g, hg⟩ := R.pullAff B c hB
   exact ⟨g, R.mem_aut g, hg⟩
-
-theorem flow_aut (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ) (hζ : ζ ∈ Test (W n) (Fintype.card (Idx n))) (hr : ∀ x i, (ζ x i).im = 0) :
-    ∃ g : ℝ → M.G, (∀ t, g t ∈ M.Aut M.n) ∧ M.relab (g 0) = ContinuousLinearMap.id ℝ M.Cfg ∧
-      HasDerivAt (fun t => M.relab (g t) R.Gbar) (R.emb (relabOp ζ)) 0 ∧
-      ∀ x, ∃ v, HasDerivAt (fun t => M.relab (g t) x) v 0 := by
-  obtain ⟨g, h0, hd, hv⟩ := R.flow ζ hζ hr
-  exact ⟨g, fun t => R.mem_aut (g t), h0, hd, hv⟩
 
 /-- The Hessian form of the realization on fields. -/
 def D (h g : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) : ℝ := R.E' (R.emb h) (R.emb g)
@@ -246,19 +272,19 @@ theorem iso (B : Matrix (Idx n) (Idx n) ℝ) (hB : Bᵀ * R.G * B = R.G) : ∃ g
     simp at this
     exact (isUnit_iff_ne_zero.mp R.G_unit) this.symm
   obtain ⟨g, hg, hpull⟩ := R.pullAff_aut B 0 hdet
-  refine ⟨g, hg, ?_, fun h _ => ?_⟩
-  · rw [R.Gbar_flat, hpull]
+  refine ⟨g, hg, ?_, fun h hh => ?_⟩
+  · rw [R.Gbar_flat, hpull _ (constField_mem _)]
     simp only [add_zero]
     rw [show (fun x => constField R.G x) = constField R.G from rfl, pull_constField, hB]
-  · rw [hpull]; simp only [add_zero]
+  · rw [hpull _ (test_mem hh)]; simp only [add_zero]
 
 /-- **Translations of flat coordinates are automorphisms fixing `Ḡ`, acting by shift.** -/
 theorem trans (c : W n) : ∃ g ∈ M.Aut M.n, M.relab g R.Gbar = R.Gbar ∧
     ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), M.relab g (R.emb h) = R.emb (fun x => h (x + c)) := by
   obtain ⟨g, hg, hpull⟩ := R.pullAff_aut 1 c (by simp)
-  refine ⟨g, hg, ?_, fun h _ => ?_⟩
-  · rw [R.Gbar_flat, hpull, pull_one]; rfl
-  · rw [hpull, pull_one]
+  refine ⟨g, hg, ?_, fun h hh => ?_⟩
+  · rw [R.Gbar_flat, hpull _ (constField_mem _), pull_one]; rfl
+  · rw [hpull _ (test_mem hh), pull_one]
 
 /-- **The Hessian is invariant under the tensor pullback along every isometry**, from the
 naturality of the response (clause (a)) at the fixed carrier. -/
@@ -302,26 +328,22 @@ relabelling flow, the stationarity of the carrier and the reciprocity of the res
 theorem D_relab_annihilates (h : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ)
     (ζ : (W n) → Fin (Fintype.card (Idx n)) → ℂ) (hζ : ζ ∈ Test (W n) _) (hr : ∀ x i, (ζ x i).im = 0) :
     R.D h (relabOp ζ) = 0 := by
-  obtain ⟨g, hg, h0, hX, hY⟩ := R.flow_aut ζ hζ hr
-  obtain ⟨v, hv⟩ := hY (R.emb h)
-  set X := fun t => M.relab (g t) R.Gbar
-  set Y := fun t => M.relab (g t) (R.emb h)
-  have hRX : HasDerivAt (fun t => M.resp (X t)) (R.E' (R.emb (relabOp ζ))) 0 := by
-    have hd : HasFDerivAt M.resp R.E' (X 0) := by
-      simp only [X, h0, ContinuousLinearMap.id_apply]; exact R.resp_diff
-    exact hd.comp_hasDerivAt 0 hX
-  have hF : HasDerivAt (fun t => M.resp (X t) (Y t))
-      (R.E' (R.emb (relabOp ζ)) (Y 0) + M.resp (X 0) v) 0 := hRX.clm_apply hv
-  have hconst : (fun t => M.resp (X t) (Y t)) = fun _ => M.resp R.Gbar (R.emb h) := by
-    funext t; exact M.resp_natural (g t) (hg t) _ _
-  rw [hconst] at hF
-  have e := hF.unique (hasDerivAt_const 0 _)
-  have hX0 : X 0 = R.Gbar := by simp only [X, h0, ContinuousLinearMap.id_apply]
-  have hY0 : Y 0 = R.emb h := by simp only [Y, h0, ContinuousLinearMap.id_apply]
-  rw [hX0, hY0, R.stat, ContinuousLinearMap.zero_apply, add_zero] at e
+  obtain ⟨g, h0, hX⟩ := R.flow ζ hζ hr
+  -- the relabelled carriers are stationary
+  have hz : ∀ t, M.resp (M.relab (g t) R.Gbar) = 0 := fun t => by
+    ext k
+    have h1 := M.resp_natural (g t) (R.mem_aut (g t)) R.Gbar (M.relab (g t)⁻¹ k)
+    have h2 : M.relab (g t) (M.relab (g t)⁻¹ k) = k := by
+      rw [← ContinuousLinearMap.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [h2, R.stat] at h1
+    exact h1
+  have hd : HasFDerivAt M.resp R.E' (M.relab (g 0) R.Gbar) := by rw [h0]; exact R.resp_diff
+  have h3 : R.E' (R.emb (relabOp ζ)) = 0 := (hd.comp_hasDerivAt (0 : ℝ) hX).unique (by
+    have : (M.resp ∘ fun t => M.relab (g t) R.Gbar) = fun _ => 0 := funext hz
+    rw [this]; exact hasDerivAt_const _ _)
   unfold D
-  rw [M.reciprocal_response.2.2 R.Gbar R.Gbar_reg R.E' R.resp_diff]
-  exact e
+  rw [M.reciprocal_response.2.2 R.Gbar R.Gbar_reg R.E' R.resp_diff, h3]
+  rfl
 
 theorem Gm_det_ne : (Gm n).det ≠ 0 := by
   intro h

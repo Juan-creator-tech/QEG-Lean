@@ -392,6 +392,7 @@ public import QEG.PaperI.Quotient
 public import QEG.PaperI.Bridge
 public import QEG.PaperI.Outputs
 public import QEG.PaperI.FirstCause
+public import QEG.PaperI.RigidLevel
 public import QEG.PaperI.TensorPole
 public import QEG.PaperI.Assembly
 public import QEG.PaperI.Locality
@@ -463,8 +464,11 @@ public import QEG.PaperI.HessianNatural
 public import QEG.PaperI.ResponseLaw
 public import QEG.PaperI.FlatRealization
 public import QEG.PaperI.DiffeoPullback
+public import QEG.PaperI.RelabellingFlow
 public import QEG.PaperI.SectionRealization
 public import QEG.PaperI.FlatFromModel
+public import QEG.PaperI.ChartCarrier
+public import QEG.PaperI.SectionWitness
 public import QEG.PaperI.FramesWitness
 public import QEG.PaperI.SymbolRadical
 public import QEG.PaperI.PhysicalQuotient
@@ -479,6 +483,7 @@ public import QEG.PaperI.FieldEnergy
 public import QEG.PaperI.SymplecticField
 public import QEG.PaperI.GaugeNoether
 public import QEG.PaperI.RealizationNoether
+public import QEG.PaperI.ReducedOnRealization
 public import QEG.PaperI.StaticSource
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
@@ -500,6 +505,9 @@ public import QEG.PaperI.PaperIMaster
 public import QEG.PaperI.OnePoleRealization
 public import QEG.PaperI.ReturnRealization
 public import QEG.PaperI.HelicityBlock
+public import QEG.PaperI.FieldReturn
+public import QEG.PaperI.FieldReturnToMode
+public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.PoleDressing
 public import QEG.PaperI.TaylorSymbol
 public import QEG.PaperI.SchurPole

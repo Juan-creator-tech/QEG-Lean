@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.Closure
+public import QEG.PaperI.FirstCause
 
 /-!
 # Paper I, §6: the Heisenberg extension and Lemma «Internal return requires a nontrivial central
@@ -15,9 +16,11 @@ character `χ` and faithful on the Cauchy data (distinct data are distinct recor
 * (iii) `trivial_forgets_form`: with `χ` trivial the represented relations hold for every
   antisymmetric form, so they do not record `Ω`; `nontrivial_records_form`: with `χ = χ_ħ` they
   determine `Ω`.
-* `internal_return_nontrivial`: if the represented algebra implements a nontrivial return (as the
-  primitive realization must, clause (e) with the selector clause), then `χ` is nontrivial, and
-  (continuous characters of `ℝ`, cited) `χ = χ_ħ` with `ħ ≠ 0`.
+* `internal_return_nontrivial`: «at the represented stage the data of the retained block are the operators `π(H)`
+  and the relations among them. The symplectic form is a recorded datum of the block, so it is recorded by the
+  represented data.» With `χ` trivial the product records no relation, and `Ω` would require «a second operation on
+  the same data», which is not supplied. Hence `χ` is nontrivial, and (continuous characters of `ℝ`, cited)
+  `χ = χ_ħ` with `ħ ≠ 0`.
 -/
 
 @[expose] public section
@@ -47,6 +50,23 @@ theorem Rep.shift (ρ : Rep Ω H) (x : Z) (A B : ℝ) : ρ.π x (A + B) = ρ.χ 
   rw [ρ.central] at h
   simp only [add_zero, map_zero, mul_zero] at h
   rw [← h, mul_smul_comm, mul_one]
+
+/-- The central character is multiplicative. -/
+theorem Rep.character_mul [Nontrivial H] (ρ : Rep Ω H) (a b : ℝ) : ρ.χ (a + b) = ρ.χ a * ρ.χ b := by
+  have h := ρ.shift 0 a b
+  rw [ρ.central, ρ.central, smul_smul] at h
+  have h1 := sub_eq_zero.2 h
+  rw [← sub_smul, smul_eq_zero] at h1
+  rw [sub_eq_zero.1 (h1.resolve_right one_ne_zero), mul_comm]
+
+/-- The central character is unitary. -/
+theorem Rep.character_norm [Nontrivial H] (ρ : Rep Ω H) (a : ℝ) : ‖ρ.χ a‖ = 1 := by
+  obtain ⟨v, hv⟩ := exists_ne (0 : H)
+  have h := Unitary.norm_map (⟨ρ.π 0 a, ρ.unit 0 a⟩ : unitary (H →L[ℂ] H)) v
+  have h1 : ρ.π 0 a v = ρ.χ a • v := by rw [ρ.central]; rfl
+  change ‖ρ.π 0 a v‖ = ‖v‖ at h
+  rw [h1, norm_smul] at h
+  exact mul_right_cancel₀ (norm_ne_zero_iff.2 hv) (h.trans (one_mul _).symm)
 
 /-- **The commutation relation of the represented data.** -/
 theorem Rep.commutation (ρ : Rep Ω H) (hanti : ∀ x y, Ω y x = -Ω x y) (x y : Z) :
@@ -108,24 +128,53 @@ theorem nontrivial_records_form (ρ : Rep Ω H) (hanti : ∀ x y, Ω y x = -Ω x
   have := h1.cexp
   simpa using this
 
-/-- **Lemma «Internal return requires a nontrivial central character».** The primitive realization
-implements the returns of the block inside the algebra of its represented data (clause (e): returns
-are automorphisms of the substrate's own recorded data; selector clause: an implementer selected by
-no recorded datum is excluded). If a return `S ≠ 1` is so implemented, the central character is
-nontrivial, and (continuous unitary characters of `ℝ`, cited) it is `χ_ħ(A) = exp(i A/ħ)` with
-`ħ ≠ 0`. -/
-theorem internal_return_nontrivial (hRC : Cited.RealCharacters) (ρ : Rep Ω H)
-    (hanti : ∀ x y, Ω y x = -Ω x y) (hχc : Continuous ρ.χ)
-    (hχm : ∀ a b, ρ.χ (a + b) = ρ.χ a * ρ.χ b) (hχn : ∀ a, ‖ρ.χ a‖ = 1)
-    (S : Z → Z) (hS : ∃ x, S x ≠ x) (U : H →L[ℂ] H) (hU : U ∈ unitary (H →L[ℂ] H))
-    (hUmem : U ∈ Set.centralizer (Set.centralizer (Set.range fun p : Z × ℝ => ρ.π p.1 p.2)))
-    (himpl : ∀ x, U * ρ.π x 0 * star U = ρ.π (S x) 0) :
+/-- **The primitive realization of the represented data.** The data are the operators `π(x, 0)` and the relations
+among them, `π(x)π(y) = χ(Ω'(x, y)) π(y)π(x)`; no other operation (a Poisson bracket) is supplied. The presentations
+are the antisymmetric forms with which these relations hold; they have one description, the represented data, and
+what is read is the value of the form. The text compares this realization with the one that adds a second operation and
+excludes the latter as the one with more distinctions (clause (c)); here that comparison is in the definition: the
+description contains the represented data only. -/
+noncomputable def formWorld (Bearer : Type) {Z H : Type} [AddCommGroup Z] [Module ℝ Z] [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] {Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ} (ρ : Rep Ω H) : World where
+  B := Bearer
+  ι := Z × Z
+  X _ := {Ω' : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ // (∀ x y, Ω' y x = -Ω' x y) ∧
+    ∀ x y, ρ.π x 0 * ρ.π y 0 = ρ.χ (Ω' x y) • (ρ.π y 0 * ρ.π x 0)}
+  D _ := Unit
+  desc _ _ := ()
+  O p Ω' := Ω'.1 p.1 p.2
+
+/-- **The symplectic form is recorded by the represented data**, from the postulate: an antisymmetric form with
+which the represented relations hold is `Ω`. -/
+theorem form_recorded {Bearer Z H : Type} [AddCommGroup Z] [Module ℝ Z] [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] {Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ} {ρ : Rep Ω H}
+    (h : (formWorld Bearer ρ).SingleSubstrate) (hanti : ∀ x y, Ω y x = -Ω x y) (Ω' : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ)
+    (h1 : ∀ x y, Ω' y x = -Ω' x y) (h2 : ∀ x y, ρ.π x 0 * ρ.π y 0 = ρ.χ (Ω' x y) • (ρ.π y 0 * ρ.π x 0)) (x y : Z) :
+    Ω' x y = Ω x y :=
+  World.no_uncaused_difference h (x, y) (x := ⟨Ω', h1, h2⟩) (y := ⟨Ω, hanti, ρ.commutation hanti⟩) rfl
+
+/-- **Lemma «Internal return requires a nontrivial central character».** In the primitive realization, whose data are
+the represented operators and their product, the central character is nontrivial: with `χ` trivial the relations
+hold with the form `0` as well (`trivial_forgets_form`), and `Ω ≠ 0` would not be recorded. With the continuous
+unitary characters of `ℝ` (cited), `χ_ħ(A) = exp(i A/ħ)` with `ħ ≠ 0`. -/
+theorem internal_return_nontrivial {Bearer Z H : Type} [AddCommGroup Z] [Module ℝ Z] [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] {Ω : Z →ₗ[ℝ] Z →ₗ[ℝ] ℝ} (hRC : Cited.RealCharacters) (ρ : Rep Ω H)
+    (hanti : ∀ x y, Ω y x = -Ω x y) (hΩ : ∃ x y, Ω x y ≠ 0) (hχc : Continuous ρ.χ)
+    (single : (formWorld Bearer ρ).SingleSubstrate) :
     ∃ ħ : ℝ, ħ ≠ 0 ∧ ∀ A, ρ.χ A = Complex.exp (Complex.I * (A / ħ : ℝ)) := by
-  obtain ⟨lam, hlam⟩ := hRC ρ.χ hχc hχm hχn
+  have hnt : Nontrivial H := by
+    by_contra h
+    rw [not_nontrivial_iff_subsingleton] at h
+    obtain ⟨x, y, hxy⟩ := hΩ
+    have := ρ.faithful x 0 (Subsingleton.elim _ _)
+    rw [this, map_zero, LinearMap.zero_apply] at hxy
+    exact hxy rfl
+  obtain ⟨lam, hlam⟩ := hRC ρ.χ hχc ρ.character_mul ρ.character_norm
   have hlam0 : lam ≠ 0 := by
     rintro rfl
-    obtain ⟨x, hx⟩ := hS
-    exact hx (trivial_not_implements ρ hanti (fun A => by simp [hlam]) S U hU hUmem himpl x)
+    have htriv : ∀ A, ρ.χ A = 1 := fun A => by simp [hlam]
+    obtain ⟨x, y, hxy⟩ := hΩ
+    exact hxy (form_recorded single hanti 0 (by simp) (trivial_forgets_form ρ hanti htriv 0) x y).symm
   refine ⟨lam⁻¹, inv_ne_zero hlam0, fun A => ?_⟩
   rw [hlam, div_inv_eq_mul, mul_comm A lam]
 

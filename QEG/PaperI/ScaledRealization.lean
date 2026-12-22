@@ -112,8 +112,8 @@ theorem dilRelab (lam : ℝ) (hl : 0 < lam) : ∃ g ∈ M.Aut M.n, M.relab g R.G
   have hdet : (lam • (1 : Matrix (Idx n) (Idx n) ℝ)).det ≠ 0 := by
     rw [Matrix.det_smul, Matrix.det_one, mul_one]; exact pow_ne_zero _ hl.ne'
   obtain ⟨g, hg, hpull⟩ := R.pullAff_aut (lam • 1) 0 hdet
-  refine ⟨g, hg, ?_, fun h _ => ?_⟩
-  · rw [R.Gbar_flat, hpull]
+  refine ⟨g, hg, ?_, fun h hh => ?_⟩
+  · rw [R.Gbar_flat, hpull _ (constField_mem _)]
     simp only [add_zero]
     rw [show (fun x => constField R.G x) = constField R.G from rfl,
       pull_constField]
@@ -124,7 +124,7 @@ theorem dilRelab (lam : ℝ) (hl : 0 < lam) : ∃ g ∈ M.Aut M.n, M.relab g R.G
         (lam ^ 2) • constField R.G := by
       funext x i; simp [constField, Complex.real_smul]
     rw [hc, map_smul]
-  · rw [hpull]; simp only [add_zero]; rw [pull_dilation, map_smul]
+  · rw [hpull _ (test_mem hh)]; simp only [add_zero]; rw [pull_dilation, map_smul]
 
 /-- **The Hessian scales under the dilation of fields**: `D(h∘δ_λ, k∘δ_λ) = c(λ)⁻¹ D(h, k)`. -/
 theorem D_dilation (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧ (∀ G ∈ M.Reg, ∀ h : M.Cfg,

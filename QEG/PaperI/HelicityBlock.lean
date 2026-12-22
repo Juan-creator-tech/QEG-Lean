@@ -131,7 +131,7 @@ end JointRealization
 
 /-- **Paper I, master theorem, with the field block.** The conclusions of `paperI_master`, the
 exchange of the two sheets by history reversal, and the Fock vacuum of the represented state of
-the TT field block. -/
+the TT field block, whose generator has `β² = −c(ξ₀)/a`. -/
 theorem paperI_master_full {n : ℕ} (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (R : JointRealization hODE M n) (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
@@ -141,13 +141,14 @@ theorem paperI_master_full {n : ℕ} (hODE : Cited.ConstantCoefficientDimension)
       ∃ ω₀ : ℝ, 0 < ω₀ ∧
         (∀ ω : ℝ, R.toPrimitiveRealization.Gb (ω • R.ds + ξ) (ω • R.ds + ξ) = 0 ↔
           ω = ω₀ ∨ ω = -ω₀)) ∧
-    ∃ β : ℝ, β ≠ 0 ∧ ∀ ħ : ℝ, 0 < ħ →
-      ∀ ω : FieldFock.FieldState M (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ, ω.T = 1 := by
+    ∃ β : ℝ, β ^ 2 = -(R.toPrimitiveRealization.Gb R.ξ₀ R.ξ₀ /
+        R.toPrimitiveRealization.Gb R.ds R.ds) ∧ β ≠ 0 ∧
+      ∀ ħ : ℝ, 0 < ħ → ∀ ω : FieldFock.FieldState M (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
+        ω.ℓ = 0 ∧ ω.T = 1 := by
   refine ⟨(paperI_master hODE M R hSF hSO hFFT hU).2.2.2.2, fun ξ hξ hξ0 => ?_, ?_⟩
   · obtain ⟨ω₀, h0, h1, -⟩ := R.toHistoryRealization.sheets_exchanged hSF hFFT hU ξ hξ hξ0
     exact ⟨ω₀, h0, h1⟩
-  · obtain ⟨β, -, hβ0, hvac⟩ := R.field_block_vacuum hSF hSO hFFT hU hQF
-    exact ⟨β, hβ0, fun ħ hħ ω => (hvac ħ hħ ω).2⟩
+  · exact R.field_block_vacuum hSF hSO hFFT hU hQF
 
 /-- **Supplement, Corollary «Three-dimensional carrier census», on the joint realization.** The
 TT block of the joint realization (traceless symmetric tensors of its transverse directions) has

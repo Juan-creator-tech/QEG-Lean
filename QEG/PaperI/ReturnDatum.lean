@@ -16,6 +16,10 @@ public import QEG.PaperI.ReturnPlane
 * `history_split`: every history is the sum `e^{sA}w₊ + e^{−sA}w₋` of two returns of opposite
   orientation, uniquely; `returned_iff`: it is one return exactly when `q̇(0) = A q(0)`;
   `return_ne_zero`: a return carries no nonzero datum to `0`.
+* `no_adjoined_copy`: «a copy of the polarization space not contained in the carrier block is a second bearer of
+  the datum, excluded by single-carrier completeness» (l. 3028-3031);
+* `block_ne_iff`: the TT block is nonzero exactly when there are two transverse directions (l. 3131-3133), so the
+  choice of `A ≠ B` in the realizations is the premise «nonzero primitive tensor block»;
 * `JointRealization.tt_history_split`: the splitting for the return generator of the realization.
 -/
 
@@ -177,6 +181,31 @@ namespace QEG.PaperI
 open MeasureTheory Matrix QEG.TT QEG.PaperI.Symbol QEG.PaperI.Hann QEG.FPGeneral QEG.PaperI.Datum
 
 variable {n : ℕ} {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel}
+
+/-- **Adjoined copy.** Copies of a datum borne by different bearers are one: the postulate leaves one bearer. That a copy
+not contained in the carrier block is borne by another bearer (l. 3028-3031) is the hypothesis `hcopy`. -/
+theorem no_adjoined_copy {k : ℕ} (bearer : Fin k → M.Bearer) (hcopy : Function.Injective bearer) : k ≤ 1 := by
+  by_contra h
+  have h2 : 1 < k := not_le.1 h
+  have e : (⟨0, by omega⟩ : Fin k) = ⟨1, h2⟩ := hcopy (World.bearer_unique M.single _ _)
+  simp at e
+
+/-- **The transverse traceless block is nonzero exactly when there are two transverse directions** («for `d − 1 ≤ 1`,
+`Sym²₀(ℝ^{d−1}) = 0`, so the block vanishes and carries no return»). -/
+theorem block_ne_iff : (∃ h : Matrix (Fin n) (Fin n) ℝ, hᵀ = h ∧ h.trace = 0 ∧ h ≠ 0) ↔ ∃ A B : Fin n, A ≠ B := by
+  constructor
+  · rintro ⟨h, -, ht, hne⟩
+    by_contra hno
+    push Not at hno
+    apply hne
+    ext i j
+    have hs : h.trace = h i i := by
+      rw [Matrix.trace, Finset.sum_eq_single i (fun b _ hb => absurd (hno b i) hb) (by simp)]; rfl
+    rw [hno j i, Matrix.zero_apply, ← hs, ht]
+  · rintro ⟨A, B, hAB⟩
+    refine ⟨single A A 1 - single B B 1, by simp [transpose_sub], by simp [trace_sub], fun h0 => ?_⟩
+    have := congrFun (congrFun h0 A) A
+    simp [single_apply, hAB.symm] at this
 
 /-- **Returned histories versus arbitrary Cauchy data, on the realization.** On the transverse
 traceless block of the joint realization, with the return generator `A`, `A² = −ω²`, every history is
