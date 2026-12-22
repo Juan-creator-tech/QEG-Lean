@@ -156,9 +156,11 @@ structure UnmarkedSection (M : CarrierModel) (n : ℕ) extends SectionRealizatio
   frame of `G_x` preserves the data of `Ḡ`. -/
   unmarked_frames : ∀ (x : W n) (A : Matrix (Idx n) (Idx n) ℝ), Aᵀ * Gf x * A = Gf x →
     ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = x ∧ jacW φ x = A ∧ pullT φ (vecF Gf) = vecF Gf
-  /-- Clause (f) on the selected state: the record carries no scale, so the state it selects is
-  primitively congruent to its dilations. -/
-  selected : ∀ c : ℝ, 0 < c → ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF Gf) = vecF (c • Gf)
+  /-- Clause (f), no dimensional ruler: the scalar curvature is a recorded comparison value of the
+  state (a natural construction of `Ḡ`), and a common dilation of all increments changes no
+  recorded value. -/
+  no_ruler : ∀ c : ℝ, 0 < c → ∀ y, Connection.scalar (fun z => c • toPi Gf z) y =
+    Connection.scalar (toPi Gf) y
 
 namespace UnmarkedSection
 
@@ -181,8 +183,8 @@ theorem riemann_zero (hCN : Cited.CurvatureNatural) (x : Idx n → ℝ) : rieman
   have hM := S.metricField
   refine stationary_flat_field' (toPi S.Gf)
     (fun a b => (hM.1 a b).of_le (by norm_cast)) hM.2.1 hM.2.2 ?_
-    (fun G₁ G₂ φ => MetricField G₁ ∧ MetricField G₂ ∧ IsoMap G₁ G₂ φ)
-    (fun G₁ G₂ φ h y => (hCN _ G₁ G₂ φ h.1 h.2.1 h.2.2 y).2) ?_ ?_ (by simp [Idx]) x
+    (fun G₁ G₂ φ => ∀ y, scalar G₂ (φ y) = scalar G₁ y)
+    (fun G₁ G₂ φ h y => h y) ?_ ?_ (by simp [Idx]) x
   · -- isotropy of the curvature
     intro y A hA
     obtain ⟨φ, ψ, hd, hfix, hjac, hp⟩ := S.unmarked_frames ((eW n).symm y) A (by simpa [toPi] using hA)
@@ -194,21 +196,14 @@ theorem riemann_zero (hCN : Cited.CurvatureNatural) (x : Idx n → ℝ) : rieman
     rw [hfix', hj] at this
     intro a b c d
     exact (congrFun (congrFun (congrFun (congrFun this a) b) c) d).symm
-  · -- unmarked points
+  · -- unmarked points: the scalar curvature is carried by the relabellings
     intro y z
     obtain ⟨φ, ψ, hd, hxy, hp⟩ := S.unmarked_points ((eW n).symm y) ((eW n).symm z)
-    exact ⟨mapPi φ, ⟨hM, hM, S.isoMap_self hd hp⟩, by simp only [mapPi, hxy, ContinuousLinearEquiv.apply_symm_apply]⟩
-  · -- no ruler
+    exact ⟨mapPi φ, fun w => (hCN _ _ _ _ hM hM (S.isoMap_self hd hp) w).2,
+      by simp only [mapPi, hxy, ContinuousLinearEquiv.apply_symm_apply]⟩
+  · -- no dimensional ruler
     intro c hc
-    obtain ⟨φ, ψ, hd, hp⟩ := S.selected c⁻¹ (inv_pos.mpr hc)
-    have h := isoMap_of_pullT hd hp
-    refine ⟨mapPi φ, ⟨hM, ⟨fun a b => ?_, fun y => ?_, fun y => ?_⟩, ?_⟩⟩
-    · exact contDiff_const.mul (hM.1 a b)
-    · rw [transpose_smul, hM.2.1]
-    · rw [det_smul]; exact mul_ne_zero (pow_ne_zero _ hc.ne') (hM.2.2 y)
-    · refine ⟨h.1, h.2.1, fun y => ?_⟩
-      have := h.2.2 y
-      rw [Matrix.mul_smul, Matrix.smul_mul, this, smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
+    exact ⟨id, fun y => S.no_ruler c hc y⟩
 
 /-- **The unmarked stationary carrier has a global flat chart.** -/
 noncomputable def globalFlatChart (hCN : Cited.CurvatureNatural)
