@@ -451,6 +451,8 @@ public import QEG.PaperI.ONaturality
 public import QEG.PaperI.GenMetric
 public import QEG.PaperI.HessianNatural
 public import QEG.PaperI.FlatRealization
+public import QEG.PaperI.DiffeoPullback
+public import QEG.PaperI.SectionRealization
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization

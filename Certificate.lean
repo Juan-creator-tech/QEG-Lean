@@ -3912,3 +3912,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Reached.local
 #print axioms QEG.PaperI.reached_difference_quotient
 #print axioms QEG.PaperI.distant_reading_not_reached
+#print axioms QEG.PaperI.Hann.jacW_comp
+#print axioms QEG.PaperI.Hann.pullT_comp
+#print axioms QEG.PaperI.Hann.pullT_affine
+#print axioms QEG.PaperI.Hann.pullT_vecF
+#print axioms QEG.PaperI.Hann.lieT_const
+#print axioms QEG.PaperI.SectionRealization.toFlat
