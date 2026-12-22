@@ -455,6 +455,7 @@ public import QEG.PaperI.DiffeoPullback
 public import QEG.PaperI.SectionRealization
 public import QEG.PaperI.FlatFromModel
 public import QEG.PaperI.FieldDilation
+public import QEG.PaperI.FaithfulOrbit
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization
