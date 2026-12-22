@@ -4002,3 +4002,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.HistoryRealization.action_metric_mode
 #print axioms QEG.PaperI.PoleContent.dressed_grade
 #print axioms QEG.PaperI.Modal.modal_block_diagonal
+#print axioms QEG.PaperI.UnmarkedSection.selected
+#print axioms QEG.PaperI.UnmarkedSection.riemann_zero
+#print axioms QEG.PaperI.PrimitiveRealization.stagedBlock_iff

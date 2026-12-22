@@ -420,7 +420,7 @@ noncomputable def blockStagedOperation (hODE : Cited.ConstantCoefficientDimensio
   congruent _ a b ha hb _ _ _ _ := ⟨1, one_mem _, by
     rw [Set.mem_singleton_iff] at ha hb; rw [ha, hb]; rfl⟩
 
-/-- **The block is the primitive unmarked realization, derived.** By Theorem «Minimal physical
+/-- **The block is the primitive unmarked realization**, from the staged reading of the clauses. By Theorem «Minimal physical
 closure», part (ii), on the stages (`StagedOperation.primitiveUnmarked_of_realized`): the first
 closed grade of the pole-content grading is `1` (`PoleContent.block_closed_iff`), the block is
 realized at a stage `≥ 1`, so each of its complete reductions is primitive unmarked. -/
@@ -437,6 +437,22 @@ theorem StagedBlock.unmarked {hODE : Cited.ConstantCoefficientDimension} {C : Ca
     · exact (Nat.find_spec hne).1
   have := S.op.primitiveUnmarked_of_realized hne (h1 ▸ S.stg_pos) hr
   rwa [S.op_gr] at this
+
+/-- **What the staged reading assumes.** The staged data exist exactly when the block is primitive
+unmarked: clauses (b) and (d), read on the block (`StagedOperation.congruent`, `StagedBlock.red`), carry
+the same content as `UnmarkedBlock`. The staged form writes out the paper's argument; it does not
+remove the reading of the clauses on the realization. -/
+theorem stagedBlock_iff (hODE : Cited.ConstantCoefficientDimension) (C : Carrier)
+    (η : Matrix (Fin 2) (Fin 2) ℝ) : Nonempty (StagedBlock hODE C η) ↔ UnmarkedBlock hODE η := by
+  constructor
+  · rintro ⟨S⟩; exact S.unmarked
+  · intro h
+    refine ⟨⟨1, le_rfl, blockStagedOperation hODE C, rfl, fun N hN E hE => ?_⟩⟩
+    have h1 := (PoleContent.block_minimal_closure hODE (h N hN E hE)).1
+    dsimp only at h1
+    subst h1
+    exact ⟨rfl, fun _ _ => rfl, by
+      simp [blockStagedOperation, PoleContent.blockGrading, PoleContent.simplePole]⟩
 
 /-- A line is irreducible: its subspaces are `⊥` and itself. -/
 theorem line_irreducible (v : Matrix (Fin 2) (Fin 2) ℝ) (U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ))
@@ -541,8 +557,8 @@ structure ModeData (ds ξ : Idx n → ℝ) where
   B : Fin n
   hAB : A ≠ B
   /-- The mode block is the realization of its propagating operation on the stages of the carrier
-  (Definition «Pole content», with the transverse comparison `η = diag(σ_A, σ_B)`); that it is primitive
-  unmarked is derived (`StagedBlock.unmarked`). -/
+  (Definition «Pole content», with the transverse comparison `η = diag(σ_A, σ_B)`): the reading of
+  clauses (b) and (d) on the block, equivalent to its being primitive unmarked (`stagedBlock_iff`). -/
   staged : StagedBlock hODE M.toCarrier !![σ (.inr A), 0; 0, σ (.inr B)]
   s0 : ℝ
   t0 : ℝ

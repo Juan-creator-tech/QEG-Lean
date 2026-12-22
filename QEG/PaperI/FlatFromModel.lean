@@ -148,23 +148,74 @@ theorem isoMap_of_pullT {Gf : (W n) → Matrix (Idx n) (Idx n) ℝ} {c : ℝ} {�
 
 /-! ## The unmarked realization on sections -/
 
-/-- **The realization of the unmarked stationary carrier on sections.** -/
+/-- **An unmarked section** (Definition «Primitive equivalence and markedness», clause (a)): no
+point is distinguished from another, and no frame from another of equal comparison. -/
+def IsUnmarked (G : (W n) → Matrix (Idx n) (Idx n) ℝ) : Prop :=
+  (∀ x y : W n, ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = y ∧ pullT φ (vecF G) = vecF G) ∧
+    ∀ (x : W n) (A : Matrix (Idx n) (Idx n) ℝ), Aᵀ * G x * A = G x →
+      ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = x ∧ jacW φ x = A ∧ pullT φ (vecF G) = vecF G
+
+/-- **The realization of the unmarked stationary carrier on sections.** Three readings of clauses of
+the principle enter: `unmarked_state` (clause (a)), `dil` (clause (f)) and `selector` (clause (b)).
+That the carrier is congruent to its dilations is derived (`UnmarkedSection.selected`). -/
 structure UnmarkedSection (M : CarrierModel) (n : ℕ) extends SectionRealization M n where
-  /-- Unmarked points: a relabelling carrying any point to any other preserves the data of `Ḡ`. -/
-  unmarked_points : ∀ x y : W n, ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = y ∧ pullT φ (vecF Gf) = vecF Gf
-  /-- Unmarked directions: a relabelling fixing a point and carrying a frame of `G_x` to any other
-  frame of `G_x` preserves the data of `Ḡ`. -/
-  unmarked_frames : ∀ (x : W n) (A : Matrix (Idx n) (Idx n) ℝ), Aᵀ * Gf x * A = Gf x →
-    ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = x ∧ jacW φ x = A ∧ pullT φ (vecF Gf) = vecF Gf
-  /-- Clause (f), no dimensional ruler: the scalar curvature is a recorded comparison value of the
-  state (a natural construction of `Ḡ`), and a common dilation of all increments changes no
-  recorded value. -/
-  no_ruler : ∀ c : ℝ, 0 < c → ∀ y, Connection.scalar (fun z => c • toPi Gf z) y =
-    Connection.scalar (toPi Gf) y
+  /-- Clause (a): the state is unmarked. -/
+  unmarked_state : IsUnmarked Gf
+  /-- Clause (f), no dimensional ruler, on the carrier law (Lemma «Refinement dilation»): a common
+  dilation of all increments changes the response pairing by a common positive factor. -/
+  dil : ∀ lam : ℝ, 0 < lam → ∃ c : ℝ, 0 < c ∧
+    ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c * M.resp G h
+  /-- Clause (b), the selector clause: no unrecorded datum selects between two realizations whose
+  recorded data agree. A regular, stationary, unmarked section with the inertia of `Ḡ` has the same
+  recorded data as `Ḡ`, hence is related to it by a relabelling. -/
+  selector : ∀ G' : (W n) → Matrix (Idx n) (Idx n) ℝ,
+    (∀ a b, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) fun y => G' y a b) →
+    (∀ y, ∃ P : Matrix (Idx n) (Idx n) ℝ, P.det ≠ 0 ∧ G' y = Pᵀ * Gf y * P) →
+    emb (vecF G') ∈ M.Reg → M.resp (emb (vecF G')) = 0 → IsUnmarked G' →
+    ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF Gf) = vecF G'
 
 namespace UnmarkedSection
 
 variable {M : CarrierModel} (S : UnmarkedSection M n)
+
+theorem unmarked_points (x y : W n) :
+    ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = y ∧ pullT φ (vecF S.Gf) = vecF S.Gf := S.unmarked_state.1 x y
+
+theorem unmarked_frames (x : W n) (A : Matrix (Idx n) (Idx n) ℝ) (hA : Aᵀ * S.Gf x * A = S.Gf x) :
+    ∃ φ ψ, IsDiffeo φ ψ ∧ φ x = x ∧ jacW φ x = A ∧ pullT φ (vecF S.Gf) = vecF S.Gf :=
+  S.unmarked_state.2 x A hA
+
+theorem vecF_smul_field (c : ℝ) (G : (W n) → Matrix (Idx n) (Idx n) ℝ) :
+    vecF (c • G) = c • vecF G := by
+  funext x i; simp [vecF, Complex.real_smul]
+
+/-- **The dilated states `cḠ` are stationary** (Lemma «Refinement dilation»). -/
+theorem dilated_stationary (c : ℝ) (hc : 0 < c) : M.resp (c • S.Gbar) = 0 := by
+  obtain ⟨c', -, h⟩ := S.dil (Real.sqrt c) (Real.sqrt_pos.mpr hc)
+  rw [Real.sq_sqrt hc.le] at h
+  ext k
+  have := h S.Gbar S.Gbar_reg (c⁻¹ • k)
+  rw [smul_smul, mul_inv_cancel₀ hc.ne', one_smul, S.stat] at this
+  simpa using this
+
+/-- **The carrier is congruent to its dilations, derived** (proof of Corollary «The unmarked
+stationary carrier is flat»): `cḠ` is again stationary and unmarked, with the inertia of `Ḡ`; no
+recorded datum selects one of the states `cḠ`, so by the selector clause they are one state. -/
+theorem selected (c : ℝ) (hc : 0 < c) :
+    ∃ φ ψ, IsDiffeo φ ψ ∧ pullT φ (vecF S.Gf) = vecF (c • S.Gf) := by
+  have he : S.emb (vecF (c • S.Gf)) = c • S.Gbar := by rw [vecF_smul_field, map_smul, ← S.sec]
+  refine S.selector (c • S.Gf) (fun a b => contDiff_const.mul (S.Gf_smooth a b)) (fun y => ?_)
+    (he ▸ M.Reg_cone c hc _ S.Gbar_reg) (he ▸ S.dilated_stationary c hc) ⟨fun x y => ?_, fun x A hA => ?_⟩
+  · refine ⟨Real.sqrt c • 1, ?_, ?_⟩
+    · rw [det_smul, det_one, mul_one]; exact pow_ne_zero _ (Real.sqrt_pos.mpr hc).ne'
+    · simp [transpose_smul, smul_smul, Real.mul_self_sqrt hc.le]
+  · obtain ⟨φ, ψ, hd, hxy, hp⟩ := S.unmarked_points x y
+    exact ⟨φ, ψ, hd, hxy, by rw [vecF_smul_field, pullT_smul, hp]⟩
+  · have hA' : Aᵀ * S.Gf x * A = S.Gf x := by
+      have h1 : c • (Aᵀ * S.Gf x * A) = c • S.Gf x := by simpa using hA
+      exact smul_right_injective _ hc.ne' h1
+    obtain ⟨φ, ψ, hd, hx, hj, hp⟩ := S.unmarked_frames x A hA'
+    exact ⟨φ, ψ, hd, hx, hj, by rw [vecF_smul_field, pullT_smul, hp]⟩
 
 theorem metricField : MetricField (toPi S.Gf) :=
   ⟨fun a b => (S.Gf_smooth a b).comp (eW n).symm.contDiff, fun y => S.Gf_symm _,
@@ -183,8 +234,8 @@ theorem riemann_zero (hCN : Cited.CurvatureNatural) (x : Idx n → ℝ) : rieman
   have hM := S.metricField
   refine stationary_flat_field' (toPi S.Gf)
     (fun a b => (hM.1 a b).of_le (by norm_cast)) hM.2.1 hM.2.2 ?_
-    (fun G₁ G₂ φ => ∀ y, scalar G₂ (φ y) = scalar G₁ y)
-    (fun G₁ G₂ φ h y => h y) ?_ ?_ (by simp [Idx]) x
+    (fun G₁ G₂ φ => MetricField G₁ ∧ MetricField G₂ ∧ IsoMap G₁ G₂ φ)
+    (fun G₁ G₂ φ h y => (hCN _ G₁ G₂ φ h.1 h.2.1 h.2.2 y).2) ?_ ?_ (by simp [Idx]) x
   · -- isotropy of the curvature
     intro y A hA
     obtain ⟨φ, ψ, hd, hfix, hjac, hp⟩ := S.unmarked_frames ((eW n).symm y) A (by simpa [toPi] using hA)
@@ -196,14 +247,21 @@ theorem riemann_zero (hCN : Cited.CurvatureNatural) (x : Idx n → ℝ) : rieman
     rw [hfix', hj] at this
     intro a b c d
     exact (congrFun (congrFun (congrFun (congrFun this a) b) c) d).symm
-  · -- unmarked points: the scalar curvature is carried by the relabellings
+  · -- unmarked points
     intro y z
     obtain ⟨φ, ψ, hd, hxy, hp⟩ := S.unmarked_points ((eW n).symm y) ((eW n).symm z)
-    exact ⟨mapPi φ, fun w => (hCN _ _ _ _ hM hM (S.isoMap_self hd hp) w).2,
-      by simp only [mapPi, hxy, ContinuousLinearEquiv.apply_symm_apply]⟩
-  · -- no dimensional ruler
+    exact ⟨mapPi φ, ⟨hM, hM, S.isoMap_self hd hp⟩, by simp only [mapPi, hxy, ContinuousLinearEquiv.apply_symm_apply]⟩
+  · -- no ruler
     intro c hc
-    exact ⟨id, fun y => S.no_ruler c hc y⟩
+    obtain ⟨φ, ψ, hd, hp⟩ := S.selected c⁻¹ (inv_pos.mpr hc)
+    have h := isoMap_of_pullT hd hp
+    refine ⟨mapPi φ, ⟨hM, ⟨fun a b => ?_, fun y => ?_, fun y => ?_⟩, ?_⟩⟩
+    · exact contDiff_const.mul (hM.1 a b)
+    · rw [transpose_smul, hM.2.1]
+    · rw [det_smul]; exact mul_ne_zero (pow_ne_zero _ hc.ne') (hM.2.2 y)
+    · refine ⟨h.1, h.2.1, fun y => ?_⟩
+      have := h.2.2 y
+      rw [Matrix.mul_smul, Matrix.smul_mul, this, smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
 
 /-- **The unmarked stationary carrier has a global flat chart.** -/
 noncomputable def globalFlatChart (hCN : Cited.CurvatureNatural)

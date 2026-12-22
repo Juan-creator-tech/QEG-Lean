@@ -345,15 +345,22 @@ helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), a
 `PaperI.paperI_master_full` adds the exchange of the sheets and the Fock vacuum of the field block
 (cited inputs also `QuasiFreeCriterion`, `QuasiFreePurity`).
 
-## Clauses of the principle read on the realization (to be derived from `SingleSubstrate`)
+## Clauses of the principle that enter as fields of the realization
 
-These are not hypotheses: each is the paper's own application of a clause of the principle to the realization. They currently enter as defining conditions of the realization structures; the pending step is to derive them from the clauses of `QEG.Principle.SingleSubstrate` (clause (b): the physical objects of a stage are exactly those generated from its record). An independent review (22-12-2026) compared both options:
-an extra clause in `CarrierModel` cannot express them, because the model has no notion of a block,
-a candidate of a grading or "the realization it carries". A generic clause ("every candidate is
-primitive unmarked") would be false at grades ≥ 2 and would leave the model uninhabited.
+`SingleSubstrate` derives clauses (a), (c), (e) and the dilation part of (f) from the `Carrier`. The
+applications of clauses (a), (b), (d) and (f) to a particular realization are not derived from it:
+they enter as fields of the realization structures, listed here. A theorem that uses one of these
+structures is conditional on them.
 
-| Field | Reading | What is derived from it |
-|---|---|---|
-| `UnmarkedBlock` (formerly the field `prim`) | **Derived** (`StagedBlock.unmarked`). Theorem «Minimal physical closure», part (ii), is carried out on the stages of the `Carrier` (`PaperI/StagedClosure`): a staged operation reads clause (d) (the grade counts the changes that first generate a candidate, so a realization at stage `n` has grade ≤ n), clause (c) (persistence, derived from `aut_antitone`), clause (b) (two realizations at one stage are related by an automorphism of the record) and the definition of a closed level. From these, the realization at a stage after the first closed grade is at that grade and primitive unmarked (`StagedOperation.first_closed`, `primitiveUnmarked_of_realized`). The mode block enters as the realization of its propagating operation (`StagedBlock`). Nonvacuity: `blockStagedOperation`. | `block_minimal_closure`, `σ_AB` |
-| `FieldState`: occupation (formerly the field `pure`) | **Derived** (`StagedOccupation.occ_zero`, `FieldState.is_vacuum`). The represented-state operation is read on the stages of the carrier with the content grading `occGrading`: the grade counts the independent data of the state, `1 + rank N`, so the vacuum is grade 1 and an occupation adds its freely specifiable occupation numbers. By `StagedOperation.first_closed` a realized occupation is at grade 1, so `N = 0` and `T = 1`. The cited purity criterion is no longer used. | `is_vacuum`, `field_block_vacuum`, `field_vacuum_red` |
-| `FieldState`: quasi-free shape | Still a reading of clause (f) («no truncated correlations recorded»): the generating functional is the exponential of a polynomial of degree at most two. Pending: extend the content grading to truncated correlations, so that this also follows from minimal closure on the stages. | `is_vacuum` |
+| Field | Clause read | What it amounts to | What follows |
+|---|---|---|---|
+| `ModeData.staged`, `ReturnData.staged` (`StagedBlock`) | (b) `StagedOperation.congruent`: two realizations of one stage are congruent; (d) `red`: each complete reduction is a realization at the stage | Equivalent to the former field `prim`, that is, to `UnmarkedBlock` (`stagedBlock_iff`), and to the irreducibility of the TT block. The staged form writes out the proof of Theorem «Minimal physical closure» (ii); it does not remove the assumption | `block_minimal_closure`, `ModeData.σ_AB` |
+| `FieldState.staged`, `FieldState.occ_realized` | (b), (d) on the represented state, with the grading `1 + rank N` defined in the file | Carries the content `N = 0`; replaces the former field `pure` | `FieldState.is_vacuum` |
+| `FieldState` shape | (f), no truncated correlations recorded | The state is quasi-free | `ℓ_eq_zero`, `invariant_state_occupation` |
+| `UnmarkedSection.unmarked_state` | (a) with the definition of markedness | Hypothesis of Corollary «The unmarked stationary carrier is flat»: homogeneity and isotropy of `Ḡ` | constant curvature |
+| `UnmarkedSection.selector` | (b), the selector clause | Regular stationary unmarked sections with the inertia of `Ḡ` are congruent to it | `UnmarkedSection.selected` |
+| `UnmarkedSection.dil`, `ScaledRealization.dil` | (f), no dimensional ruler, on the carrier law | Common dilations rescale the response by a positive factor | `dilated_stationary`, `resp_scale` |
+| `PrimitiveRealization.block_prim` | (f) on the scalar block | The scalar symbol is a primitive unmarked candidate | `degree_two` |
+
+Congruence of the carrier with its dilations is a theorem (`UnmarkedSection.selected`), from `dil` and
+`selector`; with `unmarked_state` it gives `Riemann = 0` (`riemann_zero`).

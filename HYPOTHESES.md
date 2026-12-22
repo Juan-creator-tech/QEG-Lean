@@ -3,6 +3,9 @@
 This file records the systematic audit of the hypotheses that the formal statements still take.
 It is regenerated as hypotheses are discharged.
 
+Clauses of the principle that enter as fields of the realization structures are listed in
+`CHAINS.md`, «Clauses of the principle that enter as fields of the realization».
+
 ## Method
 
 A Lean metaprogram enumerates every theorem in the `QEG` namespace together with its

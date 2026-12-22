@@ -16,7 +16,7 @@ holds exactly when `T − 1 ≥ 0`. Return invariance of the state makes `T` com
 occupation above the vacuum is `tr(|B| N) ≥ 0`, zero exactly for `N = 0`. The represented state
 of the block (`FieldState`, read once from clauses (a)/(f) and the reflexive clause) has no
 linear term (`FieldState.ℓ_eq_zero`, derived from `ker B = 0`), and is the Fock vacuum `T = 1`
-(`FieldState.is_vacuum`, with the cited purity criterion `Cited.QuasiFreePurity`).
+(`FieldState.is_vacuum`, with the occupation excluded by the staged reading of the clauses).
 -/
 
 @[expose] public section
@@ -105,7 +105,8 @@ instance occCandAction (G : Type*) [Group G] (B : Matrix n n ℝ) : MulAction G 
 
 /-- **The content grading of the state.** The grade counts the independent data of the state: the
 vacuum `N = 0`, built from the recorded data `(𝒵, Ω, R(t), J, ħ)` alone, has grade `1`, and an
-occupation adds its `rank N` independent occupation numbers, grade `1 + rank N`. Every positive level
+occupation adds its `rank N` independent occupation numbers, grade `1 + rank N`. The grading, its closed levels and
+`freeOver` are definitions of this file. Every positive level
 realizes the Weyl relations of the block, so every positive grade is closed. The factor property
 holds: a candidate above grade `j` carries occupation numbers beyond the first `j − 1`, freely
 specifiable coordinates of the state. -/
@@ -129,7 +130,7 @@ structure StagedOccupation (C : QEG.PaperI.Carrier) (B : Matrix n n ℝ) where
   op : QEG.PaperI.StagedOperation C (OccCand B)
   op_gr : op.Gr = occGrading B
 
-/-- **The occupation of the state vanishes, derived.** By Theorem «Minimal physical closure»,
+/-- **The occupation of the state vanishes**, from the staged reading of the clauses. By Theorem «Minimal physical closure»,
 part (ii), on the stages (`StagedOperation.primitiveUnmarked_of_realized`): the first closed grade
 is `1`, so a realized occupation is at grade `1`, the vacuum. -/
 theorem StagedOccupation.occ_zero {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ}
@@ -153,8 +154,8 @@ theorem StagedOccupation.occ_zero {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ}
   covariance are invariant under `R(t)`;
 * it is a state of the Weyl relations of the block;
 * the state is the realization of the represented-state operation on the stages of the carrier
-  (`StagedOccupation`): each of its occupations is realized at the stage of the block. That the
-  occupation vanishes is derived (`StagedOccupation.occ_zero`). -/
+  (`StagedOccupation`): each of its occupations is realized at the stage of the block. This field reads
+  clauses (b) and (d) on the state and carries the content `N = 0` (`StagedOccupation.occ_zero`). -/
 structure FieldState (C : QEG.PaperI.Carrier) (B : Matrix n n ℝ) (ħ : ℝ) where
   ℓ : n → ℝ
   T : Matrix n n ℝ
