@@ -189,15 +189,15 @@ theorem spectral_grade_unit {f u : ℝ → ℝ} {z₀ : ℝ} (hf : AnalyticAt �
 
 /-- **The spectral grade is invariant under analytic reparametrizations with nonzero derivative.**
 A zero of finite multiplicity `n` of `f` at `φ z₀` is a zero of multiplicity `n` of `f ∘ φ`. -/
-theorem spectral_grade_reparam {f φ : ℝ → ℝ} {z₀ : ℝ} {n : ℕ} (hf : AnalyticAt ℝ f (φ z₀))
-    (hφ : AnalyticAt ℝ φ z₀) (hφ' : deriv φ z₀ ≠ 0) (hn : analyticOrderAt f (φ z₀) = n) :
+theorem spectral_grade_reparam {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {f φ : 𝕜 → 𝕜} {z₀ : 𝕜} {n : ℕ} (hf : AnalyticAt 𝕜 f (φ z₀))
+    (hφ : AnalyticAt 𝕜 φ z₀) (hφ' : deriv φ z₀ ≠ 0) (hn : analyticOrderAt f (φ z₀) = n) :
     analyticOrderAt (f ∘ φ) z₀ = n := by
   obtain ⟨g, hg, hg0, hfg⟩ := hf.analyticOrderAt_eq_natCast.mp hn
   -- `φ z - φ z₀ = (z - z₀) · h z`, `h z₀ = φ' z₀`
-  have hψ : AnalyticAt ℝ (fun z => φ z - φ z₀) z₀ := hφ.sub analyticAt_const
+  have hψ : AnalyticAt 𝕜 (fun z => φ z - φ z₀) z₀ := hφ.sub analyticAt_const
   have hψord : analyticOrderAt (fun z => φ z - φ z₀) z₀ = (1 : ℕ) := by
     rw [hψ.analyticOrderAt_eq_natCast]
-    obtain ⟨h, hh, hh0, hψh⟩ : ∃ h : ℝ → ℝ, AnalyticAt ℝ h z₀ ∧ h z₀ = deriv φ z₀ ∧
+    obtain ⟨h, hh, hh0, hψh⟩ : ∃ h : 𝕜 → 𝕜, AnalyticAt 𝕜 h z₀ ∧ h z₀ = deriv φ z₀ ∧
         ∀ᶠ z in 𝓝 z₀, φ z - φ z₀ = (z - z₀) * h z := by
       refine ⟨dslope φ z₀, ?_, by simp [dslope_same], Eventually.of_forall fun z => ?_⟩
       · exact hφ.dslope z₀
@@ -206,7 +206,7 @@ theorem spectral_grade_reparam {f φ : ℝ → ℝ} {z₀ : ℝ} {n : ℕ} (hf :
         · rw [dslope_of_ne _ hz, slope_def_field, mul_div_cancel₀ _ (sub_ne_zero.mpr hz)]
     exact ⟨h, hh, hh0 ▸ hφ', hψh.mono fun z hz => by simp [hz, pow_one]⟩
   obtain ⟨h, hh, hh0, hψh⟩ := hψ.analyticOrderAt_eq_natCast.mp hψord
-  have hcomp : AnalyticAt ℝ (f ∘ φ) z₀ := hf.comp hφ
+  have hcomp : AnalyticAt 𝕜 (f ∘ φ) z₀ := hf.comp hφ
   rw [hcomp.analyticOrderAt_eq_natCast]
   refine ⟨fun z => h z ^ n * g (φ z), (hh.pow n).mul (hg.comp hφ), ?_, ?_⟩
   · exact mul_ne_zero (pow_ne_zero _ hh0) hg0

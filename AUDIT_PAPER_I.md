@@ -9,7 +9,7 @@ convention, nothing to prove.
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, N 0, T 6. Supplement: F 12, P 6, H 0, N 2, T 2.
+Total: F 58, P 28, H 5, N 2, T 8 (101 statements). Main paper: F 46, P 22, H 5, N 0, T 6. Supplement: F 12, P 6, H 0, N 2, T 2.
 
 ## Main paper
 
@@ -23,7 +23,7 @@ Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, 
 | 743 | Extension is recorded data | `extension_recorded`, `extension_excluded_or_redundant` | F |  |  |
 | 758 | Closure, moduli, grading | `CarriesCoupling`, `Rigid`, `Graded`, `PrimitiveUnmarked`, `candidateWorld` | T |  |  |
 | 824 | Rigid first closed level | `PrimitiveOperation.no_coupling`, `rigid_level_selected`, `first_closed_level`, `simultaneous_component` | F | The label is taken in the naturals, as a reading of (f). |  |
-| 906 | Two canonical gradings | `comparison_grade_invariant`, `comparison_grade_disjoint`, `spectral_grade_unit`, `spectral_grade_reparam`, `dressed_grade`, `genGrading` | P | Minor: products with an analytic dressing only for real zeros. |  |
+| 906 | Two canonical gradings | `comparison_grade_invariant`, `comparison_grade_disjoint`, `spectral_grade_unit`, `spectral_grade_reparam`, `dressed_grade`, `genGrading`, `dressed_grade_complex` | F |  | any finite family of zeros and any unit |
 | 950 | Stage-wise naturality | `naturality` | F |  |  |
 | 962 | Faithful character of a derived circle | `faithful_character`, `faithful_character_oriented`, `faithful_character_orbit` | F | Cites RealCharacters. |  |
 | 987 | Regular analytic response | `AnalyticRealization`, `AnalyticData` | T |  |  |
@@ -45,7 +45,7 @@ Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, 
 | 1966 | Relabelling naturality | `resp_natural`, `relabelling_naturality_model`, `action_natural_const` | P | Region form S[phi*G; phi^-1 Omega] = S[G; Omega] missing. |  |
 | 2008 | Regional mediation | `RegionalMediation` | T |  |  |
 | 2017 | Locality criterion | `mediation_germ_local`, `mediation_finite_order` | F | Cites PeetreSlovak. |  |
-| 2031 | Finite-jet representative | `finite_jet_representative`, `finite_jet_representative_of_returns` | P | "Unique up to a horizontal boundary term and locally variationally constant pieces" missing. Existence cites LocalInverseProblem. |  |
+| 2031 | Finite-jet representative | `finite_jet_representative`, `finite_jet_representative_of_returns`, `representative_unique` | P | That the difference of two densities is a horizontal divergence plus locally variationally constant pieces. Existence cites LocalInverseProblem. |  |
 | 2054 | Cotangent source pairing | `source_pairing` | F |  |  |
 | 2100 | Pole content | `blockGrading`, `BlockCand`, `CompletelyReduced` | T | The general determinant (Smith-form) definition is not formalized. |  |
 | 2141 | Zeros count history data | `oscillatory_pair`, `exponential_pair`, `history_dim`, `history_data_count`, `block_history_dim`, `kernel_comp_injective` | P | Explicit families for non-real pairs and polynomial prefactors of multiple zeros missing; matrix block only with one common symbol. |  |
@@ -66,8 +66,8 @@ Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, 
 | 2915 | General-dimensional provenance | `tensor_pole_provenance`, `kernel_parametrization`, `dressing_kernel`, `physical_quotient_dim` | F |  |  |
 | 2947 | Translations rotate the quadrature | `translation_rotation`, `quadRot_deriv`, `quadrature_sq`, `no_quadrature_descent`, `planeWave_injective`, `planeWave_translation` | F |  |  |
 | 2990 | Return acts on the TT datum | `helicity_two_once`, `intertwiner_range`, `doubled_flow`, `tt_history_split`, `no_adjoined_copy` | H | Hypothesis `hcopy`: an adjoined copy is a second bearer. |  |
-| 3047 | Joint selection | `JointRealization.dimension_four`, `paperI_chain`, `tt_return_exists_two`, `exists_plane`, `chain_of_pole` | P | Both directions exist, but not as one iff. |  |
-| 3193 | Physical quotient | `physical_quotient`, `symbol_radical`, `euler_rank`, `noether_null` | P | Minor: positive residue not stated. |  |
+| 3047 | Joint selection | `JointRealization.dimension_four`, `paperI_chain`, `tt_return_exists_two`, `exists_plane`, `chain_of_pole`, `joint_selection_iff` | F |  | `EH.chain_nonempty` |
+| 3193 | Physical quotient | `physical_quotient`, `symbol_radical`, `euler_rank`, `noether_null`, `positive_residue` | F |  | two TT directions at each null covector |
 | 3229 | Universal static Green tail | `realization_static_stress`, `universal_green_tail_source`, `universal_green_tail_action`, `static_EL`, `static_field_equations`, `vector_tail`, `tt_tail`, `dressed_inverse`, `StaticTail.poisson`, `StaticTail.green_tail` | P | (i) only for the spatial components; (iv); general analytic F_stat; `φ = O(1/r)` is a hypothesis (it selects the Green response). Flat coordinates with comparison ±diag(1,−1,−1,−1). | response with `Q₀ = 8πz` in `green_tail` |
 | 3348 | Inertia and free fall | `momentum_law`, `inertia`, `free_fall_leading`, `free_fall_with_stress` | P | External field only linear (`linearField`); static-stress bound `hbound` is a hypothesis. The source is supported in one compact set for all times, which restricts it to a centre in a bounded region. |  |
 | 3414 | Kinetic and source normalization | `pullback_modulus`, `inverse_modulus`, `schur_modulus`, `self_calibration_from_bareness`, `dewitt_on_realization`, `boost_rescaling`, `dewitt_trace_line_matrix` | F |  |  |
@@ -83,7 +83,7 @@ Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, 
 | 4143 | Heisenberg extension | `centre_action_line`, `weyl_system_unique`, `symplectic_implemented`, `hmul_restrict`, `schrodinger_ccr` | P | Explicit Schroedinger operators only on polynomials; W(x) on L^2 and Stone-von Neumann cited; projective/metaplectic statement missing. |  |
 | 4219 | Nontrivial central character | `trivial_not_implements`, `trivial_forgets_form`, `nontrivial_records_form`, `internal_return_nontrivial`, `weyl_quadratic_generator`, `oscillator_generator` | H | The choice between the two realizations enters as the postulate on `formWorld`. (ii) Strongly continuous implementers with generator only algebraic. |  |
 | 4282 | Orbit-character matching | `descends_iff`, `faithful_iff`, `frequency_action_spectrum`, `full_turn_on_spectrum`, `helicity_spectrum`, `helicity_full_turn`, `least_eigenvalue`, `one_mode_spectrum` | P | Minor: full returns only on polynomial eigenvectors, not on L^2. |  |
-| 4330 | Remark: marked covers | `descends_iff` | P | q-fold cover missing. |  |
+| 4330 | Remark: marked covers | `descends_iff`, `cover_descends_iff`, `half_integral`, `universal_cover_free` | F |  | every `q ≠ 0` |
 | 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | P | Algebraic (polynomial domain): Hilbert Fock space and completeness of the spectrum missing. |  |
 | 4429 | One-particle structure | `energy_eq_omega`, `energy_pos`, `field_J`, `J_unique`, `kay_unique` | P | Finite families of modes only; energy completion, one-particle Hilbert space, infinite-dimensional Kay uniqueness and (iii) missing. |  |
 | 4504 | Field state is the Fock vacuum | `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | H | Fields `FieldState.single`, `inv`. Also finite families only; implementer with positive generator missing. |  |
@@ -128,3 +128,4 @@ Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, 
 * 22/12/2026: l. 2947 P → F; Suppl. l. 202 P → F; l. 3229 H → P. Two families of published theorems had hypotheses that only trivial fields satisfy, and are corrected: the static
   tail (l. 3229) asked for compact support of the field instead of the source, which forces `Q₀ = 0`; the symplectic theorems (l. 3796) asked for one compact support for all times,
   which excludes radiation.
+* 22/12/2026: l. 906, 3047, 3193, 4330 P → F.

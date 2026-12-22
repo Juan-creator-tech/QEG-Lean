@@ -4001,6 +4001,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.interface_iff
 #print axioms QEG.PaperI.planeWave_injective
 #print axioms QEG.PaperI.planeWave_translation
+#print axioms QEG.PaperI.joint_selection_iff
+#print axioms QEG.PaperI.representative_unique
+#print axioms QEG.PaperI.cover_descends_iff
+#print axioms QEG.PaperI.half_integral
+#print axioms QEG.PaperI.universal_cover_free
+#print axioms QEG.PaperI.dressed_grade_complex
+#print axioms QEG.PaperI.positive_residue
 #print axioms QEG.PaperI.static_field_equations
 #print axioms QEG.PaperI.FieldFock.FieldState.is_vacuum
 #print axioms QEG.PaperI.ScaledRealization.resp_scale
