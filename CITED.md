@@ -155,3 +155,5 @@ elements (`PaperI.SpecReal.symmetric_commutant_scalar`), Jordan–von Neumann
   Consumed by `Connection.flat_chart` (Paper I, Cor. «The unmarked stationary carrier is flat»).
 | `Cited.CurvatureNatural` | `PaperI/FlatFromModel` | naturality of the Riemann tensor and the scalar curvature under diffeomorphisms (Lee, *Introduction to Riemannian Manifolds*, Prop. 7.6; any signature) |
 | `Cited.GlobalFlatCoordinates` | `PaperI/FlatFromModel` | a flat semi-Riemannian metric on `ℝⁿ` whose isometries act transitively on points and frames is constant in a global chart (geodesic completeness of frame-homogeneous spaces; Killing–Hopf, Wolf, *Spaces of Constant Curvature*, Thm. 2.4.9; O'Neill, *Semi-Riemannian Geometry*, Ch. 8) |
+| `PaperI.Chernoff.Cited.Chernoff` | Chernoff product formula, bounded form: `S(0) = 1`, `S'(0) = A`, stable ⇒ `S(s/N)ᴺ → exp(sA)` | Chernoff, J. Funct. Anal. 2 (1968) 238–242 |
+| `PaperI.Chernoff.Cited.LaplaceResolvent` | Resolvent as Laplace transform of the evolution, bounded form | Engel–Nagel, *One-Parameter Semigroups*, II.1.10 |
