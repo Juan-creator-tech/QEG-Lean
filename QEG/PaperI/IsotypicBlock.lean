@@ -129,4 +129,66 @@ theorem selfAdjoint_schur {E H : Type*} [NormedAddCommGroup E] [InnerProductSpac
     rw [Module.End.mem_eigenspace_iff] at hv
     simp [hv]
 
+/-- **Schur's lemma, real form: the Schur algebra is a division algebra.** On an irreducible
+representation (no invariant subspace but `⊥` and `⊤`), every nonzero equivariant endomorphism is
+bijective. Hence the commutant `𝔻` is a real division algebra (`ℝ`, `ℂ` or `ℍ` by Frobenius). -/
+theorem schur_division (hirr : ∀ W : Submodule ℝ V, (∀ g, ∀ w ∈ W, ρ g w ∈ W) → W = ⊥ ∨ W = ⊤)
+    (S : V →ₗ[ℝ] V) (hS : ∀ g, ρ g ∘ₗ S = S ∘ₗ ρ g) (h0 : S ≠ 0) : Function.Bijective S := by
+  have hk : LinearMap.ker S = ⊥ := by
+    rcases hirr (LinearMap.ker S) (fun g w hw => by
+      rw [LinearMap.mem_ker] at hw ⊢
+      have := congrArg (fun F => F w) (hS g)
+      simp only [LinearMap.comp_apply] at this
+      rw [← this, hw, map_zero]) with h | h
+    · exact h
+    · exact absurd (LinearMap.ker_eq_top.mp h) h0
+  have hr : LinearMap.range S = ⊤ := by
+    rcases hirr (LinearMap.range S) (fun g w hw => by
+      obtain ⟨u, rfl⟩ := hw
+      have := congrArg (fun F => F u) (hS g)
+      simp only [LinearMap.comp_apply] at this
+      exact ⟨ρ g u, this.symm⟩) with h | h
+    · exact absurd (LinearMap.range_eq_bot.mp h) h0
+    · exact h
+  exact ⟨LinearMap.ker_eq_bot.mp hk, LinearMap.range_eq_top.mp hr⟩
+
+/-- **The commutant of an isotypic block is `M_r(𝔻)`** for the Schur algebra `𝔻` of `V`, whatever
+its type: an equivariant map of `V^r` has components `π_j T ι_k` in the commutant of `V`. -/
+theorem isotypic_components_commute
+    (T : (Fin r → V) →ₗ[ℝ] (Fin r → V)) (hT : ∀ g, blockAct ρ g ∘ₗ T = T ∘ₗ blockAct ρ g)
+    (j k : Fin r) (g : G) :
+    ρ g ∘ₗ (LinearMap.proj j ∘ₗ T ∘ₗ LinearMap.single ℝ (fun _ => V) k) =
+      (LinearMap.proj j ∘ₗ T ∘ₗ LinearMap.single ℝ (fun _ => V) k) ∘ₗ ρ g := by
+  classical
+  refine LinearMap.ext fun v => ?_
+  have h := congrArg (fun F => F (Pi.single k v) j) (hT g)
+  simp only [LinearMap.comp_apply, blockAct, LinearMap.pi_apply, LinearMap.proj_apply] at h
+  simp only [LinearMap.comp_apply, LinearMap.proj_apply, LinearMap.coe_single]
+  rw [h]
+  have e : (LinearMap.pi fun j => ρ g ∘ₗ LinearMap.proj j) (Pi.single k v) =
+      Pi.single k (ρ g v) := by
+    funext i
+    simp only [LinearMap.pi_apply, LinearMap.comp_apply, LinearMap.proj_apply]
+    by_cases hik : i = k
+    · subst hik; simp
+    · simp [Pi.single_apply, hik]
+  rw [e]
+
+/-- **The inverse of an invertible equivariant block map is equivariant**: the poles of `𝕂_V(z)`
+are exactly the `z` at which `H(z)` fails to be invertible in `M_r(𝔻)`. -/
+theorem equivariant_inverse {W : Type*} [AddCommGroup W] [Module ℝ W] (σ : G → W →ₗ[ℝ] W)
+    (T : W ≃ₗ[ℝ] W) (hT : ∀ g, σ g ∘ₗ (T : W →ₗ[ℝ] W) = (T : W →ₗ[ℝ] W) ∘ₗ σ g) (g : G) :
+    σ g ∘ₗ (T.symm : W →ₗ[ℝ] W) = (T.symm : W →ₗ[ℝ] W) ∘ₗ σ g := by
+  refine LinearMap.ext fun w => ?_
+  apply T.injective
+  have := congrArg (fun F => F (T.symm w)) (hT g)
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this ⊢
+  rw [← this]
+
+/-- **An invertible matrix factor changes neither the kernel nor the pole multiplicity**:
+`ker (Z H) = ker H` for invertible `Z`. -/
+theorem ker_invertible_factor {W : Type*} [AddCommGroup W] [Module ℝ W] (Z : W ≃ₗ[ℝ] W)
+    (H : W →ₗ[ℝ] W) : LinearMap.ker ((Z : W →ₗ[ℝ] W) ∘ₗ H) = LinearMap.ker H := by
+  ext w; simp [LinearMap.mem_ker]
+
 end QEG.PaperI

@@ -3971,3 +3971,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Hodge.hodgeT_Iplus
 #print axioms QEG.PaperI.Hodge.hodgeT_rot
 #print axioms QEG.PaperI.Provenance.natural_projector_subspace
+#print axioms QEG.PaperI.schur_division
+#print axioms QEG.PaperI.equivariant_inverse
