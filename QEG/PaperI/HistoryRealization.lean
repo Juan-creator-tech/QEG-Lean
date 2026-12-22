@@ -701,6 +701,47 @@ theorem sheets_exchanged (hSF : Cited.SchurFrobenius) (hFFT : Cited.FFTOrthogona
   · intro ω
     rw [smul_neg, ← neg_smul]
 
+/-- **Corollary «Derived local Lorentz and spatial frame groups», on the realization.** With the
+comparison normalized by the history covector (`G' = G / G(ds, ds)`, so `G'(ds, ds) = 1` and `G'` is
+negative definite on `ds^⊥` by `lorentzian`), every linear map preserving the comparison and fixing
+the history covector preserves `ds^⊥` and the spatial form on it: the spatial stabilizer acts by the
+orthogonal group of the negative definite spatial form. -/
+theorem spatial_stabilizer_realization (hSF : Cited.SchurFrobenius)
+    (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
+    (g : (Idx n → ℝ) ≃ₗ[ℝ] (Idx n → ℝ))
+    (hg : ∀ x y, R.toPrimitiveRealization.Gb (g x) (g y) = R.toPrimitiveRealization.Gb x y)
+    (hgu : g R.ds = R.ds) :
+    let G' := (R.toPrimitiveRealization.Gb R.ds R.ds)⁻¹ • R.toPrimitiveRealization.Gb
+    (∀ v, G' R.ds v = 0 → G' R.ds (g v) = 0) ∧
+      ∀ v, G' R.ds v = 0 → v ≠ 0 → 0 < G' R.ds (g v) * G' R.ds (g v) - G' (g v) (g v) ∧
+        G' R.ds (g v) * G' R.ds (g v) - G' (g v) (g v) = G' R.ds v * G' R.ds v - G' v v := by
+  intro G'
+  obtain ⟨hneg, -, -⟩ := R.lorentzian hSF hFFT hU
+  set G := R.toPrimitiveRealization.Gb
+  have ha : G R.ds R.ds ≠ 0 := R.ds_nc
+  have hGi : (R.G⁻¹)ᵀ = R.G⁻¹ := by rw [Matrix.transpose_nonsing_inv, R.G_symm]
+  have hGs : ∀ x y, G x y = G y x := by
+    intro x y
+    simp only [G, PrimitiveRealization.Gb_apply]
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hGi, dotProduct_comm]
+  have hsymm : ∀ x y, G' x y = G' y x := by
+    intro x y
+    simp only [G', LinearMap.smul_apply]
+    exact congrArg _ (hGs x y)
+  have hu : G' R.ds R.ds = 1 := by
+    simp only [G', LinearMap.smul_apply, smul_eq_mul]; exact inv_mul_cancel₀ ha
+  have hng : ∀ v, G' R.ds v = 0 → v ≠ 0 → G' v v < 0 := by
+    intro v hv hv0
+    have hv' : G R.ds v = 0 := by
+      simp only [G', LinearMap.smul_apply, smul_eq_mul] at hv
+      exact (mul_eq_zero.mp hv).resolve_left (inv_ne_zero ha)
+    have := hneg v hv' hv0
+    simp only [G', LinearMap.smul_apply, smul_eq_mul]
+    rwa [div_eq_inv_mul] at this
+  have hg' : ∀ x y, G' (g x) (g y) = G' x y := by
+    intro x y; simp only [G', LinearMap.smul_apply]; exact congrArg _ (hg x y)
+  exact spatial_stabilizer G' hsymm R.ds hu hng g hg' hgu
+
 end HistoryRealization
 
 

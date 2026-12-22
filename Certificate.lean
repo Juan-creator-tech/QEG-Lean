@@ -3926,3 +3926,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.indefinite_complete_reduction
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.σ_AB
 #print axioms QEG.PaperI.dilation_covariance_field
+#print axioms QEG.PaperI.HistoryRealization.spatial_stabilizer_realization
