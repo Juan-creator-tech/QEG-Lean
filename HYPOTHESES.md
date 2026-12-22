@@ -172,16 +172,3 @@ matrices this forces `q₃₃ = q₀₃ = 0`, so the clause on the selected dens
 v2.05.0 the hypothesis is `LorentzStageInv2`, invariance on the antisymmetric two-tensors only, as
 in the paper; `maxwell_form_inv2` shows that it holds for the Maxwell form, with `q₃₃ ≠ 0`.
 | 22/12 | `pullAff`/`pullDiff`/`flow` asserted that every chart diffeomorphism is an automorphism of the stage (conclusion of Lemma «Configuration space» (ii)) | `FlatRealization`, `SectionRealization` | the fields now only say that relabellings act on configurations by pullback; the realization is the unmarked carrier (`unmarked : M.n = 0`, «points carry no label»), and membership in `Aut` is derived by `aut_zero` (`FlatRealization.mem_aut`, `pullAff_aut`, `flow_aut`) |
-
-## Readings of the principle (P★)
-
-These fields are not derived inside the realization: each is a recognizable instance of a clause of
-the principle, as the paper itself uses it. An independent review (22-12-2026) compared both options:
-an extra clause in `CarrierModel` cannot express them, because the model has no notion of a block,
-a candidate of a grading or "the realization it carries". A generic clause ("every candidate is
-primitive unmarked") would be false at grades ≥ 2 and would leave the model uninhabited.
-
-| Field | Reading | What is derived from it |
-|---|---|---|
-| `UnmarkedBlock` (fields `ModeData.prim`, `ReturnData.prim`, argument of `ModeData.ofReturn`); analogous `block_prim` for scalar blocks | Clauses (a) and (f) of the principle (Prop. «Principle clauses»: no species label, no unrecorded response coordinate). The complete data of the physical realization of a propagating block of the unmarked stage are the stage data and the generated terms, with no supplied datum. It is therefore the primitive unmarked realization of Definition «Φ-closed level». In Lean, «supplied datum» is `freeOver` (at least 2j+1 independent histories) over a lower closed level. | Theorem «Minimal spectral closure» (`block_minimal_closure`). With it, the reading is equivalent to the irreducibility of the TT block (formerly `irr`, ≡ σ_A = σ_B), which is how the paper argues (proof of the regular return): ν(W) = 1, hence irreducible. Quantifying over every complete reduction adds nothing, because the number of summands is unique. |
-| `FieldState` (quasi-free shape) and `FieldState.pure` | Clauses (a) and (b) (Prop. «The represented field state is the Fock vacuum»: «the uniform substrate records no difference before it has been generated»). The state of the primitive field block records no difference that the recorded data (𝒵, Ω_red, R(t), J, ħ) do not contain. This is read as (i) no truncated correlations, i.e. the quasi-free form, and (ii) no unrecorded selector between component states, i.e. purity. | The vanishing of the linear term (`ℓ_eq_zero`). `T = 1` (`is_vacuum`), through the cited Manuceau–Verbeure criterion (`Cited.QuasiFreePurity`). |

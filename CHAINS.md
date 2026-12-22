@@ -344,3 +344,15 @@ helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), a
 
 `PaperI.paperI_master_full` adds the exchange of the sheets and the Fock vacuum of the field block
 (cited inputs also `QuasiFreeCriterion`, `QuasiFreePurity`).
+
+## Clauses of the principle read on the realization (to be derived from `SingleSubstrate`)
+
+These are not hypotheses: each is the paper's own application of a clause of the principle to the realization. They currently enter as defining conditions of the realization structures; the pending step is to derive them from the clauses of `QEG.Principle.SingleSubstrate` (clause (b): the physical objects of a stage are exactly those generated from its record). An independent review (22-12-2026) compared both options:
+an extra clause in `CarrierModel` cannot express them, because the model has no notion of a block,
+a candidate of a grading or "the realization it carries". A generic clause ("every candidate is
+primitive unmarked") would be false at grades ≥ 2 and would leave the model uninhabited.
+
+| Field | Reading | What is derived from it |
+|---|---|---|
+| `UnmarkedBlock` (fields `ModeData.prim`, `ReturnData.prim`, argument of `ModeData.ofReturn`); analogous `block_prim` for scalar blocks | Clauses (a) and (f) of the principle (Prop. «Principle clauses»: no species label, no unrecorded response coordinate). The complete data of the physical realization of a propagating block of the unmarked stage are the stage data and the generated terms, with no supplied datum. It is therefore the primitive unmarked realization of Definition «Φ-closed level». In Lean, «supplied datum» is `freeOver` (at least 2j+1 independent histories) over a lower closed level. | Theorem «Minimal spectral closure» (`block_minimal_closure`). With it, the reading is equivalent to the irreducibility of the TT block (formerly `irr`, ≡ σ_A = σ_B), which is how the paper argues (proof of the regular return): ν(W) = 1, hence irreducible. Quantifying over every complete reduction adds nothing, because the number of summands is unique. |
+| `FieldState` (quasi-free shape) and `FieldState.pure` | Clauses (a) and (b) (Prop. «The represented field state is the Fock vacuum»: «the uniform substrate records no difference before it has been generated»). The state of the primitive field block records no difference that the recorded data (𝒵, Ω_red, R(t), J, ħ) do not contain. This is read as (i) no truncated correlations, i.e. the quasi-free form, and (ii) no unrecorded selector between component states, i.e. purity. | The vanishing of the linear term (`ℓ_eq_zero`). `T = 1` (`is_vacuum`), through the cited Manuceau–Verbeure criterion (`Cited.QuasiFreePurity`). |
