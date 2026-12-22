@@ -3987,3 +3987,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.one_pole_tangent
 #print axioms QEG.PaperI.PrimitiveRealization.fp_coefficient_eq_U0
 #print axioms QEG.PaperI.return_periodic
+#print axioms QEG.PaperI.pair_neutral_generators

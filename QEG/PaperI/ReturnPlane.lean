@@ -230,3 +230,29 @@ theorem return_periodic {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n �
   simp
 
 end QEG.PaperI
+
+namespace QEG.PaperI
+
+open Matrix
+
+/-- **Proposition «Pair neutrality from plane-wise reflexivity», generators.** A pair-neutral
+comparison `F` (continuous, `F(0) = 0`, parallelogram identity) is the quadratic form `vᵀSv` of a
+symmetric `S` (`pair_neutral_quadratic`), and every generator `A` of carrier automorphisms
+(`F(exp(tA)v) = F(v)`) lies in its orthogonal algebra, `AᵀS + SA = 0` (`generator_orthogonal`). -/
+theorem pair_neutral_generators {n : Type} [Fintype n] [DecidableEq n] (F : (n → ℝ) → ℝ)
+    (hc : Continuous F) (h0 : F 0 = 0)
+    (hP : ∀ u v, F (u + v) + F (u - v) = 2 * F u + 2 * F v) :
+    ∃ S : Matrix n n ℝ, Sᵀ = S ∧ (∀ v, F v = v ⬝ᵥ (S *ᵥ v)) ∧
+      ∀ A : Matrix n n ℝ, (∀ (t : ℝ) v, F (NormedSpace.exp (t • A) *ᵥ v) = F v) →
+        Aᵀ * S + S * A = 0 := by
+  obtain ⟨B, -, hBs, hFB, -⟩ := Pair.pair_neutral_quadratic F hc h0 hP
+  set S := LinearMap.toMatrix₂' ℝ B
+  have hB : ∀ u v, B u v = u ⬝ᵥ (S *ᵥ v) := fun u v => by
+    rw [← Matrix.toLinearMap₂'_apply', Matrix.toLinearMap₂'_toMatrix']
+  have hS : Sᵀ = S := by
+    ext i j
+    simp only [S, transpose_apply, LinearMap.toMatrix₂'_apply]
+    exact hBs _ _
+  refine ⟨S, hS, fun v => by rw [hFB, hB], fun A hA => generator_orthogonal A S hS fun t v => ?_⟩
+  rw [← hB, ← hB, ← hFB, ← hFB, hA]
+end QEG.PaperI

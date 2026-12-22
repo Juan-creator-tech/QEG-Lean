@@ -1567,7 +1567,7 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 1640 Lemma Configuration space (i) | `tangent_same_signature` | same signature along tangent lines (`Cited.InertiaOpen`) |
 | 1472 Thm. Bilinear reconstruction | `CarrierModel.bilinear_reconstruction` | polarization of the model comparison |
 | S4 Lemma Closed return on a plane | `return_plane_closed`, `return_plane_spectrum`, `return_no_real_eigenvalue`, `return_exp_rotation`, `return_periodic` | quadratic comparison and `A² = −ω²`, `ω ≠ 0` (no real eigenvalue) |
-| S5 Prop. Pair neutrality from plane-wise reflexivity (generators) | `generator_orthogonal` | every generator preserving the comparison lies in its orthogonal algebra |
+| S5 Prop. Pair neutrality from plane-wise reflexivity (generators) | `generator_orthogonal`, composed with the quadratic representative: `pair_neutral_generators` | every generator preserving the comparison lies in its orthogonal algebra |
 | 2734 Cor. Local Lorentz and spatial frame groups (stabilizer) | `spatial_stabilizer` | the stabilizer of `u` preserves `u^⊥` and the positive spatial metric (`O(d)`) |
 | 2779 Thm. Newton–Hooke normal form (k/m > 0) | `JointRealization.stiffness_ratio_pos` | `k/m = ω² = −c/a > 0` on the realization |
 | 1157 Lemma Moduli rigidity (i) | `nondegenerate_orbit_open` | nondegenerate congruence classes are open (`Cited.InertiaOpen`) |
