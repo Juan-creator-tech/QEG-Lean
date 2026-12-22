@@ -4001,3 +4001,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.leaf_descent_lie
 #print axioms QEG.PaperI.HistoryRealization.action_metric_mode
 #print axioms QEG.PaperI.PoleContent.dressed_grade
+#print axioms QEG.PaperI.Modal.modal_block_diagonal
