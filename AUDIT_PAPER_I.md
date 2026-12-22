@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 5, S 53, P 31, H 2, N 2, T 8 (101 statements). Main paper: F 5, S 41, P 25, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
+Total: F 16, S 43, P 30, H 2, N 2, T 8 (101 statements). Main paper: F 16, S 31, P 24, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
 
 ## Main paper
 
@@ -26,22 +26,22 @@ Total: F 5, S 53, P 31, H 2, N 2, T 8 (101 statements). Main paper: F 5, S 41, P
 | 729 | Weights descend | `weight_of_postulate`, `weight_descends` | F |  |  |
 | 743 | Extension is recorded data | `extension_of_postulate`, `extension_recorded`, `extension_excluded_or_redundant` | F |  |  |
 | 758 | Closure, moduli, grading | `CarriesCoupling`, `Rigid`, `Graded`, `PrimitiveUnmarked`, `candidateWorld` | T |  |  |
-| 824 | Rigid first closed level | `PrimitiveOperation.no_coupling`, `rigid_level_selected`, `first_closed_level`, `simultaneous_component` | S | The label is taken in the naturals, as a reading of (f). |  |
-| 906 | Two canonical gradings | `comparison_grade_invariant`, `comparison_grade_disjoint`, `spectral_grade_unit`, `spectral_grade_reparam`, `dressed_grade`, `genGrading`, `dressed_grade_complex` | S |  | any finite family of zeros and any unit |
+| 824 | Rigid first closed level | `no_coupling_of_postulate`, `rigid_level_of_postulate`, `coordinates_generated`, `primitive_of_postulate`, `first_closed_of_postulate`, `simultaneous_of_term` | F | The discrete label is the reading of clause (f). |  |
+| 906 | Two canonical gradings | `comparison_grade_invariant`, `comparison_grade_disjoint`, `spectral_grade_unit`, `spectral_grade_reparam`, `dressed_grade_complex`, `SpectralFactor.unique_grade`, `factor_property`, `contains_every_grade` | F |  | any finite family of zeros and any unit |
 | 950 | Stage-wise naturality | `naturality_of_postulate`, `naturality` | F |  |  |
 | 962 | Faithful character of a derived circle | `phase_descends`, `character_integer`, `phase_faithful`, `character_of_postulate`, `faithful_character`, `faithful_character_oriented`, `faithful_character_orbit` | F | Cites RealCharacters. |  |
 | 987 | Regular analytic response | `AnalyticRealization`, `AnalyticData` | T |  |  |
-| 1044 | Parity and refinement character | `comparison_character` | S |  |  |
-| 1101 | Finite comparison data polynomial | `finite_comparison_data_polynomial` | S | Cites OneParameterGroup, TensorLagrange. |  |
-| 1157 | Moduli rigidity of grade two | `quadratic_finitely_many_orbits`, `nondegenerate_orbit_open`, `comparison_rigid`, `grade_no_open_orbit`, `grade_uncountable_orbits`, `grade_coupling`, `level_dimension` | P | No `Rigid` instance for GL(V) on Sym^2; orbit dimension <= n^2 and the transcendence degree not stated. |  |
-| 1212 | Quadratic comparison | `CarrierModel.quadratic_comparison`, `metric_half_hessian` | S | `EH.chain_nonempty` |  |
-| 1287 | Remark: one-dimensional charts | `CarrierModel.quadratic_comparison` | S | No lower bound on the dimension is used. |  |
-| 1392 | Stage-stability | `stage_stable`, `euler_tangent`, `stage_stable_tangent`, `relative_unit` | S |  |  |
+| 1044 | Parity and refinement character | `RawCarrier.refinement_of_postulate` | F |  |  |
+| 1101 | Finite comparison data polynomial | `finite_comparison_germ`, `tensorLagrange` | F | Cites OneParameterGroup. |  |
+| 1157 | Moduli rigidity of grade two | `symmetric_rigid`, `symmetric_no_coupling`, `orbit_labels`, `inertia_open`, `orbit_dimension`, `no_open_orbit`, `uncountably_many_orbits`, `invariants_exist`, `nowhere_locally_constant`, `level_carries_coupling`, `quartic_coupling` | F | Cites Rosenlicht, as the text does. |  |
+| 1212 | Quadratic comparison | `RawCarrier.quadratic_of_postulate` | F | `F_grade` is the definition of the primitive comparison (l. 1234). | `EH.chain_nonempty` |
+| 1287 | Remark: one-dimensional charts | `RawCarrier.quadratic_of_postulate` | F | No lower bound on the dimension is used. |  |
+| 1392 | Stage-stability | `return_isometry`, `return_tangent`, `relative_unit_of_postulate` | F |  |  |
 | 1448 | Physical quotient is a manifold | `radical_involutive`, `radical_integrable`, `leaf_descent_lie` | P | Minor: descent is stated in a Frobenius chart, not composed with `radical_integrable`. |  |
 | 1472 | Bilinear reconstruction | `bilinear_reconstruction`, `metric_half_hessian`, `radical_invariant`, `quotient_nondegenerate`, `signature_constant`, `ChainData.section_polarization` | P | "Smooth vector subbundle" and smoothness of the descended metric not stated. | `EH.chain_nonempty` |
-| 1509 | Complete comparison | `complete_comparison_iff`, `complete_data_iff_gram`, `readout_factors` | S | Cites Witt. |  |
-| 1559 | Constructions are local | `construction_local`, `progressive_local` | S |  |  |
-| 1590 | Natural density and connection | `density_unique`, `no_order_zero_connection`, `levi_civita_unique` | S |  |  |
+| 1509 | Complete comparison | `complete_comparison_iff`, `readout_of_postulate`, `readout_isometry` | F | Cites Witt, as the text does. |  |
+| 1559 | Constructions are local | `Reached.local`, `distant_reading_not_reached` | F | Clause (c) is read as construction in steps, each from a point or its immediate neighbours. |  |
+| 1590 | Natural density and connection | `density_exists`, `density_of_natural`, `no_order_zero_connection`, `levi_civita_unique`, `levi_civita_iff` | F |  |  |
 | 1640 | Configuration space, action, response type | `no_other_configuration_variable`, `tangent_same_signature`, `relabelled_same`, `pull_comparison`, `flow_deriv`, `lie_derivative_metric`, `coordinate_affine_unique` | S | Field `law` is one sentence of the text; cites HoelderLine, CompactFlow. |  |
 | 1742 | Reciprocal response | `reciprocal_response`, `circulation_zero`, `poly_circulation_zero` | P | Closed histories are polygonal only; the text says every closed regular history. |  |
 | 1875 | Sequential neutrality, lifted action | `history_action`, `global_action`, `single_valued_action`, `pdq_even` | P | Universal cover, lifted action, and deck increments = period homomorphism missing. |  |
@@ -136,3 +136,5 @@ Total: F 5, S 53, P 31, H 2, N 2, T 8 (101 statements). Main paper: F 5, S 41, P
 * 22/12/2026: l. 430, 539, 4504 H → P (one statement of the postulate, `OnePostulate.lean`; the junction, the invariance of the state and the additive coordinate are derived).
 * 22/12/2026: the criterion of F now includes the starting point of each theorem. The 53 rows marked F before that had not been checked for it are S. l. 708, 729, 743, 950, 962 are F with it
   (`CongruenceFromPostulate.lean`: naturality, which was a hypothesis, is derived from the postulate).
+* 22/12/2026: l. 824, 906, 1044, 1101, 1212, 1287, 1392, 1509, 1559, 1590 S → F and l. 1157 P → F, with the starting point checked. `InertiaOpen` and `TensorLagrange` were citations and are now
+  theorems (`inertia_open`, `tensorLagrange`); `RosenlichtCoupling` is derived from Rosenlicht's theorem.

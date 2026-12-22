@@ -178,11 +178,11 @@ noncomputable def state {B : Matrix (Fin 2) (Fin 2) ℝ} {ħ : ℝ} (ω : FieldF
 end OneWorld
 
 /-- **There is a world that satisfies the postulate and a complete chain over it, with a nonzero response.** -/
-theorem one_chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural)
+theorem one_chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hCN : Cited.CurvatureNatural)
     (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (hFFT : Cited.FFTOrthogonalSymbols)
     (hU : QEG.PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) :
-    ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2), K.resp ≠ 0 ∧ Nonempty (OneChain W hW hODE hI hCN hGF hCF K) := by
-  obtain ⟨C⟩ := EH.chain_nonempty hI hCN hGF hCF hODE hFFT hU
+    ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2), K.resp ≠ 0 ∧ Nonempty (OneChain W hW hODE inertia_open hCN hGF hCF K) := by
+  obtain ⟨C⟩ := EH.chain_nonempty inertia_open hCN hGF hCF hODE hFFT hU
   exact ⟨OneWorld.world C, OneWorld.single C, OneWorld.rawK C, EH.resp_ne hU C, ⟨OneWorld.one C⟩⟩
 
 end QEG.PaperI

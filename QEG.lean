@@ -497,6 +497,13 @@ public import QEG.PaperI.JointIff
 public import QEG.PaperI.OnePostulate
 public import QEG.PaperI.OnePostulateWitness
 public import QEG.PaperI.CongruenceFromPostulate
+public import QEG.PaperI.ClosureFromPostulate
+public import QEG.PaperI.CarrierGeometryFromPostulate
+public import QEG.PaperI.OrbitDimension
+public import QEG.PaperI.OrbitCoupling
+public import QEG.PaperI.InertiaTheorem
+public import QEG.PaperI.SpectralFactor
+public import QEG.PaperI.FirstGerm
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization

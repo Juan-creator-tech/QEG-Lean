@@ -105,7 +105,7 @@ that use it.
 |---|---|---|
 | `PaperI.Cited.RealCharacters` | Continuous characters of `ℝ` into the circle are `t ↦ e^{iat}` | Pontryagin duality, e.g. Folland, *Abstract Harmonic Analysis*, §4.1 |
 | `PaperI.Cited.Witt` | Witt's theorem: two families with the same linear relations and Gram matrix for a nondegenerate symmetric form are related by an isometry | Lam, *Quadratic Forms over Fields*, Thm. I.4.2 |
-| `PaperI.Cited.InertiaOpen` | Near a nondegenerate symmetric matrix every symmetric matrix is congruent to it (inertia is locally constant) | Sylvester's law of inertia |
+| `PaperI.Cited.InertiaOpen` | Near a nondegenerate symmetric matrix every symmetric matrix is congruent to it | **Proved** in Lean (`inertia_open`); it remains as an argument of older theorems |
 | `PaperI.Cited.WeylLiouville` | Weakly harmonic, locally integrable, `O(1/r)` at infinity ⇒ zero | Weyl's lemma; Liouville |
 | `PaperI.Cited.HoelderLine` | A group of homeomorphisms of the line acting freely and transitively is conjugate to translations | Hölder 1901; Farb–Franks 2003 |
 | `PaperI.Cited.FiniteDimOneParameter` | A strongly continuous one-parameter group of linear maps of a finite-dimensional space is `exp(sB)` | Engel–Nagel, *One-Parameter Semigroups*, Thm. I.2.9, I.3.7; Hille–Phillips |
@@ -113,9 +113,10 @@ that use it.
 | `PaperI.Cited.SOConnected` | `SO(n)` is connected | standard |
 | `PaperI.Cited.BoundedOrbitsDiagonal` | If every solution of `ü = −Wu` is bounded, `W` is diagonalizable with positive eigenvalues | standard ODE theory |
 | `PaperI.Cited.RecurrentLinearBounded` | If every solution of `ü = −Wu` is recurrent, every solution is bounded | standard |
-| `PaperI.Cited.RosenlichtCoupling` | For forms of degree `r ≥ 4` in `n ≥ 2` variables with `n² < dim Sym^r`, generic `GL(n)`-orbits have positive codimension: on a nonempty Zariski-open (hence open dense) set a continuous invariant is nowhere locally constant | Rosenlicht 1956 |
+| `PaperI.Cited.Rosenlicht` | If the `GL(n)`-orbits of forms of degree `r` have dimension at most `d`, there are `dim Sym^r − d` algebraically independent invariant rational functions with real coefficients | Rosenlicht 1956; Popov–Vinberg 1994 |
+| `PaperI.Cited.RosenlichtCoupling` | A continuous invariant nowhere locally constant on an open dense set, for `r ≥ 4`, `n ≥ 2` | **Derived** in Lean from `Cited.Rosenlicht` (`coupling_of_rosenlicht`); it remains as an argument of older theorems |
 | `PaperI.Cited.OneParameterGroup` | Continuous one-parameter matrix groups are `exp(tA)` | standard Lie theory |
-| `PaperI.Cited.TensorLagrange` | Data polynomial of degree `< N` along the coordinate lines of a tensor grid are the restriction of one multivariate polynomial | standard |
+| `PaperI.Cited.TensorLagrange` | Data polynomial along the coordinate lines of a box are the restriction of one multivariate polynomial | **Proved** in Lean (`tensorLagrange`) |
 | `PaperI.Cited.Frobenius` | An involutive smooth constant-rank kernel distribution is integrable | Frobenius; Lee, *Smooth Manifolds*, Thm. 19.12 |
 | `PaperI.Cited.PeetreSlovak` | Regular local operators have locally finite order | Peetre 1960; Slovák 1988 |
 | `PaperI.Cited.LocalInverseProblem` | Helmholtz conditions ⇒ local Lagrangian (bounded domain, Haar (Lebesgue) measure) | Vainberg; Olver, *Applications of Lie Groups*, Thm. 5.92 |

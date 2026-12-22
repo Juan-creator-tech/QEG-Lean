@@ -5,6 +5,7 @@ public import QEG.PaperI.ChainExample
 public import QEG.PaperI.InternalReturn
 public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.HistoryClause
+public import QEG.PaperI.InertiaTheorem
 
 /-!
 # Paper I on one postulate
@@ -444,16 +445,16 @@ theorem skew (β : ℝ) : (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ = 
 
 /-- **The conclusions of `paperI_chain` over one world**: flat and constant section, quadratic comparison and its polarization, exact response, signs, dimension four, the generator of the
 return at `ξ₀`, and the vacuum of every represented state of that generator. The postulate enters once (`hW`); the premises are those listed at the head of the file. -/
-theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
+theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
-    (K : RawCarrier W n) (C : OneChain W hW hODE hI hCN hGF hCF K)
+    (K : RawCarrier W n) (C : OneChain W hW hODE inertia_open hCN hGF hCF K)
     (hH : Cited.HoelderLine) (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
     (hOT : Cited.FiniteDimOneParameter (ttS n)) (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n)))
     (hQF : FieldFock.Cited.QuasiFreeCriterion) :
     ((∀ x, QEG.Connection.riemann (toPi C.S.Gf) x = 0) ∧
-      C.S.Gbar = ((C.S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF).emb
-        (constField ((C.S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF).G)) ∧
+      C.S.Gbar = ((C.S.toSection hW).toUnmarked.toFlatRealization inertia_open hCN hGF hCF).emb
+        (constField ((C.S.toSection hW).toUnmarked.toFlatRealization inertia_open hCN hGF hCF).G)) ∧
     ((∃ B : K.V →ₗ[ℝ] K.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, K.F v = B v v) ∧
       (∀ t v, K.F (t • v) = t ^ 2 * K.F v) ∧
       ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4) ∧
@@ -464,7 +465,7 @@ theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.
       (∀ v, (C.toChain hH).gen₀ hH hO v 0 = -β * v 1 ∧ (C.toChain hH).gen₀ hH hO v 1 = β * v 0) ∧
       ∀ ħ : ℝ, 0 < ħ → ∀ ω : RawState W (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
         (ω.toState hW (skew β) (K.carrier hW).model rfl).ℓ = 0 ∧ (ω.toState hW (skew β) (K.carrier hW).model rfl).T = 1 := by
-  obtain ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, h9⟩ := paperI_chain hODE hI hCN hGF hCF (K.carrier hW) (C.toChain hH) hH hO hOT hSF hSO hFFT hU hQF
+  obtain ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, h9⟩ := paperI_chain hODE inertia_open hCN hGF hCF (K.carrier hW) (C.toChain hH) hH hO hOT hSF hSO hFFT hU hQF
   exact ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, fun ħ hħ ω => h9 ħ hħ _⟩
 
 end QEG.PaperI
