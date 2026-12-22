@@ -423,6 +423,7 @@ public import QEG.PaperI.EnergyFrame
 public import QEG.PaperI.LeafDescent
 public import QEG.PaperI.GlobalAction
 public import QEG.PaperI.PolygonalAction
+public import QEG.PaperI.SourceConservation
 public import QEG.PaperI.SymplecticDilation
 public import QEG.PaperI.FockDerived
 public import QEG.PaperI.Intertwiners
