@@ -3968,3 +3968,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.selfAdjoint_schur
 #print axioms QEG.PaperI.Census.census_pole_block
 #print axioms QEG.PaperI.relabellingQuotientEquiv
+#print axioms QEG.PaperI.Hodge.hodgeT_Iplus
+#print axioms QEG.PaperI.Hodge.hodgeT_rot

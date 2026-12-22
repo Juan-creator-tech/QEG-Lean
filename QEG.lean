@@ -431,6 +431,7 @@ public import QEG.PaperI.PairNeutrality
 public import QEG.PaperI.CauchyPredictivity
 public import QEG.PaperI.DoubledCauchy
 public import QEG.PaperI.HodgeReturn
+public import QEG.PaperI.HodgeQuarterTurn
 public import QEG.PaperI.SpectralRealizations
 public import QEG.PaperI.SupplementConstructions
 public import QEG.PaperI.QuadraticCharacterizations
