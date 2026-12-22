@@ -3939,3 +3939,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.field_vacuum_energy
 #print axioms QEG.PaperI.energyGram_flow
 #print axioms QEG.PaperI.field_vacuum_flow
+#print axioms QEG.PaperI.Symplectic.div_curr
+#print axioms QEG.PaperI.Symplectic.curr_closed
+#print axioms QEG.PaperI.Symplectic.omega_slice_independent
