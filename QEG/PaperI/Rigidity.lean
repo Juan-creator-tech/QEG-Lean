@@ -206,4 +206,51 @@ theorem grade_nonisolated (hR : Cited.RosenlichtCoupling) (n r : ℕ) (hn : 2 �
   · have hhinv : h * h⁻¹ = 1 := Matrix.mul_nonsing_inv h (isUnit_iff_ne_zero.mpr hh)
     rw [hgw, hhu, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hhinv, Matrix.one_mul]
 
+/-- **Lemma «Moduli rigidity», (ii): at every grade `r ≥ 4` no orbit is open.** -/
+theorem grade_no_open_orbit (hR : Cited.RosenlichtCoupling) (n r : ℕ) (hn : 2 ≤ n) (hr : 4 ≤ r)
+    (v : Sym (Fin n) r → ℝ) : ¬ ∃ V ∈ 𝓝 v, ∀ w ∈ V, FormCong w v := by
+  rintro ⟨V, hV, hall⟩
+  obtain ⟨w, hw, hnc⟩ := grade_nonisolated hR n r hn hr v V hV
+  exact hnc (hall w hw)
+
+/-- **Lemma «Moduli rigidity», (ii): at every grade `r ≥ 4` there are uncountably many orbits**:
+an uncountable family of pairwise non-congruent forms. The coupling takes every value of an interval
+on a ball of its locus, and congruent forms of the locus have the same value. -/
+theorem grade_uncountable_orbits (hR : Cited.RosenlichtCoupling) (n r : ℕ) (hn : 2 ≤ n)
+    (hr : 4 ≤ r) : ∃ S : Set (Sym (Fin n) r → ℝ), ¬ S.Countable ∧
+      ∀ v ∈ S, ∀ w ∈ S, FormCong w v → w = v := by
+  classical
+  obtain ⟨c, U, hUo, hUd, hc, hnl, hinv⟩ := grade_coupling hR n r hn hr
+  obtain ⟨u, huU⟩ := hUd.nonempty
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hUo u huU
+  -- `c` is not constant on the ball
+  obtain ⟨w, hwB, hcw⟩ : ∃ w ∈ Metric.ball u ε, c w ≠ c u := by
+    by_contra h
+    push Not at h
+    exact hnl u huU (Filter.eventually_of_mem (Metric.ball_mem_nhds u hε) h)
+  have hpc : IsPreconnected (c '' Metric.ball u ε) :=
+    (convex_ball u ε).isPreconnected.image c (hc.mono hball)
+  set a := min (c u) (c w)
+  set b := max (c u) (c w)
+  have hab : a < b := min_lt_max.mpr hcw.symm
+  have hIcc : Set.Icc a b ⊆ c '' Metric.ball u ε := by
+    rcases le_total (c u) (c w) with h | h
+    · simp only [a, b, min_eq_left h, max_eq_right h]
+      exact hpc.Icc_subset ⟨u, Metric.mem_ball_self hε, rfl⟩ ⟨w, hwB, rfl⟩
+    · simp only [a, b, min_eq_right h, max_eq_left h]
+      exact hpc.Icc_subset ⟨w, hwB, rfl⟩ ⟨u, Metric.mem_ball_self hε, rfl⟩
+  -- a section of `c` over the interval
+  have hsec : ∀ t ∈ Set.Icc a b, ∃ x ∈ Metric.ball u ε, c x = t := fun t ht => hIcc ht
+  choose! f hfB hfc using hsec
+  refine ⟨f '' Set.Icc a b, fun hcount => ?_, ?_⟩
+  · have hsub : Set.Icc a b ⊆ c '' (f '' Set.Icc a b) := fun t ht => ⟨f t, ⟨t, ht, rfl⟩, hfc t ht⟩
+    have : (Set.Icc a b).Countable := (hcount.image c).mono hsub
+    have h0 := this.measure_zero MeasureTheory.volume
+    rw [Real.volume_Icc] at h0
+    exact absurd h0 (ENNReal.ofReal_pos.mpr (by linarith)).ne'
+  · rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩ ⟨g, hg, hgx⟩
+    have := hinv g hg (f s) (hball (hfB s hs)) (f t) (hball (hfB t ht)) hgx
+    rw [hfc t ht, hfc s hs] at this
+    rw [this]
+
 end QEG.PaperI

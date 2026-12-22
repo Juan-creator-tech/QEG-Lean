@@ -3927,3 +3927,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.ModeData.σ_AB
 #print axioms QEG.PaperI.dilation_covariance_field
 #print axioms QEG.PaperI.HistoryRealization.spatial_stabilizer_realization
+#print axioms QEG.PaperI.grade_no_open_orbit
+#print axioms QEG.PaperI.grade_uncountable_orbits
