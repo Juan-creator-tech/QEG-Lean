@@ -97,6 +97,104 @@ theorem kernel_parametrization {n : ℕ} (hn : 0 < n) {κ : ℝ} (hκ : κ ≠ 0
       linarith
     exact sub_eq_zero.mp hz
 
+/-- **The Noether identity at characteristic momentum**: `k^μ E_{μν}(h) = 0` for every `h`; the
+longitudinal equation is dependent. -/
+theorem noether_null {n : ℕ} (κ : ℝ) (h : Idx n → Idx n → ℝ) (ν : Idx n) :
+    ∑ ρ, ku κ ρ * E κ h ρ ν = 0 := by
+  rcases ν with b | B
+  · fin_cases b
+    · simp [E, ku, kl, G, Fintype.sum_sum_type, Fin.sum_univ_two]
+      right; ring
+    · simp [E, ku, kl, G, Fintype.sum_sum_type, Fin.sum_univ_two]
+  · simp [E, ku, kl, G, Fintype.sum_sum_type, Fin.sum_univ_two]
+
+/-- Symmetric tensors. -/
+def symSub (n : ℕ) : Submodule ℝ (Idx n → Idx n → ℝ) where
+  carrier := {h | Symm h}
+  add_mem' := fun ha hb μ ν => by simp [ha μ ν, hb μ ν]
+  zero_mem' := fun μ ν => rfl
+  smul_mem' := fun c h hh μ ν => by simp [hh μ ν]
+
+/-- The Euler symbol as a linear map on symmetric tensors. -/
+noncomputable def eulerL {n : ℕ} (κ : ℝ) : symSub n →ₗ[ℝ] (Idx n → Idx n → ℝ) where
+  toFun h := E κ h.1
+  map_add' a b := by
+    funext μ ν
+    simp only [E, tr, Submodule.coe_add, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+    ring
+  map_smul' c a := by
+    funext μ ν
+    simp only [E, tr, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, Finset.mul_sum,
+      RingHom.id_apply]
+    have e1 : ∀ x y : ℝ, x * (c * y) = c * (x * y) := fun x y => by ring
+    simp only [e1, ← Finset.mul_sum]
+    ring
+
+/-- The constraint components: `h_{−−}`, `h_{−A}`, `Σ_A h_{AA}`. -/
+noncomputable def constraintL {n : ℕ} : symSub n →ₗ[ℝ] (Option (Option (Fin n)) → ℝ) where
+  toFun h := fun o => match o with
+    | none => h.1 (.inl 1) (.inl 1)
+    | some none => ∑ A, h.1 (.inr A) (.inr A)
+    | some (some A) => h.1 (.inl 1) (.inr A)
+  map_add' a b := by funext o; rcases o with _ | _ | A <;> simp [Finset.sum_add_distrib]
+  map_smul' c a := by funext o; rcases o with _ | _ | A <;> simp [Finset.mul_sum]
+
+theorem constraintL_surjective {n : ℕ} (hn : 0 < n) :
+    Function.Surjective (constraintL (n := n)) := by
+  intro v
+  classical
+  -- a symmetric tensor with prescribed constraint components
+  let A₀ : Fin n := ⟨0, hn⟩
+  let h : Idx n → Idx n → ℝ := fun μ ν => match μ, ν with
+    | .inl 1, .inl 1 => v none
+    | .inl 1, .inr A => v (some (some A))
+    | .inr A, .inl 1 => v (some (some A))
+    | .inr A, .inr B => if A = A₀ ∧ B = A₀ then v (some none) else 0
+    | _, _ => 0
+  have hs : Symm h := by
+    intro μ ν
+    rcases μ with a | A <;> rcases ν with b | B
+    · fin_cases a <;> fin_cases b <;> rfl
+    · fin_cases a <;> rfl
+    · fin_cases b <;> rfl
+    · simp only [h]; by_cases h1 : A = A₀ <;> by_cases h2 : B = A₀ <;> simp [h1, h2]
+  refine ⟨⟨h, hs⟩, ?_⟩
+  funext o
+  rcases o with _ | _ | A
+  · rfl
+  · simp [constraintL, h, Finset.sum_ite_eq']
+  · rfl
+
+/-- **The rank of the Euler restriction at characteristic momentum is `n + 2`** (four at `d = 3`):
+its kernel is cut out by the Hamiltonian constraint `h_{−−}`, the `n` transverse momentum constraints
+`h_{−A}` and the transverse trace `Σ h_{AA}` (`euler_kernel_iff`), which are independent. -/
+theorem euler_rank {n : ℕ} (hn : 0 < n) {κ : ℝ} (hκ : κ ≠ 0) :
+    Module.finrank ℝ (LinearMap.range (eulerL (n := n) κ)) = n + 2 := by
+  have hker : LinearMap.ker (eulerL (n := n) κ) = LinearMap.ker (constraintL (n := n)) := by
+    ext h
+    simp only [LinearMap.mem_ker]
+    constructor
+    · intro hE
+      have hE' : ∀ μ ν, E κ h.1 μ ν = 0 := fun μ ν => congrFun (congrFun hE μ) ν
+      obtain ⟨h1, h2, h3⟩ := (euler_kernel_iff hn κ hκ h.1 h.2).mp hE'
+      funext o; rcases o with _ | _ | A
+      · exact h1
+      · exact h3
+      · exact h2 A
+    · intro hC
+      have e1 : h.1 (.inl 1) (.inl 1) = 0 := congrFun hC none
+      have e2 : ∀ A, h.1 (.inl 1) (.inr A) = 0 := fun A => congrFun hC (some (some A))
+      have e3 : ∑ A, h.1 (.inr A) (.inr A) = 0 := congrFun hC (some none)
+      funext μ ν
+      exact (euler_kernel_iff hn κ hκ h.1 h.2).mpr ⟨e1, e2, e3⟩ μ ν
+  have r1 := LinearMap.finrank_range_add_finrank_ker (eulerL (n := n) κ)
+  have r2 := LinearMap.finrank_range_add_finrank_ker (constraintL (n := n))
+  rw [hker] at r1
+  have hrange : Module.finrank ℝ (LinearMap.range (constraintL (n := n))) = n + 2 := by
+    rw [LinearMap.range_eq_top.mpr (constraintL_surjective hn), finrank_top]
+    simp [Module.finrank_fintype_fun_eq_card, Fintype.card_option]
+  omega
+
 /-- **Theorem «Physical quotient of the homogeneous carrier», the count at `d = 3`.** With two
 transverse directions: the on-shell space has `4` relabelling directions and the `2` TT
 amplitudes, so the Euler restriction has rank `10 − 6 = 4` on the ten-dimensional
