@@ -464,6 +464,7 @@ public import QEG.PaperI.FieldEnergy
 public import QEG.PaperI.SymplecticField
 public import QEG.PaperI.GaugeNoether
 public import QEG.PaperI.RealizationNoether
+public import QEG.PaperI.StaticSource
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization
