@@ -482,6 +482,7 @@ public import QEG.PaperI.FPUniqueGeneral
 public import QEG.PaperI.HistoryRealization
 public import QEG.PaperI.JointConverse
 public import QEG.PaperI.PaperIMaster
+public import QEG.PaperI.ReturnRealization
 public import QEG.PaperI.HelicityBlock
 public import QEG.PaperI.PoleDressing
 public import QEG.PaperI.TaylorSymbol

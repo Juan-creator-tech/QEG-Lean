@@ -3980,3 +3980,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.Fock.helicity_full_turn
 #print axioms QEG.PaperI.FlatRealization.pullAff_aut
 #print axioms QEG.PaperI.rank_one_active_scaling_derived
+#print axioms QEG.PaperI.paperI_master_return
