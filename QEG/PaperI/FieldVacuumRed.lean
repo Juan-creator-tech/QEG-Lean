@@ -37,15 +37,15 @@ theorem omegaGram_antisymm {ι : Type} (e : ι → CData) : (omegaGram e)ᵀ = -
 
 /-- **The represented field state is the Fock vacuum, with the symplectic form `Ω_red`.** -/
 theorem field_vacuum_red {ι : Type} [Fintype ι] [DecidableEq ι]
-    (hQF : FieldFock.Cited.QuasiFreeCriterion) (hP : FieldFock.Cited.QuasiFreePurity)
+    (hQF : FieldFock.Cited.QuasiFreeCriterion)
     (e : ι → CData) (hΩu : IsUnit (omegaGram e)) (E S : Matrix ι ι ℝ) (hS : Sᵀ = S)
     (hSu : IsUnit S) (hSE : S * S = E) {ħ : ℝ} (hħ : 0 < ħ)
-    (ω : FieldFock.FieldState (S * (omegaGram e)⁻¹ * S) ħ) :
+    {C : Carrier} (ω : FieldFock.FieldState C (S * (omegaGram e)⁻¹ * S) ħ) :
     (S⁻¹)ᵀ * omegaGram e * S⁻¹ = (S * (omegaGram e)⁻¹ * S)⁻¹ ∧ (S⁻¹)ᵀ * E * S⁻¹ = 1 ∧
       ω.ℓ = 0 ∧ ω.T = 1 := by
   obtain ⟨hBa, hBu, -, hE1, hΩB⟩ :=
     FieldFock.energy_frame_of_symplectic (omegaGram e) E S (omegaGram_antisymm e) hΩu hS hSu hSE
-  obtain ⟨hl, -, hT⟩ := ω.is_vacuum hQF hP hBa hBu hħ
+  obtain ⟨hl, -, hT⟩ := ω.is_vacuum hQF hBa hBu hħ
   exact ⟨hΩB, hE1, hl, hT⟩
 
 end QEG.PaperI

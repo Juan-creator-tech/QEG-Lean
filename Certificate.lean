@@ -3994,3 +3994,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.static_field_equations
 #print axioms QEG.PaperI.PrimitiveRealization.StagedBlock.unmarked
 #print axioms QEG.PaperI.StagedOperation.primitiveUnmarked_of_realized
+#print axioms QEG.PaperI.FieldFock.FieldState.is_vacuum

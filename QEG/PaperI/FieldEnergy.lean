@@ -228,11 +228,11 @@ matrix of the energy `½ Ω_red(·, A·)`, which is positive definite: in the en
 generator is `B = S Ω⁻¹ S`, `Ω_red` reads `B⁻¹`, `E` reads `1`, and every represented field state
 is the Fock vacuum. -/
 theorem field_vacuum_energy {ι : Type} [Fintype ι] [DecidableEq ι]
-    (hQF : FieldFock.Cited.QuasiFreeCriterion) (hP : FieldFock.Cited.QuasiFreePurity)
+    (hQF : FieldFock.Cited.QuasiFreeCriterion)
     (c : ℝ) (hc : c ≠ 0) (f : ι → SData) (hf : LinearIndependent ℝ f)
     (hΩu : IsUnit (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))) {ħ : ℝ}
     (hħ : 0 < ħ)
-    (ω : FieldFock.FieldState (CFC.sqrt (energyGram c f) *
+    {C : Carrier} (ω : FieldFock.FieldState C (CFC.sqrt (energyGram c f) *
       (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
         CFC.sqrt (energyGram c f)) ħ) :
     (energyGram c f).PosDef ∧ ω.ℓ = 0 ∧ ω.T = 1 := by
@@ -245,7 +245,7 @@ theorem field_vacuum_energy {ι : Type} [Fintype ι] [DecidableEq ι]
     have := hsa.star_eq
     rwa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at this
   have hSu : IsUnit (CFC.sqrt (energyGram c f)) := (CFC.isUnit_sqrt_iff _ h0).mpr hE.isUnit
-  obtain ⟨-, -, hl, hT⟩ := field_vacuum_red hQF hP _ hΩu (energyGram c f) _ hS hSu hSS hħ ω
+  obtain ⟨-, -, hl, hT⟩ := field_vacuum_red hQF _ hΩu (energyGram c f) _ hS hSu hSS hħ ω
   exact ⟨hE, hl, hT⟩
 
 /-- **On a family of modes invariant under the flow, the energy Hessian is `Ω A`.** If
@@ -285,13 +285,13 @@ theorem energyGram_flow {ι : Type} [Fintype ι] [DecidableEq ι] (c : ℝ) (f :
 (positive definite), `S = √H` and `B = S Ω⁻¹ S`: `B = S A S⁻¹` is the flow `A` in the energy frame,
 and every represented field state is the Fock vacuum. -/
 theorem field_vacuum_flow {ι : Type} [Fintype ι] [DecidableEq ι]
-    (hQF : FieldFock.Cited.QuasiFreeCriterion) (hP : FieldFock.Cited.QuasiFreePurity)
+    (hQF : FieldFock.Cited.QuasiFreeCriterion)
     (c : ℝ) (hc : c ≠ 0) (f : ι → SData) (hf : LinearIndependent ℝ f) (Am : Matrix ι ι ℝ)
     (hA : ∀ j, (((f j).1.2, fun x => c ^ 2 * lap (f j).1.1 x) : (E3 → ℝ) × (E3 → ℝ)) =
       ∑ k, Am k j • (f k).1)
     (hΩu : IsUnit (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))) {ħ : ℝ}
     (hħ : 0 < ħ)
-    (ω : FieldFock.FieldState (CFC.sqrt ((2 : ℝ) • energyGram c f) *
+    {C : Carrier} (ω : FieldFock.FieldState C (CFC.sqrt ((2 : ℝ) • energyGram c f) *
       (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *
         CFC.sqrt ((2 : ℝ) • energyGram c f)) ħ) :
     CFC.sqrt ((2 : ℝ) • energyGram c f) * Am * (CFC.sqrt ((2 : ℝ) • energyGram c f))⁻¹ =
@@ -307,7 +307,7 @@ theorem field_vacuum_flow {ι : Type} [Fintype ι] [DecidableEq ι]
     have := hsa.star_eq
     rwa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at this
   have hSu : IsUnit (CFC.sqrt ((2 : ℝ) • energyGram c f)) := (CFC.isUnit_sqrt_iff _ h0).mpr hE.isUnit
-  obtain ⟨-, -, hl, hT⟩ := field_vacuum_red hQF hP _ hΩu _ _ hS hSu hSS hħ ω
+  obtain ⟨-, -, hl, hT⟩ := field_vacuum_red hQF _ hΩu _ _ hS hSu hSS hħ ω
   obtain ⟨-, -, hconj, -, -⟩ := FieldFock.energy_frame_of_symplectic _ _ _
     (omegaGram_antisymm _) hΩu hS hSu hSS
   have hHA : (omegaGram fun i => Submodule.inclusion SData_le_CData (f i))⁻¹ *

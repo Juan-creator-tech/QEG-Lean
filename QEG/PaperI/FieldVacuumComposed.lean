@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.FieldVacuum
+public import QEG.PaperI.StagedClosure
 
 /-!
 # Paper I, Proposition «The represented field state is the Fock vacuum», composed
@@ -91,28 +92,79 @@ def Cited.QuasiFreePurity : Prop :=
     J * J = -1 → Jᵀ * J = 1 → Tᵀ = T → Commute T J → QuasiFreeState J T ħ →
       (PureWeylState J ħ (gaussFn T ħ) ↔ T = 1)
 
+/-- **The occupation candidates of the field block**: the occupations `N ≥ 0` commuting with the
+generator, the quasi-free invariant states `T = 1 + 2N` of the block (`invariant_state_occupation`). -/
+abbrev OccCand (B : Matrix n n ℝ) : Type := {N : Matrix n n ℝ // N.PosSemidef ∧ Commute N B}
+
+/-- Relabellings act trivially on occupation candidates (an occupation is a datum of the block's
+own modes). -/
+instance occCandAction (G : Type*) [Group G] (B : Matrix n n ℝ) : MulAction G (OccCand B) where
+  smul _ p := p
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- **The content grading of the state.** The vacuum `N = 0` is the state built from the recorded
+data `(𝒵, Ω, R(t), J, ħ)` alone, grade `1`. A nonzero occupation adds its occupation numbers, which
+are freely specifiable coordinates of the state beyond the vacuum, grade `2`. Every positive level
+realizes the Weyl relations of the block, so every positive grade is closed. The factor property
+holds: a candidate of grade `2` is the vacuum together with its occupation numbers. -/
+noncomputable def occGrading (B : Matrix n n ℝ) : QEG.PaperI.Graded (OccCand B) where
+  gr N := if N.1 = 0 then 1 else 2
+  closed j := 1 ≤ j
+  freeOver N j := j < if N.1 = 0 then 1 else 2
+  factor _ _ _ hjk _ hN := hN ▸ hjk
+
+/-- **The state as the realization of the represented-state operation on the stages of the
+carrier**: the operation is read on the stages with the content grading, and the occupations of
+the state are realized at a stage `stg ≥ 1`. -/
+structure StagedOccupation (C : QEG.PaperI.Carrier) (B : Matrix n n ℝ) where
+  stg : ℕ
+  stg_pos : 1 ≤ stg
+  op : QEG.PaperI.StagedOperation C (OccCand B)
+  op_gr : op.Gr = occGrading B
+
+/-- **The occupation of the state vanishes, derived.** By Theorem «Minimal physical closure»,
+part (ii), on the stages (`StagedOperation.primitiveUnmarked_of_realized`): the first closed grade
+is `1`, so a realized occupation is at grade `1`, the vacuum. -/
+theorem StagedOccupation.occ_zero {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ}
+    (S : StagedOccupation C B) {N : OccCand B} (hN : S.op.realizedAt S.stg N) : N.1 = 0 := by
+  classical
+  have hne : ∃ j, 0 < j ∧ S.op.Gr.closed j := ⟨1, one_pos, by rw [S.op_gr]; exact le_rfl⟩
+  have h1 : Nat.find hne = 1 := by
+    apply le_antisymm
+    · exact Nat.find_min' hne ⟨one_pos, by rw [S.op_gr]; exact le_rfl⟩
+    · exact (Nat.find_spec hne).1
+  have hgr := S.op.first_closed hne (h1 ▸ S.stg_pos) hN
+  rw [h1, S.op_gr] at hgr
+  by_contra h0
+  simp only [occGrading, h0, if_false] at hgr
+  omega
+
 /-- **The represented state of the primitive field block.** The modes in the energy frame
-(`R(t) = exp(tB)`, `B` skew and invertible). The state is a recorded datum of the block; its
-generating functional is read as follows.
-* (f), no truncated correlations recorded: the generating functional is the exponential of a
-  polynomial of degree at most two, `ω(W(x)) = exp(i ℓ·x − xᵀTx/4ħ)` (quasi-free form).
-* Reflexive clause: the returns of both orientations return the state, so the linear datum and the
-  covariance are invariant under `R(t)`.
-* (a)/(f), the uniform substrate records no difference before it has been generated: the state is
-  not a mixture of distinct states, whose components would differ by content the recorded data
-  `(𝒵, Ω, R(t), J, ħ)` do not contain (purity). -/
-structure FieldState (B : Matrix n n ℝ) (ħ : ℝ) where
+(`R(t) = exp(tB)`, `B` skew and invertible). The state is a recorded datum of the block:
+* its generating functional is the exponential of a polynomial of degree at most two,
+  `ω(W(x)) = exp(i ℓ·x − xᵀTx/4ħ)` (quasi-free form: clause (f), no truncated correlations recorded);
+* reflexive clause: the returns of both orientations return the state, so the linear datum and the
+  covariance are invariant under `R(t)`;
+* it is a state of the Weyl relations of the block;
+* the state is the realization of the represented-state operation on the stages of the carrier
+  (`StagedOccupation`): each of its occupations is realized at the stage of the block. That the
+  occupation vanishes is derived (`StagedOccupation.occ_zero`). -/
+structure FieldState (C : QEG.PaperI.Carrier) (B : Matrix n n ℝ) (ħ : ℝ) where
   ℓ : n → ℝ
   T : Matrix n n ℝ
   T_symm : Tᵀ = T
   ℓ_inv : ∀ t : ℝ, (NormedSpace.exp (t • B))ᵀ *ᵥ ℓ = ℓ
   T_inv : ∀ t : ℝ, (NormedSpace.exp (t • B))ᵀ * T * NormedSpace.exp (t • B) = T
-  pure : PureWeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ
+  state : WeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ
     (fun x => Complex.exp (Complex.I * ((ℓ ⬝ᵥ x : ℝ) : ℂ)) * gaussFn T ħ x)
+  staged : StagedOccupation C B
+  occ_realized : ∀ (N : Matrix n n ℝ) (hN : N.PosSemidef) (hc : Commute N B),
+    T = 1 + (2 : ℝ) • N → staged.op.realizedAt staged.stg ⟨N, hN, hc⟩
 
 namespace FieldState
 
-variable {B : Matrix n n ℝ} {ħ : ℝ} (ω : FieldState B ħ)
+variable {C : QEG.PaperI.Carrier} {B : Matrix n n ℝ} {ħ : ℝ} (ω : FieldState C B ħ)
 
 /-- **A linear term vanishes**: `ℓ ∘ (R(t) − 1) = 0` forces `ℓ ∘ B = 0`, and `ker B = 0`. -/
 theorem ℓ_eq_zero (hu : IsUnit B) : ω.ℓ = 0 := by
@@ -137,26 +189,26 @@ theorem ℓ_eq_zero (hu : IsUnit B) : ω.ℓ = 0 := by
 
 /-- **The represented field state is the Fock vacuum** (Proposition «The represented field state
 is the Fock vacuum»): the linear term vanishes, the covariance commutes with `J` by return
-invariance, the state is quasi-free with `T = 1 + 2N`, `N ≥ 0`, and purity gives `T = 1`. -/
-theorem is_vacuum (hQF : Cited.QuasiFreeCriterion) (hP : Cited.QuasiFreePurity)
-    (hB : Bᵀ = -B) (hu : IsUnit B) (hħ : 0 < ħ) :
+invariance, the state is quasi-free with `T = 1 + 2N`, `N ≥ 0`, and the occupation vanishes by
+minimal closure on the stages. -/
+theorem is_vacuum (hQF : Cited.QuasiFreeCriterion) (hB : Bᵀ = -B) (hu : IsUnit B) (hħ : 0 < ħ) :
     ω.ℓ = 0 ∧ (∃ N : Matrix n n ℝ, ω.T = 1 + (2 : ℝ) • N ∧ N.PosSemidef ∧ Commute N B) ∧
       ω.T = 1 := by
   have hl := ω.ℓ_eq_zero hu
-  have hpure : PureWeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ (gaussFn ω.T ħ) := by
-    have := ω.pure
+  have hW : WeylState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ħ (gaussFn ω.T ħ) := by
+    have := ω.state
     simp only [hl, zero_dotProduct, Complex.ofReal_zero, mul_zero, Complex.exp_zero,
       one_mul] at this
     exact this
   have hstate : QuasiFreeState (B * (CFC.sqrt (Bᵀ * B))⁻¹) ω.T ħ := by
     intro m x c
-    obtain ⟨r, hr, e⟩ := hpure.1.2 m x c
+    obtain ⟨r, hr, e⟩ := hW.2 m x c
     exact ⟨r, hr, by simpa [gaussFn, mul_assoc] using e⟩
-  obtain ⟨P, J, hPd, hJd, -, -, hJ2, -, hJt, -, -⟩ := field_J B hB hu
-  obtain ⟨-, -, hTJ⟩ := covariance_commutes B ω.T hB ω.T_inv
   have hocc := invariant_state_occupation hQF B ω.T hB hu ħ hħ ω.T_symm ω.T_inv hstate
-  rw [← hPd, ← hJd] at hTJ hstate hpure
-  exact ⟨hl, hocc, (hP n J ω.T ħ hħ hJ2 hJt ω.T_symm hTJ hstate).1 hpure⟩
+  obtain ⟨N, hTN, hN, hc⟩ := hocc
+  have h0 := ω.staged.occ_zero (ω.occ_realized N hN hc hTN)
+  refine ⟨hl, ⟨N, hTN, hN, hc⟩, ?_⟩
+  rw [hTN, show N = 0 from h0, smul_zero, add_zero]
 
 end FieldState
 
