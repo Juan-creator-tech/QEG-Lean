@@ -392,8 +392,9 @@ diffeomorphisms of its chart acting by pullback (`ChartCarrier`), with the postu
 starts from the unmarked section `S`; the flat realization is the one derived from `S`
 (`UnmarkedSection.toFlatRealization`), the symbol (`AnalyticData`) is that of its Hessian, the primitive block
 (`PoleData`) is that of this symbol, and there is one history return, that of the field block (`FieldReturn`). The return
-of each mode block `W_ξ` is its restriction (`FieldReturn.mode_ret`, `retBlock`, l. 2658-2674); what is read besides on
-the block is `PlaneData`. The return of the whole TT block at `ξ₀` is the same restriction (`ChainData.exists_tt`), with
+of each mode block `W_ξ` is its restriction (`FieldReturn.mode_ret`, `retBlock`, l. 2658-2674); what the text says
+of that return is stated once for the field block (`FieldClause`), and what is read on each block (`PlaneData`: the adapted frame, the plane, the
+inertia form and the history on it) is derived from it (`FieldClause.exists_plane`, `ChainData.ret`). The return of the whole TT block at `ξ₀` is the same restriction (`ChainData.exists_tt`), with
 the transverse signs from the signature (`transverse_signs`) and the history clause from that of the plane
 (`history_planeTT`). No hypothesis links two realizations. Conclusions: flat carrier, quadratic comparison, response
 without circulation, Lorentzian signature with timelike history direction, `D = 4`, and at `ξ₀` the return generator
@@ -415,10 +416,10 @@ carrier and a `ChainData` on it (`PaperI/EHChain`). It takes the cited theorems 
   (`act_dil`), so the postulate holds (`Superposition.single_of_potential`);
 * section: `diag(1, −1, −1, −1)`, stationary (`act_stationary`); its Hessian is a density in the first derivatives (`act_hess`), whose
   transverse traceless block is a nonzero multiple of `a² − b²` (`EHChain.block_value`);
-* primitive comparison: the quadratic form of the section (`EHCarrier.cmpF`). No field of `ChainData` links the comparison `F` of the carrier to
-  the section `Gf`, although in the text `Ḡ` is the polarization of `F`; in the example they agree;
+* primitive comparison: the quadratic form of the section (`EHCarrier.cmpF`). In `ChainData` the field `comparison` says that at every point the section is the comparison `F`
+  in a linear frame of the chart (l. 1477-1481), that is, it has the inertia of `F`, and `section_polarization` that it is its polarization;
 * return: the finite sums of modes with `R(s) = cos(ω_ξ s) + sin(ω_ξ s) J_ξ`, `J_ξ` the vector product by `ξ/|ξ|` and
-  `ω_ξ = |ξ|/|ds|` (`RetWitness.fieldReturn`, `RetWitness.exists_plane`, `chain_of_pole`).
+  `ω_ξ = |ξ|/|ds|` (`RetWitness.fieldReturn`, `RetWitness.Fr.clause`, `chain_of_pole`).
 
 `ChainExample` applies `paperI_chain` to it (`EH.applied`), shows that its relabellings contain the compactly supported diffeomorphisms and the
 invertible affine maps (`relab_compact`, `relab_affine`), and that the represented states that conclusion 6 quantifies over, which are
@@ -461,7 +462,10 @@ structures is conditional on them.
 | `FieldReturn.nat_T`, `nat_rot` | (b), (e): naturality up to the unmarked orientation (l. 683-686, 2587-2592, 2667-2669) | One sentence of the text | `commT`, `mode_ret`, `retBlock_nat`; from them `ReturnData.nat_R`, `TTReturnData.nat_R` |
 | `FieldReturn.mode`, `tt` | none | Definition of the retained block: at each transverse covector it has exactly the TT amplitudes (Theorem l. 2916, not linked in Lean) | `mode_ret` |
 | `FieldReturn.real` | (a), l. 2990-3023 | The return acts on the real polarization block: complex amplitudes would contain `W_ξ` twice | with it `B² = −ω²` excludes `n ≥ 3` |
-| `PlaneData.unmarked`, `pair`, `single_form`, `hhist` | as `ReturnData` | In `paperI_chain` these are the only data read on a mode block; for `n ≥ 3`, `hhist` takes the returned datum in the plane `A, B` | `PlaneData.toReturn`, `PlaneData.exists_tt` |
+| `ChainData.clause` (`FieldClause.form`) | (e): the postulate for the recorded inertia form (`recordedFormWorld`, l. 2592-2593), on the whole of `W_ξ` | One sentence of the text | `FieldClause.plane_form` |
+| `ChainData.clause` (`FieldClause.hist`) | history clause (l. 2659-2664): in one coordinate of the history the return depends only on the difference of positions, and `s ↦ R(s)u` is a history of the block for every `u` | One sentence of the text; the coordinate is read on each block | the generator is derived (`group_exp`, `FieldClause.generator`); `gen_scale`, `FieldClause.plane_hist` |
+| `ChainData.unmarked`, for `n = 2` | premise of Theorem «Minimal spectral closure» | The transverse plane is an unmarked block, at every transverse `ξ`; this excludes the inertia `(2, 2)`, and the return then decides between Lorentzian and definite | `sign_eq` |
+| `ChainData.comparison` | definition of `Ḡ` (l. 1477-1481) | At every point the section is the comparison `F` in a linear frame of the chart | `ChainData.section_polarization` |
 | `PrimitiveOperation.single`, `ComparisonOperation.single` | (f): the postulate for the candidates of the level of the realization (`candidateWorld`), l. 850-885 | Only a discrete label is left to a candidate: that descriptions are discrete is the reading of (f), for the whole level | `PrimitiveOperation.no_coupling`, `rigid_level_selected`, `ComparisonOperation.degree_two` |
 | `internal_return_nontrivial`, argument `single` | (a), (c): the postulate for the forms with which the represented relations hold (`formWorld`), l. 4250-4270 | The represented data are the operators and their product; the comparison with the realization that adds a second operation, clause (c), is in the definition of the world | `form_recorded`, `ħ ≠ 0` |
 | `ChartSection.cont` | `R_resp` | Continuity of the pullback on the configuration space | `ChartSection.pullDiff` |

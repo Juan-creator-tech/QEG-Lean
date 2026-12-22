@@ -130,19 +130,19 @@ theorem curr_contDiff {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2
   exact (hth hh₁ hh₂).sub (hth hh₂ hh₁)
 
 /-- **`Ω(h₁, h₂) = ∫_{Σ_t} ω⁰` does not depend on the slice** for spatially compactly supported
-solutions of the linearized equation (Lee–Wald; `charge_conserved`). -/
+solutions of the linearized equation (Lee–Wald; `charge_conserved`): on every interval `|t| ≤ τ` the support is in a compact `K τ`. -/
 theorem omega_slice_independent (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a)
     {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2 h₁) (hh₂ : ContDiff ℝ 2 h₂)
     (hs₁ : ∀ p a, euler C (fun μ ν => d2 h₁ μ ν p) a = 0)
-    (hs₂ : ∀ p a, euler C (fun μ ν => d2 h₂ μ ν p) a = 0) (K : Set E3) (hK : IsCompact K)
-    (hK₁ : ∀ t x, x ∉ K → h₁ (t, x) = 0) (hK₂ : ∀ t x, x ∉ K → h₂ (t, x) = 0) :
+    (hs₂ : ∀ p a, euler C (fun μ ν => d2 h₂ μ ν p) a = 0) (K : ℝ → Set E3) (hK : ∀ τ, IsCompact (K τ))
+    (hK₁ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h₁ (t, x) = 0) (hK₂ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h₂ (t, x) = 0) :
     ∀ t, ∫ x, curr C h₁ h₂ 0 (t, x) = ∫ x, curr C h₁ h₂ 0 (0, x) := by
   have hcd : ∀ μ, ContDiff ℝ 1 (curr C h₁ h₂ μ) := curr_contDiff C hh₁ hh₂
   have hdiff : ∀ μ, Differentiable ℝ (curr C h₁ h₂ μ) := fun μ =>
     (hcd μ).differentiable (by norm_num)
-  have hvan : ∀ μ t x, x ∉ K → curr C h₁ h₂ μ (t, x) = 0 := by
-    intro μ t x hx
-    simp [curr, theta, hK₁ t x hx, hK₂ t x hx]
+  have hvan : ∀ μ τ t x, |t| ≤ τ → x ∉ K τ → curr C h₁ h₂ μ (t, x) = 0 := by
+    intro μ τ t x hτ hx
+    simp [curr, theta, hK₁ τ t x hτ hx, hK₂ τ t x hτ hx]
   have hslice : ∀ μ (t : ℝ), ContDiff ℝ 1 (fun x : E3 => curr C h₁ h₂ μ (t, x)) := fun μ t =>
     (hcd μ).comp (contDiff_const.prodMk contDiff_id)
   have hsl_d : ∀ μ (t : ℝ) (x v : E3),
@@ -152,9 +152,9 @@ theorem omega_slice_independent (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a)
       hasFDerivAt_prodMk_right t x
     have := ((hdiff μ (t, x)).hasFDerivAt.comp x hin).fderiv
     exact congrArg (fun L => L v) this
-  refine charge_conserved K hK (fun t x => curr C h₁ h₂ 0 (t, x)) ?_ (fun t x hx => hvan 0 t x hx)
+  refine charge_conserved K hK (fun t x => curr C h₁ h₂ 0 (t, x)) ?_ (hvan 0)
     (fun i => EuclideanSpace.single i (1 : ℝ)) (fun i t x => curr C h₁ h₂ i.succ (t, x))
-    (fun i t => hslice i.succ t) (fun i t x hx => hvan i.succ t x hx) ?_ ?_
+    (fun i t => hslice i.succ t) (fun i => hvan i.succ) ?_ ?_
   · exact (hcd 0).continuous.comp continuous_id
   · intro i
     have hc : Continuous fun p : ST => fderiv ℝ (curr C h₁ h₂ i.succ) p (0, EuclideanSpace.single i 1) :=
@@ -178,14 +178,14 @@ theorem omega_slice_independent (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a)
     linarith
 
 /-- **Solutions that vanish at late times are degeneracy directions of `Ω`** (Lee–Wald). If `h_g`
-solves the linearized equation, is spatially supported in `K` and vanishes for all `t ≥ T`, then
+solves the linearized equation, is spatially compact and vanishes for all `t ≥ T`, then
 `Ω(h, h_g) = 0` on every slice, for every spatially compact solution `h`: the slice integral is
 constant and vanishes at late times. -/
 theorem omega_late_vanishing (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a)
     {h hg : ST → Fin m → ℝ} (hh : ContDiff ℝ 2 h) (hhg : ContDiff ℝ 2 hg)
     (hs : ∀ p a, euler C (fun μ ν => d2 h μ ν p) a = 0)
-    (hsg : ∀ p a, euler C (fun μ ν => d2 hg μ ν p) a = 0) (K : Set E3) (hK : IsCompact K)
-    (hKh : ∀ t x, x ∉ K → h (t, x) = 0) (hKg : ∀ t x, x ∉ K → hg (t, x) = 0) (T : ℝ)
+    (hsg : ∀ p a, euler C (fun μ ν => d2 hg μ ν p) a = 0) (K : ℝ → Set E3) (hK : ∀ τ, IsCompact (K τ))
+    (hKh : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h (t, x) = 0) (hKg : ∀ τ t x, |t| ≤ τ → x ∉ K τ → hg (t, x) = 0) (T : ℝ)
     (hT : ∀ t x, T ≤ t → hg (t, x) = 0) :
     ∀ t, ∫ x, curr C h hg 0 (t, x) = 0 := by
   have hconst := omega_slice_independent C hC hh hhg hs hsg K hK hKh hKg

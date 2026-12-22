@@ -1,0 +1,130 @@
+# Paper I and its Supplement, statement by statement
+
+This is the only count of Paper I. A row changes only together with the Lean change that justifies it, and the change is recorded in the log below.
+
+Verdicts, from an independent reading of the Lean statements against the text: **F** formalized as stated, derived from earlier links or from the standard theory cited in
+`CITED.md`; **P** partial, with the missing sentence named; **H** something the text derives enters as a field, a hypothesis or a separate postulate; **N** absent; **T** definition or
+convention, nothing to prove.
+
+**Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
+It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
+
+Total: F 54, P 32, H 5, N 2, T 8 (101 statements). Main paper: F 42, P 26, H 5, N 0, T 6. Supplement: F 12, P 6, H 0, N 2, T 2.
+
+## Main paper
+
+| l. | Statement | Lean | Verdict | Missing, or field | Nonvacuity |
+|---|---|---|---|---|---|
+| 419 | Single substrate | `World.SingleSubstrate` | T | Postulate. |  |
+| 430 | Consequences of the single substrate | `World.no_uncaused_difference`, `bearer_unique`, `aut_zero`, `uniform_presentations`, `selector`, `descriptions_card`, `stages_wellOrdered`, `refinement_records_nothing`, `reversal_fixes`, `dilation_fixes` | H | (d) enters as `CarrierModel.F_grade`; (e) as `BlockReturn.start/junction`; uses of (a),(b),(f) enter as separate `SingleSubstrate` postulates on `positionWorld`, `recordedFormWorld`, `stateWorld`, `candidateWorld`, `sourceWorld`, `formWorld`. |  |
+| 539 | Reflexive clause | `BarePort.static_return`, `static_return_from_bareness`, `positions_transitive`, `one_parameter_group`, `exists_generator`, `stage_stable` | H | Fields `BlockReturn.lin`, `cont`, `start/junction`; `FieldReturn.nat_T/nat_rot`, `real`. "No third kind" not stated. |  |
+| 708 | Primitive internality | `internality`, `internality_tuple`, `operation_physical_iff` | F |  |  |
+| 729 | Weights descend | `weight_descends` | F |  |  |
+| 743 | Extension is recorded data | `extension_recorded`, `extension_excluded_or_redundant` | F |  |  |
+| 758 | Closure, moduli, grading | `CarriesCoupling`, `Rigid`, `Graded`, `PrimitiveUnmarked`, `candidateWorld` | T |  |  |
+| 824 | Rigid first closed level | `PrimitiveOperation.no_coupling`, `rigid_level_selected`, `first_closed_level`, `simultaneous_component` | F | The label is taken in the naturals, as a reading of (f). |  |
+| 906 | Two canonical gradings | `comparison_grade_invariant`, `comparison_grade_disjoint`, `spectral_grade_unit`, `spectral_grade_reparam`, `dressed_grade`, `genGrading` | P | Minor: products with an analytic dressing only for real zeros. |  |
+| 950 | Stage-wise naturality | `naturality` | F |  |  |
+| 962 | Faithful character of a derived circle | `faithful_character`, `faithful_character_oriented`, `faithful_character_orbit` | F | Cites RealCharacters. |  |
+| 987 | Regular analytic response | `AnalyticRealization`, `AnalyticData` | T |  |  |
+| 1044 | Parity and refinement character | `comparison_character` | F |  |  |
+| 1101 | Finite comparison data polynomial | `finite_comparison_data_polynomial` | F | Cites OneParameterGroup, TensorLagrange. |  |
+| 1157 | Moduli rigidity of grade two | `quadratic_finitely_many_orbits`, `nondegenerate_orbit_open`, `comparison_rigid`, `grade_no_open_orbit`, `grade_uncountable_orbits`, `grade_coupling`, `level_dimension` | P | No `Rigid` instance for GL(V) on Sym^2; orbit dimension <= n^2 and the transcendence degree not stated. |  |
+| 1212 | Quadratic comparison | `CarrierModel.quadratic_comparison`, `metric_half_hessian` | F | `EH.chain_nonempty` |  |
+| 1287 | Remark: one-dimensional charts | `CarrierModel.quadratic_comparison` | F | No lower bound on the dimension is used. |  |
+| 1392 | Stage-stability | `stage_stable`, `euler_tangent`, `stage_stable_tangent`, `relative_unit` | F |  |  |
+| 1448 | Physical quotient is a manifold | `radical_involutive`, `radical_integrable`, `leaf_descent_lie` | P | Minor: descent is stated in a Frobenius chart, not composed with `radical_integrable`. |  |
+| 1472 | Bilinear reconstruction | `bilinear_reconstruction`, `metric_half_hessian`, `radical_invariant`, `quotient_nondegenerate`, `signature_constant`, `ChainData.section_polarization` | P | "Smooth vector subbundle" and smoothness of the descended metric not stated. | `EH.chain_nonempty` |
+| 1509 | Complete comparison | `complete_comparison_iff`, `complete_data_iff_gram`, `readout_factors` | F | Cites Witt. |  |
+| 1559 | Constructions are local | `construction_local`, `progressive_local` | F |  |  |
+| 1590 | Natural density and connection | `density_unique`, `no_order_zero_connection`, `levi_civita_unique` | F |  |  |
+| 1640 | Configuration space, action, response type | `no_other_configuration_variable`, `tangent_same_signature`, `relabelled_same`, `pull_comparison`, `flow_deriv`, `lie_derivative_metric`, `coordinate_affine_unique` | F | Field `law` is one sentence of the text; cites HoelderLine, CompactFlow. |  |
+| 1742 | Reciprocal response | `reciprocal_response`, `circulation_zero`, `poly_circulation_zero` | P | Closed histories are polygonal only; the text says every closed regular history. |  |
+| 1875 | Sequential neutrality, lifted action | `history_action`, `global_action`, `single_valued_action`, `pdq_even` | P | Universal cover, lifted action, and deck increments = period homomorphism missing. |  |
+| 1943 | Positive variational representative | `persistence_multiplier_of_bounded`, `persistence_variational_MK` | F | Cites BoundedOrbitsDiagonal, RecurrentLinearBounded. |  |
+| 1966 | Relabelling naturality | `resp_natural`, `relabelling_naturality_model`, `action_natural_const` | P | Region form S[phi*G; phi^-1 Omega] = S[G; Omega] missing. |  |
+| 2008 | Regional mediation | `RegionalMediation` | T |  |  |
+| 2017 | Locality criterion | `mediation_germ_local`, `mediation_finite_order` | F | Cites PeetreSlovak. |  |
+| 2031 | Finite-jet representative | `finite_jet_representative`, `finite_jet_representative_of_returns` | P | "Unique up to a horizontal boundary term and locally variationally constant pieces" missing. Existence cites LocalInverseProblem. |  |
+| 2054 | Cotangent source pairing | `source_pairing` | F |  |  |
+| 2100 | Pole content | `blockGrading`, `BlockCand`, `CompletelyReduced` | T | The general determinant (Smith-form) definition is not formalized. |  |
+| 2141 | Zeros count history data | `oscillatory_pair`, `exponential_pair`, `history_dim`, `history_data_count`, `block_history_dim`, `kernel_comp_injective` | P | Explicit families for non-real pairs and polynomial prefactors of multiple zeros missing; matrix block only with one common symbol. |  |
+| 2176 | Minimal spectral closure | `minimal_spectral_closure_general`, `block_minimal_closure`, `dressed_minimal_closure` | P | Minor: analytic symbol only as polynomial times unit. |  |
+| 2224 | Refinement dilation | `metric_dilation`, `resp_scale`, `action_dilation`, `stationary_dilation_iff`, `scalar_smul` | F |  |  |
+| 2254 | Stationary carrier is flat | `UnmarkedSection.riemann_zero`, `globalFlatChart`, `no_cosmological_term_flat` | F | Cites CurvatureNatural, GlobalFlatCoordinates, InertiaOpen. |  |
+| 2288 | Analytic tensor symbol | `taylor_term_invariant`, `taylor_terms`, `K_even`, `tensor_pole_analytic`, `symbol_zero_order`, `symbol_odd_zero` | P | On the realization only the scale-free symbol is composed, not a general analytic germ. |  |
+| 2339 | One-pole tangent is quadratic | `quadric_transitive`, `invariant_scalar_quadric`, `block_scalar`, `one_pole_factor`, `one_pole_tangent` | P | K_E = Phi(q_G) I_E for a general analytic germ not composed on the realization. |  |
+| 2388 | Remark: local order | - | T |  |  |
+| 2400 | History parity, normal form | `history_parity_symbol`, `even_symbol`, `one_pole_normal_form` | F |  |  |
+| 2431 | Primitive tensor pole | `tensor_pole_master`, `fp_coefficient_ne`, `dressing_keeps_pole` | F |  |  |
+| 2486 | Local Fierz-Pauli form | `tensor_pole_master`, `fp_coefficient_eq_U0`, `density_hasSymbol` | F |  |  |
+| 2531 | Persistence is recurrence | `persistence_equivalence`, `retained_return`, `block_persistent`, `energy_conserved`, `generator_skew` | P | Minor: the strongly continuous unitary group in its norm is only algebraic. |  |
+| 2648 | Lorentzian signature | `HistoryRealization.lorentzian`, `sheets_exchanged`, `paperI_chain` | F | Rests on `PlaneData.hhist`, `single_form`, which are sentences of the text. |  |
+| 2734 | Lorentz and spatial frame groups | `frame_group`, `spatial_metric`, `spatial_stabilizer`, `stabilizer_of_spatial` | F |  |  |
+| 2779 | Newton-Hooke normal form | `poleLag`, `newtonHooke_first_variation`, `newton_hooke_mode`, `newton_hooke_scalars`, `newton_hooke_oriented`, `action_sign_involution`, `compliance_positive`, `stiffness_ratio_pos` | P | The dressed source-to-response map and "-C is the modal restriction of K^-1" missing; the sourced equation is present only as the first variation of the pole Lagrangian. |  |
+| 2864 | Relabelling quotient | `relabelling_quotient`, `relabellingQuotientEquiv`, `invariants_gauge` | F |  |  |
+| 2915 | General-dimensional provenance | `tensor_pole_provenance`, `kernel_parametrization`, `dressing_kernel`, `physical_quotient_dim` | F |  |  |
+| 2947 | Translations rotate the quadrature | `translation_rotation`, `quadRot_deriv`, `quadrature_sq`, `no_quadrature_descent`, `planeWave_injective`, `planeWave_translation` | F |  |  |
+| 2990 | Return acts on the TT datum | `helicity_two_once`, `intertwiner_range`, `doubled_flow`, `tt_history_split`, `no_adjoined_copy` | H | Hypothesis `hcopy`: an adjoined copy is a second bearer. |  |
+| 3047 | Joint selection | `JointRealization.dimension_four`, `paperI_chain`, `tt_return_exists_two`, `exists_plane`, `chain_of_pole` | P | Both directions exist, but not as one iff. |  |
+| 3193 | Physical quotient | `physical_quotient`, `symbol_radical`, `euler_rank`, `noether_null` | P | Minor: positive residue not stated. |  |
+| 3229 | Universal static Green tail | `realization_static_stress`, `universal_green_tail_source`, `universal_green_tail_action`, `static_EL`, `static_field_equations`, `vector_tail`, `tt_tail`, `dressed_inverse`, `StaticTail.poisson`, `StaticTail.green_tail` | P | (i) only for the spatial components; (iv); general analytic F_stat; `φ = O(1/r)` is a hypothesis (it selects the Green response). Flat coordinates with comparison ±diag(1,−1,−1,−1). | response with `Q₀ = 8πz` in `green_tail` |
+| 3348 | Inertia and free fall | `momentum_law`, `inertia`, `free_fall_leading`, `free_fall_with_stress` | P | External field only linear (`linearField`); static-stress bound `hbound` is a hypothesis. The source is supported in one compact set for all times, which restricts it to a centre in a bounded region. |  |
+| 3414 | Kinetic and source normalization | `pullback_modulus`, `inverse_modulus`, `schur_modulus`, `self_calibration_from_bareness`, `dewitt_on_realization`, `boost_rescaling`, `dewitt_trace_line_matrix` | F |  |  |
+| 3566 | Mechanical degree | `action_degree`, `mechanical_degree_from_action`, `modal_degree_table`, `centre_degree`, `no_mass_term` | P | Minor: modal reduction is an abstract map `red`. |  |
+| 3645 | Rank-one active scaling | `rank_one_active_scaling_derived`, `sector_factors_equal`, `amplitude_factor` | F |  |  |
+| 3697 | Reference covariance | `reference_covariance` | F |  |  |
+| 3735 | Action metric | `reparam_lagrangian`, `action_metric_invariant`, `jacobi_metric`, `unit_rate_chart`, `carrier_time_stiffness`, `action_metric_mode` | F |  |  |
+| 3796 | Covariant symplectic structure | `div_curr`, `curr_closed`, `omega_slice_independent`, `omega_representative_independent`, `gauge_degenerate`, `realization_gauge_degenerate`, `coeff_TT`, `reduced_symplectic`, `Modes.reduced_modes`, `Modes.realization_modes` | P | "Exactly the relabellings" (reduced space = TT Cauchy space) and the dressing part (retarded/advanced, Peierls) missing; the chart is adapted by hypothesis. |  |
+| 3912 | Complex structure, helicity planes | `Jf_sq`, `Kp_sq`, `Kp_Jf_comm`, `Jf_symplectic`, `helicity_split`, `helicity_orthogonal`, `omega_on_helicity`, `quarter_turn_unique` | F |  |  |
+| 4043 | One character, two helicities | `one_character_two_helicities` | F |  |  |
+| 4069 | Canonical action of orbits | `canonical_action`, `helicity_orbit_action`, `action_parametrization` | F |  |  |
+| 4102 | Winding and scaling | `lift_unique`, `orbit_winding`, `winding_scale_invariant`, `orbit_action_scaling` | F |  |  |
+| 4143 | Heisenberg extension | `centre_action_line`, `weyl_system_unique`, `symplectic_implemented`, `hmul_restrict`, `schrodinger_ccr` | P | Explicit Schroedinger operators only on polynomials; W(x) on L^2 and Stone-von Neumann cited; projective/metaplectic statement missing. |  |
+| 4219 | Nontrivial central character | `trivial_not_implements`, `trivial_forgets_form`, `nontrivial_records_form`, `internal_return_nontrivial`, `weyl_quadratic_generator`, `oscillator_generator` | H | The choice between the two realizations enters as the postulate on `formWorld`. (ii) Strongly continuous implementers with generator only algebraic. |  |
+| 4282 | Orbit-character matching | `descends_iff`, `faithful_iff`, `frequency_action_spectrum`, `full_turn_on_spectrum`, `helicity_spectrum`, `helicity_full_turn`, `least_eigenvalue`, `one_mode_spectrum` | P | Minor: full returns only on polynomial eigenvectors, not on L^2. |  |
+| 4330 | Remark: marked covers | `descends_iff` | P | q-fold cover missing. |  |
+| 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | P | Algebraic (polynomial domain): Hilbert Fock space and completeness of the spectrum missing. |  |
+| 4429 | One-particle structure | `energy_eq_omega`, `energy_pos`, `field_J`, `J_unique`, `kay_unique` | P | Finite families of modes only; energy completion, one-particle Hilbert space, infinite-dimensional Kay uniqueness and (iii) missing. |  |
+| 4504 | Field state is the Fock vacuum | `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | H | Fields `FieldState.single`, `inv`. Also finite families only; implementer with positive generator missing. |  |
+| 4549 | Dilation covariance | `omega_dilation`, `dilation_covariance_frame`, `dilation_covariance_flow`, `dilation_covariance_field` | P | Second quantization / intertwining of the Fock representations missing. |  |
+| 4622 | Intertwiners of the return | `intertwiner_form`, `anti_intertwiner_form` | F |  |  |
+| 4695 | Unique two-derivative form | `fp_unique_general` | F | Cites the FFT. |  |
+| 4724 | Null-shell reduction | `tensor_pole_provenance`, `tt_block_zero` | F |  |  |
+| 4769 | Rank-eight reduction | `rank_eight_form`, `invariants_gauge`, `rank_eight_det`, `physical_quotient_four` | F |  |  |
+| 4825 | One central character | `orientation_and_unit_glue`, `chain_glue` | F |  |  |
+| 4851 | One history orientation | `orientation_and_unit_glue`, `chain_glue` | F |  |  |
+
+## Supplement
+
+| l. | Statement | Lean | Verdict | Missing, or field | Nonvacuity |
+|---|---|---|---|---|---|
+| 102 | Witness of the hypothesis class | `scalar_density`, `integral_Ld`, `act_natural`, `act_dil`, `act_contDiffOn`, `act_stationary`, `chain_nonempty`, `applied`, `fock_state` | P | Minor: c = 1 only; general c and the sign choice for the residue not stated. |  |
+| 177 | Pair neutrality is quadratic | `pair_neutral_quadratic`, `quadratic_parallelogram` | F |  |  |
+| 202 | Quadratic from isotropy | `isotropy_quadratic`, `isotropy_quadratic_unique` | F |  |  |
+| 229 | Closed return on a plane | `return_plane_closed`, `return_plane_spectrum`, `return_no_real_eigenvalue`, `return_exp_rotation`, `return_periodic` | F |  |  |
+| 266 | Plane-wise reflexivity | `planewise_pair_neutral`, `generator_orthogonal`, `pair_neutral_generators` | F |  |  |
+| 286 | Remark: scope | - | T |  |  |
+| 307 | Integer homotopy class | `fibre_convex`, `minority_line_unique`, `deformation_retraction`, `flat_eq_iff` | P | Continuity of the global retraction, the homotopy classification and pi_3(RP^3) = Z missing. |  |
+| 366 | Cauchy predictivity | `hyperbolic_iff`, `definite_not_hyperbolic` | F |  |  |
+| 388 | Hodge realization | `scalar_of_commutes_SO`, `commutant_rotation` | F |  |  |
+| 429 | Doubled Cauchy space | `J_sq`, `J_natural`, `flow_eq`, `flow_not_diagonal` | F |  |  |
+| 473 | Pole counting | `pole_counting_second_order` | F |  |  |
+| 516 | Isotypic block | `isotypic_commutant`, `schur_division`, `isotypic_kernel_iff`, `ker_invertible_factor`, `selfAdjoint_schur` | P | Minor: determinant over C and H, and the count of Cauchy data. |  |
+| 540 | Matrix ladder | `modal_ladder` | F |  |  |
+| 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | P | Bounded generators and the Euler family only, not a closed generator on a core. |  |
+| 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | P | Covariant derivative and uniqueness for each spin structure missing. |  |
+| 695 | Gluing and factorization | `gluing_bijective`, `cross_term`, `factorization_iff`, `interface_iff` | P | The factorization statement is for a finite set of points. |  |
+| 717 | Modal source map | `modal_block_diagonal`, `invariant_functional_trace`, `natural_is_spectral` | F |  |  |
+| 745 | Census | `census_three_finrank`, `census_pole_block`, `JointRealization.census` | F |  |  |
+| 759 | Projector provenance | `projector_provenance`, `natural_projector_subspace`, `natural_is_spectral` | F |  |  |
+| 774 | Weinless uniqueness | `return_differences_dense` | N | Only density of the return differences; the uniqueness statement is missing. |  |
+| 804 | Remark: geometric quantization | - | T |  |  |
+| 818 | Remark: Groenewold-van Hove | - | N | Classical theorem cited in the text, absent from Lean. |  |
+
+## Log
+
+* 22/12/2026, first count on commit 68b14aa: F 52, P 33, H 6, N 2, T 8.
+* 22/12/2026: l. 2947 P → F; Suppl. l. 202 P → F; l. 3229 H → P. Two families of published theorems had hypotheses that only trivial fields satisfy, and are corrected: the static
+  tail (l. 3229) asked for compact support of the field instead of the source, which forces `Q₀ = 0`; the symplectic theorems (l. 3796) asked for one compact support for all times,
+  which excludes radiation.

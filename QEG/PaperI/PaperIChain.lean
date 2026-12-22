@@ -2,7 +2,7 @@ module
 
 public import QEG.PaperI.ReturnRealization
 public import QEG.PaperI.HelicityBlock
-public import QEG.PaperI.FieldReturnToMode
+public import QEG.PaperI.FieldClause
 public import QEG.PaperI.ChartCarrier
 
 /-!
@@ -96,11 +96,14 @@ noncomputable def PoleData.real {hODE : Cited.ConstantCoefficientDimension} {Fl 
 
 /-- **The chain of Paper I on a carrier.** Each entry is built on the previous one: the unmarked
 section, the symbol of the Hessian of its flat realization, the primitive block of that symbol, the return of
-the field block, and the data read on its transverse blocks, whose returns are restrictions of that one. -/
+the field block, and the two sentences of the text on it. What is read on the transverse blocks is derived (`ChainData.ret`). -/
 structure ChainData (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
     (K : ChartCarrier n) where
   S : ChartSection K
+  /-- `Ḡ_x` is the polarization of the primitive comparison (l. 1477-1481: `F_x(v) = G_x(v, v)`): at every point the section is the
+  comparison `F` of the carrier in a linear frame of the chart. -/
+  comparison : ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ v, K.F (L v) = v ⬝ᵥ (S.Gf y *ᵥ v)
   an : AnalyticData (S.toUnmarked.toFlatRealization hI hCN hGF hCF)
   pole : PoleData hODE an
   /-- The history covector, non-characteristic for the pole. -/
@@ -109,8 +112,12 @@ structure ChainData (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.Iner
   /-- The history return of the field block, one for all its modes (Prop. «Formal content of the reflexive
   clause»). -/
   field : FieldBlock.FieldReturn K.Bearer pole.real.G ds
-  /-- What is read on each transverse block, whose return is the restriction of `field`. -/
-  ret : ∀ ξ (h : FieldBlock.Transverse pole.real.G ds ξ), FieldBlock.PlaneData pole.real field ξ h
+  /-- The two sentences of the text on that return, for the block as a whole: it preserves the recorded inertia form (l. 2592-2593) and
+  `s ↦ R(s)u` is a history of the block for every configuration `u` (l. 2659-2664). -/
+  clause : FieldBlock.FieldClause pole.real field
+  /-- For `n = 2` the transverse plane is an unmarked block (premise of Theorem «Minimal spectral closure»). -/
+  unmarked : n = 2 → ∀ ξ, FieldBlock.Transverse pole.real.G ds ξ → ∀ (f : FieldBlock.Frame pole.real.G ds ξ) (A B : Fin n), A ≠ B →
+    PrimitiveRealization.UnmarkedBlock hODE !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
   ξ₀ : Idx n → ℝ
   ξ₀_perp : pole.real.Gb ds ξ₀ = 0
   ξ₀_nc : pole.real.Gb ξ₀ ξ₀ ≠ 0
@@ -120,9 +127,25 @@ namespace ChainData
 variable {K : ChartCarrier n} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
   {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow}
 
+/-- **The section is reconstructed from the comparison by polarization** (Theorem «Bilinear reconstruction», l. 1472). -/
+theorem section_polarization (C : ChainData hODE hI hCN hGF hCF K) (y : EuclideanSpace ℝ (Idx n)) :
+    ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4 := by
+  obtain ⟨L, hL⟩ := C.comparison y
+  refine ⟨L, fun u v => ?_⟩
+  have hs : v ⬝ᵥ (C.S.Gf y *ᵥ u) = u ⬝ᵥ (C.S.Gf y *ᵥ v) := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, C.S.Gf_symm, dotProduct_comm]
+  rw [hL, hL, mulVec_add, mulVec_sub, add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_add, dotProduct_sub, dotProduct_sub, hs]
+  ring
+
 theorem transverse (C : ChainData hODE hI hCN hGF hCF K) {ξ : Idx n → ℝ} (h1 : C.pole.real.Gb C.ds ξ = 0)
     (h2 : C.pole.real.Gb ξ ξ ≠ 0) : FieldBlock.Transverse C.pole.real.G C.ds ξ :=
   ⟨(C.pole.real.Gb_apply _ _).symm.trans h1, fun h => h2 ((C.pole.real.Gb_apply _ _).trans h)⟩
+
+/-- **What is read on each transverse block is derived**: the adapted frame, the plane, and the restrictions to it of the inertia form and of the
+history (`FieldClause.exists_plane`). -/
+noncomputable def ret (C : ChainData hODE hI hCN hGF hCF K) (ξ : Idx n → ℝ) (h : FieldBlock.Transverse C.pole.real.G C.ds ξ) :
+    FieldBlock.PlaneData C.pole.real C.field ξ h :=
+  (C.clause.exists_plane (fun h0 => C.ds_nc ((C.pole.real.Gb_apply _ _).trans h0)) h fun hn => C.unmarked hn ξ h).some
 
 /-- What is read on the block at `ξ₀`. -/
 noncomputable def plane₀ (C : ChainData hODE hI hCN hGF hCF K) :
@@ -177,7 +200,7 @@ end ChainData
 /-- **Paper I, master theorem on one chain.** On a carrier that satisfies the postulate, with the chain
 of realizations `C` built on its unmarked section:
 1. the unmarked carrier is flat, and in its flat chart it is a constant comparison;
-2. the comparison is the diagonal of a symmetric bilinear form, with character `t²`;
+2. the comparison is the diagonal of a symmetric bilinear form, with character `t²`, and the section is its polarization;
 3. the response has no circulation around closed regular triangles;
 4. the signature is Lorentzian and the history direction timelike: `c(ξ)/a < 0` on every `ξ ⊥ ds`, `ξ ≠ 0`;
 5. `D = 4`;
@@ -194,7 +217,8 @@ theorem paperI_chain (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.Ine
       C.S.Gbar = (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).emb
         (constField (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).G)) ∧
     ((∃ B : K.V →ₗ[ℝ] K.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, K.F v = B v v) ∧
-      (∀ t v, K.F (t • v) = t ^ 2 * K.F v)) ∧
+      (∀ t v, K.F (t • v) = t ^ 2 * K.F v) ∧
+      ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4) ∧
     (∀ a b c, segment ℝ a b ⊆ K.Reg → segment ℝ b c ⊆ K.Reg → segment ℝ c a ⊆ K.Reg →
       triCirc K.resp (a, b, c) = 0) ∧
     (∀ ξ, C.pole.real.Gb C.ds ξ = 0 → ξ ≠ 0 →
@@ -206,7 +230,7 @@ theorem paperI_chain (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.Ine
         ω.ℓ = 0 ∧ ω.T = 1 := by
   let J := (C.toReturnJoint hH hO hSF hFFT hU).toJoint hH hO hOT
   obtain ⟨h1, h2, -, h5, h6⟩ := paperI_master hODE K.model J hSF hSO hFFT hU
-  refine ⟨⟨C.S.toUnmarked.riemann_zero hI hCN, (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).Gbar_flat⟩, h1, h2, h5, h6,
+  refine ⟨⟨C.S.toUnmarked.riemann_zero hI hCN, (C.S.toUnmarked.toFlatRealization hI hCN hGF hCF).Gbar_flat⟩, ⟨h1.1, h1.2, C.section_polarization⟩, h2, h5, h6,
     ?_⟩
   have hξ0 : C.ξ₀ ≠ 0 := fun h0 => C.ξ₀_nc (by rw [h0]; simp)
   obtain ⟨β, hβ, hβ0, hgen⟩ := FieldBlock.mode_generator

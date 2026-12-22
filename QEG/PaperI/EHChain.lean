@@ -254,7 +254,8 @@ theorem chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hFFT : Cited
         rw [h2] at h1
         rw [Complex.ofReal_injective h1]; simp }
   have : Unique (carrier hCN).Bearer := inferInstanceAs (Unique Unit)
-  obtain ⟨C, -⟩ := chain_of_pole hFFT hU (flatS hCN) an pole B Bi hB 1 (Or.inl rfl) hfr
+  obtain ⟨C, -⟩ := chain_of_pole hFFT hU (flatS hCN)
+    (fun _ => ⟨(WithLp.linearEquiv 2 ℝ (Idx 2 → ℝ)).symm, fun _ => rfl⟩) an pole B Bi hB 1 (Or.inl rfl) hfr
   exact ⟨C⟩
 
 end QEG.PaperI.EH

@@ -127,10 +127,10 @@ theorem realization_gauge_degenerate (R : AnalyticRealization M 2) (hU : Cited.S
     {h : Symplectic.ST → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ} (hh : ContDiff ℝ 2 h)
     (hs : ∀ p a, Symplectic.euler (fun μ ν => symCoeff cd (e.symm μ) (e.symm ν))
       (fun μ ν => Symplectic.d2 h μ ν p) a = 0)
-    (K : Set (EuclideanSpace ℝ (Fin 3))) (hK : IsCompact K) (hKh : ∀ t x, x ∉ K → h (t, x) = 0)
+    (K : ℝ → Set (EuclideanSpace ℝ (Fin 3))) (hK : ∀ τ, IsCompact (K τ)) (hKh : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h (t, x) = 0)
     {ξ : Symplectic.ST → Fin (Fintype.card (Idx 2)) → ℝ}
     (hξ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ) (T : ℝ)
-    (hξK : ∀ t x, x ∉ K → ∀ᶠ q in nhds ((t, x) : Symplectic.ST), ξ q = 0)
+    (hξK : ∀ τ t x, |t| ≤ τ → x ∉ K τ → ∀ᶠ q in nhds ((t, x) : Symplectic.ST), ξ q = 0)
     (hξT : ∀ t x, T ≤ t → ∀ᶠ q in nhds ((t, x) : Symplectic.ST), ξ q = 0) :
     ∀ t, ∫ x, Symplectic.curr (fun μ ν => symCoeff cd (e.symm μ) (e.symm ν)) h
       (Symplectic.gaugeF (fun ρ => relabCoeff (e.symm ρ)) ξ) 0 (t, x) = 0 := by

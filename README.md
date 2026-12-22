@@ -341,6 +341,7 @@ the field now says that, the proofs were adapted and use only these fields, and 
   main results, from the principle of generation to the Einstein–Maxwell closure, each clause
   with its hypotheses.
 - `CORRESPONDENCE.md` — each statement of the manuscript and the Lean theorems that formalize it.
+- `AUDIT_PAPER_I.md` — Paper I and its Supplement, statement by statement: formalized, partial, resting on a hypothesis, or absent.
 - `Certificate.lean` — `#print axioms` for every theorem.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — the headline
   statements of Paper I in the format of the [Palomar](https://palomar-registry.org/)

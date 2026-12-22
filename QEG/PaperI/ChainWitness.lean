@@ -1,6 +1,6 @@
 module
 
-public import QEG.PaperI.PlaneWitness
+public import QEG.PaperI.FieldClauseWitness
 public import QEG.PaperI.PaperIChain
 
 /-!
@@ -24,6 +24,7 @@ variable {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
 /-- **The return part of the chain can always be fulfilled** on a propagating block of inertia `(1, 3)`. -/
 theorem chain_of_pole {K : ChartCarrier 2} [Unique K.Bearer] (hFFT : Cited.FFTOrthogonalSymbols)
     (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (S : ChartSection K)
+    (hcmp : ∀ y, ∃ L : (Idx 2 → ℝ) ≃ₗ[ℝ] K.V, ∀ v, K.F (L v) = v ⬝ᵥ (S.Gf y *ᵥ v))
     (an : AnalyticData (S.toUnmarked.toFlatRealization hI hCN hGF hCF)) (pole : PoleData hODE an)
     (F Finv : Matrix (Idx 2) (Idx 2) ℝ) (hF : Finv * F = 1) (s : ℝ) (hs : s = 1 ∨ s = -1)
     (hfr : Fᵀ * pole.real.G * F = diagonal (sg s)) :
@@ -39,10 +40,11 @@ theorem chain_of_pole {K : ChartCarrier 2} [Unique K.Bearer] (hFFT : Cited.FFTOr
   have e : ∀ x y, pole.real.Gb x y = x ⬝ᵥ (pole.real.G⁻¹ *ᵥ y) := pole.real.Gb_apply
   have hx : f.s ≠ 0 := f.s_ne
   have hx' : s ≠ 0 := hx
-  refine ⟨{ S := S, an := an, pole := pole, ds := ds
+  refine ⟨{ S := S, comparison := hcmp, an := an, pole := pole, ds := ds
             ds_nc := by rw [e]; exact f.hq
             field := f.ret K.Bearer
-            ret := fun ξ h => (exists_plane pole.real hFFT hU f ξ h).some
+            clause := f.clause pole.real hFFT hU
+            unmarked := fun _ ξ _ g A B _ => f.unmarked hODE g A B
             ξ₀ := ξ₀
             ξ₀_perp := ?_
             ξ₀_nc := ?_ }, rfl, HEq.rfl, HEq.rfl⟩

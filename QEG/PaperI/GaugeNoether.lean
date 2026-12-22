@@ -245,10 +245,10 @@ theorem gauge_degenerate (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
     (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a) (G : Fin 4 → Fin m → Fin r → ℝ)
     (hcub : ∀ a c, ∀ k : Fin 4 → ℝ, tri (fun μ ν ρ => ∑ b, C μ ν a b * G ρ b c) k k k = 0)
     {h : ST → Fin m → ℝ} (hh : ContDiff ℝ 2 h)
-    (hs : ∀ p a, euler C (fun μ ν => d2 h μ ν p) a = 0) (K : Set E3) (hK : IsCompact K)
-    (hKh : ∀ t x, x ∉ K → h (t, x) = 0)
+    (hs : ∀ p a, euler C (fun μ ν => d2 h μ ν p) a = 0) (K : ℝ → Set E3) (hK : ∀ τ, IsCompact (K τ))
+    (hKh : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h (t, x) = 0)
     {ξ : ST → Fin r → ℝ} (hξ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ) (T : ℝ)
-    (hξK : ∀ t x, x ∉ K → ∀ᶠ q in nhds ((t, x) : ST), ξ q = 0)
+    (hξK : ∀ τ t x, |t| ≤ τ → x ∉ K τ → ∀ᶠ q in nhds ((t, x) : ST), ξ q = 0)
     (hξT : ∀ t x, T ≤ t → ∀ᶠ q in nhds ((t, x) : ST), ξ q = 0) :
     ∀ t, ∫ x, curr C h (gaugeF G ξ) 0 (t, x) = 0 := by
   have hvan : ∀ p : ST, (∀ᶠ q in nhds p, ξ q = 0) → gaugeF G ξ p = 0 := by
@@ -266,7 +266,7 @@ theorem gauge_degenerate (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
     exact ContDiff.sum fun ρ _ => ContDiff.sum fun c _ =>
       contDiff_const.mul (contDiff_pi.1 (d1_smooth hξ ρ) c)
   exact omega_late_vanishing C hC hh (hgs.of_le (by simp)) hs (gauge_solves C G hcub hξ) K hK hKh
-    (fun t x hx => hvan _ (hξK t x hx)) T (fun t x ht => hvan _ (hξT t x ht))
+    (fun τ t x hτ hx => hvan _ (hξK τ t x hτ hx)) T (fun t x ht => hvan _ (hξT t x ht))
 
 /-! ## Gauge invariance of `Ω` -/
 
@@ -291,12 +291,12 @@ theorem omega_gauge_invariant (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
     (hcub : ∀ a c, ∀ k : Fin 4 → ℝ, tri (fun μ ν ρ => ∑ b, C μ ν a b * G ρ b c) k k k = 0)
     {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2 h₁) (hh₂ : ContDiff ℝ 2 h₂)
     (hs₁ : ∀ p a, euler C (fun μ ν => d2 h₁ μ ν p) a = 0)
-    (hs₂ : ∀ p a, euler C (fun μ ν => d2 h₂ μ ν p) a = 0) (K : Set E3) (hK : IsCompact K)
-    (hK₁ : ∀ t x, x ∉ K → h₁ (t, x) = 0) (hK₂ : ∀ t x, x ∉ K → h₂ (t, x) = 0)
+    (hs₂ : ∀ p a, euler C (fun μ ν => d2 h₂ μ ν p) a = 0) (K : ℝ → Set E3) (hK : ∀ τ, IsCompact (K τ))
+    (hK₁ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h₁ (t, x) = 0) (hK₂ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h₂ (t, x) = 0)
     {ξ₁ ξ₂ : ST → Fin r → ℝ} (hξ₁ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ₁)
     (hξ₂ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ξ₂) (T : ℝ)
-    (hξK₁ : ∀ t x, x ∉ K → ∀ᶠ q in nhds ((t, x) : ST), ξ₁ q = 0)
-    (hξK₂ : ∀ t x, x ∉ K → ∀ᶠ q in nhds ((t, x) : ST), ξ₂ q = 0)
+    (hξK₁ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → ∀ᶠ q in nhds ((t, x) : ST), ξ₁ q = 0)
+    (hξK₂ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → ∀ᶠ q in nhds ((t, x) : ST), ξ₂ q = 0)
     (hξT₁ : ∀ t x, T ≤ t → ∀ᶠ q in nhds ((t, x) : ST), ξ₁ q = 0)
     (hξT₂ : ∀ t x, T ≤ t → ∀ᶠ q in nhds ((t, x) : ST), ξ₂ q = 0) (t : ℝ) :
     ∫ x, curr C (h₁ + gaugeF G ξ₁) (h₂ + gaugeF G ξ₂) 0 (t, x) = ∫ x, curr C h₁ h₂ 0 (t, x) := by
@@ -334,18 +334,18 @@ theorem omega_gauge_invariant (C : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
   have z1 := gauge_degenerate C hC G hcub hh₁ hs₁ K hK hK₁ hξ₂ T hξK₂ hξT₂ t
   have z2 := gauge_degenerate C hC G hcub hh₂ hs₂ K hK hK₂ hξ₁ T hξK₁ hξT₁ t
   have z3 := gauge_degenerate C hC G hcub hg₂ (gauge_solves C G hcub hξ₂) K hK
-    (fun t x hx => hvan _ (hξK₂ t x hx)) hξ₁ T hξK₁ hξT₁ t
+    (fun τ t x hτ hx => hvan _ (hξK₂ τ t x hτ hx)) hξ₁ T hξK₁ hξT₁ t
   -- integrability of each term (continuous, compactly supported in space)
   have hint : ∀ {f g : ST → Fin m → ℝ}, ContDiff ℝ 2 f → ContDiff ℝ 2 g →
-      (∀ t x, x ∉ K → f (t, x) = 0) → (∀ t x, x ∉ K → g (t, x) = 0) →
+      (∀ τ t x, |t| ≤ τ → x ∉ K τ → f (t, x) = 0) → (∀ τ t x, |t| ≤ τ → x ∉ K τ → g (t, x) = 0) →
       MeasureTheory.Integrable fun x : E3 => curr C f g 0 (t, x) := by
     intro f g hf hg hfK hgK
     have hc : Continuous fun x : E3 => curr C f g 0 (t, x) :=
       (curr_contDiff C hf hg 0).continuous.comp (continuous_const.prodMk continuous_id)
-    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro hK fun x hx => ?_)
-    simp [curr, theta, hfK t x hx, hgK t x hx]
-  have hg₁K : ∀ t x, x ∉ K → gaugeF G ξ₁ (t, x) = 0 := fun t x hx => hvan _ (hξK₁ t x hx)
-  have hg₂K : ∀ t x, x ∉ K → gaugeF G ξ₂ (t, x) = 0 := fun t x hx => hvan _ (hξK₂ t x hx)
+    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro (hK |t|) fun x hx => ?_)
+    simp [curr, theta, hfK |t| t x le_rfl hx, hgK |t| t x le_rfl hx]
+  have hg₁K : ∀ τ t x, |t| ≤ τ → x ∉ K τ → gaugeF G ξ₁ (t, x) = 0 := fun τ t x hτ hx => hvan _ (hξK₁ τ t x hτ hx)
+  have hg₂K : ∀ τ t x, |t| ≤ τ → x ∉ K τ → gaugeF G ξ₂ (t, x) = 0 := fun τ t x hτ hx => hvan _ (hξK₂ τ t x hτ hx)
   simp_rw [hexp]
   rw [MeasureTheory.integral_sub, MeasureTheory.integral_sub, MeasureTheory.integral_add,
     z1, z2, z3]
@@ -366,8 +366,7 @@ whose integral over a slice vanishes for spatially compact fields (Iyer–Wald).
 theorem omega_representative_independent (C C' : Fin 4 → Fin 4 → Fin m → Fin m → ℝ)
     (hC : ∀ μ ν a b, C μ ν a b = C ν μ b a) (hC' : ∀ μ ν a b, C' μ ν a b = C' ν μ b a)
     (hsym : ∀ a b (k : Fin 4 → ℝ), ∑ μ, ∑ ν, C μ ν a b * k μ * k ν = ∑ μ, ∑ ν, C' μ ν a b * k μ * k ν)
-    {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2 h₁) (hh₂ : ContDiff ℝ 2 h₂) (K : Set E3)
-    (hK : IsCompact K) (hK₁ : ∀ t x, x ∉ K → h₁ (t, x) = 0) (hK₂ : ∀ t x, x ∉ K → h₂ (t, x) = 0)
+    {h₁ h₂ : ST → Fin m → ℝ} (hh₁ : ContDiff ℝ 2 h₁) (hh₂ : ContDiff ℝ 2 h₂) (K : ℝ → Set E3) (hK : ∀ τ, IsCompact (K τ)) (hK₁ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h₁ (t, x) = 0) (hK₂ : ∀ τ t x, |t| ≤ τ → x ∉ K τ → h₂ (t, x) = 0)
     (t : ℝ) :
     ∫ x, curr C' h₁ h₂ 0 (t, x) = ∫ x, curr C h₁ h₂ 0 (t, x) := by
   classical
@@ -450,7 +449,7 @@ theorem omega_representative_independent (C C' : Fin 4 → Fin 4 → Fin m → F
     set Yt : E3 → ℝ := fun x => Y i (t, x)
     have hYt : ContDiff ℝ 1 Yt := (hYc i).comp (contDiff_const.prodMk contDiff_id)
     have hcs : HasCompactSupport Yt :=
-      HasCompactSupport.intro hK fun x hx => by simp [Yt, Y, hK₁ t x hx, hK₂ t x hx]
+      HasCompactSupport.intro (hK |t|) fun x hx => by simp [Yt, Y, hK₁ |t| t x le_rfl hx, hK₂ |t| t x le_rfl hx]
     have hsl : ∀ x, fderiv ℝ (Y i) (t, x) (dirv i.succ) =
         fderiv ℝ Yt x (EuclideanSpace.single i 1) := by
       intro x
@@ -477,20 +476,21 @@ theorem omega_representative_independent (C C' : Fin 4 → Fin 4 → Fin m → F
     intro C₀
     have hc : Continuous fun x : E3 => curr C₀ h₁ h₂ 0 (t, x) :=
       (curr_contDiff C₀ hh₁ hh₂ 0).continuous.comp (continuous_const.prodMk continuous_id)
-    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro hK fun x hx => ?_)
-    simp [curr, theta, hK₁ t x hx, hK₂ t x hx]
+    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro (hK |t|) fun x hx => ?_)
+    simp [curr, theta, hK₁ |t| t x le_rfl hx, hK₂ |t| t x le_rfl hx]
   have hdivint : ∀ i, MeasureTheory.Integrable fun x : E3 => fderiv ℝ (Y i) (t, x) (dirv i.succ) := by
     intro i
     have hc : Continuous fun x : E3 => fderiv ℝ (Y i) (t, x) (dirv i.succ) :=
       (((hYc i).continuous_fderiv (by norm_num)).clm_apply continuous_const).comp
         (continuous_const.prodMk continuous_id)
-    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro hK fun x hx => ?_)
-    -- `Y i` vanishes on the open set `ℝ × Kᶜ`
+    refine hc.integrable_of_hasCompactSupport (HasCompactSupport.intro (hK (|t| + 1)) fun x hx => ?_)
+    -- `Y i` vanishes on the open set `(t − 1, t + 1) × K(|t| + 1)ᶜ`
     have hev : Y i =ᶠ[nhds ((t, x) : ST)] fun _ => 0 := by
-      have hopen : IsOpen {q : ST | q.2 ∉ K} :=
-        hK.isClosed.isOpen_compl.preimage continuous_snd
-      filter_upwards [hopen.mem_nhds (show ((t, x) : ST).2 ∉ K from hx)] with q hq
-      simp [Y, hK₁ q.1 q.2 hq, hK₂ q.1 q.2 hq]
+      have hopen : IsOpen {q : ST | |q.1| < |t| + 1 ∧ q.2 ∉ K (|t| + 1)} :=
+        (isOpen_lt (continuous_abs.comp continuous_fst) continuous_const).inter
+          ((hK _).isClosed.isOpen_compl.preimage continuous_snd)
+      filter_upwards [hopen.mem_nhds (show |((t, x) : ST).1| < |t| + 1 ∧ ((t, x) : ST).2 ∉ K (|t| + 1) from ⟨lt_add_one _, hx⟩)] with q hq
+      simp [Y, hK₁ _ q.1 q.2 hq.1.le hq.2, hK₂ _ q.1 q.2 hq.1.le hq.2]
     simp [hev.fderiv_eq]
   have := MeasureTheory.integral_sub (hint (C₀ := C')) (hint (C₀ := C))
   rw [show (fun x => curr C' h₁ h₂ 0 (t, x) - curr C h₁ h₂ 0 (t, x)) =

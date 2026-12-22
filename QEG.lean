@@ -485,6 +485,13 @@ public import QEG.PaperI.GaugeNoether
 public import QEG.PaperI.RealizationNoether
 public import QEG.PaperI.ReducedOnRealization
 public import QEG.PaperI.StaticSource
+public import QEG.PaperI.ModeSymplectic
+public import QEG.PaperI.StaticTail
+public import QEG.PaperI.StaticTailExample
+public import QEG.PaperI.AdaptedFrame
+public import QEG.PaperI.FieldClause
+public import QEG.PaperI.FieldClauseWitness
+public import QEG.PaperI.SmallCompletions
 public import QEG.PaperI.SymbolHermitian
 public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization
