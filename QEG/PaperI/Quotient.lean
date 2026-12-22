@@ -339,4 +339,25 @@ theorem static_scalar_from_seed (z κ φ τ J JT : ℝ) :
       -(z / 2) * (κ ^ 2 * (2 * φ * τ - τ ^ 2 / 2)) + J * φ + (1 / 2) * JT * τ := by
   simp only [QEG.Tail.staticAction]; ring
 
+/-- **The field equations of the static scalar sector.** The derivatives of `staticAction` in `φ`
+and in `τ` are `J − z|k|²τ` and `z|k|²(τ/2 − φ) + J_⊥/2`; with `|k|² ↦ −Δ` paired against a test
+function these are the weak equations `z∫τΔf + ∫J^{uu}f = 0` and
+`−½z∫τΔf + z∫φΔf + ½∫J_⊥f = 0` of `universal_green_tail_EL`. -/
+theorem static_field_equations (z κ J JT τ φ : ℝ) :
+    HasDerivAt (fun φ' => QEG.Tail.staticAction z (κ ^ 2) J JT τ φ') (J - z * κ ^ 2 * τ) φ ∧
+      HasDerivAt (fun τ' => QEG.Tail.staticAction z (κ ^ 2) J JT τ' φ)
+        (z * κ ^ 2 * (τ / 2 - φ) + JT / 2) τ := by
+  constructor
+  · have := (((hasDerivAt_id φ).const_mul τ).const_sub (τ ^ 2 / 4)).const_mul (z * κ ^ 2)
+      |>.add ((hasDerivAt_id φ).const_mul J) |>.add_const ((1 / 2) * JT * τ)
+    convert this using 1
+    · funext φ'; simp [QEG.Tail.staticAction]
+    · simp; ring
+  · have h1 := (((hasDerivAt_pow 2 τ).div_const 4).sub ((hasDerivAt_id τ).mul_const φ)).const_mul
+      (z * κ ^ 2)
+    have := (h1.add_const (J * φ)).add ((hasDerivAt_id τ).const_mul ((1 / 2) * JT))
+    convert this using 1
+    · funext τ'; simp [QEG.Tail.staticAction]
+    · simp; ring
+
 end QEG.PaperI

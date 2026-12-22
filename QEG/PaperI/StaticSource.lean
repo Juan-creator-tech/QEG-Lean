@@ -240,6 +240,68 @@ theorem universal_green_tail_realization (hWL : Cited.WeylLiouville) (R : Analyt
   universal_green_tail_EL hWL (realization_static_stress R hU cd hcd e hh hstat K hK hKh)
     hρ hR hsupp hz hφ hdec hEφ hEτ
 
+/-- The energy density `J^{uu}` of the realization's static source on the slice. -/
+noncomputable def staticRho
+    (cd : Idx 2 → Idx 2 → Fin (Fintype.card (Idx 2 × Idx 2)) → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ)
+    (e : Idx 2 ≃ Fin 4) (h : ST → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ) (x : Fin 3 → ℝ) : ℝ :=
+  srcJ cd e h (0, WithLp.toLp 2 x) (eP (e.symm 0, e.symm 0))
+
+theorem staticRho_continuous
+    (cd : Idx 2 → Idx 2 → Fin (Fintype.card (Idx 2 × Idx 2)) → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ)
+    (e : Idx 2 ≃ Fin 4) {h : ST → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ}
+    (hh : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h) : Continuous (staticRho cd e h) := by
+  have hsl : Continuous fun y : Fin 3 → ℝ => ((0 : ℝ), WithLp.toLp 2 y) :=
+    continuous_const.prodMk (PiLp.continuous_toLp 2 _)
+  exact (srcJ_smooth cd e hh _).continuous.comp hsl
+
+theorem staticRho_supp
+    (cd : Idx 2 → Idx 2 → Fin (Fintype.card (Idx 2 × Idx 2)) → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ)
+    (e : Idx 2 ≃ Fin 4) {h : ST → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ}
+    {K : Set (Fin 3 → ℝ)} (hK : IsCompact K)
+    (hKh : ∀ (t : ℝ) (x : Fin 3 → ℝ), x ∉ K → h (t, WithLp.toLp 2 x) = 0) (x : Fin 3 → ℝ)
+    (hx : x ∉ K) : staticRho cd e h x = 0 := by
+  set U : Set ST := {p | WithLp.ofLp p.2 ∉ K}
+  have hUo : IsOpen U := hK.isClosed.isOpen_compl.preimage
+    ((PiLp.continuous_ofLp 2 _).comp continuous_snd)
+  have h0 : ∀ q ∈ U, h q = 0 := fun q hq => by
+    have := hKh q.1 (WithLp.ofLp q.2) hq
+    simpa using this
+  have hp : ((0 : ℝ), WithLp.toLp 2 x) ∈ U := by simpa [U] using hx
+  simp only [staticRho, srcJ, euler, d2_eq_zero_of_open hUo h0 hp]
+  simp
+
+open MeasureTheory QEG.Green in
+/-- **Proposition «Universal infrared static Green tail», with the source of the realization.** Both
+the energy density `ρ = J^{uu}` and the static stress are the components of the realization's
+source for a static, compactly supported field; their regularity, support and conservation are
+derived. -/
+theorem universal_green_tail_source (hWL : Cited.WeylLiouville) (R : AnalyticRealization M 2)
+    (hU : Cited.SymbolUnique (W 2))
+    (cd : Idx 2 → Idx 2 → Fin (Fintype.card (Idx 2 × Idx 2)) → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ)
+    (hcd : densitySym cd = R.K) (e : Idx 2 ≃ Fin 4)
+    {h : ST → Fin (Fintype.card (Idx 2 × Idx 2)) → ℝ}
+    (hh : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h) (hstat : ∀ p (s : ℝ), h (p + (s, 0)) = h p)
+    (K : Set (Fin 3 → ℝ)) (hK : IsCompact K)
+    (hKh : ∀ (t : ℝ) (x : Fin 3 → ℝ), x ∉ K → h (t, WithLp.toLp 2 x) = 0)
+    {Rr : ℝ} (hR : 0 < Rr) (hKR : ∀ x ∈ K, ‖WithLp.toLp 2 x‖ ≤ Rr)
+    {z : ℝ} (hz : 0 < z) {φ τ : EuclideanSpace ℝ (Fin 3) → ℝ} (hφ : LocallyIntegrable φ)
+    (hdec : ∃ C R' : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3), R' ≤ ‖x‖ → |φ x| ≤ C / ‖x‖)
+    (hEφ : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      z * (∫ x, τ x * lap f x) + (∫ x, staticRho cd e h (WithLp.ofLp x) * f x) = 0)
+    (hEτ : ∀ f : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      -(1 / 2) * z * (∫ x, τ x * lap f x) + z * (∫ x, φ x * lap f x) +
+        (1 / 2) * (∫ x, (∑ i, staticS cd e h (WithLp.ofLp x) i i) * f x) = 0) :
+    ∀ᵐ x, 2 * Rr ≤ ‖x‖ →
+      |φ x - (∫ y, staticRho cd e h y) / (8 * Real.pi * z * ‖x‖)| ≤
+        2 * Rr * (∫ y : EuclideanSpace ℝ (Fin 3),
+          |staticRho cd e h (WithLp.ofLp y) + ∑ i, staticS cd e h (WithLp.ofLp y) i i|) /
+          (8 * Real.pi * z * ‖x‖ ^ 2) := by
+  have hSt := realization_static_stress R hU cd hcd e hh hstat K hK hKh
+  refine universal_green_tail_realization hWL R hU cd hcd e hh hstat K hK hKh
+    (staticRho_continuous cd e hh) hR (fun x hx => ?_) hz hφ hdec hEφ hEτ
+  have hxK : x ∉ K := fun hxK => absurd (hKR x hxK) (not_le.mpr hx)
+  exact ⟨staticRho_supp cd e hK hKh x hxK, fun i => hSt.supp x i i hxK⟩
+
 end AnalyticRealization
 
 end QEG.PaperI
