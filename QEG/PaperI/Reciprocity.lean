@@ -158,10 +158,11 @@ theorem history_action_exists (hs : IsOpen s) (hstar : StarConvex ℝ G₀ s) (h
     _ = ε * ‖x‖ := by simp
 
 /-- **The single-valued global action** (Theorem «Sequential neutrality and the lifted action»,
-gluing and vanishing periods). When the circulation of every closed triangular history with vertices
-in the open regular set `s` vanishes (the recorded circulation of the model,
-`CarrierModel.reciprocal_response`), `𝒮(G) = ∫_{[G₀, G]} 𝓔` satisfies `D𝒮 = 𝓔` on all of `s`, with
-no star-convexity: the periods vanish and the action is single valued on the regular set. -/
+gluing and vanishing periods), generic form. When the circulation of every closed triangular history
+with vertices in the open set `s` vanishes, `𝒮(G) = ∫_{[G₀, G]} 𝓔` satisfies `D𝒮 = 𝓔` on all of
+`s`, with no star-convexity. The model's recorded circulation only covers regular histories
+(segments in `Reg`), so this lemma is not instantiated on the model: there the global action goes
+through `GlobalAction.global_action` with vanishing periods. -/
 theorem global_history_action (hs : IsOpen s) (hG₀ : G₀ ∈ s)
     (𝓔 : C → C →L[ℝ] ℝ) (hc : ContinuousOn 𝓔 s)
     (hcirc : ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, triCirc 𝓔 (a, b, c) = 0) :

@@ -83,7 +83,8 @@ structure CarrierModel extends Carrier where
   /-- (a), (e): the circulation of the response around a closed history of regular
   configurations is an output of that history, hence a function of the distinctions it
   records. -/
-  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ a ∈ Reg, ∀ b ∈ Reg, ∀ c ∈ Reg,
+  circ_recorded : ∃ f : Multiset (Sym2 toCarrier.Pres) → ℝ, ∀ a b c, segment ℝ a b ⊆ Reg →
+    segment ℝ b c ⊆ Reg → segment ℝ c a ⊆ Reg →
     triCirc resp (a, b, c) = f ↑(Carrier.histDist [a, b, c, a])
 
 attribute [instance] CarrierModel.ng CarrierModel.ns CarrierModel.fd CarrierModel.nt
@@ -146,30 +147,25 @@ theorem comparison_rigid :
 circulation of the response around every closed history of regular configurations vanishes; the response is the gradient
 of a history action; wherever it is differentiable its derivative is symmetric. -/
 theorem reciprocal_response :
-    (∀ a ∈ M.Reg, ∀ b ∈ M.Reg, ∀ c ∈ M.Reg, triCirc M.resp (a, b, c) = 0) ∧
+    (∀ a b c, segment ℝ a b ⊆ M.Reg → segment ℝ b c ⊆ M.Reg → segment ℝ c a ⊆ M.Reg →
+      triCirc M.resp (a, b, c) = 0) ∧
     (∀ G ∈ M.Reg, ∃ U ∈ nhds G, ∃ S : M.Cfg → ℝ, ∀ G' ∈ U, HasFDerivAt S (M.resp G') G') ∧
     ∀ G ∈ M.Reg, ∀ (E' : M.Cfg →L[ℝ] M.Cfg →L[ℝ] ℝ), HasFDerivAt M.resp E' G →
       ∀ h k, E' h k = E' k h := by
-  have hcirc : ∀ a ∈ M.Reg, ∀ b ∈ M.Reg, ∀ c ∈ M.Reg, triCirc M.resp (a, b, c) = 0 :=
-    fun a ha b hb c hc => carrier_circulation_zero_on M.resp M.Reg M.circ_recorded ha hb hc
+  have hcirc : ∀ a b c, segment ℝ a b ⊆ M.Reg → segment ℝ b c ⊆ M.Reg → segment ℝ c a ⊆ M.Reg →
+      triCirc M.resp (a, b, c) = 0 :=
+    fun a b c h1 h2 h3 => carrier_circulation_zero_seg M.resp M.Reg M.circ_recorded h1 h2 h3
   have hball : ∀ G ∈ M.Reg, ∃ r > 0, Metric.ball G r ⊆ M.Reg :=
     fun G hG => Metric.isOpen_iff.mp M.Reg_open G hG
   refine ⟨hcirc, fun G hG => ?_, fun G hG E' hd h k => ?_⟩
   · obtain ⟨r, hr, hsub⟩ := hball G hG
     refine ⟨Metric.ball G r, Metric.ball_mem_nhds G hr, fun G' => segInt M.resp G G', ?_⟩
     exact history_action_exists Metric.isOpen_ball ((convex_ball G r).starConvex (Metric.mem_ball_self hr))
-      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a (hsub (ha (left_mem_segment ℝ a b))) b (hsub (hb (left_mem_segment ℝ b c))) c (hsub (hc (left_mem_segment ℝ c a))))
+      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a b c (ha.trans hsub) (hb.trans hsub) (hc.trans hsub))
   · obtain ⟨r, hr, hsub⟩ := hball G hG
     exact reciprocity Metric.isOpen_ball ((convex_ball G r).starConvex (Metric.mem_ball_self hr))
-      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a (hsub (ha (left_mem_segment ℝ a b))) b (hsub (hb (left_mem_segment ℝ b c))) c (hsub (hc (left_mem_segment ℝ c a))))
+      (Metric.mem_ball_self hr) M.resp (M.resp_cont.mono hsub) (fun a b c ha hb hc => hcirc a b c (ha.trans hsub) (hb.trans hsub) (hc.trans hsub))
       (Metric.mem_ball_self hr) hd h k
-
-/-- **The global single-valued action of the model** (Theorem «Sequential neutrality and the lifted
-action»): from any regular reference state `G₀`, `𝒮(G) = ∫_{[G₀, G]} resp` has `D𝒮 = resp` on the
-whole regular set; the periods vanish by the recorded circulation. -/
-theorem global_action {G₀ : M.Cfg} (hG₀ : G₀ ∈ M.Reg) :
-    ∀ G ∈ M.Reg, HasFDerivAt (fun G => segInt M.resp G₀ G) (M.resp G) G :=
-  global_history_action M.Reg_open hG₀ M.resp M.resp_cont M.reciprocal_response.1
 
 /-- **The response is natural under the automorphisms of the stage**, by clause (a) applied to the
 response pairing and the product action of relabellings on (state, variation). -/

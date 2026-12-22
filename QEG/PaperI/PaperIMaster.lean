@@ -46,7 +46,8 @@ theorem paperI_master (hODE : Cited.ConstantCoefficientDimension) (M : CarrierMo
     ((∃ B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, M.F v = B v v) ∧
       (∀ t v, M.F (t • v) = t ^ 2 * M.F v)) ∧
     -- master theorem 2
-    (∀ a ∈ M.Reg, ∀ b ∈ M.Reg, ∀ c ∈ M.Reg, triCirc M.resp (a, b, c) = 0) ∧
+    (∀ a b c, segment ℝ a b ⊆ M.Reg → segment ℝ b c ⊆ M.Reg → segment ℝ c a ⊆ M.Reg →
+      triCirc M.resp (a, b, c) = 0) ∧
     -- master theorem 4
     (∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) →
         Fin (Fintype.card (Idx n × Idx n)) → ℝ,
