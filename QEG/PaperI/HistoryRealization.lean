@@ -403,6 +403,23 @@ structure StagedBlock (hODE : Cited.ConstantCoefficientDimension) (C : Carrier)
   red : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
     CompletelyReduced η E → op.realizedAt stg ⟨(N, PoleContent.simplePole), hN⟩
 
+/-- **The staged propagating operation of a block exists** on every carrier: its realization is
+the one-summand simple-pole candidate (nonvacuity of `StagedOperation` for the pole-content
+grading). -/
+noncomputable def blockStagedOperation (hODE : Cited.ConstantCoefficientDimension) (C : Carrier) :
+    StagedOperation C PoleContent.BlockCand where
+  Gr := PoleContent.blockGrading hODE
+  gr_inv _ _ := rfl
+  Real := {⟨(1, PoleContent.simplePole), one_pos⟩}
+  closed_realized j hj _ := ⟨⟨(1, PoleContent.simplePole), one_pos⟩, rfl, by
+    simp only [PoleContent.blockGrading, PoleContent.simplePole, Polynomial.natDegree_X]; omega,
+    by simp [PoleContent.blockGrading, PoleContent.simplePole],
+    (PoleContent.block_closed_iff hODE _).mpr (by
+      simp [PoleContent.blockGrading, PoleContent.simplePole]),
+    fun _ _ => rfl⟩
+  congruent _ a b ha hb _ _ _ _ := ⟨1, one_mem _, by
+    rw [Set.mem_singleton_iff] at ha hb; rw [ha, hb]; rfl⟩
+
 /-- **The block is the primitive unmarked realization, derived.** By Theorem «Minimal physical
 closure», part (ii), on the stages (`StagedOperation.primitiveUnmarked_of_realized`): the first
 closed grade of the pole-content grading is `1` (`PoleContent.block_closed_iff`), the block is

@@ -40,8 +40,11 @@ structure StagedOperation where
   gr_inv : ∀ (g : C.G) (a : A), Gr.gr (g • a) = Gr.gr a
   /-- The realizations of the operation. -/
   Real : Set A
-  /-- Definition «Φ-closed level»: a closed level `j > 0` is realized at stage `j`. -/
-  closed_realized : ∀ j, 0 < j → Gr.closed j → ∃ a ∈ Real, Gr.gr a = j ∧ Physical (C.stage j) a
+  /-- Definition «Φ-closed level»: when the level `𝔉_j`, `j > 0`, is closed, the operation has a
+  realization using the first `j` levels, physical at stage `j`: its grade is a closed positive grade
+  at most `j`. -/
+  closed_realized : ∀ j, 0 < j → Gr.closed j → ∃ a ∈ Real, Gr.gr a ≤ j ∧ 0 < Gr.gr a ∧
+    Gr.closed (Gr.gr a) ∧ Physical (C.stage j) a
   /-- Clause (b): two realizations at one stage (physical there, of grade at most its count) are
   related by an automorphism of its complete recorded data. -/
   congruent : ∀ n a b, a ∈ Real → b ∈ Real → Physical (C.stage n) a → Physical (C.stage n) b →
@@ -69,8 +72,10 @@ theorem first_closed (hne : ∃ j, 0 < j ∧ Op.Gr.closed j) {n : ℕ}
     (hn : Nat.find hne ≤ n) {a : A} (ha : Op.realizedAt n a) :
     Op.Gr.gr a = Nat.find hne := by
   obtain ⟨hpos, hcl⟩ := Nat.find_spec hne
-  obtain ⟨b, hbR, hbgr, hbph⟩ := Op.closed_realized _ hpos hcl
-  have hb : Op.realizedAt (Nat.find hne) b := ⟨hbR, hbph, hbgr.le⟩
+  obtain ⟨b, hbR, hble, hbpos, hbcl, hbph⟩ := Op.closed_realized _ hpos hcl
+  have hbgr : Op.Gr.gr b = Nat.find hne :=
+    le_antisymm hble (Nat.find_min' hne ⟨hbpos, hbcl⟩)
+  have hb : Op.realizedAt (Nat.find hne) b := ⟨hbR, hbph, hble⟩
   have hb' := Op.realizedAt_mono hn hb
   obtain ⟨g, -, hg⟩ := Op.congruent n b a hb'.1 ha.1 hb'.2.1 ha.2.1 hb'.2.2 ha.2.2
   rw [← hg, Op.gr_inv, hbgr]

@@ -3992,3 +3992,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.ScaledRealization.no_cosmological_term_dilated
 #print axioms QEG.PaperI.AnalyticRealization.universal_green_tail_source
 #print axioms QEG.PaperI.static_field_equations
+#print axioms QEG.PaperI.PrimitiveRealization.StagedBlock.unmarked
+#print axioms QEG.PaperI.StagedOperation.primitiveUnmarked_of_realized
