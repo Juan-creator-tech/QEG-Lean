@@ -346,6 +346,113 @@ theorem indefinite_tt_reducible (s : ℝ) (hs : s ≠ 0) :
     simp at e01 e00
     rw [e01] at e00; simp at e00
 
+/-- The traceless symmetric tensors of a plane with comparison `η`. -/
+def ttSub (η : Matrix (Fin 2) (Fin 2) ℝ) : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ) where
+  carrier := {h | hᵀ = h ∧ (η * h).trace = 0}
+  add_mem' := by
+    rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
+    exact ⟨by rw [Matrix.transpose_add, ha1, hb1], by rw [Matrix.mul_add, Matrix.trace_add, ha2, hb2, add_zero]⟩
+  zero_mem' := ⟨by simp, by simp⟩
+  smul_mem' := by
+    rintro c a ⟨ha1, ha2⟩
+    exact ⟨by rw [Matrix.transpose_smul, ha1], by rw [Matrix.mul_smul, Matrix.trace_smul, ha2, smul_zero]⟩
+
+/-- A subspace invariant under the stabilizer `{Λ : Λᵀ η Λ = η, det Λ = 1}` acting by `h ↦ Λ h Λᵀ`. -/
+def TTInvariant (η : Matrix (Fin 2) (Fin 2) ℝ) (U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)) : Prop :=
+  ∀ Λ : Matrix (Fin 2) (Fin 2) ℝ, Λᵀ * η * Λ = η → Λ.det = 1 → ∀ h ∈ U, Λ * h * Λᵀ ∈ U
+
+/-- **A complete reduction** of the traceless symmetric tensors of `η` into `N` irreducible
+invariant summands (Definition «Pole content»: a completely reduced block). -/
+def CompletelyReduced {N : ℕ} (η : Matrix (Fin 2) (Fin 2) ℝ)
+    (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)) : Prop :=
+  (∀ i, E i ≠ ⊥) ∧ (∀ i, E i ≤ ttSub η) ∧ (∀ i, TTInvariant η (E i)) ∧
+    (∀ i U, U ≤ E i → TTInvariant η U → U = ⊥ ∨ U = E i) ∧ iSupIndep E ∧ (⨆ i, E i) = ttSub η
+
+/-- A line is irreducible: its subspaces are `⊥` and itself. -/
+theorem line_irreducible (v : Matrix (Fin 2) (Fin 2) ℝ) (U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ))
+    (hU : U ≤ ℝ ∙ v) : U = ⊥ ∨ U = ℝ ∙ v := by
+  by_cases h : U = ⊥
+  · exact Or.inl h
+  · right
+    obtain ⟨w, hwU, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp (hU hwU)
+    have hc : c ≠ 0 := by rintro rfl; exact hw0 (zero_smul _ _)
+    refine le_antisymm hU ?_
+    rw [Submodule.span_le, Set.singleton_subset_iff]
+    have := U.smul_mem c⁻¹ hwU
+    rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at this
+
+/-- **On an indefinite transverse plane the TT block splits into its two null lines**, spanned by
+`(1, ±1)(1, ±1)ᵀ`: a complete reduction into two irreducible summands. -/
+theorem indefinite_complete_reduction (s : ℝ) (hs : s ≠ 0) :
+    CompletelyReduced !![s, 0; 0, -s]
+      ![ℝ ∙ !![(1 : ℝ), 1; 1, 1], ℝ ∙ !![(1 : ℝ), -1; -1, 1]] := by
+  have hη : ∀ Λ : Matrix (Fin 2) (Fin 2) ℝ, Λᵀ * !![s, 0; 0, -s] * Λ = !![s, 0; 0, -s] →
+      Λᵀ * !![1, 0; 0, -1] * Λ = !![1, 0; 0, -1] := by
+    intro Λ hΛ
+    have e : (!![s, 0; 0, -s] : Matrix (Fin 2) (Fin 2) ℝ) = s • !![(1 : ℝ), 0; 0, -1] := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp
+    rw [e, Matrix.mul_smul, Matrix.smul_mul] at hΛ
+    exact smul_right_injective _ hs hΛ
+  have hinv : ∀ i : Fin 2, TTInvariant !![s, 0; 0, -s]
+      (![ℝ ∙ !![(1 : ℝ), 1; 1, 1], ℝ ∙ !![(1 : ℝ), -1; -1, 1]] i) := by
+    intro i Λ hΛ hd h hh
+    obtain ⟨h1, h2⟩ := boost_form Λ (hη Λ hΛ) hd
+    fin_cases i
+    · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hh
+      refine Submodule.mem_span_singleton.mpr ⟨c * (Λ 0 0 + Λ 0 1) ^ 2, ?_⟩
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [Matrix.mul_apply, Fin.sum_univ_two, h1, h2] <;> ring
+    · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hh
+      refine Submodule.mem_span_singleton.mpr ⟨c * (Λ 0 0 - Λ 0 1) ^ 2, ?_⟩
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [Matrix.mul_apply, Fin.sum_univ_two, h1, h2] <;> ring
+  have hv1 : (!![(1 : ℝ), 1; 1, 1]) ∈ ttSub !![s, 0; 0, -s] :=
+    ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp, by
+      simp [Matrix.trace, Fin.sum_univ_two, Matrix.mul_apply]⟩
+  have hv2 : (!![(1 : ℝ), -1; -1, 1]) ∈ ttSub !![s, 0; 0, -s] :=
+    ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp, by
+      simp [Matrix.trace, Fin.sum_univ_two, Matrix.mul_apply]⟩
+  refine ⟨fun i => ?_, fun i => ?_, hinv, fun i U hU _ => ?_, ?_, ?_⟩
+  · fin_cases i <;> simp [Submodule.span_singleton_eq_bot] <;>
+      intro h <;> have := congrFun (congrFun h 0) 0 <;> simp at this
+  · fin_cases i
+    · exact (Submodule.span_singleton_le_iff_mem _ _).mpr hv1
+    · exact (Submodule.span_singleton_le_iff_mem _ _).mpr hv2
+  · fin_cases i
+    · exact line_irreducible _ U hU
+    · exact line_irreducible _ U hU
+  · -- independence of the two lines
+    rw [iSupIndep_pair (by decide : (0 : Fin 2) ≠ 1) (by intro i; fin_cases i <;> simp)]
+    rw [Submodule.disjoint_def]
+    intro x hx1 hx2
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hx1
+    obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hx2
+    have e00 := congrFun (congrFun hb 0) 0
+    have e01 := congrFun (congrFun hb 0) 1
+    simp at e00 e01
+    have : a = 0 := by linarith
+    rw [this, zero_smul]
+  · -- the two lines span the TT tensors
+    apply le_antisymm
+    · exact iSup_le fun i => by
+        fin_cases i
+        · exact (Submodule.span_singleton_le_iff_mem _ _).mpr hv1
+        · exact (Submodule.span_singleton_le_iff_mem _ _).mpr hv2
+    · rintro h ⟨hsym, htr⟩
+      have h01 : h 1 0 = h 0 1 := by simpa using congrFun (congrFun hsym 0) 1
+      have h11 : h 1 1 = h 0 0 := by
+        simp [Matrix.trace, Fin.sum_univ_two, Matrix.mul_apply, Matrix.vecMul, dotProduct] at htr
+        have := mul_left_cancel₀ hs (by linarith : s * h 1 1 = s * h 0 0)
+        exact this
+      have hdec : h = ((h 0 0 + h 0 1) / 2) • !![(1 : ℝ), 1; 1, 1] +
+          ((h 0 0 - h 0 1) / 2) • !![(1 : ℝ), -1; -1, 1] := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [h01, h11] <;> ring
+      rw [hdec]
+      refine Submodule.add_mem _ (Submodule.smul_mem _ _ ?_) (Submodule.smul_mem _ _ ?_)
+      · exact Submodule.mem_iSup_of_mem (0 : Fin 2) (Submodule.mem_span_singleton_self _)
+      · exact Submodule.mem_iSup_of_mem (1 : Fin 2) (Submodule.mem_span_singleton_self _)
+
 /-- **Mode data: the history clause read on one mode block** (Proposition «Formal content of the
 reflexive clause», history return, on the block `W_ξ` of Definition «pole content» marked by `ds`
 and `ξ`): a sign frame adapted to `ds = s₀ e⁰` and `ξ = t₀ e¹` with two transverse directions of
@@ -363,16 +470,13 @@ structure ModeData (ds ξ : Idx n → ℝ) where
   A : Fin n
   B : Fin n
   hAB : A ≠ B
-  /-- The pole content of the mode is one irreducible block (multiplicity one) under the
-  stabilizer of `ds` and `ξ`: the transverse plane with its comparison `η = diag(σ_A, σ_B)`, acting
-  on its traceless symmetric tensors by `h ↦ Λ h Λᵀ`. -/
-  irr : ∀ U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ),
-    (∀ h ∈ U, hᵀ = h ∧ (!![σ (.inr A), 0; 0, σ (.inr B)] * h).trace = 0) →
-    (∀ Λ : Matrix (Fin 2) (Fin 2) ℝ,
-      Λᵀ * !![σ (.inr A), 0; 0, σ (.inr B)] * Λ = !![σ (.inr A), 0; 0, σ (.inr B)] →
-      Λ.det = 1 → ∀ h ∈ U, Λ * h * Λᵀ ∈ U) →
-    U = ⊥ ∨ ∀ h : Matrix (Fin 2) (Fin 2) ℝ, hᵀ = h →
-      (!![σ (.inr A), 0; 0, σ (.inr B)] * h).trace = 0 → h ∈ U
+  /-- Theorem «Minimal spectral closure» read on the mode block (Definition «Pole content»): every
+  complete reduction of the traceless symmetric tensors of the transverse plane (comparison
+  `η = diag(σ_A, σ_B)`) into `N` irreducible summands under the stabilizer, carrying the normalized
+  simple pole of the block, is a primitive unmarked candidate of the pole-content grading. -/
+  prim : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+    CompletelyReduced !![σ (.inr A), 0; 0, σ (.inr B)] E →
+      (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩
   s0 : ℝ
   t0 : ℝ
   hds : ds = Finvᵀ *ᵥ kv s0 0
@@ -395,8 +499,9 @@ namespace ModeData
 
 variable {R} {ds ξ : Idx n → ℝ} (md : R.ModeData ds ξ)
 
-/-- **The two transverse directions of the mode have equal sign**, from the irreducibility of its
-block: on an indefinite transverse plane the block would be reducible. -/
+/-- **The two transverse directions of the mode have equal sign**, from the minimal spectral
+closure of its block: on an indefinite transverse plane the block splits into its two null lines,
+whose pole content is two. -/
 theorem σ_AB : md.σ (.inr md.A) = md.σ (.inr md.B) := by
   by_contra hne
   have hopp : md.σ (.inr md.B) = -md.σ (.inr md.A) := by
@@ -404,11 +509,10 @@ theorem σ_AB : md.σ (.inr md.A) = md.σ (.inr md.B) := by
       rw [h1, h2] at hne ⊢ <;> first | exact absurd rfl hne | norm_num
   have hs : md.σ (.inr md.A) ≠ 0 := by
     rcases md.σ_sign (.inr md.A) with h1 | h1 <;> rw [h1] <;> norm_num
-  obtain ⟨hTT, hinv, hne0, h, hhs, hht, hhU⟩ := indefinite_tt_reducible (md.σ (.inr md.A)) hs
-  rw [← hopp] at hTT hinv hht
-  rcases md.irr _ hTT hinv with h0 | hall
-  · exact hne0 h0
-  · exact hhU (hall h hhs hht)
+  have hred := indefinite_complete_reduction (md.σ (.inr md.A)) hs
+  rw [← hopp] at hred
+  have := PoleContent.block_minimal_closure hODE (md.prim 2 two_pos _ hred)
+  exact absurd this.1 (by decide)
 
 theorem a_eq : R.Gb ds ds = md.σ (.inl 0) * md.s0 ^ 2 := by
   rw [Gb_apply]

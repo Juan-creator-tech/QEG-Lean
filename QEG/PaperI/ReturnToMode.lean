@@ -104,7 +104,7 @@ variable {n : ℕ} {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel
   (R : PrimitiveRealization hODE M n)
 
 /-- **The mode data from the history return.** Given the sign frame of the block (`ds = s₀e⁰`,
-`ξ = t₀e¹`, helicity plane `A, B`, irreducible block) and the history return of the block,
+`ξ = t₀e¹`, helicity plane `A, B`, primitive pole content of the block) and the history return of the block,
 natural under the transverse rotations and preserving the recorded block form, with a returned
 datum whose orbit solves the block equation in some normalization of the additive coordinate, the
 return data of `ModeData` (`Bg`, `nat`, `pres`, `u₀`, `hist`) are obtained from the return:
@@ -114,13 +114,9 @@ theorem ModeData.ofReturn (hH : Cited.HoelderLine)
     (F Finv : Matrix (Idx n) (Idx n) ℝ) (F_inv : Finv * F = 1) (σ : Idx n → ℝ)
     (σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1) (frame : Fᵀ * R.G * F = diagonal σ) (A B : Fin n)
     (hAB : A ≠ B)
-    (irr : ∀ U : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ),
-      (∀ h ∈ U, hᵀ = h ∧ (!![σ (.inr A), 0; 0, σ (.inr B)] * h).trace = 0) →
-      (∀ Λ : Matrix (Fin 2) (Fin 2) ℝ,
-        Λᵀ * !![σ (.inr A), 0; 0, σ (.inr B)] * Λ = !![σ (.inr A), 0; 0, σ (.inr B)] →
-        Λ.det = 1 → ∀ h ∈ U, Λ * h * Λᵀ ∈ U) →
-      U = ⊥ ∨ ∀ h : Matrix (Fin 2) (Fin 2) ℝ, hᵀ = h →
-        (!![σ (.inr A), 0; 0, σ (.inr B)] * h).trace = 0 → h ∈ U)
+    (prim : ∀ (N : ℕ) (hN : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+      CompletelyReduced !![σ (.inr A), 0; 0, σ (.inr B)] E →
+        (PoleContent.blockGrading hODE).PrimitiveUnmarked ⟨(N, PoleContent.simplePole), hN⟩)
     (s0 t0 : ℝ) (hds : ds = Finvᵀ *ᵥ kv s0 0) (hξ : ξ = Finvᵀ *ᵥ kv 0 t0)
     (BR : BlockReturn (EuclideanSpace ℝ (Fin 2)))
     (nat_R : ∀ a b θ w, BR.H.Ret a b (rotW θ w) = rotW θ (BR.H.Ret a b w))
@@ -148,7 +144,7 @@ theorem ModeData.ofReturn (hH : Cited.HoelderLine)
     A := A
     B := B
     hAB := hAB
-    irr := irr
+    prim := prim
     s0 := s0
     t0 := t0
     hds := hds

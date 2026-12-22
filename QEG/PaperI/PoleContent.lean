@@ -148,4 +148,120 @@ theorem ostrogradsky_general (hODE : Cited.ConstantCoefficientDimension) {Φ : S
     (hΦ : (genGrading hODE).PrimitiveUnmarked Φ) : Φ.1.natDegree = 1 :=
   (minimal_spectral_closure_general hODE hΦ).1
 
+/-! ## The pole content of a completely reduced block -/
+
+/-- A completely reduced block: `N ≥ 1` irreducible summands carrying one symbol `Φ`. The pole
+content counts each irreducible summand once (Definition «Pole content»: a summand `V_i^{r_i}`
+contributes `r_i` times the order of the zero of its scalar symbol). -/
+abbrev BlockCand : Type := {p : ℕ × Sym // 0 < p.1}
+
+/-- The histories of a block: one scalar history of `Φ` in each irreducible summand. -/
+def IsBlockHist (p : BlockCand) (u : Fin p.1.1 → ℝ → ℝ) : Prop := ∀ i, IsHist p.1.2.1 (u i)
+
+/-- **A block of `N` summands with a symbol of degree `k` carries `2Nk` independent histories.** -/
+theorem block_history_dim (hODE : Cited.ConstantCoefficientDimension) (p : BlockCand) :
+    ∃ B : Fin (2 * (p.1.1 * p.1.2.1.natDegree)) → (Fin p.1.1 → ℝ → ℝ), LinearIndependent ℝ B ∧
+      ∀ i, IsBlockHist p (B i) := by
+  classical
+  obtain ⟨b, hb, hsol⟩ := history_dim hODE p.1.2.1 p.1.2.2
+  -- the family `(i, j) ↦ Pi.single i (b j)`
+  let F : Fin p.1.1 × Fin (2 * p.1.2.1.natDegree) → (Fin p.1.1 → ℝ → ℝ) :=
+    fun q => Pi.single q.1 (b q.2)
+  have hF : LinearIndependent ℝ F := by
+    rw [linearIndependent_iff']
+    intro s g hg q hq
+    have hcomp := congrFun hg q.1
+    have hsplit : (∑ x ∈ s, g x • F x) q.1 =
+        ∑ x ∈ s.filter (fun x => x.1 = q.1), g x • b x.2 := by
+      rw [Finset.sum_apply, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      by_cases h : x.1 = q.1
+      · simp only [F, Pi.smul_apply, h, Pi.single_eq_same, if_true]
+      · simp only [F, Pi.smul_apply, h, if_false, Pi.single_apply, Ne.symm h, if_false,
+          smul_zero]
+    rw [hsplit] at hcomp
+    have hre : ∑ j ∈ (s.filter fun x => x.1 = q.1).image Prod.snd, g (q.1, j) • b j =
+        ∑ x ∈ s.filter (fun x => x.1 = q.1), g x • b x.2 := by
+      rw [Finset.sum_image]
+      · refine Finset.sum_congr rfl fun x hx => ?_
+        have : x.1 = q.1 := (Finset.mem_filter.mp hx).2
+        rw [← this]
+      · intro x hx y hy hxy
+        have h1 : x.1 = q.1 := (Finset.mem_filter.mp hx).2
+        have h2 : y.1 = q.1 := (Finset.mem_filter.mp hy).2
+        exact Prod.ext (h1.trans h2.symm) hxy
+    have := linearIndependent_iff'.mp hb ((s.filter fun x => x.1 = q.1).image Prod.snd)
+      (fun j => g (q.1, j)) (by rw [hre]; exact hcomp) q.2
+      (Finset.mem_image.mpr ⟨q, Finset.mem_filter.mpr ⟨hq, rfl⟩, rfl⟩)
+    simpa using this
+  have hcard : Fintype.card (Fin p.1.1 × Fin (2 * p.1.2.1.natDegree)) =
+      2 * (p.1.1 * p.1.2.1.natDegree) := by
+    simp only [Fintype.card_prod, Fintype.card_fin]; ring
+  let e : Fin (2 * (p.1.1 * p.1.2.1.natDegree)) ≃ Fin p.1.1 × Fin (2 * p.1.2.1.natDegree) :=
+    (Fintype.equivFinOfCardEq hcard).symm
+  refine ⟨fun i => F (e i), hF.comp _ e.injective, fun i j => ?_⟩
+  by_cases h : j = (e i).1
+  · subst h
+    simp only [F, Pi.single_eq_same]
+    exact (hsol _).mpr (Submodule.subset_span ⟨_, rfl⟩)
+  · simp only [F, Pi.single_apply, h, if_false]
+    exact (hsol 0).mpr (Submodule.zero_mem _)
+
+/-- **The pole-content grading on completely reduced blocks.** The grade of `N` summands with a
+symbol of degree `k` is `N k`; a block carries free coordinates over level `j` when it carries
+`2j + 1` independent histories, more than the `2j` data of any level-`j` realization. -/
+noncomputable def blockGrading (hODE : Cited.ConstantCoefficientDimension) : Graded BlockCand where
+  gr p := p.1.1 * p.1.2.1.natDegree
+  closed j := ∃ p : BlockCand, p.1.1 * p.1.2.1.natDegree = j ∧ ∃ u, u ≠ 0 ∧ IsBlockHist p u
+  freeOver p j := ∃ B : Fin (2 * j + 1) → (Fin p.1.1 → ℝ → ℝ), LinearIndependent ℝ B ∧
+    ∀ i, IsBlockHist p (B i)
+  factor j k _ hjk p hp := by
+    obtain ⟨B, hB, hsol⟩ := block_history_dim hODE p
+    have hle : 2 * j + 1 ≤ 2 * (p.1.1 * p.1.2.1.natDegree) := by
+      have h' : p.1.1 * p.1.2.1.natDegree = k := hp
+      omega
+    exact ⟨fun i => B (Fin.castLE hle i), hB.comp _ (Fin.castLE_injective hle), fun i => hsol _⟩
+
+/-- **Level `j` of the block grading is closed exactly when `j ≥ 1`.** -/
+theorem block_closed_iff (hODE : Cited.ConstantCoefficientDimension) (j : ℕ) :
+    (blockGrading hODE).closed j ↔ 1 ≤ j := by
+  constructor
+  · rintro ⟨p, hdeg, u, hu, hh⟩
+    by_contra hj
+    have hk : p.1.2.1.natDegree = 0 := by
+      have : p.1.1 * p.1.2.1.natDegree = 0 := by omega
+      rcases Nat.mul_eq_zero.mp this with h | h
+      · exact absurd h p.2.ne'
+      · exact h
+    apply hu
+    funext i
+    obtain ⟨B, -, hsol⟩ := history_dim hODE p.1.2.1 p.1.2.2
+    have hmem := (hsol (u i)).mp (hh i)
+    have hempty : Set.range B = ∅ := by
+      rw [Set.range_eq_empty_iff, hk]; exact Fin.isEmpty'
+    rw [hempty, Submodule.span_empty, Submodule.mem_bot] at hmem
+    exact hmem
+  · intro hj
+    obtain ⟨Φ, hΦ, u, hu, hh⟩ := (gen_closed_iff hODE j).mpr hj
+    refine ⟨⟨(1, Φ), one_pos⟩, by simpa using hΦ, fun _ => u, fun h => hu (congrFun h 0),
+      fun _ => hh⟩
+
+/-- **Theorem «Minimal spectral closure», on blocks.** A primitive unmarked completely reduced block
+has pole content one: one irreducible summand, carrying one simple pole. -/
+theorem block_minimal_closure (hODE : Cited.ConstantCoefficientDimension) {p : BlockCand}
+    (hp : (blockGrading hODE).PrimitiveUnmarked p) : p.1.1 = 1 ∧ p.1.2.1.natDegree = 1 := by
+  classical
+  have hne : ∃ j, 0 < j ∧ (blockGrading hODE).closed j :=
+    ⟨1, one_pos, (block_closed_iff hODE 1).mpr le_rfl⟩
+  have h := first_closed_level (blockGrading hODE) hne hp
+  have h1 : Nat.find (p := fun j => 0 < j ∧ (blockGrading hODE).closed j) hne = 1 := by
+    apply le_antisymm
+    · exact Nat.find_min' _ ⟨one_pos, (block_closed_iff hODE 1).mpr le_rfl⟩
+    · exact (Nat.find_spec (p := fun j => 0 < j ∧ (blockGrading hODE).closed j) hne).1
+  have hgr : p.1.1 * p.1.2.1.natDegree = 1 := h.trans h1
+  exact ⟨Nat.eq_one_of_mul_eq_one_right hgr, Nat.eq_one_of_mul_eq_one_left hgr⟩
+
+/-- The simple pole `z`, the normalized symbol of a one-pole block. -/
+noncomputable def simplePole : Sym := ⟨X, X_ne_zero⟩
+
 end QEG.PaperI.PoleContent

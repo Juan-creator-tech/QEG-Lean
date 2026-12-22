@@ -3922,3 +3922,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.UnmarkedSection.globalFlatChart
 #print axioms QEG.PaperI.UnmarkedSection.toFlatRealization
 #print axioms QEG.PaperI.paperI_master_sections
+#print axioms QEG.PaperI.PoleContent.block_minimal_closure
+#print axioms QEG.PaperI.PrimitiveRealization.indefinite_complete_reduction
+#print axioms QEG.PaperI.PrimitiveRealization.ModeData.σ_AB
