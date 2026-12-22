@@ -136,4 +136,42 @@ theorem flat_eq_iff (e e' : V) (he : ‖e‖ = 1) (he' : ‖e'‖ = 1) :
     · rfl
     · ext x y; simp [flat_apply, inner_neg_left]
 
+/-- The flattened form of the minority line of a Lorentzian value (well defined up to the sign of
+the line by `flat_eq_iff`, any unit vector of the line gives the same form). -/
+noncomputable def flatOf (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) : V →ₗ[ℝ] V →ₗ[ℝ] ℝ := by
+  classical
+  exact if h : ∃ e : V, ‖e‖ = 1 ∧ InFibre G e then flat h.choose else G
+
+theorem flatOf_eq (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ x y, G x y = G y x) (e : V) (he : ‖e‖ = 1)
+    (hG : InFibre G e) : flatOf G = flat e := by
+  have h : ∃ e : V, ‖e‖ = 1 ∧ InFibre G e := ⟨e, he, hG⟩
+  simp only [flatOf, dif_pos h]
+  obtain ⟨he', hG'⟩ := h.choose_spec
+  obtain ⟨α, hα⟩ := minority_line_unique G hsymm e h.choose hG hG'
+  have hα2 : |α| = 1 := by
+    have := congrArg norm hα
+    rw [norm_smul, he, he', Real.norm_eq_abs, mul_one] at this
+    exact this.symm
+  rcases abs_eq zero_le_one |>.mp hα2 with h1 | h1
+  · rw [hα, h1, one_smul]
+  · rw [hα, h1, neg_one_smul]; exact ((flat_eq_iff e (-e) he (by rw [norm_neg]; exact he)).mpr
+      (Or.inr rfl)).symm
+
+/-- **The deformation retraction, pointwise** (Supplement Proposition «Integer homotopy class»):
+`H(G, t) = (1 − t)G + t·flat(G)` stays Lorentzian with the same minority line for `t ∈ [0, 1]`,
+starts at `G`, ends at the flattened form, and fixes the flattened forms. The continuity of
+`G ↦ flat(G)` is the continuity of the eigenprojection of a simple eigenvalue (Kato,
+*Perturbation Theory for Linear Operators*, Thm. II.5.1), standard. -/
+theorem deformation_retraction (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ x y, G x y = G y x) (e : V)
+    (he : ‖e‖ = 1) (hG : InFibre G e) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    InFibre ((1 - t) • G + t • flatOf G) e ∧ (1 - (0 : ℝ)) • G + (0 : ℝ) • flatOf G = G ∧
+      (1 - (1 : ℝ)) • G + (1 : ℝ) • flatOf G = flat e ∧
+      (1 - t) • flat e + t • flatOf (flat e) = flat e := by
+  have hf := flatOf_eq G hsymm e he hG
+  have hsymmf : ∀ x y, flat e x y = flat e y x := fun x y => by
+    rw [flat_apply, flat_apply, real_inner_comm x y]; ring
+  have hff := flatOf_eq (flat e) hsymmf e he (flat_inFibre e he)
+  refine ⟨?_, by simp, by rw [hf]; simp, by rw [hff, ← add_smul]; simp⟩
+  rw [hf]; exact retraction_in_fibre G e he hG t ht0 ht1
+
 end QEG.PaperI.Sectors

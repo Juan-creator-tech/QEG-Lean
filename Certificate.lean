@@ -3903,3 +3903,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.refinement_dilation_metric
 #print axioms QEG.PaperI.omega_dilation
 #print axioms QEG.PaperI.gram_dilation
+#print axioms QEG.PaperI.Sectors.flatOf_eq
+#print axioms QEG.PaperI.Sectors.deformation_retraction
