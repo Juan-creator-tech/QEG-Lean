@@ -3904,3 +3904,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.gram_dilation
 #print axioms QEG.PaperI.Sectors.flatOf_eq
 #print axioms QEG.PaperI.Sectors.deformation_retraction
+#print axioms QEG.PaperI.modal_action_dilation
+#print axioms QEG.PaperI.boost_naturality
+#print axioms QEG.PaperI.amplitude_factor
+#print axioms QEG.PaperI.rank_one_active_scaling

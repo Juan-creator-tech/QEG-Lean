@@ -176,28 +176,73 @@ theorem modal_degree_table (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J �
   obtain ⟨h1, h2, h3⟩ := modal_degree_equations m K J hm hK hJ pm pK pJ (D - 2) hhom
   exact modal_degrees D pm pK pJ h1 h2 h3
 
+/-- **The degree table is realized**: with `p_m = 1`, `p_K = −1`, `p_J = 0` the modal action of the
+dilated mode is `λ²` times the action (degree two of the action, `D = 4`). -/
+theorem modal_action_dilation (m K J : ℝ) {q : ℝ → ℝ} (hq : Differentiable ℝ q) {lam : ℝ}
+    (hl : 0 < lam) :
+    modalAction (lam ^ (1 : ℤ) * m) (lam ^ (-1 : ℤ) * K) (lam ^ (0 : ℤ) * J) (dil lam q) =
+      lam ^ ((4 : ℤ) - 2) * modalAction m K J q := by
+  simp only [modalAction, kinetic_scaling hq hl, potential_scaling q hl, source_scaling q hl]
+  simp only [zpow_one, zpow_neg, zpow_zero, show ((4 : ℤ) - 2) = 2 by norm_num, zpow_ofNat]
+  field_simp
+
+/-- The boost of rapidity `η` on the `(t, x)` plane. -/
+noncomputable def boost2 (η : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![Real.cosh η, Real.sinh η; Real.sinh η, Real.cosh η]
+
+/-- **Naturality under the unmarked boosts forces equal temporal and spatial factors.** -/
+theorem boost_naturality (lt ls : ℝ)
+    (hnat : ∀ η, Matrix.diagonal ![lt, ls] * boost2 η = boost2 η * Matrix.diagonal ![lt, ls]) :
+    lt = ls := by
+  have h := congrFun (congrFun (hnat 1) 0) 1
+  simp only [boost2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply] at h
+  simp at h
+  have hs : Real.sinh 1 ≠ 0 := by
+    rw [Ne, Real.sinh_eq_zero]; norm_num
+  have : (lt - ls) * Real.sinh 1 = 0 := by linarith
+  exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hs)
+
+/-- **An independent amplitude scaling is not a dilation of the complete comparison.** If the active
+map scales the background by `a` and the perturbation by `b`, and is a dilation of the complete
+comparison `Ḡ + h` (one factor `μ` for all `h`), then `a = b = μ`. -/
+theorem amplitude_factor {W : Type*} [AddCommGroup W] [Module ℝ W] (Gbar : W) (hG : Gbar ≠ 0)
+    (a b μ : ℝ) (hdil : ∀ h : W, a • Gbar + b • h = μ • (Gbar + h)) : a = μ ∧ b = μ := by
+  have h0 := hdil 0
+  simp only [smul_zero, add_zero] at h0
+  have ha : a = μ := by
+    by_contra hne
+    apply hG
+    have : (a - μ) • Gbar = 0 := by rw [sub_smul, h0, sub_self]
+    exact (smul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hne)
+  have h1 := hdil Gbar
+  rw [h0, smul_add] at h1
+  have hb : (b - μ) • Gbar = 0 := by rw [sub_smul]; exact sub_eq_zero.mpr (add_left_cancel h1)
+  exact ⟨ha, by
+    by_contra hne
+    exact hG ((smul_eq_zero.mp hb).resolve_left (sub_ne_zero.mpr hne))⟩
+
 /-- **Theorem «Rank-one active scaling of the primitive carrier law».** An active dilation of states
 has a temporal and a spatial factor and possibly an amplitude factor. Naturality under the unmarked
-boosts forces the temporal and spatial factors to coincide (`boost_rescaling`); an amplitude
-factor that is a dilation of the complete comparison `Ḡ + h` is trivial (`amplitude_not_dilation`).
-The group of active dilations is `{σ_λ}`; with the degree table at `D = 4` the weights are
-`p_q = p_t = p_m = 1`, `p_S = 2`, and the laboratory projection is `π(L) = π(T) = π(M) = 1`. -/
+boosts forces the temporal and spatial factors to coincide (`boost_naturality`); an amplitude factor
+that, together with the background factor, is a dilation of the complete comparison `Ḡ + h` is not
+independent (`amplitude_factor`). The group of active dilations is `{σ_λ}`. The degree table at
+`D = 4` is realized (`modal_action_dilation`) and unique (`modal_degree_table`): `p_m = 1`, and the
+laboratory projection is `π(L) = π(T) = π(M) = 1`, with kernel spanned by `LT⁻¹` and `LM⁻¹`
+(`piQEG_kernel_span`). -/
 theorem rank_one_active_scaling (lt ls : ℝ)
-    (hboost : Matrix.diagonal ![lt, ls] * !![0, 1; 1, 0] = !![0, 1; 1, 0] * Matrix.diagonal ![lt, ls])
-    {W : Type*} [AddCommGroup W] [Module ℝ W] (Gbar : W) (hG : Gbar ≠ 0) (s μ : ℝ)
-    (hamp : ∀ v : W, Gbar + s • v = μ • (Gbar + v))
+    (hnat : ∀ η, Matrix.diagonal ![lt, ls] * boost2 η = boost2 η * Matrix.diagonal ![lt, ls])
+    {W : Type*} [AddCommGroup W] [Module ℝ W] (Gbar : W) (hG : Gbar ≠ 0) (a b μ : ℝ)
+    (hdil : ∀ h : W, a • Gbar + b • h = μ • (Gbar + h))
     (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J ≠ 0) (pm pK pJ : ℤ)
     (hhom : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
       ∀ lam : ℝ, 0 < lam →
         modalAction (lam ^ pm * m) (lam ^ pK * K) (lam ^ pJ * J) (dil lam q) =
           lam ^ ((4 : ℤ) - 2) * modalAction m K J q) :
-    lt = ls ∧ s = 1 ∧ μ = 1 ∧ pm = 1 ∧
-      ∀ a b c : ℤ, a * 1 + b * 1 + c * pm = a + b + c := by
-  have h1 := (boost_rescaling lt ls).mp hboost
-  obtain ⟨hs, hμ⟩ := amplitude_not_dilation Gbar s μ hamp hG
-  obtain ⟨hpm, -, -, -⟩ := modal_degree_table m K J hm hK hJ 4 pm pK pJ hhom
-  have hpm1 : pm = 1 := by omega
-  exact ⟨h1, hs, hμ, hpm1, fun a b c => by rw [hpm1]; ring⟩
+    lt = ls ∧ a = b ∧ pm = 1 ∧ pK = -1 ∧ pJ = 0 := by
+  have h1 := boost_naturality lt ls hnat
+  obtain ⟨ha, hb⟩ := amplitude_factor Gbar hG a b μ hdil
+  obtain ⟨hpm, hpK, hpJ, -⟩ := modal_degree_table m K J hm hK hJ 4 pm pK pJ hhom
+  exact ⟨h1, by rw [ha, hb], by omega, by omega, by omega⟩
 
 /-- **The kernel of `π_QEG`** (Theorem «Rank-one active scaling»): the laboratory dimensions
 `L^a T^b M^c` of degree zero, `a + b + c = 0`, are exactly the integer combinations of a velocity
