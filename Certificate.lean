@@ -4000,3 +4000,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.HistoryRealization.newton_hooke_oriented
 #print axioms QEG.PaperI.leaf_descent_lie
 #print axioms QEG.PaperI.HistoryRealization.action_metric_mode
+#print axioms QEG.PaperI.PoleContent.dressed_grade

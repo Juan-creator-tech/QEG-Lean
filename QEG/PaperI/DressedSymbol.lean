@@ -34,4 +34,42 @@ theorem dressed_minimal_closure (hODE : Cited.ConstantCoefficientDimension) {P :
   rw [dressed_zeros P.1 U hU z, IsRoot.def, hPe]
   simp [ha, sub_eq_zero]
 
+theorem eval_analyticAt (P : ℝ[X]) (z : ℝ) : AnalyticAt ℝ (fun x => P.eval x) z := by
+  have := (analyticAt_id (𝕜 := ℝ) (z := z)).aeval_polynomial P
+  simpa [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map] using this
+
+/-- **The multiplicity of a zero of a polynomial symbol is its analytic order.** -/
+theorem poly_order (P : ℝ[X]) (hP : P ≠ 0) (z : ℝ) :
+    analyticOrderAt (fun x => P.eval x) z = (P.rootMultiplicity z : ℕ∞) := by
+  obtain ⟨Q, hPQ, hQ⟩ := P.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hP z
+  have hQz : Q.eval z ≠ 0 := by
+    intro h; apply hQ; exact dvd_iff_isRoot.mpr h
+  rw [(eval_analyticAt P z).analyticOrderAt_eq_natCast]
+  refine ⟨fun x => Q.eval x, eval_analyticAt Q z, hQz, Filter.Eventually.of_forall fun x => ?_⟩
+  conv_lhs => rw [hPQ]
+  simp [smul_eq_mul]
+
+/-- **Proposition «The two canonical gradings», (ii), on analytic germs.** For a dressed symbol
+`P·U` with `U` an analytic unit (analytic and nowhere zero), the multiplicity of every zero is that
+of `P`; for a level-`n` candidate `∏_{j=1}^n (z − z_j) U(z)` the total multiplicity of its zeros is
+`n`, so its spectral grade is `n`. -/
+theorem dressed_grade (zs : Multiset ℝ) (U : ℝ → ℝ) (hUa : ∀ z, AnalyticAt ℝ U z)
+    (hU : ∀ z, U z ≠ 0) :
+    (∀ z, analyticOrderAt (fun x => (zs.map fun a => X - C a).prod.eval x * U x) z =
+      ((zs.map fun a => X - C a).prod.rootMultiplicity z : ℕ∞)) ∧
+    ∑ z ∈ zs.toFinset, (zs.map fun a => X - C a).prod.rootMultiplicity z = Multiset.card zs := by
+  set P := (zs.map fun a => X - C a).prod
+  have hP : P ≠ 0 := by
+    simp only [P]
+    exact (Polynomial.monic_multiset_prod_of_monic _ _ fun a _ => monic_X_sub_C a).ne_zero
+  refine ⟨fun z => ?_, ?_⟩
+  · have h := QEG.PaperI.spectral_grade_unit (eval_analyticAt P z) (hUa z) (hU z)
+    rw [← poly_order P hP z]
+    exact h
+  · have hroots : P.roots = zs := Polynomial.roots_multiset_prod_X_sub_C zs
+    calc ∑ z ∈ zs.toFinset, P.rootMultiplicity z = ∑ z ∈ zs.toFinset, zs.count z := by
+          refine Finset.sum_congr rfl fun z _ => ?_
+          rw [← Polynomial.count_roots, hroots]
+      _ = Multiset.card zs := Multiset.toFinset_sum_count_eq zs
+
 end QEG.PaperI.PoleContent
