@@ -3574,7 +3574,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Sectors.fibre_convex
 #print axioms QEG.PaperI.Sectors.eigen_of_fibre
 #print axioms QEG.PaperI.Sectors.minority_line_unique
-#print axioms QEG.PaperI.Witness.grade_two
 #print axioms QEG.PaperI.Witness.witness_quadratic
 -- Paper I (current version), second round: naturality, realizations, symbols
 #print axioms QEG.PaperI.Symbol.fourier_dir_deriv
@@ -3997,7 +3996,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.HistoryRealization.action_metric_mode
 #print axioms QEG.PaperI.PoleContent.dressed_grade
 #print axioms QEG.PaperI.Modal.modal_block_diagonal
-#print axioms QEG.PaperI.UnmarkedSection.selected
 #print axioms QEG.PaperI.UnmarkedSection.riemann_zero
 #print axioms QEG.PaperI.PrimitiveRealization.stagedBlock_iff
 #print axioms QEG.PaperI.Radical.physical_quotient_dim
@@ -4017,11 +4015,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Witness.model
 #print axioms QEG.PaperI.val_same
 #print axioms QEG.PaperI.val_scaled
-#print axioms QEG.PaperI.pair_response_base
 #print axioms QEG.PaperI.response_dilation
-#print axioms QEG.PaperI.CarrierModel.F_grade
 #print axioms QEG.PaperI.UnmarkedSection.congr_of_same
-#print axioms QEG.PaperI.UnmarkedSection.congr_of_scaled
 #print axioms QEG.PaperI.UnmarkedSection.unmarked_points
 #print axioms QEG.PaperI.flat_frames_single
 #print axioms QEG.PaperI.plane_single
+#print axioms QEG.PaperI.number_dilated
+#print axioms QEG.PaperI.UnmarkedSection.riemann_zero

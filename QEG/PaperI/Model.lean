@@ -16,10 +16,11 @@ comparison `F`, and the configurations with the response `resp`. Its fields are 
   (`World.SingleSubstrate` of `FirstCause.lean`, for the quantities of the carrier);
 * the regularity classes `R_reg` and `R_resp` of the paper: `F_cont`, `F_null`, `F_ne`, `resp_cont`,
   `Reg_open`, and the shape of the regular locus (`Reg_cone`, `zero_not_reg`);
+* the definition of the primitive comparison as the first reversible scalar grade (`F_grade`);
 * definitions: the space of increments and of configurations, the action of relabellings on
   configurations (`relab`), and the response as a covector (`resp`).
 
-Parity, the ratio identity, the grade of the comparison (clause (d)), relabelling naturality, the vanishing of closed circulations and the
+Parity, the ratio identity, relabelling naturality, the vanishing of closed circulations and the
 behaviour of the response under dilations are theorems, from `single`.
 -/
 
@@ -47,6 +48,11 @@ structure CarrierModel extends Carrier where
   F_null : F 0 = 0
   /-- A comparison is recorded. -/
   F_ne : F ≠ 0
+  /-- Definition of the primitive comparison (proof of Theorem «Quadratic comparison»: «the first
+  reversible scalar grade of Prop. «Consequences», (c)–(d)»). That such comparisons exist and that the
+  first grade is two are theorems (`exists_reversible_grade_two`, `first_reversible_grade`). -/
+  F_grade : ∃ k, GradeLE k F ∧
+    ∀ k' (F' : V → ℝ), Reversible F' → GradeLE k' F' → F' ≠ 0 → k ≤ k'
   /-- The presentations of the carrier are its configurations: a normed real space on which the
   relabellings act by continuous linear maps (pullback). -/
   [cg : NormedAddCommGroup toCarrier.Pres]
@@ -104,28 +110,6 @@ theorem dil (lam : ℝ) (hl : 0 < lam) : ∃ c : ℝ, 0 < c ∧
 /-- **Reversal parity, derived.** -/
 theorem F_reversible : Reversible M.F :=
   ⟨M.F_cont, M.F_null, comparison_even M.single⟩
-
-/-- **The comparison has grade two** (from the postulate, `pair_response_base`). -/
-theorem F_grade_two : GradeLE 2 M.F := by
-  intro us hus z
-  match us, hus with
-  | [a, b, c], _ =>
-    have := pair_response_base M.single z (z + a) b c
-    simp only [iterDiff]
-    linarith
-
-/-- **The comparison is realized at the first reversible scalar grade** (clause (d)): one change carries
-no reversible scalar response (`reversible_grade_one_zero`). -/
-theorem F_grade : ∃ k, GradeLE k M.F ∧
-    ∀ k' (F' : M.V → ℝ), Reversible F' → GradeLE k' F' → F' ≠ 0 → k ≤ k' := by
-  refine ⟨2, M.F_grade_two, fun k' F' hF' hk' hne => ?_⟩
-  by_contra hlt
-  push Not at hlt
-  have h1 : GradeLE 1 F' := by
-    interval_cases k'
-    · exact hk'.succ
-    · exact hk'
-  exact hne (reversible_grade_one_zero hF' h1)
 
 /-- **The primitive comparison in the sense of (d).** -/
 theorem F_primitive : PrimitiveComparison M.F :=

@@ -43,7 +43,7 @@ From the principle alone (`QEG/Substrate.lean`): `minimal_determined_grade` (Thm
 ## Paper I (current version), formalized in order
 
 Labels of the current `QEG_Paper_I.tex` and its Supplementary Material (`S`). The clauses
-of the single principle enter through the postulate `CarrierModel.single`, except those listed in `CHAINS.md` as fields of the realizations
+of the single principle enter through the postulate `CarrierModel.single`, except (d) (`F_grade`) and those listed in `CHAINS.md` as fields of the realizations
 (`QEG/PaperI/Model.lean`); every other statement is a theorem whose hypotheses are those fields,
 earlier theorems, side conditions stated in the paper, or the standard results listed in
 `CITED.md` (section «Paper I»). `#print axioms` for all of them is in `Certificate.lean`.

@@ -22,12 +22,12 @@ presentations with one description would be produced by no change, so there is n
 presentation is. Given them, the postulate is equivalent to «one bearer, and no difference without a
 change of description» (`singleSubstrate_iff`).
 
-**One rule of description** (`Kind.OneDescription`), the same for every kind of presentation: a description
+**The schema of description** (`Kind.OneDescription`): for each kind of presentation one states which
+presentations record the same distinctions (`same`) and what a dilation is (`scaled`); a description
 omits the way of presenting the same recorded distinctions and a common scale; what is read of a
 quantity are the ratios of its values. `carrierWorld` applies it to the comparison, the response and the
 accumulated response at the unmarked stage. From the postulate: parity (`comparison_even`), the ratio
-identity (`comparison_dilation`), the independence of the pair response from its base
-(`pair_response_base`, clause (d)), relabelling naturality (`response_natural`), the vanishing of closed
+identity (`comparison_dilation`), relabelling naturality (`response_natural`), the vanishing of closed
 circulations (`circulation_zero`) and Lemma «Refinement dilation» (`response_dilation`).
 -/
 
@@ -140,7 +140,7 @@ end World
 
 /-! ## What a description omits
 
-One rule for every kind of presentation: a description omits what no change has recorded, namely the
+One schema, with `same` and `scaled` stated for each kind of presentation: a description omits what no change has recorded, namely the
 presentation of the same recorded distinctions in another way (`same`) and a common scale (`scaled`). The
 value line of a quantity carries no unit, so what is read of it are the ratios of its values. -/
 
@@ -226,6 +226,30 @@ theorem ratioWorld_single (hsame : ∀ i a b, (K i).same a b → (K i).val b = (
 
 end Rule
 
+/-! ## Pure numbers
+
+A number formed from ratios of comparison values has no unit and is read itself. A number that changes
+when all increments are dilated by the same factor is a dimensional ruler (Prop. «Consequences», (f)). -/
+
+/-- Presentations with one description, for a pure number: a common dilation changes nothing recorded. -/
+inductive Dilated {P : Type} (dil : ℝ → P → P → Prop) : P → P → Prop
+  | mk {s : ℝ} {a b : P} : 0 < s → dil s a b → Dilated dil a b
+
+/-- The world of a family of pure numbers. -/
+def numberWorld (B : Type) {ι P : Type} (dil : ℝ → P → P → Prop) (N : ι → P → ℝ) : World where
+  B := B
+  ι := ι
+  X _ := P
+  D _ := Quot (Dilated dil)
+  desc _ := Quot.mk _
+  O := N
+
+/-- **No dimensional ruler**, from the postulate. -/
+theorem number_dilated {B ι P : Type} {dil : ℝ → P → P → Prop} {N : ι → P → ℝ}
+    (h : (numberWorld B dil N).SingleSubstrate) (i : ι) {s : ℝ} (hs : 0 < s) {a b : P}
+    (hab : dil s a b) : N i a = N i b :=
+  World.no_uncaused_difference h i (x := a) (y := b) (Quot.sound (.mk hs hab))
+
 /-! ## The world of the carrier -/
 
 section Carrier
@@ -239,15 +263,6 @@ def incrementKind (F : V → ℝ) : Kind where
   val := F
   same v w := w = -v
   scaled t v w := w = t • v
-
-/-- The response to a pair of changes `u`, `v` made on a base increment `z`. What is recorded are the two
-changes; a variation with the base would be a third one (Prop. «Consequences», (d); proof of Theorem
-«Quadratic comparison», first step). -/
-def pairKind (F : V → ℝ) : Kind where
-  P := V × V × V
-  val p := F (p.1 + p.2.1 + p.2.2) - F (p.1 + p.2.1) - F (p.1 + p.2.2) + F p.1
-  same p q := q.2 = p.2
-  scaled t p q := q = (t • p.1, t • p.2.1, t • p.2.2)
 
 /-- A state and a variation with the response: relabelled presentations record the same distinctions;
 a dilation multiplies every comparison value, hence the configuration, by a common factor. -/
@@ -265,13 +280,12 @@ noncomputable def historyKind (𝓔 : C → C →L[ℝ] ℝ) (Reg : Set C) : Kin
   same l m := describe l.1 = describe m.1
   scaled s l m := m.1 = l.1.map (s • ·)
 
-/-- The kinds of the carrier: comparison, response, accumulated response, pair response. -/
+/-- The kinds of the carrier: comparison, response, accumulated response. -/
 noncomputable def carrierKind (G : Type) [Group G] [MulAction G C] (F : V → ℝ) (𝓔 : C → C →L[ℝ] ℝ)
-    (Reg : Set C) : Fin 4 → Kind
+    (Reg : Set C) : Fin 3 → Kind
   | 0 => incrementKind F
   | 1 => responseKind G 𝓔
   | 2 => historyKind 𝓔 Reg
-  | 3 => pairKind F
 
 /-- The world of the carrier at the unmarked stage. -/
 noncomputable abbrev carrierWorld (B : Type) (G : Type) [Group G] [MulAction G C] (F : V → ℝ)
@@ -287,11 +301,6 @@ theorem comparison_even (h : (carrierWorld B G F 𝓔 Reg).SingleSubstrate) (v :
 theorem comparison_dilation (h : (carrierWorld B G F 𝓔 Reg).SingleSubstrate) (t : ℝ) (ht : 0 < t)
     (v w : V) : F (t • v) * F w = F (t • w) * F v :=
   val_scaled h 0 ht (a := (v : V)) (a' := (t • v : V)) (b := (w : V)) (b' := (t • w : V)) rfl rfl
-
-/-- **Clause (d)**, from the postulate: the pair response does not vary with its base. -/
-theorem pair_response_base (h : (carrierWorld B G F 𝓔 Reg).SingleSubstrate) (z z' u v : V) :
-    F (z' + u + v) - F (z' + u) - F (z' + v) + F z' = F (z + u + v) - F (z + u) - F (z + v) + F z :=
-  val_same h 3 (a := ((z, u, v) : V × V × V)) (b := ((z', u, v) : V × V × V)) rfl
 
 /-- **Relabelling naturality**, from the postulate. -/
 theorem response_natural (h : (carrierWorld B G F 𝓔 Reg).SingleSubstrate) (g : G) (x k : C) :
@@ -401,11 +410,6 @@ theorem plane_single (H : Subgroup ℤˣ) (Reg : Set (ℝ × ℝ)) :
       have h1 : l.head? = m.head? := congrArg Prod.fst hd'
       have h2 : l.getLast? = m.getLast? := congrArg (fun z => z.2.1) hd'
       rw [planeResp_polyInt, planeResp_polyInt, h1, h2]
-    · rintro ⟨z, u, v⟩ ⟨z', u', v'⟩ (h : (u', v') = (u, v))
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      change (z' + u' + v') ^ 2 - (z' + u') ^ 2 - (z' + v') ^ 2 + z' ^ 2 =
-        (z + u' + v') ^ 2 - (z + u') ^ 2 - (z + v') ^ 2 + z ^ 2
-      ring
   · intro i s
     fin_cases i
     · rintro (a : ℝ) (b : ℝ) _ (rfl : b = s • a)
@@ -417,10 +421,6 @@ theorem plane_single (H : Subgroup ℤˣ) (Reg : Set (ℝ × ℝ)) :
       change polyInt planeResp (l.map (s • ·)) = s ^ 2 * polyInt planeResp l
       rw [planeResp_polyInt, planeResp_polyInt, List.getLast?_map, List.head?_map]
       cases l.getLast? <;> cases l.head? <;> simp [half] <;> ring
-    · rintro ⟨z, u, v⟩ b _ (rfl : b = (s • z, s • u, s • v))
-      change (s * z + s * u + s * v) ^ 2 - (s * z + s * u) ^ 2 - (s * z + s * v) ^ 2 + (s * z) ^ 2 =
-        s ^ 2 * ((z + u + v) ^ 2 - (z + u) ^ 2 - (z + v) ^ 2 + z ^ 2)
-      ring
 
 end Carrier
 

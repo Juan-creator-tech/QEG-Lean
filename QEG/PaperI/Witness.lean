@@ -26,6 +26,11 @@ abbrev carrier : Carrier where
   actD := { smul := fun _ d => d, one_smul := fun _ => rfl, mul_smul := fun _ _ _ => rfl }
   chg := fun _ => ()
 
+theorem grade_two : GradeLE 2 (fun v : ℝ => v ^ 2) := by
+  intro us hus z
+  match us, hus with
+  | [a, b, c], _ => simp only [iterDiff]; ring
+
 /-- The relabelling `x ↦ ±x` of the configurations. -/
 noncomputable def relab : ℤˣ →* (ℝ × ℝ →L[ℝ] ℝ × ℝ) where
   toFun e := ((e : ℤ) : ℝ) • ContinuousLinearMap.id ℝ (ℝ × ℝ)
@@ -48,6 +53,14 @@ noncomputable def model : CarrierModel where
   F_null := by simp
   F_ne := by
     intro h; have := congrFun h 1; norm_num at this
+  F_grade := ⟨2, grade_two, fun k' F' hF' hk' hne => by
+    by_contra hlt
+    push Not at hlt
+    have h1 : GradeLE 1 F' := by
+      interval_cases k'
+      · exact hk'.succ
+      · exact hk'
+    exact hne (reversible_grade_one_zero hF' h1)⟩
   cg := (inferInstance : NormedAddCommGroup (ℝ × ℝ))
   cs := (inferInstance : NormedSpace ℝ (ℝ × ℝ))
   relab := relab

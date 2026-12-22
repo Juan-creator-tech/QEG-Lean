@@ -350,9 +350,10 @@ helicity rotation `!![0, −β; β, 0]`, `β² = ω²` (`helicity_generator`), a
 The postulate is `World.SingleSubstrate` (`QEG/PaperI/FirstCause.lean`): exactly one thing is prior to every
 other, where the things are the substrate and the differences between presentations, and a change
 produces a difference exactly when it makes two descriptions distinct. `CarrierModel.single` is this
-postulate for the quantities of the carrier (`carrierWorld`) and is its only physical condition.
+postulate for the quantities of the carrier (`carrierWorld`) and is its physical condition, together with the definition `F_grade`.
 
-There is one rule of description for every kind of presentation (`Kind.OneDescription`): a description omits
+Descriptions follow one schema (`Kind.OneDescription`), with the relations `same` and `scaled` stated for each
+kind of presentation: a description omits
 the way of presenting the same recorded distinctions and a common scale, and what is read of a quantity
 are the ratios of its values.
 
@@ -361,19 +362,20 @@ are the ratios of its values.
 | postulate | `World.bearer_unique`, `World.uncaused_eq`, `World.no_uncaused_difference` | Prop. l. 430 (a) |
 | these and the rule | `val_same`, `val_scaled` | Prop. l. 430 (b), (f) |
 | `val_same`, `val_scaled` | `comparison_even`, `comparison_dilation`, `comparison_character` (the last with `R_reg`) | Lemma l. 1044 |
-| `val_same` | `pair_response_base`, `CarrierModel.F_grade_two`, `CarrierModel.F_grade` | Prop. l. 430 (d) |
-| `F_grade`, `comparison_character`, `R_reg` | `CarrierModel.quadratic_comparison` | Theorem l. 1225 |
+| definition of the primitive comparison (`CarrierModel.F_grade`, a field) | `primitive_comparison_grade_two` | Prop. l. 430 (d): **not derived from the postulate** |
+| `F_grade`, `comparison_even`, `R_reg` | `CarrierModel.quadratic_comparison` | Theorem l. 1225 |
 | `val_same` | `response_natural`, `CarrierModel.resp_natural` | Lemma l. 1640 (ii) |
 | `val_same` | `circulation_zero`, `CarrierModel.circ_zero` | Theorem l. 1742 |
 | `val_scaled` | `response_dilation`, `CarrierModel.dil` | Lemma l. 2224 |
-| `val_same`, `val_scaled` on the frames of the state | `UnmarkedSection.unmarked_frames`, `unmarked_points`, `selected` | Corollary l. 2254 |
-| the previous line, cited curvature naturality and Sylvester | `UnmarkedSection.riemann_zero` | Corollary l. 2254 |
+| `UnmarkedSection.single_frames`, a further condition | `unmarked_frames`, `unmarked_points` (with Sylvester, cited) | markedness, Corollary l. 2254 |
+| `UnmarkedSection.single_curvature`, a further condition | `UnmarkedSection.riemann_zero` | Corollary l. 2254 |
 
 What this rests on besides the postulate are definitions: the kinds of presentations, and which of them
 record the same distinctions. With them the postulate is equivalent to «one bearer, and no difference
 without a change of description» (`singleSubstrate_iff`). A response with circulation violates it
 (`rot_not_single`); a model with nonzero comparison and response (`plane_single`, `Witness.model`) and the
-flat state (`flat_frames_single`) satisfy it. The propositional fields of the structures of Paper I are
+flat state (`flat_frames_single`) satisfy the corresponding conditions. `single_frames` and `single_curvature` are the postulate assumed
+also for the frames of the state; they are not consequences of `CarrierModel.single`. The propositional fields of the structures of Paper I are
 listed by `scripts/list-data-fields.lean`.
 
 ## Clauses of the principle that enter as fields of the realization
