@@ -66,6 +66,60 @@ theorem quotient_nondegenerate (B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ) :
   show B v = 0
   exact LinearMap.ext hv
 
+/-- **Theorem «Complete comparison and exhaustion», the complete data.** The values of the comparison
+on all linear combinations of a family determine, and are determined by, its Gram matrix
+`Γ_{ij} = B(v_i, v_j)`: the complete data of a family (its relations and the comparison on its span)
+are its relations and its Gram matrix. -/
+theorem complete_data_iff_gram (B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ) (hBs : ∀ u v, B u v = B v u)
+    (hB : ∀ v, M.F v = B v v) {r : ℕ} (u w : Fin r → M.V) :
+    (∀ c : Fin r → ℝ, M.F (∑ i, c i • u i) = M.F (∑ i, c i • w i)) ↔
+      ∀ i j, B (u i) (u j) = B (w i) (w j) := by
+  have hexp : ∀ (v : Fin r → M.V) (c : Fin r → ℝ),
+      M.F (∑ i, c i • v i) = ∑ i, ∑ j, c i * c j * B (v i) (v j) := by
+    intro v c
+    rw [hB]
+    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  constructor
+  · intro h i j
+    classical
+    have hsum : ∀ (v : Fin r → M.V) (k : Fin r), ∑ l, (Pi.single k (1 : ℝ) : Fin r → ℝ) l • v l = v k := by
+      intro v k
+      simp [Pi.single_apply, ite_smul]
+    have hdiag : ∀ k, B (u k) (u k) = B (w k) (w k) := by
+      intro k
+      have := h (Pi.single k 1)
+      rw [hsum, hsum, hB, hB] at this
+      exact this
+    have hsum2 : ∀ (v : Fin r → M.V),
+        ∑ l, (((Pi.single i (1 : ℝ) : Fin r → ℝ) + (Pi.single j (1 : ℝ) : Fin r → ℝ)) l) • v l = v i + v j := by
+      intro v
+      simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib, hsum]
+    have := h ((Pi.single i (1 : ℝ) : Fin r → ℝ) + (Pi.single j (1 : ℝ) : Fin r → ℝ))
+    rw [hsum2, hsum2, hB, hB] at this
+    simp only [map_add, LinearMap.add_apply] at this
+    rw [hdiag i, hdiag j, hBs (u j) (u i), hBs (w j) (w i)] at this
+    linarith
+  · intro h c
+    rw [hexp, hexp]
+    simp only [h]
+
+/-- **Every readout of the complete data factors through the relations and the Gram matrix.** -/
+theorem readout_factors_gram (B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ) (hBs : ∀ u v, B u v = B v u)
+    (hB : ∀ v, M.F v = B v v) {r : ℕ} {X : Type*}
+    (Φ : ((Fin r → ℝ) → Prop) → ((Fin r → ℝ) → ℝ) → X) (u w : Fin r → M.V)
+    (hrel : ∀ c : Fin r → ℝ, ∑ i, c i • u i = 0 ↔ ∑ i, c i • w i = 0)
+    (hgram : ∀ i j, B (u i) (u j) = B (w i) (w j)) :
+    Φ (fun c => ∑ i, c i • u i = 0) (fun c => M.F (∑ i, c i • u i)) =
+      Φ (fun c => ∑ i, c i • w i = 0) (fun c => M.F (∑ i, c i • w i)) := by
+  have h1 : (fun c : Fin r → ℝ => ∑ i, c i • u i = 0) = fun c => ∑ i, c i • w i = 0 :=
+    funext fun c => propext (hrel c)
+  have h2 : (fun c : Fin r → ℝ => M.F (∑ i, c i • u i)) = fun c => M.F (∑ i, c i • w i) :=
+    funext ((M.complete_data_iff_gram B hBs hB u w).mpr hgram)
+  rw [h1, h2]
+
 end CarrierModel
 
 end QEG.PaperI
