@@ -402,6 +402,26 @@ theorem persistence_multiplier_of_bounded (hBD : Cited.BoundedOrbitsDiagonal)
   obtain ⟨-, hBC, -, -⟩ := persistence_equivalence hBD hRB W
   obtain ⟨P, d, hP, hd, hW⟩ := hBC hbdd
   exact ⟨Pᵀ * P, persistence_multiplier W P d hP hd hW⟩
+/-- **Proposition «Persistence supplies a positive variational representative», `M` and `K`.**
+From persistence, `M = A` and `K = A W` are symmetric positive definite and the history equation
+`ü + W u = 0` is the Euler–Lagrange equation `M ü + K u = 0` of `½ ∫ (⟨u̇, M u̇⟩ − ⟨u, K u⟩)`. -/
+theorem persistence_variational_MK (hBD : Cited.BoundedOrbitsDiagonal)
+    (hRB : Cited.RecurrentLinearBounded) {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ)
+    (hbdd : ∀ u u' : ℝ → Fin n → ℝ, (∀ t, HasDerivAt u (u' t) t) →
+      (∀ t, HasDerivAt u' (-(W.mulVec (u t))) t) → ∃ b, ∀ t, ‖u t‖ ≤ b) :
+    ∃ Mm Km : Matrix (Fin n) (Fin n) ℝ, Mm.PosDef ∧ Km.PosDef ∧ Kmᵀ = Km ∧
+      ∀ a x : Fin n → ℝ, a + W *ᵥ x = 0 ↔ Mm *ᵥ a + Km *ᵥ x = 0 := by
+  obtain ⟨A, hA, hAWs, hAW⟩ := persistence_multiplier_of_bounded hBD hRB W hbdd
+  refine ⟨A, A * W, hA, hAW, hAWs, fun a x => ?_⟩
+  have hu : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
+  constructor
+  · intro h
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_add, h, Matrix.mulVec_zero]
+  · intro h
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_add] at h
+    have := congrArg (fun v => A⁻¹ *ᵥ v) h
+    simpa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A hu] using this
+
 /-- The scalar curvature `G^{ac} G^{bd} R_{abcd}`. -/
 noncomputable def scalarCurv (Ginv : Matrix (Fin n) (Fin n) ℝ)
     (Rm : Fin n → Fin n → Fin n → Fin n → ℝ) : ℝ :=
