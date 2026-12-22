@@ -461,6 +461,8 @@ public import QEG.PaperI.FlatRealization
 public import QEG.PaperI.DiffeoPullback
 public import QEG.PaperI.SectionRealization
 public import QEG.PaperI.FlatFromModel
+public import QEG.PaperI.SymbolRadical
+public import QEG.PaperI.PhysicalQuotient
 public import QEG.PaperI.ModalSource
 public import QEG.PaperI.CosmologicalTerm
 public import QEG.PaperI.FieldDilation

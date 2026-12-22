@@ -4005,3 +4005,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.UnmarkedSection.selected
 #print axioms QEG.PaperI.UnmarkedSection.riemann_zero
 #print axioms QEG.PaperI.PrimitiveRealization.stagedBlock_iff
+#print axioms QEG.PaperI.Radical.physical_quotient_dim
+#print axioms QEG.PaperI.PrimitiveRealization.symbol_radical
+#print axioms QEG.PaperI.JointRealization.physical_quotient
