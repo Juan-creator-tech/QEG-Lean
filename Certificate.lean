@@ -3995,3 +3995,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PrimitiveRealization.StagedBlock.unmarked
 #print axioms QEG.PaperI.StagedOperation.primitiveUnmarked_of_realized
 #print axioms QEG.PaperI.FieldFock.FieldState.is_vacuum
+#print axioms QEG.PaperI.ScaledRealization.resp_scale
+#print axioms QEG.PaperI.ScaledRealization.stationary_dilation_iff

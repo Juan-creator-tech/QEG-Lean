@@ -255,6 +255,73 @@ theorem action_dilation (lam : ℝ) (hl : 0 < lam) (s : Set M.Cfg) (hs : IsOpen 
   have := history_action_unique hs hstar hG₀ (fun G => c • M.resp G) _ _ h1 h2 hG
   linarith
 
+include R in
+/-- **Lemma «Refinement dilation», on the realization: the response is homogeneous.** There is
+an exponent `p` with `DS_{λ²G}(λ²h) = λ^p DS_G(h)` on the regular locus: the factor `c(λ)` of the
+dilation is positive, multiplicative and continuous, hence a power. -/
+theorem resp_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ G ∈ M.Reg, ∀ h : M.Cfg,
+    M.resp (lam ^ 2 • G) (lam ^ 2 • h) = lam ^ p * M.resp G h := by
+  classical
+  by_cases hz : ∀ G ∈ M.Reg, ∀ h : M.Cfg, M.resp G h = 0
+  · refine ⟨0, fun lam hl G hG h => ?_⟩
+    rw [hz G hG h, hz _ (M.Reg_cone _ (pow_pos hl 2) _ hG), mul_zero]
+  · push_neg at hz
+    obtain ⟨G0, hG0, h0, hne⟩ := hz
+    set c : ℝ → ℝ := fun lam => M.resp (lam ^ 2 • G0) (lam ^ 2 • h0) / M.resp G0 h0 with hcdef
+    have hscl : ∀ lam, 0 < lam → ∀ G ∈ M.Reg, ∀ h : M.Cfg,
+        M.resp (lam ^ 2 • G) (lam ^ 2 • h) = c lam * M.resp G h := by
+      intro lam hl G hG h
+      obtain ⟨c', -, hc'⟩ := R.dil lam hl
+      have e0 := hc' G0 hG0 h0
+      have : c lam = c' := by rw [hcdef]; dsimp only; rw [e0]; field_simp
+      rw [this]; exact hc' G hG h
+    have hpos : ∀ lam, 0 < lam → 0 < c lam := fun lam hl => by
+      obtain ⟨c', hc'pos, hc'⟩ := R.dil lam hl
+      have e0 := hc' G0 hG0 h0
+      rw [hcdef]; dsimp only; rw [e0, mul_div_assoc, div_self hne, mul_one]; exact hc'pos
+    have hmul : ∀ s t, 0 < s → 0 < t → c (s * t) = c s * c t := by
+      intro s t hs ht
+      have e : M.resp ((s * t) ^ 2 • G0) ((s * t) ^ 2 • h0) = c s * c t * M.resp G0 h0 := by
+        rw [mul_pow, mul_smul, mul_smul, hscl s hs _ (M.Reg_cone _ (by positivity) _ hG0),
+          hscl t ht _ hG0]; ring
+      rw [hscl _ (mul_pos hs ht) _ hG0] at e
+      exact mul_right_cancel₀ hne e
+    have hcont : ContinuousOn c (Set.Ioi 0) := by
+      rw [hcdef]
+      refine ContinuousOn.div_const ?_ _
+      have hmap : Set.MapsTo (fun lam : ℝ => lam ^ 2 • G0) (Set.Ioi 0) M.Reg :=
+        fun lam hl => M.Reg_cone _ (pow_pos hl 2) _ hG0
+      have h1 : ContinuousOn (fun lam : ℝ => M.resp (lam ^ 2 • G0)) (Set.Ioi 0) :=
+        M.resp_cont.comp ((continuous_pow 2).smul continuous_const).continuousOn hmap
+      exact h1.clm_apply ((continuous_pow 2).smul continuous_const).continuousOn
+    obtain ⟨q, hq⟩ := mult_pos_power c hpos hmul hcont
+    exact ⟨q, fun lam hl G hG h => by rw [hscl lam hl G hG h, hq lam hl]⟩
+
+include R in
+/-- **Lemma «Refinement dilation», stationarity**: `DS_{λ²G} = 0` exactly when `DS_G = 0`. -/
+theorem stationary_dilation_iff (lam : ℝ) (hl : 0 < lam) (G : M.Cfg) (hG : G ∈ M.Reg) :
+    M.resp (lam ^ 2 • G) = 0 ↔ M.resp G = 0 := by
+  obtain ⟨p, hp⟩ := R.resp_scale
+  have hl2 : lam ^ 2 ≠ 0 := pow_ne_zero 2 hl.ne'
+  have hpp : lam ^ p ≠ 0 := (Real.rpow_pos_of_pos hl p).ne'
+  constructor
+  · intro h0; ext h
+    have := hp lam hl G hG h
+    rw [h0, ContinuousLinearMap.zero_apply] at this
+    simpa [hpp] using this.symm
+  · intro h0; ext h
+    have := hp lam hl G hG ((lam ^ 2)⁻¹ • h)
+    rw [smul_smul, mul_inv_cancel₀ hl2, one_smul, h0] at this
+    simpa using this
+
+/-- **Lemma «Refinement dilation», the reconstructed metric**: dilating every increment by `λ`
+multiplies the polarization of the quadratic comparison by `λ²` (master theorem 1 gives
+`F(tv) = t² F(v)`). -/
+theorem metric_dilation (hF : ∀ (t : ℝ) v, M.F (t • v) = t ^ 2 * M.F v) (lam : ℝ) (u v : M.V) :
+    (1 / 4) * (M.F (lam • (u + v)) - M.F (lam • (u - v))) =
+      lam ^ 2 * ((1 / 4) * (M.F (u + v) - M.F (u - v))) :=
+  refinement_dilation_metric M.F hF lam u v
+
 end ScaledRealization
 
 end QEG.PaperI
