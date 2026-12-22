@@ -409,6 +409,7 @@ public import QEG.PaperI.Matching
 public import QEG.PaperI.OscillatorSpectrum
 public import QEG.PaperI.HelicitySpectrum
 public import QEG.PaperI.ReturnToMode
+public import QEG.PaperI.ReturnToTT
 public import QEG.PaperI.BlockPersistence
 public import QEG.PaperI.StageTangent
 public import QEG.PaperI.QuadraticGenerator

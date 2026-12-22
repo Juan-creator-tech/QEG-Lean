@@ -360,6 +360,7 @@ structures is conditional on them.
 | `UnmarkedSection.unmarked_state` | (a) with the definition of markedness | Hypothesis of Corollary «The unmarked stationary carrier is flat»: homogeneity and isotropy of `Ḡ` | constant curvature |
 | `UnmarkedSection.selector` | (b), the selector clause | Regular stationary unmarked sections with the inertia of `Ḡ` are congruent to it | `UnmarkedSection.selected` |
 | `UnmarkedSection.dil`, `ScaledRealization.dil` | (f), no dimensional ruler, on the carrier law | Common dilations rescale the response by a positive factor | `dilated_stationary`, `resp_scale` |
+| `ReturnData` (`BR`, `nat_R`, `pres_R`, `hhist`), `TTReturnData` (`BR`, `pres`, `nat_R`, `hhist`) | (e), the history clause on each transverse block and on the TT block | The return of the block: composite law, naturality (for the TT block, up to the unmarked orientation), the recorded form or block preserved, returned orbits are histories | `ModeData`, `TTModeData` (generator, `±1` character and its continuity derived), `paperI_master_return` |
 | `PrimitiveRealization.block_prim` | (f) on the scalar block | The scalar symbol is a primitive unmarked candidate | `degree_two` |
 
 Congruence of the carrier with its dilations is a theorem (`UnmarkedSection.selected`), from `dil` and

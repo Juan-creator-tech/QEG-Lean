@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.ReturnToMode
+public import QEG.PaperI.ReturnToTT
 public import QEG.PaperI.PaperIMaster
 
 /-!
@@ -86,22 +87,24 @@ structure ReturnJoint (hODE : Cited.ConstantCoefficientDimension) (M : CarrierMo
   ξ₀ : Idx n → ℝ
   ξ₀_perp : toPrimitiveRealization.Gb ds ξ₀ = 0
   ξ₀_nc : toPrimitiveRealization.Gb ξ₀ ξ₀ ≠ 0
-  tt : toPrimitiveRealization.TTModeData ds ξ₀
+  tt : toPrimitiveRealization.TTReturnData ds ξ₀
 
 /-- The joint realization constructed from the returns. -/
 noncomputable def ReturnJoint.toJoint {hODE : Cited.ConstantCoefficientDimension}
     {M : CarrierModel} (R : ReturnJoint hODE M n) (hH : Cited.HoelderLine)
-    (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) : JointRealization hODE M n where
+    (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
+    (hOT : Cited.FiniteDimOneParameter (TE n)) : JointRealization hODE M n where
   toHistoryRealization := R.toReturnRealization.toHistory hH hO
   ξ₀ := R.ξ₀
   ξ₀_perp := R.ξ₀_perp
   ξ₀_nc := R.ξ₀_nc
-  tt := R.tt
+  tt := R.tt.toMode hH hOT
 
 /-- **The master theorems on the realization whose mode data come from the returns.** -/
 theorem paperI_master_return (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
     (R : ReturnJoint hODE M n) (hH : Cited.HoelderLine)
     (hO : Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2)))
+    (hOT : Cited.FiniteDimOneParameter (TE n))
     (hSF : Cited.SchurFrobenius) (hSO : Cited.SOConnected)
     (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
     ((∃ B : M.V →ₗ[ℝ] M.V →ₗ[ℝ] ℝ, (∀ u v, B u v = B v u) ∧ ∀ v, M.F v = B v v) ∧
@@ -111,7 +114,7 @@ theorem paperI_master_return (hODE : Cited.ConstantCoefficientDimension) (M : Ca
     (∀ ξ, R.toPrimitiveRealization.Gb R.ds ξ = 0 → ξ ≠ 0 →
       R.toPrimitiveRealization.Gb ξ ξ / R.toPrimitiveRealization.Gb R.ds R.ds < 0) ∧
     n + 2 = 4 := by
-  obtain ⟨h1, h2, -, h5, h6⟩ := paperI_master hODE M (R.toJoint hH hO) hSF hSO hFFT hU
+  obtain ⟨h1, h2, -, h5, h6⟩ := paperI_master hODE M (R.toJoint hH hO hOT) hSF hSO hFFT hU
   exact ⟨h1, h2, h5, h6⟩
 
 end QEG.PaperI

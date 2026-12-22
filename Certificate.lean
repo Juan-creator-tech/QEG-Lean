@@ -4011,3 +4011,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Datum.helicity_two_once
 #print axioms QEG.PaperI.Datum.intertwiner_range
 #print axioms QEG.PaperI.JointRealization.tt_history_split
+#print axioms QEG.PaperI.PrimitiveRealization.TTReturnData.exists_mode
+#print axioms QEG.PaperI.paperI_master_return
