@@ -457,6 +457,7 @@ public import QEG.PaperI.FlatFromModel
 public import QEG.PaperI.FieldDilation
 public import QEG.PaperI.FaithfulOrbit
 public import QEG.PaperI.FieldVacuumRed
+public import QEG.PaperI.Reconstruction
 public import QEG.PaperI.FieldEnergy
 public import QEG.PaperI.SymplecticField
 public import QEG.PaperI.GaugeNoether

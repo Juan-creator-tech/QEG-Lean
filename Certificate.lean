@@ -3952,3 +3952,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Symplectic.omega_sector
 #print axioms QEG.PaperI.noether_null
 #print axioms QEG.PaperI.euler_rank
+#print axioms QEG.PaperI.CarrierModel.metric_half_hessian
+#print axioms QEG.PaperI.CarrierModel.radical_invariant
+#print axioms QEG.PaperI.CarrierModel.quotient_nondegenerate
