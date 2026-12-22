@@ -387,6 +387,7 @@ public import QEG.PaperI.Reciprocity
 public import QEG.PaperI.Spectral
 public import QEG.PaperI.Persistence
 public import QEG.PaperI.NewtonHooke
+public import QEG.PaperI.NewtonHookeRealization
 public import QEG.PaperI.JointSelection
 public import QEG.PaperI.Quotient
 public import QEG.PaperI.Bridge

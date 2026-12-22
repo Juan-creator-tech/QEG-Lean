@@ -3997,3 +3997,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldFock.FieldState.is_vacuum
 #print axioms QEG.PaperI.ScaledRealization.resp_scale
 #print axioms QEG.PaperI.ScaledRealization.stationary_dilation_iff
+#print axioms QEG.PaperI.HistoryRealization.newton_hooke_oriented
