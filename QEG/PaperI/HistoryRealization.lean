@@ -742,6 +742,26 @@ theorem spatial_stabilizer_realization (hSF : Cited.SchurFrobenius)
     intro x y; simp only [G', LinearMap.smul_apply]; exact congrArg _ (hg x y)
   exact spatial_stabilizer G' hsymm R.ds hu hng g hg' hgu
 
+/-- **Theorem «Carrier Newton–Hooke normal form», (i), on the realization.** On the mode block of
+every transverse covector `ξ ⊥ ds` off the cone, the history equation is `m ü + k u = 0` with
+`M = m 1`, `K = k 1`, `m = q_G(ds)`, `k = −q_G(ξ)`, and `k/m = ω² > 0` (from the Lorentzian sign
+derived from the return). -/
+theorem newton_hooke_mode (hSF : Cited.SchurFrobenius) (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) (ξ : Idx n → ℝ)
+    (hξ : R.toPrimitiveRealization.Gb R.ds ξ = 0) (hc : R.toPrimitiveRealization.Gb ξ ξ ≠ 0) :
+    let m := R.toPrimitiveRealization.Gb R.ds R.ds
+    let k := -R.toPrimitiveRealization.Gb ξ ξ
+    IsHistory (m • (1 : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)))
+      (k • (1 : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)))
+      (fun s => NormedSpace.exp (s • (R.mode ξ hξ hc).Bg) (R.mode ξ hξ hc).u₀) ∧ 0 < k / m := by
+  intro m k
+  refine ⟨(R.mode ξ hξ hc).history hFFT hU, ?_⟩
+  have hξ0 : ξ ≠ 0 := by
+    rintro rfl; exact hc (by simp)
+  have := (R.lorentzian hSF hFFT hU).1 ξ hξ hξ0
+  simp only [k, m, neg_div]
+  linarith
+
 end HistoryRealization
 
 

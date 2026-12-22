@@ -3930,3 +3930,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.grade_no_open_orbit
 #print axioms QEG.PaperI.grade_uncountable_orbits
 #print axioms QEG.PaperI.persistence_variational_MK
+#print axioms QEG.PaperI.HistoryRealization.newton_hooke_mode
