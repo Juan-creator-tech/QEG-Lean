@@ -482,6 +482,43 @@ theorem cayley_eq {z : ℝ} (hz : 0 ≤ z) (v x : RetSp) : cayley z v x = x - (2
   show x - (2 * z / (1 + z * inner ℝ v v)) • rankOne v x = _
   rw [e, smul_smul]
 
+/-- **The retained amplitude of a history subcell** (Paper III, Supplementary Theorem «One-sided Schur tangent of the
+primitive history channel»): a subcell of depth `δ` retains the fraction `ret δ` of the amplitude that enters it, and
+leaks of what it retains the one-pass element `δ z` (the one-pass map `L_z = z` pulled to the subcell, Lebesgue
+weight `δ`). A presentation is an amount `x` entering the subcell, read either as given or as the retained amplitude
+together with its leak; both are described by the incoming amount, and nothing else is recorded of the subcell. -/
+def leakWorld (Bearer : Type) (z : ℝ) (ret : ℝ → ℝ) : World where
+  B := Bearer
+  ι := {δ : ℝ // 0 ≤ δ ∧ 1 + δ * z ≠ 0}
+  X _ := ℝ × Bool
+  D _ := ℝ
+  desc _ p := p.1
+  O δ p := if p.2 then p.1 else ret δ.1 * p.1 + δ.1 * z * (ret δ.1 * p.1)
+
+/-- **The retained fraction of a subcell is `(1 + δz)⁻¹`**, from the postulate on the reading `leakWorld`. -/
+theorem retain_eq {B : Type} {z : ℝ} {ret : ℝ → ℝ} (h : (leakWorld B z ret).SingleSubstrate) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hz : 1 + δ * z ≠ 0) : ret δ = (1 + δ * z)⁻¹ := by
+  have h1 := World.no_uncaused_difference h ⟨δ, hδ, hz⟩ (x := ((1 : ℝ), true)) (y := ((1 : ℝ), false)) rfl
+  simp only [leakWorld, if_true, Bool.false_eq_true, if_false, mul_one] at h1
+  rw [eq_comm, inv_eq_iff_eq_inv, eq_comm]
+  have hr : ret δ ≠ 0 := fun h0 => by rw [h0] at h1; norm_num at h1
+  field_simp
+  linear_combination h1
+
+/-- the reading of the subcells is consistent: the fraction `(1 + δz)⁻¹` satisfies the postulate -/
+theorem leak_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) (z : ℝ) :
+    (leakWorld B z fun δ => (1 + δ * z)⁻¹).SingleSubstrate := by
+  refine World.singleSubstrate_iff.2 ⟨hB, ?_⟩
+  intro i p q hpq
+  have hz : 1 + i.1 * z ≠ 0 := i.2.2
+  have hxy : p.1 = q.1 := hpq
+  have key : ∀ x : ℝ, (1 + i.1 * z)⁻¹ * x + i.1 * z * ((1 + i.1 * z)⁻¹ * x) = x := fun x => by field_simp
+  rcases p with ⟨x, b⟩
+  rcases q with ⟨y, b'⟩
+  change x = y at hxy
+  subst hxy
+  cases b <;> cases b' <;> simp [leakWorld, key]
+
 /-- **The phase carrier of the world `𝒲`**: the data of the passes, of the loop and of the cell, with their readings (Paper III, Sections 6–8). -/
 structure PhaseCarrier (𝒲 : World) where
   /-- the closed phase cell, a unit phase generator, and a normalized injection–determination pair -/
@@ -506,10 +543,31 @@ structure PhaseCarrier (𝒲 : World) where
   κ_pos : 0 < κ
   unitStore : store.work κ R = κ / R
   unitPos : 0 < store.enclosed R
+  /-- the one-pass amplitude of the line, its response in one pass to its source of unit character -/
+  pass : ℝ
+  /-- **The pass is the composite of its three responses** (Paper III, Theorem «Complete primitive residue set» and
+  its proof): the gluing of the cell, the unit-flux Green propagation and the positive determination of the storage
+  act in series, and a further scalar multiplier would require another response operator, another source character
+  or another determination map. The reading of the pass and of the composite of the three, with nothing recorded that
+  distinguishes them. -/
+  onePass : (factorWorld 𝒲.B fun b : Bool => if b then pass else
+    det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ))).Part 𝒲
+  /-- the retained fraction of a history subcell, as a function of its depth -/
+  retain : ℝ → ℝ
+  /-- the reading of the history subcells -/
+  leak : (leakWorld 𝒲.B pass retain).Part 𝒲
   /-- the determination over one history interval -/
   history : HistoryReading 𝒲
-  /-- the loop of the line. Its kinetic coefficient is the inverse of the stiffness of the line before any return, which is the flux of the static field of one pass, `z Φ(r)/Φ(1)`, for the unit source -/
-  loop : PhaseLoop 𝒲 (-(4 * π * 1 ^ 2 * (det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ)) * (Φ' 1 / Φ 1))))
+  /-- the kinetic coefficient of the loop of the line -/
+  g : ℝ
+  /-- **One scalar on the one line** (Paper III, Proposition «Phase-loop coefficient and Jacobi response»; Paper I,
+  Corollary 3.5): the closed loop is the kinetic term of the same unit-winding line whose one pass is the pass above, and
+  the line carries one scalar, its electric coefficient, the inverse of its stiffness before any return, which is the
+  flux of the static field of one pass, `z Φ(r)/Φ(1)`, for the unit source. The reading of the two scalars of the line,
+  the loop's and the electric one, with nothing recorded that distinguishes them. -/
+  oneScalar : (factorWorld 𝒲.B fun b : Bool => if b then g else -(4 * π * 1 ^ 2 * (pass * (Φ' 1 / Φ 1)))).Part 𝒲
+  /-- the loop of the line -/
+  loop : PhaseLoop 𝒲 g
   /-- the relations of the cell and the storage of its sites -/
   incidence : Incidence 𝒲
   sites : CellStorage 𝒲
@@ -517,8 +575,16 @@ structure PhaseCarrier (𝒲 : World) where
 namespace PhaseCarrier
 variable {𝒲 : World} (P : PhaseCarrier 𝒲)
 
-/-- the one-pass amplitude: gluing, propagation, storage -/
-noncomputable def z : ℝ := P.det (P.cell.Γ (PaperIII.Phase.proj P.ξ) P.inj) * P.Φ 1 * (P.store.enclosed P.R / (4 * π * P.κ))
+/-- the one-pass amplitude -/
+noncomputable def z : ℝ := P.pass
+
+/-- **The one-pass amplitude is the product of the three residues**, gluing, propagation and storage, from the
+postulate on the reading `onePass`. -/
+theorem z_product (h𝒲 : 𝒲.SingleSubstrate) :
+    P.z = P.det (P.cell.Γ (PaperIII.Phase.proj P.ξ) P.inj) * P.Φ 1 * (P.store.enclosed P.R / (4 * π * P.κ)) := by
+  have h := one_factor (P.onePass.single h𝒲) true false
+  simp only [if_true, Bool.false_eq_true, if_false] at h
+  exact h
 /-- the load of the loop over the history interval -/
 noncomputable def load : ℝ := P.history.P (trace (P.loop.K * (P.loop.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival P.z)
 /-- the enlarged generator, `v = b + w` -/
@@ -534,8 +600,7 @@ theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 
   have h1 := P.κ_pos; have h2 := P.R_pos; have h3 := P.unitPos
   have hN := storage_number h𝒲 P.store h2 h1 P.ball
   rw [P.unitStore] at hN
-  unfold z
-  rw [gluing_number h𝒲 P.cell P.unitGen P.det P.inj P.paired, green_number P.field' P.flux P.decay 1 one_pos, div_one]
+  rw [P.z_product h𝒲, gluing_number h𝒲 P.cell P.unitGen P.det P.inj P.paired, green_number P.field' P.flux P.decay 1 one_pos, div_one]
   refine seed_value (by positivity) ?_
   have : P.κ / P.R * ((P.store.enclosed P.R / (4 * π * P.κ)) ^ 2 * (12 * π / 5)) = P.κ / P.R * 1 := by
     rw [mul_one]
@@ -561,7 +626,30 @@ theorem pass_flux {r : ℝ} (hr : 0 < r) : -(4 * π * r ^ 2 * (P.z * (P.Φ' r / 
 /-- **The stiffness before any return** (Paper III, Theorem 6.20): `4πZ₀ = 1/z`. It is the flux of the field of the pass, by Gauss' law. -/
 theorem bare_stiffness : 1 / P.Z₀ = 4 * π * P.z := by rw [Z₀, one_div_one_div, P.pass_flux one_pos]
 
-theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history (P.pass_flux one_pos) P.loop
+/-- **The kinetic coefficient of the loop is `4πz`**, the inverse of the stiffness of the line before any return
+(`bare_stiffness`), from the postulate on the reading `oneScalar`. -/
+theorem g_eq (h𝒲 : 𝒲.SingleSubstrate) : P.g = 4 * π * P.z := by
+  have h := one_factor (P.oneScalar.single h𝒲) true false
+  simp only [if_true, Bool.false_eq_true, if_false] at h
+  rw [h]
+  exact P.pass_flux one_pos
+
+theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history (P.g_eq h𝒲) P.loop
+
+/-- **The survival over the history is the limit of the retained fractions of its subcells**: `survival z` at `t` is
+the limit of `retain (t/n) ^ n`, the amplitude retained after `n` equal subcells (Paper III, Supplementary Theorem
+«Primitive history generator from the Schur tangent»; Chernoff, `survival_limit`). -/
+theorem survival_retained (h𝒲 : 𝒲.SingleSubstrate) (hz : 0 ≤ P.z) (t : unitInterval) :
+    Filter.Tendsto (fun n : ℕ => P.retain ((t : ℝ) / n) ^ n) Filter.atTop (nhds (survival P.z t)) := by
+  have ht : (0 : ℝ) ≤ t := t.property.1
+  have heq : ∀ n : ℕ, P.retain ((t : ℝ) / n) ^ n = ((1 + (t : ℝ) / n * P.z)⁻¹) ^ n := fun n => by
+    have h0 : 0 ≤ (t : ℝ) / n := div_nonneg ht n.cast_nonneg
+    have h1 : 1 + (t : ℝ) / n * P.z ≠ 0 := by positivity
+    rw [retain_eq (P.leak.single h𝒲) h0 h1]; rfl
+  simp_rw [heq]
+  change Filter.Tendsto _ _ (nhds (survives P.z t))
+  rw [survives_eq]
+  exact survival_limit P.z t
 
 theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧ P.load < 1 := by
   have hz := P.z_eq h𝒲

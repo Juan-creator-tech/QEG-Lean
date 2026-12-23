@@ -63,3 +63,4 @@ Total: F 25, S 0, P 3, H 8, N 3, T 2 (41 statements), first independent review, 
 ## Log
 
 - 23/12/2026: first independent review of the v12 against the chain at v2.14.0.
+- 23/12/2026: the kinetic coefficient of the loop (`g_eq`, reading `oneScalar`), the one-pass amplitude as the product of the three residues (`z_product`, reading `onePass`) and the retained fraction `(1 + δz)⁻¹` of a history subcell (`retain_eq`, reading `leakWorld`; `survival_retained`) are derived from the postulate. Rows 306, 330 and 359 keep H for the quarter response, the record, the source normalization, the enlarged generator and the Cayley return (pending review).

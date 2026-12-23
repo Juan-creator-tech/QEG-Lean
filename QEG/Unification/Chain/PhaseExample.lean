@@ -23,6 +23,8 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 inductive PhaseKey
   | cell | unmarked | weight | support | share
   | loop (g : ℝ)
+  | scalar (g : ℝ)
+  | leak (z : ℝ)
   | rest (p : {p : ℝ × ℝ × ℝ // p.2.2 = p.1 + p.2.1 * p.1 * p.2.2})
   | incidence | sites | directions
 
@@ -37,6 +39,8 @@ noncomputable def phaseRead (B : Type) : PhaseKey → World
   | .support => supportWorld B (Metric.ball (0 : E3) 1)
   | .share => factorWorld B fun _ : Bool => (1 / 2 : ℝ)
   | .loop g => factorWorld B fun o : Option {v : Fin 2 → ℝ // v ⬝ᵥ v = 1} => o.elim g fun v => v.1 ⬝ᵥ (g • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ v.1
+  | .scalar g => factorWorld B fun b : Bool => if b then g else g
+  | .leak z => leakWorld B z fun δ => (1 + δ * z)⁻¹
   | .rest p => restWorld B p.1.1 p.1.2.1 (fun r : {r : ℝ // 1 ≤ r} => p.1.1 / r.1) fun x r => x * p.1.2.2 / r.1
   | .incidence => factorWorld B fun _ : Fin 3 => (1 : ℝ)
   | .sites => factorWorld B fun c => leastE (siteD c) 1
@@ -66,6 +70,8 @@ theorem read_single {B : Type} (hB : ∃ b : B, ∀ a, a = b) (k : PhaseKey) : (
       · show v.1 ⬝ᵥ (g • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ v.1 = g
         rw [smul_mulVec, one_mulVec, dotProduct_smul, v.2, smul_eq_mul, mul_one]
     exact factor_single hB fun v w => by rw [h, h]
+  | scalar g => exact factor_single hB fun v w => by cases v <;> cases w <;> rfl
+  | leak z => exact leak_single hB z
   | rest p => exact rest_single hB one_pos p.2
   | incidence => exact factor_single hB fun _ _ => rfl
   | sites => exact factor_single hB fun _ _ => rfl
@@ -146,14 +152,21 @@ noncomputable def quarterEx : QuarterTurn where
   turn := Real.cos_pi_div_two
   first t h1 h2 := (Real.cos_pos_of_mem_Ioo ⟨by linarith, h2⟩).ne'
 
+/-- the determination of the example -/
+noncomputable def detEx : PaperIII.Phase.W →ₗ[ℝ] ℝ :=
+  { toFun := fun v => rinner e1 v, map_add' := fun v w => by simp [rinner, dotProduct_add], map_smul' := fun r v => by simp [rinner, dotProduct, Fin.sum_univ_two]; ring }
+
+/-- the one-pass amplitude of the example -/
+noncomputable def passEx : ℝ := detEx (gluingMap (proj e1) e1) * (1 / (4 * Real.pi) / 1) * ((storeEx P).enclosed 1 / (4 * Real.pi * 1))
+
 /-- **A phase carrier** in every world that satisfies the postulate and has the readings of the example. -/
 noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 where
   cell := ⟨gluingMap, P .cell, P .unmarked⟩
   ξ := e1
   unitGen := by simp [e1, dotProduct, Fin.sum_univ_two]
-  det := { toFun := fun v => rinner e1 v, map_add' := fun v w => by simp [rinner, dotProduct_add], map_smul' := fun r v => by simp [rinner, dotProduct, Fin.sum_univ_two]; ring }
+  det := detEx
   inj := e1
-  paired := by simp [rinner, e1, dotProduct, Fin.sum_univ_two]
+  paired := by simp [detEx, rinner, e1, dotProduct, Fin.sum_univ_two]
   Φ r := 1 / (4 * Real.pi) / r
   Φ' r := -(1 / (4 * Real.pi)) / r ^ 2
   field' r hr := by simpa [div_eq_mul_inv, mul_comm, mul_left_comm] using (hasDerivAt_inv hr.ne').const_mul (1 / (4 * Real.pi))
@@ -172,7 +185,13 @@ noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 whe
     rw [show 4 * Real.pi * Real.sqrt (5 / (12 * Real.pi)) / (4 * Real.pi * 1) = Real.sqrt (5 / (12 * Real.pi)) by field_simp, h]
     field_simp
   unitPos := by rw [storeEx_enclosed]; have := Real.pi_pos; positivity
+  pass := _
+  onePass := P (.scalar _)
+  retain := fun δ => (1 + δ * passEx P)⁻¹
+  leak := P (.leak _)
   history := historyEx P
+  g := _
+  oneScalar := P (.scalar _)
   loop := ⟨_, P (.loop _), quarterEx⟩
   incidence := ⟨fun _ => 1, fun _ => one_pos, P .incidence⟩
   sites := sitesEx P

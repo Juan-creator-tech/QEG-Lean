@@ -4315,3 +4315,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.region_pull_invariant
 #print axioms QEG.PaperI.pullST_id
 #print axioms QEG.PaperI.newton_on_nonvacuous
+#print axioms QEG.Unification.Chain.PhaseCarrier.g_eq
+#print axioms QEG.Unification.Chain.PhaseCarrier.z_product
+#print axioms QEG.Unification.Chain.retain_eq
+#print axioms QEG.Unification.Chain.PhaseCarrier.survival_retained
