@@ -4221,6 +4221,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.alpha_quantum
 #print axioms QEG.Unification.Chain.handoff_exchange
 #print axioms QEG.Unification.Chain.record_return
+#print axioms QEG.Unification.Chain.gram_mean
+#print axioms QEG.Unification.Chain.static_laws
 #print axioms QEG.Unification.Chain.metric_contact
 #print axioms QEG.Unification.Chain.reference_length
 #print axioms QEG.Unification.Chain.coulomb_energy
@@ -4232,6 +4234,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.one_coupling
 #print axioms QEG.Unification.Chain.carrier_quantum
 #print axioms QEG.Unification.Chain.carrier_form
+#print axioms QEG.Unification.Chain.carrierSym_strain
+#print axioms QEG.Unification.Chain.carrierSym_phase
+#print axioms QEG.Unification.Chain.weights_one
+#print axioms QEG.Unification.Chain.current_mean
 #print axioms QEG.Unification.Chain.carrier_form_properties
 #print axioms QEG.Unification.Chain.carrierOmega_nondeg
 #print axioms QEG.Unification.Chain.Example.example_exists

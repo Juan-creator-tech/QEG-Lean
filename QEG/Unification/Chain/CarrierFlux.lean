@@ -1,17 +1,19 @@
 module
 
-public import QEG.Unification.Chain.Radiative
+public import QEG.Unification.Chain.Calibration
 
 /-!
 # The symplectic form of the carrier at a null momentum (Theorem 6.1 (iv))
 
-**Starting point**: the joint symbol of the carrier (`carrierSym`, `radiative_content` in `Radiative`), which comes from the joint action.
+**Starting points**: the joint symbol of the carrier (`carrierSym`, `radiative_content` in `Radiative`), which is the quadratic density of the joint action on waves (`carrierSym_strain`, `carrierSym_phase`), and `modulus`.
 
-* `carrierFlux`: the form that a quadratic action assigns to two of its waves of momentum `k` through a hypersurface of conormal `n`: the derivative along `n` of the polarized symbol. Nothing is read or
-  assumed about it.
-* `flux_formula`: on the radiative configurations it is `(n·k)(c₂⟨T₂x, T₂y⟩ + c₁⟨T₁x, T₁y⟩)`, `c₂, c₁ ≠ 0`, with `T₂`, `T₁` the transverse parts of the strain and of the connection.
-* `flux_carrier`: it does not see relabellings nor changes of phase origin, it is invariant under the rotations about the ray, it is the sum of its restrictions to the two sectors, and for `n·k ≠ 0` its only null
+* `fluxOf`: the derivative of the polarized symbol along the conormal `m`; half of it is the current of the quadratic action between two waves of one momentum (`current_mean`). Nothing is read or assumed about it.
+* `flux_joint`: its value on the radiative configurations, for any symbol of the joint form.
+* `carrier_form`: for the joint action with the constants `c`, `z` it is `−√|G| (k·m) (c ⟨T₂x, T₂y⟩ + 8 s z ⟨T₁x, T₁y⟩)`, with `T₂`, `T₁` the transverse parts of the strain and of the connection; by the calibration of the two
+  static blocks `8 s z = c ℓ²`, `ℓ` the unit of the phase (`weights_one`): one form, with one coefficient.
+* `carrier_form_properties`: it does not see relabellings nor changes of phase origin, it is invariant under the rotations about the ray, it is the sum of its restrictions to the two sectors, and for `k·m ≠ 0` its only null
   directions are the relabellings and the changes of origin.
+* `carrierOmega`: the symplectic form of the waves of a finite family of momenta. That waves of different momenta do not pair is part of its definition.
 -/
 
 @[expose] public section
@@ -245,11 +247,26 @@ theorem radForm_nondeg {c₂ c₁ : ℝ} (h₂ : c₂ ≠ 0) (h₁ : c₁ ≠ 0)
   · funext A B; fin_cases A <;> fin_cases B <;> simp <;> nlinarith [sq_nonneg (s 0 0), sq_nonneg (s 0 1), sq_nonneg (s 1 0), sq_nonneg (s 1 1)]
   · funext A; fin_cases A <;> simp <;> nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
 
-/-- **The form of the carrier at every null momentum** (Theorem 6.1 (iv)): on the radiative kernel of Theorem 4.3 the form that the joint symbol gives through the conormal `n` is `(k·n)` times `radForm c₂ c₁`
-of the transverse parts, with `c₂, c₁ ≠ 0`. -/
-theorem carrier_form {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDimension} {M : CarrierModel} (R : HistoryRealization hODE M n)
-    (e : Idx n ≃ Fin 4) (hSF : PaperI.Cited.SchurFrobenius) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
-    (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) {z : ℝ} (hz : z ≠ 0) :
+/-- **The metric part of the joint symbol is the density of the joint action**, on the transverse traceless polarizations: `Ld` is the quadratic density of `√|G| R` and `c` its coefficient. -/
+theorem carrierSym_strain {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDimension} {M : CarrierModel} {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (R : PrimitiveRealization hODE M n) (e : Idx n ≃ Fin 4)
+    (J : JointCarrier 𝒲 R.toFlatRealization e) {s c z θ : ℝ} (hs : s ^ 2 = 1) (hflat : OnSheet s (flatG R.toFlatRealization e)) (h : Selected J.𝓛 s c z θ) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
+    (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
+    ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ, densitySym cd = R.K ∧ ∀ (k : Idx n → ℝ) (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
+      H *ᵥ (R.G⁻¹ *ᵥ k) = 0 → trace (R.G⁻¹ * H) = 0 → symbolQ (c6 cd) k H / (8 * Real.pi ^ 2) = c * EH.Ld R.G fun μ => k μ • H := by
+  obtain ⟨cd, hcd, hsym⟩ := modulus h𝒲 R e J hs hflat h hFFT hU
+  refine ⟨cd, hcd, fun k H hH h1 h2 => ?_⟩
+  have hπ := Real.pi_ne_zero
+  rw [hsym k H hH, Ld_tt R.G_symm k hH h1 h2, fp_on_TT _ _ _ h1 h2]; field_simp; ring
+
+/-- **The phase part of the joint symbol is the density of the joint action** on the wave `a sin(k·X)`. -/
+theorem carrierSym_phase {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ : ℝ} (h : Selected 𝓛 s c z θ) {g : M4} (hg : OnSheet s g) (k a : Fin 4 → ℝ) : phSym (Real.sqrt |g.det| * z) g⁻¹ k a = waveDens 𝓛 g k a := by
+  rw [waveDens_eq h hg]; unfold phSym; ring
+
+/-- **The form of the carrier at every null momentum** (Theorem 6.1 (iv)): on the radiative kernel of Theorem 4.3 the form that the joint action gives through the conormal `m` is
+`−√|G| (k·m) (c ⟨T₂x, T₂y⟩ + 8 s z ⟨T₁x, T₁y⟩)`. -/
+theorem carrier_form {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDimension} {M : CarrierModel} {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (R : HistoryRealization hODE M n)
+    (e : Idx n ≃ Fin 4) (J : JointCarrier 𝒲 R.toFlatRealization e) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
+    (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) {s c z θ : ℝ} (hs2 : s ^ 2 = 1) (hflat : OnSheet s (flatG R.toFlatRealization e)) (hsel : Selected J.𝓛 s c z θ) (hc : c ≠ 0) (hz : z ≠ 0) :
     ∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ, densitySym cd = R.K ∧
       ∀ k : Fin 4 → ℝ, k ≠ 0 → k2 (flatG R.toFlatRealization e)⁻¹ k = 0 →
         ∃ (K : Submodule ℝ (Conf (Fin 4))) (T : K →ₗ[ℝ] sym0 × (Fin 2 → ℝ)) (L : ℝ → M4) (hL : ∀ θ, ∀ x ∈ K, act (L θ) x ∈ K),
@@ -258,27 +275,36 @@ theorem carrier_form {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDimension
           finrank ℝ (K ⧸ (Origins k).submoduleOf K) = 4 ∧
           (∀ θ, L θ * (flatG R.toFlatRealization e)⁻¹ * (L θ)ᵀ = (flatG R.toFlatRealization e)⁻¹ ∧ (L θ)ᵀ *ᵥ k = k) ∧
           (∀ (θ : ℝ) (x : K), T ⟨act (L θ) x.1, hL θ x.1 x.2⟩ = (rotS θ (T x).1, rotV θ (T x).2)) ∧
-          ∃ c₂ c₁ : ℝ, c₂ ≠ 0 ∧ c₁ ≠ 0 ∧ ∀ (m : Fin 4 → ℝ) (x y : K), fluxOf (carrierSym R.toFlatRealization e cd z) k m x.1 y.1 = (k ⬝ᵥ (flatG R.toFlatRealization e)⁻¹ *ᵥ m) * radForm c₂ c₁ (T x) (T y) := by
-  obtain ⟨s, hs, hflat⟩ := exists_sheet R hSF hFFT hU e
-  have hs2 : s ^ 2 = 1 := by rcases hs with h | h <;> rw [h] <;> norm_num
-  have hs0 : -s ≠ 0 := by rcases hs with h | h <;> rw [h] <;> norm_num
-  obtain ⟨cd, hcd, u, hu, hsym, -⟩ := R.toPrimitiveRealization.tensor_pole_master hFFT hU
+          ∀ (m : Fin 4 → ℝ) (x y : K), fluxOf (carrierSym R.toFlatRealization e cd z) k m x.1 y.1 =
+            -(Real.sqrt |(flatG R.toFlatRealization e).det| * (k ⬝ᵥ (flatG R.toFlatRealization e)⁻¹ *ᵥ m)) * radForm c (8 * s * z) (T x) (T y) := by
+  have hs0 : -s ≠ 0 := by rintro h; rw [neg_eq_zero] at h; subst h; norm_num at hs2
+  have hD : Real.sqrt |(flatG R.toFlatRealization e).det| ≠ 0 := (Real.sqrt_pos.2 (abs_pos.2 (hflat.det_ne hs2))).ne'
+  have hπ := Real.pi_ne_zero
+  have hdet : R.G.det = (flatG R.toFlatRealization e).det := (det_submatrix_equiv_self e.symm R.G).symm
+  obtain ⟨cd, hcd, hsym⟩ := modulus h𝒲 R.toPrimitiveRealization e J hs2 hflat hsel hFFT hU
   refine ⟨cd, hcd, fun k hk hk0 => ?_⟩
   obtain ⟨F⟩ := null_frame hs2 hflat k hk hk0
   have hMs : ((flatG R.toFlatRealization e)⁻¹)ᵀ = (flatG R.toFlatRealization e)⁻¹ := by rw [transpose_nonsing_inv, hflat.symm]
-  have hQ : carrierSym R.toFlatRealization e cd z = jointSym u z (flatG R.toFlatRealization e)⁻¹ := by
+  set S := Real.sqrt |(flatG R.toFlatRealization e).det| with hS
+  have hu' : S * c / 4 ≠ 0 := div_ne_zero (mul_ne_zero hD hc) four_ne_zero
+  have hz' : S * z ≠ 0 := mul_ne_zero hD hz
+  have hQ : carrierSym R.toFlatRealization e cd z = jointSym (S * c / 4) (S * z) (flatG R.toFlatRealization e)⁻¹ := by
     funext k x
     unfold carrierSym jointSym
-    rw [hsym _ _ (by rw [transpose_submatrix, show x.1.1ᵀ = x.1.1 from x.1.2]), lgen_reindex, flatG_inv]
+    rw [hsym _ _ (by rw [transpose_submatrix, show x.1.1ᵀ = x.1.1 from x.1.2]), lgen_reindex, flatG_inv, hdet]
+    rw [← hS]; field_simp; ring
   refine ⟨RadK F, radT F, rayRot F, fun θ x hx => act_mem F θ hx, fun x => ?_, radT_surj F, fun x => ?_, ?_,
-    fun θ => ⟨rayRot_metric F θ, rayRot_ray F θ⟩, radT_act F, -4 * u * (-s) ^ 2, 8 * z * (-s), ?_, ?_, fun m x y => ?_⟩
-  · rw [hQ]; exact (ker_joint hMs F hs0 hu hz x).symm
+    fun θ => ⟨rayRot_metric F θ, rayRot_ray F θ⟩, radT_act F, fun m x y => ?_⟩
+  · rw [hQ]; exact (ker_joint hMs F hs0 hu' hz' x).symm
   · exact (Submodule.ext_iff.1 (radT_ker F) x)
   · rw [← radT_ker F, ((radT F).quotKerEquivOfSurjective (radT_surj F)).finrank_eq, finrank_prod, finrank_sym0]
     simp
-  · exact mul_ne_zero (mul_ne_zero (by norm_num) hu) (pow_ne_zero 2 hs0)
-  · exact mul_ne_zero (mul_ne_zero (by norm_num) hz) hs0
-  · rw [hQ, flux_joint hMs F, radForm_apply]
+  · rw [hQ, flux_joint hMs F, radForm_apply, neg_sq, hs2]; ring
+
+/-- **One coefficient for the two sectors**: with the calibration of the static blocks, `−s c ℓ² = 2(−4z)`, the weight of the phase is that of the strain times the square of the unit `ℓ` of the phase. -/
+theorem weights_one {s c z ell : ℝ} (hs : s ^ 2 = 1) (h : -s * c * ell ^ 2 = 2 * (-4 * z)) (x y : Rad) : radForm c (8 * s * z) x y = c * radForm 1 (ell ^ 2) x y := by
+  have e : 8 * s * z = c * ell ^ 2 := by linear_combination s * h + c * ell ^ 2 * hs
+  rw [radForm_apply, radForm_apply, e]; ring
 
 /-- **What the form does and does not see**: from the formula of `carrier_form`, it does not see relabellings nor changes of phase origin, the rotations about the ray preserve it, no strain pairs with a phase polarization, it
 is the sum of its restrictions to the two sectors, and for `k·m ≠ 0` its null directions are the relabellings and the changes of origin. -/
@@ -317,6 +343,21 @@ def waveForm {V : Type*} [AddCommGroup V] [Module ℝ V] (g : LinearMap.BilinFor
 
 theorem waveForm_apply {V : Type*} [AddCommGroup V] [Module ℝ V] (g : LinearMap.BilinForm ℝ V) (a b : V × V) : waveForm g a b = g a.1 b.2 - g a.2 b.1 := rfl
 
+/-- **The current of a quadratic action between two real waves of one momentum.** For the density `B(k⊗v, k⊗v)` the momentum conjugate to `ψ` through `m` is `A(v, ψ) = 2B(k⊗v, m⊗ψ)`, and `A(x, y) + A(y, x)` is the derivative along `m`
+of the polarized symbol, `fluxOf`. The mean over the phase of `A(∂φ, ψ) − A(∂ψ, φ)` is minus half the form `waveForm` of `fluxOf`. -/
+theorem current_mean {V : Type*} [AddCommGroup V] [Module ℝ V] (A g : LinearMap.BilinForm ℝ V) (hg : ∀ x y, g x y = A x y + A y x) (a b : V × V) :
+    (∫ t in (0 : ℝ)..2 * Real.pi, (A (-Real.sin t • a.1 + Real.cos t • a.2) (Real.cos t • b.1 + Real.sin t • b.2) - A (-Real.sin t • b.1 + Real.cos t • b.2) (Real.cos t • a.1 + Real.sin t • a.2))) / (2 * Real.pi) =
+      -(1 / 2) * waveForm g a b := by
+  have hπ := Real.pi_ne_zero
+  have e : (fun t : ℝ => A (-Real.sin t • a.1 + Real.cos t • a.2) (Real.cos t • b.1 + Real.sin t • b.2) - A (-Real.sin t • b.1 + Real.cos t • b.2) (Real.cos t • a.1 + Real.sin t • a.2)) =
+      fun t => (A a.2 b.2 - A a.1 b.1 - (A b.2 a.2 - A b.1 a.1)) * (Real.sin t * Real.cos t) + ((A a.2 b.1 - A b.2 a.1) * Real.cos t ^ 2 + (A b.1 a.2 - A a.1 b.2) * Real.sin t ^ 2) := by
+    funext t; simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]; ring
+  rw [e, intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _),
+    intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  simp only [intervalIntegral.integral_const_mul, integral_sin_mul_cos₁, integral_cos_sq, integral_sin_sq]
+  simp
+  rw [waveForm_apply, hg, hg]; field_simp; ring
+
 /-- the current `⟨φ, ∂ψ⟩ − ⟨ψ, ∂φ⟩` of two real waves of one momentum has the same value at every phase, and it is this form -/
 theorem wave_current {V : Type*} [AddCommGroup V] [Module ℝ V] (g : LinearMap.BilinForm ℝ V) (hg : ∀ x y, g x y = g y x) (a b : V × V) (t : ℝ) :
     g (Real.cos t • a.1 + Real.sin t • a.2) (-Real.sin t • b.1 + Real.cos t • b.2) - g (Real.cos t • b.1 + Real.sin t • b.2) (-Real.sin t • a.1 + Real.cos t • a.2) = waveForm g a b := by
@@ -329,7 +370,7 @@ variable {κ : Type} [Fintype κ]
 /-- the waves of the carrier at a finite family of momenta: two amplitudes in each -/
 abbrev Waves (κ : Type) := κ → Rad × Rad
 
-/-- **The symplectic form of the carrier** on the waves of a finite family of momenta: at the momentum `i` the form of `carrier_form` with the weight `w i = k_i·m`. -/
+/-- **The symplectic form of the carrier** on the waves of a finite family of momenta: at the momentum `i` the form `w i · radForm (c₂ i) (c₁ i)` of the transverse parts. -/
 def carrierOmega (w c₂ c₁ : κ → ℝ) : Waves κ →ₗ[ℝ] Waves κ →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (fun x y => ∑ i, waveForm (w i • radForm (c₂ i) (c₁ i)) (x i) (y i)) (fun a a' b => by simp [Finset.sum_add_distrib]) (fun c a b => by simp [Finset.mul_sum]) (fun a b b' => by simp [Finset.sum_add_distrib])
     (fun c a b => by simp [Finset.mul_sum])
@@ -362,5 +403,9 @@ theorem carrierOmega_sectors (w c₂ c₁ : κ → ℝ) {x y : Waves κ} (hx : �
   rw [carrierOmega_apply]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [radForm_apply, radForm_apply, (hx i).1, (hx i).2, (hy i).1, (hy i).2]; simp
+
+/-- **The symplectic form of the joint action** with the constants `s`, `c`, `z` on the waves at the momenta `i`: half of the form of `carrier_form`, `D = √|G|`, and `w i = v (k_i·m)` with `v` the volume that normalizes the waves. Its
+values are actions, in the unit of the joint action. -/
+noncomputable def actionOmega (s c z D : ℝ) (w : κ → ℝ) : Waves κ →ₗ[ℝ] Waves κ →ₗ[ℝ] ℝ := carrierOmega w (fun _ => -(D / 2) * c) fun _ => -(D / 2) * (8 * s * z)
 
 end QEG.Unification.Chain

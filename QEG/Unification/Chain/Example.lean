@@ -158,7 +158,7 @@ theorem keyRead_bearer {V : Family → World} (hV : ∀ f, (V f).B = Unit) (q : 
 end
 
 /-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the response of the phase line to the unit source `ħ` in every orientation with
-`Z > 0`; the representations of `carrier_quantum` and `alpha_quantum` with the character `exp(iA/ħ)`, for every finite family of momenta; and the readings of `phase_descent`. -/
+`Z > 0`; the representations of `carrier_quantum` and `alpha_quantum` with the character `exp(iA/ħ)`, for every finite family of momenta and all nonzero weights, so for those of the joint action (`actionOmega`); and the readings of `phase_descent`. -/
 theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)
     (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hSch : Heisenberg.Cited.SchroedingerRepresentation) :

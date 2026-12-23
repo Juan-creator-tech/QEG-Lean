@@ -14,7 +14,9 @@ and that of the returned datum, `δ(P γ P)` for `γ = 1 + 2S` (Lemma 10.34).
 * `mixed_leg`: the mixed derivative of `datumE` at the returned datum is `−a ⟨n n, S⟩`.
 * `handoff_exchange`: eliminating the phase data of all the directions subtracts `a² C(S)`, `C` the comparison of the homogeneous cell; the directions have one weight from the postulate.
 * `record_return`: `δ(P γ P) = P S + S P`, which is `2 S` on the TT block.
-* `metric_contact`: the TT form is `1 + (58/15) α²`, the scalar source form `1 − α²/3`, and their quotient is `𝒟_G = 1 − (21/5) α²` up to `17 α⁴`; with it `𝒢 K_e = (3/5) 𝒟_G`.
+* `metric_contact`: the least value of the form of the handoff is `1 + (58/15) α²` on the TT block and `1 − α²/3` on the scalar source line. The quotient of these two quadratic forms differs from `1 − (21/5) α²` by at most `17 α⁴`;
+  Paper III states `𝒟_G = 1 − (21/5) α² + O(α³)`, where the remainder also contains the orders of the handoff beyond the quadratic one, which are not in these forms. With the TT form in the stiffness and the scalar form in the
+  source, which is the place that Theorem 10.42 gives them, the static laws hold exactly with `𝒢 = 𝒟_G · 9/κ`, and `𝒢 K_e = (3/5) 𝒟_G`.
 * `reference_length`: in the units of the joint action the static product is the statement that the unit of length `L` is `L² = (5/24) α² ℓ²/𝒟_G`, `ℓ` the unit of the phase; it is no relation between `G_N` and `α` alone.
 -/
 
@@ -62,9 +64,23 @@ theorem mixed_leg (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') (a q : ℝ) :
 /-- the mean over the directions, with the weights of the cell -/
 noncomputable def StaticCell.mean {𝒲 : World} (S : StaticCell 𝒲) (f : S2' → ℝ) : ℝ := (∫ n, S.weight n * f n ∂σ) / ∫ n, S.weight n ∂σ
 
-/-- **The exchange through the phase data of all the directions** (Lemma 10.32): with the mixed leg `−a ⟨n n, E⟩` and the unit second derivative of `mixed_leg`, the least value over the data subtracts `a² C(E)` from the direct form `D`. -/
+/-- **The quadratic form of the handoff** (Lemma 10.32): half the direct form `D` on the strain `E`, the mixed derivative of the energy of the data at the returned datum `a`, and half their second derivative along the data `q`, in
+the mean over the directions -/
+noncomputable def handoffE {𝒲 : World} (S : StaticCell 𝒲) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (q : S2' → ℝ) : ℝ :=
+  D / 2 + S.mean (fun n => deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • E) n (a + η * q n)) 0) 0) + S.mean (fun n => deriv (fun η : ℝ => deriv (fun t : ℝ => datumE 0 n t) η) 0 * q n ^ 2) / 2
+
+theorem handoffE_eq {𝒲 : World} (S : StaticCell 𝒲) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (q : S2' → ℝ) :
+    handoffE S a D E q = D / 2 - S.mean (fun n => a * q n * nullRec E n) + S.mean (fun n => q n ^ 2) / 2 := by
+  have h1 : (fun n => deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • E) n (a + η * q n)) 0) 0) = fun n => -(a * q n * nullRec E n) := funext fun n => (mixed_leg E n a (q n)).1
+  have h2 : (fun n : S2' => deriv (fun η : ℝ => deriv (fun t : ℝ => datumE 0 n t) η) 0 * q n ^ 2) = fun n => q n ^ 2 := funext fun n => by rw [(mixed_leg E n a (q n)).2, one_mul]
+  have h3 : S.mean (fun n => -(a * q n * nullRec E n)) = -S.mean (fun n => a * q n * nullRec E n) := by
+    unfold StaticCell.mean; simp only [mul_neg, integral_neg, neg_div]
+  unfold handoffE; rw [h1, h2, h3]; ring
+
+/-- **The exchange through the phase data of all the directions** (Lemma 10.32): the least value of the form of the handoff over the data subtracts `a² C(E)` from the direct form `D`. -/
 theorem handoff_exchange {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : StaticCell 𝒲) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) :
-    IsLeast (Set.range fun q : C(S2', ℝ) => D / 2 - S.mean (fun n => a * q n * nullRec E n) + S.mean (fun n => q n ^ 2) / 2) ((D - a ^ 2 * comparison E) / 2) := by
+    IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S a D E q) ((D - a ^ 2 * comparison E) / 2) := by
+  simp only [handoffE_eq]
   let n₀ : S2' := ⟨EuclideanSpace.single 0 1, by simp⟩
   have hw : ∀ n, S.weight n = S.weight n₀ := fun n => one_factor (S.directions.single h𝒲) n n₀
   have hw0 := S.positive n₀
@@ -124,64 +140,140 @@ theorem record_return {n : Fin 3 → ℝ} {S : Matrix (Fin 3) (Fin 3) ℝ} (hS :
   rw [h6, h5]
   simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (2 * S i j)).const_add ((trP n * trP n) i j)
 
-/-- **The comparison of the TT block with the returned datum `a`**: the Gram of the records of the strain, its own and that of the datum. -/
-def directTT (a : ℝ) (n : Fin 3 → ℝ) (S : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := trace (S * S) + a ^ 2 * trace ((trP n * S + S * trP n) * (trP n * S + S * trP n))
+/-- the quarter turn about `n`: with it the phase group rotates the returned datum -/
+def crossM (n : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![0, -n 2, n 1; n 2, 0, -n 0; -n 1, n 0, 0]
 
-/-- **The second metric contact**: the quotient of the scalar source form and the TT form after the exchange, on unit elements of the two lines -/
-noncomputable def contactG (a : ℝ) : ℝ := (1 - a ^ 2 / 3) / (1 + 58 / 15 * a ^ 2)
+theorem quarter_norm {n : Fin 3 → ℝ} (hn : n ⬝ᵥ n = 1) {T : Matrix (Fin 3) (Fin 3) ℝ} (hT : Tᵀ = T) (h : T *ᵥ n = 0) : trace ((crossM n * T)ᵀ * (crossM n * T)) = trace (T * T) := by
+  have h1 : (crossM n)ᵀ * crossM n = trP n := by
+    have h2 : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by simpa [dotProduct, Fin.sum_univ_three, sq] using hn
+    ext i j; fin_cases i <;> fin_cases j <;> simp [crossM, trP, Matrix.mul_apply, Fin.sum_univ_three, vecMulVec_apply] <;> linarith
+  have h3 : trP n * T = T := by
+    unfold trP; rw [sub_mul, one_mul, vecMulVec_mul, ← mulVec_transpose, hT, h]; ext a b; simp [vecMulVec_apply]
+  rw [transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ T, h1, h3, hT]
+
+/-- the Gram of the record of the strain `S` and of the record `T` of the returned datum `a`, at the origin `ψ` of its phase -/
+noncomputable def gramAt (a : ℝ) (n : Fin 3 → ℝ) (S T : Matrix (Fin 3) (Fin 3) ℝ) (ψ : ℝ) : ℝ :=
+  let R := S + a • (Real.cos ψ • T + Real.sin ψ • (crossM n * T))
+  trace (Rᵀ * R)
+
+/-- **No cross term**: in the mean over the origins of the phase of the datum, none of which is recorded, the Gram of the two records is the sum of their Grams. -/
+theorem gram_mean (a : ℝ) {n : Fin 3 → ℝ} (hn : n ⬝ᵥ n = 1) (S : Matrix (Fin 3) (Fin 3) ℝ) {T : Matrix (Fin 3) (Fin 3) ℝ} (hT : Tᵀ = T) (h : T *ᵥ n = 0) :
+    (∫ ψ in (0 : ℝ)..2 * Real.pi, gramAt a n S T ψ) / (2 * Real.pi) = trace (Sᵀ * S) + a ^ 2 * trace (T * T) := by
+  have hq := quarter_norm hn hT h
+  set K := crossM n * T
+  have hc : ∀ X Y : Matrix (Fin 3) (Fin 3) ℝ, trace (Yᵀ * X) = trace (Xᵀ * Y) := fun X Y => by rw [← trace_transpose, transpose_mul, transpose_transpose]
+  have e : gramAt a n S T = fun ψ => (trace (Sᵀ * S) + a ^ 2 * trace (T * T)) + (2 * a * trace (Sᵀ * T) * Real.cos ψ + 2 * a * trace (Sᵀ * K) * Real.sin ψ + 2 * a ^ 2 * trace (Tᵀ * K) * (Real.sin ψ * Real.cos ψ)) := by
+    funext ψ
+    unfold gramAt
+    simp only [transpose_add, transpose_smul, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, trace_add, trace_smul, smul_eq_mul, smul_add]
+    rw [hc S T, hc S K, hc T K, hq, hT]
+    linear_combination (a ^ 2 * trace (T * T)) * Real.sin_sq_add_cos_sq ψ
+  have hπ := Real.pi_pos
+  rw [e, intervalIntegral.integral_add (by simp) (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _),
+    intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  simp only [intervalIntegral.integral_const_mul, integral_cos, integral_sin, integral_sin_mul_cos₁, intervalIntegral.integral_const, smul_eq_mul]
+  simp
+  field_simp
+
+/-- **The comparison of the TT block with the returned datum `a`**: the Gram of the records of the strain, its own and that of the datum (`record_return`), in the mean over the origins of the phase of the datum -/
+noncomputable def directTT (a : ℝ) (n : Fin 3 → ℝ) (S : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := (∫ ψ in (0 : ℝ)..2 * Real.pi, gramAt a n S (trP n * S + S * trP n) ψ) / (2 * Real.pi)
+
+/-- on the TT block it is `1 + 4a²` -/
+theorem directTT_eq (a : ℝ) {n : Fin 3 → ℝ} (hn : n ⬝ᵥ n = 1) {S : Matrix (Fin 3) (Fin 3) ℝ} (hS : Sᵀ = S) (h : S *ᵥ n = 0) : directTT a n S = (1 + 4 * a ^ 2) * trace (S * S) := by
+  unfold directTT
+  rw [(record_return hS h 0 0).2, gram_mean a hn S (by rw [transpose_smul, hS]) (by rw [smul_mulVec, h, smul_zero]), hS, Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, smul_eq_mul, smul_eq_mul]; ring
+
+/-- **The TT form after the handoff**, relative to the form before it: the coefficient of the least value of `handoffE` on the TT block (`metric_contact`) -/
+noncomputable def rhoTT (a : ℝ) : ℝ := 1 + (4 - 2 / 15) * a ^ 2
+/-- **The scalar source form after the handoff**, relative to the form before it -/
+noncomputable def rhoSc (a : ℝ) : ℝ := 1 - 1 / 3 * a ^ 2
+/-- **The second metric contact** (Theorem 10.37): the quotient of the scalar source form and the TT form -/
+noncomputable def contactG (a : ℝ) : ℝ := rhoSc a / rhoTT a
+
+/-- **The static laws at the primitive moduli**: with the volume stiffness `K_E` and the shear stiffness `κ/15`, Newton's law holds exactly with `𝒢 = 1/K_E` and Coulomb's with `K_c = κ/15`. -/
+theorem static_laws {κ KE : ℝ} {m n : Type} [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] (B : Matrix m n ℝ) (hB : (Bᵀ * B).PosDef) (𝒢 Kc : ℝ) :
+    StaticLaws B KE (κ / 15) 𝒢 Kc ↔ 𝒢 = 1 / KE ∧ Kc = κ / 15 := by
+  have hs : (Bᵀ * B)ᵀ = Bᵀ * B := PaperIII.posDef_symm hB
+  have hf : ∀ J₁ J₂ : n → ℝ, forceMin (Bᵀ * B) KE (J₁ + J₂) - forceMin (Bᵀ * B) KE J₁ - forceMin (Bᵀ * B) KE J₂ = -(1 / KE) * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂) := fun J₁ J₂ => by
+    obtain ⟨-, h, -⟩ := PaperIII.interaction_energies (Bᵀ * B) hs J₁ J₂ KE
+    unfold forceMin
+    have e : -(1 / KE) * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂) = -(J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂) / KE := by ring
+    rw [e, ← h]; ring
+  have hx : ∀ J₁ J₂ : n → ℝ, fluxMin (Bᵀ * B) (κ / 15) (J₁ + J₂) - fluxMin (Bᵀ * B) (κ / 15) J₁ - fluxMin (Bᵀ * B) (κ / 15) J₂ = κ / 15 * (J₁ ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J₂) := fun J₁ J₂ => by
+    obtain ⟨-, -, h⟩ := PaperIII.interaction_energies (Bᵀ * B) hs J₁ J₂ (κ / 15)
+    unfold fluxMin
+    rw [← h]; ring
+  let J : n → ℝ := fun _ => 1
+  have hJ : J ≠ 0 := fun h => by obtain ⟨i⟩ := ‹Nonempty n›; exact one_ne_zero (congrFun h i)
+  have hp : J ⬝ᵥ (Bᵀ * B)⁻¹ *ᵥ J ≠ 0 := by
+    have h := hB.inv.dotProduct_mulVec_pos hJ
+    simpa using h.ne'
+  constructor
+  · rintro ⟨h1, h2⟩
+    have k1 := h1 J J
+    have k2 := h2 J J
+    rw [hf] at k1; rw [hx] at k2
+    exact ⟨(neg_injective (mul_right_cancel₀ hp k1)).symm, (mul_right_cancel₀ hp k2).symm⟩
+  · rintro ⟨rfl, rfl⟩; exact ⟨hf, hx⟩
 
 /-- **The metric contact of the carrier** (Theorems 10.37 and 10.42), from the postulate. -/
 theorem metric_contact {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲) :
-    -- the TT form in the direction `n`: direct term, minus the exchange
-    (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), Eᵀ = E → E *ᵥ n = 0 → trace E = 0 →
-      IsLeast (Set.range fun q : C(S2', ℝ) => directTT A.returned n E / 2 - S.mean (fun k => A.returned * q k * nullRec E k) + S.mean (fun k => q k ^ 2) / 2) ((1 + 58 / 15 * A.returned ^ 2) * trace (E * E) / 2)) ∧
+    -- the TT form in the direction `n`: the direct term, minus the exchange
+    (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), n ⬝ᵥ n = 1 → Eᵀ = E → E *ᵥ n = 0 → trace E = 0 →
+      IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (directTT A.returned n E) E q) (rhoTT A.returned * trace (E * E) / 2)) ∧
     -- the scalar source form: the direct contact has no scalar element, and the exchange is the only term
     (∀ n : Fin 3 → ℝ, n ⬝ᵥ n = 1 → PaperIII.ttProj n 1 = 0) ∧
     (∀ E : Matrix (Fin 3) (Fin 3) ℝ, Eᵀ = E → traceFree E = 0 →
-      IsLeast (Set.range fun q : C(S2', ℝ) => trace (E * E) / 2 - S.mean (fun k => A.returned * q k * nullRec E k) + S.mean (fun k => q k ^ 2) / 2) ((1 - A.returned ^ 2 / 3) * trace (E * E) / 2)) ∧
-    -- the quotient
+      IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (trace (E * E)) E q) (rhoSc A.returned * trace (E * E) / 2)) ∧
+    -- the quotient of the two forms
     |contactG A.returned - (1 - 21 / 5 * A.returned ^ 2)| ≤ 17 * A.returned ^ 4 ∧ 0.999776 ≤ contactG A.returned ∧ contactG A.returned ≤ 0.999777 ∧
-    -- the completed static product
-    ∃ κ : ℝ, 0 < κ ∧ (∀ E, S.energy E = κ * comparison E) ∧ contactG A.returned * (9 / κ) * (κ / 15) = 3 / 5 * contactG A.returned := by
+    -- the static laws with the TT form in the stiffness of Newton's law and the scalar form in its source
+    ∃ κ : ℝ, 0 < κ ∧ (∀ E, S.energy E = κ * comparison E) ∧ contactG A.returned * (9 / κ) * (κ / 15) = 3 / 5 * contactG A.returned ∧
+      ∀ (m n : Type) [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] (B : Matrix m n ℝ), (Bᵀ * B).PosDef → ∀ 𝒢 Kc : ℝ,
+        StaticLaws B (rhoTT A.returned * (κ / 9) / rhoSc A.returned) (κ / 15) 𝒢 Kc ↔ 𝒢 = contactG A.returned * (9 / κ) ∧ Kc = κ / 15 := by
   obtain ⟨κ, hκ, hE⟩ := static_modulus h𝒲 S
   set a := A.returned with ha
   have hw := A.return_window h𝒲
   have ha0 : 0 < a := hw.2.2
-  have hD : 0 < 1 + 58 / 15 * a ^ 2 := by positivity
   have a1 : 1 / 137.036 ≤ a := by rw [div_le_iff₀ (by norm_num)]; have := hw.2.1; rw [div_le_iff₀ ha0] at this; linarith
   have a2 : a ≤ 1 / 137.035998 := by rw [le_div_iff₀ (by norm_num)]; have := hw.1; rw [le_div_iff₀ ha0] at this; linarith
   have b1 : (1 / 137.036) ^ 2 ≤ a ^ 2 := pow_le_pow_left₀ (by norm_num) a1 2
   have b2 : a ^ 2 ≤ (1 / 137.035998) ^ 2 := pow_le_pow_left₀ ha0.le a2 2
-  refine ⟨fun n E h1 h2 h3 => ?_, fun n hn => (PaperIII.tt_projector n hn 1).1, fun E h1 h2 => ?_, ?_, ?_, ?_, κ, hκ, hE, by field_simp; ring⟩
+  have hD : 0 < rhoTT a := by unfold rhoTT; nlinarith [sq_nonneg a]
+  have hN : 0 < rhoSc a := by unfold rhoSc; norm_num at b2 ⊢; linarith
+  refine ⟨fun n E hn h1 h2 h3 => ?_, fun n hn => (PaperIII.tt_projector n hn 1).1, fun E h1 h2 => ?_, ?_, ?_, ?_, κ, hκ, hE, by field_simp; ring, fun m n _ _ _ _ B hB 𝒢 Kc => ?_⟩
   · have h := handoff_exchange h𝒲 S a (directTT a n E) E
-    have e : directTT a n E - a ^ 2 * comparison E = (1 + 58 / 15 * a ^ 2) * trace (E * E) := by
-      unfold directTT
-      rw [(record_return h1 h2 0 0).2, comparison_eq E h1, h3, Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, smul_eq_mul, smul_eq_mul]; ring
+    have e : directTT a n E - a ^ 2 * comparison E = rhoTT a * trace (E * E) := by
+      rw [directTT_eq a hn h1 h2, comparison_eq E h1, h3]; unfold rhoTT; ring
     rwa [e] at h
   · have h := handoff_exchange h𝒲 S a (trace (E * E)) E
-    have e : trace (E * E) - a ^ 2 * comparison E = (1 - a ^ 2 / 3) * trace (E * E) := by
+    have e : trace (E * E) - a ^ 2 * comparison E = rhoSc a * trace (E * E) := by
       have h4 : E = (trace E / 3) • 1 := by
         have : E - (trace E / 3) • 1 = 0 := h2
         exact sub_eq_zero.1 this
       have h5 : trace (E * E) = trace E ^ 2 / 3 := by
         conv_lhs => rw [h4]
         simp [trace_smul]; ring
-      rw [comparison_eq E h1, h5]; ring
+      rw [comparison_eq E h1, h5]; unfold rhoSc; ring
     rwa [e] at h
-  · have e : contactG a - (1 - 21 / 5 * a ^ 2) = 406 / 25 * a ^ 4 / (1 + 58 / 15 * a ^ 2) := by
-      unfold contactG; rw [eq_div_iff hD.ne', sub_mul, div_mul_cancel₀ _ hD.ne']; ring
+  · have e : contactG a - (1 - 21 / 5 * a ^ 2) = 406 / 25 * a ^ 4 / rhoTT a := by
+      unfold contactG; rw [eq_div_iff hD.ne', sub_mul, div_mul_cancel₀ _ hD.ne']; unfold rhoTT rhoSc; ring
     rw [e, abs_of_nonneg (by positivity), div_le_iff₀ hD]
+    unfold rhoTT
     nlinarith [pow_pos ha0 4, pow_pos ha0 6]
-  · unfold contactG; rw [le_div_iff₀ hD]; norm_num at b1 b2 ⊢; linarith
-  · unfold contactG; rw [div_le_iff₀ hD]; norm_num at b1 b2 ⊢; linarith
+  · unfold contactG; rw [le_div_iff₀ hD]; unfold rhoTT rhoSc; norm_num at b1 b2 ⊢; linarith
+  · unfold contactG; rw [div_le_iff₀ hD]; unfold rhoTT rhoSc; norm_num at b1 b2 ⊢; linarith
+  · rw [static_laws B hB]
+    have e : 1 / (rhoTT a * (κ / 9) / rhoSc a) = contactG a * (9 / κ) := by unfold contactG; field_simp
+    rw [e]
 
 /-! ### The static constants in the units of the joint action -/
 
-/-- **Coulomb's law of the joint action**: the static field of the charge `n ħ` (`static_response`), coupled to the charge `m ħ`, has the energy `n m αħ/r`. -/
+/-- **The Coulomb coefficient of the joint action**: the charge `m ħ` times the static field of the charge `n ħ` (`static_response`) is `n m αħ/r`. -/
 theorem coulomb_energy (z ħ n m r : ℝ) : m * ħ * (n * ħ / (4 * Real.pi * (-4 * z)) / r) = n * m * (alphaPh z ħ * ħ) / r := by
   rw [← static_alpha]; ring
 
-/-- **The static product fixes the unit of length, and it is the unit of the phase.** `G_N/c⁴` and `αħc` are the coefficients of Newton's law for energies and of Coulomb's law for characters; their product is a length squared. It has the value
+/-- **The static product in the units of the joint action** (not in the text, which states that a reference length is needed; this is that length). The product `𝒢 K_e` is read here as that of `G_N/c⁴` and `αħc`: `G_N/c⁴` and `αħc` are the coefficients of Newton's law for energies and of Coulomb's law for characters; their product is a length squared. It has the value
 `(3/5) D` in the unit `L` exactly when `L² = (5/24) α² ℓ²/D`, where `ℓ` is the unit of the phase of the two static blocks, `ℓ² = 8ħG_N/(αc³)` (`constants_positive`). -/
 theorem reference_length {G α ħ cl ell L D : ℝ} (hG : 0 < G) (hα : 0 < α) (hħ : 0 < ħ) (hcl : 0 < cl) (hL : 0 < L) (hD : 0 < D) (h : ell ^ 2 = 8 * ħ * G / (α * cl ^ 3)) :
     G / cl ^ 4 * (α * ħ * cl) / L ^ 2 = 3 / 5 * D ↔ L ^ 2 = 5 / 24 * α ^ 2 * ell ^ 2 / D := by

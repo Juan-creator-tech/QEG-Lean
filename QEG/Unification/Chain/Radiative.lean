@@ -433,10 +433,11 @@ theorem phase_quadratic (G : (Fin 4 → ℝ) → M4) (a : Fin 4 → (Fin 4 → �
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
   rw [h1, h2]; ring
 
-/-- **The joint symbol of the carrier** at the momentum `k`: the symbol of the response of the metric, and the phase symbol. -/
+/-- **The joint symbol of the carrier**: the quadratic density of the joint action, `√|G|` included, on the wave `x sin(k·X)`. The metric part is the symbol of the response `R.K` over `8π²`: that symbol is the second variation
+at the wave `e^{2πik·X}`, twice the density at the momentum `2πk` (`carrierSym_strain`, `carrierSym_phase` in `CarrierFlux` compare the two parts with the density itself). -/
 noncomputable def carrierSym {n : ℕ} {M : CarrierModel} (R : FlatRealization M n) (e : Idx n ≃ Fin 4)
     (cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ) (z : ℝ) (k : Fin 4 → ℝ) (x : Conf (Fin 4)) : ℝ :=
-  symbolQ (c6 cd) (fun i => k (e i)) (x.1.1.submatrix e e) + phSym z (flatG R e)⁻¹ k x.2
+  symbolQ (c6 cd) (fun i => k (e i)) (x.1.1.submatrix e e) / (8 * Real.pi ^ 2) + phSym (Real.sqrt |(flatG R e).det| * z) (flatG R e)⁻¹ k x.2
 
 /-- **Theorem 4.3, the radiative content of the carrier.** -/
 theorem radiative_content {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDimension} {M : CarrierModel} (R : HistoryRealization hODE M n)
@@ -457,13 +458,16 @@ theorem radiative_content {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDime
   refine ⟨cd, hcd, fun k hk hk0 => ?_⟩
   obtain ⟨F⟩ := null_frame hs2 hflat k hk hk0
   have hMs : ((flatG R.toFlatRealization e)⁻¹)ᵀ = (flatG R.toFlatRealization e)⁻¹ := by rw [transpose_nonsing_inv, hflat.symm]
-  have hQ : carrierSym R.toFlatRealization e cd z k = jointSym u z (flatG R.toFlatRealization e)⁻¹ k := by
+  have hD : Real.sqrt |(flatG R.toFlatRealization e).det| ≠ 0 := (Real.sqrt_pos.2 (abs_pos.2 (hflat.det_ne hs2))).ne'
+  have hu' : u / (8 * Real.pi ^ 2) ≠ 0 := div_ne_zero hu (by positivity)
+  have hz' : Real.sqrt |(flatG R.toFlatRealization e).det| * z ≠ 0 := mul_ne_zero hD hz
+  have hQ : carrierSym R.toFlatRealization e cd z k = jointSym (u / (8 * Real.pi ^ 2)) (Real.sqrt |(flatG R.toFlatRealization e).det| * z) (flatG R.toFlatRealization e)⁻¹ k := by
     funext x
     unfold carrierSym jointSym
-    rw [hsym _ _ (by rw [transpose_submatrix, show x.1.1ᵀ = x.1.1 from x.1.2]), lgen_reindex, flatG_inv]
+    rw [hsym _ _ (by rw [transpose_submatrix, show x.1.1ᵀ = x.1.1 from x.1.2]), lgen_reindex, flatG_inv]; ring
   refine ⟨RadK F, radT F, rayRot F, fun θ x hx => act_mem F θ hx, fun x => ?_, radT_surj F, fun x => ?_, ?_,
     fun θ => ⟨rayRot_metric F θ, rayRot_ray F θ⟩, radT_act F⟩
-  · rw [hQ]; exact (ker_joint hMs F hs0 hu hz x).symm
+  · rw [hQ]; exact (ker_joint hMs F hs0 hu' hz' x).symm
   · exact (Submodule.ext_iff.1 (radT_ker F) x)
   · rw [← radT_ker F, ((radT F).quotKerEquivOfSurjective (radT_surj F)).finrank_eq, finrank_prod, finrank_sym0]
     simp

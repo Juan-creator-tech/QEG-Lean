@@ -1594,7 +1594,8 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 `QEG.Unification.Chain.gravity_electromagnetism` (`Unification/Chain/Master`). There is one world `W`, the postulate
 `W.SingleSubstrate` is stated once for it, and the chain of Paper I is taken in it (`OneChain`). Each module of
 `QEG/Unification/Chain` starts from the conclusion of an earlier one, named at its head. Lemma 4.1 (ii), (iii) and Proposition 4.2 are in the separate theorem
-`phase_descent`, and the one `ħ` of Theorem 6.1 (iv) in `carrier_quantum`; the other rows are clauses of the master theorem or feed it.
+`phase_descent`, the one `ħ` of Theorem 6.1 (iv) in `carrier_quantum` and `alpha_quantum`, and the properties of the carrier form in `carrier_form_properties` (consequences of clause 7); the other rows are
+clauses of the master theorem or feed it.
 
 | Paper | Lean (`QEG/Unification/Chain/`) | Starts from |
 |---|---|---|
@@ -1615,8 +1616,9 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | Theorem 6.1 (i): one coupling, sum of the sources | `one_coupling` (`SourceQuantum`) | `phase_source` |
 | Theorem 6.1 (ii): the Hilbert source, the Lorentz force | `phase_source`, `lorentz_force` (`FieldEquations`) | `einstein_maxwell` |
 | Theorem 6.1 (iii): conservation of the current | `current_conserved` (`FieldEquations`) | `maxwell_iff` |
-| Theorem 6.1 (iv): the symplectic form of the carrier, computed from its joint symbol; it does not see relabellings nor phase origins, the rotations about the ray preserve it, it is the sum of its restrictions to the two sectors, and it is nondegenerate on their quotient | `flux_joint`, `carrier_form`, `carrier_form_properties`, `carrierOmega_nondeg` (`CarrierFlux`) | `radiative_content`, that is the joint action |
-| Theorem 6.1 (iv): one `ħ` for every momentum and for the two sectors, whose operators commute | `carrier_quantum`, `one_quantum` (`SourceQuantum`) | `carrier_form`, the postulate, `internal_return_of_world` |
+| Theorem 6.1 (iv): the form of the carrier, computed from the joint action: `−√|G| (k·m) c (⟨T₂x,T₂y⟩ + ℓ²⟨T₁x,T₁y⟩)`, one coefficient for the two sectors, `ℓ` the unit of the phase | `carrierSym_strain`, `carrierSym_phase`, `flux_joint`, `carrier_form`, `weights_one` (`CarrierFlux`) | `radiative_content`, `modulus`, `calibration` |
+| Theorem 6.1 (iv): it does not see relabellings nor phase origins, the rotations about the ray preserve it, it is the sum of its restrictions to the two sectors, and it is nondegenerate on their quotient | `carrier_form_properties`, `current_mean`, `carrierOmega_nondeg` (`CarrierFlux`) | `carrier_form` |
+| Theorem 6.1 (iv): one `ħ` for every momentum and for the two sectors, whose operators commute | `carrier_quantum`, `one_quantum` (`SourceQuantum`) | the postulate, `internal_return_of_world`; the form enters only by being antisymmetric, nondegenerate and without pairing of the sectors |
 | Regularity of the joint response at the vacuum (equivalent to the reading of its orders) | `order_regular` (`Order`), `JointCarrier.regular` (`Selection`) | the postulate on the orders of the response |
 | The strain symbol in the constant of the density | `symbol_on_line` (`SymbolLine`), `modulus` (`Modulus`) | `Selected`, `JointCarrier.metric` |
 | `G_N` and `α` have one sign, positive in one orientation of the action; `z ≠ 0`; the square of the unit of the phase is `8ħG_N/(αc³)` | `calibration`, `constants_positive` (`Calibration`) | the postulate on the two static blocks, `modulus` |
@@ -1626,8 +1628,8 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | Section 7, the static field of the joint action for a charge `q` is `q/(4πZ) · 1/r` | `static_equation`, `static_response` (`StaticField`), `coulomb_energy` (`MetricHandoff`) | `maxwell_iff` |
 | Section 7, the constant of the joint action is the return (Paper III, dressed electromagnetic identification) | `em_identification`, `response_iff`, `unit_source`, `alpha_value` (`StaticConstants`), `alpha_quantum` (`Master`) | `static_response`, `phase_return` and the reading `LineResponse` |
 | Section 7, one static modulus and `𝒢 K_e = 3/5` | `static_modulus`, `static_product` (`StaticConstants`) | the postulate, `static_readings_closure` |
-| Section 7, `𝒟_G = 1 − (21/5) α² + …` and `𝒢 K_e = (3/5) 𝒟_G` (Paper III, Theorems 10.37 and 10.42) | `mixed_leg`, `handoff_exchange`, `record_return`, `metric_contact` (`MetricHandoff`) | `phase_return`, `static_modulus`, `tt_projector` |
-| Section 7, the static product in the units of the joint action needs one reference length: `L² = (5/24) α² ℓ²/𝒟_G` | `reference_length` (`MetricHandoff`) | `constants_positive` |
+| Section 7, `𝒟_G = 1 − (21/5) α² + …` and `𝒢 K_e = (3/5) 𝒟_G` (Paper III, Theorems 10.37 and 10.42) | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact` (`MetricHandoff`) | `phase_return`, `static_modulus`, `tt_projector` |
+| Not in the paper, which states that one reference length is needed: that length is `L² = (5/24) α² ℓ²/𝒟_G` when `𝒢 K_e` is read as `(G_N/c⁴)(αħc)/L²` | `reference_length` (`MetricHandoff`) | `constants_positive` |
 
 **Not vacuous.** `Example.example_exists` (`Example`): with the cited theorems there are one world that satisfies the postulate and one `ħ > 0` with: a chain of Paper I; a phase
 carrier; a homogeneous cell; for every numbering of the coordinates, a joint response (density `R + z f²`, on the Einstein–Hilbert carrier of Paper I) with its two static blocks and, in every
@@ -1656,17 +1658,20 @@ depth `δ` retains the fraction `(1 + δz)⁻¹`; the record of the source is `(
 normalization of the fast image is that of one unit of the source `tr E`; the enlarged generator is `|b + w⟩⟨b + w|`; the first return is the
 retained element of its Cayley transform; the response of the loop is that of `y″ + y = 0` on the interval that ends at the first quarter turn
 (`QuarterTurn`); the return is the sum of the renewal series; the passes are propagated by the static field `Φ` normalized at the unit distance (`PhaseCarrier.field`). In `MetricHandoff`: the energy of the phase
-datum on a strain (`datumE`), the comparison of the TT block as the Gram of the two records of the strain without cross term (`directTT`), the amplitude `α` of the returned datum, the unit second derivative along the
-complement, and the place of the two forms in the quotient (`contactG`). The remainder `O(α³)` of Paper III includes the higher orders of the metric handoff, which are not modelled; `metric_contact` bounds the
-quotient of the two quadratic forms.
+datum on a strain (`datumE`); the comparison of the TT block as the Gram of the two records of the strain, in the mean over the origins of the phase of the datum (`directTT`; `gram_mean` proves that no cross term is left);
+the amplitude `α` of the returned datum; and the place of the two forms, the TT form in the stiffness of Newton's law and the scalar form in its source, as in Theorem 10.42. The remainder `O(α³)` of Paper III includes the
+orders of the handoff beyond the quadratic one, which are not modelled; `metric_contact` bounds the quotient of the two quadratic forms.
 
 **What is not proved.** (a) That the constant of the joint action is the return is a consequence of the postulate and of the reading `LineResponse`, and not of the postulate and the joint action alone: the joint action is
 stationary with a static field for every value of its constant, and `response_iff` states that the reading satisfies the postulate exactly when the constant is the return. What the reading adds is the statement of
-Paper III that the static response of the action and the sum of the passes are the response of the same line to the same source. The value of the return, in `[137.035998, 137.036]`, does not use it. The `ħ` of the unit
-source is that of the central character of the waves of the carrier (`unit_source`, `alpha_quantum`).
+Paper III that the static response of the action and the sum of the passes are the response of the same line to the same source. The value of the return, in `[137.035998, 137.036]`, does not use it. In
+`alpha_quantum` the waves carry the symplectic form of the same action (`actionOmega`), so that the character and the charge are measured in the unit of that action, and the `ħ` of the unit source is that of the character
+(`unit_source`). Which numbers the weights are does not enter the proof; it is what gives that `ħ` its unit.
 (b) That a charge is read by the shear and a rest energy by the volume is the content of `static_product` as a reading of the two unit strains, as in Lemma 10.28 of Paper III; the Newtonian limit of the Einstein
 equations is not derived from `einstein_constants`. In the units of the joint action the static product is no relation between `G_N` and `α`: it fixes the unit of length (`reference_length`).
-(c) The symplectic form is that of the quadratic action with the joint symbol, on plane waves of a finite family of null momenta; the field-theoretic phase space is not built.
+(c) The symplectic form is half the derivative of the joint symbol along the conormal, the mean current of the quadratic action (`current_mean`), on plane waves of a finite family of null momenta. That waves of
+different momenta do not pair, and the volume that normalizes them, are in the definition (`carrierOmega`, `actionOmega`); the field-theoretic phase space is not built.
+(d) The Coulomb energy of two charges is not derived from the action: `coulomb_energy` is the product of a charge and the static field of the other.
 
 **Cited.** The theorems cited by the chain of Paper I. The first variation of the Einstein–Hilbert action (`hilbert_variation`) and Weyl's
 theorem in rank four (`weyl_rank_four`) are proved.

@@ -13,7 +13,7 @@ public import QEG.Unification.SectorSource
 forms `World.bearer_unique` and `internal_return_of_world` of Paper I.
 
 * `one_coupling` (i): along `G + ε κ_g h` every populated sector enters with the same coefficient `κ_g`, and the total source is the sum.
-* `carrier_quantum` (iv): the symplectic form of the carrier is that of its joint symbol (`carrier_form`, `carrierOmega` in `CarrierFlux`); its representation, read in the world, has one `ħ ≠ 0` for every momentum and
+* `carrier_quantum` (iv): a representation of the waves of the carrier (`carrierOmega` in `CarrierFlux`), read in the world, has one `ħ ≠ 0` for every momentum and
   for the two sectors, and the operators of the two sectors commute.
 * `one_quantum` (iv): there is one `ħ ≠ 0` for the representations of all the bearers, and the restriction to any sector has the same one.
 -/
@@ -77,8 +77,8 @@ theorem one_quantum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {Z H : Type} [
   obtain ⟨ħ, h0, h1⟩ := internal_return_of_world h𝒲 hRC (ρ bG) (hanti bG) (hΩ bG) (hχ bG) (P bG)
   exact ⟨rfl, ħ, h0, h1, h1, fun V _ ι A => by rw [map_zero, (ρ bG).central, h1]⟩
 
-/-- **The quantum of the carrier** (Theorem 6.1 (iv)). The increments are the waves of the carrier at a finite family of null momenta, with the symplectic form of its joint symbol; the weights `w i = k_i·m`, `c₂`, `c₁` are those of
-`carrier_form`. A representation of them, read in the world, has one `ħ ≠ 0`: the same for every momentum and for the strain and the phase, whose operators commute with each other. -/
+/-- **The quantum of the carrier** (Theorem 6.1 (iv)). The increments are the waves at a finite family of momenta with the form `carrierOmega`, for any nonzero weights; those of the joint action are `actionOmega`, and `alpha_quantum`
+(`Master`) takes them. The existence of one `ħ` for the two sectors does not depend on the weights: it comes from there being one representation. A representation of them, read in the world, has one `ħ ≠ 0`: the same for every momentum and for the strain and the phase, whose operators commute with each other. -/
 theorem carrier_quantum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (hRC : PaperI.Cited.RealCharacters) {κ : Type} [Fintype κ] [Nonempty κ] {w c₂ c₁ : κ → ℝ} (hw : ∀ i, w i ≠ 0) (h₂ : ∀ i, c₂ i ≠ 0)
     (h₁ : ∀ i, c₁ i ≠ 0) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (ρ : Heisenberg.Rep (carrierOmega w c₂ c₁) H) (hχ : Continuous ρ.χ) (P : (Heisenberg.formWorld 𝒲.B ρ).Part 𝒲) :
     ∃ ħ : ℝ, ħ ≠ 0 ∧ (∀ A, ρ.χ A = Complex.exp (Complex.I * (A / ħ : ℝ))) ∧

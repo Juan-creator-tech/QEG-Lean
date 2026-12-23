@@ -116,8 +116,8 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
       ((∀ φ : Fin 4 → X → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) → (∀ ν, HasCompactSupport (φ ν)) → deriv (phaseVar (oriented u J.𝓛) G j a φ) 0 = 0) →
         ((∀ ν, ContDiff ℝ 3 (a ν)) → ∀ x, ∑ ν, dd (j ν) ν x = 0) ∧
         ∀ x ν, -4 * z * (∑ μ, dd (Td G a μ ν) μ x - ∑ μ, ∑ l, chris (invMet G x) (dgAt G x) l μ ν * Td G a μ l x) = ∑ ρ, j ρ x * curv a ν ρ x)) ∧
-    -- 7. the radiative content at every null momentum, `2 + 2`, and the split of the carrier form (Theorems 4.3 and 6.1 (iv))
-    -- (`carrierSym` is the symbol of `R.K`, the response along the metric, plus that of the density of a wave of the connection, each without its positive common factor; `u * z` is the coefficient before the orientation)
+    -- 7. the radiative content at every null momentum, `2 + 2`, and the form of the carrier (Theorems 4.3 and 6.1 (iv))
+    -- (`carrierSym` is the quadratic density of the joint action before the orientation on the wave `x sin(k·X)`; `u * c`, `u * z` are its coefficients)
     (∀ k a : Fin 4 → ℝ, waveDens J.𝓛 (flatG C.prim.toFlatRealization e) k a = phSym (u * z) (flatG C.prim.toFlatRealization e)⁻¹ k a * Real.sqrt |(flatG C.prim.toFlatRealization e).det|) ∧
     (∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ, densitySym cd = C.prim.K ∧
       ∀ k : Fin 4 → ℝ, k ≠ 0 → k2 (flatG C.prim.toFlatRealization e)⁻¹ k = 0 →
@@ -125,9 +125,9 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
           (∀ x, x ∈ V ↔ ∀ y : Conf (Fin 4), polar (carrierSym C.prim.toFlatRealization e cd (u * z) k) x y = 0) ∧
           Function.Surjective T ∧ (∀ x : V, T x = 0 ↔ x.1 ∈ Origins k) ∧ finrank ℝ (V ⧸ (Origins k).submoduleOf V) = 4 ∧
           (∀ (θ : ℝ) (x : V), T ⟨act (L θ) x.1, hL θ x.1 x.2⟩ = (rotS θ (T x).1, rotV θ (T x).2)) ∧
-          -- the form of the carrier through the conormal `m`, from its symbol: a multiple of a nondegenerate form of the transverse parts, sum of one of the strain and one of the phase (`carrier_form_properties`)
-          ∃ c₂ c₁ : ℝ, c₂ ≠ 0 ∧ c₁ ≠ 0 ∧ ∀ (m : Fin 4 → ℝ) (x y : V),
-            fluxOf (carrierSym C.prim.toFlatRealization e cd (u * z)) k m x.1 y.1 = (k ⬝ᵥ (flatG C.prim.toFlatRealization e)⁻¹ *ᵥ m) * radForm c₂ c₁ (T x) (T y)) ∧
+          -- the form of the carrier through the conormal `m`, from the joint action: one coefficient, that of the curvature, and one comparison of the strain and of the phase in its unit `ℓ` (`carrier_form_properties` lists what follows)
+          ∀ (m : Fin 4 → ℝ) (x y : V), fluxOf (carrierSym C.prim.toFlatRealization e cd (u * z)) k m x.1 y.1 =
+            -(√|(flatG C.prim.toFlatRealization e).det| * (k ⬝ᵥ (flatG C.prim.toFlatRealization e)⁻¹ *ᵥ m)) * (u * c * radForm 1 (P.ell ^ 2) (T x) (T y))) ∧
     -- 8. the static field of the joint action for a charge `q` is `q/(4πZ) · 1/r`, `Z = −4z`; and the value of `α` (Section 7), when the phase line answers its unit source `ħ` with one response
     (∀ (Ψ σ : ℝ → ℝ) (q r₀ : ℝ), ContDiff ℝ 2 Ψ → Continuous σ → 0 < r₀ → (∀ r, r₀ ≤ r → σ (r ^ 2) = 0) → ∫ r in (0 : ℝ)..r₀, 4 * Real.pi * r ^ 2 * σ (r ^ 2) = 1 → Filter.Tendsto Ψ Filter.atTop (nhds 0) →
       (∀ φ : Fin 4 → X → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) → (∀ ν, HasCompactSupport (φ ν)) → deriv (phaseVar (oriented u J.𝓛) (fun _ => s • eta) (staticJ q σ) (staticA Ψ) φ) 0 = 0) →
@@ -143,11 +143,19 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
             (∀ J : n → ℝ, IsLeast (Set.range fun u : n → ℝ => KE / 2 * (u ⬝ᵥ (Bᵀ * B) *ᵥ u) - J ⬝ᵥ u) (forceMin (Bᵀ * B) KE J)) ∧
             (∀ J : n → ℝ, IsLeast ((fun D : m → ℝ => Ke / 2 * (D ⬝ᵥ D)) '' {D | Bᵀ *ᵥ D = J}) (fluxMin (Bᵀ * B) Ke J)) ∧
             ∀ 𝒢 Kc : ℝ, StaticLaws B KE Ke 𝒢 Kc ↔ 𝒢 = 9 / κ ∧ Kc = κ / 15) ∧
-    -- 10. the metric contact (Section 7): `𝒟_G = 1 − (21/5) α²` up to `17 α⁴`, and the completed product `𝒢 K_e = (3/5) 𝒟_G` (`metric_contact`, with the two forms of which it is the quotient)
-    ∀ (A : PhaseCarrier W) (S : StaticCell W), |contactG A.returned - (1 - 21 / 5 * A.returned ^ 2)| ≤ 17 * A.returned ^ 4 ∧ 0.999776 ≤ contactG A.returned ∧ contactG A.returned ≤ 0.999777 ∧
-      ∃ κ : ℝ, 0 < κ ∧ (∀ E, S.energy E = κ * comparison E) ∧ contactG A.returned * (9 / κ) * (κ / 15) = 3 / 5 * contactG A.returned := by
+    -- 10. the metric contact (Section 7): the two quadratic forms after the handoff, their quotient `𝒟_G`, and the static laws with it, `𝒢 K_e = (3/5) 𝒟_G`
+    ∀ (A : PhaseCarrier W) (S : StaticCell W),
+      (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), n ⬝ᵥ n = 1 → Eᵀ = E → E *ᵥ n = 0 → trace E = 0 →
+        IsLeast (Set.range fun q : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, ℝ) => handoffE S A.returned (directTT A.returned n E) E q) (rhoTT A.returned * trace (E * E) / 2)) ∧
+      (∀ n : Fin 3 → ℝ, n ⬝ᵥ n = 1 → PaperIII.ttProj n 1 = 0) ∧
+      (∀ E : Matrix (Fin 3) (Fin 3) ℝ, Eᵀ = E → traceFree E = 0 →
+        IsLeast (Set.range fun q : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, ℝ) => handoffE S A.returned (trace (E * E)) E q) (rhoSc A.returned * trace (E * E) / 2)) ∧
+      |contactG A.returned - (1 - 21 / 5 * A.returned ^ 2)| ≤ 17 * A.returned ^ 4 ∧ 0.999776 ≤ contactG A.returned ∧ contactG A.returned ≤ 0.999777 ∧
+      ∃ κ : ℝ, 0 < κ ∧ (∀ E, S.energy E = κ * comparison E) ∧ contactG A.returned * (9 / κ) * (κ / 15) = 3 / 5 * contactG A.returned ∧
+        ∀ (m n : Type) [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] (B : Matrix m n ℝ), (Bᵀ * B).PosDef → ∀ 𝒢 Kc : ℝ,
+          StaticLaws B (rhoTT A.returned * (κ / 9) / rhoSc A.returned) (κ / 15) 𝒢 Kc ↔ 𝒢 = contactG A.returned * (9 / κ) ∧ Kc = κ / 15 := by
   obtain ⟨hn, -⟩ := return_circle (jointOf C hH hO hOT hSF hFFT hU _ C.exists_ξ₀.choose_spec.1 C.exists_ξ₀.choose_spec.2) hSF hSO hFFT hU
-  refine ⟨by rw [hn], fun ξ₀ h₁ h₂ => return_circle (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂) hSF hSO hFFT hU, returnOp_circle, rotation_double, return_on_ray, readings_independent, fun e J P => ?_, fun S => static_product hW S, fun A S => (metric_contact hW A S).2.2.2⟩
+  refine ⟨by rw [hn], fun ξ₀ h₁ h₂ => return_circle (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂) hSF hSO hFFT hU, returnOp_circle, rotation_double, return_on_ray, readings_independent, fun e J P => ?_, fun S => static_product hW S, fun A S => metric_contact hW A S⟩
   obtain ⟨s, hs, hflat, c, z, θ, hc, hall⟩ := einstein_maxwell hW (historyOf C hH hO) e J hSF hFFT hU
   have hs2 : s ^ 2 = 1 := by rcases hs with h | h <;> rw [h] <;> norm_num
   have hsel₀ : Selected J.𝓛 s c z θ := fun G a hG => (hall G a hG).1
@@ -157,7 +165,13 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
   have hsel : Selected (oriented u J.𝓛) s (u * c) (u * z) (u * θ) := (alpha_unit (ħ := 1) hsel₀ hu0).1
   have hc' : u * c ≠ 0 := mul_ne_zero hu0 hc
   have hz' : u * z ≠ 0 := mul_ne_zero hu0 hz₀
-  obtain ⟨cd, hcd, hrad⟩ := carrier_form (historyOf C hH hO) e hSF hFFT hU hz₀
+  obtain ⟨cd, hcd, hrad⟩ := carrier_form hW (historyOf C hH hO) e J hFFT hU hs2 hflat hsel₀ hc hz₀
+  have hell : -s * c * P.ell ^ 2 = 2 * (-4 * z) := by
+    obtain ⟨κ, -, h1, h2, -⟩ := calibration hW (historyOf C hH hO) e J hSF hFFT hU hs hflat hsel₀ hc P
+    have hD : 0 < Real.sqrt |(historyOf C hH hO).G.det| := Real.sqrt_pos.2 (abs_pos.2 (historyOf C hH hO).G_unit.ne_zero)
+    have hA : (2 * Real.pi ^ 2 * Real.sqrt |(historyOf C hH hO).G.det|) ≠ 0 := by have := Real.pi_pos; positivity
+    refine mul_left_cancel₀ hA ?_
+    rw [← h1] at h2; linear_combination -h2
   refine ⟨s, u, u * c, u * z, u * θ, hs, hu, hc', hz', hflat, J.one_functional hW, hsel, fun G a hG => ?_, fun G a hG ha r x => ?_,
     fun G h hG a ha hh hhs hhc κg κ I S T hT hvar => one_coupling hsel hs2 hG ha hh hhs hhc κg I S T hT hvar, fun cl ħ hcl hħ => ?_,
     fun cl hcl G hG a ha => einstein_constants hsel hs2 hc' hcl.ne' hG ha,
@@ -170,20 +184,23 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
     exact ⟨p1, p2, stiffness hz' hħ.ne', p3, fun L D hL hD => reference_length p1 p2 hħ hcl hL hD p3, ratio hs2 hc' hz' hcl.ne' hħ.ne', fun G hG a x => joint_action_constants hsel hs2 hc' hz' hcl.ne' hħ.ne' hG a x⟩
   · rw [show u * (u * z) = z by rw [← mul_assoc, hu2, one_mul]]; exact waveDens_eq hsel₀ hflat k a
   · obtain ⟨V, T, L, hL, r1, r2, r3, r4, -, r6, r7⟩ := hrad k hk hk0
-    rw [show u * (u * z) = z by rw [← mul_assoc, hu2, one_mul]]
-    exact ⟨V, T, L, hL, r1, r2, r3, r4, r6, r7⟩
+    rw [show u * (u * z) = z by rw [← mul_assoc, hu2, one_mul], show u * (u * c) = c by rw [← mul_assoc, hu2, one_mul]]
+    exact ⟨V, T, L, hL, r1, r2, r3, r4, r6, fun m x y => (r7 m x y).trans (congrArg _ (weights_one hs2 hell (T x) (T y)))⟩
 
-/-- **The value of `α` with the quantum of the carrier.** The waves of the carrier have one `ħ` (`carrier_quantum`), the unit source of the phase line is that `ħ`, and the constant of any selected action whose line answers it
-with one response is in the window. -/
-theorem alpha_quantum (hW : W.SingleSubstrate) (hRC : PaperI.Cited.RealCharacters) {κ : Type} [Fintype κ] [Nonempty κ] {w c₂ c₁ : κ → ℝ} (hw : ∀ i, w i ≠ 0) (h₂ : ∀ i, c₂ i ≠ 0) (h₁ : ∀ i, c₁ i ≠ 0)
-    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (ρ : Heisenberg.Rep (carrierOmega w c₂ c₁) H) (hχ : Continuous ρ.χ) (P : (Heisenberg.formWorld W.B ρ).Part W) :
+/-- **The value of `α` with the quantum of the carrier.** `𝓛` is a selected action, for instance the joint action of `gravity_electromagnetism` in its orientation. The waves of the carrier carry the symplectic form of that same
+action (`actionOmega`, half of the form of clause 7, whose values are actions in its unit); a representation of them has one `ħ`. A source whose action turns the phase of the line by the unit character of that representation is
+`ħ`, and if the line answers it with one response, the constant of the action in that unit is the return. -/
+theorem alpha_quantum (hW : W.SingleSubstrate) (hRC : PaperI.Cited.RealCharacters) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ D : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hc : c ≠ 0) (hz : z ≠ 0) (hD : D ≠ 0)
+    {κ : Type} [Fintype κ] [Nonempty κ] {w : κ → ℝ} (hw : ∀ i, w i ≠ 0)
+    {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (ρ : Heisenberg.Rep (actionOmega s c z D w) H) (hχ : Continuous ρ.χ) (P : (Heisenberg.formWorld W.B ρ).Part W) :
     ∃ ħ : ℝ, ħ ≠ 0 ∧ (∀ A, ρ.χ A = Complex.exp (Complex.I * (A / ħ : ℝ))) ∧ ∀ q : ℝ, (∀ t : ℝ, ρ.χ (q * t) = Complex.exp (Complex.I * t)) → q = ħ ∧
-      ∀ (A : PhaseCarrier W) {N : ℕ} (𝓛 : JPt N → ℝ) (s c z θ : ℝ), Selected 𝓛 s c z θ → s ^ 2 = 1 → z ≠ 0 → Nonempty (LineResponse W A 𝓛 s q) →
-        alphaPh z ħ = A.returned ∧ 137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
-  obtain ⟨ħ, h0, h3, -⟩ := carrier_quantum hW hRC hw h₂ h₁ ρ hχ P
+      ∀ A : PhaseCarrier W, Nonempty (LineResponse W A 𝓛 s q) → alphaPh z ħ = A.returned ∧ 137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
+  have hs0 : s ≠ 0 := by rintro rfl; norm_num at hs
+  have hD2 : -(D / 2) ≠ 0 := neg_ne_zero.2 (div_ne_zero hD two_ne_zero)
+  obtain ⟨ħ, h0, h3, -⟩ := carrier_quantum hW hRC hw (fun _ => mul_ne_zero hD2 hc) (fun _ => mul_ne_zero hD2 (mul_ne_zero (mul_ne_zero (by norm_num) hs0) hz)) ρ hχ P
   refine ⟨ħ, h0, h3, fun q hq => ?_⟩
   have e := unit_source h0 h3 hq
   subst e
-  exact ⟨rfl, fun A N 𝓛 s c z θ h hs hz ⟨C⟩ => ⟨em_identification hW h hs hz C, (alpha_value hW A h hs hz C).2.2⟩⟩
+  exact ⟨rfl, fun A ⟨C⟩ => ⟨em_identification hW h hs hz C, (alpha_value hW A h hs hz C).2.2⟩⟩
 
 end QEG.Unification.Chain
