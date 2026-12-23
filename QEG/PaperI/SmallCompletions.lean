@@ -52,6 +52,22 @@ theorem isotropy_quadratic_unique (hII : Cited.InvariantInnerProduct) {n : ℕ} 
       (fun v => by rw [← hQ'.2 v, hQ]; exact h v)
     exact DFunLike.coe_injective this
 
+/-- **Factorization for any pair of regions** (Supplement, «Gluing and factorization»): for a symmetric quadratic
+response on the configurations, the action factorizes on every pair of configurations supported in the two regions
+exactly when the cross-response between them vanishes. Regions, kernels and index sets are arbitrary; `factorization_iff`
+is the instance of finitely many points. -/
+theorem factorization_iff_form {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm ℝ V)
+    (hB : ∀ x y, B x y = B y x) (VA VB : Submodule ℝ V) :
+    (∀ a ∈ VA, ∀ b ∈ VB, B (a + b) (a + b) = B a a + B b b) ↔ ∀ a ∈ VA, ∀ b ∈ VB, B a b = 0 := by
+  have e : ∀ a b, B (a + b) (a + b) = B a a + B b b + 2 * B a b := fun a b => by
+    simp only [map_add, LinearMap.add_apply, hB b a]; ring
+  constructor
+  · intro h a ha b hb
+    have := h a ha b hb
+    rw [e] at this; linarith
+  · intro h a ha b hb
+    rw [e, h a ha b hb]; ring
+
 /-! ### exact factorization -/
 
 /-- **The quadratic action factorizes for every state exactly when the cross-response vanishes.** -/

@@ -539,6 +539,7 @@ public import QEG.PaperI.ChangeWitness
 public import QEG.PaperI.ProgressiveChange
 public import QEG.PaperI.DimensionHomomorphism
 public import QEG.PaperI.NullLagrangian
+public import QEG.PaperI.ModalCompliance
 public import QEG.PaperI.FieldReturnToMode
 public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.PoleDressing

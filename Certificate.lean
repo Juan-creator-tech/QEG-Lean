@@ -4279,3 +4279,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.degree_zero_invariant
 #print axioms QEG.PaperI.representative_difference
 #print axioms QEG.PaperI.CarrierModel.closed_history_circulation
+#print axioms QEG.PaperI.factorization_iff_form
+#print axioms QEG.PaperI.dressed_response
+#print axioms QEG.PaperI.modal_restriction_neg

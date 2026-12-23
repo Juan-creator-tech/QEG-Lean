@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 83, S 0, P 9, H 0, N 0, T 9 (101 statements). Main paper: F 67, S 0, P 6, H 0, N 0, T 6. Supplement: F 16, S 0, P 3, H 0, N 0, T 3.
+Total: F 85, S 0, P 7, H 0, N 0, T 9 (101 statements). Main paper: F 68, S 0, P 5, H 0, N 0, T 6. Supplement: F 17, S 0, P 2, H 0, N 0, T 3.
 
 ## Main paper
 
@@ -65,7 +65,7 @@ Total: F 83, S 0, P 9, H 0, N 0, T 9 (101 statements). Main paper: F 67, S 0, P 
 | 2531 | Persistence is recurrence | `persistence_equivalence`, `retained_return`, `block_persistent`, `energy_conserved`, `generator_skew` | F | The retained block is finite-dimensional: a linear group with continuous orbits is norm-continuous and has a generator (`exists_generator`; continuity derived, `contRead`, `pullbackAlg`). |  |
 | 2648 | Lorentzian signature | `HistoryRealization.lorentzian`, `sheets_exchanged`, `paperI_chain` | F | HistoryRealization fields discharged by the chain: `single_form` from `RawClause.form` (reading), `hhist` from `RawClause.hist` (l. 2649-2650). | EH |
 | 2734 | Lorentz and spatial frame groups | `frame_group`, `spatial_metric`, `spatial_stabilizer`, `stabilizer_of_spatial` | F | Linear algebra; its hypothesis on `G` is Theorem 2648, cited in the docstring of `spatial_metric`. | EH |
-| 2779 | Newton-Hooke normal form | `poleLag`, `newtonHooke_first_variation`, `newton_hooke_mode`, `newton_hooke_scalars`, `newton_hooke_oriented`, `action_sign_involution`, `compliance_positive`, `stiffness_ratio_pos` | P | The dressed source-to-response map and "-C is the modal restriction of K^-1" missing; the sourced equation is present only as the first variation of the pole Lagrangian. |  |
+| 2779 | Newton-Hooke normal form | `poleLag`, `newtonHooke_first_variation`, `newton_hooke_mode`, `newton_hooke_scalars`, `newton_hooke_oriented`, `action_sign_involution`, `compliance_positive`, `stiffness_ratio_pos`, `dressed_response`, `modal_compliance`, `modal_restriction_neg` | F | The dressed source-to-response map (`dressed_response`, free pole unchanged by `dressing_kernel`) and «`−C` is the modal restriction of `ℂ = 𝕂⁻¹`» for an invariant modal block (`modal_restriction_neg`). |  |
 | 2864 | Relabelling quotient | `relabelling_quotient`, `relabellingQuotientEquiv`, `invariants_gauge` | F | Null coordinates, `κ ≠ 0` a supposition. | any κ ≠ 0 |
 | 2915 | General-dimensional provenance | `tensor_pole_provenance`, `kernel_parametrization`, `dressing_kernel`, `physical_quotient_dim` | F | Null coordinates; `n > 0`, `κ ≠ 0`, invertible dressing, `det ≠ 0` are suppositions. | Minkowski, any null k |
 | 2947 | Translations rotate the quadrature | `translation_rotation`, `quadRot_deriv`, `quadrature_sq`, `no_quadrature_descent`, `planeWave_injective`, `planeWave_translation` | F | Trigonometry; nonzero data are suppositions. | trivial |
@@ -118,7 +118,7 @@ Total: F 83, S 0, P 9, H 0, N 0, T 9 (101 statements). Main paper: F 67, S 0, P 
 | 540 | Matrix ladder | `modal_ladder` | F | The homomorphism property is a supposition. | trivial |
 | 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | F | The QEG content (`spin_implements`, `gamma_independent`, `spin_lift_faithful`) is proved; the covariant derivative and its uniqueness for each spin structure are the Levi-Civita lift, cited (Lawson–Michelsohn II.4.14). |  |
-| 695 | Gluing and factorization | `gluing_bijective`, `cross_term`, `factorization_iff`, `interface_iff` | P | The factorization statement is for a finite set of points. |  |
+| 695 | Gluing and factorization | `gluing_bijective`, `cross_term`, `factorization_iff`, `interface_iff`, `factorization_iff_form` | F | Factorization for arbitrary regions, kernels and index sets (`factorization_iff_form`); `factorization_iff` is its finite instance; gluing and interface already general. |  |
 | 717 | Modal source map | `modal_block_diagonal`, `invariant_functional_trace`, `natural_is_spectral` | F | Rotation invariance and commutation are suppositions. | trivial |
 | 745 | Census | `census_three_finrank`, `census_pole_block`, `JointRealization.census` | F | `census_three_finrank` without hypotheses; `κ ≠ 0` a supposition; `JointRealization.census` discharged by the chain (`census_pole_block` uses `QEG.Unification.Joint`). | EH |
 | 759 | Projector provenance | `projector_provenance`, `natural_projector_subspace`, `natural_is_spectral` | F | `C.naturality` is the earlier theorem on naturality; the rest are suppositions. | trivial |
@@ -164,3 +164,4 @@ Total: F 83, S 0, P 9, H 0, N 0, T 9 (101 statements). Main paper: F 67, S 0, P 
 * 23/12/2026: 2031 → F (`representative_difference`, with `Cited.EqualVariationDivergence`). Count: F 71, P 20.
 * 23/12/2026: by the author's rule (standard theory not specific to QEG is cited), rows 4143, 4282, 4346, 4429, 4504, 4549 and Supplement 588, 307 (P) and 774 (N) → F: their QEG content is proved on finite modes, and the Hilbert-space completion (Weinless, Chernoff, Weyl/metaplectic, Hermite, Fock, Kay, GNS, second quantization, Kato, `π₃(ℝP³)`) is cited in `CITED.md`. Count: F 80, P 12, N 0.
 * 23/12/2026: 1742 → F (`closed_history_circulation`); 1875 → F (periods = circulations = 0; covering theory cited); Supplement 652 → F (spin connection cited). Count: F 83, P 9.
+* 23/12/2026: 2779 → F (`dressed_response`, `modal_restriction_neg`); Supplement 695 → F (`factorization_iff_form`). Count: F 85, P 7.
