@@ -252,9 +252,6 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
              real := C.field.real }
   clause := { form := fun ξ hξ => World.bundlePart (read C) (.form ⟨ξ, hξ⟩) (Equiv.refl _), hist := fun ξ hξ t ht => additive_hist (C.clause.hist ξ hξ) ht }
   blocks := fun h ξ hξ f A B hAB N hN E hE => ⟨_, World.bundlePart (read C) (.block ⟨h, ξ, hξ, f, A, B, hAB, N, hN, E, hE⟩) (Equiv.refl _)⟩
-  ξ₀ := C.ξ₀
-  ξ₀_perp := C.ξ₀_perp
-  ξ₀_nc := C.ξ₀_nc
 
 /-- every represented vacuum is a state of the same world -/
 noncomputable def state {B : Matrix (Fin 2) (Fin 2) ℝ} {ħ : ℝ} (ω : FieldFock.FieldState K.model B ħ) (hω : ω.φ = FieldFock.gaussFn 1 ħ) :

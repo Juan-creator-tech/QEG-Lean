@@ -124,7 +124,8 @@ namespace ChainData
 variable {K : ChartCarrier n} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
   {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow}
 
-/-- **The section is reconstructed from the comparison by polarization** (Theorem «Bilinear reconstruction», l. 1472). -/
+/-- **The section is the polarization of the comparison**: the polarization identity unfolded from the
+definition `comparison`; the derived part of Theorem «Bilinear reconstruction», l. 1472, is that `F` is quadratic. -/
 theorem section_polarization (C : ChainData hODE hI hCN hGF hCF K) (y : EuclideanSpace ℝ (Idx n)) :
     ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4 := by
   obtain ⟨L, hL⟩ := C.comparison y

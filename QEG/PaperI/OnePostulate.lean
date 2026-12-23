@@ -4,6 +4,7 @@ public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.ChainExample
 public import QEG.PaperI.InternalReturn
 public import QEG.PaperI.HistoryReading
+public import QEG.PaperI.CovectorChoice
 public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.InertiaTheorem
@@ -540,6 +541,9 @@ set_option maxHeartbeats 800000 in
 structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (K : RawCarrier W n) where
   S : RawSection W (K.carrier hW)
+  /-- Definition of a configuration of this carrier (l. 1478-1481, `F_x(v) = G_x(v, v)`): the section, read in
+  a linear frame at each point, is the comparison. One comparison for every point is the uniform single
+  comparison; that its signature is fixed is also Theorem l. 1472 (ii). -/
   comparison : ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ v, K.F (L v) = v ⬝ᵥ (S.Gf y *ᵥ v)
   an : RawAnalytic ((S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF)
   /-- Clause (c) on the symbol: each entry is read by the order of changes in `W`. -/
@@ -552,20 +556,45 @@ structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCo
   /-- The histories of the block read in `W`: for every polynomial representing the block symbol, its
   histories by what is recorded of them at a stage. -/
   histRead : ∀ Φ : Polynomial ℝ, pole.RepPoly Φ → (N : ℕ) × (histWorld (K.carrier hW).Bearer Φ N).Part W
+  /-- The covector of the regular primitive history along which the history return `field` is read; it is
+  non-characteristic for the primitive pole (supposition of Theorem «Lorentzian signature», l. 2649-2651). -/
   ds : Idx n → ℝ
   ds_nc : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ds ds ≠ 0
   field : RawReturn W (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds
   clause : RawClause W (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real (field.toReturn hW)
   blocks : n = 2 → ∀ ξ, FieldBlock.Transverse (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds ξ → ∀ (f : FieldBlock.Frame (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds ξ) (A B : Fin n), A ≠ B →
     BlockReading W (K.carrier hW).Bearer !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
-  ξ₀ : Idx n → ℝ
-  ξ₀_perp : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ds ξ₀ = 0
-  ξ₀_nc : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ξ₀ ξ₀ ≠ 0
+
+/-- The inverse comparison of a primitive realization is a nondegenerate symmetric form. -/
+theorem Gb_symm_nondeg {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} (P : PrimitiveRealization hODE M n) :
+    P.Gb.IsSymm ∧ P.Gb.Nondegenerate := by
+  have hs : (P.G⁻¹)ᵀ = P.G⁻¹ := by rw [Matrix.transpose_nonsing_inv, P.G_symm]
+  refine ⟨⟨fun x y => ?_⟩, ?_⟩
+  · simp only [PrimitiveRealization.Gb_apply, RingHom.id_apply]
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hs, dotProduct_comm]
+  · have hu : IsUnit (P.G⁻¹).det := by
+      rw [Matrix.det_nonsing_inv]; exact P.G_unit.ringInverse
+    exact LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.2 hu.ne_zero
+
+/-- the primitive realization of the chain, with the block read in `W` -/
+noncomputable def OneChain.prim {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
+    {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
+    (C : OneChain W hW hODE hI hCN hGF hCF K) : PrimitiveRealization hODE (K.carrier hW).model n :=
+  (C.pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW C.poleRead C.histRead).real
+
+/-- **A covector orthogonal to the history covector and non-characteristic exists**
+(`exists_perp_nonnull`): the conclusions stated for every such covector are not vacuous. -/
+theorem OneChain.exists_ξ₀ {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
+    {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
+    (C : OneChain W hW hODE hI hCN hGF hCF K) : ∃ ξ₀, C.prim.Gb C.ds ξ₀ = 0 ∧ C.prim.Gb ξ₀ ξ₀ ≠ 0 :=
+  exists_perp_nonnull _ (Gb_symm_nondeg C.prim).1 (Gb_symm_nondeg C.prim).2
+    (by simp [Module.finrank_fintype_fun_eq_card]) C.ds_nc
 
 /-- the chain data, every instance of the postulate being that of `W` -/
 noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
     {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
-    (C : OneChain W hW hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine) : ChainData hODE hI hCN hGF hCF (K.carrier hW) where
+    (C : OneChain W hW hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine) (ξ₀ : Idx n → ℝ)
+    (h₁ : C.prim.Gb C.ds ξ₀ = 0) (h₂ : C.prim.Gb ξ₀ ξ₀ ≠ 0) : ChainData hODE hI hCN hGF hCF (K.carrier hW) where
   S := C.S.toSection hW
   comparison := C.comparison
   an := C.an.toData fun p q => order_determined ((C.orders p q).single hW)
@@ -575,15 +604,15 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
   field := C.field.toReturn hW
   clause := C.clause.toClause hW hH
   unmarked := fun h ξ hξ f A B hAB => unmarkedBlock_of_postulate hODE hW (C.blocks h ξ hξ f A B hAB)
-  ξ₀ := C.ξ₀
-  ξ₀_perp := C.ξ₀_perp
-  ξ₀_nc := C.ξ₀_nc
+  ξ₀ := ξ₀
+  ξ₀_perp := h₁
+  ξ₀_nc := h₂
 
 theorem skew (β : ℝ) : (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ = -!![0, -β; β, 0] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
 /-- **The conclusions of `paperI_chain` over one world**: flat and constant section, quadratic comparison and its polarization, exact response, signs, dimension four, the generator of the
-return at `ξ₀`, and the vacuum of every represented state of that generator. The postulate enters once (`hW`); the premises are those listed at the head of the file. -/
+return at every non-characteristic `ξ₀` orthogonal to `ds` (one exists, `OneChain.exists_ξ₀`), and the vacuum of every represented state of that generator. The postulate enters once (`hW`); the premises are those listed at the head of the file. -/
 theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
     (K : RawCarrier W n) (C : OneChain W hW hODE inertia_open hCN hGF hCF K)
@@ -598,13 +627,19 @@ theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.
       (∀ t v, K.F (t • v) = t ^ 2 * K.F v) ∧
       ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4) ∧
     (∀ a b c, segment ℝ a b ⊆ K.Reg → segment ℝ b c ⊆ K.Reg → segment ℝ c a ⊆ K.Reg → triCirc K.resp (a, b, c) = 0) ∧
-    (∀ ξ, (C.toChain hH).pole.real.Gb C.ds ξ = 0 → ξ ≠ 0 → (C.toChain hH).pole.real.Gb ξ ξ / (C.toChain hH).pole.real.Gb C.ds C.ds < 0) ∧
+    (∀ ξ, C.prim.Gb C.ds ξ = 0 → ξ ≠ 0 → C.prim.Gb ξ ξ / C.prim.Gb C.ds C.ds < 0) ∧
     n + 2 = 4 ∧
-    ∃ β : ℝ, β ^ 2 = -((C.toChain hH).pole.real.Gb C.ξ₀ C.ξ₀ / (C.toChain hH).pole.real.Gb C.ds C.ds) ∧ β ≠ 0 ∧
-      (∀ v, (C.toChain hH).gen₀ hH hO v 0 = -β * v 1 ∧ (C.toChain hH).gen₀ hH hO v 1 = β * v 0) ∧
+    ∀ ξ₀ (h₁ : C.prim.Gb C.ds ξ₀ = 0) (h₂ : C.prim.Gb ξ₀ ξ₀ ≠ 0), ∃ β : ℝ,
+      β ^ 2 = -(C.prim.Gb ξ₀ ξ₀ / C.prim.Gb C.ds C.ds) ∧ β ≠ 0 ∧
+      (∀ v, (C.toChain hH ξ₀ h₁ h₂).gen₀ hH hO v 0 = -β * v 1 ∧ (C.toChain hH ξ₀ h₁ h₂).gen₀ hH hO v 1 = β * v 0) ∧
       ∀ ħ : ℝ, 0 < ħ → ∀ ω : RawState W (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
         (ω.toState hW (skew β) (K.carrier hW).model rfl).ℓ = 0 ∧ (ω.toState hW (skew β) (K.carrier hW).model rfl).T = 1 := by
-  obtain ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, h9⟩ := paperI_chain hODE inertia_open hCN hGF hCF (K.carrier hW) (C.toChain hH) hH hO hOT hSF hSO hFFT hU hQF
-  exact ⟨h1, h2, h3, h4, h5, β, h6, h7, h8, fun ħ hħ ω => h9 ħ hħ _⟩
+  obtain ⟨ξ, hξ₁, hξ₂⟩ := C.exists_ξ₀
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ :=
+    paperI_chain hODE inertia_open hCN hGF hCF (K.carrier hW) (C.toChain hH ξ hξ₁ hξ₂) hH hO hOT hSF hSO hFFT hU hQF
+  refine ⟨h1, h2, h3, h4, h5, fun ξ₀ e₁ e₂ => ?_⟩
+  obtain ⟨-, -, -, -, -, β, h6, h7, h8, h9⟩ :=
+    paperI_chain hODE inertia_open hCN hGF hCF (K.carrier hW) (C.toChain hH ξ₀ e₁ e₂) hH hO hOT hSF hSO hFFT hU hQF
+  exact ⟨β, h6, h7, h8, fun ħ hħ ω => h9 ħ hħ _⟩
 
 end QEG.PaperI
