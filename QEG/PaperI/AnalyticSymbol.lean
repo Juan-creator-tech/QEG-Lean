@@ -78,7 +78,7 @@ theorem symbol_conj (hU : Cited.SymbolUnique (W n)) {m : ℕ}
     (D : ((W n) → Fin m → ℂ) → ((W n) → Fin m → ℂ) → ℝ)
     (hnegL : ∀ a b, D (fun x => -a x) b = -D a b) (hnegR : ∀ a b, D a (fun x => -b x) = -D a b)
     (K : (W n) → Matrix (Fin m) (Fin m) ℂ) (hK : HasSymbol (cplx D) K) (hKc : Continuous K)
-    (hKb : PolyBounded K) (y : W n) : K y = (K (-y)).map star := by
+    (hKb : Tame K) (y : W n) : K y = (K (-y)).map star := by
   have hR : ∀ f : (W n) → Fin m → ℂ, Rf (conjF f) = Rf f := fun f => by
     funext x i; simp [Rf, conjF, conjC]
   have hI : ∀ f : (W n) → Fin m → ℂ, If (conjF f) = fun x => -If f x := fun f => by
@@ -91,8 +91,17 @@ theorem symbol_conj (hU : Cited.SymbolUnique (W n)) {m : ℕ}
   have e : K = fun y => (K (-y)).map star := by
     refine hU m m K _ hKc ?_ hKb ?_ fun h hh g hg => ?_
     · exact (hKc.comp continuous_neg).matrix_map Complex.continuous_conj
-    · obtain ⟨C, N, hC⟩ := hKb
-      exact ⟨C, N, fun k i j => by simpa [norm_neg] using hC (-k) i j⟩
+    · intro h hh g hg
+      have e : ∀ k, pair (𝓕 (conjF h) k) (K k *ᵥ 𝓕 (conjF g) k) =
+          (starRingEnd ℂ) ((fun y => pair (𝓕 h y) ((K (-y)).map star *ᵥ 𝓕 g y)) (-k)) := by
+        intro k
+        have e1 : 𝓕 (conjF h) k = conjC m (𝓕 h (-k)) := funext fun i => fourier_conjF hh k i
+        have e2 : 𝓕 (conjF g) k = conjC m (𝓕 g (-k)) := funext fun i => fourier_conjF hg k i
+        rw [e1, e2, pair_conj_conj]; simp only [neg_neg]; rfl
+      have hI := (hKb _ (conjF_test hh) _ (conjF_test hg))
+      simp_rw [e] at hI
+      have hI2 := (integrable_starRing hI).comp_neg
+      simpa using hI2
     · have h1 := hK _ (conjF_test hh) _ (conjF_test hg)
       rw [hc, formOf_conjF K hh hg, hK h hh g hg] at h1
       have := congrArg star h1
@@ -128,9 +137,8 @@ structure AnalyticRealization (M : CarrierModel) (n : ℕ) extends ScaledRealiza
   symbol (its translation invariance is derived, `FlatRealization.cplx_trans_invariant`). -/
   K_symbol_of_trans : (∀ c : W n, ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)), cplx toFlatRealization.D (fun x => h (x + c))
-      (fun x => g (x + c)) = cplx toFlatRealization.D h g) → HasSymbol (cplx toFlatRealization.D) K
+      (fun x => g (x + c)) = cplx toFlatRealization.D h g) → HasSymbol (cplx toFlatRealization.D) K ∧ Tame K
   K_cont : Continuous K
-  K_bound : PolyBounded K
   K_analytic : ∀ p q, AnalyticAt ℝ (fun k => K k p q) 0
 
 namespace AnalyticRealization
@@ -139,7 +147,11 @@ variable {M : CarrierModel} (R : AnalyticRealization M n)
 
 /-- The symbol of the Hessian, with translation invariance derived. -/
 theorem K_symbol : HasSymbol (cplx R.D) R.K :=
-  R.K_symbol_of_trans fun c h hh g hg => R.cplx_trans_invariant c h g hh hg
+  (R.K_symbol_of_trans fun c h hh g hg => R.cplx_trans_invariant c h g hh hg).1
+
+/-- The form of the symbol converges (part of the symbol's being the symbol of the Hessian). -/
+theorem K_tame : Tame R.K :=
+  (R.K_symbol_of_trans fun c h hh g hg => R.cplx_trans_invariant c h g hh hg).2
 
 theorem Pt_neg_one : Pt (-1 : Matrix (Idx n) (Idx n) ℝ) = 1 := by
   have key : ∀ a b : Idx n × Idx n, ((if b.1 = a.1 then (1:ℝ) else 0) * (if b.2 = a.2 then 1 else 0))
@@ -161,7 +173,7 @@ theorem K_even (hU : Cited.SymbolUnique (W n)) (y : W n) : R.K (-y) = R.K y := b
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
     cplx_pull_invariant R.D (Pt (-1)) (Pt_real _) (-1)
       (fun h' hh' g' hg' => R.D_iso_invariant (-1) R.iso_neg_one h' g' hh' hg') hh hg
-  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt (-1)) (-1) (-1)
+  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_tame (Pt (-1)) (-1) (-1)
     (by simp) (by rw [Matrix.det_neg, Matrix.det_one, mul_one, abs_pow, abs_neg, abs_one, one_pow])
     hinv (-y)
   rw [Pt_neg_one] at e
@@ -183,7 +195,7 @@ theorem D_neg_right (a b : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ
 
 /-- **The symbol is real.** -/
 theorem K_real (hU : Cited.SymbolUnique (W n)) (y : W n) (p q) : (R.K y p q).im = 0 := by
-  have e := symbol_conj hU R.D R.D_neg_left R.D_neg_right R.K R.K_symbol R.K_cont R.K_bound y
+  have e := symbol_conj hU R.D R.D_neg_left R.D_neg_right R.K R.K_symbol R.K_cont R.K_tame y
   rw [R.K_even hU] at e
   have := congrFun (congrFun e p) q
   simp only [Matrix.map_apply] at this
@@ -194,7 +206,7 @@ theorem K_real (hU : Cited.SymbolUnique (W n)) (y : W n) (p q) : (R.K y p q).im 
 the refinement dilation and `R_resp`). -/
 theorem K_poly (hU : Cited.SymbolUnique (W n)) : (∀ y, R.K y = 0) ∨ ∃ N : ℕ, ∀ p q y,
     R.K y p q = ((N.factorial : ℝ))⁻¹ • iteratedFDeriv ℝ N (fun k => R.K k p q) 0 (fun _ => y) := by
-  obtain ⟨s, hs⟩ := R.toScaledRealization.symbol_homogeneous hU R.K R.K_symbol R.K_cont R.K_bound
+  obtain ⟨s, hs⟩ := R.toScaledRealization.symbol_homogeneous hU R.K R.K_symbol R.K_cont R.K_tame
   set e : ℝ := (Module.finrank ℝ (W n) : ℝ) - s
   have hhom : ∀ p q, ∀ t : ℝ, 0 < t → ∀ k, R.K (t • k) p q = t ^ e • R.K k p q := by
     intro p q t ht k
@@ -236,7 +248,7 @@ theorem tensor_pole_analytic (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Sym
     intro cd hcd
     have hK : HasSymbol (cplx R.D) (Kc (Kd cd)) := by rw [Kc_Kd, hcd]; exact R.K_symbol
     have hKc : Continuous (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_continuous cd
-    have hKb : PolyBounded (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_polyBounded cd
+    have hKb : Tame (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_tame cd
     exact R.toFlatRealization.tensor_pole_model' hFFT hU (c6 cd) (Kd cd) (symbolQ_c6 cd) hK hKc hKb
   rcases R.K_poly hU with hz | ⟨N, hN⟩
   · -- vanishing symbol

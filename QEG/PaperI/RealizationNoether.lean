@@ -70,7 +70,7 @@ theorem noether_cubic (hU : Cited.SymbolUnique (W n))
     intro p q; rw [← hcd]; rfl
   -- symmetry from reciprocity
   have hherm := symbol_hermitian hU R.D R.toFlatRealization.D_symm R.K R.K_symbol R.K_cont
-    R.K_bound y
+    R.K_tame y
   have hsym : ∀ p q, s p q = s q p := by
     intro p q
     have := congrFun (congrFun hherm q) p

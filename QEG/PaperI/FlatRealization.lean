@@ -362,7 +362,7 @@ theorem tensor_pole_model (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbol
     (hQ : ∀ k (H : Matrix (Idx n) (Idx n) ℝ),
       symbolQ c k H = ∑ i, ∑ j, H i.1 i.2 * K k i j * H j.1 j.2)
     (hKs : ∀ k, (K k)ᵀ = K k)
-    (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K)) :
+    (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K)) :
     ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
       symbolQ c k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H :=
   GenMetric.tensor_pole_natural_gen hFFT hU R.G R.G_symm R.G_unit c K hQ hKs (cplx R.D) hK hKc hKb

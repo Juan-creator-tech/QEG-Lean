@@ -36,18 +36,25 @@ theorem cplx_conj_of_symm {m : ℕ} (D : ((W n) → Fin m → ℂ) → ((W n) �
   rw [hD (Rf g) (Rf h), hD (If g) (If h), hD (Rf g) (If h), hD (If g) (Rf h)]
   apply Complex.ext <;> simp <;> ring
 
-theorem polyBounded_conjTranspose {m : ℕ} {K : (W n) → Matrix (Fin m) (Fin m) ℂ} (hK : PolyBounded K) :
-    PolyBounded fun k => (K k)ᴴ := by
-  obtain ⟨C, N, hC⟩ := hK
-  exact ⟨C, N, fun k i j => by simpa [Matrix.conjTranspose_apply] using hC k j i⟩
+/-- The form of `k ↦ 𝕂(k)ᴴ` converges when that of `𝕂` does: its integrand is the conjugate of that of
+`𝕂` with the fields exchanged. -/
+theorem integrable_starRing {f : (W n) → ℂ} (hf : Integrable f) : Integrable (fun k => (starRingEnd ℂ) (f k)) :=
+  (Complex.conjCLE.toContinuousLinearMap).integrable_comp hf
+
+theorem tame_conjTranspose {m : ℕ} {K : (W n) → Matrix (Fin m) (Fin m) ℂ} (hK : Tame K) :
+    Tame fun k => (K k)ᴴ := by
+  intro h hh g hg
+  have e : (fun k => pair (𝓕 h k) ((K k)ᴴ *ᵥ 𝓕 g k)) = fun k => conj (pair (𝓕 g k) (K k *ᵥ 𝓕 h k)) := by
+    funext k; rw [pair_conj, pair_mulVec]
+  rw [e]; exact integrable_starRing (hK g hg h hh)
 
 /-- **A symmetric real form has a Hermitian symbol.** -/
 theorem symbol_hermitian (hU : Cited.SymbolUnique (W n)) {m : ℕ}
     (D : ((W n) → Fin m → ℂ) → ((W n) → Fin m → ℂ) → ℝ) (hD : ∀ h g, D h g = D g h)
     (K : (W n) → Matrix (Fin m) (Fin m) ℂ) (hK : HasSymbol (cplx D) K) (hKc : Continuous K)
-    (hKb : PolyBounded K) (k : W n) : (K k)ᴴ = K k := by
+    (hKb : Tame K) (k : W n) : (K k)ᴴ = K k := by
   have e : (fun k => (K k)ᴴ) = K := by
-    refine hU m m _ K (hKc.matrix_conjTranspose) hKc (polyBounded_conjTranspose hKb) hKb
+    refine hU m m _ K (hKc.matrix_conjTranspose) hKc (tame_conjTranspose hKb) hKb
       fun h hh g hg => ?_
     rw [← formOf_conj, ← hK g hg h hh, cplx_conj_of_symm D hD, hK h hh g hg]
   exact congrFun e k
@@ -76,7 +83,7 @@ theorem tensor_pole_model' (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symbo
     (K : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × Idx n) ℝ)
     (hQ : ∀ k (H : Matrix (Idx n) (Idx n) ℝ),
       symbolQ c k H = ∑ i, ∑ j, H i.1 i.2 * K k i j * H j.1 j.2)
-    (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K)) :
+    (hK : HasSymbol (cplx R.D) (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K)) :
     ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
       symbolQ c k H = u * Lgen (M := R.G⁻¹) ![-1, 2, -2, 1] k H :=
   R.tensor_pole_model hFFT hU c K hQ

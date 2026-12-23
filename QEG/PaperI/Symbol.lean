@@ -7,8 +7,8 @@ public import QEG.PaperI.Spectral
 
 On the flat unmarked carrier the Hessian of the action is translation invariant and is
 represented by a matrix symbol: `D²S(h, g) = ∫ ⟨𝓕h(k), 𝕂(k) 𝓕g(k)⟩ dk` on compactly supported
-smooth fields. A continuous, polynomially bounded symbol is determined by its form (cited:
-Plancherel and the density of Fourier transforms of test fields). From this:
+smooth fields. A continuous symbol whose form converges is determined by its form (cited: injectivity of the
+Fourier transform on `L¹`). From this:
 
 * `fourier_dilation`: `𝓕(h ∘ δ_λ)(k) = λ^{-D} 𝓕h(k/λ)` (change of variables);
 * `symbol_dilation`: if `D²S(h,g) = λ^p D²S(h∘δ_λ, g∘δ_λ)` then `𝕂(λk) = λ^{D−p} 𝕂(k)` (the step of
@@ -35,27 +35,30 @@ def Test (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] (m : ℕ) : Set 
 /-- The Hermitian pairing of component vectors. -/
 def pair {m : ℕ} (a b : Fin m → ℂ) : ℂ := ∑ i, star (a i) * b i
 
-/-- Polynomially bounded symbols. -/
-def PolyBounded {m m' : ℕ} (K : V → Matrix (Fin m) (Fin m') ℂ) : Prop :=
-  ∃ (C : ℝ) (N : ℕ), ∀ k i j, ‖K k i j‖ ≤ C * (1 + ‖k‖) ^ N
-
 /-- The form of a symbol on test fields. -/
 noncomputable def formOf {m m' : ℕ} (K : V → Matrix (Fin m) (Fin m') ℂ) (h : V → Fin m → ℂ)
     (g : V → Fin m' → ℂ) : ℂ :=
   ∫ k, pair (𝓕 h k) (K k *ᵥ 𝓕 g k)
+
+/-- **A symbol whose form converges.** The integrand of `formOf K h g` is integrable for all test
+fields: the integral representing the form exists. -/
+def Tame {m m' : ℕ} (K : V → Matrix (Fin m) (Fin m') ℂ) : Prop :=
+  ∀ h ∈ Test V m, ∀ g ∈ Test V m', Integrable (fun k => pair (𝓕 h k) (K k *ᵥ 𝓕 g k))
 
 /-- `K` is the symbol of the bilinear form `D2` on test fields. -/
 def HasSymbol {m m' : ℕ} (D2 : (V → Fin m → ℂ) → (V → Fin m' → ℂ) → ℂ)
     (K : V → Matrix (Fin m) (Fin m') ℂ) : Prop :=
   ∀ h ∈ Test V m, ∀ g ∈ Test V m', D2 h g = formOf K h g
 
-/-- **Uniqueness of the symbol** (cited: Plancherel; the Fourier transforms of test fields are dense
-in every weighted `L²`): two continuous, polynomially bounded symbols with the same form on test
-fields coincide. -/
+/-- **Uniqueness of the symbol** (cited: uniqueness of the Fourier transform on `L¹`). Two continuous
+symbols whose forms converge and agree on test fields coincide: translating `g` by `a` multiplies its
+transform by a phase, so the integrable continuous function `⟨𝓕h, (K − K')𝓕g⟩` has vanishing Fourier
+transform and vanishes; with `h = eᵢψ`, `g = eⱼχ` and a modulated bump (`𝓕ψ(k₀) ≠ 0`), every entry of
+`K − K'` vanishes at every `k₀`. No growth bound is needed. -/
 def Cited.SymbolUnique (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] : Prop :=
   ∀ (m m' : ℕ) (K K' : V → Matrix (Fin m) (Fin m') ℂ), Continuous K → Continuous K' →
-    PolyBounded K → PolyBounded K' →
+    Tame K → Tame K' →
     (∀ h ∈ Test V m, ∀ g ∈ Test V m', formOf K h g = formOf K' h g) → K = K'
 
 theorem test_comp_smul {m : ℕ} {h : V → Fin m → ℂ} (hh : h ∈ Test V m) {lam : ℝ} (hl : lam ≠ 0) :
@@ -92,21 +95,27 @@ theorem formOf_smul {m m' : ℕ} (s : ℂ) (K : V → Matrix (Fin m) (Fin m') �
   simp only [pair, Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => by ring
 
-theorem polyBounded_comp_smul {m m' : ℕ} {K : V → Matrix (Fin m) (Fin m') ℂ} (hK : PolyBounded K)
-    (s : ℂ) {lam : ℝ} (hl : 0 < lam) : PolyBounded fun k => s • K (lam • k) := by
-  obtain ⟨C, N, hC⟩ := hK
-  refine ⟨‖s‖ * |C| * (max 1 lam) ^ N, N, fun k i j => ?_⟩
-  have h1 : 1 + ‖lam • k‖ ≤ max 1 lam * (1 + ‖k‖) := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hl]
-    nlinarith [le_max_left 1 lam, le_max_right 1 lam, norm_nonneg k]
-  have h2 : (1 + ‖lam • k‖) ^ N ≤ (max 1 lam) ^ N * (1 + ‖k‖) ^ N := by
-    rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) h1 N
-  calc ‖(s • K (lam • k)) i j‖ = ‖s‖ * ‖K (lam • k) i j‖ := by
-        rw [Matrix.smul_apply, smul_eq_mul, norm_mul]
-    _ ≤ ‖s‖ * (|C| * (1 + ‖lam • k‖) ^ N) := by
-        gcongr; exact (hC _ i j).trans (by gcongr; exact le_abs_self C)
-    _ ≤ ‖s‖ * (|C| * ((max 1 lam) ^ N * (1 + ‖k‖) ^ N)) := by gcongr
-    _ = ‖s‖ * |C| * (max 1 lam) ^ N * (1 + ‖k‖) ^ N := by ring
+/-- The integrand of the form of `k ↦ s • K(λk)`, through dilated test fields. -/
+theorem integrand_comp_smul {m m' : ℕ} (K : V → Matrix (Fin m) (Fin m') ℂ) (s : ℂ) {lam : ℝ}
+    (hl : 0 < lam) (h : V → Fin m → ℂ) (g : V → Fin m' → ℂ) (k : V) :
+    pair (𝓕 h k) ((s • K (lam • k)) *ᵥ 𝓕 g k) =
+      (s * (((lam ^ Module.finrank ℝ V) ^ 2 : ℝ) : ℂ)) *
+        pair (𝓕 (fun v => h (lam • v)) (lam • k)) (K (lam • k) *ᵥ 𝓕 (fun v => g (lam • v)) (lam • k)) := by
+  rw [fourier_dilation h hl, fourier_dilation g hl, pair_smul_smul, smul_smul, inv_mul_cancel₀ hl.ne',
+    one_smul, Matrix.smul_mulVec]
+  have hd : (lam ^ Module.finrank ℝ V : ℝ) ≠ 0 := by positivity
+  simp only [pair, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  push_cast
+  field_simp
+
+/-- The form of `k ↦ s • K(λk)` converges when that of `K` does. -/
+theorem tame_comp_smul {m m' : ℕ} {K : V → Matrix (Fin m) (Fin m') ℂ} (hK : Tame K)
+    (s : ℂ) {lam : ℝ} (hl : 0 < lam) : Tame fun k => s • K (lam • k) := by
+  intro h hh g hg
+  have hΦ := (hK _ (test_comp_smul hh hl.ne') _ (test_comp_smul hg hl.ne')).comp_smul hl.ne'
+  simp_rw [integrand_comp_smul K s hl h g]
+  exact hΦ.const_mul _
 
 /-- The form of a symbol on dilated fields. -/
 theorem formOf_dilation {m m' : ℕ} (K : V → Matrix (Fin m) (Fin m') ℂ) (h : V → Fin m → ℂ)
@@ -130,7 +139,7 @@ theorem formOf_dilation {m m' : ℕ} (K : V → Matrix (Fin m) (Fin m') ℂ) (h 
 `𝕂(λk) = λ^{D−p} 𝕂(k)`. -/
 theorem symbol_dilation (hU : Cited.SymbolUnique V) {m m' : ℕ}
     (D2 : (V → Fin m → ℂ) → (V → Fin m' → ℂ) → ℂ) (K : V → Matrix (Fin m) (Fin m') ℂ)
-    (hK : HasSymbol D2 K) (hKc : Continuous K) (hKb : PolyBounded K) (p : ℝ)
+    (hK : HasSymbol D2 K) (hKc : Continuous K) (hKb : Tame K) (p : ℝ)
     (hscale : ∀ lam : ℝ, 0 < lam → ∀ h ∈ Test V m, ∀ g ∈ Test V m',
       D2 h g = ((lam ^ p : ℝ) : ℂ) * D2 (fun v => h (lam • v)) (fun v => g (lam • v)))
     {lam : ℝ} (hl : 0 < lam) (k : V) :
@@ -139,7 +148,7 @@ theorem symbol_dilation (hU : Cited.SymbolUnique V) {m m' : ℕ}
   set s : ℂ := ((lam ^ p / lam ^ d : ℝ) : ℂ)
   have hrep : K = fun k => s • K (lam • k) := by
     refine hU m m' K _ hKc ((hKc.comp (continuous_const_smul lam)).const_smul s) hKb
-      (polyBounded_comp_smul hKb s hl) fun h hh g hg => ?_
+      (tame_comp_smul hKb s hl) fun h hh g hg => ?_
     rw [formOf_smul, ← hK h hh g hg, hscale lam hl h hh g hg,
       hK _ (test_comp_smul hh hl.ne') _ (test_comp_smul hg hl.ne'), formOf_dilation K h g hl]
     simp only [s]; push_cast; ring
@@ -156,13 +165,17 @@ operator `L` with symbol `ℓ` (`𝓕(Lζ) = ℓ · 𝓕ζ`, `L` preserving test
 `𝕂(k) ℓ(k) = 0` for every `k`. -/
 theorem symbol_annihilation (hU : Cited.SymbolUnique V) {m m' m'' : ℕ}
     (D2 : (V → Fin m → ℂ) → (V → Fin m' → ℂ) → ℂ) (K : V → Matrix (Fin m) (Fin m') ℂ)
-    (hK : HasSymbol D2 K) (hKc : Continuous K) (hKb : PolyBounded K)
+    (hK : HasSymbol D2 K) (hKc : Continuous K) (hKb : Tame K)
     (L : (V → Fin m'' → ℂ) → V → Fin m' → ℂ) (ℓ : V → Matrix (Fin m') (Fin m'') ℂ)
     (hLt : ∀ ζ ∈ Test V m'', L ζ ∈ Test V m') (hLf : ∀ ζ ∈ Test V m'', ∀ k, 𝓕 (L ζ) k = ℓ k *ᵥ 𝓕 ζ k)
-    (hℓc : Continuous ℓ) (hℓb : PolyBounded (fun k => K k * ℓ k))
+    (hℓc : Continuous ℓ)
     (hann : ∀ h ∈ Test V m, ∀ ζ ∈ Test V m'', D2 h (L ζ) = 0) (k : V) : K k * ℓ k = 0 := by
   have h0 : (fun k => K k * ℓ k) = fun _ => (0 : Matrix (Fin m) (Fin m'') ℂ) := by
-    refine hU m m'' _ _ (hKc.matrix_mul hℓc) continuous_const hℓb ⟨0, 0, fun _ _ _ => by simp⟩
+    have hℓb : Tame (fun k => K k * ℓ k) := fun h hh ζ hζ => by
+      have e : (fun k => pair (𝓕 h k) ((K k * ℓ k) *ᵥ 𝓕 ζ k)) = fun k => pair (𝓕 h k) (K k *ᵥ 𝓕 (L ζ) k) := by
+        funext k; rw [hLf ζ hζ k, Matrix.mulVec_mulVec]
+      rw [e]; exact hKb h hh _ (hLt ζ hζ)
+    refine hU m m'' _ _ (hKc.matrix_mul hℓc) continuous_const hℓb (fun _ _ _ _ => by simp [pair])
       fun h hh ζ hζ => ?_
     have e1 := hann h hh ζ hζ
     rw [hK h hh _ (hLt ζ hζ)] at e1
@@ -186,7 +199,7 @@ theorem scale_free_hessian (hU : Cited.SymbolUnique V) {m : ℕ} [NeZero m]
     (Φ U : ℝ → ℝ) (hΦ : ∀ q, Φ q = q * U q) (hUc : ContinuousAt U 0) (hU0 : U 0 ≠ 0)
     (hK : HasSymbol D2 fun k => ((Φ (qG k) : ℂ)) • (1 : Matrix (Fin m) (Fin m) ℂ))
     (hKc : Continuous fun k => ((Φ (qG k) : ℂ)) • (1 : Matrix (Fin m) (Fin m) ℂ))
-    (hKb : PolyBounded fun k => ((Φ (qG k) : ℂ)) • (1 : Matrix (Fin m) (Fin m) ℂ)) (p : ℝ)
+    (hKb : Tame fun k => ((Φ (qG k) : ℂ)) • (1 : Matrix (Fin m) (Fin m) ℂ)) (p : ℝ)
     (hscale : ∀ lam : ℝ, 0 < lam → ∀ h ∈ Test V m, ∀ g ∈ Test V m,
       D2 h g = ((lam ^ p : ℝ) : ℂ) * D2 (fun v => h (lam • v)) (fun v => g (lam • v))) :
     p = Module.finrank ℝ V - 2 ∧ ∀ q, q ≠ 0 → U q = U 0 := by

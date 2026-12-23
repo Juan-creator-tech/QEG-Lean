@@ -29,8 +29,8 @@ theorem resp_ne {n : ℕ} {hODE : Cited.ConstantCoefficientDimension} {hI : Cite
     show C.S.E' _ _ = 0
     rw [hE]; rfl
   have hs := C.an.K_symbol_of_trans fun c h _ g _ => by simp [cplx, hD]
-  have hK : C.an.K = fun _ => 0 := hU _ _ _ _ C.an.K_cont continuous_const C.an.K_bound ⟨0, 0, fun k i j => by simp⟩ fun h hh g hg => by
-    rw [← hs h hh g hg]
+  have hK : C.an.K = fun _ => 0 := hU _ _ _ _ C.an.K_cont continuous_const hs.2 (fun _ _ _ _ => by simp [pair]) fun h hh g hg => by
+    rw [← hs.1 h hh g hg]
     simp [cplx, hD, formOf, pair]
   obtain ⟨a, b, hne⟩ := C.pole.block_ne
   apply hne

@@ -112,7 +112,7 @@ theorem ScaledRealization.no_mass_term {M : CarrierModel} (R : ScaledRealization
       (1 : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ))
     (hKc : Continuous fun k => ((z * (qG k + μ2) : ℝ) : ℂ) •
       (1 : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ))
-    (hKb : PolyBounded fun k => ((z * (qG k + μ2) : ℝ) : ℂ) •
+    (hKb : Tame fun k => ((z * (qG k + μ2) : ℝ) : ℂ) •
       (1 : Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)) :
     μ2 = 0 := by
   obtain ⟨p, hp⟩ := R.cplx_scale

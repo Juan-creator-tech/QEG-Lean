@@ -40,10 +40,8 @@ structure AnalyticData (F : FlatRealization M n) where
   K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ
   K_symbol_of_trans : (∀ c : W n, ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)), cplx F.D (fun x => h (x + c))
-      (fun x => g (x + c)) = cplx F.D h g) → HasSymbol (cplx F.D) K
+      (fun x => g (x + c)) = cplx F.D h g) → HasSymbol (cplx F.D) K ∧ Tame K
   K_cont : Continuous K
-  /-- Technical premise, for the uniqueness of the symbol; the text does not state it. -/
-  K_bound : PolyBounded K
   K_analytic : ∀ p q, AnalyticAt ℝ (fun k => K k p q) 0
 
 /-- The analytic realization on `F`. -/
@@ -53,7 +51,6 @@ noncomputable def AnalyticData.real {F : FlatRealization M n} (A : AnalyticData 
   K := A.K
   K_symbol_of_trans := A.K_symbol_of_trans
   K_cont := A.K_cont
-  K_bound := A.K_bound
   K_analytic := A.K_analytic
 
 /-- The primitive propagating block of a given symbol, in a sign frame of the comparison. -/

@@ -387,7 +387,7 @@ theorem frame_iso (hU : Cited.SymbolUnique (W n)) (F Finv : Matrix (Idx n) (Idx 
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
     cplx_pull_invariant R.D (Pt B) (Pt_real _) B
       (fun h' hh' g' hg' => R.D_iso_invariant B hiso h' g' hh' hg') hh hg
-  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt B) B _ hBi hdet
+  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_tame (Pt B) B _ hBi hdet
     hinv (lin Finvᵀ y)
   have hlin : lin Bᵀ (lin Finvᵀ y) = lin Finvᵀ (lin (blk Q)ᵀ y) := by
     rw [lin_comp, lin_comp]; congr 1
@@ -435,34 +435,11 @@ theorem block_real (hU : Cited.SymbolUnique (W n)) (Finv : Matrix (Idx n) (Idx n
   refine Finset.sum_eq_zero fun q _ => ?_
   simp
 
-theorem polyBounded_relab
-    (K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)
-    (hKb : PolyBounded K) : PolyBounded (fun k => K k * relabSym k) := by
-  obtain ⟨C, N, hC⟩ := hKb
-  refine ⟨Fintype.card (Idx n × Idx n) * (max C 0) * (4 * Real.pi), N + 1, fun k p a => ?_⟩
-  simp only [Matrix.mul_apply]
-  refine (norm_sum_le _ _).trans ?_
-  have hterm : ∀ q, ‖K k p q * relabSym k q a‖ ≤
-      max C 0 * (4 * Real.pi) * (1 + ‖k‖) ^ (N + 1) := by
-    intro q
-    rw [norm_mul, pow_succ]
-    have h1 := hC k p q
-    have h2 := relabSym_bound k q a
-    have hp : 0 ≤ (1 + ‖k‖) ^ N := by positivity
-    calc ‖K k p q‖ * ‖relabSym k q a‖ ≤ (max C 0 * (1 + ‖k‖) ^ N) * (4 * Real.pi * (1 + ‖k‖)) := by
-          apply mul_le_mul (h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hp)) h2
-            (norm_nonneg _) (by positivity)
-      _ = _ := by ring
-  refine (Finset.sum_le_sum fun q _ => hterm q).trans ?_
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  ring_nf; exact le_refl _
-
 /-- **The symbol annihilates the relabellings**: `𝕂(k)(k ⊙ ·) = 0` (Lemma «Relabelling-invariant
 analytic tensor symbol», first step). -/
 theorem K_relab (hU : Cited.SymbolUnique (W n)) (y : W n) : R.K y * relabSym y = 0 :=
-  symbol_annihilation hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound relabOp relabSym
+  symbol_annihilation hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_tame relabOp relabSym
     (fun ζ hζ => relabOp_test ζ hζ) (fun ζ hζ k => relabOp_fourier ζ hζ k) relabSym_continuous
-    (polyBounded_relab R.K R.K_bound)
     (fun h hh ζ hζ => cplx_relab_annihilates R.D
       (fun h' _ ζ' hζ' hr => R.D_relab_annihilates h' ζ' hζ' hr) hh hζ) y
 
@@ -871,7 +848,7 @@ theorem exponent_eq (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.SymbolUnique
       hp lam hl (If h) (If_test hh) (Rf g) (Rf_test hg)]
     push_cast; ring
   have hs := fun k => symbol_dilation hU (cplx R.D) R.K R.toAnalyticRealization.K_symbol
-    R.K_cont R.K_bound p hp' (show (0:ℝ) < 2 by norm_num) k
+    R.K_cont R.K_tame p hp' (show (0:ℝ) < 2 by norm_num) k
   obtain ⟨cd, hcd, -⟩ := R.degree_two hFFT hU
   have h2 : ∀ k, R.K ((2:ℝ) • k) = ((2 ^ 2 : ℝ) : ℂ) • R.K k := by
     intro k; rw [← hcd]; ext a b

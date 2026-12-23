@@ -166,35 +166,38 @@ theorem densitySym_continuous {m : ℕ} (c : Idx n → Idx n → Fin m → Fin m
     fun p q => by fun_prop
   exact continuous_pi fun p => continuous_pi fun q => Complex.continuous_ofReal.comp (hc p q)
 
-theorem densitySym_polyBounded {m : ℕ} (c : Idx n → Idx n → Fin m → Fin m → ℝ) :
-    PolyBounded (densitySym c) := by
-  set A : ℝ := ∑ p, ∑ q, ∑ μ, ∑ ν, |c μ ν p q|
-  refine ⟨4 * Real.pi ^ 2 * A, 2, fun k p q => ?_⟩
-  have hk : ∀ μ, |k μ| ≤ 1 + ‖k‖ := fun μ => by
-    have := PiLp.norm_apply_le k μ; rw [Real.norm_eq_abs] at this; linarith [norm_nonneg k]
-  have hA : ∑ μ, ∑ ν, |c μ ν p q| ≤ A := by
-    have e1 : ∑ μ, ∑ ν, |c μ ν p q| ≤ ∑ q', ∑ μ, ∑ ν, |c μ ν p q'| :=
-      Finset.single_le_sum (f := fun q' => ∑ μ, ∑ ν, |c μ ν p q'|) (fun _ _ => by positivity)
-        (Finset.mem_univ q)
-    exact e1.trans (Finset.single_le_sum (f := fun p' => ∑ q', ∑ μ, ∑ ν, |c μ ν p' q'|)
-      (fun _ _ => by positivity) (Finset.mem_univ p))
-  have hb : |∑ μ, ∑ ν, c μ ν p q * k μ * k ν| ≤ (∑ μ, ∑ ν, |c μ ν p q|) * (1 + ‖k‖) ^ 2 := by
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun μ _ => ?_
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun ν _ => ?_
-    rw [abs_mul, abs_mul, pow_two, ← mul_assoc]
-    gcongr
-    · exact hk μ
-    · exact hk ν
-  simp only [densitySym, Complex.norm_real, Real.norm_eq_abs]
-  rw [abs_mul, abs_of_pos (by positivity : (0:ℝ) < 4 * Real.pi ^ 2)]
-  calc 4 * Real.pi ^ 2 * |∑ μ, ∑ ν, c μ ν p q * k μ * k ν|
-      ≤ 4 * Real.pi ^ 2 * ((∑ μ, ∑ ν, |c μ ν p q|) * (1 + ‖k‖) ^ 2) := by gcongr
-    _ ≤ 4 * Real.pi ^ 2 * (A * (1 + ‖k‖) ^ 2) := by gcongr
-    _ = 4 * Real.pi ^ 2 * A * (1 + ‖k‖) ^ 2 := by ring
+/-- **The form of a density symbol converges**: its integrand is a finite sum of products of Fourier
+transforms of test fields. -/
+theorem densitySym_tame {m : ℕ} (c : Idx n → Idx n → Fin m → Fin m → ℝ) : Tame (densitySym c) := by
+  intro h hh g hg
+  have fc : ∀ {f : (W n) → Fin m → ℂ}, f ∈ Test (W n) m → ∀ μ p ξ,
+      𝓕 (fun x => dfield f μ x p) ξ = (2 * Real.pi * Complex.I * (ξ μ : ℂ)) * 𝓕 f ξ p := by
+    intro f hf μ p ξ
+    rw [Hann.fourier_component _ (test_integrable (dfield_test hf μ)), fourier_dfield hf μ ξ]
+    rfl
+  have hct := fun {f : (W n) → Fin m → ℂ} (hf : f ∈ Test (W n) m) μ p => comp_test (dfield_test hf μ) p
+  have hint : ∀ μ ν p q, Integrable (fun ξ => (c μ ν p q : ℂ) *
+      (star (𝓕 (fun x => dfield h μ x p) ξ) * 𝓕 (fun x => dfield g ν x q) ξ)) := fun μ ν p q =>
+    (integrable_fourier_prod (hct hh μ p).1 (hct hh μ p).2 (hct hg ν q).1 (hct hg ν q).2).const_mul _
+  have key : ∀ ξ, pair (𝓕 h ξ) (densitySym c ξ *ᵥ 𝓕 g ξ) = ∑ μ, ∑ ν, ∑ p, ∑ q, (c μ ν p q : ℂ) *
+      (star (𝓕 (fun x => dfield h μ x p) ξ) * 𝓕 (fun x => dfield g ν x q) ξ) := by
+    intro ξ
+    simp_rw [fc hh, fc hg]
+    rw [sum4_reorder]
+    unfold pair densitySym
+    simp only [mulVec, dotProduct, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+    push_cast
+    rw [Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun ν _ => ?_
+    simp only [star_mul', Complex.star_def, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
+    ring_nf
+    rw [Complex.I_sq]; ring
+  simp_rw [key]
+  exact integrable_finsetSum _ fun μ _ => integrable_finsetSum _ fun ν _ => integrable_finsetSum _
+    fun p _ => integrable_finsetSum _ fun q _ => hint μ ν p q
 
 theorem dfield_Rf {m : ℕ} {h : (W n) → Fin m → ℂ} (hh : h ∈ Test (W n) m) (μ : Idx n) (x : W n) :
     dfield (Rf h) μ x = reC m (dfield h μ x) := by
@@ -340,7 +343,7 @@ theorem tensor_pole_density (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symb
     rw [e, cplx_realDens cd hh hg, Kc_Kd]
     exact density_hasSymbol cd h hh g hg
   have hKc : Continuous (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_continuous cd
-  have hKb : PolyBounded (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_polyBounded cd
+  have hKb : Tame (Kc (Kd cd)) := by rw [Kc_Kd]; exact densitySym_tame cd
   exact R.tensor_pole_model' hFFT hU (c6 cd) (Kd cd) (symbolQ_c6 cd) hK hKc hKb
 
 end QEG.PaperI.FlatRealization

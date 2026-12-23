@@ -28,7 +28,7 @@ theorem mass_term_excluded (hU : Cited.SymbolUnique V) {m : ℕ} [NeZero m]
     (z μ2 : ℝ) (hz : z ≠ 0)
     (hK : HasSymbol D2 fun k => ((z * (qG k + μ2) : ℝ) : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ))
     (hKc : Continuous fun k => ((z * (qG k + μ2) : ℝ) : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ))
-    (hKb : PolyBounded fun k => ((z * (qG k + μ2) : ℝ) : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hKb : Tame fun k => ((z * (qG k + μ2) : ℝ) : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ))
     (p : ℝ) (hscale : ∀ lam : ℝ, 0 < lam → ∀ h ∈ Test V m, ∀ g ∈ Test V m,
       D2 h g = ((lam ^ p : ℝ) : ℂ) * D2 (fun v => h (lam • v)) (fun v => g (lam • v))) :
     μ2 = 0 := by

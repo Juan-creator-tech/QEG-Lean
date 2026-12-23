@@ -49,7 +49,7 @@ theorem O_natural_gen (hU : Cited.SymbolUnique (W n)) (G : Matrix (Idx n) (Idx n
       symbolQ c k H = ∑ i, ∑ j, H i.1 i.2 * K k i j * H j.1 j.2)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hinv : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * G * B = G →
       ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
@@ -102,7 +102,7 @@ theorem tensor_pole_natural_gen (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.
     (hKs : ∀ k, (K k)ᵀ = K k)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hann : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), D2 h (relabOp ζ) = 0)
     (hinv : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * G * B = G →

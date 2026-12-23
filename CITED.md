@@ -123,7 +123,7 @@ that use it.
 | `PaperI.Cited.LocalInverseProblem` | Helmholtz conditions ⇒ local Lagrangian (bounded domain, Haar (Lebesgue) measure) | Vainberg; Olver, *Applications of Lie Groups*, Thm. 5.92 |
 | `PaperI.Cited.FFTCurvature`, `PaperI.Cited.FFTOrthogonalSymbols` | First fundamental theorem of invariant theory for `O(G)` | Weyl, *The Classical Groups* |
 | `PaperI.Cited.ConstantCoefficientDimension` | A linear constant-coefficient ODE of order `N` has an `N`-dimensional smooth solution space | standard ODE theory |
-| `PaperI.Cited.SymbolUnique` | Uniqueness of the polynomially bounded symbol of a translation-invariant bilinear form | Schwartz kernel theorem; Hörmander |
+| `PaperI.Cited.SymbolUnique` | Two continuous symbols whose forms converge and agree on test fields coincide (no growth bound) | Uniqueness of the Fourier transform on L¹ (Rudin, *Real and Complex Analysis*, 9.12; Katznelson VI.1.7), with a modulated bump |
 | `PaperI.Cited.SchurFrobenius` | Commutant of an irreducible real set is a real division algebra, `ℝ`, `ℂ` or `ℍ` | Schur; Frobenius; Bröcker–tom Dieck |
 | `PaperI.QuadChar.Cited.InvariantInnerProduct` | The automorphism group of a continuous positive homogeneous function is compact, hence preserves an inner product | Haar averaging; Knapp, *Lie Groups Beyond an Introduction*, Prop. 4.6 |
 | ~~`PaperI.Constructions.Cited.SpinCover`~~ | **Proved (22/12)**: `spinCover_holds` (commutator `spin_implements` + independence of the gamma vectors `gamma_independent`); no longer cited. The global existence of the spin structure is the hypothesis «oriented spin carrier» of the corollary | Lawson–Michelsohn, *Spin Geometry*, II.4 (for context) |

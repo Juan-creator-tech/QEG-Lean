@@ -154,9 +154,10 @@ noncomputable def analyticOf {M : CarrierModel} (R : FlatRealization M n) (cd : 
     (hdens : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)), ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       (∀ x i, (h x i).im = 0) → (∀ x i, (g x i).im = 0) → R.D h g = realDens cd h g) : AnalyticData R where
   K := densitySym cd
-  K_symbol_of_trans := fun _ h hh g hg => by
+  K_symbol_of_trans := fun _ => by
     have rr : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ, ∀ x i, (Rf f x i).im = 0 := fun f x i => by simp [Rf]
     have ri : ∀ f : (W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ, ∀ x i, (If f x i).im = 0 := fun f x i => by simp [If]
+    refine ⟨fun h hh g hg => ?_, densitySym_tame cd⟩
     have e : cplx R.D h g = cplx (realDens cd) h g := by
       unfold cplx
       rw [hdens _ (Rf_test hh) _ (Rf_test hg) (rr h) (rr g), hdens _ (If_test hh) _ (If_test hg) (ri h) (ri g),
@@ -164,7 +165,6 @@ noncomputable def analyticOf {M : CarrierModel} (R : FlatRealization M n) (cd : 
     rw [e, cplx_realDens cd hh hg]
     exact density_hasSymbol cd h hh g hg
   K_cont := densitySym_continuous cd
-  K_bound := densitySym_polyBounded cd
   K_analytic := fun p q => by
     have h1 : ∀ μ : Idx n, AnalyticAt ℝ (fun k : W n => k μ) 0 := fun μ => (EuclideanSpace.proj μ : (W n) →L[ℝ] ℝ).analyticAt 0
     refine (Complex.ofRealCLM.analyticAt _).comp (f := fun k : W n => 4 * Real.pi ^ 2 * ∑ μ, ∑ ν, cd μ ν p q * k μ * k ν) ?_

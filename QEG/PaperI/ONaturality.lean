@@ -165,46 +165,6 @@ theorem pull_fourier {m : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (B Binv : Matrix
   unfold pull
   rw [fourier_mulVec P _ hint, fourier_comp_lin B Binv hBi hB h hh.1.continuous]
 
-theorem polyBounded_conj {m : ℕ} {K : (W n) → Matrix (Fin m) (Fin m) ℂ} (hK : PolyBounded K)
-    (P : Matrix (Fin m) (Fin m) ℂ) (f : (W n) →L[ℝ] (W n)) :
-    PolyBounded fun y => Pᴴ * K (f y) * P := by
-  obtain ⟨C, N, hC⟩ := hK
-  set T : ℝ := ∑ i', ∑ j', ∑ a, ∑ b, ‖Pᴴ i' a‖ * ‖P b j'‖
-  refine ⟨T * (|C| * (max 1 ‖f‖) ^ N), N, fun y i j => ?_⟩
-  have hX : ∀ a b, ‖K (f y) a b‖ ≤ |C| * (max 1 ‖f‖) ^ N * (1 + ‖y‖) ^ N := by
-    intro a b
-    have h1 : 1 + ‖f y‖ ≤ max 1 ‖f‖ * (1 + ‖y‖) := by
-      nlinarith [f.le_opNorm y, le_max_left 1 ‖f‖, le_max_right 1 ‖f‖, norm_nonneg y, norm_nonneg f]
-    have h2 : (1 + ‖f y‖) ^ N ≤ (max 1 ‖f‖) ^ N * (1 + ‖y‖) ^ N := by
-      rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) h1 N
-    calc ‖K (f y) a b‖ ≤ |C| * (1 + ‖f y‖) ^ N := (hC _ a b).trans (by gcongr; exact le_abs_self C)
-      _ ≤ |C| * ((max 1 ‖f‖) ^ N * (1 + ‖y‖) ^ N) := by gcongr
-      _ = _ := by ring
-  set X := |C| * (max 1 ‖f‖) ^ N * (1 + ‖y‖) ^ N
-  have hT : ∑ a, ∑ b, ‖Pᴴ i a‖ * ‖P b j‖ ≤ T := by
-    have e1 : ∑ a, ∑ b, ‖Pᴴ i a‖ * ‖P b j‖ ≤ ∑ j', ∑ a, ∑ b, ‖Pᴴ i a‖ * ‖P b j'‖ :=
-      Finset.single_le_sum (f := fun j' => ∑ a, ∑ b, ‖Pᴴ i a‖ * ‖P b j'‖)
-        (fun _ _ => by positivity) (Finset.mem_univ j)
-    exact e1.trans (Finset.single_le_sum (f := fun i' => ∑ j', ∑ a, ∑ b, ‖Pᴴ i' a‖ * ‖P b j'‖)
-        (fun _ _ => by positivity) (Finset.mem_univ i))
-  have hX0 : 0 ≤ X := by positivity
-  calc ‖(Pᴴ * K (f y) * P) i j‖ = ‖∑ b, (∑ a, Pᴴ i a * K (f y) a b) * P b j‖ := by
-        simp [Matrix.mul_apply]
-    _ ≤ ∑ b, ∑ a, ‖Pᴴ i a‖ * ‖K (f y) a b‖ * ‖P b j‖ := by
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
-        rw [norm_mul]
-        refine (mul_le_mul_of_nonneg_right (norm_sum_le _ _) (norm_nonneg _)).trans ?_
-        rw [Finset.sum_mul]
-        exact Finset.sum_le_sum fun a _ => by rw [norm_mul]
-    _ ≤ ∑ b, ∑ a, ‖Pᴴ i a‖ * X * ‖P b j‖ := by
-        gcongr with b _ a _; exact hX a b
-    _ = (∑ a, ∑ b, ‖Pᴴ i a‖ * ‖P b j‖) * X := by
-        rw [Finset.sum_comm, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun a _ => ?_
-        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun b _ => by ring
-    _ ≤ T * X := by gcongr
-    _ = T * (|C| * (max 1 ‖f‖) ^ N) * (1 + ‖y‖) ^ N := by simp only [X]; ring
-
 theorem integral_lin' {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B Binv : Matrix (Idx n) (Idx n) ℝ) (hBi : Binv * B = 1) (hB : |B.det| = 1) (g : (W n) → E) :
     ∫ x, g (lin B x) = ∫ y, g y :=
@@ -231,17 +191,40 @@ theorem formOf_pull {m : ℕ} (K : (W n) → Matrix (Fin m) (Fin m) ℂ) (P : Ma
   rw [integral_congr_ae (Filter.Eventually.of_forall hk)]
   exact integral_lin' Binvᵀ Bᵀ hBiT hdet F
 
+/-- The form of `y ↦ Pᴴ 𝕂(Bᵀ y) P` converges when that of `𝕂` does (its integrand is that of `𝕂` on
+the pulled-back fields, after the unimodular change of variables). -/
+theorem tame_conj {m : ℕ} {K : (W n) → Matrix (Fin m) (Fin m) ℂ} (hK : Tame K) (P : Matrix (Fin m) (Fin m) ℂ)
+    (B Binv : Matrix (Idx n) (Idx n) ℝ) (hBi : Binv * B = 1) (hB : |B.det| = 1) :
+    Tame fun y => Pᴴ * K (lin Bᵀ y) * P := by
+  intro h hh g hg
+  have hBiT : Bᵀ * Binvᵀ = 1 := by rw [← Matrix.transpose_mul, hBi, Matrix.transpose_one]
+  have hBiT' : Binvᵀ * Bᵀ = 1 := Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _) |>.1 hBiT
+  have hdetB : |(Bᵀ).det| = 1 := by rw [Matrix.det_transpose]; exact hB
+  set F : (W n) → ℂ := fun y => pair (𝓕 h y) ((Pᴴ * K (lin Bᵀ y) * P) *ᵥ 𝓕 g y) with hF
+  have hk : ∀ k, pair (𝓕 (pull P B h) k) (K k *ᵥ 𝓕 (pull P B g) k) = F (lin Binvᵀ k) := by
+    intro k
+    rw [pull_fourier P B Binv hBi hB hh, pull_fourier P B Binv hBi hB hg, hF]
+    dsimp only
+    rw [lin_comp, hBiT, lin_one, pair_mulVec, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
+  have hI := hK _ (pull_test P B Binv hBi hh) _ (pull_test P B Binv hBi hg)
+  simp_rw [hk] at hI
+  have hF' : F = fun y => F (lin Binvᵀ (lin Bᵀ y)) := by
+    funext y; rw [lin_comp, hBiT', lin_one]
+  rw [hF']
+  exact MeasurePreserving.integrable_comp_of_integrable (f := lin Bᵀ)
+    ⟨(LinearMap.continuous_of_finiteDimensional _).measurable, lin_map_volume Bᵀ hdetB⟩ hI
+
 /-- **Linear naturality, the symbol step.** If the form is invariant under pulling both fields
 back along a unimodular linear map with component mixing `P`, its symbol obeys
 `𝕂(y) = Pᴴ 𝕂(Bᵀ y) P`. -/
 theorem symbol_linear (hU : Cited.SymbolUnique (W n)) {m : ℕ}
     (D2 : ((W n) → Fin m → ℂ) → ((W n) → Fin m → ℂ) → ℂ) (K : (W n) → Matrix (Fin m) (Fin m) ℂ)
-    (hK : HasSymbol D2 K) (hKc : Continuous K) (hKb : PolyBounded K) (P : Matrix (Fin m) (Fin m) ℂ)
+    (hK : HasSymbol D2 K) (hKc : Continuous K) (hKb : Tame K) (P : Matrix (Fin m) (Fin m) ℂ)
     (B Binv : Matrix (Idx n) (Idx n) ℝ) (hBi : Binv * B = 1) (hB : |B.det| = 1)
     (hinv : ∀ h ∈ Test (W n) m, ∀ g ∈ Test (W n) m, D2 (pull P B h) (pull P B g) = D2 h g)
     (y : W n) : K y = Pᴴ * K (lin Bᵀ y) * P := by
   have hc : Continuous (lin Bᵀ) := LinearMap.continuous_of_finiteDimensional _
-  have hpb := polyBounded_conj hKb P (LinearMap.toContinuousLinearMap (lin Bᵀ))
+  have hpb := tame_conj hKb P B Binv hBi hB
   have e : K = fun y => Pᴴ * K (lin Bᵀ y) * P := by
     refine hU m m K _ hKc ((continuous_const.matrix_mul (hKc.comp hc)).matrix_mul continuous_const)
       hKb hpb fun h hh g hg => ?_
@@ -277,7 +260,7 @@ theorem symbol_tensor (hU : Cited.SymbolUnique (W n))
     (K : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × Idx n) ℝ)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (B Binv : Matrix (Idx n) (Idx n) ℝ) (hBi : Binv * B = 1) (hB : |B.det| = 1)
     (hinv : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
@@ -321,7 +304,7 @@ theorem O_natural_from_invariance (hU : Cited.SymbolUnique (W n)) (hdet : (Gm n)
       symbolQ c k H = ∑ i, ∑ j, H i.1 i.2 * K k i j * H j.1 j.2)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hinv : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * Gm n * B = Gm n →
       ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
@@ -373,7 +356,7 @@ theorem tensor_pole_natural (hFFT : Cited.FFTOrthogonalSymbols) (hU : Cited.Symb
     (hKs : ∀ k, (K k)ᵀ = K k)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hann : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), D2 h (relabOp ζ) = 0)
     (hinv : ∀ B : Matrix (Idx n) (Idx n) ℝ, Bᵀ * Gm n * B = Gm n →

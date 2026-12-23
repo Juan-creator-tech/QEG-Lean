@@ -56,7 +56,7 @@ theorem AnalyticRealization.full_density {M : CarrierModel} (R : AnalyticRealiza
   funext y; ext p q
   have hK : ∀ p q, R.K y p q = ((4 * Real.pi ^ 2 * ∑ μ, ∑ ν, cd μ ν p q * y μ * y ν : ℝ) : ℂ) := by
     intro p q; rw [← hcd]; rfl
-  have hherm := symbol_hermitian hU R.D R.toFlatRealization.D_symm R.K R.K_symbol R.K_cont R.K_bound y
+  have hherm := symbol_hermitian hU R.D R.toFlatRealization.D_symm R.K R.K_symbol R.K_cont R.K_tame y
   have hsym : ∑ μ, ∑ ν, cd μ ν q p * y μ * y ν = ∑ μ, ∑ ν, cd μ ν p q * y μ * y ν := by
     have := congrFun (congrFun hherm p) q
     rw [Matrix.conjTranspose_apply, hK, hK, Complex.star_def, Complex.conj_ofReal] at this

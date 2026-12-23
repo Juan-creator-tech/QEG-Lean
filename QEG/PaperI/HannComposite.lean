@@ -139,39 +139,18 @@ noncomputable def Kc (K : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × 
     Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ :=
   fun p q => ((K (fun i => k i) (eP.symm p) (eP.symm q) : ℝ) : ℂ)
 
-theorem polyBounded_mul (K : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × Idx n) ℝ)
-    (hKb : PolyBounded (Kc K)) : PolyBounded (fun k => Kc K k * relabSym k) := by
-  obtain ⟨C, N, hC⟩ := hKb
-  refine ⟨Fintype.card (Idx n × Idx n) * (max C 0) * (4 * Real.pi), N + 1, fun k p a => ?_⟩
-  simp only [Matrix.mul_apply]
-  refine (norm_sum_le _ _).trans ?_
-  have hterm : ∀ q, ‖Kc K k p q * relabSym k q a‖ ≤
-      max C 0 * (4 * Real.pi) * (1 + ‖k‖) ^ (N + 1) := by
-    intro q
-    rw [norm_mul, pow_succ]
-    have h1 := hC k p q
-    have h2 := relabSym_bound k q a
-    have hp : 0 ≤ (1 + ‖k‖) ^ N := by positivity
-    calc ‖Kc K k p q‖ * ‖relabSym k q a‖ ≤ (max C 0 * (1 + ‖k‖) ^ N) * (4 * Real.pi * (1 + ‖k‖)) := by
-          apply mul_le_mul (h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hp)) h2
-            (norm_nonneg _) (by positivity)
-      _ = _ := by ring
-  refine (Finset.sum_le_sum fun q _ => hterm q).trans ?_
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  ring_nf; exact le_refl _
-
 /-- **The Hessian symbol annihilates the relabelling symbol**: `𝕂(k)(k ⊙ ·) = 0`. -/
 theorem symbol_kills_gauge (hU : Cited.SymbolUnique (W n))
     (K : (Idx n → ℝ) → Matrix (Idx n × Idx n) (Idx n × Idx n) ℝ)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hann : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), D2 h (relabOp ζ) = 0) (k : Idx n → ℝ) :
     K k * gaugeSym k = 0 := by
   have h := symbol_annihilation hU D2 (Kc K) hK hKc hKb relabOp relabSym
     (fun ζ hζ => relabOp_test ζ hζ) (fun ζ hζ k => relabOp_fourier ζ hζ k) relabSym_continuous
-    (polyBounded_mul K hKb) hann (WithLp.toLp 2 k)
+    hann (WithLp.toLp 2 k)
   ext i a
   have e := congrFun (congrFun h (eP i)) (eι a)
   simp only [Matrix.mul_apply, Kc, relabSym, Equiv.symm_apply_apply, Matrix.zero_apply] at e
@@ -197,7 +176,7 @@ theorem gauge_from_hessian (hU : Cited.SymbolUnique (W n))
     (hKs : ∀ k, (K k)ᵀ = K k)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hann : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), D2 h (relabOp ζ) = 0) :
     ∀ (k ξ : Idx n → ℝ) (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →
@@ -223,7 +202,7 @@ theorem tensor_pole_from_relabelling (hFFT : Cited.FFTOrthogonalSymbols) (hU : C
     (hKs : ∀ k, (K k)ᵀ = K k)
     (D2 : ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) →
       ((W n) → Fin (Fintype.card (Idx n × Idx n)) → ℂ) → ℂ)
-    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : PolyBounded (Kc K))
+    (hK : HasSymbol D2 (Kc K)) (hKc : Continuous (Kc K)) (hKb : Tame (Kc K))
     (hann : ∀ h ∈ Test (W n) (Fintype.card (Idx n × Idx n)),
       ∀ ζ ∈ Test (W n) (Fintype.card (Idx n)), D2 h (relabOp ζ) = 0) :
     ∃ u : ℝ, ∀ k (H : Matrix (Idx n) (Idx n) ℝ), Hᵀ = H →

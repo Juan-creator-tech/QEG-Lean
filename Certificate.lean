@@ -2985,7 +2985,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Sph_unit_shear
 #print axioms QEG.Unification.SE_unit_volume
 #print axioms QEG.Unification.static_readings_intrinsic
-#print axioms QEG.unification_master
 #print axioms QEG.Gravity.CoeffLemma.alpha_carrier
 #print axioms QEG.Gravity.CoeffLemma.U2_carrier
 #print axioms QEG.Gravity.CoeffLemma.eta_carrier
@@ -3046,7 +3045,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.initial_quartics
 #print axioms QEG.Unification.Joint.radiative_joint_carrier
 #print axioms QEG.Unification.frame_transport
-#print axioms QEG.unification_master
 #print axioms QEG.Unification.bare_return_identity
 #print axioms QEG.Unification.common_modulus_bare
 #print axioms QEG.Unification.Joint.fp_block_kernel
@@ -3557,7 +3555,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Symbol.fourier_dilation
 #print axioms QEG.PaperI.Symbol.pair_smul_smul
 #print axioms QEG.PaperI.Symbol.formOf_smul
-#print axioms QEG.PaperI.Symbol.polyBounded_comp_smul
+#print axioms QEG.PaperI.Symbol.integrand_comp_smul
 #print axioms QEG.PaperI.Symbol.formOf_dilation
 #print axioms QEG.PaperI.Symbol.symbol_dilation
 #print axioms QEG.PaperI.Symbol.symbol_annihilation
@@ -3584,7 +3582,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Hann.relabOp_fourier
 #print axioms QEG.PaperI.Hann.relabSym_continuous
 #print axioms QEG.PaperI.Hann.relabSym_bound
-#print axioms QEG.PaperI.Hann.polyBounded_mul
 #print axioms QEG.PaperI.Hann.symbol_kills_gauge
 #print axioms QEG.PaperI.Hann.gauge_from_hessian
 #print axioms QEG.PaperI.Hann.tensor_pole_from_relabelling
@@ -3603,7 +3600,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Hann.det_abs_inv
 #print axioms QEG.PaperI.Hann.test_integrable
 #print axioms QEG.PaperI.Hann.pull_fourier
-#print axioms QEG.PaperI.Hann.polyBounded_conj
+#print axioms QEG.PaperI.Hann.tame_conj
 #print axioms QEG.PaperI.Hann.integral_lin'
 #print axioms QEG.PaperI.Hann.formOf_pull
 #print axioms QEG.PaperI.Hann.symbol_linear
@@ -3632,7 +3629,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.pair_conj
 #print axioms QEG.PaperI.formOf_conj
 #print axioms QEG.PaperI.cplx_conj_of_symm
-#print axioms QEG.PaperI.polyBounded_conjTranspose
+#print axioms QEG.PaperI.tame_conjTranspose
 #print axioms QEG.PaperI.symbol_hermitian
 #print axioms QEG.PaperI.K_symm_of_hermitian
 #print axioms QEG.PaperI.FlatRealization.D_symm
@@ -3646,7 +3643,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Density.sum4_reorder
 #print axioms QEG.PaperI.Density.density_hasSymbol
 #print axioms QEG.PaperI.Density.densitySym_continuous
-#print axioms QEG.PaperI.Density.densitySym_polyBounded
+#print axioms QEG.PaperI.Density.densitySym_tame
 #print axioms QEG.PaperI.Density.dfield_Rf
 #print axioms QEG.PaperI.Density.dfield_If
 #print axioms QEG.PaperI.Density.dens_integrable
@@ -3738,7 +3735,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Provenance.natural_is_spectral
 #print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
 #print axioms QEG.PaperI.PrimitiveRealization.block_zero_of_const
-#print axioms QEG.PaperI.AnalyticRealization.polyBounded_relab
+#print axioms QEG.PaperI.AnalyticRealization.K_tame
 #print axioms QEG.PaperI.AnalyticRealization.K_relab
 #print axioms QEG.PaperI.AnalyticRealization.K_const_kills
 #print axioms QEG.PaperI.PrimitiveRealization.hist_degree_le
@@ -3781,8 +3778,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Constructions.spin_lift_injective
 #print axioms QEG.PaperI.Hist.frame_dot
 #print axioms QEG.PaperI.PrimitiveRealization.rotW_irr
-#print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
-#print axioms QEG.PaperI.JointRealization.dimension_four
 #print axioms QEG.PaperI.dewitt_from_bareness
 #print axioms QEG.PaperI.tt_return_exists_two
 #print axioms QEG.PaperI.exists_equal_sign_pair
@@ -3879,7 +3874,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.PoleContent.dressed_minimal_closure
 #print axioms QEG.PaperI.free_fall_with_stress
 #print axioms QEG.PaperI.coupling_annihilates_relabellings
-#print axioms QEG.PaperI.FieldFock.energy_frame_of_symplectic
 #print axioms QEG.PaperI.leaf_descent
 #print axioms QEG.PaperI.goodPath_all
 #print axioms QEG.PaperI.path_indep
@@ -3902,7 +3896,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.modal_action_dilation
 #print axioms QEG.PaperI.boost_naturality
 #print axioms QEG.PaperI.amplitude_factor
-#print axioms QEG.PaperI.rank_one_active_scaling
 #print axioms QEG.PaperI.Reached.germLocal
 #print axioms QEG.PaperI.Reached.local
 #print axioms QEG.PaperI.reached_difference_quotient
@@ -3919,7 +3912,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.paperI_master_sections
 #print axioms QEG.PaperI.PoleContent.block_minimal_closure
 #print axioms QEG.PaperI.PrimitiveRealization.indefinite_complete_reduction
-#print axioms QEG.PaperI.PrimitiveRealization.ModeData.σ_AB
 #print axioms QEG.PaperI.dilation_covariance_field
 #print axioms QEG.PaperI.HistoryRealization.spatial_stabilizer_realization
 #print axioms QEG.PaperI.grade_no_open_orbit
@@ -4009,7 +4001,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.dressed_grade_complex
 #print axioms QEG.PaperI.positive_residue
 #print axioms QEG.PaperI.static_field_equations
-#print axioms QEG.PaperI.FieldFock.FieldState.is_vacuum
 #print axioms QEG.PaperI.ScaledRealization.resp_scale
 #print axioms QEG.PaperI.ScaledRealization.stationary_dilation_iff
 #print axioms QEG.PaperI.HistoryRealization.newton_hooke_oriented
@@ -4017,7 +4008,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.HistoryRealization.action_metric_mode
 #print axioms QEG.PaperI.PoleContent.dressed_grade
 #print axioms QEG.PaperI.Modal.modal_block_diagonal
-#print axioms QEG.PaperI.UnmarkedSection.riemann_zero
 #print axioms QEG.PaperI.Radical.physical_quotient_dim
 #print axioms QEG.PaperI.PrimitiveRealization.symbol_radical
 #print axioms QEG.PaperI.JointRealization.physical_quotient
@@ -4025,7 +4015,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Datum.intertwiner_range
 #print axioms QEG.PaperI.JointRealization.tt_history_split
 #print axioms QEG.PaperI.PrimitiveRealization.TTReturnData.exists_mode
-#print axioms QEG.PaperI.paperI_master_return
 #print axioms QEG.PaperI.World.no_uncaused_difference
 #print axioms QEG.PaperI.comparison_character
 #print axioms QEG.PaperI.response_natural
@@ -4041,7 +4030,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.flat_frames_single
 #print axioms QEG.PaperI.plane_single
 #print axioms QEG.PaperI.number_dilated
-#print axioms QEG.PaperI.UnmarkedSection.riemann_zero
 
 #print axioms QEG.PaperI.UnmarkedSection.selected
 #print axioms QEG.PaperI.Graded.supplied
@@ -4057,10 +4045,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.character_connected
 #print axioms QEG.PaperI.tt_irr
 #print axioms QEG.PaperI.tt_all_of_one
-#print axioms QEG.PaperI.JointRealization.tt_gen_sq
 #print axioms QEG.PaperI.Hann.lie_deriv
 #print axioms QEG.PaperI.Hann.flow_deriv
-#print axioms QEG.PaperI.SectionRealization.toFlat
 #print axioms QEG.PaperI.paperI_chain
 #print axioms QEG.PaperI.FieldBlock.FieldReturn.mode_ret
 #print axioms QEG.PaperI.FieldBlock.FieldReturn.plane
@@ -4162,15 +4148,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.density_exists
 #print axioms QEG.PaperI.levi_civita_iff
 #print axioms QEG.PaperI.FinPoly.tensorLagrange
-#print axioms QEG.PaperI.Reached.local
 #print axioms QEG.PaperI.density_of_natural
 #print axioms QEG.PaperI.LeafSpace.descended_signature
 #print axioms QEG.PaperI.LeafSpace.descended_signature_stratum
-#print axioms QEG.PaperI.radical_integrable
 #print axioms QEG.PaperI.configuration_variable_of_postulate
 #print axioms QEG.PaperI.configuration_is_section
 #print axioms QEG.PaperI.persistence_MK
 #print axioms QEG.PaperI.free_le_generated
 #print axioms QEG.PaperI.unmarkedBlock_of_postulate
-#print axioms QEG.PaperI.paperI_one_postulate
-#print axioms QEG.PaperI.one_chain_nonempty
+#print axioms QEG.PaperI.Symbol.tame_comp_smul

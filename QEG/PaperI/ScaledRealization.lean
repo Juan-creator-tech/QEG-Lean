@@ -225,7 +225,7 @@ theorem cplx_scale : ∃ p : ℝ, ∀ lam : ℝ, 0 < lam →
 refinement dilation (Corollary «The scale-free primitive Hessian», first step), from the model. -/
 theorem symbol_homogeneous (hU : Cited.SymbolUnique (W n))
     (K : (W n) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ)
-    (hK : HasSymbol (cplx R.D) K) (hKc : Continuous K) (hKb : PolyBounded K) :
+    (hK : HasSymbol (cplx R.D) K) (hKc : Continuous K) (hKb : Tame K) :
     ∃ p : ℝ, ∀ lam : ℝ, 0 < lam → ∀ k,
       K (lam • k) = ((lam ^ ((Module.finrank ℝ (W n) : ℝ) - p) : ℝ) : ℂ) • K k := by
   obtain ⟨p, hp⟩ := R.cplx_scale

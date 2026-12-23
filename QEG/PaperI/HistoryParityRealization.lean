@@ -107,7 +107,7 @@ theorem history_parity_symbol (hU : Cited.SymbolUnique (W n)) (ds ξ : Idx n →
   have hinv := fun h (hh : h ∈ Test (W n) _) g (hg : g ∈ Test (W n) _) =>
     cplx_pull_invariant R.D (Pt B) (Pt_real _) B
       (fun h' hh' g' hg' => R.D_iso_invariant B hiso h' g' hh' hg') hh hg
-  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_bound (Pt B) B B hinvol hdet
+  have e := symbol_linear hU (cplx R.D) R.K R.K_symbol R.K_cont R.K_tame (Pt B) B B hinvol hdet
     hinv (WithLp.toLp 2 (ω • ds + ξ))
   have hl : lin Bᵀ (WithLp.toLp 2 (ω • ds + ξ)) = WithLp.toLp 2 ((-ω) • ds + ξ) := by
     have := lin_toLp Bᵀ (ω • ds + ξ)
