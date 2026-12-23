@@ -4293,3 +4293,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.OneChain.adapted
 #print axioms QEG.PaperI.OneChain.coeff_TT
 #print axioms QEG.PaperI.OneChain.symplectic_modes
+#print axioms QEG.PaperI.reduced_radical
+#print axioms QEG.PaperI.dressing_no_real_zero
+#print axioms QEG.PaperI.dressing_modes
+#print axioms QEG.PaperI.response_past_compact
+#print axioms QEG.PaperI.causal_single
+#print axioms QEG.PaperI.EH.region_natural
+#print axioms QEG.PaperI.EH.region_form_natural
