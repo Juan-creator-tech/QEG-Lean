@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 35, S 25, P 29, H 2, N 2, T 8 (101 statements). Main paper: F 35, S 13, P 23, H 2, N 0, T 6. Supplement: F 0, S 12, P 6, H 0, N 2, T 2.
+Total: F 60, S 0, P 29, H 2, N 2, T 8 (101 statements). Main paper: F 48, S 0, P 23, H 2, N 0, T 6. Supplement: F 12, S 0, P 6, H 0, N 2, T 2.
 
 ## Main paper
 
@@ -77,51 +77,51 @@ Total: F 35, S 25, P 29, H 2, N 2, T 8 (101 statements). Main paper: F 35, S 13,
 | 3414 | Kinetic and source normalization | `pullback_modulus`, `inverse_modulus`, `schur_modulus`, `self_calibration_from_bareness`, `dewitt_on_realization`, `boost_rescaling`, `dewitt_trace_line_matrix` | F | Algebra with suppositions; `self_calibration_from_bareness`: bare preparation and reading are the suppositions of the static clause (l. 553-561); `dewitt_on_realization` discharged by the chain. The three modulus lemmas live in `QEG/Unification/CommonModulus.lean`. | trivial / EH |
 | 3566 | Mechanical degree | `action_degree`, `mechanical_degree_from_action`, `modal_degree_table`, `centre_degree`, `no_mass_term` | P | Minor: modal reduction is an abstract map `red`. |  |
 | 3645 | Rank-one active scaling | `rank_one_active_scaling_derived`, `sector_factors_equal`, `amplitude_factor` | P | Missing: the integer weights `p_q = p_t = p_m = 1`, `p_𝒮 = 2` at `D = 4` and the homomorphism `π_QEG`. | trivial |
-| 3697 | Reference covariance | `reference_covariance` | S |  |  |
-| 3735 | Action metric | `reparam_lagrangian`, `action_metric_invariant`, `jacobi_metric`, `unit_rate_chart`, `carrier_time_stiffness`, `action_metric_mode` | S |  |  |
+| 3697 | Reference covariance | `reference_covariance` | F | `reference_covariance`: algebra, `λ ≠ 0` a supposition (in `PaperII/ScalingGluing.lean`). | trivial |
+| 3735 | Action metric | `reparam_lagrangian`, `action_metric_invariant`, `jacobi_metric`, `unit_rate_chart`, `carrier_time_stiffness`, `action_metric_mode` | F | Algebra with suppositions; `action_metric_mode`: realization discharged by the chain, hSF, hFFT, hU cited. | EH |
 | 3796 | Covariant symplectic structure | `div_curr`, `curr_closed`, `omega_slice_independent`, `omega_representative_independent`, `gauge_degenerate`, `realization_gauge_degenerate`, `coeff_TT`, `reduced_symplectic`, `Modes.reduced_modes`, `Modes.realization_modes` | P | "Exactly the relabellings" (reduced space = TT Cauchy space) and the dressing part (retarded/advanced, Peierls) missing; the chart is adapted by hypothesis. |  |
-| 3912 | Complex structure, helicity planes | `Jf_sq`, `Kp_sq`, `Kp_Jf_comm`, `Jf_symplectic`, `helicity_split`, `helicity_orthogonal`, `omega_on_helicity`, `quarter_turn_unique` | S |  |  |
-| 4043 | One character, two helicities | `one_character_two_helicities` | S |  |  |
-| 4069 | Canonical action of orbits | `canonical_action`, `helicity_orbit_action`, `action_parametrization` | S |  |  |
-| 4102 | Winding and scaling | `lift_unique`, `orbit_winding`, `winding_scale_invariant`, `orbit_action_scaling` | S |  |  |
+| 3912 | Complex structure, helicity planes | `Jf_sq`, `Kp_sq`, `Kp_Jf_comm`, `Jf_symplectic`, `helicity_split`, `helicity_orthogonal`, `omega_on_helicity`, `quarter_turn_unique` | F | Algebra; `m, ω ≠ 0` are suppositions (inertia and frequency, Theorems 2648, 3047). | m = ω = 1 |
+| 4043 | One character, two helicities | `one_character_two_helicities` | F | `m, ω > 0` are suppositions. | trivial |
+| 4069 | Canonical action of orbits | `canonical_action`, `helicity_orbit_action`, `action_parametrization` | F | Computation and suppositions (`canonical_action` in `PaperIII/ActionResponse.lean`). | trivial |
+| 4102 | Winding and scaling | `lift_unique`, `orbit_winding`, `winding_scale_invariant`, `orbit_action_scaling` | F | `a ≠ 0`, `λ > 0` and the lift are suppositions. | trivial |
 | 4143 | Heisenberg extension | `centre_action_line`, `weyl_system_unique`, `symplectic_implemented`, `hmul_restrict`, `schrodinger_ccr` | P | Explicit Schroedinger operators only on polynomials; W(x) on L^2 and Stone-von Neumann cited; projective/metaplectic statement missing. |  |
 | 4219 | Nontrivial central character | `trivial_not_implements`, `trivial_forgets_form`, `nontrivial_records_form`, `internal_return_nontrivial`, `weyl_quadratic_generator`, `oscillator_generator` | H | The choice between the two realizations enters as the postulate on `formWorld`. (ii) Strongly continuous implementers with generator only algebraic. |  |
 | 4282 | Orbit-character matching | `descends_iff`, `faithful_iff`, `frequency_action_spectrum`, `full_turn_on_spectrum`, `helicity_spectrum`, `helicity_full_turn`, `least_eigenvalue`, `one_mode_spectrum` | P | Minor: full returns only on polynomial eigenvectors, not on L^2. |  |
-| 4330 | Remark: marked covers | `descends_iff`, `cover_descends_iff`, `half_integral`, `universal_cover_free` | S |  | every `q ≠ 0` |
+| 4330 | Remark: marked covers | `descends_iff`, `cover_descends_iff`, `half_integral`, `universal_cover_free` | F | `ħ ≠ 0`, `q ≠ 0` are suppositions. | every `q ≠ 0` |
 | 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | P | Algebraic (polynomial domain): Hilbert Fock space and completeness of the spectrum missing. |  |
 | 4429 | One-particle structure | `energy_eq_omega`, `energy_pos`, `field_J`, `J_unique`, `kay_unique` | P | Finite families of modes only; energy completion, one-particle Hilbert space, infinite-dimensional Kay uniqueness and (iii) missing. |  |
 | 4504 | Field state is the Fock vacuum | `state_returned`, `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | P | Finite families of modes only; the cyclic vector and the implementer with positive generator are missing. |  |
 | 4549 | Dilation covariance | `omega_dilation`, `dilation_covariance_frame`, `dilation_covariance_flow`, `dilation_covariance_field` | P | Second quantization / intertwining of the Fock representations missing. |  |
-| 4622 | Intertwiners of the return | `intertwiner_form`, `anti_intertwiner_form` | S |  |  |
-| 4695 | Unique two-derivative form | `fp_unique_general` | S | Cites the FFT. |  |
-| 4724 | Null-shell reduction | `tensor_pole_provenance`, `tt_block_zero` | S |  |  |
-| 4769 | Rank-eight reduction | `rank_eight_form`, `invariants_gauge`, `rank_eight_det`, `physical_quotient_four` | S |  |  |
-| 4825 | One central character | `orientation_and_unit_glue`, `chain_glue` | S |  |  |
-| 4851 | One history orientation | `orientation_and_unit_glue`, `chain_glue` | S |  |  |
+| 4622 | Intertwiners of the return | `intertwiner_form`, `anti_intertwiner_form` | F | `ω ≠ 0` and (anti)commutation with the rotation group are suppositions. | trivial |
+| 4695 | Unique two-derivative form | `fp_unique_general` | F | Relabelling invariance and `M` symmetric invertible are suppositions; the restriction to the family is `Cited.FFTOrthogonalSymbols` (docstring). | Minkowski |
+| 4724 | Null-shell reduction | `tensor_pole_provenance`, `tt_block_zero` | F | Null coordinates; `n > 0`, `κ ≠ 0`, `n ≤ 1` are suppositions. | trivial |
+| 4769 | Rank-eight reduction | `rank_eight_form`, `invariants_gauge`, `rank_eight_det`, `physical_quotient_four` | F | Ring identities; `det ≠ 0`, `k` null nonzero are suppositions. | Minkowski, k null |
+| 4825 | One central character | `orientation_and_unit_glue`, `chain_glue` | F | `hglue` is the statement's supposition («If the two phases agree on the interface», l. 4833-4835). | εA = εB, ħA = ħB |
+| 4851 | One history orientation | `orientation_and_unit_glue`, `chain_glue` | F | Same theorems; the supposition of l. 4862-4864. | trivial |
 
 ## Supplement
 
 | l. | Statement | Lean | Verdict | Missing, or field | Nonvacuity |
 |---|---|---|---|---|---|
 | 102 | Witness of the hypothesis class | `scalar_density`, `integral_Ld`, `act_natural`, `act_dil`, `act_contDiffOn`, `act_stationary`, `chain_nonempty`, `applied`, `fock_state` | P | Minor: c = 1 only; general c and the sign choice for the residue not stated. |  |
-| 177 | Pair neutrality is quadratic | `pair_neutral_quadratic`, `quadratic_parallelogram` | S |  |  |
-| 202 | Quadratic from isotropy | `isotropy_quadratic`, `isotropy_quadratic_unique` | S |  |  |
-| 229 | Closed return on a plane | `return_plane_closed`, `return_plane_spectrum`, `return_no_real_eigenvalue`, `return_exp_rotation`, `return_periodic` | S |  |  |
-| 266 | Plane-wise reflexivity | `planewise_pair_neutral`, `generator_orthogonal`, `pair_neutral_generators` | S |  |  |
+| 177 | Pair neutrality is quadratic | `pair_neutral_quadratic`, `quadratic_parallelogram` | F | Continuity, `F(0) = 0` and pair neutrality are suppositions. | any quadratic form |
+| 202 | Quadratic from isotropy | `isotropy_quadratic`, `isotropy_quadratic_unique` | F | hII cited; the rest are suppositions. | Euclidean norm² |
+| 229 | Closed return on a plane | `return_plane_closed`, `return_plane_spectrum`, `return_no_real_eigenvalue`, `return_exp_rotation`, `return_periodic` | F | hII cited; the rest are suppositions. | rotation generator |
+| 266 | Plane-wise reflexivity | `planewise_pair_neutral`, `generator_orthogonal`, `pair_neutral_generators` | F | hII cited; the rest are suppositions. | trivial |
 | 286 | Remark: scope | - | T |  |  |
 | 307 | Integer homotopy class | `fibre_convex`, `minority_line_unique`, `deformation_retraction`, `flat_eq_iff` | P | Continuity of the global retraction, the homotopy classification and pi_3(RP^3) = Z missing. |  |
-| 366 | Cauchy predictivity | `hyperbolic_iff`, `definite_not_hyperbolic` | S |  |  |
-| 388 | Hodge realization | `scalar_of_commutes_SO`, `commutant_rotation` | S |  |  |
-| 429 | Doubled Cauchy space | `J_sq`, `J_natural`, `flow_eq`, `flow_not_diagonal` | S |  |  |
-| 473 | Pole counting | `pole_counting_second_order` | S |  |  |
+| 366 | Cauchy predictivity | `hyperbolic_iff`, `definite_not_hyperbolic` | F | Nondegeneracy, `G N N ≠ 0`, positivity are suppositions. | trivial |
+| 388 | Hodge realization | `scalar_of_commutes_SO`, `commutant_rotation` | F | Commutation is a supposition. | trivial |
+| 429 | Doubled Cauchy space | `J_sq`, `J_natural`, `flow_eq`, `flow_not_diagonal` | F | Algebra; `W` nontrivial a supposition. | trivial |
+| 473 | Pole counting | `pole_counting_second_order` | F | hODE cited; irreducibility and symmetric coefficients are suppositions. | trivial |
 | 516 | Isotypic block | `isotypic_commutant`, `schur_division`, `isotypic_kernel_iff`, `ker_invertible_factor`, `selfAdjoint_schur` | P | Minor: determinant over C and H, and the count of Cauchy data. |  |
-| 540 | Matrix ladder | `modal_ladder` | S |  |  |
+| 540 | Matrix ladder | `modal_ladder` | F | The homomorphism property is a supposition. | trivial |
 | 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | P | Bounded generators and the Euler family only, not a closed generator on a core. |  |
 | 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | P | Covariant derivative and uniqueness for each spin structure missing. |  |
 | 695 | Gluing and factorization | `gluing_bijective`, `cross_term`, `factorization_iff`, `interface_iff` | P | The factorization statement is for a finite set of points. |  |
-| 717 | Modal source map | `modal_block_diagonal`, `invariant_functional_trace`, `natural_is_spectral` | S |  |  |
-| 745 | Census | `census_three_finrank`, `census_pole_block`, `JointRealization.census` | S |  |  |
-| 759 | Projector provenance | `projector_provenance`, `natural_projector_subspace`, `natural_is_spectral` | S |  |  |
+| 717 | Modal source map | `modal_block_diagonal`, `invariant_functional_trace`, `natural_is_spectral` | F | Rotation invariance and commutation are suppositions. | trivial |
+| 745 | Census | `census_three_finrank`, `census_pole_block`, `JointRealization.census` | F | `census_three_finrank` without hypotheses; `κ ≠ 0` a supposition; `JointRealization.census` discharged by the chain (`census_pole_block` uses `QEG.Unification.Joint`). | EH |
+| 759 | Projector provenance | `projector_provenance`, `natural_projector_subspace`, `natural_is_spectral` | F | `C.naturality` is the earlier theorem on naturality; the rest are suppositions. | trivial |
 | 774 | Weinless uniqueness | `return_differences_dense` | N | Only density of the return differences; the uniqueness statement is missing. |  |
 | 804 | Remark: geometric quantization | - | T |  |  |
 | 818 | Remark: Groenewold-van Hove | - | N | Classical theorem cited in the text, absent from Lean. |  |
@@ -156,3 +156,4 @@ Total: F 35, S 25, P 29, H 2, N 2, T 8 (101 statements). Main paper: F 35, S 13,
 * 23/12/2026: `resp_cont` removed: the response read at each regular configuration by its distance to the response there, with `progressiveWorld` (`respRead`, `continuousOn_of_progressive`). Regularity items left: `resp_diff` (R_resp, C¹) and `Gf_smooth` (R_reg). Reviewed: OK.
 * 23/12/2026: `K_cont` removed: continuity of the symbol from `progressiveWorld` on the real and imaginary parts of its entries (`symRead`, `continuous_of_parts`). `mode`/`tt` documented as the definition of the chart (l. 2990-2993; Theorem l. 2916 is `TT.tt_quotient`); `K_symbol_of_trans` as the item of Definition R_resp. Reviewed: OK.
 * 23/12/2026: S rows, batch 1 (independent check of the starting point): 2224, 2400, 2431, 2486, 2648, 2734, 2864, 2915, 2947, 3047, 3193, 3414 → F; 3645 → P (integer weights and `π_QEG` missing). Count: F 35, S 25, P 29.
+* 23/12/2026: S rows, batch 2 (independent check): the remaining 25 rows → F (Fierz–Pauli uniqueness cites `Cited.FFTOrthogonalSymbols` in its docstring). Count: F 60, S 0, P 29, H 2, N 2, T 8.

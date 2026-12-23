@@ -94,7 +94,9 @@ theorem exists_orth_nonisotropic (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (hMu : I
 
 /-- **Uniqueness of the Fierz–Pauli coefficients for every nondegenerate symmetric `G`** (any
 signature, `D ≥ 2` components): if the first variation vanishes for every symmetric `H`, every `k`
-and every `ξ`, then `(a₁, a₂, a₃, a₄)` is a multiple of `(−1, 2, −2, 1)`. -/
+and every `ξ`, then `(a₁, a₂, a₃, a₄)` is a multiple of `(−1, 2, −2, 1)`. The restriction to this family of
+coefficients is the first fundamental theorem for orthogonal symbols (`Cited.FFTOrthogonalSymbols`), as applied in
+`FlatRealization.tensor_pole_model`. -/
 theorem fp_unique_general (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (hMu : IsUnit M.det)
     (hN : 2 ≤ Fintype.card ι) (a : Fin 4 → ℝ)
     (h : ∀ (k ξ : ι → ℝ) (H : Matrix ι ι ℝ), Hᵀ = H →
