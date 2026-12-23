@@ -4311,3 +4311,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.hinv_of_relabelling
 #print axioms QEG.PaperI.region_pull_invariant
 #print axioms QEG.PaperI.pullST_id
+#print axioms QEG.PaperI.newton_on_nonvacuous

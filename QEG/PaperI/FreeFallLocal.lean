@@ -333,4 +333,15 @@ theorem hinv_of_relabelling {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ 
     (emb (lieMetric stDir g ξ)) (by simp [h0, pullST_id]) hγ hinvS
   rwa [hpair] at this
 
+/-- **Nonvacuity of (i)**: a static source, a smooth bump of nonzero monopole with no current, no stress and no
+force, is localized on every interval, so `newton_on` speaks about an existing source. -/
+theorem newton_on_nonvacuous :
+    ∃ (K : Set (Fin D → ℝ)) (ρ : ℝ → (Fin D → ℝ) → ℝ),
+      LocalizedOn Set.univ K ρ (fun _ _ _ => 0) (fun _ _ _ _ => 0) (fun _ _ _ => 0) ∧ ∫ x, ρ 0 x ≠ 0 := by
+  let b : ContDiffBump (0 : Fin D → ℝ) := ⟨1, 2, one_pos, one_lt_two⟩
+  refine ⟨tsupport b, fun _ x => b x, ⟨isOpen_univ, b.hasCompactSupport.isCompact, ?_, fun _ => contDiff_const,
+    fun _ _ => contDiff_const, fun t _ x hx => image_eq_zero_of_notMem_tsupport hx, fun _ _ _ _ _ => rfl,
+    fun _ _ _ _ _ _ => rfl, fun t x => by simp, fun t x i => by simp⟩, (b.integral_pos (μ := volume)).ne'⟩
+  exact (b.contDiff (n := 1)).comp contDiff_snd
+
 end QEG.PaperI
