@@ -1588,3 +1588,43 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | 2734 Cor. Local Lorentz and spatial frame groups (stabilizer) | `spatial_stabilizer` | the stabilizer of `u` preserves `u^⊥` and the positive spatial metric (`O(d)`) |
 | 2779 Thm. Newton–Hooke normal form (k/m > 0) | `JointRealization.stiffness_ratio_pos` | `k/m = ω² = −c/a > 0` on the realization |
 | 1157 Lemma Moduli rigidity (i) | `nondegenerate_orbit_open` | nondegenerate congruence classes are open (`Cited.InertiaOpen`) |
+
+## Gravity–electromagnetism paper: one chain from the postulate of Paper I (23/12/2026)
+
+`QEG.Unification.Chain.gravity_electromagnetism` (`Unification/Chain/Master`). There is one world `W`, the postulate
+`W.SingleSubstrate` is stated once for it, and the chain of Paper I is taken in it (`OneChain`). Each module of
+`QEG/Unification/Chain` starts from the conclusion of an earlier one, named at its head.
+
+| Paper | Lean (`QEG/Unification/Chain/`) | Starts from |
+|---|---|---|
+| Lemma 4.1 (i): the return of the strain polarization is a circle; the rotation about the ray is the element `2θ`; the same angle on every ray | `return_circle`, `rotation_double`, `return_on_ray` (`ReturnCircle`) | `JointRealization` of Paper I |
+| Lemma 4.1 (ii): no phase origin is recorded | `origin_unread`, `no_origin_recorded` (`PhaseOrigin`) | the postulate |
+| Lemma 4.1 (iii): the phase bundle is a product | `frame_equivariant`, `bundle_trivial` (`PhaseOrigin`) | the postulate |
+| Proposition 4.2: every connection is admissible | `adm_all`, `every_connection` (`PhaseOrigin`) | the postulate |
+| Theorem 4.3: radiative content `2 + 2` at every null momentum, weights two and one, no equivariant map | `null_frame` (`NullFrame`), `radiative_content`, `readings_independent` (`Radiative`) | `tensor_pole_master`, `einstein_maxwell` |
+| Section 5.1: relabelling, change of phase origin and refinement of the joint response; one refinement character | `dens_natural`, `dens_phase`, `dens_character` (`JointDensity`) | the postulate |
+| Section 5.1: the character is `t²`; only two derivatives | `refine_sq` (`Selection`), `grade_two` (`GradeTwo`) | `tensor_pole_master` (`p = D − 2`) |
+| Section 5.1: the invariants of two derivatives are `R`, `f²`, `f f̃`; no term linear in `f` or `∇f`, no cosmological term | `flat_form`, `no_DF` (`Invariants`), `joint_form` (`JointForm`) | `grade_two`, Weyl (cited) |
+| Signature of the comparison | `exists_sheet` (`Signature`) | `HistoryRealization.lorentzian` |
+| Theorem 5.1: one functional for the metric and the phase, `c R + z f²`, `c ≠ 0` | `one_functional`, `einstein_maxwell` (`EinsteinMaxwell`) | the previous rows |
+| Theorem 5.1: vanishing mixed Hessian | `phase_quadratic` (`Radiative`) | `einstein_maxwell` |
+| Equation (5.1), `Z = ħ/(4πα)`, the ratio `ħG_N/(αc³)`, invariance of `α` under a change of unit | `joint_action_constants`, `stiffness`, `ratio`, `alpha_unit` (`Constants`) | `einstein_maxwell` |
+| Theorem 5.1: the Einstein equations, nonlinear, with the phase stress as source | `palatini` (`Palatini`), `hilbert_variation` (`HilbertVariation`), `einstein_iff` (`Einstein`), `einstein_constants` (`Constants`) | `einstein_maxwell`, `phase_source` |
+| Theorem 5.1: Maxwell's equations on every metric | `maxwell_iff`, `maxwell_free` (`FieldEquations`) | `einstein_maxwell` |
+| Theorem 6.1 (i): one coupling, sum of the sources | `one_coupling` (`SourceQuantum`) | `phase_source` |
+| Theorem 6.1 (ii): the Hilbert source, the Lorentz force | `phase_source`, `lorentz_force` (`FieldEquations`) | `einstein_maxwell` |
+| Theorem 6.1 (iii): conservation of the current | `current_conserved` (`FieldEquations`) | `maxwell_iff` |
+| Theorem 6.1 (iv): the carrier form splits into its restrictions; one `ħ` | `form_split`, `one_quantum` (`SourceQuantum`) | `radiative_content`, the postulate, `internal_return_of_world` |
+
+**Premises besides the postulate.** The readings, each a `World.Part` of `W`: the joint response (`JointCarrier.read`), the phase
+origins, the induced frames and the admissible comparisons (`originWorld`, `frameWorld`, `admWorld`), the carrier form at a
+momentum (`CarrierForm`) and the representations (`formWorld`). `JointCarrier.metric`: the second variation of the joint response
+along the metric is the response `R.D` of Paper I. `JointCarrier.regular`: the density is twice differentiable in the jets at the flat
+vacuum. `PhaseRead`: the response changes at first order along some variation of the connection; it gives `z ≠ 0`.
+
+**Cited.** The theorems cited by the chain of Paper I, and `Chain.Cited.WeylRankFour`. The first variation of the
+Einstein–Hilbert action, cited before, is a theorem (`hilbert_variation`).
+
+**Not in this chain.** The static readings of Section 7 (`K_e`, `𝒢`, `3/5`) and the numerical value of `α` are results of Paper III;
+they stay in `StaticClosure`, `AlphaLink` and `unification_master` with the hypotheses stated there. The signs of `c` and `z` are
+not derived: `G_N` and `α` are nonzero.

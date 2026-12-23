@@ -487,3 +487,16 @@ The propagating block (23/12/2026). `OneChain.blocks` reads every complete reduc
 The order of changes (23/12/2026). `OneChain.orders` reads each entry of the Hessian symbol in `W`: presentations its amplitudes, description its Taylor data at the primitive zero, quantity its value. With the postulate (`poly_of_order`) the homogeneous symbol is a polynomial; `K_analytic` is no longer a field.
 
 The propagating block (23/12/2026). `OneChain.poleRead` and `OneChain.histRead` read the block's Cauchy data and histories in `W`; the postulate gives degree ≤ 1 (`free_le_generated`) and a nonzero block (`no_free_history`). `block_prim` and `block_ne` are no longer fields.
+
+## Gravity–electromagnetism paper (23/12/2026)
+
+`Unification/Chain/Master` joins the paper to `World.SingleSubstrate`:
+
+* `OnePostulate` (Paper I) → `JointDensity` → `GradeTwo`, `Invariants` → `JointForm` → `JointAction`, `CarrierHessian`, `Curvature` → `Selection` →
+  `Signature` → `EinsteinMaxwell` → `FieldEquations` → `Palatini`, `HilbertVariation` → `Einstein` → `Constants`;
+* `OnePostulate` → `ReturnCircle`, `PhaseOrigin`;
+* `Signature` → `NullFrame` → `Radiative` → `SourceQuantum`.
+
+The premises that are not the postulate are listed in `CORRESPONDENCE.md`, section «Gravity–electromagnetism paper: one chain from
+the postulate of Paper I». The older modules of `QEG/Unification` that start from the data of their own statements remain in the
+library, with `unification_master`.

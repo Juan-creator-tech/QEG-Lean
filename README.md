@@ -337,6 +337,9 @@ the field now says that, the proofs were adapted and use only these fields, and 
   parameter between the two blocks, the absence of characters of the Lorentz frames (the
   phase bundle is trivial), and the exclusion of every curvature-squared term except
   Gauss–Bonnet by the one-pole symbol.
+- `QEG/Unification/Chain/` — the same paper as one chain from the postulate of Paper I: every module starts from
+  the conclusion of an earlier one, and `gravity_electromagnetism` (`Chain/Master`) states the results with
+  `World.SingleSubstrate` as the only postulate, the nonlinear Einstein equations included.
 - `QEG/UnificationMaster.lean` — `QEG.unification_master`, one statement collecting the
   main results, from the principle of generation to the Einstein–Maxwell closure, each clause
   with its hypotheses.

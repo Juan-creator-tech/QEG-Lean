@@ -562,5 +562,26 @@ public import QEG.PaperI.EHCarrier
 public import QEG.PaperI.EHPole
 public import QEG.PaperI.EHChain
 public import QEG.PaperI.ChainExample
+public import QEG.Unification.Chain.JointDensity
+public import QEG.Unification.Chain.GradeTwo
+public import QEG.Unification.Chain.Invariants
+public import QEG.Unification.Chain.JointForm
+public import QEG.Unification.Chain.JointAction
+public import QEG.Unification.Chain.CarrierHessian
+public import QEG.Unification.Chain.Curvature
+public import QEG.Unification.Chain.Selection
+public import QEG.Unification.Chain.Signature
+public import QEG.Unification.Chain.EinsteinMaxwell
+public import QEG.Unification.Chain.FieldEquations
+public import QEG.Unification.Chain.PhaseOrigin
+public import QEG.Unification.Chain.ReturnCircle
+public import QEG.Unification.Chain.NullFrame
+public import QEG.Unification.Chain.Radiative
+public import QEG.Unification.Chain.Palatini
+public import QEG.Unification.Chain.HilbertVariation
+public import QEG.Unification.Chain.Einstein
+public import QEG.Unification.Chain.Constants
+public import QEG.Unification.Chain.SourceQuantum
+public import QEG.Unification.Chain.Master
 
 @[expose] public section
