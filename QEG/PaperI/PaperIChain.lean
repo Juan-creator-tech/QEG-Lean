@@ -42,7 +42,7 @@ structure AnalyticData (F : FlatRealization M n) where
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)), cplx F.D (fun x => h (x + c))
       (fun x => g (x + c)) = cplx F.D h g) → HasSymbol (cplx F.D) K ∧ Tame K
   K_cont : Continuous K
-  K_analytic : ∀ p q, AnalyticAt ℝ (fun k => K k p q) 0
+  K_order : ∀ p q, OrderDetermined (fun k => K k p q)
 
 /-- The analytic realization on `F`. -/
 noncomputable def AnalyticData.real {F : FlatRealization M n} (A : AnalyticData F) :
@@ -51,7 +51,7 @@ noncomputable def AnalyticData.real {F : FlatRealization M n} (A : AnalyticData 
   K := A.K
   K_symbol_of_trans := A.K_symbol_of_trans
   K_cont := A.K_cont
-  K_analytic := A.K_analytic
+  K_order := A.K_order
 
 /-- The primitive propagating block of a given symbol, in a sign frame of the comparison. -/
 structure PoleData (hODE : Cited.ConstantCoefficientDimension) {Fl : FlatRealization M n}

@@ -538,13 +538,7 @@ theorem block_power_frame (hU : Cited.SymbolUnique (W n)) (F Finv : Matrix (Idx 
     rw [← mul_pow, ← sq, hs2, one_pow]
   -- analyticity of the frame symbol entries and of `f`
   obtain ⟨N0, hN0⟩ : ∃ N0, N0 = 2 * j := ⟨_, rfl⟩
-  have hKan : ∀ p q k, AnalyticAt ℝ (fun k => R.K k p q) k := by
-    intro p q k
-    refine homog_analyticAt (fun k => R.K k p q) (R.K_analytic p q) (2 * j : ℕ) ?_ k
-    intro t ht k'
-    have := congrFun (congrFun (hhom t k') p) q
-    simp only [Matrix.smul_apply, smul_eq_mul] at this
-    rw [this, Real.rpow_natCast, Complex.real_smul]
+  have hKan : ∀ p q k, AnalyticAt ℝ (fun k => R.K k p q) k := fun p q k => R.K_analyticAt hU p q k
   have hlk : AnalyticOnNhd ℝ (fun z : ℝ × ℝ => lin Finvᵀ (ky z.1 z.2 : W n)) Set.univ := by
     intro z _
     have e : (fun z : ℝ × ℝ => lin Finvᵀ (ky z.1 z.2 : W n)) =

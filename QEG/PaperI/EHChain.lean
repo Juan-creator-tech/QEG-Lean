@@ -165,11 +165,19 @@ noncomputable def analyticOf {M : CarrierModel} (R : FlatRealization M n) (cd : 
     rw [e, cplx_realDens cd hh hg]
     exact density_hasSymbol cd h hh g hg
   K_cont := densitySym_continuous cd
-  K_analytic := fun p q => by
-    have h1 : ∀ μ : Idx n, AnalyticAt ℝ (fun k : W n => k μ) 0 := fun μ => (EuclideanSpace.proj μ : (W n) →L[ℝ] ℝ).analyticAt 0
-    refine (Complex.ofRealCLM.analyticAt _).comp (f := fun k : W n => 4 * Real.pi ^ 2 * ∑ μ, ∑ ν, cd μ ν p q * k μ * k ν) ?_
-    refine analyticAt_const.mul (Finset.analyticAt_fun_sum _ fun μ _ => Finset.analyticAt_fun_sum _ fun ν _ => ?_)
-    exact (analyticAt_const.mul (h1 μ)).mul (h1 ν)
+  K_order := fun p q => by
+    refine order_determined_of_poly 2 (fun t ht k => ?_) ?_
+    · change ((4 * Real.pi ^ 2 * ∑ μ, ∑ ν, cd μ ν p q * (t • k) μ * (t • k) ν : ℝ) : ℂ) =
+        t ^ ((2 : ℕ) : ℝ) • ((4 * Real.pi ^ 2 * ∑ μ, ∑ ν, cd μ ν p q * k μ * k ν : ℝ) : ℂ)
+      rw [Complex.real_smul, ← Complex.ofReal_mul]
+      congr 1
+      simp only [PiLp.smul_apply, smul_eq_mul, Nat.cast_ofNat, Real.rpow_two, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
+    · have h1 : ∀ μ : Idx n, ContDiff ℝ 2 (fun k : W n => k μ) := fun μ =>
+        (EuclideanSpace.proj μ : (W n) →L[ℝ] ℝ).contDiff
+      refine (Complex.ofRealCLM.contDiff.comp (f := fun k : W n => 4 * Real.pi ^ 2 * ∑ μ, ∑ ν, cd μ ν p q * k μ * k ν) ?_).contDiffAt
+      refine contDiff_const.mul (ContDiff.sum fun μ _ => ContDiff.sum fun ν _ => ?_)
+      exact (contDiff_const.mul (h1 μ)).mul (h1 ν)
 
 /-- the quadratic symbol of the Hessian density -/
 theorem symbolQ_cdE (κ : ℝ) {v : Comp n} (hv : ((v, 0) : Jet n) ∈ Uj n) (B : Matrix (Idx n) (Idx n) ℝ) (k : Idx n → ℝ) (H : Matrix (Idx n) (Idx n) ℝ)

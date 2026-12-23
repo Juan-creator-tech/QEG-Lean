@@ -4157,3 +4157,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.free_le_generated
 #print axioms QEG.PaperI.unmarkedBlock_of_postulate
 #print axioms QEG.PaperI.Symbol.tame_comp_smul
+#print axioms QEG.PaperI.homog_line_deriv
+#print axioms QEG.PaperI.homog_diag
+#print axioms QEG.PaperI.poly_of_order
+#print axioms QEG.PaperI.order_determined
+#print axioms QEG.PaperI.order_determined_of_poly
+#print axioms QEG.PaperI.AnalyticRealization.K_analyticAt
+#print axioms QEG.PaperI.AnalyticRealization.K_poly

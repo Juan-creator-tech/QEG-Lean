@@ -455,13 +455,31 @@ theorem unmarkedBlock_of_postulate (hODE : Cited.ConstantCoefficientDimension) {
     rw [h2'] at hle ⊢
     omega
 
+/-- The symbol of the Hessian, before the order of changes is read: `AnalyticData` without `K_order`. -/
+structure RawAnalytic {M : CarrierModel} (F : FlatRealization M n) where
+  K : (EuclideanSpace ℝ (Idx n)) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ
+  K_symbol_of_trans : (∀ c : EuclideanSpace ℝ (Idx n), ∀ h ∈ Symbol.Test (EuclideanSpace ℝ (Idx n)) (Fintype.card (Idx n × Idx n)),
+      ∀ g ∈ Symbol.Test (EuclideanSpace ℝ (Idx n)) (Fintype.card (Idx n × Idx n)), Hann.cplx F.D (fun x => h (x + c))
+      (fun x => g (x + c)) = Hann.cplx F.D h g) → Symbol.HasSymbol (Hann.cplx F.D) K ∧ Symbol.Tame K
+  K_cont : Continuous K
+
+/-- the symbol, with the order of changes -/
+noncomputable def RawAnalytic.toData {M : CarrierModel} {F : FlatRealization M n} (A : RawAnalytic F)
+    (h : ∀ p q, OrderDetermined (fun k => A.K k p q)) : AnalyticData F where
+  K := A.K
+  K_symbol_of_trans := A.K_symbol_of_trans
+  K_cont := A.K_cont
+  K_order := h
+
 /-- **The chain in the world `W`**: the fields of `ChainData`, with every reading taken in `W`. -/
 structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (K : RawCarrier W n) where
   S : RawSection W (K.carrier hW)
   comparison : ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ v, K.F (L v) = v ⬝ᵥ (S.Gf y *ᵥ v)
-  an : AnalyticData ((S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF)
-  pole : PoleData hODE an
+  an : RawAnalytic ((S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF)
+  /-- Clause (c) on the symbol: each entry is read by the order of changes in `W`. -/
+  orders : ∀ p q, (orderWorld (K.carrier hW).Bearer (fun k => an.K k p q)).Part W
+  pole : PoleData hODE (an.toData fun p q => order_determined ((orders p q).single hW))
   ds : Idx n → ℝ
   ds_nc : pole.real.Gb ds ds ≠ 0
   field : RawReturn W pole.real.G ds
@@ -478,7 +496,7 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
     (C : OneChain W hW hODE hI hCN hGF hCF K) (hH : Cited.HoelderLine) : ChainData hODE hI hCN hGF hCF (K.carrier hW) where
   S := C.S.toSection hW
   comparison := C.comparison
-  an := C.an
+  an := C.an.toData fun p q => order_determined ((C.orders p q).single hW)
   pole := C.pole
   ds := C.ds
   ds_nc := C.ds_nc

@@ -54,6 +54,7 @@ namespace OneWorld
 /-- the readings of a chain -/
 inductive Reading (X St Bk : Type) : Type
   | block (k : Bk)
+  | order (p q : ℕ)
   | carrier | source | frames | scale | continuation | positions | translations
   | rotation (ξ : X)
   | form (ξ : X)
@@ -96,6 +97,8 @@ noncomputable def BlockKey.desc (k : BlockKey C) : (Fin (k.N * PoleContent.histD
 /-- each reading, as a world -/
 noncomputable def read : Reading (Cov C) (States K) (BlockKey C) → World
   | .block k => blockWorld K.Bearer _ 2 k.desc
+  | .order p q => if h : p < Fintype.card (Idx n × Idx n) ∧ q < Fintype.card (Idx n × Idx n) then
+      orderWorld K.Bearer (fun k => C.an.K k ⟨p, h.1⟩ ⟨q, h.2⟩) else blockWorld K.Bearer 0 0 0
   | .carrier => carrierWorld K.Bearer (({ G := Relab K.Sec K.emb, Pres := K.C, Dist := K.Dist, chg := K.chg } : Carrier).Aut 0) K.F K.resp K.Reg
   | .source => sourceWorld K.Bearer C.S.law.J
   | .frames => ratioWorld K.Bearer (frameKind C.S.Gf)
@@ -124,6 +127,11 @@ theorem single : (world C).SingleSubstrate := by
   have hB := bearer (K := K)
   refine World.bundle_single _ hB fun k => ?_
   cases k with
+  | order p q =>
+    simp only [read]
+    split_ifs with h
+    · exact World.singleSubstrate_iff.2 ⟨hB, C.an.K_order _ _⟩
+    · exact World.singleSubstrate_iff.2 ⟨hB, fun i => Fin.elim0 i⟩
   | block k =>
     refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
     have hxy : x = y := (LinearEquiv.funCongrLeft ℝ ℝ (finCongr k.count.symm)).injective hd
@@ -179,7 +187,13 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
          frames := World.bundlePart (read C) .frames (Equiv.refl _)
          scale := World.bundlePart (read C) .scale (Equiv.refl _) }
   comparison := C.comparison
-  an := C.an
+  an := ⟨C.an.K, C.an.K_symbol_of_trans, C.an.K_cont⟩
+  orders := fun p q => by
+    have h : p.val < Fintype.card (Idx n × Idx n) ∧ q.val < Fintype.card (Idx n × Idx n) := ⟨p.isLt, q.isLt⟩
+    have e : read C (.order p.val q.val) = orderWorld K.Bearer (fun k => C.an.K k p q) := by
+      simp only [read, dif_pos h]
+    have eB : (read C (.order p.val q.val)).B = K.Bearer := by rw [e]; rfl
+    exact e ▸ World.bundlePart (read C) (.order p.val q.val) (Equiv.cast eB)
   pole := C.pole
   ds := C.ds
   ds_nc := C.ds_nc

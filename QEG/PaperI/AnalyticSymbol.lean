@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperI.HomogAnalytic
+public import QEG.PaperI.OrderOfChanges
 
 /-!
 # Paper I: the tensor pole from the analytic flat realization
@@ -139,7 +140,9 @@ structure AnalyticRealization (M : CarrierModel) (n : ℕ) extends ScaledRealiza
       ∀ g ∈ Test (W n) (Fintype.card (Idx n × Idx n)), cplx toFlatRealization.D (fun x => h (x + c))
       (fun x => g (x + c)) = cplx toFlatRealization.D h g) → HasSymbol (cplx toFlatRealization.D) K ∧ Tame K
   K_cont : Continuous K
-  K_analytic : ∀ p q, AnalyticAt ℝ (fun k => K k p q) 0
+  /-- Clause (c), the order of changes: each entry of the symbol is determined by what it records at
+  the finite orders (`OrderDetermined`; from the postulate on `orderWorld`, `order_determined`). -/
+  K_order : ∀ p q, OrderDetermined (fun k => K k p q)
 
 namespace AnalyticRealization
 
@@ -212,7 +215,7 @@ theorem K_poly (hU : Cited.SymbolUnique (W n)) : (∀ y, R.K y = 0) ∨ ∃ N : 
     intro p q t ht k
     have := congrFun (congrFun (hs t ht k) p) q
     rw [this, Matrix.smul_apply, smul_eq_mul, Complex.real_smul]
-  have hent := fun p q => homog_analytic_poly (fun k => R.K k p q) (R.K_analytic p q) e (hhom p q)
+  have hent := fun p q => poly_of_order (R.K_order p q) e (hhom p q)
   by_cases hall : ∀ p q, ∀ k, R.K k p q = 0
   · left; intro y; ext p q; exact hall p q y
   right
@@ -230,6 +233,21 @@ theorem poly_smul (N : ℕ) (f : (W n) → ℂ) (t : ℝ) (y : W n) :
     iteratedFDeriv ℝ N f 0 (fun _ => t • y) = t ^ N • iteratedFDeriv ℝ N f 0 (fun _ => y) := by
   rw [(iteratedFDeriv ℝ N f 0).map_smul_univ]
   simp
+
+/-- **The symbol is analytic everywhere**: its entries are homogeneous polynomials (`K_poly`). -/
+theorem K_analyticAt (hU : Cited.SymbolUnique (W n)) (p q) (k : W n) :
+    AnalyticAt ℝ (fun k => R.K k p q) k := by
+  rcases R.K_poly hU with hz | ⟨N, hN⟩
+  · have e : (fun k => R.K k p q) = fun _ => 0 := by funext y; rw [hz y]; rfl
+    rw [e]; exact analyticAt_const
+  · set M := iteratedFDeriv ℝ N (fun k => R.K k p q) 0
+    have e : (fun k => R.K k p q) = fun y => ((N.factorial : ℝ))⁻¹ • M (fun _ => y) := by
+      funext y; exact hN p q y
+    rw [e]
+    set L : (W n) →L[ℝ] (Fin N → W n) := ContinuousLinearMap.pi fun _ => ContinuousLinearMap.id ℝ (W n)
+    have hL : (fun y => M (fun _ => y)) = M ∘ L := rfl
+    rw [show (fun y => ((N.factorial : ℝ))⁻¹ • M (fun _ => y)) = fun y => ((N.factorial : ℝ))⁻¹ • (M ∘ L) y from rfl]
+    exact (M.analyticAt.comp (L.analyticAt k)).const_smul (R := ℝ) (c := ((N.factorial : ℝ))⁻¹)
 
 /-- **Theorem «Carrier-determined primitive tensor pole», from the analytic flat realization.**
 The symbol of the Hessian is real, even and a homogeneous polynomial of some degree `N`. Either
