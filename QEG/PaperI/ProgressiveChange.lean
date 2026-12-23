@@ -108,4 +108,22 @@ theorem progressive_single {Bearer T : Type} [PseudoMetricSpace T] {g : T → �
     · rfl
   exact (hc x).trans (hc y).symm
 
+/-- **The response is continuous**: on each point `G₀` of the regular locus, the response is read by its distance to
+the response at `G₀`, and that reading is progressive. -/
+theorem continuousOn_of_progressive {Bearer C D : Type} [NormedAddCommGroup C] [NormedAddCommGroup D] {resp : C → D}
+    {Reg : Set C} (h : ∀ G₀ : Reg, (progressiveWorld Bearer fun G : Reg => ‖resp G - resp G₀‖).SingleSubstrate) :
+    ContinuousOn resp Reg := by
+  rw [continuousOn_iff_continuous_restrict]
+  refine continuous_iff_continuousAt.2 fun G₀ => ?_
+  have hc := (continuous_of_progressive (h G₀)).continuousAt (x := G₀)
+  simp only [sub_self, norm_zero, ContinuousAt] at hc
+  rw [ContinuousAt, tendsto_iff_norm_sub_tendsto_zero]
+  exact hc
+
+/-- the reading of the response is consistent when the response is continuous -/
+theorem progressive_single_resp {Bearer C D : Type} [NormedAddCommGroup C] [NormedAddCommGroup D] {resp : C → D}
+    {Reg : Set C} (hB : ∃ b : Bearer, ∀ a, a = b) (hc : ContinuousOn resp Reg) (G₀ : Reg) :
+    (progressiveWorld Bearer fun G : Reg => ‖resp G - resp G₀‖).SingleSubstrate :=
+  progressive_single hB ((continuousOn_iff_continuous_restrict.1 hc).sub continuous_const).norm
+
 end QEG.PaperI

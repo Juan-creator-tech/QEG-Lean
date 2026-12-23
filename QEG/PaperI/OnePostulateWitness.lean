@@ -37,7 +37,7 @@ theorem vacuum_returned {Br m : Type} [Fintype m] [DecidableEq m] {B : Matrix m 
 namespace OneWorld
 
 /-- the readings of a chain -/
-inductive Reading (X St Bk Pk Hk Ck : Type) : Type
+inductive Reading (X St Bk Pk Hk Ck Rk : Type) : Type
   | hist (k : Hk)
   | block (k : Bk)
   | poleBlock (k : Pk)
@@ -47,6 +47,7 @@ inductive Reading (X St Bk Pk Hk Ck : Type) : Type
   | form (ξ : X)
   | realRet
   | contProg (k : Ck)
+  | respProg (k : Rk)
   | progF
   | relation
   | contents (ω : St)
@@ -118,7 +119,7 @@ theorem HistKey.deg_le (k : HistKey C) : k.1.natDegree ≤ 1 := by
   omega
 
 /-- each reading, as a world -/
-noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (HistKey C) (C.field.E × (C.field.E →L[ℝ] ℝ)) → World
+noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (HistKey C) (C.field.E × (C.field.E →L[ℝ] ℝ)) K.Reg → World
   | .block k => blockWorld K.Bearer _ 2 k.desc
   | .poleBlock k => blockWorld K.Bearer _ 2 k.desc
   | .hist k => histWorld K.Bearer k.1 1
@@ -130,6 +131,7 @@ noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (Hi
   | .scale => numberWorld K.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1) (isometricNumber C.S.Gf)
   | .continuation => continuationWorld K.Bearer C.field.BR.hist
   | .positions => histPositionWorld K.Bearer C.field.BR.hist
+  | .respProg G₀ => progressiveWorld K.Bearer fun G : K.Reg => ‖K.resp G - K.resp G₀‖
   | .contProg k => progressiveWorld K.Bearer fun p : ℝ × ℝ => k.2 (C.field.BR.hist p.1 k.1 p.2)
   | .translations => symmetryWorld K.Bearer (fun (y : slice C.ds) (x : slice C.ds) => (C.pole.real.G, C.ds ⬝ᵥ ((x : Idx n → ℝ) + y))) fun y : slice C.ds => (∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist a u b)) ∨
       ∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist b u a)
@@ -182,6 +184,7 @@ theorem single : (world C).SingleSubstrate := by
     show i.2 (C.field.BR.hist x.1 x.2 i.1.2) = i.2 (C.field.BR.hist y.1 y.2 i.1.2)
     rw [← C.field.BR.junction x.1 i.1.1, ← C.field.BR.junction y.1 i.1.1, hd']
   | positions => exact C.field.BR.single
+  | respProg G₀ => exact progressive_single_resp hB K.resp_cont G₀
   | contProg k => exact progressive_single hB (C.field.BR.cont k.1 k.2)
   | translations => exact symmetry_single hB C.field.nat_T
   | rotation ξ => exact symmetry_single hB fun Λ => C.field.nat_rot ξ.1 ξ.2 Λ.1 Λ.2.1 Λ.2.2.1 Λ.2.2.2
@@ -232,7 +235,7 @@ noncomputable def rawK : RawCarrier (world C) n where
   Reg_open := K.Reg_open
   Reg_cone := K.Reg_cone
   zero_not_reg := K.zero_not_reg
-  resp_cont := K.resp_cont
+  respRead := fun G₀ => World.bundlePart (read C) (.respProg G₀) (Equiv.refl _)
   part := World.bundlePart (read C) .carrier (Equiv.refl _)
 
 theorem rawK_carrier : (rawK C).carrier (single C) = K := rfl

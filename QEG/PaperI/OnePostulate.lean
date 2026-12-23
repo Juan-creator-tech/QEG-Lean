@@ -28,8 +28,8 @@ is one statement of the postulate, not fewer premises: the premises are the desc
 * no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), a relation not carried with what it relates (`relationWorld`, l. 465-466, 600-603), a jump of the comparison (`progressiveWorld`, l. 452-453, 1015-1020), additional
   content of a state (`stateWorld`, l. 4534-4540).
 
-**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the response (`resp_cont`, `resp_diff`) and of the section (`Gf_smooth`),
-items of Definition l. 987-1012 (the continuity of the comparison and of the histories is derived, `progressiveWorld`); `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
+**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the response (`resp_diff`) and of the section (`Gf_smooth`), items of Definition l. 987-1012
+(the continuity of the comparison, of the response and of the histories is derived, `progressiveWorld`); `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
 
 **Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
 substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
@@ -207,7 +207,10 @@ structure RawCarrier (W : World) (n : ℕ) where
   Reg_open : IsOpen Reg
   Reg_cone : ∀ t : ℝ, 0 < t → ∀ G ∈ Reg, t • G ∈ Reg
   zero_not_reg : (0 : C) ∉ Reg
-  resp_cont : ContinuousOn resp Reg
+  /-- the response is read, at each regular configuration, by its distance to the response there, and change is
+  progressive (clause (c), l. 1015-1020: «comparisons and responses are continuous»); the distance is measured in the
+  norm of the regular configuration chart (R_resp, l. 1002-1003) -/
+  respRead : ∀ G₀ : Reg, (progressiveWorld W.B fun G : Reg => ‖resp G - resp G₀‖).Part W
   part : (carrierWorld W.B (({ G := Relab Sec emb, Pres := C, Dist := Dist, chg := chg } : Carrier).Aut 0) F resp Reg).Part W
 
 attribute [instance] RawCarrier.cg RawCarrier.cs RawCarrier.da RawCarrier.ng RawCarrier.ns RawCarrier.fd RawCarrier.nt
@@ -231,7 +234,7 @@ noncomputable def RawCarrier.carrier {W : World} (K : RawCarrier W n) (hW : W.Si
   Reg_open := K.Reg_open
   Reg_cone := K.Reg_cone
   zero_not_reg := K.zero_not_reg
-  resp_cont := K.resp_cont
+  resp_cont := continuousOn_of_progressive fun G₀ => (K.respRead G₀).single hW
   single := K.part.single hW
 
 /-! ### the section -/
