@@ -299,7 +299,7 @@ the structure `GenCoeff`.
   (`AnalyticRealization`) → `homog_analytic_poly` → `K_poly`; `−1 ∈ O(G)` → `K_even`;
   `symbol_conj` → `K_real`; `tensor_pole_analytic` (FP, or even degree `≠ 2`).
 
-## Paper I, master theorem 4 (v2.14.0 in preparation)
+## Paper I, master theorem 4 (v2.14.0)
 
 `PrimitiveRealization.tensor_pole_master`: for an arbitrary nondegenerate symmetric carrier
 comparison `G`, the Hessian at the flat unmarked stationary state is a local density whose quadratic
@@ -310,7 +310,7 @@ dilation, `D_scale`) → `tensor_pole_analytic` (`fp_unique_general`) → `block
 plane isometries) → `block_zero_of_const` (𝕂₀ = 0 by gauge) and `block_degree_le_one` (history count, clause (f) «no unrecorded response coordinate») → `degree_two` →
 `fp_coefficient_ne`, `exponent_eq`.
 
-## Paper I, master theorem 5 (v2.14.0 in preparation)
+## Paper I, master theorem 5 (v2.14.0)
 
 `HistoryRealization.lorentzian`: on a primitive realization with a non-characteristic history
 covector `ds` and the history clause read on every mode block `ξ ⊥ ds`, `c(ξ) ≠ 0` (`ModeData`:
