@@ -3,6 +3,7 @@ module
 public import QEG.Unification.Chain.SourceQuantum
 public import QEG.Unification.Chain.Constants
 public import QEG.Unification.Chain.StaticConstants
+public import QEG.Unification.Chain.StaticReadings
 public import QEG.Unification.Chain.MetricHandoff
 public import QEG.Unification.Chain.PhaseOrigin
 
@@ -136,7 +137,15 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
       1 / alphaPh z ħ = 1 / A.z - 1 + 2 * A.z / (1 + A.z * (1 + 86 / 9 * bubbleR (4 * Real.pi ^ 2 * (1 - Real.exp (-A.z))))) ∧ A.z = 1 / (16 * Real.pi) * √(5 / (12 * Real.pi)) ∧
         137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036) ∧
     -- 9. the two static constants (Section 7): one modulus, and `𝒢 K_e = 3/5`
+    -- the shear reading on the unit phase strain of an odd link, the volume reading on the unit energy field `I/3`
     (∀ S : StaticCell W, ∃ κ : ℝ, 0 < κ ∧ (∀ E, S.energy E = κ * comparison E) ∧ 9 / κ * (κ / 15) = 3 / 5 ∧
+      (∀ (I : Incidence W) (i : Fin 3) (D : PhaseDisplacement I i) (e₁ e₂ : Fin 3 → ℝ) (φ : ℝ → ℝ), e₁ ⬝ᵥ e₁ = 1 → e₂ ⬝ᵥ e₂ = 1 →
+        e₁ ⬝ᵥ e₂ = 0 → trace ((1 / 2 : ℝ) • (D.X + D.Xᵀ)) = 0 → Continuous φ → φ 0 = 0 →
+        (∀ θ s, circ2 θ s = rotS (φ θ) s) → (1 / 2 : ℝ) • (D.X - D.Xᵀ) = φ 1 • planeJ e₁ e₂ →
+        ((1 / 2 : ℝ) • (D.X + D.Xᵀ))ᵀ = (1 / 2 : ℝ) • (D.X + D.Xᵀ) ∧ trace ((1 / 2 : ℝ) • (D.X + D.Xᵀ)) = 0 ∧
+          trace ((1 / 2 : ℝ) • (D.X + D.Xᵀ) * ((1 / 2 : ℝ) • (D.X + D.Xᵀ))) = 1 / 2) ∧
+      (((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))ᵀ = (1 / 3 : ℝ) • 1 ∧
+        traceFree ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 ∧ trace ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 1) ∧
       ∀ (Ssh Svol : Matrix (Fin 3) (Fin 3) ℝ), (Sshᵀ = Ssh ∧ trace Ssh = 0 ∧ trace (Ssh * Ssh) = 1 / 2) → (Svolᵀ = Svol ∧ traceFree Svol = 0 ∧ trace Svol = 1) →
         ∀ Ke KE : ℝ, (∀ q : ℝ, S.energy (q • Ssh) = Ke * q ^ 2) → (∀ q : ℝ, S.energy (q • Svol) = KE * q ^ 2) →
           ∀ (m n : Type) [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] (B : Matrix m n ℝ), (Bᵀ * B).PosDef →
@@ -155,7 +164,7 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
         ∀ (m n : Type) [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] (B : Matrix m n ℝ), (Bᵀ * B).PosDef → ∀ 𝒢 Kc : ℝ,
           StaticLaws B (rhoTT A.returned * (κ / 9) / rhoSc A.returned) (κ / 15) 𝒢 Kc ↔ 𝒢 = contactG A.returned * (9 / κ) ∧ Kc = κ / 15 := by
   obtain ⟨hn, -⟩ := return_circle (jointOf C hH hO hOT hSF hFFT hU _ C.exists_ξ₀.choose_spec.1 C.exists_ξ₀.choose_spec.2) hSF hSO hFFT hU
-  refine ⟨by rw [hn], fun ξ₀ h₁ h₂ => return_circle (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂) hSF hSO hFFT hU, returnOp_circle, rotation_double, return_on_ray, readings_independent, fun e J P => ?_, fun S => static_product hW S, fun A S => metric_contact hW A S⟩
+  refine ⟨by rw [hn], fun ξ₀ h₁ h₂ => return_circle (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂) hSF hSO hFFT hU, returnOp_circle, rotation_double, return_on_ray, readings_independent, fun e J P => ?_, fun S => static_clause hW S, fun A S => metric_contact hW A S⟩
   obtain ⟨s, hs, hflat, c, z, θ, hc, hall⟩ := einstein_maxwell hW (historyOf C hH hO) e J hSF hFFT hU
   have hs2 : s ^ 2 = 1 := by rcases hs with h | h <;> rw [h] <;> norm_num
   have hsel₀ : Selected J.𝓛 s c z θ := fun G a hG => (hall G a hG).1

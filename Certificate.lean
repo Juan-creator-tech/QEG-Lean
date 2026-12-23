@@ -4334,3 +4334,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.energy_conjugate
 #print axioms QEG.Unification.Chain.unit_energy_volume
 #print axioms QEG.Unification.Chain.static_reciprocity_readings
+#print axioms QEG.Unification.Chain.OddLinkDisplacement.mulVec_eq
+#print axioms QEG.Unification.Chain.unit_phase_shear_link
+#print axioms QEG.Unification.Chain.static_clause
+#print axioms QEG.Unification.Chain.odd_endpoint_operator
+#print axioms QEG.Unification.Chain.OddBlockDisplacement.toLink
+#print axioms QEG.Unification.Chain.unit_phase_shear_plane
+#print axioms QEG.Unification.Chain.unit_phase_shear_plane_nonvacuous
+#print axioms QEG.Unification.Chain.relationTerm_odd
+#print axioms QEG.Unification.Chain.relationTerm_endpoint
+#print axioms QEG.Unification.Chain.PhaseDisplacement.toOddBlock
+#print axioms QEG.Unification.Chain.phase_displacement_nonvacuous
+#print axioms QEG.Unification.Chain.handoff_placement
+#print axioms QEG.Unification.Chain.newton_handoff

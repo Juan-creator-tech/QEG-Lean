@@ -216,6 +216,43 @@ theorem static_laws {κ KE : ℝ} {m n : Type} [Fintype m] [Fintype n] [Decidabl
     exact ⟨(neg_injective (mul_right_cancel₀ hp k1)).symm, (mul_right_cancel₀ hp k2).symm⟩
   · rintro ⟨rfl, rfl⟩; exact ⟨hf, hx⟩
 
+/-- **The placement of the two contacts in Newton's coefficient** (Paper III, Theorem «absolute gravity closure»,
+placement of `𝒟_G`): the Newton coefficient is the inverse-Hessian Gram of the rest source; the handoff multiplies the
+stiffness of the propagating block by `ρ_TT`, which enters the inverse Hessian as `ρ_TT⁻¹`, and the source form on the
+scalar line by `ρ_sc`, the Gram of the source read with amplitude `√ρ_sc`; the least force energy is multiplied by
+`ρ_sc/ρ_TT`. -/
+theorem handoff_placement {n : Type} [Fintype n] [DecidableEq n] (L : Matrix n n ℝ) {KE ρT ρS : ℝ} (hS : 0 ≤ ρS)
+    (J : n → ℝ) : forceMin L (ρT * KE) (√ρS • J) = ρS / ρT * forceMin L KE J := by
+  unfold forceMin
+  rw [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+  have hs : √ρS * √ρS = ρS := Real.mul_self_sqrt hS
+  by_cases hT : ρT = 0
+  · simp [hT]
+  by_cases hK : KE = 0
+  · simp [hK]
+  field_simp
+  have hs2 : √ρS ^ 2 = ρS := Real.sq_sqrt hS
+  rw [hs2]; ring
+
+/-- **Newton's law after the handoff, for the placement of Theorem «absolute gravity closure»**: if the TT contact sits
+in the stiffness and the scalar contact on the source (the placement itself is not derived here), the interaction of
+two rest sources has the coefficient `(ρ_sc/ρ_TT)/K_E`; at `K_E = κ/9` it is `𝒟_G · 9/κ`. -/
+theorem newton_handoff {n : Type} [Fintype n] [DecidableEq n] (L : Matrix n n ℝ) (hL : Lᵀ = L) (κ a : ℝ)
+    (ha : 0 ≤ rhoSc a) (J₁ J₂ : n → ℝ) :
+    forceMin L (rhoTT a * (κ / 9)) (√(rhoSc a) • (J₁ + J₂)) - forceMin L (rhoTT a * (κ / 9)) (√(rhoSc a) • J₁) -
+      forceMin L (rhoTT a * (κ / 9)) (√(rhoSc a) • J₂) = -(contactG a * (9 / κ)) * (J₁ ⬝ᵥ L⁻¹ *ᵥ J₂) := by
+  rw [handoff_placement L ha, handoff_placement L ha, handoff_placement L ha]
+  obtain ⟨-, h, -⟩ := PaperIII.interaction_energies L hL J₁ J₂ (κ / 9)
+  have e : forceMin L (κ / 9) (J₁ + J₂) - forceMin L (κ / 9) J₁ - forceMin L (κ / 9) J₂ =
+      -(J₁ ⬝ᵥ L⁻¹ *ᵥ J₂) / (κ / 9) := by unfold forceMin; rw [← h]; ring
+  have e2 : rhoSc a / rhoTT a * forceMin L (κ / 9) (J₁ + J₂) - rhoSc a / rhoTT a * forceMin L (κ / 9) J₁ -
+      rhoSc a / rhoTT a * forceMin L (κ / 9) J₂ =
+      rhoSc a / rhoTT a * (forceMin L (κ / 9) (J₁ + J₂) - forceMin L (κ / 9) J₁ - forceMin L (κ / 9) J₂) := by ring
+  rw [e2, e, contactG]
+  by_cases hκ : κ = 0
+  · simp [hκ]
+  field_simp
+
 /-- **The metric contact of the carrier** (Theorems 10.37 and 10.42), from the postulate. -/
 theorem metric_contact {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲) :
     -- the TT form in the direction `n`: the direct term, minus the exchange
