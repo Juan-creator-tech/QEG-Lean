@@ -4214,3 +4214,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.bundle_trivial
 #print axioms QEG.Unification.Chain.every_connection
 #print axioms QEG.Unification.Chain.Example.example_exists
+#print axioms QEG.Unification.Chain.returnOp_circle

@@ -12,6 +12,7 @@ transverse covector, its generator, which commutes with the rotations (`tt_gen_c
 
 * `return_circle`: the return of the carrier at the history parameter `t` is `exp(β t I)`, `β ≠ 0`, with `I` the multiplication by `i` in the coordinate
   `p + i q` of the polarization plane: the return orbits are circles.
+* `returnOp_circle`: the returns form the circle `AddCircle (2π)`, acting faithfully: the structure group of the phase frames of `PhaseOrigin`.
 * `rotation_double`: the rotation by `θ` about the momentum is the element `2θ` of that circle: the strain has weight two.
 * `return_on_ray`: the same circle on the tensors of space about the ray (`RayCircle.circleOp`), which the rotations carry from ray to ray with the same angle.
 -/
@@ -48,6 +49,53 @@ theorem circ2_zero (s : sym0) : circ2 0 s = s := by simp [circ2]
 theorem circ2_period (s : sym0) : circ2 (2 * Real.pi) s = s := by
   unfold circ2
   rw [show ((2 * Real.pi : ℝ) : ℂ) * Complex.I = 2 * Real.pi * Complex.I by push_cast; ring, Complex.exp_two_pi_mul_I, one_mul, LinearEquiv.symm_apply_apply]
+
+/-- the return by the angle `θ` is trivial exactly when `θ` is a multiple of `2π` -/
+theorem circ2_trivial_iff (θ : ℝ) : (∀ s, circ2 θ s = s) ↔ ∃ m : ℤ, θ = m * (2 * Real.pi) := by
+  constructor
+  · intro h
+    have h1 := congrArg sym0Equiv (h (sym0Equiv.symm 1))
+    rw [circ2, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, mul_one] at h1
+    obtain ⟨m, hm⟩ := Complex.exp_eq_one_iff.1 h1
+    refine ⟨m, ?_⟩
+    have h2 : (θ : ℂ) = ((m * (2 * Real.pi) : ℝ) : ℂ) := by
+      refine mul_right_cancel₀ Complex.I_ne_zero (hm.trans ?_)
+      push_cast; ring
+    exact_mod_cast h2
+  · rintro ⟨m, rfl⟩ s
+    unfold circ2
+    have : Complex.exp (((m * (2 * Real.pi) : ℝ) : ℂ) * Complex.I) = 1 := Complex.exp_eq_one_iff.2 ⟨m, by push_cast; ring⟩
+    rw [this, one_mul, LinearEquiv.symm_apply_apply]
+
+/-- **The circle of the returns**: the action of `AddCircle (2π)` on the polarization plane, `θ ↦ exp(θ I)`. -/
+noncomputable def returnOp : AddCircle (2 * Real.pi) → sym0 → sym0 :=
+  Quotient.lift (s := QuotientAddGroup.leftRel _) circ2 fun a b h => by
+    obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.1 (QuotientAddGroup.leftRel_apply.1 h)
+    have hb : b = a + m * (2 * Real.pi) := by rw [zsmul_eq_mul] at hm; linarith
+    funext s
+    rw [hb, circ2_add, (circ2_trivial_iff _).2 ⟨m, rfl⟩]
+
+theorem returnOp_coe (θ : ℝ) (s : sym0) : returnOp (θ : AddCircle (2 * Real.pi)) s = circ2 θ s := rfl
+
+/-- **The returns of the strain polarization form the circle `AddCircle (2π)`**, the structure group of the phase frames of `PhaseOrigin`: the action is by a group and it is faithful. -/
+theorem returnOp_circle : (∀ s, returnOp 0 s = s) ∧ (∀ x y s, returnOp (x + y) s = returnOp x (returnOp y s)) ∧ Function.Injective returnOp := by
+  have h0 : ∀ s, returnOp 0 s = s := circ2_zero
+  have hadd : ∀ x y s, returnOp (x + y) s = returnOp x (returnOp y s) := by
+    intro x y s
+    induction x using QuotientAddGroup.induction_on with | _ a
+    induction y using QuotientAddGroup.induction_on with | _ b
+    exact circ2_add a b s
+  refine ⟨h0, hadd, fun x y h => ?_⟩
+  have h1 : ∀ s, returnOp (x - y) s = s := fun s => by
+    have h2 := hadd (x - y) y (returnOp (-y) s)
+    rw [sub_add_cancel, h, ← hadd, add_neg_cancel, h0] at h2
+    exact h2.symm
+  have h3 : x - y = 0 := by
+    generalize x - y = w at h1
+    induction w using QuotientAddGroup.induction_on with | _ a
+    obtain ⟨m, hm⟩ := (circ2_trivial_iff a).1 h1
+    exact (AddCircle.coe_eq_zero_iff (2 * Real.pi)).2 ⟨m, by rw [zsmul_eq_mul, hm]⟩
+  exact sub_eq_zero.1 h3
 
 /-- **The rotation by `θ` about the momentum is the element `2θ` of the return circle.** -/
 theorem rotation_double (θ : ℝ) (s : sym0) : rotS θ s = circ2 (2 * θ) s := by

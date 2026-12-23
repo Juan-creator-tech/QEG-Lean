@@ -1597,7 +1597,7 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 
 | Paper | Lean (`QEG/Unification/Chain/`) | Starts from |
 |---|---|---|
-| Lemma 4.1 (i): the return of the strain polarization is a circle; the rotation about the ray is the element `2θ`; the same angle on every ray | `return_circle`, `rotation_double`, `return_on_ray` (`ReturnCircle`) | `JointRealization` of Paper I |
+| Lemma 4.1 (i): the return of the strain polarization is a circle, `AddCircle (2π)`; the rotation about the ray is the element `2θ`; the same angle on every ray | `return_circle`, `returnOp_circle`, `rotation_double`, `return_on_ray` (`ReturnCircle`) | `JointRealization` of Paper I |
 | Lemma 4.1 (ii): no phase origin is recorded | `origin_unread`, `no_origin_recorded` (`PhaseOrigin`) | the postulate |
 | Lemma 4.1 (iii): the phase bundle is a product | `frame_equivariant`, `bundle_trivial` (`PhaseOrigin`) | the postulate |
 | Proposition 4.2: every connection is admissible | `adm_all`, `every_connection` (`PhaseOrigin`) | the postulate |
