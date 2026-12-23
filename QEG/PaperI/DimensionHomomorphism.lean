@@ -41,11 +41,35 @@ theorem piQEG_ker (v : Fin 3 → ℤ) :
   · rintro ⟨a, b, rfl⟩
     simp [piQEG, dimL, dimT, dimM]
 
-/-- **`π_QEG` gives the degrees of the modal table at `D = 4`**: mass `M` has weight `p_m = 1`, and action
-`M L² T⁻¹` has weight `p_𝒮 = D − 2 = 2`, the degrees of `modal_degree_table`. -/
-theorem piQEG_degrees (D pm : ℤ) (hD : D = 4) (hpm : pm = D - 3) :
-    piQEG dimM = pm ∧ piQEG (dimM + 2 • dimL - dimT) = D - 2 := by
-  subst hD; subst hpm
-  constructor <;> simp [piQEG, dimL, dimT, dimM]
+/-- **The weights are `π_QEG` of the laboratory dimensions** (l. 3675-3677). With the modal action of degree `D − 2`
+(`modal_degree_table`, from the field action) and `D = 4` (`JointRealization.dimension_four`), the derived weights of
+position and time (`1`, the generator of the dilations), of mass (`p_m`) and of action (`p_𝒮 = D − 2`) are `π_QEG` of
+`L`, `T`, `M` and `M L² T⁻¹`. -/
+theorem piQEG_degrees (m K J : ℝ) (hm : m ≠ 0) (hK : K ≠ 0) (hJ : J ≠ 0) (D pm pK pJ : ℤ)
+    (hhom : ∀ q : ℝ → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) q → HasCompactSupport q →
+      ∀ lam : ℝ, 0 < lam →
+        modalAction (lam ^ pm * m) (lam ^ pK * K) (lam ^ pJ * J) (dil lam q) =
+          lam ^ (D - 2) * modalAction m K J q) (hD : D = 4) :
+    piQEG dimL = 1 ∧ piQEG dimT = 1 ∧ piQEG dimM = pm ∧ piQEG (dimM + 2 • dimL - dimT) = D - 2 ∧ pJ = 0 := by
+  obtain ⟨-, -, -, h4⟩ := modal_degree_table m K J hm hK hJ D pm pK pJ hhom
+  obtain ⟨hpm, -, hpJ, hS, -, -⟩ := h4 hD
+  refine ⟨by simp [piQEG, dimL], by simp [piQEG, dimT], ?_, ?_, hpJ⟩
+  · rw [hpm]; simp [piQEG, dimM]
+  · rw [hS]; simp [piQEG, dimL, dimT, dimM]
+
+/-- **A quantity of degree zero is invariant under every dilation** (l. 3679-3681): its weight `π_QEG` vanishes
+exactly when `λ^{π_QEG}` is `1` for every `λ > 0`, so its laboratory numeral depends only on the choice of units. -/
+theorem degree_zero_invariant (v : Fin 3 → ℤ) :
+    piQEG v = 0 ↔ ∀ lam : ℝ, 0 < lam → lam ^ piQEG v = 1 := by
+  constructor
+  · intro h lam _; rw [h, zpow_zero]
+  · intro h
+    have h2 := h 2 two_pos
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have : (2 : ℝ) ^ piQEG v < 1 := zpow_lt_one_of_neg₀ (by norm_num) hlt
+      linarith
+    · have : 1 < (2 : ℝ) ^ piQEG v := one_lt_zpow₀ (by norm_num) hgt
+      linarith
 
 end QEG.PaperI

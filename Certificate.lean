@@ -4269,3 +4269,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldBlock.static_or_history
 #print axioms QEG.PaperI.piQEG_ker
 #print axioms QEG.PaperI.piQEG_degrees
+#print axioms QEG.PaperI.degree_zero_invariant
