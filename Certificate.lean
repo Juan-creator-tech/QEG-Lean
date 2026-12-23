@@ -4253,3 +4253,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.FieldBlock.continuous_of_functionals
 #print axioms QEG.PaperI.FieldBlock.hist_positions_transitive
 #print axioms QEG.PaperI.continuousOn_of_progressive
+#print axioms QEG.PaperI.continuous_of_parts

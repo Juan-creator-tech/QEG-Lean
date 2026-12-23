@@ -29,7 +29,7 @@ is one statement of the postulate, not fewer premises: the premises are the desc
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the response (`resp_diff`) and of the section (`Gf_smooth`), items of Definition l. 987-1012
-(the continuity of the comparison, of the response and of the histories is derived, `progressiveWorld`); `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
+(the continuity of the comparison, of the response and of the histories is derived, `progressiveWorld`); `an` (the symbol, item of Definition R_resp; its continuity and polynomiality are derived); `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt` (definition of the chart, l. 2990-2993; Theorem l. 2916 is `TT.tt_quotient`); `start` (definition of the history map, l. 620-622, 667-668), `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
 
 **Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
 substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
@@ -292,6 +292,10 @@ structure RawReturn (W : World) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx n →
   ev_inj : Function.Injective ev
   T : slice ds → E → E
   ev_T : ∀ y u x, ev (T y u) x = ev u (x + y)
+  /-- definition of the chart: the block left by the primitive pole, the relabelling quotient and the constraints, in TT
+  representatives, `W_k = Sym²₀(W_⊥*)` (l. 2990-2993); at `k = ω ds + ξ`, `W_⊥ = span{ds, ξ}^⊥`, so `W_k = W_ξ`. Every
+  polarization of the block occurs (`mode`) and only those (`tt`). That this block is the whole on-shell content
+  modulo relabellings is Theorem l. 2916 (`TT.tt_quotient`, TTKernel.lean). -/
   mode : ∀ ξ, Transverse G ds ξ → ∀ w ∈ polT G⁻¹ ds ξ, ∃ u, IsMode ξ w (ev u)
   tt : ∀ ξ, Transverse G ds ξ → ∀ (w : TI n) u, IsMode ξ w (ev u) → w ∈ polT G⁻¹ ds ξ
   /-- `hist a u` is the history of the datum that is `u` at `a` -/
@@ -496,18 +500,31 @@ theorem unmarkedBlock_of_postulate (hODE : Cited.ConstantCoefficientDimension) {
 /-- The symbol of the Hessian, before the order of changes is read: `AnalyticData` without `K_order`. -/
 structure RawAnalytic {M : CarrierModel} (F : FlatRealization M n) where
   K : (EuclideanSpace ℝ (Idx n)) → Matrix (Fin (Fintype.card (Idx n × Idx n))) (Fin (Fintype.card (Idx n × Idx n))) ℂ
+  /-- item of Definition R_resp (l. 1004-1008): the homogeneous linearized block has a cotangent symbol, whose form
+  converges (`Tame`). Its continuity (`symRead`) and its polynomiality (`orders`, `K_poly`) are derived. -/
   K_symbol_of_trans : (∀ c : EuclideanSpace ℝ (Idx n), ∀ h ∈ Symbol.Test (EuclideanSpace ℝ (Idx n)) (Fintype.card (Idx n × Idx n)),
       ∀ g ∈ Symbol.Test (EuclideanSpace ℝ (Idx n)) (Fintype.card (Idx n × Idx n)), Hann.cplx F.D (fun x => h (x + c))
       (fun x => g (x + c)) = Hann.cplx F.D h g) → Symbol.HasSymbol (Hann.cplx F.D) K ∧ Symbol.Tame K
-  K_cont : Continuous K
 
 /-- the symbol, with the order of changes -/
 noncomputable def RawAnalytic.toData {M : CarrierModel} {F : FlatRealization M n} (A : RawAnalytic F)
-    (h : ∀ p q, OrderDetermined (fun k => A.K k p q)) : AnalyticData F where
+    (h : ∀ p q, OrderDetermined (fun k => A.K k p q)) (hc : Continuous A.K) : AnalyticData F where
   K := A.K
   K_symbol_of_trans := A.K_symbol_of_trans
-  K_cont := A.K_cont
+  K_cont := hc
   K_order := h
+
+/-- the symbol is continuous when each real and imaginary part of each entry is -/
+theorem continuous_of_parts {X : Type} [TopologicalSpace X] {N : ℕ} {K : X → Matrix (Fin N) (Fin N) ℂ}
+    (h : ∀ p q (b : Bool), Continuous fun k => if b then (K k p q).re else (K k p q).im) : Continuous K := by
+  refine continuous_pi fun p => continuous_pi fun q => ?_
+  have h1 := h p q true
+  have h2 := h p q false
+  simp only [if_true, Bool.false_eq_true, if_false] at h1 h2
+  have : (fun k => K k p q) = fun k => Complex.equivRealProdCLM.symm ((K k p q).re, (K k p q).im) := funext fun k =>
+    (Complex.equivRealProdCLM.symm_apply_apply (K k p q)).symm
+  rw [this]
+  exact Complex.equivRealProdCLM.symm.continuous.comp (h1.prodMk h2)
 
 /-- The primitive block of a symbol in a sign frame, before its Cauchy data are read: `PoleData` without
 `block_count`. -/
@@ -584,7 +601,11 @@ structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCo
   an : RawAnalytic ((S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF)
   /-- Clause (c) on the symbol: each entry is read by the order of changes in `W`. -/
   orders : ∀ p q, (orderWorld (K.carrier hW).Bearer (fun k => an.K k p q)).Part W
-  pole : RawPole (an.toData fun p q => order_determined ((orders p q).single hW))
+  /-- the symbol of the response is continuous: change is progressive (clause (c), l. 1015-1020), read on the real and
+  imaginary parts of each entry -/
+  symRead : ∀ p q (b : Bool), (progressiveWorld (K.carrier hW).Bearer fun k => if b then (an.K k p q).re else (an.K k p q).im).Part W
+  pole : RawPole (an.toData (fun p q => order_determined ((orders p q).single hW))
+    (continuous_of_parts fun p q b => continuous_of_progressive ((symRead p q b).single hW)))
   /-- The block read in `W`: for every symbol representing it, the free Cauchy data of its histories,
   described by the two generated terms. -/
   poleRead : ∀ Φ, pole.Rep Φ → (d : (Fin (PoleContent.histDim Φ.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)) ×
@@ -656,7 +677,8 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
     (h₁ : C.prim.Gb C.ds ξ₀ = 0) (h₂ : C.prim.Gb ξ₀ ξ₀ ≠ 0) : ChainData hODE hI hCN hGF hCF (K.carrier hW) where
   S := C.S.toSection hW
   comparison := C.comparison
-  an := C.an.toData fun p q => order_determined ((C.orders p q).single hW)
+  an := C.an.toData (fun p q => order_determined ((C.orders p q).single hW))
+    (continuous_of_parts fun p q b => continuous_of_progressive ((C.symRead p q b).single hW))
   pole := C.pole.withReads hODE hW C.poleRead C.histRead
   ds := C.ds
   ds_nc := C.ds_nc

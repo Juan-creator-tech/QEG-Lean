@@ -79,8 +79,9 @@ noncomputable def OneChain.join (C : OneChain W hW hODE hI hCN hGF hCF K) (hE : 
          frames := C.S.frames.trans (W.joinL E)
          scale := C.S.scale.trans (W.joinL E) }
   comparison := C.comparison
-  an := ⟨C.an.K, C.an.K_symbol_of_trans, C.an.K_cont⟩
+  an := ⟨C.an.K, C.an.K_symbol_of_trans⟩
   orders := fun p q => (C.orders p q).trans (W.joinL E)
+  symRead := fun p q b => (C.symRead p q b).trans (W.joinL E)
   pole := ⟨C.pole.F, C.pole.Finv, C.pole.F_inv, C.pole.σ, C.pole.σ_sign, C.pole.frame, C.pole.A, C.pole.B, C.pole.hAB, C.pole.σ_AB⟩
   poleRead := fun Φ h => ⟨(C.poleRead Φ h).1, (C.poleRead Φ h).2.trans (W.joinL E)⟩
   histRead := fun Φ h => ⟨(C.histRead Φ h).1, (C.histRead Φ h).2.trans (W.joinL E)⟩

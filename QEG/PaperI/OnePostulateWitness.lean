@@ -48,6 +48,7 @@ inductive Reading (X St Bk Pk Hk Ck Rk : Type) : Type
   | realRet
   | contProg (k : Ck)
   | respProg (k : Rk)
+  | symProg (p q : ℕ) (b : Bool)
   | progF
   | relation
   | contents (ω : St)
@@ -131,6 +132,9 @@ noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (Hi
   | .scale => numberWorld K.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1) (isometricNumber C.S.Gf)
   | .continuation => continuationWorld K.Bearer C.field.BR.hist
   | .positions => histPositionWorld K.Bearer C.field.BR.hist
+  | .symProg p q b => if h : p < Fintype.card (Idx n × Idx n) ∧ q < Fintype.card (Idx n × Idx n) then
+      progressiveWorld K.Bearer (fun k : EuclideanSpace ℝ (Idx n) => if b then (C.an.K k ⟨p, h.1⟩ ⟨q, h.2⟩).re
+        else (C.an.K k ⟨p, h.1⟩ ⟨q, h.2⟩).im) else blockWorld K.Bearer 0 0 0
   | .respProg G₀ => progressiveWorld K.Bearer fun G : K.Reg => ‖K.resp G - K.resp G₀‖
   | .contProg k => progressiveWorld K.Bearer fun p : ℝ × ℝ => k.2 (C.field.BR.hist p.1 k.1 p.2)
   | .translations => symmetryWorld K.Bearer (fun (y : slice C.ds) (x : slice C.ds) => (C.pole.real.G, C.ds ⬝ᵥ ((x : Idx n → ℝ) + y))) fun y : slice C.ds => (∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist a u b)) ∨
@@ -184,6 +188,16 @@ theorem single : (world C).SingleSubstrate := by
     show i.2 (C.field.BR.hist x.1 x.2 i.1.2) = i.2 (C.field.BR.hist y.1 y.2 i.1.2)
     rw [← C.field.BR.junction x.1 i.1.1, ← C.field.BR.junction y.1 i.1.1, hd']
   | positions => exact C.field.BR.single
+  | symProg p q b =>
+    by_cases h : p < Fintype.card (Idx n × Idx n) ∧ q < Fintype.card (Idx n × Idx n)
+    · simp only [read, dif_pos h]
+      refine progressive_single hB ?_
+      have hK := (continuous_apply (⟨q, h.2⟩ : Fin _)).comp ((continuous_apply (⟨p, h.1⟩ : Fin _)).comp C.an.K_cont)
+      cases b
+      · exact Complex.continuous_im.comp hK
+      · exact Complex.continuous_re.comp hK
+    · simp only [read, dif_neg h]
+      exact World.singleSubstrate_iff.2 ⟨hB, fun i => Fin.elim0 i⟩
   | respProg G₀ => exact progressive_single_resp hB K.resp_cont G₀
   | contProg k => exact progressive_single hB (C.field.BR.cont k.1 k.2)
   | translations => exact symmetry_single hB C.field.nat_T
@@ -249,13 +263,19 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
          frames := World.bundlePart (read C) .frames (Equiv.refl _)
          scale := World.bundlePart (read C) .scale (Equiv.refl _) }
   comparison := C.comparison
-  an := ⟨C.an.K, C.an.K_symbol_of_trans, C.an.K_cont⟩
+  an := ⟨C.an.K, C.an.K_symbol_of_trans⟩
   orders := fun p q => by
     have h : p.val < Fintype.card (Idx n × Idx n) ∧ q.val < Fintype.card (Idx n × Idx n) := ⟨p.isLt, q.isLt⟩
     have e : read C (.order p.val q.val) = orderWorld K.Bearer (fun k => C.an.K k p q) := by
       simp only [read, dif_pos h]
     have eB : (read C (.order p.val q.val)).B = K.Bearer := by rw [e]; rfl
     exact e ▸ World.bundlePart (read C) (.order p.val q.val) (Equiv.cast eB)
+  symRead := fun p q b => by
+    have e : read C (.symProg p.val q.val b) = progressiveWorld K.Bearer
+        (fun k => if b then (C.an.K k p q).re else (C.an.K k p q).im) := by
+      simp only [read, dif_pos (And.intro p.isLt q.isLt)]
+    have eB : (read C (.symProg p.val q.val b)).B = K.Bearer := by rw [e]; rfl
+    exact e ▸ World.bundlePart (read C) (.symProg p.val q.val b) (Equiv.cast eB)
   pole := ⟨C.pole.F, C.pole.Finv, C.pole.F_inv, C.pole.σ, C.pole.σ_sign, C.pole.frame, C.pole.A, C.pole.B,
     C.pole.hAB, C.pole.σ_AB⟩
   histRead := fun Φ h => ⟨1, World.bundlePart (read C) (.hist ⟨Φ, h⟩) (Equiv.refl _)⟩
