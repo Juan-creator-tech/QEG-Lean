@@ -1652,7 +1652,7 @@ it; the postulate then gives the equality. The readings, each a `World.Part` of 
   coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`), whose energy is
   by definition the integral of the square of its null record;
 * the phase line of the joint action (`ActionLine`), read in the static fields of the action for every amount of the unit source: the response still to come of the line is described by the source that the line has before it.
-  At the start that source is the given one; after the first return it is the amplitude that has been returned (Paper I, Proposition 3.2 (e); it is the reading `continuationWorld` of the histories of Paper I). The first pass of
+  At the start that source is the given one; after the first return it is the amplitude that has been returned, `u z x` (Paper I, Proposition 3.2 (e); the form is that of the reading `continuationWorld` of the histories of Paper I). The first pass of
   the line is the pass of `PhaseCarrier`, gluing, propagation and storage (Paper III, Theorems 6.16, 6.17 and 6.20).
 
 Definitions that follow the text of Paper III and are not consequences of the postulate: the one-pass amplitude `z` is the product of the three
@@ -1666,8 +1666,8 @@ the amplitude `α` of the returned datum; and the place of the two forms, the TT
 orders of the handoff beyond the quadratic one, which are not modelled; `metric_contact` bounds the quotient of the two quadratic forms.
 
 **What is not proved.** (a) `α = α_ret` (`em_identification`) follows from the postulate and the readings, and no premise is an equation for the constant. The postulate gives one response to one source before the line, hence
-the renewal `α = z + u z α` (`action_renewal`), whose only solution is `α_ret`; with any other constant the same source would have two responses (`rest_iff`). What enters as a reading is that the source before the line is all
-that is recorded of it after a return, and that its first pass is the pass of `PhaseCarrier`. As every reading of the chain, it cannot be omitted: without it the postulate and the other readings admit every value `α₀ > 0`
+the renewal `α = z + u z α` (`action_renewal`), whose only solution is `α_ret`; with any other constant the same source would have two responses (`rest_iff`). What enters as a reading is that its first pass is the pass of
+`PhaseCarrier`, that the source after the first return is the returned amplitude `u z x` (Paper III, Theorem 6.23), and that nothing else is recorded of the line. As every reading of the chain, it cannot be omitted: without it the postulate and the other readings admit every value `α₀ > 0`
 (`Example.alpha_free`). In
 `alpha_quantum` the waves carry the symplectic form of the same action (`actionOmega`), so that the character and the charge are measured in the unit of that action, and the `ħ` of the unit source is that of the character
 (`unit_source`). Which numbers the weights are does not enter the proof; it is what gives that `ħ` its unit.

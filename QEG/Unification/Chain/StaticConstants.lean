@@ -13,7 +13,7 @@ public import QEG.Unification.StaticClosure
   `κ C(S)`, with one modulus `κ` for every strain.
 * `static_product`: with Newton's law read on the unit volume change as a force and Coulomb's law on the unit shear as a flux, `K_e = κ/15`, `𝒢 = 9/κ`, `𝒢 K_e = 3/5`.
 * `action_renewal`: what is still to come of the response of the line is determined by the source before it, so after the first return it is the response to the returned amplitude (from the postulate, `restWorld`);
-  `em_identification`: hence the constant of the action is the return; `rest_iff`: any other constant contradicts the postulate; `action_stiffness`: the stiffness before any return minus the first return; `unit_source`: the unit source of the line is the `ħ` of the central character of Paper I.
+  `em_identification`: hence the constant of the action is the return; `rest_iff`: with any other constant the reading contradicts the postulate; `action_stiffness`: the stiffness before any return minus the first return; `unit_source`: the unit source of the line is the `ħ` of the central character of Paper I.
 * `alpha_value`: the inverse of the phase constant of the joint action is in `[137.035998, 137.036]`.
 -/
 
@@ -93,7 +93,8 @@ theorem static_product {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : Static
 
 /-- **The response of a line that is still to come, described by the source that the line has before it.** A presentation is an amount `x` of source and a stage: at the start, the source is `x`; after the first return, the source is
 the amplitude that has been returned, `u z x`. Nothing else is recorded of the line: a return gives the datum back to the same line (Paper I, Proposition 3.2 (e)). What is read, at each distance, is the response still to come:
-at the start, the whole response `resp x`; after the first return, the whole response without the field of the first pass. It is the reading of the histories of Paper I (`continuationWorld`). -/
+at the start, the whole response `resp x`; after the first return, the whole response without the field of the first pass. It has the form of the reading of the histories of Paper I (`continuationWorld`). The pass, and the returned fraction `u z`, are those
+of the phase line (Paper III, Theorems 6.20 and 6.23). -/
 def restWorld (Bearer : Type) {ι : Type} (z u : ℝ) (pass : ι → ℝ) (resp : ℝ → ι → ℝ) : World where
   B := Bearer
   ι := ι
