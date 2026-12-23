@@ -497,7 +497,8 @@ where sq_eq_sq'' {x y : ℝ} (h : x ^ 2 = y ^ 2) : x = y ∨ x = -y := sq_eq_sq_
 
 /-- **Corollary «Derived local Lorentz and spatial frame groups».** With `G(u,u) = 1` and `G`
 negative definite on `u^⊥`, `γ = u⊗u − G` annihilates `u`, is positive on `u^⊥`, and is preserved
-by every isometry of `G` fixing `u`. -/
+by every isometry of `G` fixing `u`. The hypotheses on `G` are Theorem «Lorentzian signature» (l. 2648,
+`HistoryRealization.lorentzian`, clause 3 of `paperI_one_postulate`). -/
 theorem spatial_metric {V : Type*} [AddCommGroup V] [Module ℝ V] (G : LinearMap.BilinForm ℝ V)
     (hsymm : ∀ x y, G x y = G y x) (u : V) (hu : G u u = 1)
     (hneg : ∀ v, G u v = 0 → v ≠ 0 → G v v < 0) :
