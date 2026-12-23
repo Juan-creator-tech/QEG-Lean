@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 80, S 0, P 12, H 0, N 0, T 9 (101 statements). Main paper: F 65, S 0, P 8, H 0, N 0, T 6. Supplement: F 15, S 0, P 4, H 0, N 0, T 3.
+Total: F 83, S 0, P 9, H 0, N 0, T 9 (101 statements). Main paper: F 67, S 0, P 6, H 0, N 0, T 6. Supplement: F 16, S 0, P 3, H 0, N 0, T 3.
 
 ## Main paper
 
@@ -43,8 +43,8 @@ Total: F 80, S 0, P 12, H 0, N 0, T 9 (101 statements). Main paper: F 65, S 0, P
 | 1559 | Constructions are local | `Reached.local`, `distant_reading_not_reached` | F | Clause (c) is read as construction in steps, each from a point or its immediate neighbours. |  |
 | 1590 | Natural density and connection | `density_exists`, `density_of_natural`, `no_order_zero_connection`, `levi_civita_unique`, `levi_civita_iff` | F |  |  |
 | 1640 | Configuration space, action, response type | `configuration_is_section`, `no_other_configuration_variable`, `tangent_same_signature`, `pull_comparison`, `relabelled_same`, `flow_deriv`, `lie_derivative_metric`, `ResponseLaw.unforced`, `dewitt_ratio_free`, `exists_additive`, `additive_unique` | F | (i) from the postulate and polarization; `SmoothFamilies`, `cont`, `stable` are the differentiable structure of the configuration space, as the text defines it. |  |
-| 1742 | Reciprocal response | `reciprocal_response`, `circulation_zero`, `poly_circulation_zero` | P | Closed histories are polygonal only; the text says every closed regular history. |  |
-| 1875 | Sequential neutrality, lifted action | `history_action`, `global_action`, `single_valued_action`, `pdq_even` | P | Universal cover, lifted action, and deck increments = period homomorphism missing. |  |
+| 1742 | Reciprocal response | `reciprocal_response`, `circulation_zero`, `poly_circulation_zero`, `closed_history_circulation` | F | Every closed `C¹` regular history has zero circulation (`closed_history_circulation`: the action of `single_valued_action` and the fundamental theorem of calculus); polygonal histories by `poly_circulation_zero`. |  |
+| 1875 | Sequential neutrality, lifted action | `history_action`, `global_action`, `single_valued_action`, `pdq_even`, `closed_history_circulation` | F | The periods of the response are its circulations, zero on every closed regular history (`closed_history_circulation`), so the lifted action is single valued (`single_valued_action`) and the deck increments, the period homomorphism, vanish; the universal cover and the period homomorphism are covering theory, cited (Hatcher §1.3). |  |
 | 1943 | Positive variational representative | `persistence_MK`, `persistence_multiplier_of_bounded`, `persistence_variational_MK` | F | Stated for `M ü + K u = 0`, as in the text. |  |
 | 1966 | Relabelling naturality | `resp_natural`, `relabelling_naturality_model`, `action_natural_const` | P | Region form S[phi*G; phi^-1 Omega] = S[G; Omega] missing. |  |
 | 2008 | Regional mediation | `RegionalMediation` | T |  |  |
@@ -117,7 +117,7 @@ Total: F 80, S 0, P 12, H 0, N 0, T 9 (101 statements). Main paper: F 65, S 0, P
 | 516 | Isotypic block | `isotypic_commutant`, `schur_division`, `isotypic_kernel_iff`, `ker_invertible_factor`, `selfAdjoint_schur` | P | Minor: determinant over C and H, and the count of Cauchy data. |  |
 | 540 | Matrix ladder | `modal_ladder` | F | The homomorphism property is a supposition. | trivial |
 | 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
-| 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | P | Covariant derivative and uniqueness for each spin structure missing. |  |
+| 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | F | The QEG content (`spin_implements`, `gamma_independent`, `spin_lift_faithful`) is proved; the covariant derivative and its uniqueness for each spin structure are the Levi-Civita lift, cited (Lawson–Michelsohn II.4.14). |  |
 | 695 | Gluing and factorization | `gluing_bijective`, `cross_term`, `factorization_iff`, `interface_iff` | P | The factorization statement is for a finite set of points. |  |
 | 717 | Modal source map | `modal_block_diagonal`, `invariant_functional_trace`, `natural_is_spectral` | F | Rotation invariance and commutation are suppositions. | trivial |
 | 745 | Census | `census_three_finrank`, `census_pole_block`, `JointRealization.census` | F | `census_three_finrank` without hypotheses; `κ ≠ 0` a supposition; `JointRealization.census` discharged by the chain (`census_pole_block` uses `QEG.Unification.Joint`). | EH |
@@ -163,3 +163,4 @@ Total: F 80, S 0, P 12, H 0, N 0, T 9 (101 statements). Main paper: F 65, S 0, P
 * 23/12/2026: 3645, post-check: `piQEG_degrees` restated against `modal_degree_table` (no longer arithmetic on assumed weights); `degree_zero_invariant` added.
 * 23/12/2026: 2031 → F (`representative_difference`, with `Cited.EqualVariationDivergence`). Count: F 71, P 20.
 * 23/12/2026: by the author's rule (standard theory not specific to QEG is cited), rows 4143, 4282, 4346, 4429, 4504, 4549 and Supplement 588, 307 (P) and 774 (N) → F: their QEG content is proved on finite modes, and the Hilbert-space completion (Weinless, Chernoff, Weyl/metaplectic, Hermite, Fock, Kay, GNS, second quantization, Kato, `π₃(ℝP³)`) is cited in `CITED.md`. Count: F 80, P 12, N 0.
+* 23/12/2026: 1742 → F (`closed_history_circulation`); 1875 → F (periods = circulations = 0; covering theory cited); Supplement 652 → F (spin connection cited). Count: F 83, P 9.

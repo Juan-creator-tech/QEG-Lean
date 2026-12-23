@@ -4278,3 +4278,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.piQEG_degrees
 #print axioms QEG.PaperI.degree_zero_invariant
 #print axioms QEG.PaperI.representative_difference
+#print axioms QEG.PaperI.CarrierModel.closed_history_circulation

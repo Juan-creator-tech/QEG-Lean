@@ -194,6 +194,26 @@ theorem single_valued_action (U : Set M.Cfg) (hUo : IsOpen U) (hU : IsConnected 
     exact (hloc.const_add (S G)).congr_of_eventuallyEq heq.symm
   refine ⟨S, hder, fun S' hS' => ?_⟩
   exact global_action_unique U hUo hU S' S M.resp hS' hder
+
+/-- **Every closed regular history has zero circulation** (Theorem «Reciprocal response», l. 1742-1760): along a closed
+`C¹` history in a connected open set of regular configurations, the response accumulated is zero. The action of
+`single_valued_action` has derivative the response, so the circulation is the increment of the action between the
+two ends (fundamental theorem of calculus), which coincide. -/
+theorem closed_history_circulation (U : Set M.Cfg) (hUo : IsOpen U) (hU : IsConnected U) (hUR : U ⊆ M.Reg)
+    (γ : ℝ → M.Cfg) (hγ : ContDiff ℝ 1 γ) (hγU : ∀ t ∈ Set.Icc (0 : ℝ) 1, γ t ∈ U) (hcl : γ 0 = γ 1) :
+    ∫ t in (0 : ℝ)..1, M.resp (γ t) (deriv γ t) = 0 := by
+  obtain ⟨S, hS, -⟩ := M.single_valued_action U hUo hU hUR
+  have hd : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt (S ∘ γ) (M.resp (γ t) (deriv γ t)) t := fun t ht => by
+    rw [Set.uIcc_of_le zero_le_one] at ht
+    exact (hS _ (hγU t ht)).comp_hasDerivAt t ((hγ.differentiable one_ne_zero) t).hasDerivAt
+  have hcont : ContinuousOn (fun t => M.resp (γ t) (deriv γ t)) (Set.uIcc (0 : ℝ) 1) := by
+    rw [Set.uIcc_of_le zero_le_one]
+    have h1 : ContinuousOn (fun t => M.resp (γ t)) (Set.Icc (0 : ℝ) 1) :=
+      M.resp_cont.comp hγ.continuous.continuousOn fun t ht => hUR (hγU t ht)
+    exact h1.clm_apply (hγ.continuous_deriv le_rfl).continuousOn
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hcont.intervalIntegrable)]
+  simp [hcl]
+
 end CarrierModel
 
 end QEG.PaperI
