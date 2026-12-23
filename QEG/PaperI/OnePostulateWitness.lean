@@ -261,6 +261,7 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
              translations := World.bundlePart (read C) .translations (Equiv.refl _)
              rotations := fun ξ hξ => World.bundlePart (read C) (.rotation ⟨ξ, hξ⟩) (Equiv.refl _)
              realRead := World.bundlePart (read C) .realRet (Equiv.refl _) }
+  changes := C.changes
   clause := { form := fun ξ hξ => World.bundlePart (read C) (.form ⟨ξ, hξ⟩) (Equiv.refl _), hist := fun ξ hξ t ht => additive_hist (C.clause.hist ξ hξ) ht }
   blocks := fun h ξ hξ f A B hAB N hN E hE => ⟨_, World.bundlePart (read C) (.block ⟨h, ξ, hξ, f, A, B, hAB, N, hN, E, hE⟩) (Equiv.refl _)⟩
 

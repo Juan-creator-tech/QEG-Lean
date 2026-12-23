@@ -4,6 +4,7 @@ public import QEG.PaperI.ReturnRealization
 public import QEG.PaperI.HelicityBlock
 public import QEG.PaperI.FieldClause
 public import QEG.PaperI.ChartCarrier
+public import QEG.PaperI.BlockNonzero
 
 /-!
 # Paper I: the master theorem composed on one chain
@@ -109,6 +110,9 @@ structure ChainData (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.Iner
   /-- The history return of the field block, one for all its modes (Prop. «Formal content of the reflexive
   clause»). -/
   field : FieldBlock.FieldReturn K.Bearer pole.real.G ds
+  /-- The substrate changes (supposition of the statements, after Principle «Single substrate»): some mode is
+  not returned to itself along a segment of its history. -/
+  changes : field.Changes
   /-- The two sentences of the text on that return, for the block as a whole: it preserves the recorded inertia form (l. 2592-2593) and
   `s ↦ R(s)u` is a history of the block for every configuration `u` (l. 2659-2664). -/
   clause : FieldBlock.FieldClause pole.real field

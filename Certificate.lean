@@ -4044,6 +4044,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.recorded_form_preserved
 #print axioms QEG.PaperI.FieldBlock.returned_im_zero
 #print axioms QEG.PaperI.exists_pole_frame
+#print axioms QEG.PaperI.FieldBlock.two_le_of_polT
+#print axioms QEG.PaperI.FieldBlock.FieldReturn.two_le_of_changes
+#print axioms QEG.PaperI.OneChain.two_le
+#print axioms QEG.PaperI.OneChain.exists_frame
+#print axioms QEG.PaperI.FieldBlock.RetWitness.Fr.ret_changes
 #print axioms QEG.PaperI.character_connected
 #print axioms QEG.PaperI.tt_irr
 #print axioms QEG.PaperI.tt_all_of_one

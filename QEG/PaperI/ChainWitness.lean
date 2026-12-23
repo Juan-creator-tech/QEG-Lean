@@ -2,6 +2,7 @@ module
 
 public import QEG.PaperI.FieldClauseWitness
 public import QEG.PaperI.PaperIChain
+public import QEG.PaperI.ChangeWitness
 
 /-!
 # Paper I: a chain from its propagating block
@@ -40,19 +41,23 @@ theorem chain_of_pole {K : ChartCarrier 2} [Unique K.Bearer] (hFFT : Cited.FFTOr
   have e : ∀ x y, pole.real.Gb x y = x ⬝ᵥ (pole.real.G⁻¹ *ᵥ y) := pole.real.Gb_apply
   have hx : f.s ≠ 0 := f.s_ne
   have hx' : s ≠ 0 := hx
+  have hperp : pole.real.Gb ds ξ₀ = 0 := by
+    rw [e, f.dot]
+    show (Fᵀ *ᵥ ds) ⬝ᵥ (diagonal (sg s) *ᵥ (Fᵀ *ᵥ ξ₀)) = 0
+    rw [hT, hT]; simp [mulVec_diagonal, dotProduct, Fintype.sum_sum_type, Pi.single_apply]
+  have hnc : pole.real.Gb ξ₀ ξ₀ ≠ 0 := by
+    rw [e, f.dot]
+    show (Fᵀ *ᵥ ξ₀) ⬝ᵥ (diagonal (sg s) *ᵥ (Fᵀ *ᵥ ξ₀)) ≠ 0
+    rw [hT]; simp [mulVec_diagonal, dotProduct, Fintype.sum_sum_type, Pi.single_apply, sg, hx']
+  have htr : Transverse pole.real.G ds ξ₀ := ⟨(e _ _).symm.trans hperp, fun h => hnc ((e _ _).trans h)⟩
   refine ⟨{ S := S, comparison := hcmp, an := an, pole := pole, ds := ds
             ds_nc := by rw [e]; exact f.hq
             field := f.ret K.Bearer
+            changes := f.ret_changes K.Bearer htr
             clause := f.clause pole.real hFFT hU
             unmarked := fun _ ξ _ g A B _ => f.unmarked hODE g A B
             ξ₀ := ξ₀
-            ξ₀_perp := ?_
-            ξ₀_nc := ?_ }, rfl, HEq.rfl, HEq.rfl⟩
-  · rw [e, f.dot]
-    show (Fᵀ *ᵥ ds) ⬝ᵥ (diagonal (sg s) *ᵥ (Fᵀ *ᵥ ξ₀)) = 0
-    rw [hT, hT]; simp [mulVec_diagonal, dotProduct, Fintype.sum_sum_type, Pi.single_apply]
-  · rw [e, f.dot]
-    show (Fᵀ *ᵥ ξ₀) ⬝ᵥ (diagonal (sg s) *ᵥ (Fᵀ *ᵥ ξ₀)) ≠ 0
-    rw [hT]; simp [mulVec_diagonal, dotProduct, Fintype.sum_sum_type, Pi.single_apply, sg, hx']
+            ξ₀_perp := hperp
+            ξ₀_nc := hnc }, rfl, HEq.rfl, HEq.rfl⟩
 
 end QEG.PaperI

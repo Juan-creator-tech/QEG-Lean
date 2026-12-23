@@ -6,6 +6,7 @@ public import QEG.PaperI.InternalReturn
 public import QEG.PaperI.HistoryReading
 public import QEG.PaperI.CovectorChoice
 public import QEG.PaperI.RealReturn
+public import QEG.PaperI.FrameChoice
 public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.InertiaTheorem
@@ -27,7 +28,10 @@ is one statement of the postulate, not fewer premises: the premises are the desc
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an` and `pole` with its sign frame; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; the orbit clause `RawClause.hist`; `WeylState`.
+section; `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start`, `cont`, `lin`, `linC`; the orbit clause `RawClause.hist`; `WeylState`.
+
+**Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
+substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
 
 `internal_return_of_world` and `adjoined_copy` use the same postulate but are not steps of `OneChain`.
 -/
@@ -562,6 +566,10 @@ structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCo
   ds : Idx n → ℝ
   ds_nc : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ds ds ≠ 0
   field : RawReturn W (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds
+  /-- The substrate changes: the statements concern the substrate that changes (supposition of the statements,
+  after Principle «Single substrate»; without a change along a history nothing physical is derived). Some mode is not
+  returned to itself along a segment of its history. -/
+  changes : (field.toReturn hW).Changes
   clause : RawClause W (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real (field.toReturn hW)
   blocks : n = 2 → ∀ ξ, FieldBlock.Transverse (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds ξ → ∀ (f : FieldBlock.Frame (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds ξ) (A B : Fin n), A ≠ B →
     BlockReading W (K.carrier hW).Bearer !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
@@ -591,6 +599,25 @@ theorem OneChain.exists_ξ₀ {W : World} {hW : W.SingleSubstrate} {hODE : Cited
   exists_perp_nonnull _ (Gb_symm_nondeg C.prim).1 (Gb_symm_nondeg C.prim).2
     (by simp [Module.finrank_fintype_fun_eq_card]) C.ds_nc
 
+/-- **Lemma «The primitive block is nonzero»** in the chain: the substrate changes, so there are two
+transverse directions (`FieldReturn.two_le_of_changes`). -/
+theorem OneChain.two_le {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
+    {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
+    (C : OneChain W hW hODE hI hCN hGF hCF K) : 2 ≤ n :=
+  (C.field.toReturn hW).two_le_of_changes C.prim.G_symm C.prim.G_unit.ne_zero
+    (fun h => C.ds_nc ((C.prim.Gb_apply _ _).trans h)) C.changes
+
+/-- **The sign frame of the block is a choice, not a datum**: in every chain a frame of the comparison with two
+equal transverse signs exists (`exists_pole_frame`, from `OneChain.two_le`); `pole` is one of them. The readings
+`poleRead`, `histRead` and `blocks` are taken in that frame; another frame gives the same block up to isometry
+(`frame_iso`). -/
+theorem OneChain.exists_frame {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
+    {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
+    (C : OneChain W hW hODE hI hCN hGF hCF K) :
+    ∃ (F Finv : Matrix (Idx n) (Idx n) ℝ) (σ : Idx n → ℝ), Finv * F = 1 ∧ (∀ μ, σ μ = 1 ∨ σ μ = -1) ∧
+      Fᵀ * C.prim.G * F = Matrix.diagonal σ ∧ ∃ A B : Fin n, A ≠ B ∧ σ (.inr A) = σ (.inr B) :=
+  exists_pole_frame C.two_le _ C.prim.G_symm C.prim.G_unit.ne_zero
+
 /-- the chain data, every instance of the postulate being that of `W` -/
 noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
     {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates} {hCF : Hann.Cited.CompactFlow} {K : RawCarrier W n}
@@ -603,6 +630,7 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
   ds := C.ds
   ds_nc := C.ds_nc
   field := C.field.toReturn hW
+  changes := C.changes
   clause := C.clause.toClause hW hH
   unmarked := fun h ξ hξ f A B hAB => unmarkedBlock_of_postulate hODE hW (C.blocks h ξ hξ f A B hAB)
   ξ₀ := ξ₀

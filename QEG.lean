@@ -534,6 +534,8 @@ public import QEG.PaperI.HelicityBlock
 public import QEG.PaperI.FieldReturn
 public import QEG.PaperI.RealReturn
 public import QEG.PaperI.FrameChoice
+public import QEG.PaperI.BlockNonzero
+public import QEG.PaperI.ChangeWitness
 public import QEG.PaperI.FieldReturnToMode
 public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.PoleDressing
