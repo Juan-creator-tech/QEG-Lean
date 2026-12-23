@@ -50,7 +50,7 @@ theorem alpha_coeff (hz : z ≠ 0) (hħ : ħ ≠ 0) : alphaPh z ħ ≠ 0 ∧ ħ 
   refine ⟨by unfold alphaPh; exact div_ne_zero (neg_ne_zero.2 hħ) (mul_ne_zero (mul_ne_zero (by norm_num) hp) hz), ?_⟩
   unfold alphaPh; field_simp
 
-/-- **The joint action in the constants of the paper**, equation (5.1). -/
+/-- **The joint action in the constants of the paper**, equation (5). -/
 theorem joint_action_constants (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hc : c ≠ 0) (hz : z ≠ 0) (hcl : cl ≠ 0) (hħ : ħ ≠ 0) {G : X → M4} (hG : SheetField s G)
     (a : Fin 4 → X → ℝ) (x : X) : 𝓛 (jpt N G a x) * Real.sqrt |(G x).det| =
       (cl ^ 3 / (16 * Real.pi * newtonG s c cl) * scalarP s G x - ħ / (16 * Real.pi * alphaPh z ħ) * fSq G a x) * Real.sqrt |(G x).det| + θ * fDual a x := by

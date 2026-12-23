@@ -516,8 +516,9 @@ structure PhaseCarrier (𝒲 : World) where
   bareField : ∀ r, 0 < r → HasDerivAt Φ₀ (Φ₀' r) r
   bareFlux : ∀ r, 0 < r → -(4 * π * r ^ 2 * (Z₀ * Φ₀' r)) = 1
   bareDecay : Filter.Tendsto Φ₀ Filter.atTop (nhds 0)
-  /-- the response, before any return, of the phase line borne by a bearer to the source of unit character, at the distance `r`; the bearer of the stiffness `Z₀` answers with its static field, and the bearer of
-  the pass with the chain gluing, propagation, storage -/
+  /-- the response, before any return, of the phase line borne by a bearer to the source of unit character, at the distance `r`, read as an angle; the bearer of the stiffness `Z₀` answers with its static field, and the
+  bearer of the pass with the chain gluing, propagation, storage (Paper III, Theorems 6.16 and 6.20: the amplitude of that chain is the angle). Given the postulate, the two clauses say that the static field of the bare
+  line is one pass -/
   once : 𝒲.B → ℝ → ℝ
   bZ : 𝒲.B
   bP : 𝒲.B
@@ -558,8 +559,8 @@ theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 
     ring
   exact mul_left_cancel₀ (by positivity) this
 
-/-- **The stiffness of the line before any return** (Paper III, Theorem 6.20), from the postulate: `4πZ₀ = 1/z`. There is one bearer, so the line whose stiffness is `Z₀` and the line that is passed are one line, and it has one
-response to the source of unit character. -/
+/-- **The stiffness of the line before any return** (Paper III, Theorem 6.20), from the postulate: `4πZ₀ = 1/z`. The content of the theorem of Paper III, that the angle with which the bare line answers
+its unit source is the amplitude of one pass, is in the clauses `once_stiff` and `once_pass`; the postulate makes the two bearers one. -/
 theorem bare_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.Z₀ = 4 * π * P.z := by
   have hπ := Real.pi_pos
   have hZ := P.Z₀_pos
@@ -597,8 +598,8 @@ theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧
   have h3 : 0 ≤ 1 - Real.exp (-P.z) := by linarith [Real.exp_le_one_iff.2 (by linarith : -P.z ≤ 0)]
   nlinarith
 
-/-- the first return is not larger than one, so the passes add up: `α_ret = z/(1 − z u)`, with `u` the first return -/
-theorem returned_sum (h𝒲 : 𝒲.SingleSubstrate) : |P.z * P.first| < 1 ∧ P.returned = P.z / (1 - P.z * P.first) := by
+/-- the first return is in `[0, 1]`, so the passes add up: `α_ret = z/(1 − z u)`, with `u` the first return -/
+theorem returned_sum (h𝒲 : 𝒲.SingleSubstrate) : 0 ≤ P.first ∧ |P.z * P.first| < 1 ∧ P.returned = P.z / (1 - P.z * P.first) := by
   obtain ⟨hz0, hz2, hl⟩ := P.z_bounds h𝒲
   set w := fastImage P.incidence P.sites P.load with hw
   have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
@@ -609,15 +610,17 @@ theorem returned_sum (h𝒲 : 𝒲.SingleSubstrate) : |P.z * P.first| < 1 ∧ P.
   have hd : 0 < 1 + (1 + inner ℝ w w) * P.z := by positivity
   have h3 : 0 ≤ 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by positivity
   have h4 : 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) ≤ 2 := by rw [div_le_iff₀ hd]; nlinarith
+  have h5 : 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) ≤ 1 := by
+    rw [div_le_iff₀ hd]; nlinarith [mul_nonneg hw0 hz0.le]
   have ha : |P.z * P.first| < 1 := by
     rw [abs_mul, abs_of_pos hz0]
     have : |P.first| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
     nlinarith [abs_nonneg P.first]
-  exact ⟨ha, (renewal_sum P.z P.first ha).tsum_eq⟩
+  exact ⟨by linarith, ha, (renewal_sum P.z P.first ha).tsum_eq⟩
 
 /-- **The dressed stiffness** (Paper III, Theorem 7.22, with the renewal of Theorem 6.23): `1/α_ret = 4πZ₀ − u`, the stiffness before any return minus the first return. -/
 theorem dressed_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 4 * π * P.Z₀ - P.first := by
-  obtain ⟨ha, hr⟩ := P.returned_sum h𝒲
+  obtain ⟨-, ha, hr⟩ := P.returned_sum h𝒲
   have hz0 := (P.z_bounds h𝒲).1
   have hπ := Real.pi_pos
   have hZ := P.Z₀_pos

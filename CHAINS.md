@@ -498,7 +498,7 @@ The propagating block (23/12/2026). `OneChain.poleRead` and `OneChain.histRead` 
 * `Signature` → `NullFrame` → `Radiative` → `CarrierFlux` (the symplectic form of the carrier, from its symbol) → `SourceQuantum`;
 * `Selection` (with `Order`) → `SymbolLine` → `Modulus` → `Calibration`: the common sign of `G_N` and `α`, and `z ≠ 0`;
 * `OnePostulate` → `PhaseSeed` → `PhaseHistory` → `PhaseFast` → `StaticConstants`: the value of `α` and `𝒢 K_e = 3/5` (Paper III). This branch does not use the joint
-  action; `FieldEquations` → `StaticField` gives the static field of the action, and the two meet in `em_identification`: the bearer of the phase of the action and the bearer of the passes are one, by the postulate;
+  action; `FieldEquations` → `StaticField` gives the static field of the action, and the two meet in `em_identification`: the action is the form of the phase line after the elimination of its complement;
 * `StaticConstants` → `MetricHandoff`: the metric contact `𝒟_G` and the static constants in the units of the joint action;
 * `Example`: the hypotheses can be fulfilled together, over one world.
 

@@ -5,7 +5,7 @@ public import QEG.Unification.Chain.StaticConstants
 /-!
 # A static field of the joint action
 
-For every selected density with `z ≠ 0` and every `q ≠ 0` there is a static connection as in `LineResponse`: the potential `K χ(t)/√t`, with `χ` a smooth step from `0` to `1` between `t = 1/2` and `t = 1` and `K = q/(4πZ)`,
+For every selected density with `z ≠ 0` and every `q ≠ 0` there is a static connection as in `static_response`: the potential `K χ(t)/√t`, with `χ` a smooth step from `0` to `1` between `t = 1/2` and `t = 1` and `K = q/(4πZ)`,
 and the charge density that Maxwell's equations give for it (`static_exists`).
 -/
 
@@ -112,24 +112,5 @@ theorem static_exists {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ : ℝ} (h : Sel
   refine (static_equation h hs (contDiff_const.mul (by exact_mod_cast contDiff_infty.1 pot_smooth 2)) (Ψ' := fun t => q / (4 * Real.pi * (-4 * z)) * deriv pot t) (Ψ'' := fun t => q / (4 * Real.pi * (-4 * z)) * deriv (deriv pot) t)
     (fun t => (pot_d1 t).const_mul _) (fun t => (pot_d2 t).const_mul _) chg_cont q).2 fun t _ => ?_
   unfold chg; field_simp; ring
-
-/-- **The response of the phase line in the example**: with the source `q = 4πZ α_ret` the field of the action and that of the passes are both `α_ret/r`. -/
-noncomputable def responseEx {𝒲 : World} (A : PhaseCarrier 𝒲) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0)
-    (b : 𝒲.B) : LineResponse 𝒲 A b 𝓛 s (4 * Real.pi * (-4 * z) * A.returned) where
-  Ψ := potK z (4 * Real.pi * (-4 * z) * A.returned)
-  σ := chg
-  r₀ := 1
-  smooth := contDiff_const.mul (by exact_mod_cast contDiff_infty.1 pot_smooth 2)
-  cont := chg_cont
-  pos := one_pos
-  outside _ hr := chg_out hr
-  total := chg_total
-  decay := pot_decay _
-  stationary := static_exists h hs hz _
-  resp _ := A.field
-  action r hr := by
-    have hπ := Real.pi_ne_zero
-    rw [potK_out _ _ hr, mul_div_cancel_left₀ _ (mul_ne_zero (mul_ne_zero (by norm_num) hπ) (mul_ne_zero (by norm_num) hz)), A.field_eq (one_pos.trans_le hr)]
-  passes _ _ := rfl
 
 end QEG.Unification.Chain.Example
