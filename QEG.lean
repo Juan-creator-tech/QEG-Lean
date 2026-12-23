@@ -513,6 +513,7 @@ public import QEG.PaperI.DensitySymbol
 public import QEG.PaperI.ScaledRealization
 public import QEG.PaperI.HomogAnalytic
 public import QEG.PaperI.OrderOfChanges
+public import QEG.PaperI.HistoryReading
 public import QEG.PaperI.AnalyticSymbol
 public import QEG.PaperI.PrimitiveBlock
 public import QEG.PaperI.SVTBlocks

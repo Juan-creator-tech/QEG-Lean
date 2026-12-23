@@ -3,6 +3,7 @@ module
 public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.ChainExample
 public import QEG.PaperI.InternalReturn
+public import QEG.PaperI.HistoryReading
 public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.InertiaTheorem
@@ -484,7 +485,6 @@ structure RawPole {M : CarrierModel} {Fl : FlatRealization M n} (An : AnalyticDa
   B : Fin n
   hAB : A ≠ B
   σ_AB : σ (.inr A) = σ (.inr B)
-  block_ne : ∃ a b, blockSym (frameK Finv An.K) A B a b ≠ 0
 
 /-- `Φ` represents the block symbol on the plane of `A, B`. -/
 def RawPole.Rep {M : CarrierModel} {Fl : FlatRealization M n} {An : AnalyticData Fl} (P : RawPole An)
@@ -492,9 +492,26 @@ def RawPole.Rep {M : CarrierModel} {Fl : FlatRealization M n} {An : AnalyticData
   ∀ a b, blockSym (frameK P.Finv An.K) P.A P.B a b =
     ((Φ.1.eval (P.σ (.inl 0) * a ^ 2 + P.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)
 
+/-- A real polynomial, possibly zero, represents the block symbol on the plane of `A, B`. -/
+def RawPole.RepPoly {M : CarrierModel} {Fl : FlatRealization M n} {An : AnalyticData Fl} (P : RawPole An)
+    (Φ : Polynomial ℝ) : Prop :=
+  ∀ a b, blockSym (frameK P.Finv An.K) P.A P.B a b =
+    ((Φ.eval (P.σ (.inl 0) * a ^ 2 + P.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)
+
+/-- **The propagating block is nontrivial**, from the postulate on the reading of its histories: a
+block symbol vanishing on the plane would leave every smooth curve a history (`no_free_history`). -/
+theorem RawPole.block_ne_of {M : CarrierModel} {Fl : FlatRealization M n} {An : AnalyticData Fl}
+    (P : RawPole An) (hR : ∀ Φ : Polynomial ℝ, P.RepPoly Φ → ∃ (Bearer : Type) (N : ℕ), (histWorld Bearer Φ N).SingleSubstrate) :
+    ∃ a b, blockSym (frameK P.Finv An.K) P.A P.B a b ≠ 0 := by
+  by_contra h
+  push Not at h
+  obtain ⟨Bearer, N, hs⟩ := hR 0 fun a b => by simp [h a b]
+  exact no_free_history hs
+
 /-- the block, with its Cauchy-data count -/
 noncomputable def RawPole.toData (hODE : Cited.ConstantCoefficientDimension) {M : CarrierModel}
     {Fl : FlatRealization M n} {An : AnalyticData Fl} (P : RawPole An)
+    (hne : ∃ a b, blockSym (frameK P.Finv An.K) P.A P.B a b ≠ 0)
     (h : ∀ Φ, P.Rep Φ → PoleContent.histDim Φ.1 ≤ 2) : PoleData hODE An where
   F := P.F
   Finv := P.Finv
@@ -506,9 +523,19 @@ noncomputable def RawPole.toData (hODE : Cited.ConstantCoefficientDimension) {M 
   B := P.B
   hAB := P.hAB
   σ_AB := P.σ_AB
-  block_ne := P.block_ne
+  block_ne := hne
   block_count := h
 
+/-- the block in the world `W`: its nontriviality and its Cauchy-data count, from the postulate on the
+readings of its histories and of its Cauchy data -/
+noncomputable def RawPole.withReads (hODE : Cited.ConstantCoefficientDimension) {W : World} (hW : W.SingleSubstrate)
+    {Bearer : Type} {M : CarrierModel} {Fl : FlatRealization M n} {An : AnalyticData Fl} (P : RawPole An)
+    (pr : ∀ Φ, P.Rep Φ → (d : (Fin (PoleContent.histDim Φ.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)) × (blockWorld Bearer _ 2 d).Part W)
+    (hr : ∀ Φ : Polynomial ℝ, P.RepPoly Φ → (N : ℕ) × (histWorld Bearer Φ N).Part W) : PoleData hODE An :=
+  P.toData hODE (P.block_ne_of fun Φ h => ⟨_, (hr Φ h).1, (hr Φ h).2.single hW⟩)
+    fun Φ h => free_le_generated ((pr Φ h).2.single hW)
+
+set_option maxHeartbeats 800000 in
 /-- **The chain in the world `W`**: the fields of `ChainData`, with every reading taken in `W`. -/
 structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (K : RawCarrier W n) where
@@ -522,15 +549,18 @@ structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCo
   described by the two generated terms. -/
   poleRead : ∀ Φ, pole.Rep Φ → (d : (Fin (PoleContent.histDim Φ.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)) ×
     (blockWorld (K.carrier hW).Bearer _ 2 d).Part W
+  /-- The histories of the block read in `W`: for every polynomial representing the block symbol, its
+  histories by what is recorded of them at a stage. -/
+  histRead : ∀ Φ : Polynomial ℝ, pole.RepPoly Φ → (N : ℕ) × (histWorld (K.carrier hW).Bearer Φ N).Part W
   ds : Idx n → ℝ
-  ds_nc : (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.Gb ds ds ≠ 0
-  field : RawReturn W (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.G ds
-  clause : RawClause W (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real (field.toReturn hW)
-  blocks : n = 2 → ∀ ξ, FieldBlock.Transverse (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.G ds ξ → ∀ (f : FieldBlock.Frame (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.G ds ξ) (A B : Fin n), A ≠ B →
+  ds_nc : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ds ds ≠ 0
+  field : RawReturn W (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds
+  clause : RawClause W (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real (field.toReturn hW)
+  blocks : n = 2 → ∀ ξ, FieldBlock.Transverse (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds ξ → ∀ (f : FieldBlock.Frame (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.G ds ξ) (A B : Fin n), A ≠ B →
     BlockReading W (K.carrier hW).Bearer !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
   ξ₀ : Idx n → ℝ
-  ξ₀_perp : (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.Gb ds ξ₀ = 0
-  ξ₀_nc : (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.Gb ξ₀ ξ₀ ≠ 0
+  ξ₀_perp : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ds ξ₀ = 0
+  ξ₀_nc : (pole.withReads (Bearer := (K.carrier hW).Bearer) hODE hW poleRead histRead).real.Gb ξ₀ ξ₀ ≠ 0
 
 /-- the chain data, every instance of the postulate being that of `W` -/
 noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
@@ -539,7 +569,7 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
   S := C.S.toSection hW
   comparison := C.comparison
   an := C.an.toData fun p q => order_determined ((C.orders p q).single hW)
-  pole := C.pole.toData hODE fun Φ h => free_le_generated ((C.poleRead Φ h).2.single hW)
+  pole := C.pole.withReads hODE hW C.poleRead C.histRead
   ds := C.ds
   ds_nc := C.ds_nc
   field := C.field.toReturn hW

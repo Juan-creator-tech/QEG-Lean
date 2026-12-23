@@ -4166,3 +4166,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.AnalyticRealization.K_poly
 #print axioms QEG.PaperI.RawPole.toData
 #print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one
+#print axioms QEG.PaperI.no_free_history
+#print axioms QEG.PaperI.linear_hist_unique
+#print axioms QEG.PaperI.hist_determined_of_deg_le_one
+#print axioms QEG.PaperI.RawPole.block_ne_of
+#print axioms QEG.PaperI.RawPole.withReads

@@ -52,7 +52,8 @@ theorem additive_hist {hODE : Cited.ConstantCoefficientDimension} {M : CarrierMo
 namespace OneWorld
 
 /-- the readings of a chain -/
-inductive Reading (X St Bk Pk : Type) : Type
+inductive Reading (X St Bk Pk Hk : Type) : Type
+  | hist (k : Hk)
   | block (k : Bk)
   | poleBlock (k : Pk)
   | order (p q : ℕ)
@@ -112,10 +113,26 @@ theorem PoleKey.desc_injective (k : PoleKey C) : Function.Injective (k.desc) := 
   have := congrFun hxy ⟨i.val, by omega⟩
   simpa [PoleKey.desc, i.isLt] using this
 
+/-- the polynomials representing the block, for the reading of its histories -/
+def HistKey : Type := {Φ : Polynomial ℝ // ∀ a b, blockSym (frameK C.pole.Finv C.an.K) C.pole.A C.pole.B a b =
+    ((Φ.eval (C.pole.σ (.inl 0) * a ^ 2 + C.pole.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)}
+
+theorem HistKey.ne_zero (k : HistKey C) : k.1 ≠ 0 := by
+  intro h0
+  obtain ⟨a, b, hne⟩ := C.pole.block_ne
+  exact hne (by rw [k.2 a b, h0]; simp)
+
+theorem HistKey.deg_le (k : HistKey C) : k.1.natDegree ≤ 1 := by
+  have h := C.pole.block_count ⟨k.1, k.ne_zero⟩ k.2
+  rw [PoleContent.histDim_eq hODE] at h
+  simp only at h
+  omega
+
 /-- each reading, as a world -/
-noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) → World
+noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (HistKey C) → World
   | .block k => blockWorld K.Bearer _ 2 k.desc
   | .poleBlock k => blockWorld K.Bearer _ 2 k.desc
+  | .hist k => histWorld K.Bearer k.1 1
   | .order p q => if h : p < Fintype.card (Idx n × Idx n) ∧ q < Fintype.card (Idx n × Idx n) then
       orderWorld K.Bearer (fun k => C.an.K k ⟨p, h.1⟩ ⟨q, h.2⟩) else blockWorld K.Bearer 0 0 0
   | .carrier => carrierWorld K.Bearer (({ G := Relab K.Sec K.emb, Pres := K.C, Dist := K.Dist, chg := K.chg } : Carrier).Aut 0) K.F K.resp K.Reg
@@ -151,6 +168,9 @@ theorem single : (world C).SingleSubstrate := by
     split_ifs with h
     · exact World.singleSubstrate_iff.2 ⟨hB, C.an.K_order _ _⟩
     · exact World.singleSubstrate_iff.2 ⟨hB, fun i => Fin.elim0 i⟩
+  | hist k =>
+    exact World.singleSubstrate_iff.2 ⟨hB, fun s x y hd =>
+      hist_determined_of_deg_le_one (HistKey.ne_zero C k) (HistKey.deg_le C k) s x y hd⟩
   | poleBlock k =>
     refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
     have hxy : x = y := PoleKey.desc_injective C k hd
@@ -218,7 +238,8 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
     have eB : (read C (.order p.val q.val)).B = K.Bearer := by rw [e]; rfl
     exact e ▸ World.bundlePart (read C) (.order p.val q.val) (Equiv.cast eB)
   pole := ⟨C.pole.F, C.pole.Finv, C.pole.F_inv, C.pole.σ, C.pole.σ_sign, C.pole.frame, C.pole.A, C.pole.B,
-    C.pole.hAB, C.pole.σ_AB, C.pole.block_ne⟩
+    C.pole.hAB, C.pole.σ_AB⟩
+  histRead := fun Φ h => ⟨1, World.bundlePart (read C) (.hist ⟨Φ, h⟩) (Equiv.refl _)⟩
   poleRead := fun Φ h => ⟨_, World.bundlePart (read C) (.poleBlock ⟨Φ, h⟩) (Equiv.refl _)⟩
   ds := C.ds
   ds_nc := C.ds_nc
