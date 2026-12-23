@@ -615,7 +615,7 @@ theorem returned_sum (h𝒲 : 𝒲.SingleSubstrate) : |P.z * P.first| < 1 ∧ P.
     nlinarith [abs_nonneg P.first]
   exact ⟨ha, (renewal_sum P.z P.first ha).tsum_eq⟩
 
-/-- **The dressed stiffness** (Paper III, Theorem 6.23): `1/α_ret = 4πZ₀ − u`, the stiffness before any return minus the first return. -/
+/-- **The dressed stiffness** (Paper III, Theorem 7.22, with the renewal of Theorem 6.23): `1/α_ret = 4πZ₀ − u`, the stiffness before any return minus the first return. -/
 theorem dressed_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 4 * π * P.Z₀ - P.first := by
   obtain ⟨ha, hr⟩ := P.returned_sum h𝒲
   have hz0 := (P.z_bounds h𝒲).1
@@ -627,7 +627,7 @@ theorem dressed_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 4 * 
   rw [hr, h1]
   field_simp
 
-/-- **The return of the phase line** (Paper III, Theorem 7.22), from the postulate: `α_ret⁻¹ = z⁻¹ − 1 + 2z/(1 + z q(ε))` with `z = (1/16π)√(5/12π)`, `ε = 4π²(1 − e^{−z})` and `q(ε) = 1 + (86/9) R(ε)`. -/
+/-- **The return of the phase line** (Paper III, Theorem 7.20), from the postulate: `α_ret⁻¹ = z⁻¹ − 1 + 2z/(1 + z q(ε))` with `z = (1/16π)√(5/12π)`, `ε = 4π²(1 − e^{−z})` and `q(ε) = 1 + (86/9) R(ε)`. -/
 theorem phase_return (h𝒲 : 𝒲.SingleSubstrate) :
     1 / P.returned = 1 / P.z - 1 + 2 * P.z / (1 + P.z * (1 + 86 / 9 * bubbleR (4 * π ^ 2 * (1 - exp (-P.z))))) := by
   obtain ⟨hz0, hz2, hl⟩ := P.z_bounds h𝒲
