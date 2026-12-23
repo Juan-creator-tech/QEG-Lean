@@ -4241,6 +4241,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.carrier_form_properties
 #print axioms QEG.Unification.Chain.carrierOmega_nondeg
 #print axioms QEG.Unification.Chain.Example.example_exists
+#print axioms QEG.Unification.Chain.Example.alpha_free
 #print axioms QEG.Unification.Chain.Example.selected_unique
 #print axioms QEG.Unification.Chain.radiative_content
 #print axioms QEG.Unification.Chain.readings_independent

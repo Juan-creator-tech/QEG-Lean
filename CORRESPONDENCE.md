@@ -1664,7 +1664,8 @@ orders of the handoff beyond the quadratic one, which are not modelled; `metric_
 
 **What is not proved.** (a) That the constant of the joint action is the return is a consequence of the postulate and of the reading `LineResponse`, and not of the postulate and the joint action alone: the joint action is
 stationary with a static field for every value of its constant, and `response_iff` states that the reading satisfies the postulate exactly when the constant is the return. What the reading adds is the statement of
-Paper III that the static response of the action and the sum of the passes are the response of the same line to the same source. The value of the return, in `[137.035998, 137.036]`, does not use it. In
+Paper III that the static response of the action and the sum of the passes are the response of the same line to the same source. The value of the return, in `[137.035998, 137.036]`, does not use it. That it cannot be omitted is `Example.alpha_free`: for every
+`α₀ > 0` there is a world with the postulate and all the other readings in which the constant of the joint action is `α₀`. In
 `alpha_quantum` the waves carry the symplectic form of the same action (`actionOmega`), so that the character and the charge are measured in the unit of that action, and the `ħ` of the unit source is that of the character
 (`unit_source`). Which numbers the weights are does not enter the proof; it is what gives that `ħ` its unit.
 (b) That a charge is read by the shear and a rest energy by the volume is the content of `static_product` as a reading of the two unit strains, as in Lemma 10.28 of Paper III; the Newtonian limit of the Einstein
