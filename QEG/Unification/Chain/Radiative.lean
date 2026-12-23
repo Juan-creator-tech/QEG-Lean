@@ -434,7 +434,7 @@ theorem phase_quadratic (G : (Fin 4 → ℝ) → M4) (a : Fin 4 → (Fin 4 → �
   rw [h1, h2]; ring
 
 /-- **The joint symbol of the carrier**: the quadratic density of the joint action, `√|G|` included, on the wave `x sin(k·X)`. The metric part is the symbol of the response `R.K` over `8π²`: that symbol is the second variation
-at the wave `e^{2πik·X}`, twice the density at the momentum `2πk` (`carrierSym_strain`, `carrierSym_phase` in `CarrierFlux` compare the two parts with the density itself). -/
+at the wave `e^{2πik·X}`, twice the density at the momentum `2πk` (`carrierSym_strain`, on the transverse traceless polarizations and up to a total divergence, and `carrierSym_phase` in `CarrierFlux` compare the two parts with the density itself). -/
 noncomputable def carrierSym {n : ℕ} {M : CarrierModel} (R : FlatRealization M n) (e : Idx n ≃ Fin 4)
     (cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ) (z : ℝ) (k : Fin 4 → ℝ) (x : Conf (Fin 4)) : ℝ :=
   symbolQ (c6 cd) (fun i => k (e i)) (x.1.1.submatrix e e) / (8 * Real.pi ^ 2) + phSym (Real.sqrt |(flatG R e).det| * z) (flatG R e)⁻¹ k x.2

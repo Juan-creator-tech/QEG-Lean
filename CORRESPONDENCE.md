@@ -1594,7 +1594,7 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 `QEG.Unification.Chain.gravity_electromagnetism` (`Unification/Chain/Master`). There is one world `W`, the postulate
 `W.SingleSubstrate` is stated once for it, and the chain of Paper I is taken in it (`OneChain`). Each module of
 `QEG/Unification/Chain` starts from the conclusion of an earlier one, named at its head. Lemma 4.1 (ii), (iii) and Proposition 4.2 are in the separate theorem
-`phase_descent`, the one `ħ` of Theorem 6.1 (iv) in `carrier_quantum` and `alpha_quantum`, and the properties of the carrier form in `carrier_form_properties` (consequences of clause 7); the other rows are
+`phase_descent`, the one `ħ` of Theorem 6.1 (iv) in `carrier_quantum` and `alpha_quantum`, and the properties of the carrier form in `carrier_form_properties` (consequences of clause 7), with the comparisons `carrierSym_strain`, `carrierSym_phase` and `current_mean`; the other rows are
 clauses of the master theorem or feed it.
 
 | Paper | Lean (`QEG/Unification/Chain/`) | Starts from |
@@ -1669,7 +1669,8 @@ Paper III that the static response of the action and the sum of the passes are t
 (`unit_source`). Which numbers the weights are does not enter the proof; it is what gives that `ħ` its unit.
 (b) That a charge is read by the shear and a rest energy by the volume is the content of `static_product` as a reading of the two unit strains, as in Lemma 10.28 of Paper III; the Newtonian limit of the Einstein
 equations is not derived from `einstein_constants`. In the units of the joint action the static product is no relation between `G_N` and `α`: it fixes the unit of length (`reference_length`).
-(c) The symplectic form is half the derivative of the joint symbol along the conormal, the mean current of the quadratic action (`current_mean`), on plane waves of a finite family of null momenta. That waves of
+(c) The symplectic form is half the derivative of the joint symbol along the conormal, which up to the sign of the conormal is the mean current of a quadratic action (`current_mean`, for a general quadratic density;
+the momenta of the joint action are not written out), on plane waves of a finite family of null momenta. That waves of
 different momenta do not pair, and the volume that normalizes them, are in the definition (`carrierOmega`, `actionOmega`); the field-theoretic phase space is not built.
 (d) The Coulomb energy of two charges is not derived from the action: `coulomb_energy` is the product of a charge and the static field of the other.
 

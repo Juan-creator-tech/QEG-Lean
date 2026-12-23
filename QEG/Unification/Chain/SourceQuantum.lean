@@ -9,7 +9,7 @@ public import QEG.Unification.SectorSource
 /-!
 # One source, one symplectic form, one quantum (Theorem 6.1)
 
-**Starting points**: `total_variation` and `phase_source` (`Einstein`, `FieldEquations`), `carrier_form` (`CarrierFlux`), and the postulate, in the
+**Starting points**: `total_variation` and `phase_source` (`Einstein`, `FieldEquations`), `carrierOmega_nondeg` (`CarrierFlux`), and the postulate, in the
 forms `World.bearer_unique` and `internal_return_of_world` of Paper I.
 
 * `one_coupling` (i): along `G + ε κ_g h` every populated sector enters with the same coefficient `κ_g`, and the total source is the sum.

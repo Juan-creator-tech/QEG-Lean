@@ -7,7 +7,8 @@ public import QEG.Unification.Chain.Calibration
 
 **Starting points**: the joint symbol of the carrier (`carrierSym`, `radiative_content` in `Radiative`), which is the quadratic density of the joint action on waves (`carrierSym_strain`, `carrierSym_phase`), and `modulus`.
 
-* `fluxOf`: the derivative of the polarized symbol along the conormal `m`; half of it is the current of the quadratic action between two waves of one momentum (`current_mean`). Nothing is read or assumed about it.
+* `fluxOf`: the derivative of the polarized symbol along the conormal `m`; nothing is read or assumed about it. That minus half of it is the mean current of the
+  quadratic action between two waves of one momentum is `current_mean` for a general quadratic density; the momenta of the joint action are not written out.
 * `flux_joint`: its value on the radiative configurations, for any symbol of the joint form.
 * `carrier_form`: for the joint action with the constants `c`, `z` it is `−√|G| (k·m) (c ⟨T₂x, T₂y⟩ + 8 s z ⟨T₁x, T₁y⟩)`, with `T₂`, `T₁` the transverse parts of the strain and of the connection; by the calibration of the two
   static blocks `8 s z = c ℓ²`, `ℓ` the unit of the phase (`weights_one`): one form, with one coefficient.
@@ -247,7 +248,7 @@ theorem radForm_nondeg {c₂ c₁ : ℝ} (h₂ : c₂ ≠ 0) (h₁ : c₁ ≠ 0)
   · funext A B; fin_cases A <;> fin_cases B <;> simp <;> nlinarith [sq_nonneg (s 0 0), sq_nonneg (s 0 1), sq_nonneg (s 1 0), sq_nonneg (s 1 1)]
   · funext A; fin_cases A <;> simp <;> nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
 
-/-- **The metric part of the joint symbol is the density of the joint action**, on the transverse traceless polarizations: `Ld` is the quadratic density of `√|G| R` and `c` its coefficient. -/
+/-- **The metric part of the joint symbol is the density of the joint action**, on the transverse traceless polarizations: `Ld` is the quadratic density of `√|G| R` in the first derivatives, equal to it up to a total divergence, and `c` its coefficient. -/
 theorem carrierSym_strain {n : ℕ} {hODE : PaperI.Cited.ConstantCoefficientDimension} {M : CarrierModel} {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (R : PrimitiveRealization hODE M n) (e : Idx n ≃ Fin 4)
     (J : JointCarrier 𝒲 R.toFlatRealization e) {s c z θ : ℝ} (hs : s ^ 2 = 1) (hflat : OnSheet s (flatG R.toFlatRealization e)) (h : Selected J.𝓛 s c z θ) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
     (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx n))) :
@@ -404,7 +405,7 @@ theorem carrierOmega_sectors (w c₂ c₁ : κ → ℝ) {x y : Waves κ} (hx : �
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [radForm_apply, radForm_apply, (hx i).1, (hx i).2, (hy i).1, (hy i).2]; simp
 
-/-- **The symplectic form of the joint action** with the constants `s`, `c`, `z` on the waves at the momenta `i`: half of the form of `carrier_form`, `D = √|G|`, and `w i = v (k_i·m)` with `v` the volume that normalizes the waves. Its
+/-- **The symplectic form of the joint action** with the constants `s`, `c`, `z` on the waves at the momenta `i`: half of the form of `carrier_form` (the mean current through the opposite conormal, `current_mean`), `D = √|G|`, and `w i = v (k_i·m)` with `v` the volume that normalizes the waves. Its
 values are actions, in the unit of the joint action. -/
 noncomputable def actionOmega (s c z D : ℝ) (w : κ → ℝ) : Waves κ →ₗ[ℝ] Waves κ →ₗ[ℝ] ℝ := carrierOmega w (fun _ => -(D / 2) * c) fun _ => -(D / 2) * (8 * s * z)
 
