@@ -4235,6 +4235,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.coulomb_energy
 #print axioms QEG.Unification.Chain.quarter_response
 #print axioms QEG.Unification.Chain.quarter_x
+#print axioms QEG.Unification.Chain.transfer_cayley
+#print axioms QEG.Unification.Chain.PhaseCarrier.first_cayley
+#print axioms QEG.Unification.Chain.PhaseCarrier.gen_moments
 #print axioms QEG.Unification.Chain.QuarterTurn.omega_one
 #print axioms QEG.Unification.Chain.QuarterTurn.solution
 #print axioms QEG.Unification.Chain.vertex_eq

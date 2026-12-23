@@ -182,6 +182,8 @@ noncomputable def sitesEx : CellStorage 𝒲 where
   d := siteD
   ne _ := one_ne_zero
   sites := P .sites
+  shearW := 1
+  oneShear := P (.scalar 1)
 
 /-- the determination of the example -/
 noncomputable def detEx : PaperIII.Phase.W →ₗ[ℝ] ℝ :=
@@ -189,6 +191,23 @@ noncomputable def detEx : PaperIII.Phase.W →ₗ[ℝ] ℝ :=
 
 /-- the one-pass amplitude of the example -/
 noncomputable def passEx : ℝ := detEx (gluingMap (proj e1) e1) * (1 / (4 * Real.pi) / 1) * ((storeEx P).enclosed 1 / (4 * Real.pi * 1))
+
+theorem passEx_pos (h𝒲 : 𝒲.SingleSubstrate) : 0 < passEx P := by
+  have hg : detEx (gluingMap (proj e1) e1) = 1 / 4 :=
+    gluing_number h𝒲 ⟨gluingMap, P .cell, P .unmarked⟩ (by simp [e1, dotProduct, Fin.sum_univ_two]) detEx e1
+      (by simp [detEx, rinner, e1, dotProduct, Fin.sum_univ_two])
+  have := Real.pi_pos
+  rw [passEx, hg, storeEx_enclosed]
+  positivity
+
+/-- the boundary pair of the example: unit dual weight and the Cayley transfer -/
+noncomputable def boundaryEx {z : ℝ} (hz : 0 ≤ z) (v : RetSp) : BoundaryTransfer 𝒲 z v where
+  dualWeight := 1
+  oneWeight := P (.scalar 1)
+  transfer := cayley z v
+  directed x := by
+    rw [one_smul, cayley_eq hz, rankOne_apply, smul_smul]
+    exact (QEG.Gravity.Cayley.cayley_transfer v x z hz).1
 
 /-- **A phase carrier** in every world that satisfies the postulate and has the readings of the example. -/
 noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 where
@@ -226,6 +245,7 @@ noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 whe
   loop := ⟨_, P (.loop _), quarterEx, P .endpoint⟩
   incidence := ⟨fun _ => 1, fun _ => one_pos, P .incidence⟩
   sites := sitesEx P
+  boundary := boundaryEx P (passEx_pos P h𝒲).le _
 
 /-- the homogeneous cell with equal weights -/
 def staticEx : StaticCell 𝒲 := ⟨fun _ => 1, fun _ => one_pos, P .directions⟩

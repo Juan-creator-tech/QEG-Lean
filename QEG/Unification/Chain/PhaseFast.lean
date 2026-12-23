@@ -198,10 +198,16 @@ theorem trace_source (E : Matrix (Fin 3) (Fin 3) ℝ) : HasDerivAt (fun t : ℝ 
   have := (((hasDerivAt_id (0 : ℝ)).mul_const (trace E)).const_add (trace E ^ 2 / (2 * √3))).add ((hasDerivAt_pow 2 (0 : ℝ)).mul_const (√3 / 2))
   refine this.congr_deriv ?_; simp
 
-/-- the trace–shear record: the square of the source of the trace channel plus the square norm of the shear -/
-noncomputable def recordQ (E : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := deriv (fun t : ℝ => traceQ (E + t • traceB)) 0 ^ 2 + trace (traceFree E * (traceFree E)ᵀ)
+/-- the trace–shear record with the shear weight `w`: the square of the source of the trace channel, the differential
+of its coupling along the retained line, plus `w` times the square norm of the shear. By Schur's lemma an
+`O(3)`-invariant record on `Sym²(ℝ³) = 𝟏 ⊕ 𝟓` is a combination of the square of the trace slot and of the shear norm
+(cited); the weight of the shear is the factor of the Riesz map of the comparison on `𝟓` (`CellStorage.oneShear`). -/
+noncomputable def recordQ (w : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
+  deriv (fun t : ℝ => traceQ (E + t • traceB)) 0 ^ 2 + w * trace (traceFree E * (traceFree E)ᵀ)
 
-theorem recordQ_eq (E : Matrix (Fin 3) (Fin 3) ℝ) : recordQ E = trace E ^ 2 + trace (traceFree E * (traceFree E)ᵀ) := by rw [recordQ, (trace_source E).deriv]
+theorem recordQ_eq (E : Matrix (Fin 3) (Fin 3) ℝ) :
+    recordQ 1 E = trace E ^ 2 + trace (traceFree E * (traceFree E)ᵀ) := by
+  rw [recordQ, (trace_source E).deriv, one_mul]
 
 /-- **The least storage of a scalar datum** `q` on a port with the determination `u ↦ ⟨d, u⟩` is `q²/(2‖d‖²)`. -/
 theorem least_storage {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {d : H} (hd : d ≠ 0) (q : ℝ) :
@@ -235,12 +241,19 @@ structure CellStorage (𝒲 : World) where
   ne : ∀ c, d c ≠ 0
   /-- no recorded datum distinguishes the sites by the energy that stores a unit datum -/
   sites : (factorWorld 𝒲.B fun c => leastE (d c) 1).Part 𝒲
+  /-- the weight of the shear in the record -/
+  shearW : ℝ
+  /-- **The shear enters with the Riesz map of the comparison** (Paper III, Theorem «trace–shear source», proof of
+  (i)): an equivariant map `𝟓 → 𝟓` is a multiple of the identity, the Riesz map of the frame-record comparison on `𝟓`
+  is the identity, and a factor other than one would replace `I_𝟓` by another response operator. The alternative is
+  excluded by the postulate (exclusion, not a derived reading). -/
+  oneShear : (factorWorld 𝒲.B fun b : Bool => if b then shearW else 1).Part 𝒲
 
 attribute [local instance] CellStorage.ng CellStorage.ip
 
 /-- the stored energy of a homogeneous field with the retained trace `τ₀` and the fast components `μ Y_σ`; the characters are normalized, `w_σ(c)/√8` -/
 noncomputable def CellStorage.energy {𝒲 : World} (S : CellStorage 𝒲) (τ₀ : ℝ) (Y : Fast → Matrix (Fin 3) (Fin 3) ℝ) (μ : ℝ) : ℝ :=
-  ∑ c, leastE (S.d c) (recordQ ((1 / √8) • (τ₀ • traceB + μ • ∑ σ : Fast, walsh σ.1 c • Y σ)))
+  ∑ c, leastE (S.d c) (recordQ S.shearW ((1 / √8) • (τ₀ • traceB + μ • ∑ σ : Fast, walsh σ.1 c • Y σ)))
 
 theorem walsh_parseval (f : Fast → ℝ) : ∑ c, (∑ σ : Fast, walsh σ.1 c * f σ) ^ 2 = 8 * ∑ σ, f σ ^ 2 := by
   have h1 : ∀ c, (∑ σ : Fast, walsh σ.1 c * f σ) ^ 2 = ∑ σ : Fast, ∑ τ : Fast, f σ * f τ * (walsh σ.1 c * walsh τ.1 c) := fun c => by
@@ -293,13 +306,16 @@ theorem stored_quartic {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellSt
   have h30 : √3 ≠ 0 := by positivity
   have h80 : √8 ≠ 0 := by positivity
   set c₄ := 1 / (2 * ‖S.d fun _ => false‖ ^ 2) with hc₄
+  have hW : S.shearW = 1 := by
+    have h := one_factor (S.oneShear.single h𝒲) true false
+    simpa only [if_true, Bool.false_eq_true, if_false] using h
   let F : (Fin 3 → Bool) → Matrix (Fin 3) (Fin 3) ℝ := fun c => ∑ σ : Fast, walsh σ.1 c • Y σ
   have hF : ∀ c, (F c)ᵀ = F c := fun c => by simp only [F, transpose_sum, transpose_smul, hY]
   let T : (Fin 3 → Bool) → ℝ := fun c => comp none (F c)
   let A : (Fin 3 → Bool) → ℝ := fun c => ∑ a : Fin 5, comp (some a) (F c) ^ 2
   have hT : ∀ c, trace (F c) = √3 * T c := fun c => by simp only [T, comp]; field_simp
   -- the record of the field at a site
-  have hrec : ∀ c μ, recordQ ((1 / √8) • (τ₀ • traceB + μ • F c)) = ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) / 8 := fun c μ => by
+  have hrec : ∀ c μ, recordQ 1 ((1 / √8) • (τ₀ • traceB + μ • F c)) = ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) / 8 := fun c μ => by
     have e1 : trace ((1 / √8) • (τ₀ • traceB + μ • F c)) = 1 / √8 * (√3 * τ₀ + μ * (√3 * T c)) := by
       rw [trace_smul, trace_add, trace_smul, trace_smul, hT]
       simp only [traceB, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]
@@ -338,7 +354,7 @@ theorem stored_quartic {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellSt
   unfold CellStorage.energy
   rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun c _ => ?_
-  rw [leastE_eq (S.ne c), S.coeff h𝒲 c, ← hc₄, show recordQ _ = _ from hrec c μ]
+  rw [leastE_eq (S.ne c), S.coeff h𝒲 c, ← hc₄, hW, show recordQ _ _ = _ from hrec c μ]
   have h34 : √3 ^ 4 = 9 := by rw [show √3 ^ 4 = (√3 ^ 2) ^ 2 by ring, h3]; norm_num
   have : ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) = 3 * (τ₀ + μ * T c) ^ 2 + μ ^ 2 * A c := by linear_combination ((τ₀ + μ * T c) ^ 2) * h3
   rw [this]; ring
@@ -545,6 +561,45 @@ theorem leak_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) (z : ℝ) {Pm : C(
   subst hxy
   cases b <;> cases b' <;> simp [leakWorld, key]
 
+/-- **The boundary pair of the retained channel** (Paper III, Proposition «Primitive Cayley transfer forced by the
+carrier boundary pair»): the retained boundary trace `x` and its returned-side effort `y = z Σ x`, the positive Schur
+relation of the eliminated block, with `Σ = v v*` the generator of the channel and `z` its scalar matrix element. The
+boundary metric on trace and momentum is `g ⊕ λ g⁻¹`, `λ` the weight of the dual line relative to the Gram weight `1`
+of the line, and the directed amplitudes exchanged by the reversal `(x, y) ↦ (x, −y)` are `x ± λ y`, up to a common
+factor and sign that cancel. The transfer of the channel takes the incoming amplitude to the outgoing one. -/
+structure BoundaryTransfer (𝒲 : World) (z : ℝ) (v : RetSp) where
+  dualWeight : ℝ
+  /-- **The weight of the dual line is not recorded** (Paper III, proof of the Cayley transfer; Paper I, Corollary 3.5):
+  a weight `λ ≠ 1` would be a relative scalar between the retained line and its dual that no carrier datum
+  distinguishes. The alternative `λ ≠ 1` is excluded by the postulate (exclusion, not a derived reading). -/
+  oneWeight : (factorWorld 𝒲.B fun b : Bool => if b then dualWeight else 1).Part 𝒲
+  transfer : RetSp → RetSp
+  directed : ∀ x, transfer (x + dualWeight • (z • rankOne v x)) = x - dualWeight • (z • rankOne v x)
+
+theorem rankOne_apply (v x : RetSp) : rankOne v x = inner ℝ v x • v := rfl
+
+/-- **The transfer of the boundary pair is the Cayley transform** `(I − zΣ)(I + zΣ)⁻¹`, from the postulate: the dual
+weight is `1`, every incoming amplitude comes from one trace (`I + zΣ` is onto for `z ≥ 0`), and eliminating the
+trace gives the Cayley transform. -/
+theorem transfer_cayley {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} (hz : 0 ≤ z) {v : RetSp}
+    (T : BoundaryTransfer 𝒲 z v) (w : RetSp) : T.transfer w = cayley z v w := by
+  have hlam : T.dualWeight = 1 := by
+    have h := one_factor (T.oneWeight.single h𝒲) true false
+    simpa only [if_true, Bool.false_eq_true, if_false] using h
+  have hq : 0 ≤ inner ℝ v v := real_inner_self_nonneg
+  have hd : 0 < 1 + z * inner ℝ v v := by positivity
+  set c := inner ℝ v w
+  set x := w - (z / (1 + z * inner ℝ v v) * c) • v with hx
+  have hvx : inner ℝ v x = c / (1 + z * inner ℝ v v) := by
+    rw [hx, inner_sub_right, inner_smul_right]; field_simp; ring
+  have hin : x + T.dualWeight • (z • rankOne v x) = w := by
+    rw [hlam, one_smul, rankOne_apply, hvx, smul_smul, hx, sub_add_eq_add_sub, sub_eq_iff_eq_add]
+    congr 1; ring_nf
+  have h := T.directed x
+  rw [hin] at h
+  rw [h, cayley_eq hz, hlam, one_smul, rankOne_apply, hvx, smul_smul, hx, sub_sub, ← add_smul]
+  congr 2; ring
+
 /-- **The phase carrier of the world `𝒲`**: the data of the passes, of the loop and of the cell, with their readings (Paper III, Sections 6–8). -/
 structure PhaseCarrier (𝒲 : World) where
   /-- the closed phase cell, a unit phase generator, and a normalized injection–determination pair -/
@@ -574,8 +629,8 @@ structure PhaseCarrier (𝒲 : World) where
   /-- **The pass is the composite of its three responses** (Paper III, Theorem «Complete primitive residue set» and
   its proof): the gluing of the cell, the unit-flux Green propagation and the positive determination of the storage
   act in series, and a further scalar multiplier would require another response operator, another source character
-  or another determination map. The reading of the pass and of the composite of the three, with nothing recorded that
-  distinguishes them. -/
+  or another determination map. The alternative is excluded by the postulate: a further multiplier would be a scalar
+  that no recorded datum distinguishes (exclusion, not a derived reading). -/
   onePass : (factorWorld 𝒲.B fun b : Bool => if b then pass else
     det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ))).Part 𝒲
   /-- the retained fraction of a history subcell, as a function of its depth -/
@@ -597,6 +652,10 @@ structure PhaseCarrier (𝒲 : World) where
   /-- the relations of the cell and the storage of its sites -/
   incidence : Incidence 𝒲
   sites : CellStorage 𝒲
+  /-- the boundary pair of the retained channel, whose generator is the retained line enlarged by the fast image at
+  the load of the loop (`gen`) and whose scalar is the one-pass amplitude -/
+  boundary : BoundaryTransfer 𝒲 pass (retained + fastImage incidence sites
+    (history.P (trace (loop.K * (loop.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival pass)))
 
 namespace PhaseCarrier
 variable {𝒲 : World} (P : PhaseCarrier 𝒲)
@@ -613,12 +672,37 @@ theorem z_product (h𝒲 : 𝒲.SingleSubstrate) :
   exact h
 /-- the load of the loop over the history interval -/
 noncomputable def load : ℝ := P.history.P (trace (P.loop.K * (P.loop.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival P.z)
-/-- the enlarged generator, `v = b + w` -/
+/-- the enlarged generator, `v = b + w` (Paper III, Supplementary Lemma «Explicit Gram normalization of the
+energy-dependent scalar return», Equation (rank-one Gram generator): `v_ε := b ⊕ w_ε`, `Σ_ε := |v_ε⟩⟨v_ε|`, the rank-one
+generator whose first moment on the retained line is `1` and whose second is `1 + ‖w_ε‖²`, `gen_moments`) -/
 noncomputable def gen : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) := retained + fastImage P.incidence P.sites P.load
-/-- the first return of the retained line -/
-noncomputable def first : ℝ := inner ℝ retained (cayley P.z P.gen retained)
+/-- the first return of the retained line: the transfer of its boundary pair read on the retained line -/
+noncomputable def first : ℝ := inner ℝ retained (P.boundary.transfer retained)
 /-- the amplitude of the phase line after all its passes -/
 noncomputable def returned : ℝ := ∑' n : ℕ, P.z * (P.z * P.first) ^ n
+
+/-- **The moments of the enlarged generator on the retained line**: `⟨b, Σ b⟩ = 1` and `⟨b, Σ² b⟩ = 1 + ‖w‖²`. -/
+theorem gen_moments :
+    inner ℝ retained (rankOne P.gen retained) = (1 : ℝ) ∧
+      inner ℝ retained (rankOne P.gen (rankOne P.gen retained)) =
+        1 + inner ℝ (fastImage P.incidence P.sites P.load) (fastImage P.incidence P.sites P.load) := by
+  set w := fastImage P.incidence P.sites P.load with hw
+  have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
+  have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
+  have hwb : inner ℝ w retained = (0 : ℝ) := by rw [real_inner_comm]; exact hbw
+  have hvb : inner ℝ P.gen retained = (1 : ℝ) := by
+    simp only [gen, ← hw, inner_add_left, hbb, hwb, add_zero]
+  have hbv : inner ℝ retained P.gen = (1 : ℝ) := by
+    simp only [gen, ← hw, inner_add_right, hbb, hbw, add_zero]
+  have hvv : inner ℝ P.gen P.gen = 1 + inner ℝ w w := by
+    simp only [gen, ← hw, inner_add_left, inner_add_right, hbb, hbw, hwb]; ring
+  simp only [rankOne_apply, inner_smul_right, inner_smul_left, hvb, hbv, hvv]
+  constructor <;> simp
+
+/-- **The first return is the Cayley readout** of the enlarged generator, from the postulate (`transfer_cayley`). -/
+theorem first_cayley (h𝒲 : 𝒲.SingleSubstrate) (hz : 0 ≤ P.z) :
+    P.first = inner ℝ retained (cayley P.z P.gen retained) := by
+  unfold first; rw [transfer_cayley h𝒲 hz P.boundary]; rfl
 
 /-- **The seed**, from the postulate. -/
 theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 * π)) := by
@@ -707,7 +791,7 @@ theorem returned_sum (h𝒲 : 𝒲.SingleSubstrate) : 0 ≤ P.first ∧ |P.z * P
   have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
   have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
   obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
-  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
+  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by rw [P.first_cayley h𝒲 hz0.le, cayley_eq hz0.le, ← h2]; exact h1
   have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
   have hd : 0 < 1 + (1 + inner ℝ w w) * P.z := by positivity
   have h3 : 0 ≤ 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by positivity
@@ -742,7 +826,7 @@ theorem phase_return (h𝒲 : 𝒲.SingleSubstrate) :
   have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
   have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
   obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
-  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
+  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by rw [P.first_cayley h𝒲 hz0.le, cayley_eq hz0.le, ← h2]; exact h1
   have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
   have hd : 0 < 1 + (1 + inner ℝ w w) * P.z := by positivity
   have hf1 : P.first ≤ 1 := by
