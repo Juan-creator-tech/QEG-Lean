@@ -1,6 +1,7 @@
 module
 
 public import QEG.Unification.Chain.PhaseSeed
+public import QEG.PaperIII.ClosureAssembly
 
 /-!
 # The load of the phase loop over one history interval (Paper III, supplement, the finite-history load)
@@ -345,11 +346,14 @@ theorem quarter_x {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {g : ℝ} (L : P
     field_simp at e
     nlinarith [mul_pos hs2 hs3]
 
-/-- **The response of the quarter turn is `π/2`**, from the postulate. -/
+/-- **The response of the quarter turn is `π/2`**, from the postulate: the interval is the quarter turn
+(`quarter_x`), and its Jacobi factor `x/sin x` at `π/2` is `π/2` (Paper III, Theorem 8.7,
+`QEG.PaperIII.quarter_orbit_jacobi`). -/
 theorem quarter_response {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {g : ℝ} (L : PhaseLoop 𝒲 g) :
     L.quarter.response = π / 2 := by
   unfold QuarterTurn.response
-  rw [quarter_x h𝒲 L, L.quarter.responseAt_eq (by rw [sin_pi_div_two]; norm_num), sin_pi_div_two, div_one]
+  rw [quarter_x h𝒲 L, L.quarter.responseAt_eq (by rw [sin_pi_div_two]; norm_num)]
+  exact QEG.PaperIII.quarter_orbit_jacobi.1
 
 /-- **The trace of the loop**, from the postulate: with the coefficient `g` of the line and the response of the quarter turn in each direction it is `π g`. -/
 theorem loop_trace {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {g : ℝ} (L : PhaseLoop 𝒲 g) :

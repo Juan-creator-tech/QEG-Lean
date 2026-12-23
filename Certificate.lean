@@ -4347,3 +4347,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.phase_displacement_nonvacuous
 #print axioms QEG.Unification.Chain.handoff_placement
 #print axioms QEG.Unification.Chain.newton_handoff
+#print axioms QEG.Unification.Chain.record_quarter_turn
+#print axioms QEG.Unification.Chain.exchange_unit_fields
+#print axioms QEG.Unification.Chain.exchange_unit_matrices

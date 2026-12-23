@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.Chain.StaticConstants
 public import QEG.PaperIII.MetricContact
+public import QEG.PaperIII.GravityExchange
 
 /-!
 # The second metric contact `𝒟_G` (Paper III, Theorem 10.37 and 10.42)
@@ -139,6 +140,20 @@ theorem record_return {n : Fin 3 → ℝ} {S : Matrix (Fin 3) (Fin 3) ℝ} (hS :
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
   rw [h6, h5]
   simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (2 * S i j)).const_add ((trP n * trP n) i j)
+
+/-- **The record of the returned datum is the first variation of its quarter turn** (Paper III, Lemma 10.34, Record;
+`QEG.PaperIII.quarter_turn_variation`, `QEG.PaperIII.record_gram`): on the transverse plane, for the TT strain
+`S = [[a, b], [b, −a]]`, `δI_γ = (tr S)ε − 2Sε` has the Hilbert–Schmidt Gram `4‖S‖²`, the Gram of `L_P S = 2S`
+(`record_return`), and it vanishes on the transverse trace. -/
+theorem record_quarter_turn (a b : ℝ) :
+    (0 : ℝ) • !![(0 : ℝ), 1; -1, 0] - 2 • (!![a, b; b, -a] * !![(0 : ℝ), 1; -1, 0]) =
+        !![2 * b, -a - a; -a - a, -(2 * b)] ∧
+      (2 * b) ^ 2 + (-a - a) ^ 2 + (-a - a) ^ 2 + (-(2 * b)) ^ 2 = 4 * (a ^ 2 + b ^ 2 + b ^ 2 + (-a) ^ 2) ∧
+      (2 * a) ^ 2 + (2 * b) ^ 2 + (2 * b) ^ 2 + (2 * -a) ^ 2 = 4 * (a ^ 2 + b ^ 2 + b ^ 2 + (-a) ^ 2) := by
+  have h := (QEG.PaperIII.quarter_turn_variation a b (-a)).2.2.2
+  rw [show a + -a = 0 by ring] at h
+  obtain ⟨g1, g2, -⟩ := QEG.PaperIII.record_gram a b 0 0 0
+  exact ⟨h, g1, g2⟩
 
 /-- the quarter turn about `n`: with it the phase group rotates the returned datum -/
 def crossM (n : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![0, -n 2, n 1; n 2, 0, -n 0; -n 1, n 0, 0]

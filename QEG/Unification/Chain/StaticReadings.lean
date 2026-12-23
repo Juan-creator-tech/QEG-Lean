@@ -4,6 +4,7 @@ public import QEG.Unification.Chain.StaticConstants
 public import QEG.Unification.Chain.ReturnCircle
 public import QEG.PaperIII.TraceShear
 public import QEG.Gravity.AlphaStructure
+public import QEG.PaperIII.ExchangeGram
 
 /-!
 # The unit fields of the two static blocks (Paper III, Lemmas «The unit phase is the unit shear angle» and «The unit
@@ -551,5 +552,36 @@ theorem phase_displacement_nonvacuous {𝒲 : World} (I : Incidence 𝒲) :
     fin_cases k <;> simp <;> cases c 1 <;> field_simp <;> norm_num
   · simp [trace_vecMulVec]
   · simp only [planeJ, transpose_vecMulVec]
+
+
+/-! ### the unit fields and the exchange Gram of Paper III -/
+
+/-- **The two unit fields on the exchange form** (Paper III, `exchange_quadratic_form`, `unit_shear`, `unit_volume`,
+`modal_reciprocity`): every strain with the normalizations of `unit_phase_shear_plane` has the exchange value `1/15`,
+the unit energy field `I/3` has `1/9`, and their quotient is `3/5`. -/
+theorem exchange_unit_fields {S : Matrix (Fin 3) (Fin 3) ℝ} (hS : Sᵀ = S) (h0 : trace S = 0)
+    (h2 : trace (S * S) = 1 / 2) :
+    (S.trace ^ 2 + 2 * ∑ a, ∑ b, S a b ^ 2) / 15 = 1 / 15 ∧
+      (((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)).trace ^ 2 +
+        2 * ∑ a, ∑ b, ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) a b ^ 2) / 15 = 1 / 9 ∧
+      ((1 : ℝ) / 15) / (1 / 9) = 3 / 5 := by
+  have hsq : ∑ a, ∑ b, S a b ^ 2 = trace (S * S) := by
+    simp only [trace, diag, Matrix.mul_apply]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    have : S b a = S a b := by rw [← transpose_apply S a b, hS]
+    rw [sq, this]
+  refine ⟨by rw [hsq, h0, h2]; norm_num, ?_, QEG.PaperIII.shape_moment⟩
+  have e : (1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) = !![1 / 3, 0, 0; 0, 1 / 3, 0; 0, 0, 1 / 3] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  rw [e]; exact QEG.PaperIII.unit_volume.2
+
+/-- the unit fields of Paper III's exchange Gram are the derived ones: the shear `½(e₁e₂ᵀ + e₂e₁ᵀ)` is the strain of the
+phase displacement of `phase_displacement_nonvacuous`, and `I/3` is `unit_energy_volume` -/
+theorem exchange_unit_matrices :
+    (1 / 2 : ℝ) • (vecMulVec (Pi.single 0 1) (Pi.single 1 1) + (vecMulVec (Pi.single 0 1) (Pi.single 1 1))ᵀ) =
+        (!![0, 1 / 2, 0; 1 / 2, 0, 0; 0, 0, 0] : Matrix (Fin 3) (Fin 3) ℝ) ∧
+      (1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) = !![1 / 3, 0, 0; 0, 1 / 3, 0; 0, 0, 1 / 3] := by
+  constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [vecMulVec_apply]
 
 end QEG.Unification.Chain
