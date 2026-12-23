@@ -1,6 +1,7 @@
 module
 
 public import QEG.Unification.Chain.PhaseFast
+public import QEG.Unification.Chain.StaticField
 public import QEG.Unification.StaticClosure
 
 /-!
@@ -11,7 +12,8 @@ public import QEG.Unification.StaticClosure
 * `static_modulus`: a homogeneous strain `S` of the cell is recorded by its null data `n ↦ ⟨n, S n⟩`, one for each direction; no recorded datum distinguishes the directions, so its energy is
   `κ C(S)`, with one modulus `κ` for every strain.
 * `static_product`: with Newton's law read on the unit volume change as a force and Coulomb's law on the unit shear as a flux, `K_e = κ/15`, `𝒢 = 9/κ`, `𝒢 K_e = 3/5`.
-* `em_identification`: the stiffness of the phase in the joint action is the Schur reduction of the block of the phase line; the undressed entries fix the scale between its chart and that of the return.
+* `em_identification`: the static field of the joint action for a source of the phase line and the field of all the passes of the line are one response (from the postulate), so the constant of the action is the return;
+  `response_iff` states what that reading contains; `unit_source`: the unit source of the line is the `ħ` of the central character of Paper I.
 * `alpha_value`: the inverse of the phase constant of the joint action is in `[137.035998, 137.036]`.
 -/
 
@@ -19,7 +21,7 @@ public import QEG.Unification.StaticClosure
 
 namespace QEG.Unification.Chain
 
-open MeasureTheory Matrix QEG.PaperI
+open MeasureTheory Matrix QEG.PaperI QEG.PaperII
 
 /-- **The homogeneous cell of the world `𝒲`**: the weight of the null record in each direction. -/
 structure StaticCell (𝒲 : World) where
@@ -89,60 +91,81 @@ theorem static_product {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : Static
   · obtain ⟨-, -, -, -, b1, b2, -⟩ := static_readings_closure hκ.ne' Ssh Svol hsh hvol Ke KE h1' h2' hKE0 B hB 𝒢 Kc h.1 h.2
     exact ⟨b2, b1⟩
 
-/-- **The Maxwell chart of the phase line** (Paper III, dressed electromagnetic identification): the quadratic block of the phase line in the coordinates of the connection, for the stiffness `Z` of the
-joint action and the unit of action `ħ`. -/
-structure MaxwellChart (𝒲 : World) (A : PhaseCarrier 𝒲) (Z ħ : ℝ) where
-  /-- the complement of the phase line, and the block -/
-  V : Type
-  Q : ℝ → V → ℝ
-  /-- the stiffness of the joint action is that of the block with the complement eliminated -/
-  reduced : ∀ a, IsLeast (Set.range (Q a)) (4 * Real.pi * Z / ħ * a ^ 2)
-  /-- the chart of the return describes the same block: the phase line up to a scale, the complement up to a bijection -/
-  s : ℝ
-  toRet : ℝ → V ≃ RetSp
-  chart : ∀ a q, Q a q = A.block (s * a) (toRet a q)
-  /-- the stiffness without the return, in the same two charts -/
-  Z₀ : ℝ
-  chart₀ : ∀ a, 4 * Real.pi * Z₀ / ħ * a ^ 2 = 1 / A.z * (s * a) ^ 2
-  /-- the one-pass element of the line is one number, read in either chart -/
-  onePass : (factorWorld 𝒲.B fun b : Bool => if b then 4 * Real.pi * Z₀ / ħ else 1 / A.z).Part 𝒲
+/-- **The response of the phase line to its unit source, at each distance**: `true` is the static field of the joint action, `false` the field of all the passes of the line. One line and one source: no recorded datum
+distinguishes the two. -/
+def responseWorld (Bearer : Type) {ι : Type} (act pass : ι → ℝ) : World where
+  B := Bearer
+  ι := ι
+  X _ := Bool
+  D _ := Unit
+  desc _ _ := ()
+  O i b := if b then act i else pass i
 
-/-- **The stiffness of the joint action is the return** (Paper III, `α_ph = α_ret`): the undressed entries fix the scale of the chart, `s² = 1`, and the Schur reduction is the same in both charts. -/
-theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {Z ħ : ℝ} (C : MaxwellChart 𝒲 A Z ħ) : 4 * Real.pi * Z / ħ = 1 / A.returned := by
-  have h0 : 4 * Real.pi * C.Z₀ / ħ = 1 / A.z := by simpa using one_factor (C.onePass.single h𝒲) true false
-  have hz : 1 / A.z ≠ 0 := (one_div_pos.2 (A.z_bounds h𝒲).1).ne'
-  have hs : C.s ^ 2 = 1 := by
-    have h1 := C.chart₀ 1
-    rw [h0] at h1
-    exact mul_left_cancel₀ hz (by linear_combination -h1)
-  have h2 := A.block_least h𝒲 (C.s * 1)
-  have h3 : Set.range (C.Q 1) = Set.range (A.block (C.s * 1)) := by
-    rw [show C.Q 1 = A.block (C.s * 1) ∘ C.toRet 1 from funext fun q => C.chart 1 q, Set.range_comp, (C.toRet 1).surjective.range_eq, Set.image_univ]
-  have h4 := C.reduced 1
-  rw [h3] at h4
-  have h5 := h4.unique h2
-  rw [mul_one, one_pow, mul_one, hs, mul_one] at h5
-  exact h5
+/-- **The response of the phase line to the source `q`** in the world `𝒲`: a static connection, stationary for the joint action `𝓛` on `s η` with a charge at rest of total `q`, and its reading (Paper III, dressed
+electromagnetic identification: the static response of the joint action to a unit character source and the return are the complete static response of the one phase line). -/
+structure LineResponse (𝒲 : World) (A : PhaseCarrier 𝒲) {N : ℕ} (𝓛 : JPt N → ℝ) (s q : ℝ) where
+  /-- the potential, as a function of the square of the distance, and the density of the charge -/
+  Ψ : ℝ → ℝ
+  σ : ℝ → ℝ
+  r₀ : ℝ
+  smooth : ContDiff ℝ 2 Ψ
+  cont : Continuous σ
+  pos : 0 < r₀
+  outside : ∀ r, r₀ ≤ r → σ (r ^ 2) = 0
+  total : ∫ r in (0 : ℝ)..r₀, 4 * Real.pi * r ^ 2 * σ (r ^ 2) = 1
+  decay : Filter.Tendsto Ψ Filter.atTop (nhds 0)
+  stationary : ∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) → (∀ ν, HasCompactSupport (φ ν)) → deriv (phaseVar 𝓛 (fun _ => s • eta) (staticJ q σ) (staticA Ψ) φ) 0 = 0
+  one : (responseWorld 𝒲.B (ι := {r : ℝ // r₀ ≤ r}) (fun r => Ψ (r.1 ^ 2)) fun r => A.field r.1).Part 𝒲
 
-/-- **What the Maxwell chart assumes.** When the one-pass element is read in `𝒲`, a Maxwell chart for the stiffness `Z` and the unit `ħ` exists exactly when `4πZ/ħ` is the inverse of the return. The chart is therefore a
-premise as strong as the identification: `em_identification` gives it the form of the argument of Paper III and does not derive it from the joint action. -/
-theorem chart_iff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {Z ħ : ℝ} (hħ : ħ ≠ 0) (P : (factorWorld 𝒲.B fun b : Bool => if b then 1 / A.z else 1 / A.z).Part 𝒲) :
-    Nonempty (MaxwellChart 𝒲 A Z ħ) ↔ 4 * Real.pi * Z / ħ = 1 / A.returned := by
-  refine ⟨fun ⟨C⟩ => em_identification h𝒲 C, fun h => ?_⟩
-  have hz := (A.z_bounds h𝒲).1
-  have h2 : 4 * Real.pi * (ħ / (4 * Real.pi * A.z)) / ħ = 1 / A.z := by have := Real.pi_pos; field_simp
-  exact ⟨{ V := RetSp, Q := A.block, reduced := fun a => by rw [h]; exact A.block_least h𝒲 a, s := 1, toRet := fun _ => Equiv.refl _, chart := fun a q => by rw [one_mul]; rfl
-           Z₀ := ħ / (4 * Real.pi * A.z), chart₀ := fun a => by rw [h2, one_mul], onePass := by rw [h2]; exact P }⟩
+/-- **The constant of the joint action is the return** (Paper III, `α_ph = α_ret`): the static field of the action is `q/(4πZ) · 1/r` (`static_response`), that of the passes `α_ret/r`, and the postulate gives one response. -/
+theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ q : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0) (C : LineResponse 𝒲 A 𝓛 s q) :
+    alphaPh z q = A.returned := by
+  have h1 := static_response h hs hz C.smooth C.cont q C.pos C.outside C.total C.decay C.stationary C.r₀ le_rfl
+  have h2 : C.Ψ (C.r₀ ^ 2) = A.field C.r₀ := by simpa [responseWorld] using World.no_uncaused_difference (C.one.single h𝒲) ⟨C.r₀, le_rfl⟩ (x := true) (y := false) rfl
+  rw [h1, A.field_eq C.pos, static_alpha] at h2
+  exact (div_left_inj₀ C.pos.ne').1 h2
 
-/-- **The value of `α`** of the joint action: with the stiffness `Z = −4z` in the Maxwell chart of the phase line. -/
-theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z ħ : ℝ} (C : MaxwellChart 𝒲 A (-4 * z) ħ) :
+/-- **What the reading states.** For the static fields of the joint action, the reading satisfies the postulate exactly when the constant of the action is the return. The hypotheses on the joint action alone leave its two
+constants free, so no conclusion about the value of `α` can be drawn from them without a reading of this kind. -/
+theorem response_iff {B : Type} (hB : ∃ b : B, ∀ a, a = b) {𝒲 : World} (A : PhaseCarrier 𝒲) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ q r₀ : ℝ} {Ψ σ : ℝ → ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0)
+    (hΨ : ContDiff ℝ 2 Ψ) (hσ : Continuous σ) (h0 : 0 < r₀) (hout : ∀ r, r₀ ≤ r → σ (r ^ 2) = 0) (htot : ∫ r in (0 : ℝ)..r₀, 4 * Real.pi * r ^ 2 * σ (r ^ 2) = 1) (hdec : Filter.Tendsto Ψ Filter.atTop (nhds 0))
+    (hst : ∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) → (∀ ν, HasCompactSupport (φ ν)) → deriv (phaseVar 𝓛 (fun _ => s • eta) (staticJ q σ) (staticA Ψ) φ) 0 = 0) :
+    (responseWorld B (ι := {r : ℝ // r₀ ≤ r}) (fun r => Ψ (r.1 ^ 2)) fun r => A.field r.1).SingleSubstrate ↔ alphaPh z q = A.returned := by
+  have h1 := static_response h hs hz hΨ hσ q h0 hout htot hdec hst
+  constructor
+  · intro hW
+    have h2 : Ψ (r₀ ^ 2) = A.field r₀ := by simpa [responseWorld] using World.no_uncaused_difference hW ⟨r₀, le_rfl⟩ (x := true) (y := false) rfl
+    rw [h1 r₀ le_rfl, A.field_eq h0, static_alpha] at h2
+    exact (div_left_inj₀ h0.ne').1 h2
+  · intro he
+    have h2 : ∀ r : {r : ℝ // r₀ ≤ r}, Ψ (r.1 ^ 2) = A.field r.1 := fun r => by rw [h1 r.1 r.2, A.field_eq (h0.trans_le r.2), static_alpha, he]
+    refine World.singleSubstrate_iff.2 ⟨hB, fun (i : {r : ℝ // r₀ ≤ r}) (x y : Bool) _ => ?_⟩
+    show (if x then Ψ (i.1 ^ 2) else A.field i.1) = if y then Ψ (i.1 ^ 2) else A.field i.1
+    rw [h2]; cases x <;> cases y <;> rfl
+
+/-- **The value of `α`** of the joint action, from the postulate. -/
+theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ ħ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0) (C : LineResponse 𝒲 A 𝓛 s ħ) :
     1 / alphaPh z ħ = 1 / A.z - 1 + 2 * A.z / (1 + A.z * (1 + 86 / 9 * bubbleR (4 * Real.pi ^ 2 * (1 - Real.exp (-A.z))))) ∧ A.z = 1 / (16 * Real.pi) * Real.sqrt (5 / (12 * Real.pi)) ∧
       137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
-  have h : 1 / alphaPh z ħ = 1 / A.returned := by
-    rw [← em_identification h𝒲 C]; unfold alphaPh
-    rw [one_div_div]
-    rw [div_neg, ← neg_div]; congr 1; ring
-  exact ⟨h.trans (A.phase_return h𝒲), A.z_eq h𝒲, by rw [h]; exact (A.return_window h𝒲).1, by rw [h]; exact (A.return_window h𝒲).2.1⟩
+  rw [em_identification h𝒲 h hs hz C]
+  exact ⟨A.phase_return h𝒲, A.z_eq h𝒲, (A.return_window h𝒲).1, (A.return_window h𝒲).2.1⟩
+
+/-- **The unit source.** A source `q` whose action turns the phase of the line by the unit character, `χ(qθ) = e^{iθ}`, is the quantum of action of the central character `χ(A) = e^{iA/ħ}`. -/
+theorem unit_source {χ : ℝ → ℂ} {ħ q : ℝ} (h0 : ħ ≠ 0) (hχ : ∀ A, χ A = Complex.exp (Complex.I * (A / ħ : ℝ))) (hq : ∀ t : ℝ, χ (q * t) = Complex.exp (Complex.I * t)) : q = ħ := by
+  by_contra hne
+  have hd : q / ħ - 1 ≠ 0 := fun h => hne (by rw [sub_eq_zero, div_eq_one_iff_eq h0] at h; exact h)
+  have h1 := hq (Real.pi / (q / ħ - 1))
+  rw [hχ] at h1
+  have h2 : Complex.exp (Complex.I * ((q * (Real.pi / (q / ħ - 1)) / ħ : ℝ) : ℂ)) = Complex.exp (Complex.I * ((Real.pi / (q / ħ - 1) : ℝ) : ℂ)) * Complex.exp (Real.pi * Complex.I) := by
+    rw [← Complex.exp_add]; congr 1
+    have : q * (Real.pi / (q / ħ - 1)) / ħ = Real.pi / (q / ħ - 1) + Real.pi := by
+      have h3 : q * (Real.pi / (q / ħ - 1)) / ħ = q / ħ * (Real.pi / (q / ħ - 1)) := by ring
+      have h4 : (q / ħ - 1) * (Real.pi / (q / ħ - 1)) = Real.pi := mul_div_cancel₀ _ hd
+      rw [h3]; linear_combination h4
+    rw [this]; push_cast; ring
+  rw [h2, Complex.exp_pi_mul_I, mul_neg, mul_one] at h1
+  have h5 := Complex.exp_ne_zero (Complex.I * ((Real.pi / (q / ħ - 1) : ℝ) : ℂ))
+  exact h5 (by linear_combination (-(1 / 2 : ℂ)) * h1)
 
 /-- the return of the phase line is the number `QEG.Principle.alphaQEG` of Papers III–V -/
 theorem returned_eq {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCarrier 𝒲) : P.returned = QEG.Principle.alphaQEG := by

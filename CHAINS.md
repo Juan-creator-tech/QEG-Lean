@@ -495,10 +495,11 @@ The propagating block (23/12/2026). `OneChain.poleRead` and `OneChain.histRead` 
 * `OnePostulate` (Paper I) → `JointDensity` → `GradeTwo`, `Invariants` → `JointForm` → `JointAction`, `CarrierHessian`, `Curvature` → `Selection` →
   `Signature` → `EinsteinMaxwell` → `FieldEquations` → `Palatini`, `HilbertVariation` → `Einstein` → `Constants`;
 * `OnePostulate` → `ReturnCircle`, `PhaseOrigin`;
-* `Signature` → `NullFrame` → `Radiative` → `SourceQuantum`;
+* `Signature` → `NullFrame` → `Radiative` → `CarrierFlux` (the symplectic form of the carrier, from its symbol) → `SourceQuantum`;
 * `Selection` (with `Order`) → `SymbolLine` → `Modulus` → `Calibration`: the common sign of `G_N` and `α`, and `z ≠ 0`;
 * `OnePostulate` → `PhaseSeed` → `PhaseHistory` → `PhaseFast` → `StaticConstants`: the value of `α` and `𝒢 K_e = 3/5` (Paper III). This branch does not use the joint
-  action; the two meet in `em_identification`, through the Maxwell chart of the phase line;
+  action; `FieldEquations` → `StaticField` gives the static field of the action, and the two meet in `em_identification`, as one response of one line;
+* `StaticConstants` → `MetricHandoff`: the metric contact `𝒟_G` and the static constants in the units of the joint action;
 * `Example`: the hypotheses can be fulfilled together, over one world.
 
 The premises that are not the postulate are listed in `CORRESPONDENCE.md`, section «Gravity–electromagnetism paper: one chain from

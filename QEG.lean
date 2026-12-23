@@ -573,7 +573,10 @@ public import QEG.Unification.Chain.Calibration
 public import QEG.Unification.Chain.PhaseSeed
 public import QEG.Unification.Chain.PhaseHistory
 public import QEG.Unification.Chain.PhaseFast
+public import QEG.Unification.Chain.StaticField
 public import QEG.Unification.Chain.StaticConstants
+public import QEG.Unification.Chain.MetricHandoff
+public import QEG.Unification.Chain.StaticExample
 public import QEG.Unification.Chain.PhaseExample
 public import QEG.Unification.Chain.GradeTwo
 public import QEG.Unification.Chain.Invariants
@@ -589,12 +592,14 @@ public import QEG.Unification.Chain.PhaseOrigin
 public import QEG.Unification.Chain.ReturnCircle
 public import QEG.Unification.Chain.NullFrame
 public import QEG.Unification.Chain.Radiative
+public import QEG.Unification.Chain.CarrierFlux
 public import QEG.Unification.Chain.Palatini
 public import QEG.Unification.Chain.HilbertVariation
 public import QEG.Unification.Chain.Einstein
 public import QEG.Unification.Chain.Constants
 public import QEG.Unification.Chain.SourceQuantum
 public import QEG.Unification.Chain.Master
+public import QEG.Unification.Chain.QuantumExample
 public import QEG.Unification.Chain.ExampleDensity
 public import QEG.Unification.Chain.ExampleMetric
 public import QEG.Unification.Chain.Example

@@ -1,6 +1,6 @@
 module
 
-public import QEG.Unification.Chain.Radiative
+public import QEG.Unification.Chain.CarrierFlux
 public import QEG.Unification.Chain.Einstein
 public import QEG.Unification.Chain.ReturnCircle
 public import QEG.PaperI.OnePostulate
@@ -9,13 +9,12 @@ public import QEG.Unification.SectorSource
 /-!
 # One source, one symplectic form, one quantum (Theorem 6.1)
 
-**Starting points**: `total_variation` and `phase_source` (`Einstein`, `FieldEquations`), `radiative_content` (`Radiative`), and the postulate, in the
-forms `World.no_uncaused_difference`, `World.bearer_unique` and `symmetry_all` of Paper I.
+**Starting points**: `total_variation` and `phase_source` (`Einstein`, `FieldEquations`), `carrier_form` (`CarrierFlux`), and the postulate, in the
+forms `World.bearer_unique` and `internal_return_of_world` of Paper I.
 
 * `one_coupling` (i): along `G + ε κ_g h` every populated sector enters with the same coefficient `κ_g`, and the total source is the sum.
-* `form_split` (iv): a bilinear form of the carrier, read in the world at the configurations of one momentum, is invariant under the rotations about the
-  ray and does not see the relabellings and the changes of phase origin; hence it pairs no strain with a phase polarization, and each sector carries its
-  restriction.
+* `carrier_quantum` (iv): the symplectic form of the carrier is that of its joint symbol (`carrier_form`, `carrierOmega` in `CarrierFlux`); its representation, read in the world, has one `ħ ≠ 0` for every momentum and
+  for the two sectors, and the operators of the two sectors commute.
 * `one_quantum` (iv): there is one `ħ ≠ 0` for the representations of all the bearers, and the restriction to any sector has the same one.
 -/
 
@@ -65,83 +64,6 @@ theorem one_coupling (hS : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) {G h : X →
 
 end coupling
 
-/-! ### (iv) one symplectic form -/
-
-/-- **A bilinear form of the carrier read up to relabellings and changes of phase origin.** -/
-def classWorld (Bearer : Type) (k : Fin 4 → ℝ) (ω : LinearMap.BilinForm ℝ (Conf (Fin 4))) : World where
-  B := Bearer
-  ι := Conf (Fin 4) × Bool
-  X _ := Conf (Fin 4)
-  D _ := Conf (Fin 4) ⧸ Origins k
-  desc _ := Submodule.Quotient.mk
-  O i x := if i.2 then ω x i.1 else ω i.1 x
-
-/-- **The form of the carrier at one momentum**: its two readings, by the automorphisms of the recorded data `(G⁻¹, k)` and by the classes of configurations. -/
-structure CarrierForm (𝒲 : World) (M : M4) (k : Fin 4 → ℝ) where
-  ω : LinearMap.BilinForm ℝ (Conf (Fin 4))
-  frames : (symmetryWorld 𝒲.B (fun L : M4 => (L * M * Lᵀ, Lᵀ *ᵥ k)) fun L => ∀ x y, ω (act L x) (act L y) = ω x y).Part 𝒲
-  classes : (classWorld 𝒲.B k ω).Part 𝒲
-
-namespace CarrierForm
-variable {𝒲 : World} {M : M4} {k : Fin 4 → ℝ}
-
-theorem act_one (x : Conf (Fin 4)) : act 1 x = x := by
-  refine Prod.ext (Subtype.ext ?_) ?_
-  · show (1 : M4)ᵀ * x.1.1 * 1 = x.1.1; simp
-  · show (1 : M4)ᵀ *ᵥ x.2 = x.2; simp
-
-/-- it is invariant under the frames that preserve the metric and the momentum -/
-theorem invariant (F : CarrierForm 𝒲 M k) (h𝒲 : 𝒲.SingleSubstrate) (L : M4) (h1 : L * M * Lᵀ = M) (h2 : Lᵀ *ᵥ k = k) (x y : Conf (Fin 4)) :
-    F.ω (act L x) (act L y) = F.ω x y :=
-  symmetry_all (F.frames.single h𝒲) (e := (1 : M4)) (fun x y => by rw [act_one, act_one]) L (by simp [h1, h2]) x y
-
-/-- it does not see the relabellings and the changes of phase origin -/
-theorem origin_left (F : CarrierForm 𝒲 M k) (h𝒲 : 𝒲.SingleSubstrate) {x x' : Conf (Fin 4)} (h : x - x' ∈ Origins k) (y : Conf (Fin 4)) : F.ω x y = F.ω x' y :=
-  World.no_uncaused_difference (F.classes.single h𝒲) (y, true) (x := x) (y := x') ((Submodule.Quotient.eq _).2 h)
-
-theorem origin_right (F : CarrierForm 𝒲 M k) (h𝒲 : 𝒲.SingleSubstrate) {x x' : Conf (Fin 4)} (h : x - x' ∈ Origins k) (y : Conf (Fin 4)) : F.ω y x = F.ω y x' :=
-  World.no_uncaused_difference (F.classes.single h𝒲) (y, false) (x := x) (y := x') ((Submodule.Quotient.eq _).2 h)
-
-end CarrierForm
-
-theorem rotS_pi (s : sym0) : rotS Real.pi s = s := by
-  rw [rotation_double]; exact circ2_period s
-
-theorem rotV_pi (v : Fin 2 → ℝ) : rotV Real.pi v = -v := by
-  funext a; fin_cases a <;> simp [rotV, rotM, Fin.sum_univ_two]
-
-/-- **The form of the carrier splits into its restrictions to the two sectors** (Theorem 6.1 (iv)). `K`, `T`, `L` are the radiative kernel, its transverse
-part and the rotations about the ray of `radiative_content`. -/
-theorem form_split {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {M : M4} {k : Fin 4 → ℝ} (F : CarrierForm 𝒲 M k)
-    {K : Submodule ℝ (Conf (Fin 4))} {T : K →ₗ[ℝ] sym0 × (Fin 2 → ℝ)} {L : ℝ → M4} (hL : ∀ θ, ∀ x ∈ K, act (L θ) x ∈ K)
-    (hT0 : ∀ x : K, T x = 0 ↔ x.1 ∈ Origins k) (hdata : ∀ θ, L θ * M * (L θ)ᵀ = M ∧ (L θ)ᵀ *ᵥ k = k)
-    (hrot : ∀ (θ : ℝ) (x : K), T ⟨act (L θ) x.1, hL θ x.1 x.2⟩ = (rotS θ (T x).1, rotV θ (T x).2)) :
-    (∀ x y : K, (T x).2 = 0 → (T y).1 = 0 → F.ω x.1 y.1 = 0 ∧ F.ω y.1 x.1 = 0) ∧
-      ∀ x₂ x₁ y₂ y₁ : K, (T x₂).2 = 0 → (T x₁).1 = 0 → (T y₂).2 = 0 → (T y₁).1 = 0 →
-        F.ω (x₂.1 + x₁.1) (y₂.1 + y₁.1) = F.ω x₂.1 y₂.1 + F.ω x₁.1 y₁.1 := by
-  have key : ∀ x y : K, (T x).2 = 0 → (T y).1 = 0 → F.ω x.1 y.1 = 0 ∧ F.ω y.1 x.1 = 0 := by
-    intro x y hx hy
-    have e1 : act (L Real.pi) x.1 - x.1 ∈ Origins k := by
-      refine (hT0 (⟨act (L Real.pi) x.1, hL _ _ x.2⟩ - x)).1 ?_
-      rw [map_sub, hrot, rotS_pi, hx, map_zero, ← hx, sub_self]
-    have e2 : act (L Real.pi) y.1 - (-y.1) ∈ Origins k := by
-      refine (hT0 (⟨act (L Real.pi) y.1, hL _ _ y.2⟩ - (-y))).1 ?_
-      rw [map_sub, map_neg, hrot, hy, map_zero, rotV_pi]
-      refine Prod.ext ?_ ?_
-      · show (0 : sym0) - (-(T y).1) = 0; rw [hy]; simp
-      · show -(T y).2 - (-(T y).2) = 0; simp
-    obtain ⟨d1, d2⟩ := hdata Real.pi
-    constructor
-    · have h1 := F.invariant h𝒲 _ d1 d2 x.1 y.1
-      rw [F.origin_left h𝒲 e1, F.origin_right h𝒲 e2, map_neg] at h1
-      linarith
-    · have h1 := F.invariant h𝒲 _ d1 d2 y.1 x.1
-      rw [F.origin_left h𝒲 e2, F.origin_right h𝒲 e1, map_neg, LinearMap.neg_apply] at h1
-      linarith
-  refine ⟨key, fun x₂ x₁ y₂ y₁ h1 h2 h3 h4 => ?_⟩
-  simp only [map_add, LinearMap.add_apply]
-  rw [(key x₂ y₁ h1 h4).1, (key y₂ x₁ h3 h2).2]; ring
-
 /-! ### (iv) one quantum -/
 
 /-- **One quantum of action** (Theorem 6.1 (iv)). Each bearer of the world has a representation of the increments with its central character; Paper I gives
@@ -154,5 +76,25 @@ theorem one_quantum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {Z H : Type} [
   obtain rfl : bG = bA := World.bearer_unique h𝒲 _ _
   obtain ⟨ħ, h0, h1⟩ := internal_return_of_world h𝒲 hRC (ρ bG) (hanti bG) (hΩ bG) (hχ bG) (P bG)
   exact ⟨rfl, ħ, h0, h1, h1, fun V _ ι A => by rw [map_zero, (ρ bG).central, h1]⟩
+
+/-- **The quantum of the carrier** (Theorem 6.1 (iv)). The increments are the waves of the carrier at a finite family of null momenta, with the symplectic form of its joint symbol; the weights `w i = k_i·m`, `c₂`, `c₁` are those of
+`carrier_form`. A representation of them, read in the world, has one `ħ ≠ 0`: the same for every momentum and for the strain and the phase, whose operators commute with each other. -/
+theorem carrier_quantum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (hRC : PaperI.Cited.RealCharacters) {κ : Type} [Fintype κ] [Nonempty κ] {w c₂ c₁ : κ → ℝ} (hw : ∀ i, w i ≠ 0) (h₂ : ∀ i, c₂ i ≠ 0)
+    (h₁ : ∀ i, c₁ i ≠ 0) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (ρ : Heisenberg.Rep (carrierOmega w c₂ c₁) H) (hχ : Continuous ρ.χ) (P : (Heisenberg.formWorld 𝒲.B ρ).Part 𝒲) :
+    ∃ ħ : ℝ, ħ ≠ 0 ∧ (∀ A, ρ.χ A = Complex.exp (Complex.I * (A / ħ : ℝ))) ∧
+      (∀ x y, ρ.π x 0 * ρ.π y 0 = Complex.exp (Complex.I * (carrierOmega w c₂ c₁ x y / ħ : ℝ)) • (ρ.π y 0 * ρ.π x 0)) ∧
+      ∀ x y : Waves κ, (∀ i, (x i).1.2 = 0 ∧ (x i).2.2 = 0) → (∀ i, (y i).1.1 = 0 ∧ (y i).2.1 = 0) → ρ.π x 0 * ρ.π y 0 = ρ.π y 0 * ρ.π x 0 := by
+  classical
+  have hne : ∃ x y, carrierOmega w c₂ c₁ x y ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨i⟩ := ‹Nonempty κ›
+    have h := carrierOmega_nondeg hw h₂ h₁ (Pi.single i ((0, fun _ => 1), 0)) fun y => hcon _ y
+    have h2 := congrFun (congrArg (fun v : Waves κ => (v i).1.2) h) 0
+    simp at h2
+  obtain ⟨ħ, h0, h3⟩ := internal_return_of_world h𝒲 hRC ρ (carrierOmega_anti w c₂ c₁) hne hχ P
+  have hc : ∀ x y, ρ.π x 0 * ρ.π y 0 = Complex.exp (Complex.I * (carrierOmega w c₂ c₁ x y / ħ : ℝ)) • (ρ.π y 0 * ρ.π x 0) := fun x y => by rw [ρ.commutation (carrierOmega_anti w c₂ c₁), h3]
+  refine ⟨ħ, h0, h3, hc, fun x y hx hy => ?_⟩
+  rw [hc, carrierOmega_sectors w c₂ c₁ hx hy]; simp
 
 end QEG.Unification.Chain

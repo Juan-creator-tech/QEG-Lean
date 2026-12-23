@@ -3,6 +3,8 @@ module
 public import QEG.Unification.Chain.ExampleMetric
 public import QEG.Unification.Chain.Master
 public import QEG.Unification.Chain.PhaseExample
+public import QEG.Unification.Chain.StaticExample
+public import QEG.Unification.Chain.QuantumExample
 public import QEG.PaperI.OnePostulateWitness
 
 /-!
@@ -10,7 +12,8 @@ public import QEG.PaperI.OnePostulateWitness
 
 `World.join`: the world with the readings of two worlds on one bearer. `OneChain.join`: a chain of Paper I in `W` is a chain in the joined world.
 `example_exists`: with the cited theorems there is one world that satisfies the postulate, a chain of Paper I over it, a phase carrier, a homogeneous cell and, for every numbering of the coordinates, a joint
-response of its carrier with its two static blocks; and, for one `ħ > 0`, a Maxwell chart of the phase line. The theorem is not vacuous.
+response of its carrier with its two static blocks; the response of the phase line to a source `ħ > 0`, the representations of the waves of the carrier with that same `ħ`, and the readings of the phase origins. The
+theorems are not vacuous.
 -/
 
 @[expose] public section
@@ -18,14 +21,6 @@ response of its carrier with its two static blocks; and, for one `ħ > 0`, a Max
 namespace QEG.PaperI
 
 open QEG.TT QEG.PaperI.Symbol QEG.PaperI.Hann Density FieldBlock
-
-/-- a part of a part is a part -/
-def World.Part.trans {A B C : World} (P : A.Part B) (Q : B.Part C) : A.Part C where
-  b := P.b.trans Q.b
-  i j := Q.i (P.i j)
-  x j p := Q.x _ (P.x j p)
-  d j p q h := Q.d _ _ _ (P.d j p q h)
-  o j p := (Q.o _ _).trans (P.o j p)
 
 /-- the readings of two worlds, on the bearers of the first -/
 def World.join (W E : World) : World where
@@ -124,19 +119,25 @@ inductive Key
   | prepT | prepA
   | factor (e : Idx 2 ≃ Fin 4)
   | phase (k : PhaseKey)
+  | quantum (f : Family)
+  | origin | frame | adm
 
 /-- the reading of each key -/
-noncomputable def keyRead : Key → World
+noncomputable def keyRead (V : Family → World) : Key → World
   | .joint => jointWorld Unit (L₀ z)
   | .order g => orderWorld Unit (remainder fun j : Jets 0 => L₀ z ⟨g, 0, 0, j⟩)
   | .prepT => preparedWorld Unit (fun (p : Idx 2 × Idx 2) (v : StrainBlock R.G⁻¹ ds k) => v.1 p.1 p.2) id
   | .prepA => preparedWorld Unit (fun (i : Idx 2) (v : PhaseBlock R.G⁻¹ ds k) => v.1 i) id
   | .factor e => factorWorld Unit (ratioEx R ds k z e)
   | .phase k => phaseRead Unit k
+  | .quantum f => V f
+  | .origin => originRead Unit
+  | .frame => frameRead Unit
+  | .adm => admRead Unit
 
 theorem unit_bearer : ∃ b : Unit, ∀ a, a = b := ⟨(), fun _ => rfl⟩
 
-theorem keyRead_single (h : ∀ e v w, ratioEx R ds k z e v = ratioEx R ds k z e w) (q : Key) : (keyRead R ds k z q).SingleSubstrate := by
+theorem keyRead_single {V : Family → World} (hV : ∀ f, (V f).SingleSubstrate) (h : ∀ e v w, ratioEx R ds k z e v = ratioEx R ds k z e w) (q : Key) : (keyRead R ds k z V q).SingleSubstrate := by
   cases q with
   | joint => exact world_single z
   | order g => exact order_single z g
@@ -144,20 +145,29 @@ theorem keyRead_single (h : ∀ e v w, ratioEx R ds k z e v = ratioEx R ds k z e
   | prepA => exact World.singleSubstrate_iff.2 ⟨unit_bearer, fun i (x y : Bool) _ => by cases x <;> cases y <;> rfl⟩
   | factor e => exact factor_single unit_bearer (h e)
   | phase k => exact read_single unit_bearer k
+  | quantum f => exact hV f
+  | origin => exact origin_single unit_bearer
+  | frame => exact frame_single unit_bearer
+  | adm => exact adm_single unit_bearer
 
-theorem keyRead_bearer (q : Key) : (keyRead R ds k z q).B = Unit := by cases q with
+theorem keyRead_bearer {V : Family → World} (hV : ∀ f, (V f).B = Unit) (q : Key) : (keyRead R ds k z V q).B = Unit := by cases q with
+  | quantum f => exact hV f
   | phase k => cases k <;> rfl
   | _ => rfl
 
 end
 
-/-- **The hypotheses of the theorem can be fulfilled together.** -/
+/-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the response of the phase line to the unit source `ħ` in every orientation with
+`Z > 0`; the representations of `carrier_quantum` and `alpha_quantum` with the character `exp(iA/ħ)`, for every finite family of momenta; and the readings of `phase_descent`. -/
 theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)
-    (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) :
-    ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W),
-      ∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
-        ∀ z < 0, ∃ ħ > 0, Nonempty (MaxwellChart W A (-4 * z) ħ) := by
+    (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hSch : Heisenberg.Cited.SchroedingerRepresentation) :
+    ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W) (ħ : ℝ), 0 < ħ ∧
+      (∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
+        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → Nonempty (LineResponse W A (oriented u J.𝓛) s ħ)) ∧
+      (∀ f : Family, HasQuantum W ħ f) ∧ Nonempty ((originRead W.B).Part W) ∧ Nonempty ((frameRead W.B).Part W) ∧ Nonempty ((admRead W.B).Part W) := by
+  have h16 : 0 < 16 * Real.pi * QEG.Principle.alphaQEG := mul_pos (mul_pos (by norm_num) Real.pi_pos) QEG.Principle.alphaQEG_pos
+  choose V hVB hVS hVQ using quantum_exists hSch h16
   obtain ⟨C, hC⟩ := chain_exists inertia_open hCN hGF hCF hODE hFFT hU
   let C₁ := OneWorld.one C
   let H := historyOf C₁ hH hO
@@ -176,7 +186,7 @@ theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN :
   -- the ratios of the static blocks are one number
   have hratio : ∀ e v w, ratioEx R C₁.ds k z₀ e v = ratioEx R C₁.ds k z₀ e w := by
     intro e
-    let w₁ : Option M4 → World := fun o => keyRead R C₁.ds k z₀ (o.elim .joint .order)
+    let w₁ : Option M4 → World := fun o => keyRead R C₁.ds k z₀ V (o.elim .joint .order)
     have h₁ : ∀ o, (w₁ o).SingleSubstrate := fun o => by
       rcases o with _ | g
       · exact world_single z₀
@@ -211,16 +221,16 @@ theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN :
         ring
     exact fun v w => (key v).trans (key w).symm
   -- the world
-  let E := World.bundle Unit (keyRead R C₁.ds k z₀)
-  have hE : E.SingleSubstrate := World.bundle_single _ unit_bearer (keyRead_single R C₁.ds k z₀ hratio)
+  let E := World.bundle Unit (keyRead R C₁.ds k z₀ V)
+  have hE : E.SingleSubstrate := World.bundle_single _ unit_bearer (keyRead_single R C₁.ds k z₀ hVS hratio)
   let W := (OneWorld.world C).join E
   have hW : W.SingleSubstrate := World.join_single (OneWorld.single C) hE
   let C' := C₁.join E hE
-  let part : ∀ q (h : (keyRead R C₁.ds k z₀ q).B = Unit), (keyRead R C₁.ds k z₀ q).Part W := fun q h => (World.bundlePart (keyRead R C₁.ds k z₀) q (Equiv.cast h)).trans (World.joinR _ _ (Equiv.refl Unit))
-  have pp : ∀ q, Nonempty ((phaseRead W.B q).Part W) := fun q => ⟨part (.phase q) (keyRead_bearer R C₁.ds k z₀ (.phase q))⟩
+  let part : ∀ q (h : (keyRead R C₁.ds k z₀ V q).B = Unit), (keyRead R C₁.ds k z₀ V q).Part W := fun q h => (World.bundlePart (keyRead R C₁.ds k z₀ V) q (Equiv.cast h)).trans (World.joinR _ _ (Equiv.refl Unit))
+  have pp : ∀ q, Nonempty ((phaseRead W.B q).Part W) := fun q => ⟨part (.phase q) (keyRead_bearer R C₁.ds k z₀ hVB (.phase q))⟩
   let P : ∀ q, (phaseRead W.B q).Part W := fun q => (pp q).some
   let A : PhaseCarrier W := phaseEx P hW
-  refine ⟨W, hW, _, C', A, staticEx P, fun e => ?_⟩
+  refine ⟨W, hW, _, C', A, staticEx P, 16 * Real.pi * QEG.Principle.alphaQEG, h16, fun e => ?_, fun f => (hVQ f).trans (hVB f) (part (.quantum f) (hVB f)), ⟨part .origin rfl⟩, ⟨part .frame rfl⟩, ⟨part .adm rfl⟩⟩
   let J : JointCarrier W C'.prim.toFlatRealization e :=
     { N := 0, dens := fun _ => L₀ z₀, read := fun _ => part .joint rfl, order := fun _ g _ => part (.order g) rfl, bG := (), bA := (), metric := hmet e }
   let S : StaticPorts W C'.prim e J.𝓛 C'.ds :=
@@ -229,18 +239,17 @@ theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN :
       srcA := fun v w => phaseStiff (L₀ z₀) (flatG R.toFlatRealization e) (fun i => k (e.symm i)) (fun i => v (e.symm i)) (fun i => w (e.symm i))
       stateT := id, stateA := id, equilT := fun _ _ => rfl, equilA := fun _ _ => rfl
       readT := part .prepT rfl, readA := part .prepA rfl, factor := part (.factor e) rfl }
-  refine ⟨J, S, fun z hz => ?_⟩
-  have hA := (A.return_window hW).2.2
-  have hπ := Real.pi_pos
-  refine ⟨-(16 * Real.pi * z) * A.returned, mul_pos (by nlinarith) hA, ?_⟩
-  set ħ := -(16 * Real.pi * z) * A.returned with hħ
-  have hz0 := (A.z_bounds hW).1
-  have hh : ħ ≠ 0 := (mul_pos (by nlinarith) hA).ne'
-  have h1 : 4 * Real.pi * (-4 * z) / ħ = 1 / A.returned := by
-    rw [hħ]; have := hz.ne; field_simp; ring
-  have h2 : 4 * Real.pi * (ħ / (4 * Real.pi * A.z)) / ħ = 1 / A.z := by field_simp
-  exact ⟨{ V := RetSp, Q := A.block, reduced := fun a => by rw [h1]; exact A.block_least hW a, s := 1, toRet := fun _ => Equiv.refl _, chart := fun a q => by rw [one_mul]; rfl
-           Z₀ := ħ / (4 * Real.pi * A.z), chart₀ := fun a => by rw [h2, one_mul]
-           onePass := by rw [h2]; exact P (.line (1 / A.z)) }⟩
+  refine ⟨J, S, fun u s c z θ hu h hs hz => ?_⟩
+  -- the coefficient is `u z₀ = −1`
+  have hu0 : u ≠ 0 := by rcases hu with rfl | rfl <;> norm_num
+  have h1 : z = u * z₀ := selected_unique hs h (alpha_unit (ħ := 1) (selected_ex z₀ hs) hu0).1
+  have h2 : z = -1 := by
+    have h3 : z₀ = 1 ∨ z₀ = -1 ∨ z₀ = 0 := by
+      have h : ∀ σ : SignType, (σ : ℝ) = 1 ∨ (σ : ℝ) = -1 ∨ (σ : ℝ) = 0 := fun σ => by cases σ <;> simp
+      exact h _
+    rcases hu with rfl | rfl <;> rcases h3 with h3 | h3 | h3 <;> rw [h3] at h1 <;> linarith
+  have h4 : 16 * Real.pi * QEG.Principle.alphaQEG = 4 * Real.pi * (-4 * z) * A.returned := by rw [returned_eq hW A, h2]; ring
+  rw [h4]
+  exact ⟨responseEx A h hs hz.ne (P (.line A.returned))⟩
 
 end QEG.Unification.Chain.Example

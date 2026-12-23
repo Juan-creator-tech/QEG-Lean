@@ -494,7 +494,7 @@ structure PhaseCarrier (𝒲 : World) where
   /-- the static field of one unit of flux, as a function of the distance -/
   Φ : ℝ → ℝ
   Φ' : ℝ → ℝ
-  field : ∀ r, 0 < r → HasDerivAt Φ (Φ' r) r
+  field' : ∀ r, 0 < r → HasDerivAt Φ (Φ' r) r
   flux : ∀ r, 0 < r → -(4 * π * r ^ 2 * Φ' r) = 1
   decay : Filter.Tendsto Φ Filter.atTop (nhds 0)
   /-- the storage cell, of radius `R` and weight `κ`, and the amplitude of the field coordinate that stores one unit `κ/R` of work -/
@@ -535,7 +535,7 @@ theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 
   have hN := storage_number h𝒲 P.store h2 h1 P.ball
   rw [P.unitStore] at hN
   unfold z
-  rw [gluing_number h𝒲 P.cell P.unitGen P.det P.inj P.paired, green_number P.field P.flux P.decay 1 one_pos, div_one]
+  rw [gluing_number h𝒲 P.cell P.unitGen P.det P.inj P.paired, green_number P.field' P.flux P.decay 1 one_pos, div_one]
   refine seed_value (by positivity) ?_
   have : P.κ / P.R * ((P.store.enclosed P.R / (4 * π * P.κ)) ^ 2 * (12 * π / 5)) = P.κ / P.R * 1 := by
     rw [mul_one]
@@ -604,75 +604,14 @@ theorem return_window (h𝒲 : 𝒲.SingleSubstrate) : 137.035998 ≤ 1 / P.retu
   have h1 : 0 < 1 / P.returned := by linarith [h.1]
   exact one_div_pos.1 h1
 
-/-- the inverse of the return is the undressed entry `z⁻¹` minus the first return -/
-theorem returned_inv (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 1 / P.z - P.first := by
-  obtain ⟨hz0, -, hl⟩ := P.z_bounds h𝒲
-  have hg := fast_gram h𝒲 P.incidence P.sites (show P.load < 2 by linarith)
-  have hR := P.phase_return h𝒲
-  rw [← P.load_eq h𝒲, ← hg] at hR
-  set w := fastImage P.incidence P.sites P.load with hw
-  have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
-  have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
-  obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
-  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
-  rw [hR, hf, mul_comm P.z]; ring
+/-- **The response of the phase line at the distance `r`**, all its passes included: every pass is propagated by the static field `Φ`, normalized at the unit distance -/
+noncomputable def field (r : ℝ) : ℝ := P.returned * (P.Φ r / P.Φ 1)
 
-/-- **The dressed quadratic block of the phase line** in the chart of the return: the retained coordinate `a` and the fast coordinate `q`, coupled by the fast image `w`. It is written here so that its Schur reduction is the inverse of the return (`block_least`); without the fast image its entry is `z⁻¹ − 1 + 2z/(1 + z)`, the primitive return. -/
-noncomputable def block (a : ℝ) (q : RetSp) : ℝ :=
-  (1 / P.z - 1) * a ^ 2 + 2 * P.z * ((a - √P.z * inner ℝ (fastImage P.incidence P.sites P.load) q) ^ 2 / (1 + P.z) + inner ℝ q q)
-
-/-- **Schur reduction**: the least value of the block at the retained coordinate `a` is `a²/α_ret`. -/
-theorem block_least (h𝒲 : 𝒲.SingleSubstrate) (a : ℝ) : IsLeast (Set.range (P.block a)) (1 / P.returned * a ^ 2) := by
-  obtain ⟨hz0, -, hl⟩ := P.z_bounds h𝒲
-  have hg := fast_gram h𝒲 P.incidence P.sites (show P.load < 2 by linarith)
-  have hR := P.phase_return h𝒲
-  rw [← P.load_eq h𝒲, ← hg] at hR
-  set w := fastImage P.incidence P.sites P.load with hw
-  set Z := P.z
-  have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
-  have hs : √Z ^ 2 = Z := Real.sq_sqrt hz0.le
-  have hd : 0 < 1 + Z * (1 + inner ℝ w w) := by positivity
-  have hd1 : 0 < 1 + Z := by positivity
-  rw [hR]
-  constructor
-  · refine ⟨(a * √Z / (1 + Z * (1 + inner ℝ w w))) • w, ?_⟩
-    show (1 / Z - 1) * a ^ 2 + 2 * Z * ((a - √Z * inner ℝ w ((a * √Z / (1 + Z * (1 + inner ℝ w w))) • w)) ^ 2 / (1 + Z) + inner ℝ ((a * √Z / (1 + Z * (1 + inner ℝ w w))) • w) ((a * √Z / (1 + Z * (1 + inner ℝ w w))) • w)) = _
-    simp only [inner_smul_left, inner_smul_right, RCLike.conj_to_real]
-    generalize (inner ℝ w w : ℝ) = n at *
-    have e1 : a - √Z * (a * √Z / (1 + Z * (1 + n)) * n) = a * (1 + Z) / (1 + Z * (1 + n)) := by
-      field_simp; linear_combination (-(a * n)) * hs
-    have e2 : a * √Z / (1 + Z * (1 + n)) * (a * √Z / (1 + Z * (1 + n)) * n) = a ^ 2 * Z * n / (1 + Z * (1 + n)) ^ 2 := by
-      field_simp; linear_combination (a ^ 2 * n) * hs
-    rw [e1, e2]
-    field_simp; ring
-  · rintro _ ⟨q, rfl⟩
-    show _ ≤ (1 / Z - 1) * a ^ 2 + 2 * Z * ((a - √Z * inner ℝ w q) ^ 2 / (1 + Z) + inner ℝ q q)
-    have hcs : (inner ℝ w q : ℝ) ^ 2 ≤ inner ℝ w w * inner ℝ q q := by rw [sq]; exact real_inner_mul_inner_self_le w q
-    have hq0 : 0 ≤ inner ℝ q q := real_inner_self_nonneg
-    generalize (inner ℝ w q : ℝ) = m at *
-    generalize (inner ℝ w w : ℝ) = n at *
-    generalize (inner ℝ q q : ℝ) = p at *
-    have key : a ^ 2 / (1 + Z * (1 + n)) ≤ (a - √Z * m) ^ 2 / (1 + Z) + p := by
-      rw [div_add' _ _ _ hd1.ne', div_le_div_iff₀ hd hd1]
-      have h1 : (√Z * m) ^ 2 ≤ Z * (n * p) := by rw [mul_pow, hs]; exact mul_le_mul_of_nonneg_left hcs hz0.le
-      set t := √Z * m
-      rcases hw0.lt_or_eq with hn | hn
-      · have h2 : 0 ≤ (Z * n * (a - t) - (1 + Z) * t) ^ 2 := sq_nonneg _
-        have h3 : 0 ≤ Z * n := by positivity
-        have h4 : t ^ 2 * (1 + Z) * (1 + Z * (1 + n)) ≤ Z * (n * p) * (1 + Z) * (1 + Z * (1 + n)) := by gcongr
-        have h5 : 0 ≤ (Z * n) * (((a - t) ^ 2 + p * (1 + Z)) * (1 + Z * (1 + n)) - a ^ 2 * (1 + Z)) := by nlinarith
-        have h6 : 0 < Z * n := by positivity
-        have := nonneg_of_mul_nonneg_right h5 h6
-        linarith
-      · rw [← hn] at h1 ⊢
-        have h0 : t = 0 := by nlinarith [sq_nonneg t]
-        rw [h0]; nlinarith [mul_nonneg hq0 (mul_nonneg hd1.le hd1.le)]
-    have : 1 / Z - 1 + 2 * Z / (1 + Z * (1 + n)) = (1 / Z - 1) + 2 * Z * (1 / (1 + Z * (1 + n))) := by ring
-    rw [this, add_mul]
-    have h7 : 2 * Z * (1 / (1 + Z * (1 + n))) * a ^ 2 = 2 * Z * (a ^ 2 / (1 + Z * (1 + n))) := by ring
-    rw [h7]
-    have := mul_le_mul_of_nonneg_left key (by positivity : 0 ≤ 2 * Z)
-    linarith
+theorem field_eq {r : ℝ} (hr : 0 < r) : P.field r = P.returned / r := by
+  have hπ := Real.pi_pos
+  unfold field
+  rw [green_number P.field' P.flux P.decay r hr, green_number P.field' P.flux P.decay 1 one_pos]
+  field_simp
 
 end PhaseCarrier
 

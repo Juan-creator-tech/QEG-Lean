@@ -40,7 +40,7 @@ noncomputable def phaseRead (B : Type) : PhaseKey → World
   | .incidence => factorWorld B fun _ : Fin 3 => (1 : ℝ)
   | .sites => factorWorld B fun c => leastE (siteD c) 1
   | .directions => factorWorld B fun _ : Metric.sphere (0 : E3) 1 => (1 : ℝ)
-  | .line α => factorWorld B fun b : Bool => if b then α else α
+  | .line α => responseWorld B (ι := {r : ℝ // 1 ≤ r}) (fun r => α / r.1) fun r => α / r.1
 
 theorem factor_single {B V : Type} (hB : ∃ b : B, ∀ a, a = b) {r : V → ℝ} (h : ∀ v w, r v = r w) : (factorWorld B r).SingleSubstrate :=
   World.singleSubstrate_iff.2 ⟨hB, fun _ x y _ => h x y⟩
@@ -69,7 +69,7 @@ theorem read_single {B : Type} (hB : ∃ b : B, ∀ a, a = b) (k : PhaseKey) : (
   | incidence => exact factor_single hB fun _ _ => rfl
   | sites => exact factor_single hB fun _ _ => rfl
   | directions => exact factor_single hB fun _ _ => rfl
-  | line α => exact factor_single hB fun v w => by cases v <;> cases w <;> rfl
+  | line α => exact World.singleSubstrate_iff.2 ⟨hB, fun i (x y : Bool) _ => by cases x <;> cases y <;> rfl⟩
 
 variable {𝒲 : World} (P : ∀ k, (phaseRead 𝒲.B k).Part 𝒲)
 
@@ -156,7 +156,7 @@ noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 whe
   paired := by simp [rinner, e1, dotProduct, Fin.sum_univ_two]
   Φ r := 1 / (4 * Real.pi) / r
   Φ' r := -(1 / (4 * Real.pi)) / r ^ 2
-  field r hr := by simpa [div_eq_mul_inv, mul_comm, mul_left_comm] using (hasDerivAt_inv hr.ne').const_mul (1 / (4 * Real.pi))
+  field' r hr := by simpa [div_eq_mul_inv, mul_comm, mul_left_comm] using (hasDerivAt_inv hr.ne').const_mul (1 / (4 * Real.pi))
   flux r hr := by have := Real.pi_pos; field_simp
   decay := Filter.Tendsto.div_atTop tendsto_const_nhds Filter.tendsto_id
   store := storeEx P
