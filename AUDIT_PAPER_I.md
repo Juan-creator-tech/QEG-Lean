@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 70, S 0, P 21, H 0, N 1, T 9 (101 statements). Main paper: F 58, S 0, P 15, H 0, N 0, T 6. Supplement: F 12, S 0, P 6, H 0, N 1, T 3.
+Total: F 71, S 0, P 20, H 0, N 1, T 9 (101 statements). Main paper: F 59, S 0, P 14, H 0, N 0, T 6. Supplement: F 12, S 0, P 6, H 0, N 1, T 3.
 
 ## Main paper
 
@@ -49,7 +49,7 @@ Total: F 70, S 0, P 21, H 0, N 1, T 9 (101 statements). Main paper: F 58, S 0, P
 | 1966 | Relabelling naturality | `resp_natural`, `relabelling_naturality_model`, `action_natural_const` | P | Region form S[phi*G; phi^-1 Omega] = S[G; Omega] missing. |  |
 | 2008 | Regional mediation | `RegionalMediation` | T |  |  |
 | 2017 | Locality criterion | `mediation_germ_local`, `mediation_finite_order` | F | Cites PeetreSlovak. |  |
-| 2031 | Finite-jet representative | `finite_jet_representative`, `finite_jet_representative_of_returns`, `representative_unique` | P | That the difference of two densities is a horizontal divergence plus locally variationally constant pieces. Existence cites LocalInverseProblem. |  |
+| 2031 | Finite-jet representative | `finite_jet_representative`, `finite_jet_representative_of_returns`, `representative_unique`, `representative_difference` | F | The difference of two representatives is a horizontal divergence on a bounded convex chart (`Cited.EqualVariationDivergence`, with the side conditions of `Cited.LocalInverseProblem`, Olver Thm 4.7); on a chart that is not star-shaped the locally constant pieces are its de Rham cohomology (cited in the docstring). Existence cites LocalInverseProblem. |  |
 | 2054 | Cotangent source pairing | `source_pairing`, `ResponseLaw` | F | J typed where 𝓔 takes values. |  |
 | 2100 | Pole content | `blockGrading`, `BlockCand`, `CompletelyReduced` | T | The general determinant (Smith-form) definition is not formalized. |  |
 | 2141 | Zeros count history data | `oscillatory_pair`, `exponential_pair`, `history_dim`, `history_data_count`, `block_history_dim`, `kernel_comp_injective` | F | The count is derived (`history_dim`, `history_data_count`); a matrix block with distinct symbols reduces to the scalar case after complete reduction (`block_history_dim`). |  |
@@ -161,3 +161,4 @@ Total: F 70, S 0, P 21, H 0, N 1, T 9 (101 statements). Main paper: F 58, S 0, P
 * 23/12/2026: 2990 (H) and 4219 (H) → F (`adjoined_copy` with the definition of the carrier block; `formWorld` a part of `W`); 430, 539 → F (`static_or_history`); 818 → T (Groenewold–van Hove in `CITED.md`). Count: F 69, P 22, H 0, N 1, T 9.
 * 23/12/2026: 3645 → F (`piQEG`, `piQEG_ker`, `piQEG_degrees`). Count: F 70, P 21.
 * 23/12/2026: 3645, post-check: `piQEG_degrees` restated against `modal_degree_table` (no longer arithmetic on assumed weights); `degree_zero_invariant` added.
+* 23/12/2026: 2031 → F (`representative_difference`, with `Cited.EqualVariationDivergence`). Count: F 71, P 20.
