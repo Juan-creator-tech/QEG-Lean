@@ -5,6 +5,7 @@ public import QEG.PaperI.ChainExample
 public import QEG.PaperI.InternalReturn
 public import QEG.PaperI.HistoryReading
 public import QEG.PaperI.CovectorChoice
+public import QEG.PaperI.RealReturn
 public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.InertiaTheorem
@@ -22,11 +23,11 @@ is one statement of the postulate, not fewer premises: the premises are the desc
 * the datum recorded at the junction (`continuationWorld`, l. 603-627), the stage data `(G, ds, ξ)` (`symmetryWorld`, l. 683-686), the generator and the metric of the block
   (`returnedStateWorld`, l. 4516-4521);
 * the stage data of the carrier (`carrierWorld`), the comparison values of a frame (`frameKind`) and the scale of increments (`numberWorld`);
-* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), additional
+* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), additional
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an` and `pole` with its sign frame; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; `real` (l. 3009-3012); the orbit clause `RawClause.hist`; `WeylState`.
+section; `an` and `pole` with its sign frame; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; the orbit clause `RawClause.hist`; `WeylState`.
 
 `internal_return_of_world` and `adjoined_copy` use the same postulate but are not steps of `OneChain`.
 -/
@@ -295,8 +296,8 @@ structure RawReturn (W : World) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx n →
   rotations : ∀ ξ, Transverse G ds ξ → (symmetryWorld W.B (fun Λ : {Λ : Matrix (Idx n) (Idx n) ℝ // Λᵀ * G * Λ = G ∧ Λᵀ *ᵥ ds = ds ∧ Λᵀ *ᵥ ξ = ξ} => (Λ.1ᵀ * G * Λ.1, Λ.1ᵀ *ᵥ ds, Λ.1ᵀ *ᵥ ξ)) fun Λ =>
     (∀ a b w u w₁ u', IsMode ξ w (ev u) → IsMode ξ (act Λ.1 w) (ev u') → IsMode ξ w₁ (ev (hist a u b)) → IsMode ξ (act Λ.1 w₁) (ev (hist a u' b))) ∨
     ∀ a b w u w₁ u', IsMode ξ w (ev u) → IsMode ξ (act Λ.1 w) (ev u') → IsMode ξ w₁ (ev (hist b u a)) → IsMode ξ (act Λ.1 w₁) (ev (hist a u' b))).Part W
-  /-- The configuration of the returned datum evolves by automorphisms of the real block `W_ξ`, in whichever form it is read (l. 3009-3012). A premise. -/
-  real : ∀ ξ, Transverse G ds ξ → ∀ (w : TI n) u, IsMode ξ w (ev u) → ∀ a b p, (ev (hist a u b) 0 p).im = 0
+  /-- the returned datum of a mode, read before and after the return with no recorded datum distinguishing them (clause (e), l. 463-467; l. 3008-3010) -/
+  realRead : (returnedImWorld W.B G ds (fun u => ev u) hist).Part W
 
 attribute [local instance] RawReturn.ng RawReturn.ns
 
@@ -317,7 +318,7 @@ noncomputable def RawReturn.toReturn {W : World} {G : Matrix (Idx n) (Idx n) ℝ
       rw [h0, h0]) y (funext fun x => by
       have h1 : ds ⬝ᵥ (y : Idx n → ℝ) = 0 := y.2
       simp [dotProduct_add, h1])
-    real := R.real
+    real := fun ξ hξ w u hu a b p => returned_im_zero (R.realRead.single hW) ξ hξ w u hu a b p
     nat_rot := fun ξ hξ Λ h1 h2 h3 => symmetry_all ((R.rotations ξ hξ).single hW) (e := ⟨1, by simp, by simp, by simp⟩)
       (Or.inl fun a b w u w₁ u' hu hu' hw => by
         have ha : ∀ v : TI n, act (1 : Matrix (Idx n) (Idx n) ℝ) v = v := fun v => by ext p; simp [act, mI]

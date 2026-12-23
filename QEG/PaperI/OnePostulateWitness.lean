@@ -60,6 +60,7 @@ inductive Reading (X St Bk Pk Hk : Type) : Type
   | carrier | source | frames | scale | continuation | positions | translations
   | rotation (ξ : X)
   | form (ξ : X)
+  | realRet
   | contents (ω : St)
   | returned (ω : St)
 
@@ -149,6 +150,7 @@ noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (Hi
         IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))) ∨
       ∀ a b w u w₁ u', IsMode ξ.1 w (C.field.ev u) → IsMode ξ.1 (act Λ.1 w) (C.field.ev u') → IsMode ξ.1 w₁ (C.field.ev (C.field.BR.hist b u a)) →
         IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))
+  | .realRet => returnedImWorld K.Bearer C.pole.real.G C.ds (fun u => C.field.ev u) C.field.BR.hist
   | .form ξ => recordedFormWorld K.model.Bearer (fun v w : polT C.pole.real.G⁻¹ C.ds ξ.1 => symB C.pole.real C.ds v w) fun a b w => (C.field.retBlock ξ.1 ξ.2).H.Ret a b w
   | .contents ω => FieldFock.stateWorld K.Bearer ω.1.1.2 ω.1.2.φ (Fintype.equivFin (Fin 2))
   | .returned ω => returnedStateWorld K.Bearer ω.1.1.1 ω.1.2.φ
@@ -192,6 +194,15 @@ theorem single : (world C).SingleSubstrate := by
   | translations => exact symmetry_single hB C.field.nat_T
   | rotation ξ => exact symmetry_single hB fun Λ => C.field.nat_rot ξ.1 ξ.2 Λ.1 Λ.2.1 Λ.2.2.1 Λ.2.2.2
   | form ξ => exact C.clause.form ξ.1 ξ.2
+  | realRet =>
+    refine World.singleSubstrate_iff.2 ⟨hB, fun i x y _ => ?_⟩
+    obtain ⟨⟨u, ξ, w, hξ, hu⟩, ⟨a, b⟩, p⟩ := i
+    have h0 : ∀ r : Bool, (returnedImWorld K.Bearer C.pole.real.G C.ds (fun u => C.field.ev u) C.field.BR.hist).O
+        (⟨u, ξ, w, hξ, hu⟩, ⟨a, b⟩, p) r = 0 := fun r => by
+      cases r
+      · simp only [returnedImWorld, Bool.false_eq_true, if_false]; rw [show C.field.ev u 0 p = _ from hu 0 p]; simp [chr]
+      · simp only [returnedImWorld, if_true]; exact C.field.real ξ hξ w u hu a b p
+    exact (h0 x).trans (h0 y).symm
   | contents ω => exact ω.1.2.single
   | returned ω =>
     have h := vacuum_returned (ħ := ω.1.1.2) (B := ω.1.1.1) hB
@@ -249,7 +260,7 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
              positions := fun _ => World.bundlePart (read C) .positions (Equiv.refl _)
              translations := World.bundlePart (read C) .translations (Equiv.refl _)
              rotations := fun ξ hξ => World.bundlePart (read C) (.rotation ⟨ξ, hξ⟩) (Equiv.refl _)
-             real := C.field.real }
+             realRead := World.bundlePart (read C) .realRet (Equiv.refl _) }
   clause := { form := fun ξ hξ => World.bundlePart (read C) (.form ⟨ξ, hξ⟩) (Equiv.refl _), hist := fun ξ hξ t ht => additive_hist (C.clause.hist ξ hξ) ht }
   blocks := fun h ξ hξ f A B hAB N hN E hE => ⟨_, World.bundlePart (read C) (.block ⟨h, ξ, hξ, f, A, B, hAB, N, hN, E, hE⟩) (Equiv.refl _)⟩
 
