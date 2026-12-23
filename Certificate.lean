@@ -4287,3 +4287,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.factorization_iff_form
 #print axioms QEG.PaperI.dressed_response
 #print axioms QEG.PaperI.modal_restriction_neg
+#print axioms QEG.PaperI.UnmarkedSection.globalFlatChart_diag
+#print axioms QEG.PaperI.signs_of_lorentzian
+#print axioms QEG.PaperI.OneChain.prim_G_diag
+#print axioms QEG.PaperI.OneChain.adapted
+#print axioms QEG.PaperI.OneChain.coeff_TT
+#print axioms QEG.PaperI.OneChain.symplectic_modes

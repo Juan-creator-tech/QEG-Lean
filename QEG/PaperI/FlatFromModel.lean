@@ -3,6 +3,7 @@ module
 public import QEG.PaperI.SectionRealization
 public import QEG.PaperI.FlatChart
 public import QEG.PaperI.Geometry
+public import QEG.PaperI.SignFrame
 
 /-!
 # Paper I, Corollary «The unmarked stationary carrier is flat», on the realization
@@ -189,6 +190,50 @@ structure UnmarkedSection (M : CarrierModel) (n : ℕ) extends SectionRealizatio
   single_scale : (numberWorld M.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1)
     (isometricNumber Gf)).SingleSubstrate
 
+/-- **A global flat chart in a sign frame.** Composing a global flat chart with a linear sign frame of its constant
+comparison (Sylvester, `Block.exists_sign_frame`) gives a global flat chart in which the comparison is `diag σ`,
+`σ = ±1`: the flat coordinates adapted to the comparison. -/
+@[irreducible] noncomputable def GlobalFlatChart.diag {Gf : (W n) → Matrix (Idx n) (Idx n) ℝ} (C : GlobalFlatChart Gf) :
+    GlobalFlatChart Gf :=
+  let F := Classical.choose (Block.exists_sign_frame C.G₀ C.G₀_symm C.G₀_unit.ne_zero)
+  let hF := Classical.choose_spec (Block.exists_sign_frame C.G₀ C.G₀_symm C.G₀_unit.ne_zero)
+  let Finv := Classical.choose hF
+  let hFi := Classical.choose_spec hF
+  let σ := Classical.choose hFi
+  let hσ := Classical.choose_spec hFi
+  { φ := fun x => lin Finv (C.φ x)
+    ψ := fun x => C.ψ (lin F x)
+    diffeo := by
+      have hFF : F * Finv = 1 := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).1 hσ.1
+      refine ⟨(lin Finv).toContinuousLinearMap.contDiff.comp C.diffeo.1,
+        C.diffeo.2.1.comp (lin F).toContinuousLinearMap.contDiff, fun x => ?_, fun x => ?_⟩
+      · show lin Finv (C.φ (C.ψ (lin F x))) = x
+        rw [C.diffeo.2.2.1, lin_comp, hσ.1, lin_one]
+      · show C.ψ (lin F (lin Finv (C.φ x))) = x
+        rw [lin_comp, hFF, lin_one, C.diffeo.2.2.2]
+    G₀ := Matrix.diagonal σ
+    G₀_symm := Matrix.diagonal_transpose σ
+    G₀_unit := by
+      rw [Matrix.det_diagonal]
+      refine isUnit_iff_ne_zero.2 (Finset.prod_ne_zero_iff.2 fun i _ => ?_)
+      have h := hσ.2.1 i
+      change Classical.choose hFi i ≠ 0
+      rcases h with h | h <;> rw [h] <;> norm_num
+    flat := by
+      have h1 : (fun x => C.ψ (lin F x)) = C.ψ ∘ fun x => lin F x := rfl
+      have hlin : Differentiable ℝ (fun x : W n => lin F x) := (lin F).toContinuousLinearMap.differentiable
+      rw [h1, pullT_comp (C.diffeo.2.1.differentiable (by simp)) hlin, C.flat,
+        constField_eq_vecF, pullT_vecF, constField_eq_vecF]
+      congr 1; funext x
+      rw [jacW_lin, hσ.2.2] }
+
+theorem GlobalFlatChart.diag_G₀ {Gf : (W n) → Matrix (Idx n) (Idx n) ℝ} (C : GlobalFlatChart Gf) :
+    ∃ σ : Idx n → ℝ, (∀ μ, σ μ = 1 ∨ σ μ = -1) ∧ C.diag.G₀ = Matrix.diagonal σ := by
+  unfold GlobalFlatChart.diag
+  exact ⟨_, (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+    (Block.exists_sign_frame C.G₀ C.G₀_symm C.G₀_unit.ne_zero)))).2.1, rfl⟩
+
+
 namespace UnmarkedSection
 
 variable {M : CarrierModel} (S : UnmarkedSection M n)
@@ -311,6 +356,7 @@ theorem riemann_zero (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural) (x 
       rw [Matrix.mul_smul, Matrix.smul_mul, this, smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
 
 /-- **The unmarked stationary carrier has a global flat chart.** -/
+
 noncomputable def globalFlatChart (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural)
     (hGF : Cited.GlobalFlatCoordinates) : GlobalFlatChart S.Gf := by
   have hM := S.metricField
@@ -329,7 +375,7 @@ noncomputable def globalFlatChart (hI : Cited.InertiaOpen) (hCN : Cited.Curvatur
   have hdκ : Differentiable ℝ κ := hκ.differentiable (by simp)
   have hdκi : Differentiable ℝ κinv := hκinv.differentiable (by simp)
   have hjd : ∀ y, (jac κ y).det ≠ 0 := jac_det_ne hdκ hdκi hκκ'
-  exact
+  exact GlobalFlatChart.diag
     { φ := mapW κinv
       ψ := mapW κ
       diffeo := ⟨(eW n).symm.contDiff.comp (hκinv.comp (eW n).contDiff),
@@ -347,6 +393,13 @@ noncomputable def globalFlatChart (hI : Cited.InertiaOpen) (hCN : Cited.Curvatur
         funext x
         rw [jacW_mapW (hdκ _), ← hG₀ (eW n x)]
         simp [toPi, mapW] }
+
+/-- **The global flat chart is adapted to the comparison**: in it the constant comparison is `diag σ`, `σ = ±1`. -/
+theorem globalFlatChart_diag (hI : Cited.InertiaOpen) (hCN : Cited.CurvatureNatural)
+    (hGF : Cited.GlobalFlatCoordinates) :
+    ∃ σ : Idx n → ℝ, (∀ μ, σ μ = 1 ∨ σ μ = -1) ∧ (S.globalFlatChart hI hCN hGF).G₀ = Matrix.diagonal σ := by
+  unfold globalFlatChart
+  exact GlobalFlatChart.diag_G₀ _
 
 /-- **The flat realization of the unmarked stationary carrier, derived.** Its constant comparison,
 affine relabellings and Lie derivative are theorems of the realization on sections. -/
