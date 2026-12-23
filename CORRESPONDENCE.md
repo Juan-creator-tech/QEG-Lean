@@ -1625,17 +1625,17 @@ clauses of the master theorem or feed it.
 | Section 7, the seed `z = (1/16π)√(5/12π)` (Paper III, Section 6) | `gluing_number`, `green_number`, `storage_ball`, `storage_enclosed`, `storage_number` (`PhaseSeed`), `PhaseCarrier.z_eq` | the postulate |
 | Section 7, the load `4π²(1 − e^{−z})` | `history_unique`, `survival_limit`, `quarter_response`, `loop_trace`, `history_load` (`PhaseHistory`) | the postulate, `bare_stiffness` |
 | Section 7, the stiffness of the line before any return, `4πZ₀ = 1/z` (Paper III, Theorem 6.20), which is also the coefficient `1/Z₀ = 4πz` of the loop | `PhaseCarrier.bare_stiffness` (`PhaseFast`) | the postulate, `green_number`, the clauses `once_stiff`, `once_pass` |
-| Section 7, the stiffness after the return, `1/α_ret = 4πZ₀ − u` with `u` the first return (Paper III, Theorems 6.23 and 7.22), and the same for the stiffness of the joint action | `PhaseCarrier.returned_sum`, `PhaseCarrier.dressed_stiffness` (`PhaseFast`), `action_stiffness` (`StaticConstants`) | `bare_stiffness`; for the action, the elimination of the complement (`LineElimination`) |
+| Section 7, the stiffness after the return, `1/α_ret = 4πZ₀ − u` with `u` the first return (Paper III, Theorems 6.23 and 7.22), and the same for the stiffness of the joint action | `PhaseCarrier.returned_sum`, `PhaseCarrier.dressed_stiffness` (`PhaseFast`), `action_stiffness` (`StaticConstants`) | `bare_stiffness`; for the action, the renewal (`LineRenewal`) |
 | Section 7, `q(ε) = 1 + (86/9) R(ε)` and `α⁻¹ = z⁻¹ − 1 + 2z/(1 + z q)` | `freq_eq`, `pair_state`, `least_storage`, `stored_quartic`, `vertex_eq`, `cayley_eq`, `fast_gram`, `PhaseCarrier.phase_return`, `PhaseCarrier.return_window` (`PhaseFast`) | the postulate, the load |
 | Section 7, the static field of the joint action for a charge `q` is `q/(4πZ) · 1/r` | `static_equation`, `static_response` (`StaticField`), `coulomb_energy` (`MetricHandoff`) | `maxwell_iff` |
-| Section 7, the constant of the joint action is the return (Paper III, dressed electromagnetic identification) | `least_schur`, `action_stiffness`, `em_identification`, `response_iff`, `unit_source`, `alpha_value` (`StaticConstants`), `alpha_quantum` (`Master`) | `bare_stiffness`, `phase_return`, the elimination of the complement (`LineElimination`) |
+| Section 7, the constant of the joint action is the return (Paper III, dressed electromagnetic identification) | `action_stiffness`, `em_identification`, `response_iff`, `unit_source`, `alpha_value` (`StaticConstants`), `alpha_quantum` (`Master`) | `bare_stiffness`, `phase_return`, the renewal of the line in the action (`LineRenewal`) |
 | Section 7, one static modulus and `𝒢 K_e = 3/5` | `static_modulus`, `static_product` (`StaticConstants`) | the postulate, `static_readings_closure` |
 | Section 7, `𝒟_G = 1 − (21/5) α² + …` and `𝒢 K_e = (3/5) 𝒟_G` (Paper III, Theorems 10.37 and 10.42) | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact` (`MetricHandoff`) | `phase_return`, `static_modulus`, `tt_projector` |
 | Not in the paper, which states that one reference length is needed: that length is `L² = (5/24) α² ℓ²/𝒟_G` when `𝒢 K_e` is read as `(G_N/c⁴)(αħc)/L²` | `reference_length` (`MetricHandoff`) | `constants_positive` |
 
 **Not vacuous.** `Example.example_exists` (`Example`): with the cited theorems there are one world that satisfies the postulate and one `ħ > 0` with: a chain of Paper I; a phase
 carrier; a homogeneous cell; for every numbering of the coordinates, a joint response (density `R + z f²`, on the Einstein–Hilbert carrier of Paper I) with its two static blocks and, in every
-orientation with `Z > 0`, the elimination of the complement of the phase line, for the source `ħ` (`LineElimination`); for every finite family of momenta, a representation of the waves of the carrier with the character
+orientation with `Z > 0`, the renewal of the phase line in the action, for the source `ħ` (`LineRenewal`); for every finite family of momenta, a representation of the waves of the carrier with the character
 `exp(iA/ħ)`; and the readings of `phase_descent`, in a trivial instance (one phase for all frames, every connection admissible).
 
 **Premises besides the postulate.** What is a premise is that a quantity of the carrier is read in the world `W`, and which data are recorded of
@@ -1652,8 +1652,8 @@ it; the postulate then gives the equality. The readings, each a `World.Part` of 
   coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`), whose energy is
   by definition the integral of the square of its null record;
 * the stiffness of the phase line, in two clauses that are the content of two theorems of Paper III. Before any return (Theorem 6.20; `PhaseCarrier.once_stiff`, `once_pass`): the static field with which the line of
-  stiffness `Z₀` answers its unit source is one pass, gluing, propagation and storage. In the joint action (Theorem 7.22; `LineElimination`): the first return is the excursion of the line through its fast complement, and
-  the form of the line in the action is the one that is left when that complement is eliminated.
+  stiffness `Z₀` answers its unit source is one pass, gluing, propagation and storage. In the joint action (Theorems 6.23 and 7.22; `LineRenewal`): the
+  residue `α` of the static field of the action, which is the complete amplitude of the line, obeys the renewal `4πZ₀ α = 1 + u α`, with `u` the first return.
 
 Definitions that follow the text of Paper III and are not consequences of the postulate: the one-pass amplitude `z` is the product of the three
 passes; the storage amplitude is the one that stores one unit `κ/R` of work (`unitStore`); the coefficient of the loop is the inverse of the stiffness of the line before any return; a subcell of
@@ -1665,9 +1665,9 @@ datum on a strain (`datumE`); the comparison of the TT block as the Gram of the 
 the amplitude `α` of the returned datum; and the place of the two forms, the TT form in the stiffness of Newton's law and the scalar form in its source, as in Theorem 10.42. The remainder `O(α³)` of Paper III includes the
 orders of the handoff beyond the quadratic one, which are not modelled; `metric_contact` bounds the quotient of the two quadratic forms.
 
-**What is not proved.** (a) `α = α_ret` is a theorem (`em_identification`) that starts from the two clauses of the previous list, and neither of them mentions `α_ret`: `4πZ₀ = 1/z` before any return, the elimination subtracts
-the first return `u`, and the renewal gives `1/α_ret = 1/z − u`. The clauses are not consequences of the postulate in this formalization. The postulate and the other premises admit every value `α₀ > 0` of the constant of
-the joint action (`Example.alpha_free`), so that some statement about the stiffness of the line is needed; given the postulate, the elimination can be fulfilled exactly when the constant is the return (`response_iff`). In the
+**What is not proved.** (a) `α = α_ret` is a theorem (`em_identification`) that starts from the two clauses of the previous list, and neither of them mentions `α_ret`: `4πZ₀ = 1/z` before any return, the renewal in the action subtracts
+the first return `u`, and the sum of the passes gives `1/α_ret = 1/z − u`. The clauses are not consequences of the postulate in this formalization. The postulate and the other premises admit every value `α₀ > 0` of the constant of
+the joint action (`Example.alpha_free`), so that some statement about the stiffness of the line is needed; given the postulate, the renewal holds exactly when the constant is the return (`response_iff`). In the
 first clause the postulate makes one line of the two bearers, and that the angle of the static field is the amplitude of the pass, with no further factor, is the content of the clause. In
 `alpha_quantum` the waves carry the symplectic form of the same action (`actionOmega`), so that the character and the charge are measured in the unit of that action, and the `ħ` of the unit source is that of the character
 (`unit_source`). Which numbers the weights are does not enter the proof; it is what gives that `ħ` its unit.

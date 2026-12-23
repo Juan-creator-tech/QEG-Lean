@@ -4218,7 +4218,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.alpha_value
 #print axioms QEG.Unification.Chain.em_identification
 #print axioms QEG.Unification.Chain.action_stiffness
-#print axioms QEG.Unification.Chain.least_schur
 #print axioms QEG.Unification.Chain.response_iff
 #print axioms QEG.Unification.Chain.unit_source
 #print axioms QEG.Unification.Chain.static_equation

@@ -12,7 +12,7 @@ public import QEG.Unification.StaticClosure
 * `static_modulus`: a homogeneous strain `S` of the cell is recorded by its null data `n ↦ ⟨n, S n⟩`, one for each direction; no recorded datum distinguishes the directions, so its energy is
   `κ C(S)`, with one modulus `κ` for every strain.
 * `static_product`: with Newton's law read on the unit volume change as a force and Coulomb's law on the unit shear as a flux, `K_e = κ/15`, `𝒢 = 9/κ`, `𝒢 K_e = 3/5`.
-* `action_stiffness`: the joint action is the form of the phase line after the elimination of its complement (`LineElimination`), so its stiffness is the one before any return minus the first return;
+* `action_stiffness`: the amplitude with which the line of the joint action answers its source obeys the renewal of the line (`LineRenewal`), so its stiffness is the one before any return minus the first return;
   `em_identification`: hence its constant is the return; `unit_source`: the unit source of the line is the `ħ` of the central character of Paper I.
 * `alpha_value`: the inverse of the phase constant of the joint action is in `[137.035998, 137.036]`.
 -/
@@ -91,68 +91,34 @@ theorem static_product {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : Static
   · obtain ⟨-, -, -, -, b1, b2, -⟩ := static_readings_closure hκ.ne' Ssh Svol hsh hvol Ke KE h1' h2' hKE0 B hB 𝒢 Kc h.1 h.2
     exact ⟨b2, b1⟩
 
-/-- **The phase line in the joint action** (Paper III, Theorem 7.22). `z` is the coefficient of `f²` in the selected action, so `4πZ/q`, with `Z = −4z`, is the stiffness of the line in units of its source `q`: the inverse of
-the residue of its static field (`static_response`). The line is coupled to its fast complement by one quadratic form, whose entry on the line is the stiffness before any return, `4πZ₀`; the first return is the excursion
-of the line through the complement; and the action is the form that is left when the complement is eliminated. -/
-structure LineElimination {𝒲 : World} (A : PhaseCarrier 𝒲) (z q : ℝ) where
-  /-- the coordinates of the complement, its positive form, and its coupling to the line -/
-  κ : Type
-  [ft : Fintype κ]
-  [dc : DecidableEq κ]
-  H : Matrix κ κ ℝ
-  pos : H.PosDef
-  B : κ → ℝ
-  /-- the first return is the excursion through the complement -/
-  excursion : A.first = B ⬝ᵥ H⁻¹ *ᵥ B
-  /-- the form of the line in the action is the least value over the complement, at a fixed amplitude `a` of the line -/
-  eliminated : ∀ a : ℝ, IsLeast (Set.range fun x : κ → ℝ => 4 * Real.pi * A.Z₀ * a ^ 2 + 2 * a * (B ⬝ᵥ x) + x ⬝ᵥ H *ᵥ x) (4 * Real.pi * (-4 * z) / q * a ^ 2)
+/-- **The phase line in the joint action** (Paper III, Theorems 6.23 and 7.22). `z` is the coefficient of `f²` in the selected action, `Z = −4z` its stiffness, and `α = q/(4πZ)` the residue of its static field for the source
+`q` (`static_response`, `static_alpha`), which is the complete amplitude of the line. The source of a pass is the unit source together with the amplitude that has been returned: the stiffness before any return, `4πZ₀`,
+times the amplitude is `1 + u α`, with `u` the first return. -/
+def LineRenewal {𝒲 : World} (A : PhaseCarrier 𝒲) (z q : ℝ) : Prop := 4 * Real.pi * A.Z₀ * alphaPh z q = 1 + A.first * alphaPh z q
 
-attribute [instance] LineElimination.ft LineElimination.dc
+/-- **The stiffness of the joint action** (Paper III, Theorem 7.22): `4πZ/q = 4πZ₀ − u`, the stiffness before any return minus the first return. Only the renewal is used. -/
+theorem action_stiffness {𝒲 : World} {A : PhaseCarrier 𝒲} {z q : ℝ} (C : LineRenewal A z q) : 4 * Real.pi * (-4 * z) / q = 4 * Real.pi * A.Z₀ - A.first := by
+  unfold LineRenewal at C
+  have h : (4 * Real.pi * A.Z₀ - A.first) * alphaPh z q = 1 := by linarith
+  rw [eq_div_of_mul_eq (right_ne_zero_of_mul_eq_one h) h, ← static_alpha, one_div_div]
 
-/-- the elimination of the complement: the least value of the form is its Schur complement -/
-theorem least_schur {κ : Type} [Fintype κ] [DecidableEq κ] {H : Matrix κ κ ℝ} (hH : H.PosDef) (B : κ → ℝ) (k a : ℝ) :
-    IsLeast (Set.range fun x : κ → ℝ => k * a ^ 2 + 2 * a * (B ⬝ᵥ x) + x ⬝ᵥ H *ᵥ x) ((k - B ⬝ᵥ H⁻¹ *ᵥ B) * a ^ 2) := by
-  have hs : Hᵀ = H := PaperIII.posDef_symm hH
-  have hu : H * H⁻¹ = 1 := Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det H).1 hH.isUnit)
-  have key : ∀ x : κ → ℝ, k * a ^ 2 + 2 * a * (B ⬝ᵥ x) + x ⬝ᵥ H *ᵥ x = (k - B ⬝ᵥ H⁻¹ *ᵥ B) * a ^ 2 + (x + a • H⁻¹ *ᵥ B) ⬝ᵥ H *ᵥ (x + a • H⁻¹ *ᵥ B) := fun x => by
-    have h1 : H *ᵥ (H⁻¹ *ᵥ B) = B := by rw [mulVec_mulVec, hu, one_mulVec]
-    have h2 : (H⁻¹ *ᵥ B) ⬝ᵥ H *ᵥ x = B ⬝ᵥ x := by rw [dotProduct_mulVec, ← mulVec_transpose, hs, h1]
-    simp only [mulVec_add, mulVec_smul, h1, add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul, h2]
-    rw [dotProduct_comm x B, dotProduct_comm (H⁻¹ *ᵥ B) B]; ring
-  refine ⟨⟨-(a • H⁻¹ *ᵥ B), ?_⟩, ?_⟩
-  · refine (key _).trans ?_
-    simp
-  · rintro _ ⟨x, rfl⟩
-    refine le_of_le_of_eq ?_ (key x).symm
-    have := hH.posSemidef.dotProduct_mulVec_nonneg (x + a • H⁻¹ *ᵥ B)
-    simp only [star_trivial] at this
-    linarith
-
-/-- **The stiffness of the joint action** (Paper III, Theorem 7.22): `4πZ/q = 4πZ₀ − u`, the stiffness before any return minus the first return. Only the elimination is used. -/
-theorem action_stiffness {𝒲 : World} {A : PhaseCarrier 𝒲} {z q : ℝ} (C : LineElimination A z q) : 4 * Real.pi * (-4 * z) / q = 4 * Real.pi * A.Z₀ - A.first := by
-  have h := (C.eliminated 1).unique (least_schur C.pos C.B (4 * Real.pi * A.Z₀) 1)
-  rw [C.excursion]; simpa using h
-
-/-- **The constant of the joint action is the return** (Paper III, `α_ph = α_ret`): the stiffness before any return is `1/z` (`bare_stiffness`), the elimination subtracts the first return, and `1/α_ret` is that difference
+/-- **The constant of the joint action is the return** (Paper III, `α_ph = α_ret`): the stiffness before any return is `1/z` (`bare_stiffness`), the renewal subtracts the first return, and `1/α_ret` is that difference
 (`dressed_stiffness`). -/
-theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {z q : ℝ} (C : LineElimination A z q) : alphaPh z q = A.returned := by
+theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {z q : ℝ} (C : LineRenewal A z q) : alphaPh z q = A.returned := by
   have h := action_stiffness C
   rw [← A.dressed_stiffness h𝒲] at h
   rw [← static_alpha, ← one_div_div, h, one_div_one_div]
 
-/-- **What the elimination states about the value.** In a world with the postulate, the action is the form of the line after the elimination of its complement exactly when its constant is the return. -/
-theorem response_iff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z q : ℝ} : Nonempty (LineElimination A z q) ↔ alphaPh z q = A.returned := by
-  refine ⟨fun ⟨C⟩ => em_identification h𝒲 C, fun he => ?_⟩
-  have hP : (1 : Matrix Unit Unit ℝ).PosDef := Matrix.PosDef.one
-  have hu := (A.returned_sum h𝒲).1
-  have h1 : A.first = (fun _ : Unit => √A.first) ⬝ᵥ (1 : Matrix Unit Unit ℝ)⁻¹ *ᵥ fun _ => √A.first := by simp [dotProduct, Real.mul_self_sqrt hu]
-  have h2 : 4 * Real.pi * (-4 * z) / q = 4 * Real.pi * A.Z₀ - A.first := by rw [← A.dressed_stiffness h𝒲, ← he, ← static_alpha, one_div_div]
-  refine ⟨⟨Unit, 1, hP, fun _ => √A.first, h1, fun a => ?_⟩⟩
-  have h3 := least_schur hP (fun _ : Unit => √A.first) (4 * Real.pi * A.Z₀) a
-  rwa [← h1, ← h2] at h3
+/-- **What the renewal states about the value.** In a world with the postulate, the constant of the action obeys the renewal of the line exactly when it is the return. -/
+theorem response_iff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z q : ℝ} : LineRenewal A z q ↔ alphaPh z q = A.returned := by
+  refine ⟨em_identification h𝒲, fun he => ?_⟩
+  have h1 := A.dressed_stiffness h𝒲
+  have h2 : A.returned ≠ 0 := (A.return_window h𝒲).2.2.ne'
+  have h3 : (4 * Real.pi * A.Z₀ - A.first) * A.returned = 1 := by rw [← h1, one_div_mul_cancel h2]
+  unfold LineRenewal; rw [he]; linarith
 
-/-- **The value of `α`** of the joint action, from the postulate. -/
-theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z ħ : ℝ} (C : LineElimination A z ħ) :
+/-- **The value of `α`** of the joint action, from the postulate and the renewal of the line. -/
+theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z ħ : ℝ} (C : LineRenewal A z ħ) :
     1 / alphaPh z ħ = 1 / A.z - 1 + 2 * A.z / (1 + A.z * (1 + 86 / 9 * bubbleR (4 * Real.pi ^ 2 * (1 - Real.exp (-A.z))))) ∧ A.z = 1 / (16 * Real.pi) * Real.sqrt (5 / (12 * Real.pi)) ∧
       137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
   rw [em_identification h𝒲 C]
