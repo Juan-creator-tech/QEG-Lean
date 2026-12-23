@@ -86,10 +86,11 @@ noncomputable def OneChain.join (C : OneChain W hW hODE hI hCN hGF hCF K) (hE : 
   ds := C.ds
   ds_nc := C.ds_nc
   field := { E := C.field.E, ev := C.field.ev, ev_inj := C.field.ev_inj, T := C.field.T, ev_T := C.field.ev_T, mode := C.field.mode, tt := C.field.tt
-             hist := C.field.hist, start := C.field.start, cont := C.field.cont, linC := C.field.linC
+             hist := C.field.hist, start := C.field.start, linC := C.field.linC
+             contRead := fun u ℓ => (C.field.contRead u ℓ).trans (W.joinL E)
              relRead := C.field.relRead.trans (W.joinL E)
              junction := C.field.junction.trans (W.joinL E)
-             positions := fun hj => (C.field.positions hj).trans (W.joinL E)
+             positions := C.field.positions.trans (W.joinL E)
              translations := C.field.translations.trans (W.joinL E)
              rotations := fun ξ hξ => (C.field.rotations ξ hξ).trans (W.joinL E)
              realRead := C.field.realRead.trans (W.joinL E) }

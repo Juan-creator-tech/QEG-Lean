@@ -112,16 +112,47 @@ theorem relation_linear {Bearer E : Type} [NormedAddCommGroup E] [NormedSpace �
     exact add_left_cancel h2
   refine ⟨fun u v => by simpa using key 1 u v, fun c u => by simpa [h0] using key c u 0⟩
 
-/-- **The history return of the field block.** The fields of `BlockReturn`, with linearity in place of a continuous
-linear map: on the infinite-dimensional chart only the linearity is read (`relationWorld`); on each finite-dimensional
-block the maps are continuous (`pullbackAlg`). -/
+open Classical in
+/-- The positions along the unmarked history of the field block, read from its histories: no clock, source or
+boundary mark distinguishes one from another (as `positionWorld`, with the automorphisms of the history data read on
+the histories themselves). -/
+noncomputable def histPositionWorld (Bearer : Type) {E : Type} (hist : ℝ → E → ℝ → E) : World where
+  B := Bearer
+  ι := ℝ
+  X _ := ℝ
+  D _ := Unit
+  desc _ _ := ()
+  O r p := if ∃ σ : ℝ ≃o ℝ, (∀ a b w, hist (σ a) w (σ b) = hist a w b) ∧ σ r = p then 1 else 0
+
+theorem hist_positions_transitive {Bearer E : Type} {hist : ℝ → E → ℝ → E}
+    (h : (histPositionWorld Bearer hist).SingleSubstrate) (r p : ℝ) :
+    ∃ σ : ℝ ≃o ℝ, (∀ a b w, hist (σ a) w (σ b) = hist a w b) ∧ σ r = p := by
+  classical
+  have h1 := World.no_uncaused_difference h r (x := r) (y := p) rfl
+  by_contra hno
+  have h0 : ∃ σ : ℝ ≃o ℝ, (∀ a b w, hist (σ a) w (σ b) = hist a w b) ∧ σ r = r := ⟨1, fun _ _ _ => rfl, rfl⟩
+  simp only [histPositionWorld, if_pos h0, if_neg hno] at h1
+  exact one_ne_zero h1
+
+theorem hist_positions_single {Bearer E : Type} {hist : ℝ → E → ℝ → E} (hB : ∃ b : Bearer, ∀ a, a = b)
+    (h : ∀ r p : ℝ, ∃ σ : ℝ ≃o ℝ, (∀ a b w, hist (σ a) w (σ b) = hist a w b) ∧ σ r = p) :
+    (histPositionWorld Bearer hist).SingleSubstrate := by
+  classical
+  refine World.singleSubstrate_iff.2 ⟨hB, fun r p q _ => ?_⟩
+  simp only [histPositionWorld]
+  rw [if_pos (h r p), if_pos (h r q)]
+
+/-- **The history return of the field block.** The fields of `BlockReturn`, read on the infinite-dimensional chart
+through what is recorded of it: linearity (`relationWorld`) in place of a continuous linear map, continuity of the
+histories read through the continuous functionals of the block (`progressiveWorld`), and the positions read on the
+histories. On each finite-dimensional block these give a `BlockReturn` (`pullbackAlg`). -/
 structure FieldBR (Bearer : Type) (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   hist : ℝ → E → ℝ → E
   start : ∀ a w, hist a w a = w
   junction : ∀ a b w, hist b (hist a w b) = hist a w
-  cont : ∀ w, Continuous fun p : ℝ × ℝ => hist p.1 w p.2
+  cont : ∀ w (ℓ : E →L[ℝ] ℝ), Continuous fun p : ℝ × ℝ => ℓ (hist p.1 w p.2)
   linA : ∀ a b, IsLinearMap ℝ fun w => hist a w b
-  single : (positionWorld Bearer (HistoryReturn.ofHistories hist start junction cont)).SingleSubstrate
+  single : (histPositionWorld Bearer hist).SingleSubstrate
 
 /-- a block return is a field return -/
 def _root_.QEG.PaperI.BlockReturn.toFieldBR {Bearer E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (BR : BlockReturn Bearer E) :
@@ -129,11 +160,33 @@ def _root_.QEG.PaperI.BlockReturn.toFieldBR {Bearer E : Type} [NormedAddCommGrou
   hist := BR.hist
   start := BR.start
   junction := BR.junction
-  cont := BR.cont
+  cont w ℓ := ℓ.continuous.comp (BR.cont w)
   linA a b := by
     obtain ⟨L, hL⟩ := BR.lin a b
     exact ⟨fun u v => by simp [hL], fun c u => by simp [hL]⟩
-  single := BR.single
+  single := hist_positions_single (World.singleSubstrate_iff.1 BR.single).1 fun r p => by
+    obtain ⟨σ, hσ, e⟩ := positions_transitive BR.single r p
+    exact ⟨σ, fun a b w => congrArg (fun q : Equiv.Perm E => q w) (hσ a b), e⟩
+
+/-- a map into a finite-dimensional space through an injective linear map is continuous when every continuous
+functional of the target reads it continuously -/
+theorem continuous_of_functionals {E V X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] [FiniteDimensional ℝ V] [TopologicalSpace X] (j : V →ₗ[ℝ] E) (hj : Function.Injective j)
+    (f : X → V) (hf : ∀ ℓ : E →L[ℝ] ℝ, Continuous fun x => ℓ (j (f x))) : Continuous f := by
+  let e : V ≃L[ℝ] LinearMap.range j := (LinearEquiv.ofInjective j hj).toContinuousLinearEquiv
+  let b := Module.finBasis ℝ V
+  have hc : ∀ i, Continuous fun x => b.coord i (f x) := fun i => by
+    let g : StrongDual ℝ (LinearMap.range j) := (LinearMap.toContinuousLinearMap (b.coord i)).comp (e.symm : _ →L[ℝ] V)
+    obtain ⟨ℓ, hℓ, -⟩ := exists_extension_norm_eq (LinearMap.range j) g
+    have : ∀ x, b.coord i (f x) = ℓ (j (f x)) := fun x => by
+      have h1 : (j (f x) : E) = ((e (f x) : LinearMap.range j) : E) := rfl
+      rw [h1, hℓ]; simp [g]
+    simp only [this]; exact hf ℓ
+  have : f = fun x => b.equivFunL.symm (fun i => b.coord i (f x)) := funext fun x => by
+    conv_lhs => rw [← b.equivFunL.symm_apply_apply (f x)]
+    rfl
+  rw [this]
+  exact b.equivFunL.symm.continuous.comp (continuous_pi hc)
 
 /-- an injective linear map of a finite-dimensional block with invariant range carries the field return to a block
 return; the maps there are continuous because the block is finite-dimensional -/
@@ -153,20 +206,19 @@ theorem pullbackAlg {Bearer E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ 
   have h2 : ∀ a b w, hi b (hi a w b) = hi a w := fun a b w => funext fun c => inj _ _ (by
     rw [hji, hji, hji, BR.junction])
   have h3 : ∀ w, Continuous fun p : ℝ × ℝ => hi p.1 w p.2 := fun w =>
-    e.symm.continuous.comp ((BR.cont (j w)).subtype_mk _)
+    continuous_of_functionals j hj _ fun ℓ => by simp only [hji]; exact BR.cont (j w) ℓ
   have hl : ∀ a b, IsLinearMap ℝ fun w => hi a w b := fun a b =>
     ⟨fun u v => inj _ _ (by rw [hji, map_add, map_add, hji, hji, (BR.linA a b).map_add]),
      fun c u => inj _ _ (by rw [hji, map_smul, map_smul, hji, (BR.linA a b).map_smul])⟩
   refine ⟨⟨hi, h1, h2, h3, fun a b => ⟨LinearMap.toContinuousLinearMap (hl a b).mk', fun w => rfl⟩, ?_⟩,
     fun a b w => hji a w b⟩
   have htr : ∀ r p : ℝ, ∃ σ ∈ (HistoryReturn.ofHistories hi h1 h2 h3).preserving, σ r = p := fun r p => by
-    obtain ⟨σ, hσ, e'⟩ := positions_transitive BR.single r p
+    obtain ⟨σ, hσ, e'⟩ := hist_positions_transitive BR.single r p
     refine ⟨σ, fun a b => ?_, e'⟩
     ext w
     refine inj _ _ ?_
-    have := congrArg (fun q : Equiv.Perm E => q (j w)) (hσ a b)
-    simp only [HistoryReturn.ofHistories, Equiv.coe_fn_mk] at this ⊢
-    rw [hji, hji]; exact this
+    simp only [HistoryReturn.ofHistories, Equiv.coe_fn_mk]
+    rw [hji, hji, hσ]
   refine World.singleSubstrate_iff.2 ⟨(World.singleSubstrate_iff.1 BR.single).1, fun r p q _ => ?_⟩
   simp only [positionWorld]
   rw [if_pos (htr r p), if_pos (htr r q)]

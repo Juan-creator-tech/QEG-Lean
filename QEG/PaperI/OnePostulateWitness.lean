@@ -37,7 +37,7 @@ theorem vacuum_returned {Br m : Type} [Fintype m] [DecidableEq m] {B : Matrix m 
 namespace OneWorld
 
 /-- the readings of a chain -/
-inductive Reading (X St Bk Pk Hk : Type) : Type
+inductive Reading (X St Bk Pk Hk Ck : Type) : Type
   | hist (k : Hk)
   | block (k : Bk)
   | poleBlock (k : Pk)
@@ -46,6 +46,7 @@ inductive Reading (X St Bk Pk Hk : Type) : Type
   | rotation (ξ : X)
   | form (ξ : X)
   | realRet
+  | contProg (k : Ck)
   | progF
   | relation
   | contents (ω : St)
@@ -117,7 +118,7 @@ theorem HistKey.deg_le (k : HistKey C) : k.1.natDegree ≤ 1 := by
   omega
 
 /-- each reading, as a world -/
-noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (HistKey C) → World
+noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (HistKey C) (C.field.E × (C.field.E →L[ℝ] ℝ)) → World
   | .block k => blockWorld K.Bearer _ 2 k.desc
   | .poleBlock k => blockWorld K.Bearer _ 2 k.desc
   | .hist k => histWorld K.Bearer k.1 1
@@ -128,7 +129,8 @@ noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (Hi
   | .frames => ratioWorld K.Bearer (frameKind C.S.Gf)
   | .scale => numberWorld K.Bearer (fun t (lam μ : {s : ℝ // 0 < s}) => μ.1 = t * lam.1) (isometricNumber C.S.Gf)
   | .continuation => continuationWorld K.Bearer C.field.BR.hist
-  | .positions => positionWorld K.Bearer (HistoryReturn.ofHistories C.field.BR.hist C.field.BR.start C.field.BR.junction C.field.BR.cont)
+  | .positions => histPositionWorld K.Bearer C.field.BR.hist
+  | .contProg k => progressiveWorld K.Bearer fun p : ℝ × ℝ => k.2 (C.field.BR.hist p.1 k.1 p.2)
   | .translations => symmetryWorld K.Bearer (fun (y : slice C.ds) (x : slice C.ds) => (C.pole.real.G, C.ds ⬝ᵥ ((x : Idx n → ℝ) + y))) fun y : slice C.ds => (∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist a u b)) ∨
       ∀ a b u, C.field.BR.hist a (C.field.T y u) b = C.field.T y (C.field.BR.hist b u a)
   | .rotation ξ => symmetryWorld K.Bearer (fun Λ : {Λ : Matrix (Idx n) (Idx n) ℝ // Λᵀ * C.pole.real.G * Λ = C.pole.real.G ∧ Λᵀ *ᵥ C.ds = C.ds ∧ Λᵀ *ᵥ ξ.1 = ξ.1} =>
@@ -180,6 +182,7 @@ theorem single : (world C).SingleSubstrate := by
     show i.2 (C.field.BR.hist x.1 x.2 i.1.2) = i.2 (C.field.BR.hist y.1 y.2 i.1.2)
     rw [← C.field.BR.junction x.1 i.1.1, ← C.field.BR.junction y.1 i.1.1, hd']
   | positions => exact C.field.BR.single
+  | contProg k => exact progressive_single hB (C.field.BR.cont k.1 k.2)
   | translations => exact symmetry_single hB C.field.nat_T
   | rotation ξ => exact symmetry_single hB fun Λ => C.field.nat_rot ξ.1 ξ.2 Λ.1 Λ.2.1 Λ.2.2.1 Λ.2.2.2
   | form ξ => exact C.clause.form ξ.1 ξ.2
@@ -257,10 +260,11 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
   ds := C.ds
   ds_nc := C.ds_nc
   field := { E := C.field.E, ev := C.field.ev, ev_inj := C.field.ev_inj, T := C.field.T, ev_T := C.field.ev_T, mode := C.field.mode, tt := C.field.tt
-             hist := C.field.BR.hist, start := C.field.BR.start, cont := C.field.BR.cont, linC := C.field.linC
+             hist := C.field.BR.hist, start := C.field.BR.start, linC := C.field.linC
+             contRead := fun u ℓ => World.bundlePart (read C) (.contProg (u, ℓ)) (Equiv.refl _)
              relRead := World.bundlePart (read C) .relation (Equiv.refl _)
              junction := World.bundlePart (read C) .continuation (Equiv.refl _)
-             positions := fun _ => World.bundlePart (read C) .positions (Equiv.refl _)
+             positions := World.bundlePart (read C) .positions (Equiv.refl _)
              translations := World.bundlePart (read C) .translations (Equiv.refl _)
              rotations := fun ξ hξ => World.bundlePart (read C) (.rotation ⟨ξ, hξ⟩) (Equiv.refl _)
              realRead := World.bundlePart (read C) .realRet (Equiv.refl _) }

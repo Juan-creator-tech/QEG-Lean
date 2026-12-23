@@ -4217,3 +4217,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.returnOp_circle
 #print axioms QEG.PaperI.continuous_of_progressive
 #print axioms QEG.PaperI.progressive_single
+#print axioms QEG.PaperI.FieldBlock.continuous_of_functionals
+#print axioms QEG.PaperI.FieldBlock.hist_positions_transitive

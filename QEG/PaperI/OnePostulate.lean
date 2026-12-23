@@ -28,8 +28,8 @@ is one statement of the postulate, not fewer premises: the premises are the desc
 * no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), a relation not carried with what it relates (`relationWorld`, l. 465-466, 600-603), a jump of the comparison (`progressiveWorld`, l. 452-453, 1015-1020), additional
   content of a state (`stateWorld`, l. 4534-4540).
 
-**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the response (`resp_cont`, `resp_diff`), of the section (`Gf_smooth`) and of the
-histories (`RawReturn.cont`), items of Definition l. 987-1012 (the continuity of the comparison is derived, `progressiveWorld`); `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `cont`, `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
+**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the response (`resp_cont`, `resp_diff`) and of the section (`Gf_smooth`),
+items of Definition l. 987-1012 (the continuity of the comparison and of the histories is derived, `progressiveWorld`); `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
 
 **Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
 substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
@@ -295,14 +295,16 @@ structure RawReturn (W : World) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx n →
   hist : ℝ → E → ℝ → E
   /-- definition of the history map: `q(b) = R_{[a,b]} q(a)` and `R_{[a,a]} = I_W` (l. 620-622, 667-668) -/
   start : ∀ a u, hist a u a = u
-  cont : ∀ u, Continuous fun p : ℝ × ℝ => hist p.1 u p.2
+  /-- a regular history is a continuous curve: change is progressive along it, read through each continuous functional
+  of the block (clause (c), l. 452-453, 1009, 1015-1020) -/
+  contRead : ∀ u (ℓ : E →L[ℝ] ℝ), (progressiveWorld W.B fun p : ℝ × ℝ => ℓ (hist p.1 u p.2)).Part W
   /-- the return carries a relation with what it relates (clause (e), l. 465-466; l. 600-603): linearity -/
   relRead : (relationWorld W.B hist).Part W
   /-- the chart is the real chart read on complex amplitudes, `W ⊗ ℝ²` (l. 3014-3023); the return on them is the
   complexified return -/
   linC : ∀ a b (c : ℂ) u, hist a (c • u) b = c • hist a u b
   junction : (continuationWorld W.B hist).Part W
-  positions : ∀ hj, (positionWorld W.B (HistoryReturn.ofHistories hist start hj cont)).Part W
+  positions : (FieldBlock.histPositionWorld W.B hist).Part W
   translations : (symmetryWorld W.B (fun (y : slice ds) (x : slice ds) => (G, ds ⬝ᵥ ((x : Idx n → ℝ) + y))) fun y : slice ds => (∀ a b u, hist a (T y u) b = T y (hist a u b)) ∨ ∀ a b u, hist a (T y u) b = T y (hist b u a)).Part W
   rotations : ∀ ξ, Transverse G ds ξ → (symmetryWorld W.B (fun Λ : {Λ : Matrix (Idx n) (Idx n) ℝ // Λᵀ * G * Λ = G ∧ Λᵀ *ᵥ ds = ds ∧ Λᵀ *ᵥ ξ = ξ} => (Λ.1ᵀ * G * Λ.1, Λ.1ᵀ *ᵥ ds, Λ.1ᵀ *ᵥ ξ)) fun Λ =>
     (∀ a b w u w₁ u', IsMode ξ w (ev u) → IsMode ξ (act Λ.1 w) (ev u') → IsMode ξ w₁ (ev (hist a u b)) → IsMode ξ (act Λ.1 w₁) (ev (hist a u' b))) ∨
@@ -322,7 +324,7 @@ noncomputable def RawReturn.toReturn {W : World} {G : Matrix (Idx n) (Idx n) ℝ
     ev_T := R.ev_T
     mode := R.mode
     tt := R.tt
-    BR := { hist := R.hist, start := R.start, junction := hj, cont := R.cont, linA := FieldBlock.relation_linear (R.relRead.single hW), single := (R.positions hj).single hW }
+    BR := { hist := R.hist, start := R.start, junction := hj, cont := fun u ℓ => continuous_of_progressive ((R.contRead u ℓ).single hW), linA := FieldBlock.relation_linear (R.relRead.single hW), single := R.positions.single hW }
     linC := R.linC
     nat_T := fun y => symmetry_all (R.translations.single hW) (e := (0 : slice ds)) (Or.inl fun a b u => by
       have h0 : ∀ v, R.T 0 v = v := fun v => R.ev_inj (funext fun x => by rw [R.ev_T, add_zero])
