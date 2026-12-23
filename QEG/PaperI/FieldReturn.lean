@@ -84,6 +84,93 @@ theorem pullback {Bearer E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] 
   have h1 : ∀ v, ((e v : LinearMap.range j) : E) = j v := fun v => rfl
   rw [← h1, hB', e.apply_symm_apply, hBU, h1]
 
+/-- **The return carries a relation with what it relates** (clause (e), l. 465-466; l. 600-603). A presentation is
+the return of a related datum `c • u + v` or the same relation among the returns of `u` and `v`; nothing recorded
+distinguishes them, since the relation is recorded and is carried with what it relates. What is read is a continuous
+functional of the block. -/
+noncomputable def relationWorld (Bearer : Type) {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hist : ℝ → E → ℝ → E) : World where
+  B := Bearer
+  ι := (ℝ × ℝ) × (E × E × ℝ) × (E →L[ℝ] ℝ)
+  X _ := Bool
+  D _ := Unit
+  desc _ _ := ()
+  O i r := if r then i.2.2 (hist i.1.1 (i.2.1.2.2 • i.2.1.1 + i.2.1.2.1) i.1.2)
+    else i.2.2 (i.2.1.2.2 • hist i.1.1 i.2.1.1 i.1.2 + hist i.1.1 i.2.1.2.1 i.1.2)
+
+/-- **The return is linear**, from the postulate on `relationWorld` and the separating dual. -/
+theorem relation_linear {Bearer E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {hist : ℝ → E → ℝ → E}
+    (h : (relationWorld Bearer hist).SingleSubstrate) (a b : ℝ) : IsLinearMap ℝ fun u => hist a u b := by
+  have key : ∀ (c : ℝ) u v, hist a (c • u + v) b = c • hist a u b + hist a v b := fun c u v =>
+    (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun g => by
+      simpa [relationWorld] using
+        World.no_uncaused_difference h ((a, b), (u, v, c), g) (x := true) (y := false) rfl
+  have h0 : hist a 0 b = 0 := by
+    have := key 1 0 0
+    simp only [one_smul, add_zero] at this
+    have h2 : hist a 0 b + hist a 0 b = hist a 0 b + 0 := by rw [add_zero]; exact this.symm
+    exact add_left_cancel h2
+  refine ⟨fun u v => by simpa using key 1 u v, fun c u => by simpa [h0] using key c u 0⟩
+
+/-- **The history return of the field block.** The fields of `BlockReturn`, with linearity in place of a continuous
+linear map: on the infinite-dimensional chart only the linearity is read (`relationWorld`); on each finite-dimensional
+block the maps are continuous (`pullbackAlg`). -/
+structure FieldBR (Bearer : Type) (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] where
+  hist : ℝ → E → ℝ → E
+  start : ∀ a w, hist a w a = w
+  junction : ∀ a b w, hist b (hist a w b) = hist a w
+  cont : ∀ w, Continuous fun p : ℝ × ℝ => hist p.1 w p.2
+  linA : ∀ a b, IsLinearMap ℝ fun w => hist a w b
+  single : (positionWorld Bearer (HistoryReturn.ofHistories hist start junction cont)).SingleSubstrate
+
+/-- a block return is a field return -/
+def _root_.QEG.PaperI.BlockReturn.toFieldBR {Bearer E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (BR : BlockReturn Bearer E) :
+    FieldBR Bearer E where
+  hist := BR.hist
+  start := BR.start
+  junction := BR.junction
+  cont := BR.cont
+  linA a b := by
+    obtain ⟨L, hL⟩ := BR.lin a b
+    exact ⟨fun u v => by simp [hL], fun c u => by simp [hL]⟩
+  single := BR.single
+
+/-- an injective linear map of a finite-dimensional block with invariant range carries the field return to a block
+return; the maps there are continuous because the block is finite-dimensional -/
+theorem pullbackAlg {Bearer E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] [FiniteDimensional ℝ V] (BR : FieldBR Bearer E) (j : V →ₗ[ℝ] E)
+    (hj : Function.Injective j) (hU : ∀ a b w, ∃ w', BR.hist a (j w) b = j w') :
+    ∃ B' : BlockReturn Bearer V, ∀ a b w, j (B'.hist a w b) = BR.hist a (j w) b := by
+  let e : V ≃L[ℝ] LinearMap.range j := (LinearEquiv.ofInjective j hj).toContinuousLinearEquiv
+  have he : ∀ v, ((e v : LinearMap.range j) : E) = j v := fun v => rfl
+  have hmem : ∀ a b w, BR.hist a (j w) b ∈ LinearMap.range j := fun a b w => by
+    obtain ⟨w', h⟩ := hU a b w; exact ⟨w', h.symm⟩
+  let hi : ℝ → V → ℝ → V := fun a w b => e.symm ⟨BR.hist a (j w) b, hmem a b w⟩
+  have hji : ∀ a w b, j (hi a w b) = BR.hist a (j w) b := fun a w b => by
+    rw [← he, e.apply_symm_apply]
+  have inj : ∀ x y, j x = j y → x = y := fun x y h => hj h
+  have h1 : ∀ a w, hi a w a = w := fun a w => inj _ _ (by rw [hji, BR.start])
+  have h2 : ∀ a b w, hi b (hi a w b) = hi a w := fun a b w => funext fun c => inj _ _ (by
+    rw [hji, hji, hji, BR.junction])
+  have h3 : ∀ w, Continuous fun p : ℝ × ℝ => hi p.1 w p.2 := fun w =>
+    e.symm.continuous.comp ((BR.cont (j w)).subtype_mk _)
+  have hl : ∀ a b, IsLinearMap ℝ fun w => hi a w b := fun a b =>
+    ⟨fun u v => inj _ _ (by rw [hji, map_add, map_add, hji, hji, (BR.linA a b).map_add]),
+     fun c u => inj _ _ (by rw [hji, map_smul, map_smul, hji, (BR.linA a b).map_smul])⟩
+  refine ⟨⟨hi, h1, h2, h3, fun a b => ⟨LinearMap.toContinuousLinearMap (hl a b).mk', fun w => rfl⟩, ?_⟩,
+    fun a b w => hji a w b⟩
+  have htr : ∀ r p : ℝ, ∃ σ ∈ (HistoryReturn.ofHistories hi h1 h2 h3).preserving, σ r = p := fun r p => by
+    obtain ⟨σ, hσ, e'⟩ := positions_transitive BR.single r p
+    refine ⟨σ, fun a b => ?_, e'⟩
+    ext w
+    refine inj _ _ ?_
+    have := congrArg (fun q : Equiv.Perm E => q (j w)) (hσ a b)
+    simp only [HistoryReturn.ofHistories, Equiv.coe_fn_mk] at this ⊢
+    rw [hji, hji]; exact this
+  refine World.singleSubstrate_iff.2 ⟨(World.singleSubstrate_iff.1 BR.single).1, fun r p q _ => ?_⟩
+  simp only [positionWorld]
+  rw [if_pos (htr r p), if_pos (htr r q)]
+
 /-! ### the field block -/
 
 /-- the slice `ds = 0` -/
@@ -157,7 +244,7 @@ structure FieldReturn (Bearer : Type) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx
   /-- and nothing else at each covector: the amplitude of a mode of the block is transverse and traceless -/
   tt : ∀ ξ, Transverse G ds ξ → ∀ (w : TI n) u, IsMode ξ w (ev u) → w ∈ polT G⁻¹ ds ξ
   /-- the history return of the block as a whole -/
-  BR : BlockReturn Bearer E
+  BR : FieldBR Bearer E
   linC : ∀ a b (c : ℂ) u, BR.hist a (c • u) b = c • BR.hist a u b
   /-- natural under the translations, up to orientation -/
   nat_T : ∀ y, (∀ a b u, BR.hist a (T y u) b = T y (BR.hist a u b)) ∨
@@ -226,7 +313,7 @@ theorem block (ξ : Idx n → ℝ) (hξ : Transverse G ds ξ) :
     have h2 := hm b 0 p
     rw [show m a = m b from hab, h2] at h1
     simpa [chr] using h1.symm
-  obtain ⟨B, hB⟩ := pullback R.BR j hj fun a b w => by
+  obtain ⟨B, hB⟩ := pullbackAlg R.BR j hj fun a b w => by
     obtain ⟨w', hw', h⟩ := R.mode_ret ξ hξ w (m w) (hm w) a b
     exact ⟨⟨w', hw'⟩, huniq h (hm ⟨w', hw'⟩)⟩
   refine ⟨B, fun a b w u hu => ?_⟩

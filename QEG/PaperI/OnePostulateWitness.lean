@@ -46,6 +46,7 @@ inductive Reading (X St Bk Pk Hk : Type) : Type
   | rotation (ξ : X)
   | form (ξ : X)
   | realRet
+  | relation
   | contents (ω : St)
   | returned (ω : St)
 
@@ -135,6 +136,7 @@ noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (Hi
         IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))) ∨
       ∀ a b w u w₁ u', IsMode ξ.1 w (C.field.ev u) → IsMode ξ.1 (act Λ.1 w) (C.field.ev u') → IsMode ξ.1 w₁ (C.field.ev (C.field.BR.hist b u a)) →
         IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))
+  | .relation => relationWorld K.Bearer C.field.BR.hist
   | .realRet => returnedImWorld K.Bearer C.pole.real.G C.ds (fun u => C.field.ev u) C.field.BR.hist
   | .form ξ => recordedFormWorld K.model.Bearer (fun v w : polT C.pole.real.G⁻¹ C.ds ξ.1 => symB C.pole.real C.ds v w) fun a b w => (C.field.retBlock ξ.1 ξ.2).H.Ret a b w
   | .contents ω => FieldFock.stateWorld K.Bearer ω.1.1.2 ω.1.2.φ (Fintype.equivFin (Fin 2))
@@ -179,6 +181,18 @@ theorem single : (world C).SingleSubstrate := by
   | translations => exact symmetry_single hB C.field.nat_T
   | rotation ξ => exact symmetry_single hB fun Λ => C.field.nat_rot ξ.1 ξ.2 Λ.1 Λ.2.1 Λ.2.2.1 Λ.2.2.2
   | form ξ => exact C.clause.form ξ.1 ξ.2
+  | relation =>
+    refine World.singleSubstrate_iff.2 ⟨hB, fun i x y _ => ?_⟩
+    obtain ⟨⟨a, b⟩, ⟨u, v, c⟩, g⟩ := i
+    have e1 : C.field.BR.hist a (c • u + v) b = C.field.BR.hist a (c • u) b + C.field.BR.hist a v b :=
+      (C.field.BR.linA a b).map_add _ _
+    have e2 : C.field.BR.hist a (c • u) b = c • C.field.BR.hist a u b := (C.field.BR.linA a b).map_smul _ _
+    have h0 : ∀ r : Bool, (relationWorld K.Bearer C.field.BR.hist).O ⟨⟨a, b⟩, ⟨u, v, c⟩, g⟩ r =
+        g (c • C.field.BR.hist a u b + C.field.BR.hist a v b) := fun r => by
+      cases r
+      · rfl
+      · simp only [relationWorld, if_true]; rw [e1, e2]
+    exact (h0 x).trans (h0 y).symm
   | realRet =>
     refine World.singleSubstrate_iff.2 ⟨hB, fun i x y _ => ?_⟩
     obtain ⟨⟨u, ξ, w, hξ, hu⟩, ⟨a, b⟩, p⟩ := i
@@ -240,7 +254,8 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
   ds := C.ds
   ds_nc := C.ds_nc
   field := { E := C.field.E, ev := C.field.ev, ev_inj := C.field.ev_inj, T := C.field.T, ev_T := C.field.ev_T, mode := C.field.mode, tt := C.field.tt
-             hist := C.field.BR.hist, start := C.field.BR.start, cont := C.field.BR.cont, lin := C.field.BR.lin, linC := C.field.linC
+             hist := C.field.BR.hist, start := C.field.BR.start, cont := C.field.BR.cont, linC := C.field.linC
+             relRead := World.bundlePart (read C) .relation (Equiv.refl _)
              junction := World.bundlePart (read C) .continuation (Equiv.refl _)
              positions := fun _ => World.bundlePart (read C) .positions (Equiv.refl _)
              translations := World.bundlePart (read C) .translations (Equiv.refl _)

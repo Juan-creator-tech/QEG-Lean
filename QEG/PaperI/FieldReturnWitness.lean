@@ -416,7 +416,8 @@ theorem act_smul_add (Λ : Matrix (Idx n) (Idx n) ℝ) (a b : ℝ) (v w : TI n) 
 
 /-- **A return of the field block**, with configurations the finite sums of modes. -/
 noncomputable def fieldReturn (Bearer : Type) [Unique Bearer] (hq : ds ⬝ᵥ (G⁻¹ *ᵥ ds) ≠ 0) (hs : G⁻¹ᵀ = G⁻¹) : FieldReturn Bearer G ds :=
-  have hBR := (t.exists_return ω Bearer).choose_spec
+  have hBR : ∀ a u b, (t.exists_return ω Bearer).choose.toFieldBR.hist a u b = t.U ω (b - a) u :=
+    (t.exists_return ω Bearer).choose_spec
   { E := Sums G ds
     ev := evS
     ev_inj := evS_inj hq hs
@@ -428,7 +429,7 @@ noncomputable def fieldReturn (Bearer : Type) [Unique Bearer] (hq : ds ⬝ᵥ (G
     tt := fun ξ hξ w u h => by
       obtain ⟨hw, -⟩ := mode_single hq hs ⟨ξ, hξ⟩ w u h
       convert hw.1 using 1; ext p; simp [reT, cT]
-    BR := (t.exists_return ω Bearer).choose
+    BR := (t.exists_return ω Bearer).choose.toFieldBR
     linC := fun a b c u => by rw [hBR, hBR, map_smul]
     nat_T := fun y => Or.inl fun a b u => by
       rw [hBR, hBR]
@@ -438,7 +439,7 @@ noncomputable def fieldReturn (Bearer : Type) [Unique Bearer] (hq : ds ⬝ᵥ (G
       rw [hBR, t.U_mode ω hq hs _ ⟨ξ, hξ⟩ w u h]
       simp [chr]
     nat_rot := fun ξ hξ Λ h1 h2 h3 => by
-      have hu : ∀ {a b w u w₁}, IsMode ξ w (evS u) → IsMode ξ w₁ (evS ((t.exists_return ω Bearer).choose.hist a u b)) →
+      have hu : ∀ {a b w u w₁}, IsMode ξ w (evS u) → IsMode ξ w₁ (evS ((t.exists_return ω Bearer).choose.toFieldBR.hist a u b)) →
           w₁ = t.R ω (b - a) ⟨ξ, hξ⟩ w := fun {a b w u w₁} h h' => by
         rw [hBR] at h'; exact mode_uniq h' (t.U_mode ω hq hs _ ⟨ξ, hξ⟩ w u h)
       rcases t.nat ⟨ξ, hξ⟩ Λ h1 h2 h3 with hJ | hJ

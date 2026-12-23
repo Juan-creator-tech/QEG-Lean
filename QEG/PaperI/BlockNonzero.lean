@@ -103,7 +103,6 @@ theorem FieldReturn.two_le_of_changes {Bearer : Type} {G : Matrix (Idx n) (Idx n
   refine two_le_of_polT hG hdet hds hξ (R.tt ξ hξ w u hu) fun hw0 => hne ?_
   have hu0 : u = 0 := R.ev_inj (by
     rw [map_zero]; funext x p; rw [hu x p, hw0]; simp)
-  obtain ⟨L, hL⟩ := R.BR.lin a b
-  rw [hL, hu0, map_zero]
+  rw [hu0]; exact (R.BR.linA a b).mk'.map_zero
 
 end QEG.PaperI.FieldBlock

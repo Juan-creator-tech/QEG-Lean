@@ -24,11 +24,11 @@ is one statement of the postulate, not fewer premises: the premises are the desc
 * the datum recorded at the junction (`continuationWorld`, l. 603-627), the stage data `(G, ds, ξ)` (`symmetryWorld`, l. 683-686), the generator and the metric of the block
   (`returnedStateWorld`, l. 4516-4521);
 * the stage data of the carrier (`carrierWorld`), the comparison values of a frame (`frameKind`) and the scale of increments (`numberWorld`);
-* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), additional
+* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), a relation not carried with what it relates (`relationWorld`, l. 465-466, 600-603), additional
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start`, `cont`, `lin`, `linC`; the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
+section; `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `cont`, `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
 
 **Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
 substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
@@ -293,7 +293,8 @@ structure RawReturn (W : World) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx n →
   /-- definition of the history map: `q(b) = R_{[a,b]} q(a)` and `R_{[a,a]} = I_W` (l. 620-622, 667-668) -/
   start : ∀ a u, hist a u a = u
   cont : ∀ u, Continuous fun p : ℝ × ℝ => hist p.1 u p.2
-  lin : ∀ a b, ∃ L : E →L[ℝ] E, ∀ u, hist a u b = L u
+  /-- the return carries a relation with what it relates (clause (e), l. 465-466; l. 600-603): linearity -/
+  relRead : (relationWorld W.B hist).Part W
   /-- the chart is the real chart read on complex amplitudes, `W ⊗ ℝ²` (l. 3014-3023); the return on them is the
   complexified return -/
   linC : ∀ a b (c : ℂ) u, hist a (c • u) b = c • hist a u b
@@ -318,7 +319,7 @@ noncomputable def RawReturn.toReturn {W : World} {G : Matrix (Idx n) (Idx n) ℝ
     ev_T := R.ev_T
     mode := R.mode
     tt := R.tt
-    BR := { hist := R.hist, start := R.start, junction := hj, cont := R.cont, lin := R.lin, single := (R.positions hj).single hW }
+    BR := { hist := R.hist, start := R.start, junction := hj, cont := R.cont, linA := FieldBlock.relation_linear (R.relRead.single hW), single := (R.positions hj).single hW }
     linC := R.linC
     nat_T := fun y => symmetry_all (R.translations.single hW) (e := (0 : slice ds)) (Or.inl fun a b u => by
       have h0 : ∀ v, R.T 0 v = v := fun v => R.ev_inj (funext fun x => by rw [R.ev_T, add_zero])

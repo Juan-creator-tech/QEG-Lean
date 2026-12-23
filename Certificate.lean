@@ -4182,3 +4182,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.Gb_symm_nondeg
 #print axioms QEG.PaperI.OneChain.exists_ξ₀
 #print axioms QEG.PaperI.additive_hist
+#print axioms QEG.PaperI.FieldBlock.relation_linear
+#print axioms QEG.PaperI.FieldBlock.pullbackAlg
+#print axioms QEG.PaperI.BlockReturn.toFieldBR
