@@ -482,24 +482,33 @@ theorem cayley_eq {z : ℝ} (hz : 0 ≤ z) (v x : RetSp) : cayley z v x = x - (2
   show x - (2 * z / (1 + z * inner ℝ v v)) • rankOne v x = _
   rw [e, smul_smul]
 
-/-- **The retained amplitude of a history subcell** (Paper III, Supplementary Theorem «One-sided Schur tangent of the
-primitive history channel»): a subcell of depth `δ` retains the fraction `ret δ` of the amplitude that enters it, and
-leaks of what it retains the one-pass element `δ z` (the one-pass map `L_z = z` pulled to the subcell, Lebesgue
-weight `δ`). A presentation is an amount `x` entering the subcell, read either as given or as the retained amplitude
-together with its leak; both are described by the incoming amount, and nothing else is recorded of the subcell. -/
-def leakWorld (Bearer : Type) (z : ℝ) (ret : ℝ → ℝ) : World where
+/-- **The leak of a history subcell** (Paper III, Supplementary Theorem «One-sided Schur tangent of the primitive
+history channel», Equation (local Schur relation)): the one-pass map `L_z = z` pulled to the history interval is the
+constant section `t ↦ z`, and a subcell `[0, δ]` leaks of a retained amplitude `y` its integral over the subcell, for
+the determination of the history interval, which is Lebesgue measure (`history_unique`). -/
+noncomputable def subcellLeak (z δ y : ℝ) : ℝ := ∫ _t in (0 : ℝ)..δ, z * y
+
+theorem subcellLeak_eq (z δ y : ℝ) : subcellLeak z δ y = δ * z * y := by
+  simp [subcellLeak, intervalIntegral.integral_const]; ring
+
+/-- **The balance at a history subcell**: a subcell of depth `δ` retains the fraction `ret δ` of the amplitude that
+enters it, and what enters is what it retains together with its leak (`subcellLeak`). A presentation is an amount `x`
+entering the subcell, read either as given or as the retained amplitude together with its leak; both are described by
+the incoming amount, and nothing else is recorded of the subcell. -/
+noncomputable def leakWorld (Bearer : Type) (z : ℝ) (ret : ℝ → ℝ) : World where
   B := Bearer
   ι := {δ : ℝ // 0 ≤ δ ∧ 1 + δ * z ≠ 0}
   X _ := ℝ × Bool
   D _ := ℝ
   desc _ p := p.1
-  O δ p := if p.2 then p.1 else ret δ.1 * p.1 + δ.1 * z * (ret δ.1 * p.1)
+  O δ p := if p.2 then p.1 else ret δ.1 * p.1 + subcellLeak z δ.1 (ret δ.1 * p.1)
 
-/-- **The retained fraction of a subcell is `(1 + δz)⁻¹`**, from the postulate on the reading `leakWorld`. -/
+/-- **The retained fraction of a subcell is `(1 + δz)⁻¹`**, from the postulate on the balance `leakWorld` and the
+leak `subcellLeak_eq`. -/
 theorem retain_eq {B : Type} {z : ℝ} {ret : ℝ → ℝ} (h : (leakWorld B z ret).SingleSubstrate) {δ : ℝ} (hδ : 0 ≤ δ)
     (hz : 1 + δ * z ≠ 0) : ret δ = (1 + δ * z)⁻¹ := by
   have h1 := World.no_uncaused_difference h ⟨δ, hδ, hz⟩ (x := ((1 : ℝ), true)) (y := ((1 : ℝ), false)) rfl
-  simp only [leakWorld, if_true, Bool.false_eq_true, if_false, mul_one] at h1
+  simp only [leakWorld, if_true, Bool.false_eq_true, if_false, mul_one, subcellLeak_eq] at h1
   rw [eq_comm, inv_eq_iff_eq_inv, eq_comm]
   have hr : ret δ ≠ 0 := fun h0 => by rw [h0] at h1; norm_num at h1
   field_simp
@@ -512,7 +521,8 @@ theorem leak_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) (z : ℝ) :
   intro i p q hpq
   have hz : 1 + i.1 * z ≠ 0 := i.2.2
   have hxy : p.1 = q.1 := hpq
-  have key : ∀ x : ℝ, (1 + i.1 * z)⁻¹ * x + i.1 * z * ((1 + i.1 * z)⁻¹ * x) = x := fun x => by field_simp
+  have key : ∀ x : ℝ, (1 + i.1 * z)⁻¹ * x + subcellLeak z i.1 ((1 + i.1 * z)⁻¹ * x) = x := fun x => by
+    rw [subcellLeak_eq]; field_simp
   rcases p with ⟨x, b⟩
   rcases q with ⟨y, b'⟩
   change x = y at hxy

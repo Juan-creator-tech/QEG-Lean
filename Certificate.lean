@@ -4319,3 +4319,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.PhaseCarrier.z_product
 #print axioms QEG.Unification.Chain.retain_eq
 #print axioms QEG.Unification.Chain.PhaseCarrier.survival_retained
+#print axioms QEG.Unification.Chain.subcellLeak_eq
