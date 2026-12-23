@@ -14,7 +14,7 @@ Verdicts, as in `AUDIT_PAPER_I.md`:
 
 Nonvacuity: the last column names a nontrivial example of the hypotheses. An empty cell means that it has not been checked.
 
-Total: F 31, S 0, P 4, H 1, N 3, T 2 (41 statements), sixth independent review, 24/12/2026.
+Total: F 32, S 0, P 4, H 0, N 3, T 2 (41 statements), sixth independent review, 24/12/2026.
 
 | Line | Statement | Lean (`QEG/Unification/Chain/`) | Verdict | Note | Nonvacuity |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Total: F 31, S 0, P 4, H 1, N 3, T 2 (41 statements), sixth independent review, 
 | 359 | The kinetic coefficient `4πz` of the loop; its load `4π²(1 − e^{−z})` | `history_load` (`PhaseHistory`), `bare_stiffness` | F | coefficient `4πz`: `oneScalar` reading, `g_eq`; quarter response `π/2`: `quarter_x`, `quarter_response` from the postulate (frequency 1 from the first return, `omega_one`; endpoint by the marked-point reading `PhaseLoop.endpoint`; normal form cited, Williamson/Arnold); survival: balance `leakWorld` with the leak taken through the carrier determination `history.P` (`subcellLeak_eq`), `retain_eq`, `survival_retained`, then `history_unique` |  |
 | 363 | `α⁻¹ = 137.035999198935…`, window `[137.035998, 137.036]` | `PhaseCarrier.return_window` (`PhaseFast`) | F | arithmetic; the value inherits 306 and 359 |  |
 | 367 | `𝒢_⋆K_e = (3/5) 𝒟_G`, `𝒟_G = 1 − (21/5)α² + O(α³)` | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact`, `nullRec_pairing`, `record_quarter_turn`, `ReturnRecord`, `returnRecord_gram`, `returnRecord_witness`, `phase_return_circle`, `handoff_placement`, `newton_by_composition`, `contact_typing`, `newton_typed` (`MetricHandoff`) | F | record family derived: (a) `noOld` reading (the configuration record contains no returned datum), (b) the phase turns the record by the return circle (`phase_return_circle`), generator the quarter turn (`record_quarter_turn`), (c) unit weight by exclusion (`oneT`), (d) amplitude `α_ret` (`A.returned`), (e) addition from (a); the comparison is the mean Gram (`returnRecord_gram`); placement of `ρ_TT` and `ρ_sc` by composition from `metric_contact` with derived typing (`contact_typing`: TT block fixed by `ttProj`, `no_scalar_contact`, rest source `I/3` killed); Newton coefficient `𝒟_G/K_E` (`newton_typed`); `L_P` and the canonical chart are definitions of the statement; the statement is to `O(α³)` |  |
-| 380 | Section 8: one physical hypothesis, the other premises readings; only the three standard axioms | `Certificate.lean` | H | nothing in Lean blocks it; the text (v13, approved) names three of the four exclusions (`onePass`, `oneWeight`, `oneShear`); the record weight `oneT` of 367 is to be added with Juan's approval |  |
+| 380 | Section 8: one physical hypothesis, the other premises readings; only the three standard axioms | `Certificate.lean` | F | text v13 (approved by Juan): one physical hypothesis; the other premises are readings, some closing by exclusion, all four named (`onePass`, `oneWeight`, `oneShear`, `oneT`); only the three standard axioms (`Certificate.lean`) |  |
 | S1 | Supplement S1: the formal content of the postulate (recorded data, congruence, reflexivity, nothing supplied) |  | P | the formal content described (`LabelFree`, `Generated`) is not the postulate of the chain (`World.SingleSubstrate`) |  |
 | S5 | Supplement S5: sketches of the static constants and of the return | as rows 290–367 | F | as rows 290–367, all F |  |
 
@@ -72,3 +72,4 @@ Total: F 31, S 0, P 4, H 1, N 3, T 2 (41 statements), sixth independent review, 
 - 23/12/2026: links to existing Paper III modules (`quarter_orbit_jacobi`, `ExchangeGram` unit fields, `quarter_turn_variation`/`record_gram`), reviewed.
 - 24/12/2026: second linking pass (`vmv_mul` from Mathlib, `nullRec_pairing` through `mixed_vertex`, `storage_number_residue`, `recordQ_trace_shear`, `walshVec_eq` with `CubeSpectra`), reviewed.
 - 24/12/2026: 367 to F (record family with readings and exclusion, placement by composition with derived typing), 33 to P, S5 to F, after the sixth independent review.
+- 24/12/2026: 380 to F with the v13 text approved by Juan (four exclusions named).
