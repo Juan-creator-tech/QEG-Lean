@@ -4360,3 +4360,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.storage_number_residue
 #print axioms QEG.Unification.Chain.recordQ_trace_shear
 #print axioms QEG.Unification.Chain.walshVec_eq
+#print axioms QEG.Unification.Chain.cellModulus_eq
+#print axioms QEG.Unification.Chain.newton_fixed

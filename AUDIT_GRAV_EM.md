@@ -38,7 +38,7 @@ Total: F 32, S 0, P 4, H 0, N 3, T 2 (41 statements), sixth independent review, 
 | 188 | Theorem 5.1: the action `c³/(16πG_N) ∫R − ħ/(16πα) ∫f²`, no cosmological term | `one_functional`, `einstein_maxwell` (`EinsteinMaxwell`) | F |  |  |
 | 209 | Theorem 5.1: both coefficients are restrictions of one modulus `κ` | `modulus` (`Modulus`), `calibration` (`Calibration`) | F | `calibration` |  |
 | 215 | Theorem 5.1: `Z_ph = ħ/(4πα)`; `α` invariant under a change of unit | `joint_action_constants`, `stiffness`, `alpha_unit` (`Constants`) | F | `Z = ħ/(4πα)` is the definition of `α`; `alpha_unit` |  |
-| 221 | Theorem 5.1: tensor coefficient fixed by the static reciprocity; ratio `ħG_N/(αc³)` | `ratio` (`Constants`) | P | the ratio is algebra; «fixed by the static reciprocity (Paper III, Thm 10.42)» not in Lean: `newtonG` defines `G_N` from `c` |  |
+| 221 | Theorem 5.1: tensor coefficient fixed by the static reciprocity; ratio `ħG_N/(αc³)` | `ratio` (`Constants`); `cellModulus_eq`, `GravityReading`, `newton_fixed` (`NewtonIdentification`) | P | the ratio is algebra; `newton_fixed` gives `G_N = u · 𝒟_G · 9/κ` (the constant `c` fixed by the modulus of the cell, `u` the SI chart, T), but through a reading whose left side is still the name `newtonG` of `c` (exclusion); for F: derive the Newton coefficient of the static limit of the joint action (Paper I `StaticTail.green_tail`, or the Newtonian limit cited and applied), a sign-consistent nonvacuity witness, and `newton_fixed` as a clause of the master theorem |  |
 | 197 | Theorem 5.1: vanishing mixed Hessian at the phase vacuum | `phase_quadratic` (`Radiative`) | F |  |  |
 | 200 | Theorem 5.1: Einstein equations with the phase stress; Maxwell equations | `palatini` (`Palatini`), `hilbert_variation` (`HilbertVariation`), `einstein_iff` (`Einstein`), `maxwell_iff`, `maxwell_free` (`FieldEquations`) | F |  |  |
 | 230 | A prescribed current gives `(4πα)⁻¹ ∇f = j` | `maxwell_iff` (`FieldEquations`) | F |  |  |
@@ -73,3 +73,4 @@ Total: F 32, S 0, P 4, H 0, N 3, T 2 (41 statements), sixth independent review, 
 - 24/12/2026: second linking pass (`vmv_mul` from Mathlib, `nullRec_pairing` through `mixed_vertex`, `storage_number_residue`, `recordQ_trace_shear`, `walshVec_eq` with `CubeSpectra`), reviewed.
 - 24/12/2026: 367 to F (record family with readings and exclusion, placement by composition with derived typing), 33 to P, S5 to F, after the sixth independent review.
 - 24/12/2026: 380 to F with the v13 text approved by Juan (four exclusions named).
+- 24/12/2026: `NewtonIdentification` (cell modulus, reading of the gravitational coefficient, `newton_fixed`); 221 stays P after the seventh independent review.
