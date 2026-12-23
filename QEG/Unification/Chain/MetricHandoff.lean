@@ -3,6 +3,7 @@ module
 public import QEG.Unification.Chain.StaticConstants
 public import QEG.PaperIII.MetricContact
 public import QEG.PaperIII.GravityExchange
+public import QEG.Unification.Chain.ReturnCircle
 
 /-!
 # The second metric contact `𝒟_G` (Paper III, Theorem 10.37 and 10.42)
@@ -215,6 +216,102 @@ theorem directTT_eq (a : ℝ) {n : Fin 3 → ℝ} (hn : n ⬝ᵥ n = 1) {S : Mat
   unfold directTT
   rw [(record_return hS h 0 0).2, gram_mean a hn S (by rw [transpose_smul, hS]) (by rw [smul_mulVec, h, smul_zero]), hS, Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, smul_eq_mul, smul_eq_mul]; ring
 
+/-- the TT block of the characteristic `e₃` as strains of space -/
+def ttEmbed (s : QEG.Unification.sym0) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![(s : Fin 2 → Fin 2 → ℝ) 0 0, (s : Fin 2 → Fin 2 → ℝ) 0 1, 0;
+    (s : Fin 2 → Fin 2 → ℝ) 1 0, (s : Fin 2 → Fin 2 → ℝ) 1 1, 0; 0, 0, 0]
+
+/-- **The phase of the returned datum turns its record by the return circle** (Paper II, Proposition 6.4; `circ2`,
+`return_circle`): on the TT block of the characteristic `e₃`, the quarter turn `e₃ ×` is the quarter turn of the
+return, and `cos ψ T + sin ψ (e₃ × T)` is the return `circ2 ψ` of the record `T`. -/
+theorem phase_return_circle (s : QEG.Unification.sym0) (ψ : ℝ) :
+    crossM (Pi.single 2 1) * ttEmbed s = ttEmbed (quarter s) ∧
+      Real.cos ψ • ttEmbed s + Real.sin ψ • (crossM (Pi.single 2 1) * ttEmbed s) = ttEmbed (circ2 ψ s) := by
+  obtain ⟨s, h1, h2⟩ := s
+  have hq : crossM (Pi.single 2 1) * ttEmbed ⟨s, h1, h2⟩ = ttEmbed (quarter ⟨s, h1, h2⟩) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [ttEmbed, crossM, quarter, Matrix.mul_apply, Fin.sum_univ_three, QEG.Unification.sym0Equiv,
+        Pi.single_apply] <;> linarith
+  refine ⟨hq, ?_⟩
+  rw [hq, circ2_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ttEmbed]
+
+/-- **The record family of a TT strain with the returned datum** (Paper III, Lemma 10.34, Record embedding (a)–(e)):
+the configuration record `R₀`, read at the amplitude `b` of the returned datum, and the record `R_ret` of the returned
+datum of amplitude `b` at the origin `ψ` of its phase. -/
+structure ReturnRecord (𝒲 : World) (n : Fin 3 → ℝ) where
+  R0 : ℝ → Matrix (Fin 3) (Fin 3) ℝ → Matrix (Fin 3) (Fin 3) ℝ
+  /-- (a) **no term on the old record**: the configuration record is the record of the strain coordinate of the
+  carrier, which contains no returned datum; its entries at two amplitudes are not distinguished by any record -/
+  noOld : ∀ S i j, (factorWorld 𝒲.B fun b : ℝ => R0 b S i j).Part 𝒲
+  /-- the configuration record in the canonical chart, before any return, is the strain itself (self-calibration,
+  Corollary «canonical tensor chart») -/
+  chart : ∀ S, R0 0 S = S
+  Rret : ℝ → ℝ → Matrix (Fin 3) (Fin 3) ℝ → Matrix (Fin 3) (Fin 3) ℝ
+  /-- the record of the returned datum is linear in it and vanishes with it -/
+  linear : ∀ b ψ S, Rret b ψ S = b • Rret 1 ψ S
+  /-- the weight of the record of the returned datum relative to the first change of its comparison -/
+  t : ℝ
+  /-- (b) the return group acts on the returned datum by its unit-frame rotation (Paper II, Proposition 6.4): at the
+  origin `ψ` of its phase the record is the first change `t L_P S` of its comparison (the first variation of its
+  quarter turn, `record_quarter_turn`) turned by `ψ` about `n`, which is the return `circ2 ψ` on the TT block
+  (`phase_return_circle`) -/
+  phase : ∀ ψ S, Rret 1 ψ S = Real.cos ψ • (t • (trP n * S + S * trP n)) +
+    Real.sin ψ • (crossM n * (t • (trP n * S + S * trP n)))
+  /-- (c) **no rescaled record**: a weight `t ≠ 1` would be the first change of `PγP` in a fibre metric `t²` times the
+  restriction, which is not the fibre metric of the return bundle. The alternative is excluded by the postulate
+  (exclusion). -/
+  oneT : (factorWorld 𝒲.B fun b : Bool => if b then t else 1).Part 𝒲
+
+/-- **The comparison of the TT block with the returned datum is the mean Gram of the record family** (Lemma 10.34),
+from the postulate: (a) the configuration record does not depend on the amplitude, so the records add and no record
+is rotated (e); (c) the weight is one; (b) in the mean over the unrecorded origins of the phase the cross term
+vanishes (`gram_mean`); hence the Gram is `directTT`, which is `(1 + 4a²)‖S‖²` on the TT block. -/
+theorem returnRecord_gram {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {n : Fin 3 → ℝ} (F : ReturnRecord 𝒲 n) (a : ℝ)
+    (S : Matrix (Fin 3) (Fin 3) ℝ) :
+    (∫ ψ in (0 : ℝ)..2 * Real.pi, trace ((F.R0 a S + F.Rret a ψ S)ᵀ * (F.R0 a S + F.Rret a ψ S))) / (2 * Real.pi) =
+      directTT a n S := by
+  have h0 : F.R0 a S = S := by
+    ext i j
+    have h : F.R0 a S i j = F.R0 0 S i j := one_factor ((F.noOld S i j).single h𝒲) a 0
+    rw [h, F.chart]
+  have ht : F.t = 1 := by
+    have h := one_factor ((F.oneT).single h𝒲) true false
+    simpa only [if_true, Bool.false_eq_true, if_false] using h
+  have hR : ∀ ψ, F.R0 a S + F.Rret a ψ S = S + a • (Real.cos ψ • (trP n * S + S * trP n) +
+      Real.sin ψ • (crossM n * (trP n * S + S * trP n))) := fun ψ => by
+    rw [h0, F.linear, F.phase, ht, one_smul]
+  unfold directTT gramAt
+  simp only [hR]
+
+/-- the record family of the witness: constant configuration record, unit weight -/
+noncomputable def recordWitness {𝒲 : World} {n : Fin 3 → ℝ}
+    (hc : ∀ (S : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3), (factorWorld 𝒲.B fun _ : ℝ => S i j).Part 𝒲)
+    (h1 : (factorWorld 𝒲.B fun b : Bool => if b then (1 : ℝ) else 1).Part 𝒲) : ReturnRecord 𝒲 n where
+  R0 _ S := S
+  noOld := hc
+  chart _ := rfl
+  Rret b ψ S := b • (Real.cos ψ • ((1 : ℝ) • (trP n * S + S * trP n)) +
+    Real.sin ψ • (crossM n * ((1 : ℝ) • (trP n * S + S * trP n))))
+  linear b ψ S := by simp only [one_smul]
+  t := 1
+  phase _ _ := one_smul _ _
+  oneT := h1
+
+/-- the hypotheses of `ReturnRecord` are met: the constant configuration record, the record of the returned datum with
+unit weight, and the readings of constant quantities; on a nonzero TT strain its Gram is `(1 + 4a²)‖S‖² ≠ 0` -/
+theorem returnRecord_witness {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {n : Fin 3 → ℝ} (hn : n ⬝ᵥ n = 1)
+    (hc : ∀ (S : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3), (factorWorld 𝒲.B fun _ : ℝ => S i j).Part 𝒲)
+    (h1 : (factorWorld 𝒲.B fun b : Bool => if b then (1 : ℝ) else 1).Part 𝒲) :
+    ∃ F : ReturnRecord 𝒲 n, ∀ (a : ℝ) (S : Matrix (Fin 3) (Fin 3) ℝ), Sᵀ = S → S *ᵥ n = 0 →
+      (∫ ψ in (0 : ℝ)..2 * Real.pi, trace ((F.R0 a S + F.Rret a ψ S)ᵀ * (F.R0 a S + F.Rret a ψ S))) /
+        (2 * Real.pi) = (1 + 4 * a ^ 2) * trace (S * S) := by
+  refine ⟨recordWitness hc h1, ?_⟩
+  intro a S hS hSn
+  rw [returnRecord_gram h𝒲, directTT_eq a hn hS hSn]
+
 /-- **The TT form after the handoff**, relative to the form before it: the coefficient of the least value of `handoffE` on the TT block (`metric_contact`) -/
 noncomputable def rhoTT (a : ℝ) : ℝ := 1 + (4 - 2 / 15) * a ^ 2
 /-- **The scalar source form after the handoff**, relative to the form before it -/
@@ -335,6 +432,99 @@ theorem metric_contact {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseC
   · rw [static_laws B hB]
     have e : 1 / (rhoTT a * (κ / 9) / rhoSc a) = contactG a * (9 / κ) := by unfold contactG; field_simp
     rw [e]
+
+/-- **The placement of `𝒟_G` by composition** (Paper III, Theorem «absolute gravity closure»: the Newton coefficient is
+the inverse-Hessian Gram of the rest source; Lemma «metric contact domain separation»): the handoff multiplies the form
+of a TT strain by the ratio `ρ_T` of the least value of its handoff form to its value before, which is the stiffness of
+the propagating block and enters the inverse Hessian; and the form of the scalar source line by the ratio `ρ_S` of the
+least value of its handoff form, which enters the source. Both ratios are read from `metric_contact`, and the Newton
+interaction of two rest sources has the coefficient `(ρ_S/ρ_T)/K_E = 𝒟_G/K_E`. -/
+theorem newton_by_composition {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲)
+    {nv : Fin 3 → ℝ} {E Es : Matrix (Fin 3) (Fin 3) ℝ} (hn : nv ⬝ᵥ nv = 1) (hE : Eᵀ = E) (hEn : E *ᵥ nv = 0)
+    (hEt : trace E = 0) (hE0 : trace (E * E) ≠ 0) (hEs : Esᵀ = Es) (hEsf : traceFree Es = 0)
+    (hEs0 : trace (Es * Es) ≠ 0) {mT mS : ℝ}
+    (hT : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (directTT A.returned nv E) E q) mT)
+    (hS : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (trace (Es * Es)) Es q) mS)
+    {m : Type} [Fintype m] [DecidableEq m] (L : Matrix m m ℝ) (hL : Lᵀ = L) (KE : ℝ) (J₁ J₂ : m → ℝ) :
+    let ρT := mT / (trace (E * E) / 2)
+    let ρS := mS / (trace (Es * Es) / 2)
+    ρS / ρT = contactG A.returned ∧
+      forceMin L (ρT * KE) (√ρS • (J₁ + J₂)) - forceMin L (ρT * KE) (√ρS • J₁) - forceMin L (ρT * KE) (√ρS • J₂) =
+        -(ρS / ρT / KE) * (J₁ ⬝ᵥ L⁻¹ *ᵥ J₂) := by
+  intro ρT ρS
+  obtain ⟨h1, -, h3, -, -, -, -⟩ := metric_contact h𝒲 A S
+  have eT : mT = rhoTT A.returned * trace (E * E) / 2 := hT.unique (h1 nv E hn hE hEn hEt)
+  have eS : mS = rhoSc A.returned * trace (Es * Es) / 2 := hS.unique (h3 Es hEs hEsf)
+  have hρT : ρT = rhoTT A.returned := by simp only [ρT, eT]; field_simp
+  have hρS : ρS = rhoSc A.returned := by simp only [ρS, eS]; field_simp
+  have hw := A.return_window h𝒲
+  have ha0 : 0 < A.returned := hw.2.2
+  have a2 : A.returned ≤ 1 / 137.035998 := by
+    rw [le_div_iff₀ (by norm_num)]; have := hw.1; rw [le_div_iff₀ ha0] at this; linarith
+  have hSnn : 0 ≤ ρS := by
+    rw [hρS]; unfold rhoSc
+    have : A.returned ^ 2 ≤ (1 / 137.035998) ^ 2 := pow_le_pow_left₀ ha0.le a2 2
+    norm_num at this ⊢; linarith
+  refine ⟨by rw [hρT, hρS]; rfl, ?_⟩
+  rw [handoff_placement L hSnn, handoff_placement L hSnn, handoff_placement L hSnn]
+  obtain ⟨-, h, -⟩ := PaperIII.interaction_energies L hL J₁ J₂ KE
+  have e : forceMin L KE (J₁ + J₂) - forceMin L KE J₁ - forceMin L KE J₂ = -(J₁ ⬝ᵥ L⁻¹ *ᵥ J₂) / KE := by
+    unfold forceMin; rw [← h]; ring
+  have e2 : ρS / ρT * forceMin L KE (J₁ + J₂) - ρS / ρT * forceMin L KE J₁ - ρS / ρT * forceMin L KE J₂ =
+      ρS / ρT * (forceMin L KE (J₁ + J₂) - forceMin L KE J₁ - forceMin L KE J₂) := by ring
+  rw [e2, e]; ring
+
+/-- **Typed separation of the direct metric contact and the exchange** (Paper III, Lemma «Typed separation of the
+direct metric contact and the exchange calibration»): the range of the TT projector is the TT block — its outputs are
+TT (`tt_projector`) and a transverse, traceless, symmetric strain is fixed by it — which is the propagating block of
+the strain (the tensor pole of Paper I, `tensor_pole_master`), so the direct contact acts on the propagating block; every operator
+compressed by it has no scalar matrix element (`no_scalar_contact`); and the rest source, read on the unit energy field
+`I/3` (`unit_energy_volume`), is killed by it, so its only dressing is the exchange. -/
+theorem contact_typing {nv : Fin 3 → ℝ} (hn : nv ⬝ᵥ nv = 1) :
+    (∀ E : Matrix (Fin 3) (Fin 3) ℝ, Eᵀ = E → E *ᵥ nv = 0 → trace E = 0 → PaperIII.ttProj nv E = E) ∧
+      (∀ C : Matrix (Fin 3) (Fin 3) ℝ →ₗ[ℝ] Matrix (Fin 3) (Fin 3) ℝ,
+        PaperIII.ttProj nv (C (PaperIII.ttProj nv 1)) = 0) ∧
+      PaperIII.ttProj nv ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 := by
+  refine ⟨fun E hE hEn hEt => ?_, PaperIII.no_scalar_contact nv hn, ?_⟩
+  · have h1 : E * vecMulVec nv nv = 0 := by rw [mul_vecMulVec, hEn]; ext a b; simp [vecMulVec_apply]
+    have h2 : vecMulVec nv nv * E = 0 := by
+      rw [vecMulVec_mul, ← mulVec_transpose, hE, hEn]; ext a b; simp [vecMulVec_apply]
+    have hPE : (1 - vecMulVec nv nv) * E = E := by rw [sub_mul, h2, one_mul, sub_zero]
+    have hEP : E * (1 - vecMulVec nv nv) = E := by rw [mul_sub, h1, mul_one, sub_zero]
+    simp only [PaperIII.ttProj]
+    rw [hPE, hEP, hEt]; simp
+  · have h := (PaperIII.tt_projector nv hn 1).1
+    have e : PaperIII.ttProj nv ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) =
+        (1 / 3 : ℝ) • PaperIII.ttProj nv 1 := by
+      simp only [PaperIII.ttProj, Matrix.mul_smul, Matrix.smul_mul, trace_smul, smul_eq_mul, smul_sub, smul_smul]
+      ring_nf
+    rw [e, h, smul_zero]
+
+/-- **Newton's coefficient after the handoff, typed** (Paper III, Theorem «absolute gravity closure»): the TT strain
+is in the range of the direct contact and the rest source `I/3` is killed by it (`contact_typing`), so the TT ratio
+multiplies the stiffness and the scalar ratio the source (`newton_by_composition`), and the coefficient is
+`𝒟_G/K_E`. -/
+theorem newton_typed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲)
+    {nv : Fin 3 → ℝ} {E : Matrix (Fin 3) (Fin 3) ℝ} (hn : nv ⬝ᵥ nv = 1) (hE : Eᵀ = E) (hEn : E *ᵥ nv = 0)
+    (hEt : trace E = 0) (hE0 : trace (E * E) ≠ 0) {mT mS : ℝ}
+    (hT : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (directTT A.returned nv E) E q) mT)
+    (hS : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned
+      (trace (((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) * ((1 / 3 : ℝ) • 1))) ((1 / 3 : ℝ) • 1) q) mS)
+    {m : Type} [Fintype m] [DecidableEq m] (L : Matrix m m ℝ) (hL : Lᵀ = L) (KE : ℝ) (J₁ J₂ : m → ℝ) :
+    PaperIII.ttProj nv E = E ∧ PaperIII.ttProj nv ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 ∧
+      let ρT := mT / (trace (E * E) / 2)
+      let ρS := mS / (trace (((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) * ((1 / 3 : ℝ) • 1)) / 2)
+      ρS / ρT = contactG A.returned ∧
+        forceMin L (ρT * KE) (√ρS • (J₁ + J₂)) - forceMin L (ρT * KE) (√ρS • J₁) -
+          forceMin L (ρT * KE) (√ρS • J₂) = -(ρS / ρT / KE) * (J₁ ⬝ᵥ L⁻¹ *ᵥ J₂) := by
+  obtain ⟨t1, -, t3⟩ := contact_typing hn
+  have hEs0 : trace (((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) * ((1 / 3 : ℝ) • 1)) ≠ 0 := by
+    simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]
+    norm_num
+  have hf : traceFree ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 := by
+    simp only [traceFree, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]; push_cast; norm_num
+  exact ⟨t1 E hE hEn hEt, t3, newton_by_composition h𝒲 A S hn hE hEn hEt hE0 (by rw [transpose_smul, transpose_one])
+    hf hEs0 hT hS L hL KE J₁ J₂⟩
 
 /-! ### The static constants in the units of the joint action -/
 

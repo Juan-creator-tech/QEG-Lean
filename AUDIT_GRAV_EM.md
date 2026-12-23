@@ -14,11 +14,11 @@ Verdicts, as in `AUDIT_PAPER_I.md`:
 
 Nonvacuity: the last column names a nontrivial example of the hypotheses. An empty cell means that it has not been checked.
 
-Total: F 29, S 0, P 3, H 4, N 3, T 2 (41 statements), fifth independent review, 23/12/2026.
+Total: F 31, S 0, P 4, H 1, N 3, T 2 (41 statements), sixth independent review, 24/12/2026.
 
 | Line | Statement | Lean (`QEG/Unification/Chain/`) | Verdict | Note | Nonvacuity |
 |---|---|---|---|---|---|
-| 33 | Theorem 1.1 (Unification), (i)–(iv) | `gravity_electromagnetism` (`Master`) | H | composite: inherits H of 290, 306, 330, 359, 367 and P of 221 | `Example.example_exists` |
+| 33 | Theorem 1.1 (Unification), (i)–(iv) | `gravity_electromagnetism` (`Master`) | P | composite: all component rows F except 221 (P: the Newtonian limit `G_N = 𝒢_⋆`) | `Example.example_exists` |
 | 82 | Previous result: quadratic comparison, Lorentzian signature, three spatial dimensions, one massless pole of Fierz–Pauli symbol, TT plane of dimension two | `OneChain` (Paper I), `tensor_pole_master`, `HistoryRealization.lorentzian`, `dimension_four` | F | Paper I, audited |  |
 | 86 | Previous result: the history return on the TT plane is `exp(tωI)`, periodic, helicities `±2` | `return_circle`, `returnOp_circle` (`ReturnCircle`) | F | `return_circle` |  |
 | 90 | Previous result: `𝕂 = κ 𝕂̂`, one modulus inherited by every block; one `ħ` | `calibration` (`Calibration`), `modulus` (`Modulus`), `carrier_quantum` (`SourceQuantum`) | F | via `calibration` (reading `StaticPorts.factor`, a `factorWorld`) and `carrier_quantum`; `common_modulus_bare` is no longer in the chain |  |
@@ -55,10 +55,10 @@ Total: F 29, S 0, P 3, H 4, N 3, T 2 (41 statements), fifth independent review, 
 | 338 | Proof of 7.1: the static field of a stiffness `Z` is `q/(4πZ r)`; unit character `q = ħ` | `static_equation`, `static_response` (`StaticField`), `unit_source` | F |  |  |
 | 359 | The kinetic coefficient `4πz` of the loop; its load `4π²(1 − e^{−z})` | `history_load` (`PhaseHistory`), `bare_stiffness` | F | coefficient `4πz`: `oneScalar` reading, `g_eq`; quarter response `π/2`: `quarter_x`, `quarter_response` from the postulate (frequency 1 from the first return, `omega_one`; endpoint by the marked-point reading `PhaseLoop.endpoint`; normal form cited, Williamson/Arnold); survival: balance `leakWorld` with the leak taken through the carrier determination `history.P` (`subcellLeak_eq`), `retain_eq`, `survival_retained`, then `history_unique` |  |
 | 363 | `α⁻¹ = 137.035999198935…`, window `[137.035998, 137.036]` | `PhaseCarrier.return_window` (`PhaseFast`) | F | arithmetic; the value inherits 306 and 359 |  |
-| 367 | `𝒢_⋆K_e = (3/5) 𝒟_G`, `𝒟_G = 1 − (21/5)α² + O(α³)` | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact` (`MetricHandoff`) | H | definitions of `MetricHandoff` (Paper III, Lemma 10.34 steps a–e: additive record with unit weight in `gramAt`; `datumE`, `directTT`); the placement of `ρ_TT` in the stiffness and `ρ_sc` on the source (Thm «absolute gravity closure») enters `newton_handoff` as a premise (`handoff_placement` is the algebra); orders beyond the quadratic not modelled |  |
-| 380 | Section 8: one physical hypothesis, the other premises readings; only the three standard axioms | `Certificate.lean` | H | the text says «one physical hypothesis, the other premises readings», but definitions not consequences of the postulate remain |  |
+| 367 | `𝒢_⋆K_e = (3/5) 𝒟_G`, `𝒟_G = 1 − (21/5)α² + O(α³)` | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact`, `nullRec_pairing`, `record_quarter_turn`, `ReturnRecord`, `returnRecord_gram`, `returnRecord_witness`, `phase_return_circle`, `handoff_placement`, `newton_by_composition`, `contact_typing`, `newton_typed` (`MetricHandoff`) | F | record family derived: (a) `noOld` reading (the configuration record contains no returned datum), (b) the phase turns the record by the return circle (`phase_return_circle`), generator the quarter turn (`record_quarter_turn`), (c) unit weight by exclusion (`oneT`), (d) amplitude `α_ret` (`A.returned`), (e) addition from (a); the comparison is the mean Gram (`returnRecord_gram`); placement of `ρ_TT` and `ρ_sc` by composition from `metric_contact` with derived typing (`contact_typing`: TT block fixed by `ttProj`, `no_scalar_contact`, rest source `I/3` killed); Newton coefficient `𝒟_G/K_E` (`newton_typed`); `L_P` and the canonical chart are definitions of the statement; the statement is to `O(α³)` |  |
+| 380 | Section 8: one physical hypothesis, the other premises readings; only the three standard axioms | `Certificate.lean` | H | nothing in Lean blocks it; the text (v13, approved) names three of the four exclusions (`onePass`, `oneWeight`, `oneShear`); the record weight `oneT` of 367 is to be added with Juan's approval |  |
 | S1 | Supplement S1: the formal content of the postulate (recorded data, congruence, reflexivity, nothing supplied) |  | P | the formal content described (`LabelFree`, `Generated`) is not the postulate of the chain (`World.SingleSubstrate`) |  |
-| S5 | Supplement S5: sketches of the static constants and of the return | as rows 290–367 | H | as rows 290–367 |  |
+| S5 | Supplement S5: sketches of the static constants and of the return | as rows 290–367 | F | as rows 290–367, all F |  |
 
 ## Log
 
@@ -71,3 +71,4 @@ Total: F 29, S 0, P 3, H 4, N 3, T 2 (41 statements), fifth independent review, 
 - 23/12/2026: 290 to F (fixed oriented plane, odd endpoint coupling of the incidence, phase displacement in the master clause) after the fifth independent review; `handoff_placement`, `newton_handoff` for 367, which stays H.
 - 23/12/2026: links to existing Paper III modules (`quarter_orbit_jacobi`, `ExchangeGram` unit fields, `quarter_turn_variation`/`record_gram`), reviewed.
 - 24/12/2026: second linking pass (`vmv_mul` from Mathlib, `nullRec_pairing` through `mixed_vertex`, `storage_number_residue`, `recordQ_trace_shear`, `walshVec_eq` with `CubeSpectra`), reviewed.
+- 24/12/2026: 367 to F (record family with readings and exclusion, placement by composition with derived typing), 33 to P, S5 to F, after the sixth independent review.
