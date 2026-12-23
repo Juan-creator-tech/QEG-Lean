@@ -62,6 +62,23 @@ theorem mixed_leg (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') (a q : ℝ) :
       funext η; rw [(h2 0 η).deriv]; simp [nullRec]
     rw [h3]; exact deriv_id 0
 
+/-- **The null record is the Hilbert pairing of the dyad** (Paper III, Lemma 10.19, `QEG.PaperIII.record_source_splitting`):
+`⟨n̂, S n̂⟩ = tr(n̂n̂ᵀ S)`; with it the mixed leg of `datumE` at the unit datum is the mixed vertex `−tr(n̂n̂ᵀ S)` of
+Lemma 10.36 (`QEG.PaperIII.mixed_vertex`). -/
+theorem nullRec_pairing (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') :
+    nullRec S n = (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace ∧
+      deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • S) n (1 + η * 1)) 0) 0 =
+        -(vecMulVec (fun i => co i n) (fun i => co i n) * S).trace ∧
+      HasDerivAt (fun q : ℝ => -(1 / 2) * q ^ 2 * (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace)
+        (-(vecMulVec (fun i => co i n) (fun i => co i n) * S).trace) 1 := by
+  have h1 : nullRec S n = (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace := by
+    simp only [nullRec, trace, diag, Matrix.mul_apply, vecMulVec_apply, Fin.sum_univ_three]; ring
+  refine ⟨h1, ?_, QEG.PaperIII.mixed_vertex _ S⟩
+  rw [(mixed_leg S n 1 1).1, h1, show -(1 * 1 * (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace) =
+    deriv (fun q : ℝ => -(1 / 2) * q ^ 2 * (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace) 1 by
+      rw [(QEG.PaperIII.mixed_vertex _ S).deriv]; ring]
+  rw [(QEG.PaperIII.mixed_vertex _ S).deriv]
+
 /-- the mean over the directions, with the weights of the cell -/
 noncomputable def StaticCell.mean {𝒲 : World} (S : StaticCell 𝒲) (f : S2' → ℝ) : ℝ := (∫ n, S.weight n * f n ∂σ) / ∫ n, S.weight n ∂σ
 

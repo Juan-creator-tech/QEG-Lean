@@ -5,6 +5,8 @@ public import QEG.Unification.Chain.ReturnCircle
 public import QEG.PaperIII.TraceShear
 public import QEG.Gravity.AlphaStructure
 public import QEG.PaperIII.ExchangeGram
+public import QEG.PaperIII.StoragePort
+public import QEG.PaperIII.CubeSpectra
 
 /-!
 # The unit fields of the two static blocks (Paper III, Lemmas «The unit phase is the unit shear angle» and «The unit
@@ -113,10 +115,9 @@ theorem odd_transport {a e : Fin 3 → ℝ} (he : e ⬝ᵥ e = 1) {X : Matrix (F
 /-- the rotation generator of the oriented plane `(a, e)` -/
 def planeJ (a e : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := vecMulVec a e - vecMulVec e a
 
+/-- `Matrix.vecMulVec_mul_vecMulVec` with the scalar taken out -/
 theorem vmv_mul (a b c d : Fin 3 → ℝ) : vecMulVec a b * vecMulVec c d = (b ⬝ᵥ c) • vecMulVec a d := by
-  ext i j
-  simp only [Matrix.mul_apply, vecMulVec_apply, Matrix.smul_apply, smul_eq_mul, dotProduct, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun k _ => by ring
+  rw [vecMulVec_mul_vecMulVec, vecMulVec_smul]
 
 theorem planeJ_mulVec {a e : Fin 3 → ℝ} (he : e ⬝ᵥ e = 1) (hae : a ⬝ᵥ e = 0) : planeJ a e *ᵥ e = a := by
   rw [planeJ, sub_mulVec]
@@ -583,5 +584,38 @@ theorem exchange_unit_matrices :
         (!![0, 1 / 2, 0; 1 / 2, 0, 0; 0, 0, 0] : Matrix (Fin 3) (Fin 3) ℝ) ∧
       (1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) = !![1 / 3, 0, 0; 0, 1 / 3, 0; 0, 0, 1 / 3] := by
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [vecMulVec_apply]
+
+
+/-- **The storage number is Paper III's storage residue** (`QEG.PaperIII.storage_residue`): the factor `12π/5` of
+`storage_number` is `(3/5)/(1/(4π))`, the uniform-ball fraction over the normalized Green coefficient. -/
+theorem storage_number_residue {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : StorageCell 𝒲) {R κ : ℝ} (hR : 0 < R)
+    (hκ : 0 < κ) (hD : S.D = Metric.ball 0 R) :
+    S.work κ R = (3 / 5 : ℝ) / (1 / (4 * Real.pi)) * (κ * (S.enclosed R / (4 * Real.pi * κ)) ^ 2 / R) := by
+  rw [QEG.PaperIII.storage_residue]; exact storage_number h𝒲 S hR hκ hD
+
+
+/-- **The record splits on Paper III's trace–shear decomposition** (`QEG.PaperIII.trace_shear_split`,
+`trace_shear_norm`): the shear of `recordQ` is the traceless part of `Sym²(ℝ³) = 𝟏 ⊕ 𝟓`, and for a symmetric strain
+`tr E² = (tr E)²/3 + tr S²`. -/
+theorem recordQ_trace_shear (E : Matrix (Fin 3) (Fin 3) ℝ) :
+    E = (E.trace / 3) • 1 + traceFree E ∧ (traceFree E).trace = 0 ∧
+      recordQ 1 E = trace E ^ 2 + trace (traceFree E * (traceFree E)ᵀ) ∧
+      (E * E).trace = E.trace ^ 2 / 3 + (traceFree E * traceFree E).trace := by
+  obtain ⟨h1, h2, -⟩ := QEG.PaperIII.trace_shear_split E
+  exact ⟨h1, h2, recordQ_eq E, QEG.PaperIII.trace_shear_norm E⟩
+
+
+/-- the corner of the cell with vertex number `v` in the order of Paper III's cochains (`v = c₀ + 2c₁ + 4c₂`) -/
+def vertexBits (v : Fin 8) : Fin 3 → Bool := fun j => Nat.testBit v j
+
+/-- **Paper III's vertex spectrum is the spectrum of the atlas** (`QEG.PaperIII.Cube.vertex_spectrum`, `atlas_spectrum`):
+in the vertex order, Paper III's Walsh vectors are the characters `walsh σ` of the cell and its eigenvalues are
+`2|σ|`, the eigenvalues of the atlas in the unit `κ = 1`. -/
+theorem walshVec_eq (k v : Fin 8) :
+    (QEG.PaperIII.Cube.walshVec k v : ℝ) = QEG.Gravity.Alpha.walsh (vertexBits k) (vertexBits v) ∧
+      (QEG.PaperIII.Cube.walshEig k : ℝ) = 2 * (QEG.Gravity.Alpha.wt (vertexBits k) : ℝ) := by
+  fin_cases k <;> fin_cases v <;>
+    simp (config := {decide := true}) [QEG.PaperIII.Cube.walshVec, QEG.PaperIII.Cube.walshEig, QEG.Gravity.Alpha.walsh, QEG.Gravity.Alpha.wt, vertexBits,
+      Fin.prod_univ_three, Fin.sum_univ_three] <;> norm_num
 
 end QEG.Unification.Chain

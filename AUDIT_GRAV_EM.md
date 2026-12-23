@@ -70,3 +70,4 @@ Total: F 29, S 0, P 3, H 4, N 3, T 2 (41 statements), fifth independent review, 
 - 23/12/2026: `StaticReadings` (unit phase shear, unit energy volume, reciprocity on the unit fields); 290 from H to P after the fourth independent review.
 - 23/12/2026: 290 to F (fixed oriented plane, odd endpoint coupling of the incidence, phase displacement in the master clause) after the fifth independent review; `handoff_placement`, `newton_handoff` for 367, which stays H.
 - 23/12/2026: links to existing Paper III modules (`quarter_orbit_jacobi`, `ExchangeGram` unit fields, `quarter_turn_variation`/`record_gram`), reviewed.
+- 24/12/2026: second linking pass (`vmv_mul` from Mathlib, `nullRec_pairing` through `mixed_vertex`, `storage_number_residue`, `recordQ_trace_shear`, `walshVec_eq` with `CubeSpectra`), reviewed.

@@ -4350,3 +4350,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.record_quarter_turn
 #print axioms QEG.Unification.Chain.exchange_unit_fields
 #print axioms QEG.Unification.Chain.exchange_unit_matrices
+#print axioms QEG.Unification.Chain.nullRec_pairing
+#print axioms QEG.Unification.Chain.storage_number_residue
+#print axioms QEG.Unification.Chain.recordQ_trace_shear
+#print axioms QEG.Unification.Chain.walshVec_eq
