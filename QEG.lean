@@ -586,6 +586,7 @@ public import QEG.Unification.Chain.PhaseHistory
 public import QEG.Unification.Chain.PhaseFast
 public import QEG.Unification.Chain.StaticField
 public import QEG.Unification.Chain.StaticConstants
+public import QEG.Unification.Chain.StaticReadings
 public import QEG.Unification.Chain.MetricHandoff
 public import QEG.Unification.Chain.StaticExample
 public import QEG.Unification.Chain.PhaseExample

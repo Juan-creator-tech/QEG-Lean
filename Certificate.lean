@@ -4327,3 +4327,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.PhaseCarrier.survival_retained
 #print axioms QEG.Unification.Chain.subcellLeak_eq
 #print axioms QEG.Unification.Chain.subcellLeak_subcell
+#print axioms QEG.Unification.Chain.phase_half_angle
+#print axioms QEG.Unification.Chain.odd_transport
+#print axioms QEG.Unification.Chain.unit_phase_shear
+#print axioms QEG.Unification.Chain.unit_phase_shear_nonvacuous
+#print axioms QEG.Unification.Chain.energy_conjugate
+#print axioms QEG.Unification.Chain.unit_energy_volume
+#print axioms QEG.Unification.Chain.static_reciprocity_readings
