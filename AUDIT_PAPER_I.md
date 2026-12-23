@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 87, S 0, P 5, H 0, N 0, T 9 (101 statements). Main paper: F 70, S 0, P 3, H 0, N 0, T 6. Supplement: F 17, S 0, P 2, H 0, N 0, T 3.
+Total: F 90, S 0, P 2, H 0, N 0, T 9 (101 statements). Main paper: F 71, S 0, P 2, H 0, N 0, T 6. Supplement: F 19, S 0, P 0, H 0, N 0, T 3.
 
 ## Main paper
 
@@ -75,7 +75,7 @@ Total: F 87, S 0, P 5, H 0, N 0, T 9 (101 statements). Main paper: F 70, S 0, P 
 | 3229 | Universal static Green tail | `realization_static_stress`, `universal_green_tail_source`, `universal_green_tail_action`, `static_EL`, `static_field_equations`, `vector_tail`, `tt_tail`, `dressed_inverse`, `StaticTail.poisson`, `StaticTail.green_tail` | P | (i) only for the spatial components; (iv); general analytic F_stat; `φ = O(1/r)` is a hypothesis (it selects the Green response). Flat coordinates with comparison ±diag(1,−1,−1,−1). | response with `Q₀ = 8πz` in `green_tail` |
 | 3348 | Inertia and free fall | `momentum_law`, `inertia`, `free_fall_leading`, `free_fall_with_stress` | P | External field only linear (`linearField`); static-stress bound `hbound` is a hypothesis. The source is supported in one compact set for all times, which restricts it to a centre in a bounded region. |  |
 | 3414 | Kinetic and source normalization | `pullback_modulus`, `inverse_modulus`, `schur_modulus`, `self_calibration_from_bareness`, `dewitt_on_realization`, `boost_rescaling`, `dewitt_trace_line_matrix` | F | Algebra with suppositions; `self_calibration_from_bareness`: bare preparation and reading are the suppositions of the static clause (l. 553-561); `dewitt_on_realization` discharged by the chain. The three modulus lemmas live in `QEG/Unification/CommonModulus.lean`. | trivial / EH |
-| 3566 | Mechanical degree | `action_degree`, `mechanical_degree_from_action`, `modal_degree_table`, `centre_degree`, `no_mass_term` | P | Minor: modal reduction is an abstract map `red`. |  |
+| 3566 | Mechanical degree | `action_degree`, `mechanical_degree_from_action`, `modal_degree_table`, `centre_degree`, `no_mass_term` | F | The modal reduction to the position of a localized excitation is the supposition of the statement (l. 3578-3579). |  |
 | 3645 | Rank-one active scaling | `rank_one_active_scaling_derived`, `sector_factors_equal`, `amplitude_factor`, `piQEG`, `piQEG_ker`, `piQEG_degrees` | F | Factors and amplitude: suppositions or definitions; `p_m = 1` from the modal table (action of degree `D − 2`); `π_QEG` is the homomorphism, its kernel is spanned by `L T⁻¹`, `L M⁻¹`; the weights derived from the modal table at `D = 4` (`dimension_four`) are `π_QEG` of the laboratory dimensions (`piQEG_degrees`), and degree zero is invariance (`degree_zero_invariant`). | trivial |
 | 3697 | Reference covariance | `reference_covariance` | F | `reference_covariance`: algebra, `λ ≠ 0` a supposition (in `PaperII/ScalingGluing.lean`). | trivial |
 | 3735 | Action metric | `reparam_lagrangian`, `action_metric_invariant`, `jacobi_metric`, `unit_rate_chart`, `carrier_time_stiffness`, `action_metric_mode` | F | Algebra with suppositions; `action_metric_mode`: realization discharged by the chain, hSF, hFFT, hU cited. | EH |
@@ -103,7 +103,7 @@ Total: F 87, S 0, P 5, H 0, N 0, T 9 (101 statements). Main paper: F 70, S 0, P 
 
 | l. | Statement | Lean | Verdict | Missing, or field | Nonvacuity |
 |---|---|---|---|---|---|
-| 102 | Witness of the hypothesis class | `scalar_density`, `integral_Ld`, `act_natural`, `act_dil`, `act_contDiffOn`, `act_stationary`, `chain_nonempty`, `applied`, `fock_state` | P | Minor: c = 1 only; general c and the sign choice for the residue not stated. |  |
+| 102 | Witness of the hypothesis class | `scalar_density`, `integral_Ld`, `act_natural`, `act_dil`, `act_contDiffOn`, `act_stationary`, `chain_nonempty`, `applied`, `fock_state` | F | Existential statement: one witness (Lorentzian, `c = 1`) suffices. Positive residue: `positive_residue` on the witness's realization (`chain_nonempty`). | `chain_nonempty` |
 | 177 | Pair neutrality is quadratic | `pair_neutral_quadratic`, `quadratic_parallelogram` | F | Continuity, `F(0) = 0` and pair neutrality are suppositions. | any quadratic form |
 | 202 | Quadratic from isotropy | `isotropy_quadratic`, `isotropy_quadratic_unique` | F | hII cited; the rest are suppositions. | Euclidean norm² |
 | 229 | Closed return on a plane | `return_plane_closed`, `return_plane_spectrum`, `return_no_real_eigenvalue`, `return_exp_rotation`, `return_periodic` | F | hII cited; the rest are suppositions. | rotation generator |
@@ -114,7 +114,7 @@ Total: F 87, S 0, P 5, H 0, N 0, T 9 (101 statements). Main paper: F 70, S 0, P 
 | 388 | Hodge realization | `scalar_of_commutes_SO`, `commutant_rotation` | F | Commutation is a supposition. | trivial |
 | 429 | Doubled Cauchy space | `J_sq`, `J_natural`, `flow_eq`, `flow_not_diagonal` | F | Algebra; `W` nontrivial a supposition. | trivial |
 | 473 | Pole counting | `pole_counting_second_order` | F | hODE cited; irreducibility and symmetric coefficients are suppositions. | trivial |
-| 516 | Isotypic block | `isotypic_commutant`, `schur_division`, `isotypic_kernel_iff`, `ker_invertible_factor`, `selfAdjoint_schur` | P | Minor: determinant over C and H, and the count of Cauchy data. |  |
+| 516 | Isotypic block | `isotypic_commutant`, `schur_division`, `isotypic_kernel_iff`, `ker_invertible_factor`, `selfAdjoint_schur`, `pole_iff_reduced_det`, `nullity_invertible_factor`, `pole_order_invertible_factor`, `reduced_det_mul` | F | Reduced determinant read as the realified one (same zeros); the commutant `M_r(𝔻)` for `𝔻 = ℂ, ℍ` cited in `CITED.md`. | trivial |
 | 540 | Matrix ladder | `modal_ladder` | F | The homomorphism property is a supposition. | trivial |
 | 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | F | The QEG content (`spin_implements`, `gamma_independent`, `spin_lift_faithful`) is proved; the covariant derivative and its uniqueness for each spin structure are the Levi-Civita lift, cited (Lawson–Michelsohn II.4.14). |  |

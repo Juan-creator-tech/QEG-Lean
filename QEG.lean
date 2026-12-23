@@ -545,6 +545,7 @@ public import QEG.PaperI.AdaptedChart
 public import QEG.PaperI.ReducedRadical
 public import QEG.PaperI.DressedCausal
 public import QEG.PaperI.RegionNatural
+public import QEG.PaperI.IsotypicCount
 public import QEG.PaperI.FieldReturnToMode
 public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.PoleDressing

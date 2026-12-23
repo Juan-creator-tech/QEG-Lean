@@ -4300,3 +4300,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.causal_single
 #print axioms QEG.PaperI.EH.region_natural
 #print axioms QEG.PaperI.EH.region_form_natural
+#print axioms QEG.PaperI.pole_iff_reduced_det
+#print axioms QEG.PaperI.nullity_invertible_factor
+#print axioms QEG.PaperI.pole_order_invertible_factor
+#print axioms QEG.PaperI.reduced_det_mul
