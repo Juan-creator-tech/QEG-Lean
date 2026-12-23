@@ -46,6 +46,7 @@ inductive Reading (X St Bk Pk Hk : Type) : Type
   | rotation (ξ : X)
   | form (ξ : X)
   | realRet
+  | progF
   | relation
   | contents (ω : St)
   | returned (ω : St)
@@ -136,6 +137,7 @@ noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) (Hi
         IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))) ∨
       ∀ a b w u w₁ u', IsMode ξ.1 w (C.field.ev u) → IsMode ξ.1 (act Λ.1 w) (C.field.ev u') → IsMode ξ.1 w₁ (C.field.ev (C.field.BR.hist b u a)) →
         IsMode ξ.1 (act Λ.1 w₁) (C.field.ev (C.field.BR.hist a u' b))
+  | .progF => progressiveWorld K.Bearer K.F
   | .relation => relationWorld K.Bearer C.field.BR.hist
   | .realRet => returnedImWorld K.Bearer C.pole.real.G C.ds (fun u => C.field.ev u) C.field.BR.hist
   | .form ξ => recordedFormWorld K.model.Bearer (fun v w : polT C.pole.real.G⁻¹ C.ds ξ.1 => symB C.pole.real C.ds v w) fun a b w => (C.field.retBlock ξ.1 ξ.2).H.Ret a b w
@@ -181,6 +183,7 @@ theorem single : (world C).SingleSubstrate := by
   | translations => exact symmetry_single hB C.field.nat_T
   | rotation ξ => exact symmetry_single hB fun Λ => C.field.nat_rot ξ.1 ξ.2 Λ.1 Λ.2.1 Λ.2.2.1 Λ.2.2.2
   | form ξ => exact C.clause.form ξ.1 ξ.2
+  | progF => exact progressive_single hB K.F_cont
   | relation =>
     refine World.singleSubstrate_iff.2 ⟨hB, fun i x y _ => ?_⟩
     obtain ⟨⟨a, b⟩, ⟨u, v, c⟩, g⟩ := i
@@ -217,7 +220,7 @@ noncomputable def rawK : RawCarrier (world C) n where
   chg := K.chg
   V := K.V
   F := K.F
-  F_cont := K.F_cont
+  progRead := World.bundlePart (read C) .progF (Equiv.refl _)
   F_null := K.F_null
   F_ne := K.F_ne
   F_grade := K.F_grade

@@ -7,6 +7,7 @@ public import QEG.PaperI.HistoryReading
 public import QEG.PaperI.CovectorChoice
 public import QEG.PaperI.RealReturn
 public import QEG.PaperI.FrameChoice
+public import QEG.PaperI.ProgressiveChange
 public import QEG.PaperI.ReturnDatum
 public import QEG.PaperI.HistoryClause
 public import QEG.PaperI.InertiaTheorem
@@ -24,11 +25,11 @@ is one statement of the postulate, not fewer premises: the premises are the desc
 * the datum recorded at the junction (`continuationWorld`, l. 603-627), the stage data `(G, ds, ξ)` (`symmetryWorld`, l. 683-686), the generator and the metric of the block
   (`returnedStateWorld`, l. 4516-4521);
 * the stage data of the carrier (`carrierWorld`), the comparison values of a frame (`frameKind`) and the scale of increments (`numberWorld`);
-* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), a relation not carried with what it relates (`relationWorld`, l. 465-466, 600-603), additional
+* no recorded datum: a source (`sourceWorld`), a position (`positionWorld`, l. 629-634), a form delivered in place of the recorded one (`recordedFormWorld`, l. 686-689), a returned datum of a mode delivered in place of its real recorded datum (`returnedImWorld`, l. 463-467, 3008-3010), a relation not carried with what it relates (`relationWorld`, l. 465-466, 600-603), a jump of the comparison (`progressiveWorld`, l. 452-453, 1015-1020), additional
   content of a state (`stateWorld`, l. 4534-4540).
 
-**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `cont`, `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
+**Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the response (`resp_cont`, `resp_diff`), of the section (`Gf_smooth`) and of the
+histories (`RawReturn.cont`), items of Definition l. 987-1012 (the continuity of the comparison is derived, `progressiveWorld`); `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start` (definition of the history map, l. 620-622, 667-668), `cont`, `linC` (complexified return, l. 3014-3023); the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
 
 **Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
 substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
@@ -195,7 +196,9 @@ structure RawCarrier (W : World) (n : ℕ) where
   [fd : FiniteDimensional ℝ V]
   [nt : Nontrivial V]
   F : V → ℝ
-  F_cont : Continuous F
+  /-- change is progressive: the comparison at an increment and the same comparison composed of the differences that
+  reach it are one description (clause (c), l. 452-453, 1015-1020) -/
+  progRead : (progressiveWorld W.B F).Part W
   F_null : F 0 = 0
   F_ne : F ≠ 0
   F_grade : ∃ k, GradeLE k F ∧ ∀ k' (F' : V → ℝ), Reversible F' → GradeLE k' F' → F' ≠ 0 → k ≤ k'
@@ -219,7 +222,7 @@ noncomputable def RawCarrier.carrier {W : World} (K : RawCarrier W n) (hW : W.Si
   Bearer := W.B
   V := K.V
   F := K.F
-  F_cont := K.F_cont
+  F_cont := continuous_of_progressive (K.progRead.single hW)
   F_null := K.F_null
   F_ne := K.F_ne
   F_grade := K.F_grade

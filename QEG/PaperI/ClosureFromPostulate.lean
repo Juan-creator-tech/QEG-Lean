@@ -104,7 +104,7 @@ variable {n : ℕ} {W : World}
 theorem RawCarrier.refinement_of_postulate (K : RawCarrier W n) (hW : W.SingleSubstrate) :
     (∀ v, K.F (-v) = K.F v) ∧ ∃ χ : ℝ → ℝ, ContinuousOn χ (Set.Ioi 0) ∧ (∀ t, 0 < t → ∀ v, K.F (t • v) = χ t * K.F v) ∧
       (∀ s t, 0 < s → 0 < t → χ (s * t) = χ s * χ t) ∧ ∃ m : ℝ, 0 < m ∧ ∀ t, 0 < t → χ t = t ^ m := by
-  obtain ⟨h1, m, hm, h2⟩ := comparison_character (K.part.single hW) K.F_cont K.F_null (Function.ne_iff.1 K.F_ne)
+  obtain ⟨h1, m, hm, h2⟩ := comparison_character (K.part.single hW) (continuous_of_progressive (K.progRead.single hW)) K.F_null (Function.ne_iff.1 K.F_ne)
   exact ⟨h1, fun t => t ^ m, fun t ht => (Real.continuousAt_rpow_const t m (Or.inl (ne_of_gt ht))).continuousWithinAt, h2,
     fun s t hs ht => Real.mul_rpow hs.le ht.le, m, hm, fun _ _ => rfl⟩
 
