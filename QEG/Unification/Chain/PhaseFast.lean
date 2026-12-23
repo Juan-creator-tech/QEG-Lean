@@ -1,0 +1,505 @@
+module
+
+public import QEG.Unification.Chain.PhaseHistory
+public import QEG.Gravity.AtlasDerivation
+public import QEG.PaperIII.TraceShear
+public import QEG.Unification.DirectionalComparison
+public import QEG.Principle.AlphaChains
+
+/-!
+# The fast block and the return of the phase (Paper III, Sections 7 and 8)
+
+**Starting points**: the postulate (`one_factor`), the load `ε` of `PhaseHistory`, the Walsh characters of the cell (`walsh_orthogonal`, `walsh_eigen`).
+
+* `atlas_spectrum`: the three incidences of the cell carry one coefficient (from the postulate); the incidence operator has the eigenvalue `2κ|σ|` on the character `σ`, so the frequencies are `√|σ|` in the unit `2κ`.
+* `pair_state`: for `−½∂² + ½ω²y²` the state `(y² − ⟨y²⟩)ψ₀` is the eigenvector of energy `E₀ + 2ω`, and its square norm is `1/(2ω²)`.
+* `stored_quartic`: the stored energy `c₄ Σ_c Q₂²`, `Q₂ = (tr E)² + |S|²`, of a retained trace plus a fast field; the coefficient of two retained and two fast legs is `c₄(54 τ₀²|y|² + 6 τ₀²|S|²)/8`.
+* `fast_gram`: the square norm of the fast image of the unit retained trace, in the unit removed by the normalization of the trace source `s₀ = tr E₀`, is `(86/9) R(ε)`.
+* `phase_return`: the return of the phase line, resummed over all its passes, `α_ret⁻¹ = z⁻¹ − 1 + 2z/(1 + z q(ε))`, and its window.
+-/
+
+@[expose] public section
+
+namespace QEG.Unification.Chain
+
+open MeasureTheory Matrix QEG.PaperI Real Finset QEG.Gravity.Alpha InnerProductSpace
+
+local notation "wt" => QEG.Gravity.Alpha.wt
+
+/-! ### the atlas -/
+
+/-- **The incidence operator of the cell of the world `𝒲`**: one relation for each spatial direction, with its coefficient. -/
+structure Incidence (𝒲 : World) where
+  κ : Fin 3 → ℝ
+  positive : ∀ i, 0 < κ i
+  /-- no recorded datum distinguishes the three directions -/
+  directions : (factorWorld 𝒲.B κ).Part 𝒲
+
+/-- the energy operator of the relations: `κ_i` times the difference of the two ends -/
+noncomputable def Incidence.op {𝒲 : World} (I : Incidence 𝒲) (f : (Fin 3 → Bool) → ℝ) (c : Fin 3 → Bool) : ℝ := ∑ i, I.κ i * (f c - f (flipAt c i))
+
+/-- **The spectrum of the atlas**, from the postulate: `2κ|σ|` on the character `σ`. -/
+theorem atlas_spectrum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (σ c : Fin 3 → Bool) : I.op (walsh σ) c = 2 * I.κ 0 * (wt σ : ℝ) * walsh σ c := by
+  have h1 : ∀ i, I.κ i = I.κ 0 := fun i => one_factor (I.directions.single h𝒲) i 0
+  have h2 := walsh_eigen σ c
+  unfold Incidence.op
+  calc _ = 2 * I.κ 0 * ∑ i, (walsh σ c - walsh σ (flipAt c i)) / 2 := by
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by rw [h1 i]; ring
+    _ = _ := by rw [h2]; ring
+
+/-- the frequency of the character `σ` in the unit of the relations: its square is the ratio of the eigenvalue to that of one relation -/
+noncomputable def freq (σ : Fin 3 → Bool) : ℝ := √(wt σ)
+
+theorem freq_spectrum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (σ c : Fin 3 → Bool) : I.op (walsh σ) c = 2 * I.κ 0 * freq σ ^ 2 * walsh σ c := by
+  rw [atlas_spectrum h𝒲, freq, Real.sq_sqrt (Nat.cast_nonneg _)]
+
+/-- the eliminated characters -/
+abbrev Fast : Type := {σ : Fin 3 → Bool // wt σ ≠ 0}
+
+theorem freq_pos (σ : Fast) : 1 ≤ freq σ.1 := by
+  unfold freq
+  have : (1 : ℝ) ≤ wt σ.1 := by exact_mod_cast Nat.one_le_iff_ne_zero.2 σ.2
+  exact Real.one_le_sqrt.2 this
+
+/-! ### the pair state of an oscillator -/
+
+/-- the ground state of `−½∂² + ½ω²y²` -/
+noncomputable def ground (ω y : ℝ) : ℝ := exp (-(ω * y ^ 2) / 2)
+/-- the part of `y²ψ₀` orthogonal to `ψ₀` -/
+noncomputable def pairSt (ω y : ℝ) : ℝ := (y ^ 2 - 1 / (2 * ω)) * ground ω y
+
+theorem ground_deriv (ω y : ℝ) : HasDerivAt (ground ω) (-(ω * y) * ground ω y) y := by
+  have h1 : HasDerivAt (fun y : ℝ => -(ω * y ^ 2) / 2) (-(ω * y)) y := by
+    have := (((hasDerivAt_pow 2 y).const_mul ω).neg).div_const 2
+    refine this.congr_deriv ?_; simp; ring
+  refine h1.exp.congr_deriv ?_
+  unfold ground; ring
+
+theorem poly_integrable {ω : ℝ} (hω : 0 < ω) (k : ℕ) : Integrable fun y : ℝ => y ^ k * exp (-(ω * y ^ 2)) := by
+  have h := integrable_rpow_mul_exp_neg_mul_sq hω (s := k) (by have : (0 : ℝ) ≤ k := Nat.cast_nonneg k; linarith)
+  refine h.congr (Filter.Eventually.of_forall fun y => ?_)
+  simp only [Real.rpow_natCast, neg_mul]
+
+theorem gauss_deriv (ω y : ℝ) : HasDerivAt (fun y : ℝ => exp (-(ω * y ^ 2))) (-(2 * ω * y) * exp (-(ω * y ^ 2))) y := by
+  have h1 : HasDerivAt (fun y : ℝ => -(ω * y ^ 2)) (-(2 * ω * y)) y := by
+    have := ((hasDerivAt_pow 2 y).const_mul ω).neg
+    refine this.congr_deriv ?_; simp; ring
+  refine h1.exp.congr_deriv ?_; ring
+
+/-- **The pair state**: it is orthogonal to the ground state, it is the eigenvector of energy `ω/2 + 2ω`, and its square norm over that of the ground state is `1/(2ω²)`. -/
+theorem pair_state {ω : ℝ} (hω : 0 < ω) :
+    (∫ y, pairSt ω y * ground ω y = 0) ∧ (∫ y, pairSt ω y ^ 2 = 1 / (2 * ω ^ 2) * ∫ y, ground ω y ^ 2) ∧ 0 < ∫ y, ground ω y ^ 2 ∧
+      (∀ y, -(1 / 2) * deriv (deriv (ground ω)) y + 1 / 2 * ω ^ 2 * y ^ 2 * ground ω y = ω / 2 * ground ω y) ∧
+      ∀ y, -(1 / 2) * deriv (deriv (pairSt ω)) y + 1 / 2 * ω ^ 2 * y ^ 2 * pairSt ω y = (ω / 2 + 2 * ω) * pairSt ω y := by
+  have hω0 := hω.ne'
+  have sq : ∀ y, ground ω y ^ 2 = exp (-(ω * y ^ 2)) := fun y => by
+    unfold ground; rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
+  have i0 : Integrable fun y : ℝ => exp (-(ω * y ^ 2)) := by simpa using poly_integrable hω 0
+  have i1 : Integrable fun y : ℝ => y * exp (-(ω * y ^ 2)) := by simpa using poly_integrable hω 1
+  have i2 := poly_integrable hω 2
+  have i3 := poly_integrable hω 3
+  have i4 := poly_integrable hω 4
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · have hF : ∀ y, HasDerivAt (fun y => -(1 / (2 * ω)) * (y * exp (-(ω * y ^ 2)))) (pairSt ω y * ground ω y) y := fun y => by
+      refine (((hasDerivAt_id y).mul (gauss_deriv ω y)).const_mul (-(1 / (2 * ω)))).congr_deriv ?_
+      have : pairSt ω y * ground ω y = (y ^ 2 - 1 / (2 * ω)) * exp (-(ω * y ^ 2)) := by rw [← sq]; unfold pairSt; ring
+      rw [this]; simp; field_simp; ring
+    refine integral_eq_zero_of_hasDerivAt_of_integrable hF ?_ (i1.const_mul _)
+    refine (i2.sub (i0.const_mul (1 / (2 * ω)))).congr (Filter.Eventually.of_forall fun y => ?_)
+    have : pairSt ω y * ground ω y = (y ^ 2 - 1 / (2 * ω)) * exp (-(ω * y ^ 2)) := by rw [← sq]; unfold pairSt; ring
+    show _ = pairSt ω y * ground ω y
+    rw [this]; simp; ring
+  · have e : ∀ y, pairSt ω y ^ 2 = (y ^ 4 - y ^ 2 / ω + 1 / (4 * ω ^ 2)) * exp (-(ω * y ^ 2)) := fun y => by
+      rw [← sq]; unfold pairSt; field_simp; ring
+    have hF : ∀ y, HasDerivAt (fun y => -(1 / (2 * ω)) * (y ^ 3 * exp (-(ω * y ^ 2))) - 1 / (4 * ω ^ 2) * (y * exp (-(ω * y ^ 2))))
+        (pairSt ω y ^ 2 - 1 / (2 * ω ^ 2) * ground ω y ^ 2) y := fun y => by
+      refine ((((hasDerivAt_pow 3 y).mul (gauss_deriv ω y)).const_mul (-(1 / (2 * ω)))).sub (((hasDerivAt_id y).mul (gauss_deriv ω y)).const_mul (1 / (4 * ω ^ 2)))).congr_deriv ?_
+      rw [e, sq]; simp; field_simp; ring
+    have iP : Integrable fun y => pairSt ω y ^ 2 := by
+      refine ((i4.sub (i2.const_mul (1 / ω))).add (i0.const_mul (1 / (4 * ω ^ 2)))).congr (Filter.Eventually.of_forall fun y => ?_)
+      show _ = pairSt ω y ^ 2
+      rw [e]; simp; ring
+    have iG : Integrable fun y => 1 / (2 * ω ^ 2) * ground ω y ^ 2 := by simp_rw [sq]; exact i0.const_mul _
+    have h := integral_eq_zero_of_hasDerivAt_of_integrable hF (iP.sub iG) ((i3.const_mul _).sub (i1.const_mul _))
+    rw [integral_sub iP iG, integral_const_mul] at h
+    linarith
+  · simp_rw [sq]
+    have := integral_gaussian ω
+    simp_rw [neg_mul] at this
+    rw [this]; exact Real.sqrt_pos.2 (by have := Real.pi_pos; positivity)
+  · intro y
+    have h1 : deriv (ground ω) = fun y => -(ω * y) * ground ω y := funext fun y => (ground_deriv ω y).deriv
+    have h2 : HasDerivAt (fun y => -(ω * y) * ground ω y) ((-ω + ω ^ 2 * y ^ 2) * ground ω y) y := by
+      refine ((((hasDerivAt_id y).const_mul ω).neg).mul (ground_deriv ω y)).congr_deriv ?_; simp; ring
+    rw [h1, h2.deriv]; ring
+  · intro y
+    have h0 : ∀ y, HasDerivAt (pairSt ω) ((2 * y - ω * y * (y ^ 2 - 1 / (2 * ω))) * ground ω y) y := fun y => by
+      refine (((hasDerivAt_pow 2 y).sub_const (1 / (2 * ω))).mul (ground_deriv ω y)).congr_deriv ?_; simp; ring
+    have h1 : deriv (pairSt ω) = fun y => (2 * y - ω * y * (y ^ 2 - 1 / (2 * ω))) * ground ω y := funext fun y => (h0 y).deriv
+    have h2 : HasDerivAt (fun y => (2 * y - ω * y * (y ^ 2 - 1 / (2 * ω))) * ground ω y)
+        (((2 - ω * (y ^ 2 - 1 / (2 * ω)) - ω * y * (2 * y)) - ω * y * (2 * y - ω * y * (y ^ 2 - 1 / (2 * ω)))) * ground ω y) y := by
+      have a1 : HasDerivAt (fun y : ℝ => 2 * y - ω * y * (y ^ 2 - 1 / (2 * ω))) (2 - ω * (y ^ 2 - 1 / (2 * ω)) - ω * y * (2 * y)) y := by
+        refine (((hasDerivAt_id y).const_mul 2).sub (((hasDerivAt_id y).const_mul ω).mul ((hasDerivAt_pow 2 y).sub_const (1 / (2 * ω))))).congr_deriv ?_
+        simp; ring
+      refine (a1.mul (ground_deriv ω y)).congr_deriv ?_; ring
+    rw [h1, h2.deriv]
+    unfold pairSt; field_simp; ring
+
+/-- the resolved weight of the pair state of frequency `ω`, `‖Qy²ψ₀‖²/((E₂ − E₀) − ε)`, below the pair threshold -/
+noncomputable def pairWeight (ω ε : ℝ) : ℝ := (∫ y, pairSt ω y ^ 2) / (∫ y, ground ω y ^ 2) / ((ω / 2 + 2 * ω) - ω / 2 - ε)
+
+theorem pairWeight_eq {ω : ℝ} (hω : 0 < ω) (ε : ℝ) : pairWeight ω ε = 1 / 2 * (1 / (ω ^ 2 * (2 * ω - ε))) := by
+  obtain ⟨-, h1, h2, -⟩ := pair_state hω
+  unfold pairWeight
+  rw [h1, mul_div_assoc, div_self h2.ne', show ω / 2 + 2 * ω - ω / 2 - ε = 2 * ω - ε by ring, mul_one, div_div, one_div_mul_one_div]
+  congr 1; ring
+
+/-! ### the stored quartic of the trace–shear record -/
+
+/-- the unit vector of the homogeneous trace line -/
+noncomputable def traceB : Matrix (Fin 3) (Fin 3) ℝ := (1 / √3) • 1
+/-- the coupling of the trace channel: the injection `⟨b, E⟩` against the natural volume `½ tr E` -/
+noncomputable def traceQ (E : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := trace (traceB * E) * (1 / 2 * trace E)
+
+/-- **The source of the trace channel is the differential of its coupling**, `tr E`. -/
+theorem trace_source (E : Matrix (Fin 3) (Fin 3) ℝ) : HasDerivAt (fun t : ℝ => traceQ (E + t • traceB)) (trace E) 0 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hs : √3 ≠ 0 := by positivity
+  have e : ∀ t : ℝ, traceQ (E + t • traceB) = trace E ^ 2 / (2 * √3) + t * trace E + t ^ 2 * (√3 / 2) := fun t => by
+    unfold traceQ traceB
+    simp only [Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, trace_add, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]
+    field_simp; push_cast
+    linear_combination (-(2 * √3 * t * trace E) - t ^ 2 * (√3 ^ 2 + 3)) * h3
+  simp_rw [e]
+  have := (((hasDerivAt_id (0 : ℝ)).mul_const (trace E)).const_add (trace E ^ 2 / (2 * √3))).add ((hasDerivAt_pow 2 (0 : ℝ)).mul_const (√3 / 2))
+  refine this.congr_deriv ?_; simp
+
+/-- the trace–shear record: the square of the source of the trace channel plus the square norm of the shear -/
+noncomputable def recordQ (E : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := deriv (fun t : ℝ => traceQ (E + t • traceB)) 0 ^ 2 + trace (traceFree E * (traceFree E)ᵀ)
+
+theorem recordQ_eq (E : Matrix (Fin 3) (Fin 3) ℝ) : recordQ E = trace E ^ 2 + trace (traceFree E * (traceFree E)ᵀ) := by rw [recordQ, (trace_source E).deriv]
+
+/-- **The least storage of a scalar datum** `q` on a port with the determination `u ↦ ⟨d, u⟩` is `q²/(2‖d‖²)`. -/
+theorem least_storage {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {d : H} (hd : d ≠ 0) (q : ℝ) :
+    IsLeast ((fun u : H => 1 / 2 * ‖u‖ ^ 2) '' {u | inner ℝ d u = q}) (1 / (2 * ‖d‖ ^ 2) * q ^ 2) := by
+  have h0 : 0 < ‖d‖ := norm_pos_iff.2 hd
+  constructor
+  · refine ⟨(q / ‖d‖ ^ 2) • d, ?_, ?_⟩
+    · show inner ℝ d ((q / ‖d‖ ^ 2) • d) = q
+      rw [inner_smul_right, real_inner_self_eq_norm_sq]; field_simp
+    · show 1 / 2 * ‖(q / ‖d‖ ^ 2) • d‖ ^ 2 = _
+      rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]; field_simp
+  · rintro _ ⟨u, hu, rfl⟩
+    have h1 := abs_real_inner_le_norm d u
+    rw [show inner ℝ d u = q from hu] at h1
+    have h2 : q ^ 2 ≤ (‖d‖ * ‖u‖) ^ 2 := by rw [← sq_abs q]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+    show _ ≤ 1 / 2 * ‖u‖ ^ 2
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    nlinarith
+
+/-- **The storage of the cell of the world `𝒲`**: at each of its eight sites the record is stored on a scalar port, with the least energy. -/
+structure CellStorage (𝒲 : World) where
+  H : Type
+  [ng : NormedAddCommGroup H]
+  [ip : InnerProductSpace ℝ H]
+  d : (Fin 3 → Bool) → H
+  ne : ∀ c, d c ≠ 0
+  /-- no recorded datum distinguishes the sites by the coefficient of their storage -/
+  sites : (factorWorld 𝒲.B fun c => 1 / (2 * ‖d c‖ ^ 2)).Part 𝒲
+
+attribute [local instance] CellStorage.ng CellStorage.ip
+
+/-- the stored energy of a homogeneous field with the retained trace `τ₀` and the fast components `μ Y_σ`; the characters are normalized, `w_σ(c)/√8` -/
+noncomputable def CellStorage.energy {𝒲 : World} (S : CellStorage 𝒲) (τ₀ : ℝ) (Y : Fast → Matrix (Fin 3) (Fin 3) ℝ) (μ : ℝ) : ℝ :=
+  ∑ c, 1 / (2 * ‖S.d c‖ ^ 2) * recordQ ((1 / √8) • (τ₀ • traceB + μ • ∑ σ : Fast, walsh σ.1 c • Y σ)) ^ 2
+
+theorem walsh_parseval (f : Fast → ℝ) : ∑ c, (∑ σ : Fast, walsh σ.1 c * f σ) ^ 2 = 8 * ∑ σ, f σ ^ 2 := by
+  have h1 : ∀ c, (∑ σ : Fast, walsh σ.1 c * f σ) ^ 2 = ∑ σ : Fast, ∑ τ : Fast, f σ * f τ * (walsh σ.1 c * walsh τ.1 c) := fun c => by
+    rw [sq, Finset.sum_mul_sum]; exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  simp_rw [h1]
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.mul_sum, QEG.Gravity.Atlas.walsh_orthogonal]
+  rw [Finset.sum_eq_single σ (fun τ _ h => by rw [ite_eq_right fun h' => h (Subtype.ext h'.symm), mul_zero]) (fun h => absurd (Finset.mem_univ _) h), ite_eq_left rfl]
+  ring
+
+/-- the orthonormal components of a symmetric field: the trace component (`none`) and the five shear components -/
+noncomputable def comp : Option (Fin 5) → Matrix (Fin 3) (Fin 3) ℝ → ℝ
+  | none, E => trace E / √3
+  | some a, E => ![(E 0 0 - E 1 1) / √2, (E 0 0 + E 1 1 - 2 * E 2 2) / √6, √2 * E 0 1, √2 * E 0 2, √2 * E 1 2] a
+
+theorem comp_shear {E : Matrix (Fin 3) (Fin 3) ℝ} (hE : Eᵀ = E) : trace (traceFree E * (traceFree E)ᵀ) = ∑ a : Fin 5, comp (some a) E ^ 2 := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have h01 : E 1 0 = E 0 1 := by simpa using congrFun (congrFun hE 0) 1
+  have h02 : E 2 0 = E 0 2 := by simpa using congrFun (congrFun hE 0) 2
+  have h12 : E 2 1 = E 1 2 := by simpa using congrFun (congrFun hE 1) 2
+  simp only [Fin.sum_univ_five, comp, trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, traceFree, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+  simp [h01, h02, h12, div_pow, mul_pow]
+  ring
+
+theorem comp_sum (o : Option (Fin 5)) (f : Fast → ℝ) (Y : Fast → Matrix (Fin 3) (Fin 3) ℝ) : comp o (∑ σ, f σ • Y σ) = ∑ σ, f σ * comp o (Y σ) := by
+  have e : ∀ i j, (∑ σ, f σ • Y σ) i j = ∑ σ, f σ * Y σ i j := fun i j => by simp [Matrix.sum_apply]
+  rcases o with _ | a
+  · simp only [comp, trace_sum, trace_smul, smul_eq_mul, Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring
+  · fin_cases a <;> simp only [comp, e, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, Finset.sum_div] <;>
+      exact Finset.sum_congr rfl fun _ _ => by ring
+
+/-- the coefficient of the vertex with two retained legs (at `τ₀ = 1`) and two fast legs of one component -/
+noncomputable def vertex (c₄ : ℝ) : Option (Fin 5) → ℝ
+  | none => c₄ * (54 / 8)
+  | some _ => c₄ * (6 / 8)
+
+theorem CellStorage.coeff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (c : Fin 3 → Bool) : 1 / (2 * ‖S.d c‖ ^ 2) = 1 / (2 * ‖S.d fun _ => false‖ ^ 2) :=
+  one_factor (S.sites.single h𝒲) _ _
+
+/-- **The vertices of the stored quartic**: the part with two retained and two fast legs is `c₄ τ₀² Σ_σ (54 y_σ² + 6 |S_σ|²)/8`. The numbers `54 = 6·9` and `6` are those of the ray `(9, 6, 1)` of `(3τ² + |S|²)²`. -/
+theorem stored_quartic {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (τ₀ : ℝ) (Y : Fast → Matrix (Fin 3) (Fin 3) ℝ) (hY : ∀ σ, (Y σ)ᵀ = Y σ) : ∃ a b d e : ℝ, ∀ μ : ℝ,
+    S.energy τ₀ Y μ = a + b * μ + τ₀ ^ 2 * (∑ σ, ∑ o, vertex (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o * comp o (Y σ) ^ 2) * μ ^ 2 + d * μ ^ 3 + e * μ ^ 4 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h8 : √8 ^ 2 = 8 := Real.sq_sqrt (by norm_num)
+  have h30 : √3 ≠ 0 := by positivity
+  have h80 : √8 ≠ 0 := by positivity
+  set c₄ := 1 / (2 * ‖S.d fun _ => false‖ ^ 2) with hc₄
+  let F : (Fin 3 → Bool) → Matrix (Fin 3) (Fin 3) ℝ := fun c => ∑ σ : Fast, walsh σ.1 c • Y σ
+  have hF : ∀ c, (F c)ᵀ = F c := fun c => by simp only [F, transpose_sum, transpose_smul, hY]
+  let T : (Fin 3 → Bool) → ℝ := fun c => comp none (F c)
+  let A : (Fin 3 → Bool) → ℝ := fun c => ∑ a : Fin 5, comp (some a) (F c) ^ 2
+  have hT : ∀ c, trace (F c) = √3 * T c := fun c => by simp only [T, comp]; field_simp
+  -- the record of the field at a site
+  have hrec : ∀ c μ, recordQ ((1 / √8) • (τ₀ • traceB + μ • F c)) = ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) / 8 := fun c μ => by
+    have e1 : trace ((1 / √8) • (τ₀ • traceB + μ • F c)) = 1 / √8 * (√3 * τ₀ + μ * (√3 * T c)) := by
+      rw [trace_smul, trace_add, trace_smul, trace_smul, hT]
+      simp only [traceB, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]
+      field_simp; push_cast; linear_combination (-τ₀) * h3
+    have e2 : traceFree ((1 / √8) • (τ₀ • traceB + μ • F c)) = (μ / √8) • traceFree (F c) := by
+      unfold traceFree
+      rw [e1, hT]
+      ext i j
+      simp only [traceB, Matrix.sub_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
+      field_simp
+      linear_combination (-(τ₀ * (1 : Matrix (Fin 3) (Fin 3) ℝ) i j)) * h3
+    rw [recordQ_eq, e1, e2, transpose_smul, Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, comp_shear (hF c)]
+    simp only [smul_eq_mul]
+    show _ = ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) / 8
+    rw [show ∑ a : Fin 5, comp (some a) (F c) ^ 2 = A c from rfl, mul_pow, div_pow, h8]
+    have : μ / √8 * (μ / √8 * A c) = μ ^ 2 * A c / 8 := by
+      rw [show μ / √8 * (μ / √8 * A c) = μ ^ 2 * A c / √8 ^ 2 by field_simp, h8]
+    rw [this]; ring
+  have hsum : ∀ o, ∑ c, comp o (F c) ^ 2 = 8 * ∑ σ, comp o (Y σ) ^ 2 := fun o => by
+    rw [← walsh_parseval]; exact Finset.sum_congr rfl fun c _ => by rw [comp_sum]
+  have hA : ∑ c, A c = 8 * ∑ σ, ∑ a : Fin 5, comp (some a) (Y σ) ^ 2 := by
+    simp only [A]
+    rw [Finset.sum_comm, Finset.sum_comm (s := (Finset.univ : Finset Fast)), Finset.mul_sum]
+    exact Finset.sum_congr rfl fun a _ => hsum _
+  have hTT : ∑ c, T c ^ 2 = 8 * ∑ σ, comp none (Y σ) ^ 2 := hsum none
+  refine ⟨∑ _c : Fin 3 → Bool, c₄ / 64 * (9 * τ₀ ^ 4), ∑ c, c₄ / 64 * (36 * τ₀ ^ 3 * T c), ∑ c, c₄ / 64 * (12 * τ₀ * T c * (3 * T c ^ 2 + A c)), ∑ c, c₄ / 64 * (3 * T c ^ 2 + A c) ^ 2, fun μ => ?_⟩
+  have hV : τ₀ ^ 2 * (∑ σ, ∑ o, vertex c₄ o * comp o (Y σ) ^ 2) = ∑ c, c₄ / 64 * (54 * τ₀ ^ 2 * T c ^ 2 + 6 * τ₀ ^ 2 * A c) := by
+    have e1 : ∑ σ, ∑ o, vertex c₄ o * comp o (Y σ) ^ 2 = c₄ * (54 / 8) * ∑ σ, comp none (Y σ) ^ 2 + c₄ * (6 / 8) * ∑ σ, ∑ a : Fin 5, comp (some a) (Y σ) ^ 2 := by
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [Fintype.sum_option, Finset.mul_sum]; rfl
+    have e2 : ∑ c, c₄ / 64 * (54 * τ₀ ^ 2 * T c ^ 2 + 6 * τ₀ ^ 2 * A c) = c₄ / 64 * (54 * τ₀ ^ 2 * ∑ c, T c ^ 2 + 6 * τ₀ ^ 2 * ∑ c, A c) := by
+      rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+    rw [e1, e2, hTT, hA]; ring
+  rw [hV]
+  unfold CellStorage.energy
+  rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [S.coeff h𝒲 c, ← hc₄, show recordQ _ = _ from hrec c μ]
+  have h34 : √3 ^ 4 = 9 := by rw [show √3 ^ 4 = (√3 ^ 2) ^ 2 by ring, h3]; norm_num
+  have : ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) = 3 * (τ₀ + μ * T c) ^ 2 + μ ^ 2 * A c := by linear_combination ((τ₀ + μ * T c) ^ 2) * h3
+  rw [this]; ring
+
+/-! ### the fast image and the return -/
+
+/-- the squared weight that the normalization of the trace source removes: the pair states of one unit of the source `s₀ = tr E₀`, `s₀² = (tr b)² τ₀²`, at zero load -/
+noncomputable def sourceNorm (c₄ : ℝ) : ℝ := ∑ σ : Fast, (vertex c₄ none / trace traceB ^ 2) ^ 2 * pairWeight (freq σ.1) 0
+
+/-- **The normalized fast image** of the unit retained trace at the load `ε`: one component for each eliminated character and each trace or shear component (`none` is the retained line itself) -/
+noncomputable def fastImage (c₄ ε : ℝ) : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) :=
+  WithLp.toLp 2 fun o => o.elim 0 fun p => vertex c₄ p.2 * √(pairWeight (freq p.1.1) ε) / √(sourceNorm c₄)
+
+/-- the retained line -/
+noncomputable def retained : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) := EuclideanSpace.single none 1
+
+/-- the bubble ratio of the seven eliminated characters -/
+noncomputable def bubbleR (ε : ℝ) : ℝ := (3 / (2 - ε) + 3 / (2 * (2 * √2 - ε)) + 1 / (3 * (2 * √3 - ε))) / (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3))
+
+theorem trace_traceB : trace traceB ^ 2 = 3 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  simp only [traceB, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul, mul_pow, div_pow, h3]; norm_num
+
+theorem sum_fast (ε : ℝ) : ∑ σ : Fast, pairWeight (freq σ.1) ε = 1 / 2 * ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0), 1 / ((wt σ : ℝ) * (2 * √(wt σ) - ε)) := by
+  rw [Finset.mul_sum, ← Finset.sum_subtype_eq_sum_filter]
+  refine Finset.sum_bij (fun σ _ => ⟨σ.1, σ.2⟩) ?_ ?_ ?_ ?_
+  · intro σ _; simp
+  · intro σ _ τ _ h; exact Subtype.ext (congrArg Subtype.val h)
+  · intro σ _; exact ⟨⟨σ.1, σ.2⟩, Finset.mem_univ _, rfl⟩
+  · intro σ _
+    rw [pairWeight_eq (by have := freq_pos σ; linarith)]
+    simp only [freq, Real.sq_sqrt (Nat.cast_nonneg _)]
+
+/-- **The square norm of the fast image** is `(86/9) R(ε)`, for every load below the pair threshold. -/
+theorem fast_gram {c₄ ε : ℝ} (hc : 0 < c₄) (hε : ε < 2) : inner ℝ (fastImage c₄ ε) (fastImage c₄ ε) = 86 / 9 * bubbleR ε := by
+  have hP : ∀ σ : Fast, ∀ e < 2, 0 < pairWeight (freq σ.1) e := fun σ e he => by
+    have h1 := freq_pos σ
+    rw [pairWeight_eq (by linarith)]
+    have : 0 < 2 * freq σ.1 - e := by linarith
+    positivity
+  have hne : (Finset.univ : Finset Fast).Nonempty := ⟨⟨fun _ => true, by decide⟩, Finset.mem_univ _⟩
+  have hB0 : 0 < ∑ σ : Fast, pairWeight (freq σ.1) 0 := Finset.sum_pos (fun σ _ => hP σ 0 (by norm_num)) hne
+  have hN : sourceNorm c₄ = (c₄ * (18 / 8)) ^ 2 * ∑ σ : Fast, pairWeight (freq σ.1) 0 := by
+    unfold sourceNorm; rw [trace_traceB, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by simp only [vertex]; ring
+  have hN0 : 0 < sourceNorm c₄ := by rw [hN]; positivity
+  have h1 : inner ℝ (fastImage c₄ ε) (fastImage c₄ ε) = ∑ σ : Fast, ∑ o, vertex c₄ o ^ 2 * pairWeight (freq σ.1) ε / sourceNorm c₄ := by
+    rw [PiLp.inner_apply, Fintype.sum_option, Fintype.sum_prod_type]
+    simp only [fastImage, Option.elim_none, Option.elim_some, inner_zero_left, zero_add]
+    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun o _ => ?_
+    rw [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs, div_pow, mul_pow, Real.sq_sqrt (hP σ ε hε).le, Real.sq_sqrt hN0.le]
+  have h2 : ∑ σ : Fast, ∑ o, vertex c₄ o ^ 2 * pairWeight (freq σ.1) ε / sourceNorm c₄ = c₄ ^ 2 * (54 ^ 2 + 5 * 6 ^ 2) / 64 / sourceNorm c₄ * ∑ σ : Fast, pairWeight (freq σ.1) ε := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    rw [Fintype.sum_option]; simp only [vertex, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
+  rw [h1, h2, hN]
+  have h3 := bubble_ratio ε
+  have h4 : (∑ σ : Fast, pairWeight (freq σ.1) ε) / (∑ σ : Fast, pairWeight (freq σ.1) 0) = bubbleR ε := by
+    rw [sum_fast, sum_fast, mul_div_mul_left _ _ (by norm_num)]; exact h3
+  rw [← h4]
+  field_simp
+  ring
+
+/-- **The first return of the phase line**: the retained element of the Cayley transform `(1 − zΣ)(1 + zΣ)⁻¹` of `Σ = |v⟩⟨v|`, `v = b + w`. -/
+noncomputable def cayley (z : ℝ) (v x : EuclideanSpace ℝ (Option (Fast × Option (Fin 5)))) : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) :=
+  x - (2 * z / (1 + z * inner ℝ v v) * inner ℝ v x) • v
+
+/-- it is the Cayley transform -/
+theorem cayley_spec {z : ℝ} (hz : 0 ≤ z) (v x) : cayley z v (x + (z * inner ℝ v x) • v) = x - (z * inner ℝ v x) • v := (QEG.Gravity.Cayley.cayley_transfer v x z hz).1
+
+/-- **The phase carrier of the world `𝒲`**: the data of the passes, of the loop and of the cell, with their readings (Paper III, Sections 6–8). -/
+structure PhaseCarrier (𝒲 : World) where
+  /-- the closed phase cell, a unit phase generator, and a normalized injection–determination pair -/
+  cell : PhaseCell 𝒲
+  ξ : PaperIII.Phase.W
+  unitGen : star ξ ⬝ᵥ ξ = 1
+  det : PaperIII.Phase.W →ₗ[ℝ] ℝ
+  inj : PaperIII.Phase.W
+  paired : det inj = 1
+  /-- the static field of one unit of flux, as a function of the distance -/
+  Φ : ℝ → ℝ
+  Φ' : ℝ → ℝ
+  field : ∀ r, 0 < r → HasDerivAt Φ (Φ' r) r
+  flux : ∀ r, 0 < r → -(4 * π * r ^ 2 * Φ' r) = 1
+  decay : Filter.Tendsto Φ Filter.atTop (nhds 0)
+  /-- the storage cell, of radius `R` and weight `κ`, and the amplitude of the field coordinate that stores one unit `κ/R` of work -/
+  store : StorageCell 𝒲
+  R : ℝ
+  R_pos : 0 < R
+  ball : store.D = Metric.ball 0 R
+  κ : ℝ
+  κ_pos : 0 < κ
+  unitStore : store.work κ R = κ / R
+  unitPos : 0 < store.enclosed R
+  /-- the determination over one history interval -/
+  history : HistoryReading 𝒲
+  /-- the loop, with the coefficient `z/N_Δ` of the one-pass amplitude -/
+  loop : PhaseLoop 𝒲 (det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ)) / (1 / (4 * π)))
+  /-- the relations of the cell and the storage of its sites -/
+  incidence : Incidence 𝒲
+  sites : CellStorage 𝒲
+
+namespace PhaseCarrier
+variable {𝒲 : World} (P : PhaseCarrier 𝒲)
+
+/-- the one-pass amplitude: gluing, propagation, storage -/
+noncomputable def z : ℝ := P.det (P.cell.Γ (PaperIII.Phase.proj P.ξ) P.inj) * P.Φ 1 * (P.store.enclosed P.R / (4 * π * P.κ))
+/-- the load of the loop over the history interval -/
+noncomputable def load : ℝ := P.history.P (trace (P.loop.K * ((π / 2 / sin (π / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival P.z)
+/-- the enlarged generator, `v = b + w` -/
+noncomputable def gen : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) := retained + fastImage (1 / (2 * ‖P.sites.d fun _ => false‖ ^ 2)) P.load
+/-- the first return of the retained line -/
+noncomputable def first : ℝ := inner ℝ retained (cayley P.z P.gen retained)
+/-- the amplitude of the phase line after all its passes -/
+noncomputable def returned : ℝ := ∑' n : ℕ, P.z * (P.z * P.first) ^ n
+
+/-- **The seed**, from the postulate. -/
+theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 * π)) := by
+  have hπ := Real.pi_pos
+  have h1 := P.κ_pos; have h2 := P.R_pos; have h3 := P.unitPos
+  have hN := storage_number h𝒲 P.store h2 h1 P.ball
+  rw [P.unitStore] at hN
+  unfold z
+  rw [gluing_number h𝒲 P.cell P.unitGen P.det P.inj P.paired, green_number P.field P.flux P.decay 1 one_pos, div_one]
+  refine seed_value (by positivity) ?_
+  have : P.κ / P.R * ((P.store.enclosed P.R / (4 * π * P.κ)) ^ 2 * (12 * π / 5)) = P.κ / P.R * 1 := by
+    rw [mul_one]
+    conv_rhs => rw [hN]
+    ring
+  exact mul_left_cancel₀ (by positivity) this
+
+theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history P.loop
+
+theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧ P.load < 1 := by
+  have hz := P.z_eq h𝒲
+  have hp1 : 3.14 < π := Real.pi_gt_d2
+  have hp2 : π < 3.15 := Real.pi_lt_d2
+  have hπ : 0 < π := Real.pi_pos
+  have hs0 : 0 < √(5 / (12 * π)) := Real.sqrt_pos.2 (by positivity)
+  have hs1 : √(5 / (12 * π)) ≤ 0.37 := by
+    rw [Real.sqrt_le_iff]
+    refine ⟨by norm_num, ?_⟩
+    rw [div_le_iff₀ (by positivity)]; nlinarith
+  have hz0 : 0 < P.z := by rw [hz]; positivity
+  have hz2 : P.z ≤ 0.0074 := by
+    rw [hz]
+    calc 1 / (16 * π) * √(5 / (12 * π)) ≤ 1 / (16 * π) * 0.37 := by gcongr
+      _ = 0.37 / (16 * π) := by ring
+      _ ≤ 0.0074 := by rw [div_le_iff₀ (by positivity)]; nlinarith
+  refine ⟨hz0, hz2, ?_⟩
+  rw [P.load_eq h𝒲]
+  have h1 := Real.add_one_le_exp (-P.z)
+  have h2 : π ^ 2 < 3.15 ^ 2 := by nlinarith
+  have h3 : 0 ≤ 1 - Real.exp (-P.z) := by linarith [Real.exp_le_one_iff.2 (by linarith : -P.z ≤ 0)]
+  nlinarith
+
+/-- **The return of the phase line** (Paper III, Theorem 7.22), from the postulate: `α_ret⁻¹ = z⁻¹ − 1 + 2z/(1 + z q(ε))` with `z = (1/16π)√(5/12π)`, `ε = 4π²(1 − e^{−z})` and `q(ε) = 1 + (86/9) R(ε)`. -/
+theorem phase_return (h𝒲 : 𝒲.SingleSubstrate) :
+    1 / P.returned = 1 / P.z - 1 + 2 * P.z / (1 + P.z * (1 + 86 / 9 * bubbleR (4 * π ^ 2 * (1 - exp (-P.z))))) := by
+  obtain ⟨hz0, hz2, hl⟩ := P.z_bounds h𝒲
+  have hc : 0 < 1 / (2 * ‖P.sites.d fun _ => false‖ ^ 2) := by have := norm_pos_iff.2 (P.sites.ne fun _ => false); positivity
+  have hg := fast_gram hc (show P.load < 2 by linarith)
+  rw [← P.load_eq h𝒲, ← hg]
+  set w := fastImage (1 / (2 * ‖P.sites.d fun _ => false‖ ^ 2)) P.load with hw
+  have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
+  have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
+  obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
+  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by rw [← h2]; exact h1
+  have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
+  have hd : 0 < 1 + (1 + inner ℝ w w) * P.z := by positivity
+  have hf1 : P.first ≤ 1 := by
+    rw [hf]
+    have : 0 ≤ 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by positivity
+    linarith
+  have hf0 : -1 ≤ P.first := by
+    rw [hf]
+    have : 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) ≤ 2 := by rw [div_le_iff₀ hd]; nlinarith
+    linarith
+  have ha : |P.z * P.first| < 1 := by
+    rw [abs_mul, abs_of_pos hz0]
+    have : |P.first| ≤ 1 := abs_le.2 ⟨hf0, hf1⟩
+    nlinarith [abs_nonneg P.first]
+  have hs : P.returned = P.z / (1 - P.z * P.first) := (renewal_sum P.z P.first ha).tsum_eq
+  rw [hs, hf]
+  exact return_inverse P.z (1 + inner ℝ w w) hz0 (by positivity) (by rw [← hf]; nlinarith)
+
+/-- **The window of the return**: `137.035998 ≤ α_ret⁻¹ ≤ 137.036`; in particular `α_ret > 0`. -/
+theorem return_window (h𝒲 : 𝒲.SingleSubstrate) : 137.035998 ≤ 1 / P.returned ∧ 1 / P.returned ≤ 137.036 ∧ 0 < P.returned := by
+  have h := alpha_window P.z _ _ _ (P.z_eq h𝒲) rfl rfl (P.phase_return h𝒲)
+  refine ⟨h.1, h.2.1, ?_⟩
+  have h1 : 0 < 1 / P.returned := by linarith [h.1]
+  exact one_div_pos.1 h1
+
+end PhaseCarrier
+
+end QEG.Unification.Chain

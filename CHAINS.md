@@ -496,6 +496,8 @@ The propagating block (23/12/2026). `OneChain.poleRead` and `OneChain.histRead` 
   `Signature` → `EinsteinMaxwell` → `FieldEquations` → `Palatini`, `HilbertVariation` → `Einstein` → `Constants`;
 * `OnePostulate` → `ReturnCircle`, `PhaseOrigin`;
 * `Signature` → `NullFrame` → `Radiative` → `SourceQuantum`;
+* `Selection` (with `Order`) → `SymbolLine` → `Modulus` → `Calibration`: the signs of `G_N` and `α`, and `z ≠ 0`;
+* the postulate and `Calibration` → `PhaseSeed` → `PhaseHistory` → `PhaseFast` → `StaticConstants`: the value of `α` and `𝒢 K_e = 3/5` (Paper III);
 * `Example`: the hypotheses can be fulfilled together, over one world.
 
 The premises that are not the postulate are listed in `CORRESPONDENCE.md`, section «Gravity–electromagnetism paper: one chain from

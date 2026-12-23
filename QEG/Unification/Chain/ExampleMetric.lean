@@ -7,7 +7,7 @@ public import QEG.PaperI.EHChain
 # The example of the joint response: its metric sector
 
 On the carrier of the example of Paper I (`EH.carrier`, `EH.flatS`), whose response is the derivative of the Einstein–Hilbert action, the second variation of the joint action of
-`ℒ₀` along the metric is the response `R.D` of that carrier (`metric_ex`): the field `metric` of `JointCarrier`.
+`ℒ₀ = R + z f²` along the metric is the response `R.D` of that carrier (`metric_ex`): the field `metric` of `JointCarrier`.
 -/
 
 @[expose] public section
@@ -21,31 +21,9 @@ local notation "∞'" => ((⊤ : ℕ∞) : WithTop ℕ∞)
 
 variable (hI : PaperI.Cited.InertiaOpen) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow)
 
-/-- the second derivative of a `C²` function along a line -/
-theorem secVar_line {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℝ} {U : Set E} (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) {p : E} (hp : p ∈ U) (v : E) :
-    secVar (fun t : ℝ => f (p + t • v)) = fderiv ℝ (fderiv ℝ f) p v v := by
-  have hl : ∀ t : ℝ, HasDerivAt (fun t : ℝ => p + t • v) v t := fun t => by simpa using ((hasDerivAt_id t).smul_const v).const_add p
-  have h1 : ∀ᶠ t in 𝓝 (0 : ℝ), p + t • v ∈ U := by
-    have : ContinuousAt (fun t : ℝ => p + t • v) 0 := (hl 0).continuousAt
-    exact this.eventually (by simpa using hU.mem_nhds hp)
-  have h2 : deriv (fun t : ℝ => f (p + t • v)) =ᶠ[𝓝 0] fun t => fderiv ℝ f (p + t • v) v := by
-    filter_upwards [h1] with t ht
-    exact (((hf.contDiffAt (hU.mem_nhds ht)).differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t (hl t)).deriv
-  unfold secVar
-  rw [h2.deriv_eq]
-  have h3 : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) p) (p + (0 : ℝ) • v) := by
-    rw [zero_smul, add_zero]
-    exact (((hf.contDiffAt (hU.mem_nhds hp)).fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp)).hasFDerivAt
-  exact ((h3.comp_hasDerivAt 0 (hl 0)).clm_apply (hasDerivAt_const _ v)).deriv.trans (by simp)
-
-/-- the action of the example as the integral of the scalar density -/
-theorem act_scalar {h : Cf 2} (hh : h ∈ RegS 2) :
-    act h = ∫ y, Real.sqrt |(toPi (cmp h) y).det| * QEG.Connection.scalar (toPi (cmp h)) y := by
-  rw [act_pi, integral_Ld (metric_cmp hh) (constOff_cmp h)]
-
 /-- **The second variation of the joint action along the metric is the response of the carrier.** -/
-theorem metric_ex (e : Idx 2 ≃ Fin 4) (H : X → M4) (h1 : ∀ i j, ContDiff ℝ ∞' fun x => H x i j) (h2 : HasCompactSupport H) (h3 : ∀ x, (H x)ᵀ = H x) :
-    secVar (fun t => jointAction L₀ (fun x => flatG (Fl hI hCN hGF hCF) e + t • H x) 0) = (Fl hI hCN hGF hCF).D (chF e H) (chF e H) := by
+theorem metric_ex (z : ℝ) (e : Idx 2 ≃ Fin 4) (H : X → M4) (h1 : ∀ i j, ContDiff ℝ ∞' fun x => H x i j) (h2 : HasCompactSupport H) (h3 : ∀ x, (H x)ᵀ = H x) :
+    secVar (fun t => jointAction (L₀ z) (fun x => flatG (Fl hI hCN hGF hCF) e + t • H x) 0) = (Fl hI hCN hGF hCF).D (chF e H) (chF e H) := by
   let C : GlobalFlatChart (fun _ : EuclideanSpace ℝ (Idx 2) => G₁) := (flatS hCN).toUnmarked.globalFlatChart hI hCN hGF
   have hT : chF e H ∈ Test (EuclideanSpace ℝ (Idx 2)) (Fintype.card (Idx 2 × Idx 2)) := by
     refine ⟨contDiff_pi.2 fun i => Complex.ofRealCLM.contDiff.comp ((h1 _ _).comp (chart e).symm.contDiff), ?_⟩
@@ -84,7 +62,7 @@ theorem metric_ex (e : Idx 2 ≃ Fin 4) (H : X → M4) (h1 : ∀ i j, ContDiff �
     rw [transpose_submatrix, C.G₀_symm]
   have hdet : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x, (G' t x).det ≠ 0 :=
     line_det_all (G := fun _ => flatG (Fl hI hCN hGF hCF) e) (δ := H) (fun _ _ => contDiff_const) (fun i j => contDiff_infty.1 (h1 i j) 2) (fun _ => hF0) h2
-  have key : (fun t : ℝ => jointAction L₀ (fun x => flatG (Fl hI hCN hGF hCF) e + t • H x) 0) =ᶠ[𝓝 (0 : ℝ)] fun t : ℝ => act (cG + t • embC 2 (pullT C.φ (chF e H))) := by
+  have key : (fun t : ℝ => jointAction (L₀ z) (fun x => flatG (Fl hI hCN hGF hCF) e + t • H x) 0) =ᶠ[𝓝 (0 : ℝ)] fun t : ℝ => act (cG + t • embC 2 (pullT C.φ (chF e H))) := by
     filter_upwards [hdet] with t ht
     have hr : k t ∈ RegS 2 := fun x => by
       have h4 : cmp (k t) x = reG e (G' t) (eW 2 x) := by rw [← hGk]; show _ = cmp (k t) ((eW 2).symm (eW 2 x)); rw [ContinuousLinearEquiv.symm_apply_apply]
@@ -100,8 +78,8 @@ theorem metric_ex (e : Idx 2 ≃ Fin 4) (H : X → M4) (h1 : ∀ i j, ContDiff �
     simp only [ehD_re]
     rw [integral_re e fun x => Real.sqrt |(G' t x).det| * QEG.Connection.scalar (G' t) x]
     refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    show L₀ (jpt 0 (G' t) 0 x) * Real.sqrt |(G' t x).det| = _
-    rw [L₀_eq (fun y => by show (_ + t • H y)ᵀ = _; rw [transpose_add, transpose_smul, h3, hFs]) ht, fSq_zero]; ring
+    show L₀ z (jpt 0 (G' t) 0 x) * Real.sqrt |(G' t x).det| = _
+    rw [L₀_eq z (fun y => by show (_ + t • H y)ᵀ = _; rw [transpose_add, transpose_smul, h3, hFs]) ht, fSq_zero]; ring
   unfold secVar
   rw [key.deriv.deriv_eq]
 

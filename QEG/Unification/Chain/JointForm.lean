@@ -171,7 +171,7 @@ theorem OnSheet.pos {s : ℝ} {g : M4} (h : OnSheet s g) : ∃ B : M4, 0 < B.det
 /-- **The joint response of the second grade on the metrics of one signature.** -/
 theorem joint_form {Bearer : Type} {𝓛 : JPt N → ℝ} (hS : (jointWorld Bearer 𝓛).SingleSubstrate) {s : ℝ} (hs : s ^ 2 = 1)
     (hreg : ContDiffAt ℝ 2 (fun j => 𝓛 ⟨s • eta, 0, 0, j⟩) 0) (h2 : ∀ t, 0 < t → ∀ p, 𝓛 (p.refine t) = t ^ 2 * 𝓛 p)
-    (hW : Cited.WeylRankFour) : ∃ c z θ : ℝ, ∀ p : JPt N, OnSheet s p.g → (cur2 (jF p.jets))ᵀ = -cur2 (jF p.jets) → AlgCurv (cur4 (jR p.jets)) →
+    (hW : WeylRankFour) : ∃ c z θ : ℝ, ∀ p : JPt N, OnSheet s p.g → (cur2 (jF p.jets))ᵀ = -cur2 (jF p.jets) → AlgCurv (cur4 (jR p.jets)) →
       𝓛 p = c * Con p.g⁻¹ (jR p.jets) + z * Con p.g⁻¹ (ff (jF p.jets)) + θ * ((Real.sqrt |p.g.det|)⁻¹ * Eps (ff (jF p.jets))) := by
   let φ : Jets N → ℝ := fun j => 𝓛 ⟨s • eta, 0, 0, j⟩
   have hφ2 : ∀ t, 0 < t → ∀ j, φ (wt t j) = t ^ 2 * φ j := fun t ht j => by

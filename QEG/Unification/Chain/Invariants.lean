@@ -7,7 +7,7 @@ public import QEG.Unification.Chain.GradeTwo
 
 **Starting points**: `dens_natural` (`JointDensity`) and `grade_two` (`GradeTwo`). At a metric `s η`, `s = ±1`, the isometries that preserve
 the orientation leave the response fixed. Hence (`flat_form`): nothing is linear in `∇f`; the part linear in the curvature is a multiple of the
-scalar curvature (with Weyl's theorem for rank four, cited); the part quadratic in `f` is spanned by `f_{μν}f^{μν}` and `f_{μν}f̃^{μν}`.
+scalar curvature (with Weyl's theorem for rank four, proved in `WeylFour`); the part quadratic in `f` is spanned by `f_{μν}f^{μν}` and `f_{μν}f̃^{μν}`.
 `joint_form` carries the result to every metric of the same signature by naturality.
 -/
 
@@ -151,9 +151,9 @@ noncomputable def Eps (T : Ten 4) : ℝ := ∑ a, ∑ b, ∑ c, ∑ d, eps a b c
 theorem iso_smul {s : ℝ} {Λ : M4} (h : Λᵀ * eta * Λ = eta) : Λᵀ * (s • eta) * Λ = s • eta := by
   rw [Matrix.mul_smul, Matrix.smul_mul, h]
 
-/-- **Weyl's first fundamental theorem in rank four** (cited): a linear function of the rank-four tensors that is
+/-- **Weyl's first fundamental theorem in rank four**, proved in `WeylFour` (`weyl_rank_four`): a linear function of the rank-four tensors that is
 invariant under the proper orthochronous isometries of `η` is a combination of the complete contractions with `η` and `ε`. -/
-def Cited.WeylRankFour : Prop :=
+def WeylRankFour : Prop :=
   ∀ L : Ten 4 →ₗ[ℝ] ℝ, (∀ Λ : M4, Λᵀ * eta * Λ = eta → Λ.det = 1 → 0 < Λ 0 0 → ∀ T, L (pb Λ T) = L T) →
     ∃ x₁ x₂ x₃ x₄ : ℝ, ∀ T, L T = x₁ * contr₁ (cur4 T) + x₂ * contr₂ (cur4 T) + x₃ * contr₃ (cur4 T) + x₄ * contr₄ (cur4 T)
 
@@ -285,7 +285,7 @@ theorem no_DF (T : Ten 3) : φ (inDF T) = 0 := by
   exact LinearMap.congr_fun hL S
 
 /-- **The part linear in the curvature is a multiple of the scalar curvature.** -/
-theorem R_form (hW : Cited.WeylRankFour) : ∃ c : ℝ, ∀ R : Ten 4, AlgCurv (cur4 R) → φ (inR R) = c * Con eta R := by
+theorem R_form (hW : WeylRankFour) : ∃ c : ℝ, ∀ R : Ten 4, AlgCurv (cur4 R) → φ (inR R) = c * Con eta R := by
   let L : Ten 4 →ₗ[ℝ] ℝ := (fderiv ℝ φ 0 : Jets N →ₗ[ℝ] ℝ) ∘ₗ inRL
   obtain ⟨x₁, x₂, x₃, x₄, hx⟩ := hW L fun Λ h3 h4 _ T => by
     have := hinv Λ h3 h4 (inR T)
@@ -336,7 +336,7 @@ theorem F_form : ∃ z θ : ℝ, ∀ f : M4, fᵀ = -f → φ (inF (un2 f)) = z 
     exact h5
 
 /-- **The response of the second grade at `s η`.** -/
-theorem flat_form (hW : Cited.WeylRankFour) : ∃ c z θ : ℝ, ∀ j : Jets N, (cur2 (jF j))ᵀ = -cur2 (jF j) → AlgCurv (cur4 (jR j)) →
+theorem flat_form (hW : WeylRankFour) : ∃ c z θ : ℝ, ∀ j : Jets N, (cur2 (jF j))ᵀ = -cur2 (jF j) → AlgCurv (cur4 (jR j)) →
     φ j = c * Con eta (jR j) + z * Con eta (ff (jF j)) + θ * Eps (ff (jF j)) := by
   obtain ⟨c, hc⟩ := R_form hφ h2 hinv hW
   obtain ⟨z, θ, hz⟩ := F_form hφ h2 hinv

@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.Chain.Curvature
 public import QEG.Unification.Chain.CarrierHessian
+public import QEG.Unification.Chain.Order
 
 /-!
 # The joint action is selected by the carrier
@@ -60,8 +61,8 @@ structure JointCarrier (𝒲 : World) (R : FlatRealization M n) (e : Idx n ≃ F
   dens : 𝒲.B → JPt N → ℝ
   /-- It is read in the world. -/
   read : ∀ b, (jointWorld 𝒲.B (dens b)).Part 𝒲
-  /-- `R_resp`: it is regular in the jets at the flat source-free vacuum. -/
-  regular : ∀ b g, g.det ≠ 0 → ContDiffAt ℝ 2 (fun j => dens b ⟨g, 0, 0, j⟩) 0
+  /-- Its contribution beyond the first order, at the flat source-free vacuum, is read by its finite orders (clause (c)). -/
+  order : ∀ b g, g.det ≠ 0 → (orderWorld 𝒲.B (remainder fun j => dens b ⟨g, 0, 0, j⟩)).Part 𝒲
   /-- The bearer of the comparison. -/
   bG : 𝒲.B
   /-- The bearer of the phase. -/
@@ -157,6 +158,13 @@ theorem refine_sq (J : JointCarrier 𝒲 R.toFlatRealization e) (h𝒲 : 𝒲.Si
   have h5 : (1 : ℝ) = t ^ 2 * (χ t * (t ^ 4)⁻¹) := mul_right_cancel₀ h4 (by rw [one_mul]; linarith)
   field_simp at h5
   linarith
+
+/-- **The joint response is regular at the flat source-free vacuum** (`order_regular`): the regularity is a conclusion. -/
+theorem regular (J : JointCarrier 𝒲 R.toFlatRealization e) (h𝒲 : 𝒲.SingleSubstrate) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
+    (hU : PaperI.Symbol.Cited.SymbolUnique (W n)) {g : M4} (hg : g.det ≠ 0) : ContDiffAt ℝ 2 (fun j => J.𝓛 ⟨g, 0, 0, j⟩) 0 :=
+  order_regular (order_determined ((J.order J.bA g hg).single h𝒲)) fun t ht j => by
+    have := J.refine_sq h𝒲 hFFT hU t ht ⟨g, 0, 0, j⟩
+    simpa [JPt.refine] using this
 
 end JointCarrier
 

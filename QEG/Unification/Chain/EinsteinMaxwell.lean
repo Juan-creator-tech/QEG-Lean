@@ -1,5 +1,6 @@
 module
 
+public import QEG.Unification.Chain.WeylFour
 public import QEG.Unification.Chain.Signature
 
 /-!
@@ -58,7 +59,7 @@ theorem jointAction_congr {N : ℕ} {𝓛 : JPt N → ℝ} {G : X → M4} {a : F
 /-- **Theorem 5.1, the joint density of the carrier.** -/
 theorem einstein_maxwell {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (R : HistoryRealization hODE M n) (e : Idx n ≃ Fin 4)
     (J : JointCarrier 𝒲 R.toFlatRealization e) (hSF : PaperI.Cited.SchurFrobenius) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
-    (hU : PaperI.Symbol.Cited.SymbolUnique (W n)) (hWeyl : Cited.WeylRankFour) :
+    (hU : PaperI.Symbol.Cited.SymbolUnique (W n)) :
     ∃ s : ℝ, (s = 1 ∨ s = -1) ∧ OnSheet s (flatG R.toFlatRealization e) ∧ ∃ c z θ : ℝ, c ≠ 0 ∧
       ∀ G a, SheetField s G →
         (∀ x, J.𝓛 (jpt J.N G a x) * Real.sqrt |(G x).det| =
@@ -66,9 +67,9 @@ theorem einstein_maxwell {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (R : Hist
         jointAction J.𝓛 G a = ∫ x, ((c * QEG.Connection.scalar G x + z * fSq G a x) * Real.sqrt |(G x).det| + θ * fDual a x) := by
   obtain ⟨s, hs, hflat⟩ := exists_sheet R hSF hFFT hU e
   have hs2 : s ^ 2 = 1 := by rcases hs with h | h <;> rw [h] <;> norm_num
-  have hreg : ContDiffAt ℝ 2 (fun j => J.𝓛 ⟨s • eta, 0, 0, j⟩) 0 := J.regular _ _ (by
+  have hreg : ContDiffAt ℝ 2 (fun j => J.𝓛 ⟨s • eta, 0, 0, j⟩) 0 := J.regular h𝒲 hFFT hU (by
     rw [det_smul, eta_det, Fintype.card_fin]; rcases hs with h | h <;> rw [h] <;> norm_num)
-  obtain ⟨c, z, θ, hform⟩ := joint_form (J.single h𝒲) hs2 hreg (J.refine_sq h𝒲 hFFT hU) hWeyl
+  obtain ⟨c, z, θ, hform⟩ := joint_form (J.single h𝒲) hs2 hreg (J.refine_sq h𝒲 hFFT hU) weyl_rank_four
   have hden : ∀ G a, SheetField s G → ∀ x, J.𝓛 (jpt J.N G a x) * Real.sqrt |(G x).det| =
       (c * QEG.Connection.scalar G x + z * fSq G a x) * Real.sqrt |(G x).det| + θ * fDual a x := by
     intro G a hG x

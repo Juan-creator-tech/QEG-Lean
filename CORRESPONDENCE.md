@@ -1604,7 +1604,7 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | Theorem 4.3: radiative content `2 + 2` at every null momentum, weights two and one, no equivariant map | `null_frame` (`NullFrame`), `radiative_content`, `readings_independent` (`Radiative`) | `tensor_pole_master`, `einstein_maxwell` |
 | Section 5.1: relabelling, change of phase origin and refinement of the joint response; one refinement character | `dens_natural`, `dens_phase`, `dens_character` (`JointDensity`) | the postulate |
 | Section 5.1: the character is `t²`; only two derivatives | `refine_sq` (`Selection`), `grade_two` (`GradeTwo`) | `tensor_pole_master` (`p = D − 2`) |
-| Section 5.1: the invariants of two derivatives are `R`, `f²`, `f f̃`; no term linear in `f` or `∇f`, no cosmological term | `flat_form`, `no_DF` (`Invariants`), `joint_form` (`JointForm`) | `grade_two`, Weyl (cited) |
+| Section 5.1: the invariants of two derivatives are `R`, `f²`, `f f̃`; no term linear in `f` or `∇f`, no cosmological term | `flat_form`, `no_DF` (`Invariants`), `joint_form` (`JointForm`) | `grade_two`, `weyl_rank_four` (`WeylFour`) |
 | Signature of the comparison | `exists_sheet` (`Signature`) | `HistoryRealization.lorentzian` |
 | Theorem 5.1: one functional for the metric and the phase, `c R + z f²`, `c ≠ 0` | `one_functional`, `einstein_maxwell` (`EinsteinMaxwell`) | the previous rows |
 | Theorem 5.1: vanishing mixed Hessian | `phase_quadratic` (`Radiative`) | `einstein_maxwell` |
@@ -1615,21 +1615,37 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | Theorem 6.1 (ii): the Hilbert source, the Lorentz force | `phase_source`, `lorentz_force` (`FieldEquations`) | `einstein_maxwell` |
 | Theorem 6.1 (iii): conservation of the current | `current_conserved` (`FieldEquations`) | `maxwell_iff` |
 | Theorem 6.1 (iv): the carrier form splits into its restrictions; one `ħ` | `form_split`, `one_quantum` (`SourceQuantum`) | `radiative_content`, the postulate, `internal_return_of_world` |
+| Regularity of the joint response at the vacuum | `order_regular` (`Order`), `JointCarrier.regular` (`Selection`) | the postulate on the orders of the response |
+| The strain symbol in the constant of the density | `symbol_on_line` (`SymbolLine`), `modulus` (`Modulus`) | `Selected`, `JointCarrier.metric` |
+| `G_N > 0`, `α > 0`, `z ≠ 0`; the square of the unit of the phase is `8ħG_N/(αc³)` | `calibration`, `constants_positive` (`Calibration`) | the postulate on the two static blocks, `modulus` |
+| Section 7, the seed `z = (1/16π)√(5/12π)` (Paper III, Section 6) | `gluing_number`, `green_number`, `storage_ball`, `storage_enclosed`, `storage_number` (`PhaseSeed`), `PhaseCarrier.z_eq` | the postulate |
+| Section 7, the load `4π²(1 − e^{−z})` | `history_unique`, `survival_limit`, `loop_trace`, `history_load` (`PhaseHistory`) | the postulate, the seed |
+| Section 7, `q(ε) = 1 + (86/9) R(ε)` and `α⁻¹ = z⁻¹ − 1 + 2z/(1 + z q)` | `atlas_spectrum`, `pair_state`, `stored_quartic`, `fast_gram`, `PhaseCarrier.phase_return`, `PhaseCarrier.return_window` (`PhaseFast`), `alpha_value` (`StaticConstants`) | the postulate, the load |
+| Section 7, one static modulus and `𝒢 K_e = 3/5` | `static_modulus`, `static_product` (`StaticConstants`) | the postulate, `static_readings_closure` |
 
 **Not vacuous.** `Example.example_exists` (`Example`): with the cited theorems there is one world that satisfies the postulate, a chain of
-Paper I over it and, for every numbering of the coordinates, a joint response that reads the phase (density `R + f²`, on the
-Einstein–Hilbert carrier of Paper I).
+Paper I over it, a phase carrier, a homogeneous cell and, for every numbering of the coordinates, a joint response (density `R + z f²`, on the
+Einstein–Hilbert carrier of Paper I) with its two static blocks; and one `ħ > 0` for which the coefficient of the phase and the return of the
+phase line are read of one line.
 
-**Premises besides the postulate.** The joint response is local: a density of the metric, the connection and the covariant jets of `f` and
-of the curvature, of any finite order (`JPt N`, the setting of Section 5.1). The readings, each a `World.Part` of `W`: the joint response (`JointCarrier.read`), the phase
-origins, the induced frames and the admissible comparisons (`originWorld`, `frameWorld`, `admWorld`), the carrier form at a
-momentum (`CarrierForm`) and the representations (`formWorld`). `JointCarrier.metric`: the second variation of the joint response
-along the metric is the response `R.D` of Paper I. `JointCarrier.regular`: the density is twice differentiable in the jets at the flat
-vacuum. `PhaseRead`: the response changes at first order along some variation of the connection; it gives `z ≠ 0`.
+**Premises besides the postulate.** What is a premise is that a quantity of the carrier is read in the world `W`, and which data are recorded of
+it; the postulate then gives the equality. The readings, each a `World.Part` of `W`:
 
-**Cited.** The theorems cited by the chain of Paper I, and `Chain.Cited.WeylRankFour`. The first variation of the
-Einstein–Hilbert action, cited before, is a theorem (`hilbert_variation`).
+* the joint response (`JointCarrier.read`), a density of the metric, the connection and the covariant jets of `f` and of the curvature of any
+  finite order (`JPt N`), and its orders (`JointCarrier.order`). `JointCarrier.metric` defines whose response it is: its second variation along
+  the metric is the response `R.D` of Paper I;
+* the phase origins, the induced frames and the admissible comparisons (`originWorld`, `frameWorld`, `admWorld`), the carrier form at a
+  momentum (`CarrierForm`) and the representations (`formWorld`);
+* the two static blocks (`StaticPorts`): a datum is read on the state that its bare source prepares, and the ratio of the bare source of a
+  datum to its comparison is read without the block being recorded;
+* the phase line (`PhaseCarrier`): the closed cell, the weight and the support of the storage, the two halves of the history interval, the
+  coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`);
+* the coefficient of the phase in the joint response and the return of the phase line, as two readings of one line (`alpha_value`).
 
-**Not in this chain.** The static readings of Section 7 (`K_e`, `𝒢`, `3/5`) and the numerical value of `α` are results of Paper III;
-they stay in `StaticClosure`, `AlphaLink` and `unification_master` with the hypotheses stated there. The signs of `c` and `z` are
-not derived: `G_N` and `α` are nonzero.
+Definitions of `PhaseCarrier` that follow the text of Paper III and are not consequences of the postulate: the one-pass amplitude is the product of
+the three passes; the storage amplitude is the one that stores one unit `κ/R` of work; the response of the loop is the quarter-turn value
+`(π/2)/sin(π/2)` on two transverse directions; the record of the source is `(tr E)² + |S|²`; the normalization of the fast image is that of one
+unit of the source `tr E`; the first return is the Cayley transform of the enlarged rank-one generator.
+
+**Cited.** The theorems cited by the chain of Paper I. The first variation of the Einstein–Hilbert action (`hilbert_variation`) and Weyl's
+theorem in rank four (`weyl_rank_four`) are proved.

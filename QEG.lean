@@ -564,6 +564,17 @@ public import QEG.PaperI.EHPole
 public import QEG.PaperI.EHChain
 public import QEG.PaperI.ChainExample
 public import QEG.Unification.Chain.JointDensity
+public import QEG.Unification.Chain.Order
+public import QEG.Unification.Chain.WeylFour
+public import QEG.Unification.Chain.Reindex
+public import QEG.Unification.Chain.SymbolLine
+public import QEG.Unification.Chain.Modulus
+public import QEG.Unification.Chain.Calibration
+public import QEG.Unification.Chain.PhaseSeed
+public import QEG.Unification.Chain.PhaseHistory
+public import QEG.Unification.Chain.PhaseFast
+public import QEG.Unification.Chain.StaticConstants
+public import QEG.Unification.Chain.PhaseExample
 public import QEG.Unification.Chain.GradeTwo
 public import QEG.Unification.Chain.Invariants
 public import QEG.Unification.Chain.JointForm
