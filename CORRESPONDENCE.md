@@ -1623,10 +1623,12 @@ clauses of the master theorem or feed it.
 | The strain symbol in the constant of the density | `symbol_on_line` (`SymbolLine`), `modulus` (`Modulus`) | `Selected`, `JointCarrier.metric` |
 | `G_N` and `α` have one sign, positive in one orientation of the action; `z ≠ 0`; the square of the unit of the phase is `8ħG_N/(αc³)` | `calibration`, `constants_positive` (`Calibration`) | the postulate on the two static blocks, `modulus` |
 | Section 7, the seed `z = (1/16π)√(5/12π)` (Paper III, Section 6) | `gluing_number`, `green_number`, `storage_ball`, `storage_enclosed`, `storage_number` (`PhaseSeed`), `PhaseCarrier.z_eq` | the postulate |
-| Section 7, the load `4π²(1 − e^{−z})` | `history_unique`, `survival_limit`, `quarter_response`, `loop_trace`, `history_load` (`PhaseHistory`) | the postulate, the seed |
+| Section 7, the load `4π²(1 − e^{−z})` | `history_unique`, `survival_limit`, `quarter_response`, `loop_trace`, `history_load` (`PhaseHistory`) | the postulate, `bare_stiffness` |
+| Section 7, the stiffness of the line before any return, `4πZ₀ = 1/z` (Paper III, Theorem 6.20), which is also the coefficient `1/Z₀ = 4πz` of the loop | `PhaseCarrier.bare_stiffness` (`PhaseFast`) | the postulate (one bearer), `green_number` |
+| Section 7, the stiffness after the return, `1/α_ret = 4πZ₀ − u` with `u` the first return (Paper III, Theorem 6.23), and the same for the stiffness of the joint action | `PhaseCarrier.returned_sum`, `PhaseCarrier.dressed_stiffness` (`PhaseFast`), `action_stiffness` (`StaticConstants`) | `bare_stiffness`, `em_identification` |
 | Section 7, `q(ε) = 1 + (86/9) R(ε)` and `α⁻¹ = z⁻¹ − 1 + 2z/(1 + z q)` | `freq_eq`, `pair_state`, `least_storage`, `stored_quartic`, `vertex_eq`, `cayley_eq`, `fast_gram`, `PhaseCarrier.phase_return`, `PhaseCarrier.return_window` (`PhaseFast`) | the postulate, the load |
 | Section 7, the static field of the joint action for a charge `q` is `q/(4πZ) · 1/r` | `static_equation`, `static_response` (`StaticField`), `coulomb_energy` (`MetricHandoff`) | `maxwell_iff` |
-| Section 7, the constant of the joint action is the return (Paper III, dressed electromagnetic identification) | `em_identification`, `response_iff`, `unit_source`, `alpha_value` (`StaticConstants`), `alpha_quantum` (`Master`) | `static_response`, `phase_return` and the reading `LineResponse` |
+| Section 7, the constant of the joint action is the return (Paper III, dressed electromagnetic identification) | `em_identification`, `response_iff`, `response_two`, `unit_source`, `alpha_value` (`StaticConstants`), `alpha_quantum` (`Master`) | the postulate (one bearer), `static_response`, `phase_return` |
 | Section 7, one static modulus and `𝒢 K_e = 3/5` | `static_modulus`, `static_product` (`StaticConstants`) | the postulate, `static_readings_closure` |
 | Section 7, `𝒟_G = 1 − (21/5) α² + …` and `𝒢 K_e = (3/5) 𝒟_G` (Paper III, Theorems 10.37 and 10.42) | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact` (`MetricHandoff`) | `phase_return`, `static_modulus`, `tt_projector` |
 | Not in the paper, which states that one reference length is needed: that length is `L² = (5/24) α² ℓ²/𝒟_G` when `𝒢 K_e` is read as `(G_N/c⁴)(αħc)/L²` | `reference_length` (`MetricHandoff`) | `constants_positive` |
@@ -1649,11 +1651,12 @@ it; the postulate then gives the equality. The readings, each a `World.Part` of 
 * the phase line (`PhaseCarrier`): the closed cell, the weight and the support of the storage, the two halves of the history interval, the
   coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`), whose energy is
   by definition the integral of the square of its null record;
-* the response of the phase line to its source (`LineResponse`): the static field of the joint action for the charge `q`, and the field of all the passes of the line, `α_ret/r`, are the response of one line to one
-  source, and no recorded datum distinguishes the two.
+* the response of the phase line to its source, as a function of the bearer of the line. Before any return (`PhaseCarrier.once`): the bearer of the stiffness `Z₀` answers with its static field, the bearer of the pass with
+  the chain gluing, propagation, storage. After all the returns (`LineResponse.resp`): the bearer of the phase of the joint action (`JointCarrier.bA`) answers with the static field of the action, the bearer of the passes
+  with the field of all of them. None of these clauses states an equality of the two answers; it is the uniqueness of the bearer in the postulate that gives it.
 
 Definitions that follow the text of Paper III and are not consequences of the postulate: the one-pass amplitude `z` is the product of the three
-passes; the storage amplitude is the one that stores one unit `κ/R` of work (`unitStore`); the coefficient of the loop is `z/N_Δ`; a subcell of
+passes; the storage amplitude is the one that stores one unit `κ/R` of work (`unitStore`); the coefficient of the loop is the inverse of the stiffness of the line before any return; a subcell of
 depth `δ` retains the fraction `(1 + δz)⁻¹`; the record of the source is `(tr E)² + |S|²`, with `tr E` the differential of the coupling; the
 normalization of the fast image is that of one unit of the source `tr E`; the enlarged generator is `|b + w⟩⟨b + w|`; the first return is the
 retained element of its Cayley transform; the response of the loop is that of `y″ + y = 0` on the interval that ends at the first quarter turn
@@ -1662,10 +1665,11 @@ datum on a strain (`datumE`); the comparison of the TT block as the Gram of the 
 the amplitude `α` of the returned datum; and the place of the two forms, the TT form in the stiffness of Newton's law and the scalar form in its source, as in Theorem 10.42. The remainder `O(α³)` of Paper III includes the
 orders of the handoff beyond the quadratic one, which are not modelled; `metric_contact` bounds the quotient of the two quadratic forms.
 
-**What is not proved.** (a) That the constant of the joint action is the return is a consequence of the postulate and of the reading `LineResponse`, and not of the postulate and the joint action alone: the joint action is
-stationary with a static field for every value of its constant, and `response_iff` states that the reading satisfies the postulate exactly when the constant is the return. What the reading adds is the statement of
-Paper III that the static response of the action and the sum of the passes are the response of the same line to the same source. The value of the return, in `[137.035998, 137.036]`, does not use it. That it cannot be omitted is `Example.alpha_free`: for every
-`α₀ > 0` there is a world with the postulate and all the other readings in which the constant of the joint action is `α₀`. In
+**What is not proved.** (a) That the constant of the joint action is the return follows from the uniqueness of the bearer, as the unity of the functional of the metric and the phase does (`one_functional`). What the clauses of
+`LineResponse` say is whose response each field is: the static field of the action is the response of the line borne by the bearer of its phase, and the field of the passes that of the line borne by the bearer of the passes.
+They do not fix the constant: with two bearers they hold for every value of it (`response_two`); with one bearer they hold exactly when it is the return (`response_iff`), which excludes every other factor between the two
+responses, discrete or continuous. They cannot be omitted: for every `α₀ > 0` there is a world with the postulate and all the other readings in which the constant of the joint action is `α₀` (`Example.alpha_free`). That
+the chain of the three passes is a response of the phase line is the content of Paper III, Theorems 6.17 and 6.20, and enters as the definition of the pass. In
 `alpha_quantum` the waves carry the symplectic form of the same action (`actionOmega`), so that the character and the charge are measured in the unit of that action, and the `ħ` of the unit source is that of the character
 (`unit_source`). Which numbers the weights are does not enter the proof; it is what gives that `ħ` its unit.
 (b) That a charge is read by the shear and a rest energy by the volume is the content of `static_product` as a reading of the two unit strains, as in Lemma 10.28 of Paper III; the Newtonian limit of the Einstein

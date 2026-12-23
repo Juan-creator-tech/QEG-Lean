@@ -14,11 +14,11 @@ public import QEG.Unification.Chain.PhaseOrigin
 
 `OnePostulate` (Paper I) → `JointDensity` → `GradeTwo`, `Invariants`, `WeylFour` → `JointForm` → `Selection` (with `Order`) → `Signature` → `EinsteinMaxwell` → `FieldEquations` → `Einstein` → `Constants`;
 `Selection` → `SymbolLine` → `Modulus` → `Calibration`; `OnePostulate` → `ReturnCircle`, `PhaseOrigin`; `Signature` → `NullFrame` → `Radiative` → `CarrierFlux` → `SourceQuantum`;
-`OnePostulate` → `PhaseSeed` → `PhaseHistory` → `PhaseFast` → `StaticConstants` (the phase line; it meets the joint action, by `StaticField`, in `em_identification`) → `MetricHandoff`.
+`OnePostulate` → `PhaseSeed` → `PhaseHistory` → `PhaseFast` → `StaticConstants` (the phase line; it is the line of the joint action, by `StaticField` and the uniqueness of the bearer, in `em_identification`) → `MetricHandoff`.
 
 **Premises besides the postulate.** They are the readings, of the same kind as those of `OneChain`, each a `Part` of `W`: the joint response of the carrier (`JointCarrier`), a finite-order germ whose metric
 sector is by definition the response `R.D` of Paper I; the two static blocks (`StaticPorts`); in `phase_descent` and `alpha_quantum`, the phase frames, the admissibility of the comparisons and the representations; the phase line
-(`PhaseCarrier`) with its response to the unit source (`LineResponse`), and the homogeneous cell (`StaticCell`). The reading of the phase (`z ≠ 0`) and the common sign of `G_N` and `α` are conclusions;
+(`PhaseCarrier`) with the response of its bearer and of the bearer of the phase of the action to the unit source (`LineResponse`), and the homogeneous cell (`StaticCell`). The reading of the phase (`z ≠ 0`) and the common sign of `G_N` and `α` are conclusions;
 the orientation `u` makes that sign positive. That the response is determined by its orders is a reading (`JointCarrier.order`); with the character `t²` it is equivalent to its being twice differentiable at the vacuum.
 **Cited theorems**: those of the chain of Paper I. Weyl's theorem for tensors of rank four is proved (`WeylFour`).
 -/
@@ -128,11 +128,11 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
           -- the form of the carrier through the conormal `m`, from the joint action: one coefficient, that of the curvature, and one comparison of the strain and of the phase in its unit `ℓ` (`carrier_form_properties` lists what follows)
           ∀ (m : Fin 4 → ℝ) (x y : V), fluxOf (carrierSym C.prim.toFlatRealization e cd (u * z)) k m x.1 y.1 =
             -(√|(flatG C.prim.toFlatRealization e).det| * (k ⬝ᵥ (flatG C.prim.toFlatRealization e)⁻¹ *ᵥ m)) * (u * c * radForm 1 (P.ell ^ 2) (T x) (T y))) ∧
-    -- 8. the static field of the joint action for a charge `q` is `q/(4πZ) · 1/r`, `Z = −4z`; and the value of `α` (Section 7), when the phase line answers its unit source `ħ` with one response
+    -- 8. the static field of the joint action for a charge `q` is `q/(4πZ) · 1/r`, `Z = −4z`; and the value of `α` (Section 7), for the response of the phase line to its unit source `ħ`
     (∀ (Ψ σ : ℝ → ℝ) (q r₀ : ℝ), ContDiff ℝ 2 Ψ → Continuous σ → 0 < r₀ → (∀ r, r₀ ≤ r → σ (r ^ 2) = 0) → ∫ r in (0 : ℝ)..r₀, 4 * Real.pi * r ^ 2 * σ (r ^ 2) = 1 → Filter.Tendsto Ψ Filter.atTop (nhds 0) →
       (∀ φ : Fin 4 → X → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) → (∀ ν, HasCompactSupport (φ ν)) → deriv (phaseVar (oriented u J.𝓛) (fun _ => s • eta) (staticJ q σ) (staticA Ψ) φ) 0 = 0) →
       ∀ r, r₀ ≤ r → Ψ (r ^ 2) = q / (4 * Real.pi * (-4 * z)) / r) ∧
-    ∀ (A : PhaseCarrier W) (ħ : ℝ), Nonempty (LineResponse W A (oriented u J.𝓛) s ħ) →
+    ∀ (A : PhaseCarrier W) (ħ : ℝ), Nonempty (LineResponse W A J.bA (oriented u J.𝓛) s ħ) →
       1 / alphaPh z ħ = 1 / A.z - 1 + 2 * A.z / (1 + A.z * (1 + 86 / 9 * bubbleR (4 * Real.pi ^ 2 * (1 - Real.exp (-A.z))))) ∧ A.z = 1 / (16 * Real.pi) * √(5 / (12 * Real.pi)) ∧
         137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036) ∧
     -- 9. the two static constants (Section 7): one modulus, and `𝒢 K_e = 3/5`
@@ -189,18 +189,18 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
 
 /-- **The value of `α` with the quantum of the carrier.** `𝓛` is a selected action, for instance the joint action of `gravity_electromagnetism` in its orientation. The waves of the carrier carry the symplectic form of that same
 action (`actionOmega`, half of the form of clause 7, whose values are actions in its unit); a representation of them has one `ħ`. A source whose action turns the phase of the line by the unit character of that representation is
-`ħ`, and if the line answers it with one response, the constant of the action in that unit is the return. -/
+`ħ`, and the constant of the action in that unit is the return, because the line has one bearer. -/
 theorem alpha_quantum (hW : W.SingleSubstrate) (hRC : PaperI.Cited.RealCharacters) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ D : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hc : c ≠ 0) (hz : z ≠ 0) (hD : D ≠ 0)
     {κ : Type} [Fintype κ] [Nonempty κ] {w : κ → ℝ} (hw : ∀ i, w i ≠ 0)
     {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (ρ : Heisenberg.Rep (actionOmega s c z D w) H) (hχ : Continuous ρ.χ) (P : (Heisenberg.formWorld W.B ρ).Part W) :
     ∃ ħ : ℝ, ħ ≠ 0 ∧ (∀ A, ρ.χ A = Complex.exp (Complex.I * (A / ħ : ℝ))) ∧ ∀ q : ℝ, (∀ t : ℝ, ρ.χ (q * t) = Complex.exp (Complex.I * t)) → q = ħ ∧
-      ∀ A : PhaseCarrier W, Nonempty (LineResponse W A 𝓛 s q) → alphaPh z ħ = A.returned ∧ 137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
+      ∀ (A : PhaseCarrier W) (b : W.B), Nonempty (LineResponse W A b 𝓛 s q) → alphaPh z ħ = A.returned ∧ 137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
   have hs0 : s ≠ 0 := by rintro rfl; norm_num at hs
   have hD2 : -(D / 2) ≠ 0 := neg_ne_zero.2 (div_ne_zero hD two_ne_zero)
   obtain ⟨ħ, h0, h3, -⟩ := carrier_quantum hW hRC hw (fun _ => mul_ne_zero hD2 hc) (fun _ => mul_ne_zero hD2 (mul_ne_zero (mul_ne_zero (by norm_num) hs0) hz)) ρ hχ P
   refine ⟨ħ, h0, h3, fun q hq => ?_⟩
   have e := unit_source h0 h3 hq
   subst e
-  exact ⟨rfl, fun A ⟨C⟩ => ⟨em_identification hW h hs hz C, (alpha_value hW A h hs hz C).2.2⟩⟩
+  exact ⟨rfl, fun A b ⟨C⟩ => ⟨em_identification hW h hs hz C, (alpha_value hW A h hs hz C).2.2⟩⟩
 
 end QEG.Unification.Chain

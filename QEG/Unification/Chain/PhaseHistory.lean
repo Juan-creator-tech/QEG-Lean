@@ -10,8 +10,8 @@ public import QEG.Unification.Chain.PhaseSeed
 * `history_unique`: the determination of a profile over the history interval is a bounded functional with value `1` on the constant profile `1`. Its two congruent halves carry one share
   (from the postulate), and then it is the Lebesgue integral.
 * `survival_limit`: a subcell of depth `δ` leaves the fraction `(1 + δz)⁻¹` of the retained amplitude, and consecutive subcells compose; under refinement the survival at depth `t` is `e^{−zt}`.
-* `loop_trace`: the kernel of the loop has one coefficient in every physical direction of the phase and in the line itself (from the postulate), so its trace with the quarter-turn response `π/2` on the
-  two transverse directions is `4π² z`.
+* `loop_trace`: the kernel of the loop has one coefficient `g` in every physical direction of the phase and in the line itself (from the postulate), so its trace with the quarter-turn response `π/2` on the
+  two transverse directions is `π g`.
 * `history_load`: the load is `ε = 4π²(1 − e^{−z})`.
 -/
 
@@ -210,21 +210,21 @@ structure PhaseLoop (𝒲 : World) (g : ℝ) where
   coefficient : (factorWorld 𝒲.B fun o : Option {v : Fin 2 → ℝ // v ⬝ᵥ v = 1} => o.elim g fun v => v.1 ⬝ᵥ K *ᵥ v.1).Part 𝒲
   quarter : QuarterTurn
 
-/-- **The trace of the loop**, from the postulate: with the coefficient `z/N_Δ` of the line and the response of the quarter turn in each direction it is `4π² z`. -/
-theorem loop_trace {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} (L : PhaseLoop 𝒲 (z / (1 / (4 * π)))) :
-    trace (L.K * (L.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) = 4 * π ^ 2 * z := by
-  have h : ∀ i : Fin 2, L.K i i = z / (1 / (4 * π)) := fun i => by
+/-- **The trace of the loop**, from the postulate: with the coefficient `g` of the line and the response of the quarter turn in each direction it is `π g`. -/
+theorem loop_trace {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {g : ℝ} (L : PhaseLoop 𝒲 g) :
+    trace (L.K * (L.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) = π * g := by
+  have h : ∀ i : Fin 2, L.K i i = g := fun i => by
     have h1 : (Pi.single i 1 : Fin 2 → ℝ) ⬝ᵥ Pi.single i 1 = 1 := by simp
     have := one_factor (L.coefficient.single h𝒲) (some ⟨Pi.single i 1, h1⟩) none
     have e : (Pi.single i 1 : Fin 2 → ℝ) ⬝ᵥ L.K *ᵥ Pi.single i 1 = L.K i i := by rw [single_one_dotProduct, mulVec_single_one]; rfl
     exact e.symm.trans this
-  have hπ := Real.pi_ne_zero
   rw [Matrix.mul_smul, Matrix.mul_one, trace_smul, trace_fin_two, h, h, quarter_response, smul_eq_mul]
-  field_simp; ring
+  ring
 
-/-- **The load of the loop over one history interval** is `4π²(1 − e^{−z})`: the determination of the surviving amplitude times the trace of the loop. -/
-theorem history_load {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) {z : ℝ} (L : PhaseLoop 𝒲 (z / (1 / (4 * π)))) :
+/-- **The load of the loop over one history interval** is `4π²(1 − e^{−z})` when the coefficient of the line is `4πz` (`PhaseCarrier.bare_stiffness`): the determination of the surviving amplitude times the
+trace of the loop. -/
+theorem history_load {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) {z g : ℝ} (hg : g = 4 * π * z) (L : PhaseLoop 𝒲 g) :
     H.P (trace (L.K * (L.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival z) = 4 * π ^ 2 * (1 - exp (-z)) := by
-  rw [map_smul, history_unique h𝒲, loop_trace h𝒲, smul_eq_mul, ← survival_mean]; ring
+  rw [map_smul, history_unique h𝒲, loop_trace h𝒲, hg, smul_eq_mul, ← survival_mean]; ring
 
 end QEG.Unification.Chain

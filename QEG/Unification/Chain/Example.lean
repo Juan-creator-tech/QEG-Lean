@@ -157,13 +157,13 @@ theorem keyRead_bearer {V : Family → World} (hV : ∀ f, (V f).B = Unit) (q : 
 
 end
 
-/-- **The world of the example with a given constant `α₀ > 0`**: all the readings, with the quantum `ħ` for which the constant of the joint action is `α₀`. The phase line answers the source `ħ` with one response when `α₀` is its return. -/
+/-- **The world of the example with a given constant `α₀ > 0`**: all the readings, with the quantum `ħ` for which the constant of the joint action is `α₀`. The static field of the action is the response of the phase line to the source `ħ` when `α₀` is its return. -/
 theorem example_world (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)
     (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hSch : Heisenberg.Cited.SchroedingerRepresentation) {α₀ : ℝ} (hα : 0 < α₀) :
     ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W) (ħ : ℝ), 0 < ħ ∧
       (∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
-        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → alphaPh z ħ = α₀ ∧ (α₀ = A.returned → Nonempty (LineResponse W A (oriented u J.𝓛) s ħ))) ∧
+        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → alphaPh z ħ = α₀ ∧ (α₀ = A.returned → Nonempty (LineResponse W A J.bA (oriented u J.𝓛) s ħ))) ∧
       (∀ f : Family, HasQuantum W ħ f) ∧ Nonempty ((originRead W.B).Part W) ∧ Nonempty ((frameRead W.B).Part W) ∧ Nonempty ((admRead W.B).Part W) := by
   have h16 : 0 < 16 * Real.pi * α₀ := mul_pos (mul_pos (by norm_num) Real.pi_pos) hα
   choose V hVB hVS hVQ using quantum_exists hSch h16
@@ -250,7 +250,7 @@ theorem example_world (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : 
   refine ⟨by rw [h2]; unfold alphaPh; have := Real.pi_ne_zero; field_simp, fun hr => ?_⟩
   have h4 : 16 * Real.pi * α₀ = 4 * Real.pi * (-4 * z) * A.returned := by rw [← hr, h2]; ring
   rw [h4]
-  exact ⟨responseEx A h hs hz.ne (P (.line A.returned))⟩
+  exact ⟨responseEx A h hs hz.ne J.bA⟩
 
 /-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the response of the phase line to the unit source `ħ` in every orientation with
 `Z > 0`; the representations of `carrier_quantum` and `alpha_quantum` with the character `exp(iA/ħ)`, for every finite family of momenta and all nonzero weights, so for those of the joint action (`actionOmega`); and the readings of `phase_descent`. -/
@@ -259,14 +259,14 @@ theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN :
     (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hSch : Heisenberg.Cited.SchroedingerRepresentation) :
     ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W) (ħ : ℝ), 0 < ħ ∧
       (∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
-        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → Nonempty (LineResponse W A (oriented u J.𝓛) s ħ)) ∧
+        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → Nonempty (LineResponse W A J.bA (oriented u J.𝓛) s ħ)) ∧
       (∀ f : Family, HasQuantum W ħ f) ∧ Nonempty ((originRead W.B).Part W) ∧ Nonempty ((frameRead W.B).Part W) ∧ Nonempty ((admRead W.B).Part W) := by
   obtain ⟨W, hW, K, C, A, S, ħ, h0, h1, h2⟩ := example_world hODE hCN hGF hCF hH hO hSF hFFT hU hSch QEG.Principle.alphaQEG_pos
   refine ⟨W, hW, K, C, A, S, ħ, h0, fun e => ?_, h2⟩
   obtain ⟨J, P, h⟩ := h1 e
   exact ⟨J, P, fun u s c z θ hu hsel hs hz => (h u s c z θ hu hsel hs hz).2 (returned_eq hW A).symm⟩
 
-/-- **What the clause `LineResponse` adds.** Without it every value `α₀ > 0` of the constant of the joint action is possible: for each there is a world that satisfies the postulate and all the other readings (the chain of Paper I, the
+/-- **What `LineResponse` adds.** Without the statement of whose response the static field of the action is, every value `α₀ > 0` of the constant of the joint action is possible: for each there is a world that satisfies the postulate and all the other readings (the chain of Paper I, the
 joint response with its two static blocks, the phase line with its return, the homogeneous cell, the quantum of the waves of the carrier, the phase origins), in which the constant of the joint action is `α₀`. -/
 theorem alpha_free (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)

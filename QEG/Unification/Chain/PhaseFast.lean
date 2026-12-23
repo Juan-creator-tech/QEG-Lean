@@ -508,8 +508,23 @@ structure PhaseCarrier (𝒲 : World) where
   unitPos : 0 < store.enclosed R
   /-- the determination over one history interval -/
   history : HistoryReading 𝒲
-  /-- the loop, with the coefficient `z/N_Δ` of the one-pass amplitude -/
-  loop : PhaseLoop 𝒲 (det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ)) / (1 / (4 * π)))
+  /-- the stiffness of the line before any return, in units of the action of the source of unit character, and its static field for that source: the flux of `Z₀ ∇Φ₀` is one unit -/
+  Z₀ : ℝ
+  Z₀_pos : 0 < Z₀
+  Φ₀ : ℝ → ℝ
+  Φ₀' : ℝ → ℝ
+  bareField : ∀ r, 0 < r → HasDerivAt Φ₀ (Φ₀' r) r
+  bareFlux : ∀ r, 0 < r → -(4 * π * r ^ 2 * (Z₀ * Φ₀' r)) = 1
+  bareDecay : Filter.Tendsto Φ₀ Filter.atTop (nhds 0)
+  /-- the response, before any return, of the phase line borne by a bearer to the source of unit character, at the distance `r`; the bearer of the stiffness `Z₀` answers with its static field, and the bearer of
+  the pass with the chain gluing, propagation, storage -/
+  once : 𝒲.B → ℝ → ℝ
+  bZ : 𝒲.B
+  bP : 𝒲.B
+  once_stiff : ∀ r, 0 < r → once bZ r = Φ₀ r
+  once_pass : ∀ r, 0 < r → once bP r = det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ r * (store.enclosed R / (4 * π * κ))
+  /-- the loop of the line: its kinetic coefficient is the inverse of the stiffness -/
+  loop : PhaseLoop 𝒲 (1 / Z₀)
   /-- the relations of the cell and the storage of its sites -/
   incidence : Incidence 𝒲
   sites : CellStorage 𝒲
@@ -543,7 +558,21 @@ theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 
     ring
   exact mul_left_cancel₀ (by positivity) this
 
-theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history P.loop
+/-- **The stiffness of the line before any return** (Paper III, Theorem 6.20), from the postulate: `4πZ₀ = 1/z`. There is one bearer, so the line whose stiffness is `Z₀` and the line that is passed are one line, and it has one
+response to the source of unit character. -/
+theorem bare_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.Z₀ = 4 * π * P.z := by
+  have hπ := Real.pi_pos
+  have hZ := P.Z₀_pos
+  have h1 : P.once P.bZ = P.once P.bP := congrArg P.once (World.bearer_unique h𝒲 _ _)
+  have h2 := congrFun h1 1
+  rw [P.once_stiff 1 one_pos, P.once_pass 1 one_pos] at h2
+  have h3 := green_number (Φ := fun r => P.Z₀ * P.Φ₀ r) (Φ' := fun r => P.Z₀ * P.Φ₀' r) (fun r hr => (P.bareField r hr).const_mul _) P.bareFlux
+    (by simpa using P.bareDecay.const_mul P.Z₀) 1 one_pos
+  have h4 : P.Z₀ * P.z = 1 / (4 * π) := by unfold z; rw [← h2]; simpa using h3
+  field_simp at h4 ⊢
+  linarith
+
+theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history (P.bare_stiffness h𝒲) P.loop
 
 theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧ P.load < 1 := by
   have hz := P.z_eq h𝒲
@@ -567,6 +596,36 @@ theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧
   have h2 : π ^ 2 < 3.15 ^ 2 := by nlinarith
   have h3 : 0 ≤ 1 - Real.exp (-P.z) := by linarith [Real.exp_le_one_iff.2 (by linarith : -P.z ≤ 0)]
   nlinarith
+
+/-- the first return is not larger than one, so the passes add up: `α_ret = z/(1 − z u)`, with `u` the first return -/
+theorem returned_sum (h𝒲 : 𝒲.SingleSubstrate) : |P.z * P.first| < 1 ∧ P.returned = P.z / (1 - P.z * P.first) := by
+  obtain ⟨hz0, hz2, hl⟩ := P.z_bounds h𝒲
+  set w := fastImage P.incidence P.sites P.load with hw
+  have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
+  have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
+  obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
+  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
+  have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
+  have hd : 0 < 1 + (1 + inner ℝ w w) * P.z := by positivity
+  have h3 : 0 ≤ 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by positivity
+  have h4 : 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) ≤ 2 := by rw [div_le_iff₀ hd]; nlinarith
+  have ha : |P.z * P.first| < 1 := by
+    rw [abs_mul, abs_of_pos hz0]
+    have : |P.first| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
+    nlinarith [abs_nonneg P.first]
+  exact ⟨ha, (renewal_sum P.z P.first ha).tsum_eq⟩
+
+/-- **The dressed stiffness** (Paper III, Theorem 6.23): `1/α_ret = 4πZ₀ − u`, the stiffness before any return minus the first return. -/
+theorem dressed_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 4 * π * P.Z₀ - P.first := by
+  obtain ⟨ha, hr⟩ := P.returned_sum h𝒲
+  have hz0 := (P.z_bounds h𝒲).1
+  have hπ := Real.pi_pos
+  have hZ := P.Z₀_pos
+  have h1 : 4 * π * P.Z₀ = 1 / P.z := by
+    have := P.bare_stiffness h𝒲
+    field_simp at this ⊢; linarith
+  rw [hr, h1]
+  field_simp
 
 /-- **The return of the phase line** (Paper III, Theorem 7.22), from the postulate: `α_ret⁻¹ = z⁻¹ − 1 + 2z/(1 + z q(ε))` with `z = (1/16π)√(5/12π)`, `ε = 4π²(1 − e^{−z})` and `q(ε) = 1 + (86/9) R(ε)`. -/
 theorem phase_return (h𝒲 : 𝒲.SingleSubstrate) :

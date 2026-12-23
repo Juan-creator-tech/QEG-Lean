@@ -115,7 +115,7 @@ theorem static_exists {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ : ℝ} (h : Sel
 
 /-- **The response of the phase line in the example**: with the source `q = 4πZ α_ret` the field of the action and that of the passes are both `α_ret/r`. -/
 noncomputable def responseEx {𝒲 : World} (A : PhaseCarrier 𝒲) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0)
-    (P : (responseWorld 𝒲.B (ι := {r : ℝ // 1 ≤ r}) (fun r => A.returned / r.1) fun r => A.returned / r.1).Part 𝒲) : LineResponse 𝒲 A 𝓛 s (4 * Real.pi * (-4 * z) * A.returned) where
+    (b : 𝒲.B) : LineResponse 𝒲 A b 𝓛 s (4 * Real.pi * (-4 * z) * A.returned) where
   Ψ := potK z (4 * Real.pi * (-4 * z) * A.returned)
   σ := chg
   r₀ := 1
@@ -126,11 +126,10 @@ noncomputable def responseEx {𝒲 : World} (A : PhaseCarrier 𝒲) {N : ℕ} {�
   total := chg_total
   decay := pot_decay _
   stationary := static_exists h hs hz _
-  one := by
+  resp _ := A.field
+  action r hr := by
     have hπ := Real.pi_ne_zero
-    have h1 : (fun r : {r : ℝ // 1 ≤ r} => potK z (4 * Real.pi * (-4 * z) * A.returned) (r.1 ^ 2)) = fun r => A.returned / r.1 := funext fun r => by
-      rw [potK_out _ _ r.2, mul_div_cancel_left₀]; exact mul_ne_zero (mul_ne_zero (by norm_num) hπ) (mul_ne_zero (by norm_num) hz)
-    have h2 : (fun r : {r : ℝ // 1 ≤ r} => A.field r.1) = fun r => A.returned / r.1 := funext fun r => A.field_eq (one_pos.trans_le r.2)
-    rw [h1, h2]; exact P
+    rw [potK_out _ _ hr, mul_div_cancel_left₀ _ (mul_ne_zero (mul_ne_zero (by norm_num) hπ) (mul_ne_zero (by norm_num) hz)), A.field_eq (one_pos.trans_le hr)]
+  passes _ _ := rfl
 
 end QEG.Unification.Chain.Example
