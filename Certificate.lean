@@ -4164,3 +4164,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.order_determined_of_poly
 #print axioms QEG.PaperI.AnalyticRealization.K_analyticAt
 #print axioms QEG.PaperI.AnalyticRealization.K_poly
+#print axioms QEG.PaperI.RawPole.toData
+#print axioms QEG.PaperI.PrimitiveRealization.block_degree_le_one

@@ -255,8 +255,8 @@ theorem chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hFFT : Cited
         refine (hval 1 0).trans_ne ?_
         rw [Complex.ofReal_ne_zero]
         simpa [sg] using hκ.ne'⟩
-      block_prim := fun Φ hΦ => by
-        refine linear_primitive hODE (-(4 * Real.pi ^ 2 * κ)) hc Φ (Polynomial.funext fun z => ?_)
+      block_count := fun Φ hΦ => by
+        refine (linear_primitive hODE (-(4 * Real.pi ^ 2 * κ)) hc Φ (Polynomial.funext fun z => ?_)).2.2.le
         have h1 := (hΦ ((z + 1) / 2) ((z - 1) / 2)).symm.trans (hval _ _)
         have h2 : sg 1 (.inl 0) * ((z + 1) / 2) ^ 2 + sg 1 (.inl 1) * ((z - 1) / 2) ^ 2 = z := by simp [sg]; ring
         rw [h2] at h1

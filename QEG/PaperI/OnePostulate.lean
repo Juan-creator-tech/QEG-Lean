@@ -24,7 +24,7 @@ is one statement of the postulate, not fewer premises: the premises are the desc
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an` and `pole` with its sign frame and `block_prim`; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; `real` (l. 3009-3012); the orbit clause `RawClause.hist`; `WeylState`.
+section; `an` and `pole` with its sign frame; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; `real` (l. 3009-3012); the orbit clause `RawClause.hist`; `WeylState`.
 
 `internal_return_of_world` and `adjoined_copy` use the same postulate but are not steps of `OneChain`.
 -/
@@ -471,6 +471,44 @@ noncomputable def RawAnalytic.toData {M : CarrierModel} {F : FlatRealization M n
   K_cont := A.K_cont
   K_order := h
 
+/-- The primitive block of a symbol in a sign frame, before its Cauchy data are read: `PoleData` without
+`block_count`. -/
+structure RawPole {M : CarrierModel} {Fl : FlatRealization M n} (An : AnalyticData Fl) where
+  F : Matrix (Idx n) (Idx n) ℝ
+  Finv : Matrix (Idx n) (Idx n) ℝ
+  F_inv : Finv * F = 1
+  σ : Idx n → ℝ
+  σ_sign : ∀ μ, σ μ = 1 ∨ σ μ = -1
+  frame : Fᵀ * Fl.G * F = Matrix.diagonal σ
+  A : Fin n
+  B : Fin n
+  hAB : A ≠ B
+  σ_AB : σ (.inr A) = σ (.inr B)
+  block_ne : ∃ a b, blockSym (frameK Finv An.K) A B a b ≠ 0
+
+/-- `Φ` represents the block symbol on the plane of `A, B`. -/
+def RawPole.Rep {M : CarrierModel} {Fl : FlatRealization M n} {An : AnalyticData Fl} (P : RawPole An)
+    (Φ : PoleContent.Sym) : Prop :=
+  ∀ a b, blockSym (frameK P.Finv An.K) P.A P.B a b =
+    ((Φ.1.eval (P.σ (.inl 0) * a ^ 2 + P.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)
+
+/-- the block, with its Cauchy-data count -/
+noncomputable def RawPole.toData (hODE : Cited.ConstantCoefficientDimension) {M : CarrierModel}
+    {Fl : FlatRealization M n} {An : AnalyticData Fl} (P : RawPole An)
+    (h : ∀ Φ, P.Rep Φ → PoleContent.histDim Φ.1 ≤ 2) : PoleData hODE An where
+  F := P.F
+  Finv := P.Finv
+  F_inv := P.F_inv
+  σ := P.σ
+  σ_sign := P.σ_sign
+  frame := P.frame
+  A := P.A
+  B := P.B
+  hAB := P.hAB
+  σ_AB := P.σ_AB
+  block_ne := P.block_ne
+  block_count := h
+
 /-- **The chain in the world `W`**: the fields of `ChainData`, with every reading taken in `W`. -/
 structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (K : RawCarrier W n) where
@@ -479,16 +517,20 @@ structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCo
   an : RawAnalytic ((S.toSection hW).toUnmarked.toFlatRealization hI hCN hGF hCF)
   /-- Clause (c) on the symbol: each entry is read by the order of changes in `W`. -/
   orders : ∀ p q, (orderWorld (K.carrier hW).Bearer (fun k => an.K k p q)).Part W
-  pole : PoleData hODE (an.toData fun p q => order_determined ((orders p q).single hW))
+  pole : RawPole (an.toData fun p q => order_determined ((orders p q).single hW))
+  /-- The block read in `W`: for every symbol representing it, the free Cauchy data of its histories,
+  described by the two generated terms. -/
+  poleRead : ∀ Φ, pole.Rep Φ → (d : (Fin (PoleContent.histDim Φ.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)) ×
+    (blockWorld (K.carrier hW).Bearer _ 2 d).Part W
   ds : Idx n → ℝ
-  ds_nc : pole.real.Gb ds ds ≠ 0
-  field : RawReturn W pole.real.G ds
-  clause : RawClause W pole.real (field.toReturn hW)
-  blocks : n = 2 → ∀ ξ, FieldBlock.Transverse pole.real.G ds ξ → ∀ (f : FieldBlock.Frame pole.real.G ds ξ) (A B : Fin n), A ≠ B →
+  ds_nc : (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.Gb ds ds ≠ 0
+  field : RawReturn W (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.G ds
+  clause : RawClause W (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real (field.toReturn hW)
+  blocks : n = 2 → ∀ ξ, FieldBlock.Transverse (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.G ds ξ → ∀ (f : FieldBlock.Frame (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.G ds ξ) (A B : Fin n), A ≠ B →
     BlockReading W (K.carrier hW).Bearer !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
   ξ₀ : Idx n → ℝ
-  ξ₀_perp : pole.real.Gb ds ξ₀ = 0
-  ξ₀_nc : pole.real.Gb ξ₀ ξ₀ ≠ 0
+  ξ₀_perp : (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.Gb ds ξ₀ = 0
+  ξ₀_nc : (pole.toData hODE fun Φ h => free_le_generated ((poleRead Φ h).2.single hW)).real.Gb ξ₀ ξ₀ ≠ 0
 
 /-- the chain data, every instance of the postulate being that of `W` -/
 noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen}
@@ -497,7 +539,7 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
   S := C.S.toSection hW
   comparison := C.comparison
   an := C.an.toData fun p q => order_determined ((C.orders p q).single hW)
-  pole := C.pole
+  pole := C.pole.toData hODE fun Φ h => free_le_generated ((C.poleRead Φ h).2.single hW)
   ds := C.ds
   ds_nc := C.ds_nc
   field := C.field.toReturn hW
@@ -526,9 +568,9 @@ theorem paperI_one_postulate (W : World) (hW : W.SingleSubstrate) (hODE : Cited.
       (∀ t v, K.F (t • v) = t ^ 2 * K.F v) ∧
       ∀ y, ∃ L : (Idx n → ℝ) ≃ₗ[ℝ] K.V, ∀ u v, u ⬝ᵥ (C.S.Gf y *ᵥ v) = (K.F (L (u + v)) - K.F (L (u - v))) / 4) ∧
     (∀ a b c, segment ℝ a b ⊆ K.Reg → segment ℝ b c ⊆ K.Reg → segment ℝ c a ⊆ K.Reg → triCirc K.resp (a, b, c) = 0) ∧
-    (∀ ξ, C.pole.real.Gb C.ds ξ = 0 → ξ ≠ 0 → C.pole.real.Gb ξ ξ / C.pole.real.Gb C.ds C.ds < 0) ∧
+    (∀ ξ, (C.toChain hH).pole.real.Gb C.ds ξ = 0 → ξ ≠ 0 → (C.toChain hH).pole.real.Gb ξ ξ / (C.toChain hH).pole.real.Gb C.ds C.ds < 0) ∧
     n + 2 = 4 ∧
-    ∃ β : ℝ, β ^ 2 = -(C.pole.real.Gb C.ξ₀ C.ξ₀ / C.pole.real.Gb C.ds C.ds) ∧ β ≠ 0 ∧
+    ∃ β : ℝ, β ^ 2 = -((C.toChain hH).pole.real.Gb C.ξ₀ C.ξ₀ / (C.toChain hH).pole.real.Gb C.ds C.ds) ∧ β ≠ 0 ∧
       (∀ v, (C.toChain hH).gen₀ hH hO v 0 = -β * v 1 ∧ (C.toChain hH).gen₀ hH hO v 1 = β * v 0) ∧
       ∀ ħ : ℝ, 0 < ħ → ∀ ω : RawState W (!![0, -β; β, 0] : Matrix (Fin 2) (Fin 2) ℝ) ħ,
         (ω.toState hW (skew β) (K.carrier hW).model rfl).ℓ = 0 ∧ (ω.toState hW (skew β) (K.carrier hW).model rfl).T = 1 := by

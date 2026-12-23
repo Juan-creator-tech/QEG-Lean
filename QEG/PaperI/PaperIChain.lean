@@ -67,12 +67,12 @@ structure PoleData (hODE : Cited.ConstantCoefficientDimension) {Fl : FlatRealiza
   hAB : A ≠ B
   σ_AB : σ (.inr A) = σ (.inr B)
   block_ne : ∃ a b, blockSym (frameK Finv An.K) A B a b ≠ 0
-  /-- The block is an unmarked primitive propagating block (premise of Theorem «Minimal spectral
-  closure»). -/
-  block_prim : ∀ Φ : PoleContent.Sym,
+  /-- No Cauchy datum of the block besides the two generated terms (clause (f); in the chain, from
+  the postulate on the reading of the block, `OneChain.poleRead`). -/
+  block_count : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym (frameK Finv An.K) A B a b =
       ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
-      (PoleContent.genGrading hODE).PrimitiveUnmarked Φ
+      PoleContent.histDim Φ.1 ≤ 2
 
 /-- The primitive realization on the given symbol. -/
 noncomputable def PoleData.real {hODE : Cited.ConstantCoefficientDimension} {Fl : FlatRealization M n}
@@ -89,7 +89,7 @@ noncomputable def PoleData.real {hODE : Cited.ConstantCoefficientDimension} {Fl 
   hAB := P.hAB
   σ_AB := P.σ_AB
   block_ne := P.block_ne
-  block_prim := P.block_prim
+  block_count := P.block_count
 
 /-- **The chain of Paper I on a carrier.** Each entry is built on the previous one: the unmarked
 section, the symbol of the Hessian of its flat realization, the primitive block of that symbol, the return of

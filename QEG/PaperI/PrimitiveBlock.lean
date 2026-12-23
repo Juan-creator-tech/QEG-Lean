@@ -327,9 +327,8 @@ of relabellings, `K_const_kills`); and the definition of a primitive unmarked re
 (Definition «Φ-closed»: «its complete data are the stage data together with those of the generated
 class, with no supplied datum»), read on the Cauchy data of the block: every history of the block
 symbol `Φ(q_G)` realizes the generated class and no other coordinate, that is, `Φ` is a primitive unmarked candidate of the pole-content grading
-(`block_prim`, Theorem «Minimal spectral closure»: «one simple pole pair … lies in the first
-Φ-closed level of the pole-count grading»; further Cauchy data are unrecorded response coordinates,
-clause (f)). That the block symbol is a function of `q_G` on the plane is derived from the
+(`block_count`, Theorem «Minimal spectral closure»: further Cauchy data are unrecorded response
+coordinates, clause (f); in the chain this is derived from the postulate, `OneChain.poleRead`). That the block symbol is a function of `q_G` on the plane is derived from the
 isometry invariance (`degree_two`), and that it has degree one is derived by counting histories
 (`PoleContent.history_dim`), as in Part (ii) of Theorem «Minimal physical closure». -/
 structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : CarrierModel)
@@ -347,10 +346,10 @@ structure PrimitiveRealization (hODE : Cited.ConstantCoefficientDimension) (M : 
   four two transverse directions of equal sign can always be chosen. -/
   σ_AB : σ (.inr A) = σ (.inr B)
   block_ne : ∃ a b, blockSym (frameK Finv K) A B a b ≠ 0
-  block_prim : ∀ Φ : PoleContent.Sym,
+  block_count : ∀ Φ : PoleContent.Sym,
     (∀ a b, blockSym (frameK Finv K) A B a b =
       ((Φ.1.eval (σ (.inl 0) * a ^ 2 + σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) →
-      (PoleContent.genGrading hODE).PrimitiveUnmarked Φ
+      PoleContent.histDim Φ.1 ≤ 2
 
 namespace AnalyticRealization
 
@@ -688,14 +687,17 @@ theorem hist_degree_le (hODE : Cited.ConstantCoefficientDimension) (Φ Ψ : Pole
   have : 2 * Φ.1.natDegree ≤ 2 * Ψ.1.natDegree := le_trans (by exact_mod_cast hle) hc
   omega
 
-/-- **The block symbol has degree at most one**, derived: its histories are generated data realized
+/-- **The block symbol has degree at most one** (the last sentence of Theorem «Minimal spectral
+closure»: any further zero or multiplicity supplies further freely specifiable history data), derived: its histories are generated data realized
 at the first closed level, which is level one (`gen_closed_iff`), and a symbol of degree `k`
 carries `2k` independent histories (`hist_degree_le`). -/
 theorem block_degree_le_one (Φ : PoleContent.Sym)
     (hrep : ∀ a b, blockSym (frameK R.Finv R.K) R.A R.B a b =
       ((Φ.1.eval (R.σ (.inl 0) * a ^ 2 + R.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)) :
-    Φ.1.natDegree ≤ 1 :=
-  (PoleContent.minimal_spectral_closure_general hODE (R.block_prim Φ hrep)).1.le
+    Φ.1.natDegree ≤ 1 := by
+  have h := R.block_count Φ hrep
+  rw [PoleContent.histDim_eq hODE] at h
+  omega
 
 /-- **A constant symbol carries no block**: if the Hessian symbol is constant, the block symbol
 vanishes (`𝕂₀ = 0` from the annihilation of relabellings). -/

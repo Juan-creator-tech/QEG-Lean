@@ -52,8 +52,9 @@ theorem additive_hist {hODE : Cited.ConstantCoefficientDimension} {M : CarrierMo
 namespace OneWorld
 
 /-- the readings of a chain -/
-inductive Reading (X St Bk : Type) : Type
+inductive Reading (X St Bk Pk : Type) : Type
   | block (k : Bk)
+  | poleBlock (k : Pk)
   | order (p q : ℕ)
   | carrier | source | frames | scale | continuation | positions | translations
   | rotation (ξ : X)
@@ -94,9 +95,27 @@ theorem BlockKey.count (k : BlockKey C) : k.N * PoleContent.histDim PoleContent.
 noncomputable def BlockKey.desc (k : BlockKey C) : (Fin (k.N * PoleContent.histDim PoleContent.simplePole.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) :=
   (LinearEquiv.funCongrLeft ℝ ℝ (finCongr k.count.symm)).toLinearMap
 
+/-- the symbols representing the block -/
+def PoleKey : Type := {Φ : PoleContent.Sym // ∀ a b, blockSym (frameK C.pole.Finv C.an.K) C.pole.A C.pole.B a b =
+    ((Φ.1.eval (C.pole.σ (.inl 0) * a ^ 2 + C.pole.σ (.inl 1) * b ^ 2) : ℝ) : ℂ)}
+
+/-- the Cauchy data of a representing symbol, placed among the two generated terms -/
+noncomputable def PoleKey.desc (k : PoleKey C) : (Fin (PoleContent.histDim k.1.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) where
+  toFun x j := if h : j.val < PoleContent.histDim k.1.1 then x ⟨j.val, h⟩ else 0
+  map_add' x y := by funext j; by_cases h : j.val < PoleContent.histDim k.1.1 <;> simp [h]
+  map_smul' c x := by funext j; by_cases h : j.val < PoleContent.histDim k.1.1 <;> simp [h]
+
+theorem PoleKey.desc_injective (k : PoleKey C) : Function.Injective (k.desc) := by
+  intro x y hxy
+  have hle := C.pole.block_count k.1 k.2
+  funext i
+  have := congrFun hxy ⟨i.val, by omega⟩
+  simpa [PoleKey.desc, i.isLt] using this
+
 /-- each reading, as a world -/
-noncomputable def read : Reading (Cov C) (States K) (BlockKey C) → World
+noncomputable def read : Reading (Cov C) (States K) (BlockKey C) (PoleKey C) → World
   | .block k => blockWorld K.Bearer _ 2 k.desc
+  | .poleBlock k => blockWorld K.Bearer _ 2 k.desc
   | .order p q => if h : p < Fintype.card (Idx n × Idx n) ∧ q < Fintype.card (Idx n × Idx n) then
       orderWorld K.Bearer (fun k => C.an.K k ⟨p, h.1⟩ ⟨q, h.2⟩) else blockWorld K.Bearer 0 0 0
   | .carrier => carrierWorld K.Bearer (({ G := Relab K.Sec K.emb, Pres := K.C, Dist := K.Dist, chg := K.chg } : Carrier).Aut 0) K.F K.resp K.Reg
@@ -132,6 +151,10 @@ theorem single : (world C).SingleSubstrate := by
     split_ifs with h
     · exact World.singleSubstrate_iff.2 ⟨hB, C.an.K_order _ _⟩
     · exact World.singleSubstrate_iff.2 ⟨hB, fun i => Fin.elim0 i⟩
+  | poleBlock k =>
+    refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
+    have hxy : x = y := PoleKey.desc_injective C k hd
+    rw [hxy]
   | block k =>
     refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
     have hxy : x = y := (LinearEquiv.funCongrLeft ℝ ℝ (finCongr k.count.symm)).injective hd
@@ -194,7 +217,9 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
       simp only [read, dif_pos h]
     have eB : (read C (.order p.val q.val)).B = K.Bearer := by rw [e]; rfl
     exact e ▸ World.bundlePart (read C) (.order p.val q.val) (Equiv.cast eB)
-  pole := C.pole
+  pole := ⟨C.pole.F, C.pole.Finv, C.pole.F_inv, C.pole.σ, C.pole.σ_sign, C.pole.frame, C.pole.A, C.pole.B,
+    C.pole.hAB, C.pole.σ_AB, C.pole.block_ne⟩
+  poleRead := fun Φ h => ⟨_, World.bundlePart (read C) (.poleBlock ⟨Φ, h⟩) (Equiv.refl _)⟩
   ds := C.ds
   ds_nc := C.ds_nc
   field := { E := C.field.E, ev := C.field.ev, ev_inj := C.field.ev_inj, T := C.field.T, ev_T := C.field.ev_T, mode := C.field.mode, tt := C.field.tt
