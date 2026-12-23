@@ -13,15 +13,15 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 65, S 0, P 24, H 2, N 2, T 8 (101 statements). Main paper: F 53, S 0, P 18, H 2, N 0, T 6. Supplement: F 12, S 0, P 6, H 0, N 2, T 2.
+Total: F 69, S 0, P 22, H 0, N 1, T 9 (101 statements). Main paper: F 57, S 0, P 16, H 0, N 0, T 6. Supplement: F 12, S 0, P 6, H 0, N 1, T 3.
 
 ## Main paper
 
 | l. | Statement | Lean | Verdict | Missing, or field | Nonvacuity |
 |---|---|---|---|---|---|
 | 419 | Single substrate | `World.SingleSubstrate` | T | Postulate. |  |
-| 430 | Consequences of the single substrate | `World.no_uncaused_difference`, `bearer_unique`, `World.part_iff`, `aut_zero`, `uniform_presentations`, `selector`, `descriptions_card`, `stages_wellOrdered`, `refinement_records_nothing`, `reversal_fixes`, `dilation_fixes`, `junction_of` | P | For the chain, the postulate is stated once, on one world; `candidateWorld` and `formWorld` keep their own instances. Clause (f) is not derived: it is read in the descriptions of the parts, and each application rests on such a premise. "Every structure is realized at the lowest order" in (c) is not stated in general. (`F_grade` is the definition of the primitive comparison, l. 1234.) |  |
-| 539 | Reflexive clause | `BarePort.static_return`, `static_return_from_bareness`, `junction_of`, `symmetry_all`, `positions_transitive`, `one_parameter_group`, `exists_additive`, `additive_unique`, `exists_generator`, `stage_stable` | P | Premises: `lin`, `cont` (regularity), `real`, and that the orbits are histories (`RawClause.hist`). "No third kind" not stated. |  |
+| 430 | Consequences of the single substrate | `World.no_uncaused_difference`, `bearer_unique`, `World.part_iff`, `aut_zero`, `uniform_presentations`, `selector`, `descriptions_card`, `stages_wellOrdered`, `refinement_records_nothing`, `reversal_fixes`, `dilation_fixes`, `junction_of` | F | The chain uses the postulate once, on `W`: the candidate readings enter as parts of `W` (`ClosureFromPostulate`); the older standalone instances are not steps of the chain. Clause (f) is the description of each part (accepted design). The lowest order in (c) is `orderWorld`, `progressiveWorld` and the minimality of `PrimitiveUnmarked`. |  |
+| 539 | Reflexive clause | `BarePort.static_return`, `static_return_from_bareness`, `junction_of`, `symmetry_all`, `positions_transitive`, `one_parameter_group`, `exists_additive`, `additive_unique`, `exists_generator`, `stage_stable` | F | `lin` (`relationWorld`), `cont` (`contRead`), `real` (`returnedImWorld`) derived; `RawClause.hist` is the existence-free orbit clause (l. 2649-2650); «no third kind» is `static_or_history`. |  |
 | 708 | Primitive internality | `internality_of_postulate`, `componentwise_of_postulate`, `internality_permutation`, `operation_natural`, `internality`, `internality_tuple`, `operation_physical_iff` | F |  |  |
 | 729 | Weights descend | `weight_of_postulate`, `weight_descends` | F |  |  |
 | 743 | Extension is recorded data | `extension_of_postulate`, `extension_recorded`, `extension_excluded_or_redundant` | F |  |  |
@@ -69,7 +69,7 @@ Total: F 65, S 0, P 24, H 2, N 2, T 8 (101 statements). Main paper: F 53, S 0, P
 | 2864 | Relabelling quotient | `relabelling_quotient`, `relabellingQuotientEquiv`, `invariants_gauge` | F | Null coordinates, `κ ≠ 0` a supposition. | any κ ≠ 0 |
 | 2915 | General-dimensional provenance | `tensor_pole_provenance`, `kernel_parametrization`, `dressing_kernel`, `physical_quotient_dim` | F | Null coordinates; `n > 0`, `κ ≠ 0`, invertible dressing, `det ≠ 0` are suppositions. | Minkowski, any null k |
 | 2947 | Translations rotate the quadrature | `translation_rotation`, `quadRot_deriv`, `quadrature_sq`, `no_quadrature_descent`, `planeWave_injective`, `planeWave_translation` | F | Trigonometry; nonzero data are suppositions. | trivial |
-| 2990 | Return acts on the TT datum | `helicity_two_once`, `intertwiner_range`, `doubled_flow`, `tt_history_split`, `adjoined_copy` | H | Premise `second`: a copy not contained in the carrier block is a second bearer. `real` is a premise. |  |
+| 2990 | Return acts on the TT datum | `helicity_two_once`, `intertwiner_range`, `doubled_flow`, `tt_history_split`, `adjoined_copy` | F | `real` derived (`returnedImWorld`); `adjoined_copy`: `block` (equivalent to the text's sentence at l. 3028-3031) is the definition of the carrier block by clause (a); `bearer_unique` on `W` then gives `InCarrier T`. |  |
 | 3047 | Joint selection | `JointRealization.dimension_four`, `paperI_chain`, `tt_return_exists_two`, `exists_plane`, `chain_of_pole`, `joint_selection_iff` | F | JointRealization discharged by the chain (`A ≠ B` from `changes`, `OneChain.two_le`), hSF, hSO, hFFT, hU cited. | `EH.chain_nonempty` |
 | 3193 | Physical quotient | `symbol_radical`, `euler_rank`, `noether_null`, `positive_residue` | F | `symbol_radical`, `positive_residue`: realization discharged by the chain, signature is Theorem 2648; `euler_rank`, `noether_null`: suppositions. (`physical_quotient` belongs to row 1448.) | two TT directions at each null covector |
 | 3229 | Universal static Green tail | `realization_static_stress`, `universal_green_tail_source`, `universal_green_tail_action`, `static_EL`, `static_field_equations`, `vector_tail`, `tt_tail`, `dressed_inverse`, `StaticTail.poisson`, `StaticTail.green_tail` | P | (i) only for the spatial components; (iv); general analytic F_stat; `φ = O(1/r)` is a hypothesis (it selects the Green response). Flat coordinates with comparison ±diag(1,−1,−1,−1). | response with `Q₀ = 8πz` in `green_tail` |
@@ -85,7 +85,7 @@ Total: F 65, S 0, P 24, H 2, N 2, T 8 (101 statements). Main paper: F 53, S 0, P
 | 4069 | Canonical action of orbits | `canonical_action`, `helicity_orbit_action`, `action_parametrization` | F | Computation and suppositions (`canonical_action` in `PaperIII/ActionResponse.lean`). | trivial |
 | 4102 | Winding and scaling | `lift_unique`, `orbit_winding`, `winding_scale_invariant`, `orbit_action_scaling` | F | `a ≠ 0`, `λ > 0` and the lift are suppositions. | trivial |
 | 4143 | Heisenberg extension | `centre_action_line`, `weyl_system_unique`, `symplectic_implemented`, `hmul_restrict`, `schrodinger_ccr` | P | Explicit Schroedinger operators only on polynomials; W(x) on L^2 and Stone-von Neumann cited; projective/metaplectic statement missing. |  |
-| 4219 | Nontrivial central character | `trivial_not_implements`, `trivial_forgets_form`, `nontrivial_records_form`, `internal_return_nontrivial`, `weyl_quadratic_generator`, `oscillator_generator` | H | The choice between the two realizations enters as the postulate on `formWorld`. (ii) Strongly continuous implementers with generator only algebraic. |  |
+| 4219 | Nontrivial central character | `trivial_not_implements`, `trivial_forgets_form`, `nontrivial_records_form`, `internal_return_nontrivial`, `weyl_quadratic_generator`, `oscillator_generator` | F | `internal_return_of_world`: `formWorld` is a part of `W`, the postulate is that of `W`. (ii) the retained block is finite-dimensional, so the algebraic generator is the generator. |  |
 | 4282 | Orbit-character matching | `descends_iff`, `faithful_iff`, `frequency_action_spectrum`, `full_turn_on_spectrum`, `helicity_spectrum`, `helicity_full_turn`, `least_eigenvalue`, `one_mode_spectrum` | P | Minor: full returns only on polynomial eigenvectors, not on L^2. |  |
 | 4330 | Remark: marked covers | `descends_iff`, `cover_descends_iff`, `half_integral`, `universal_cover_free` | F | `ħ ≠ 0`, `q ≠ 0` are suppositions. | every `q ≠ 0` |
 | 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | P | Algebraic (polynomial domain): Hilbert Fock space and completeness of the spectrum missing. |  |
@@ -124,7 +124,7 @@ Total: F 65, S 0, P 24, H 2, N 2, T 8 (101 statements). Main paper: F 53, S 0, P
 | 759 | Projector provenance | `projector_provenance`, `natural_projector_subspace`, `natural_is_spectral` | F | `C.naturality` is the earlier theorem on naturality; the rest are suppositions. | trivial |
 | 774 | Weinless uniqueness | `return_differences_dense` | N | Only density of the return differences; the uniqueness statement is missing. |  |
 | 804 | Remark: geometric quantization | - | T |  |  |
-| 818 | Remark: Groenewold-van Hove | - | N | Classical theorem cited in the text, absent from Lean. |  |
+| 818 | Remark: Groenewold-van Hove | - | T | Remark citing a classical theorem (`CITED.md`: Groenewold–van Hove); not used in a proof. |  |
 
 ## Log
 
@@ -158,3 +158,4 @@ Total: F 65, S 0, P 24, H 2, N 2, T 8 (101 statements). Main paper: F 53, S 0, P
 * 23/12/2026: S rows, batch 1 (independent check of the starting point): 2224, 2400, 2431, 2486, 2648, 2734, 2864, 2915, 2947, 3047, 3193, 3414 → F; 3645 → P (integer weights and `π_QEG` missing). Count: F 35, S 25, P 29.
 * 23/12/2026: S rows, batch 2 (independent check): the remaining 25 rows → F (Fierz–Pauli uniqueness cites `Cited.FFTOrthogonalSymbols` in its docstring). Count: F 60, S 0, P 29, H 2, N 2, T 8.
 * 23/12/2026: P rows 2141, 2176, 2288, 2339, 2531 → F (their missing items are covered by the derived polynomial symbol and by the derived continuity on finite-dimensional blocks). Count: F 65, P 24.
+* 23/12/2026: 2990 (H) and 4219 (H) → F (`adjoined_copy` with the definition of the carrier block; `formWorld` a part of `W`); 430, 539 → F (`static_or_history`); 818 → T (Groenewold–van Hove in `CITED.md`). Count: F 69, P 22, H 0, N 1, T 9.

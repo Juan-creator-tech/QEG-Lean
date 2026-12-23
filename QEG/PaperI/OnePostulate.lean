@@ -160,14 +160,14 @@ theorem state_returned {Bearer m : Type} [Fintype m] [DecidableEq m] {B : Matrix
 def InCarrier (T : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ →ₗ[ℝ] Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ) : Prop :=
   (∀ H, Datum.IsW H → (T H)ᵀ = T H) ∧ ∀ H, Datum.IsW H → T (Datum.dRot H) = Datum.dRot (T H)
 
-/-- **A copy of the polarization space takes its values in `W_k`** (l. 3027-3031). The premise `second` is the sentence of the text «a copy not contained in the carrier block is a second bearer
-of the datum». The postulate excludes the second bearer (`bearer_unique`), and inside the carrier block `W_k` occurs once (`intertwiner_range`). -/
+/-- **A copy of the polarization space takes its values in `W_k`** (l. 3027-3031). `copy` is the bearer of the copy, and
+`block` is the definition of the carrier block: what the carrier bears lies in its block (clause (a); l. 2990-2993), so
+that «a copy not contained in the carrier block is a second bearer of the datum». The postulate excludes the second
+bearer (`bearer_unique`), and inside the carrier block `W_k` occurs once (`intertwiner_range`). -/
 theorem adjoined_copy {W : World} (hW : W.SingleSubstrate) (carrier copy : W.B)
     (T : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ →ₗ[ℝ] Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
-    (second : ¬ InCarrier T → copy ≠ carrier) (H) (hH : Datum.IsW H) : Datum.IsW (T H) := by
-  have h : InCarrier T := by
-    by_contra hn
-    exact second hn (World.bearer_unique hW _ _)
+    (block : copy = carrier → InCarrier T) (H) (hH : Datum.IsW H) : Datum.IsW (T H) := by
+  have h : InCarrier T := block (World.bearer_unique hW _ _)
   exact Datum.intertwiner_range T h.1 h.2 H hH
 
 /-- **The internal return acts by a nontrivial central character** (Theorem l. 4219), from the postulate of a world of which the reading `formWorld` is a part. A separate corollary, not a step of `OneChain`. -/

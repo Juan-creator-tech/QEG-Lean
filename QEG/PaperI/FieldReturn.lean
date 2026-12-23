@@ -223,6 +223,13 @@ theorem pullbackAlg {Bearer E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ 
   simp only [positionWorld]
   rw [if_pos (htr r p), if_pos (htr r q)]
 
+/-- «A recorded datum either evolves along the primitive history or does not, so there is no third kind» (l. 543-545). -/
+theorem static_or_history {E : Type} (hist : ℝ → E → ℝ → E) (u : E) :
+    (∀ a b, hist a u b = u) ∨ ∃ a b, hist a u b ≠ u := by
+  by_cases h : ∀ a b, hist a u b = u
+  · exact Or.inl h
+  · push_neg at h; exact Or.inr h
+
 /-! ### the field block -/
 
 /-- the slice `ds = 0` -/
