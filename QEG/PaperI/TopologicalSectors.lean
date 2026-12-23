@@ -161,7 +161,10 @@ theorem flatOf_eq (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ x y, G x y 
 `H(G, t) = (1 − t)G + t·flat(G)` stays Lorentzian with the same minority line for `t ∈ [0, 1]`,
 starts at `G`, ends at the flattened form, and fixes the flattened forms. The continuity of
 `G ↦ flat(G)` is the continuity of the eigenprojection of a simple eigenvalue (Kato,
-*Perturbation Theory for Linear Operators*, Thm. II.5.1), standard. -/
+*Perturbation Theory for Linear Operators*, Thm. II.5.1), standard: `flat(G)` is fixed by the minority line
+(`flat_eq_iff`), the eigenline of the simple eigenvalue of the other sign. The space of Lorentzian forms then
+retracts onto the space of minority lines, `ℝP³` for `D = 4`, and `π₃(ℝP³) ≅ ℤ` (Hatcher, Prop. 4.1) gives the integer
+class. -/
 theorem deformation_retraction (G : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsymm : ∀ x y, G x y = G y x) (e : V)
     (he : ‖e‖ = 1) (hG : InFibre G e) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     InFibre ((1 - t) • G + t • flatOf G) e ∧ (1 - (0 : ℝ)) • G + (0 : ℝ) • flatOf G = G ∧

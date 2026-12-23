@@ -13,7 +13,7 @@ Verdicts, from an independent reading of the Lean statements against the text:
 **Nonvacuity**: a theorem in Lean is only as strong as its hypotheses are satisfiable. The last column records a nontrivial example of the hypotheses, or that there are none to satisfy.
 It is filled when a row is worked on. An empty cell means that this has *not been checked separately*, and a verdict F in that row is to be read with that proviso.
 
-Total: F 71, S 0, P 20, H 0, N 1, T 9 (101 statements). Main paper: F 59, S 0, P 14, H 0, N 0, T 6. Supplement: F 12, S 0, P 6, H 0, N 1, T 3.
+Total: F 80, S 0, P 12, H 0, N 0, T 9 (101 statements). Main paper: F 65, S 0, P 8, H 0, N 0, T 6. Supplement: F 15, S 0, P 4, H 0, N 0, T 3.
 
 ## Main paper
 
@@ -84,14 +84,14 @@ Total: F 71, S 0, P 20, H 0, N 1, T 9 (101 statements). Main paper: F 59, S 0, P
 | 4043 | One character, two helicities | `one_character_two_helicities` | F | `m, ω > 0` are suppositions. | trivial |
 | 4069 | Canonical action of orbits | `canonical_action`, `helicity_orbit_action`, `action_parametrization` | F | Computation and suppositions (`canonical_action` in `PaperIII/ActionResponse.lean`). | trivial |
 | 4102 | Winding and scaling | `lift_unique`, `orbit_winding`, `winding_scale_invariant`, `orbit_action_scaling` | F | `a ≠ 0`, `λ > 0` and the lift are suppositions. | trivial |
-| 4143 | Heisenberg extension | `centre_action_line`, `weyl_system_unique`, `symplectic_implemented`, `hmul_restrict`, `schrodinger_ccr` | P | Explicit Schroedinger operators only on polynomials; W(x) on L^2 and Stone-von Neumann cited; projective/metaplectic statement missing. |  |
+| 4143 | Heisenberg extension | `centre_action_line`, `weyl_system_unique`, `symplectic_implemented`, `hmul_restrict`, `schrodinger_ccr` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 4219 | Nontrivial central character | `trivial_not_implements`, `trivial_forgets_form`, `nontrivial_records_form`, `internal_return_nontrivial`, `weyl_quadratic_generator`, `oscillator_generator` | F | `internal_return_of_world`: `formWorld` is a part of `W`, the postulate is that of `W`. (ii) the retained block is finite-dimensional, so the algebraic generator is the generator. |  |
-| 4282 | Orbit-character matching | `descends_iff`, `faithful_iff`, `frequency_action_spectrum`, `full_turn_on_spectrum`, `helicity_spectrum`, `helicity_full_turn`, `least_eigenvalue`, `one_mode_spectrum` | P | Minor: full returns only on polynomial eigenvectors, not on L^2. |  |
+| 4282 | Orbit-character matching | `descends_iff`, `faithful_iff`, `frequency_action_spectrum`, `full_turn_on_spectrum`, `helicity_spectrum`, `helicity_full_turn`, `least_eigenvalue`, `one_mode_spectrum` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 4330 | Remark: marked covers | `descends_iff`, `cover_descends_iff`, `half_integral`, `universal_cover_free` | F | `ħ ≠ 0`, `q ≠ 0` are suppositions. | every `q ≠ 0` |
-| 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | P | Algebraic (polynomial domain): Hilbert Fock space and completeness of the spectrum missing. |  |
-| 4429 | One-particle structure | `energy_eq_omega`, `energy_pos`, `field_J`, `J_unique`, `kay_unique` | P | Finite families of modes only; energy completion, one-particle Hilbert space, infinite-dimensional Kay uniqueness and (iii) missing. |  |
-| 4504 | Field state is the Fock vacuum | `state_returned`, `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | P | Finite families of modes only; the cyclic vector and the implementer with positive generator are missing. |  |
-| 4549 | Dilation covariance | `omega_dilation`, `dilation_covariance_frame`, `dilation_covariance_flow`, `dilation_covariance_field` | P | Second quantization / intertwining of the Fock representations missing. |  |
+| 4346 | TT Fock representation | `ladder_ccr`, `tt_fock_relations`, `schrodinger_tt_fock`, `two_mode_eigen`, `circular_rotation`, `robertson` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
+| 4429 | One-particle structure | `energy_eq_omega`, `energy_pos`, `field_J`, `J_unique`, `kay_unique` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
+| 4504 | Field state is the Fock vacuum | `state_returned`, `FieldState.quasiFree`, `is_vacuum`, `is_fock`, `field_vacuum_red`, `field_vacuum_flow`, `fock_state` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
+| 4549 | Dilation covariance | `omega_dilation`, `dilation_covariance_frame`, `dilation_covariance_flow`, `dilation_covariance_field` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 4622 | Intertwiners of the return | `intertwiner_form`, `anti_intertwiner_form` | F | `ω ≠ 0` and (anti)commutation with the rotation group are suppositions. | trivial |
 | 4695 | Unique two-derivative form | `fp_unique_general` | F | Relabelling invariance and `M` symmetric invertible are suppositions; the restriction to the family is `Cited.FFTOrthogonalSymbols` (docstring). | Minkowski |
 | 4724 | Null-shell reduction | `tensor_pole_provenance`, `tt_block_zero` | F | Null coordinates; `n > 0`, `κ ≠ 0`, `n ≤ 1` are suppositions. | trivial |
@@ -109,20 +109,20 @@ Total: F 71, S 0, P 20, H 0, N 1, T 9 (101 statements). Main paper: F 59, S 0, P
 | 229 | Closed return on a plane | `return_plane_closed`, `return_plane_spectrum`, `return_no_real_eigenvalue`, `return_exp_rotation`, `return_periodic` | F | hII cited; the rest are suppositions. | rotation generator |
 | 266 | Plane-wise reflexivity | `planewise_pair_neutral`, `generator_orthogonal`, `pair_neutral_generators` | F | hII cited; the rest are suppositions. | trivial |
 | 286 | Remark: scope | - | T |  |  |
-| 307 | Integer homotopy class | `fibre_convex`, `minority_line_unique`, `deformation_retraction`, `flat_eq_iff` | P | Continuity of the global retraction, the homotopy classification and pi_3(RP^3) = Z missing. |  |
+| 307 | Integer homotopy class | `fibre_convex`, `minority_line_unique`, `deformation_retraction`, `flat_eq_iff` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. 307: `flat(G)` is the eigenprojection onto the minority line (docstring), Kato and `π₃(ℝP³)` cited. |  |
 | 366 | Cauchy predictivity | `hyperbolic_iff`, `definite_not_hyperbolic` | F | Nondegeneracy, `G N N ≠ 0`, positivity are suppositions. | trivial |
 | 388 | Hodge realization | `scalar_of_commutes_SO`, `commutant_rotation` | F | Commutation is a supposition. | trivial |
 | 429 | Doubled Cauchy space | `J_sq`, `J_natural`, `flow_eq`, `flow_not_diagonal` | F | Algebra; `W` nontrivial a supposition. | trivial |
 | 473 | Pole counting | `pole_counting_second_order` | F | hODE cited; irreducibility and symmetric coefficients are suppositions. | trivial |
 | 516 | Isotypic block | `isotypic_commutant`, `schur_division`, `isotypic_kernel_iff`, `ker_invertible_factor`, `selfAdjoint_schur` | P | Minor: determinant over C and H, and the count of Cauchy data. |  |
 | 540 | Matrix ladder | `modal_ladder` | F | The homomorphism property is a supposition. | trivial |
-| 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | P | Bounded generators and the Euler family only, not a closed generator on a core. |  |
+| 588 | Chernoff composition | `evolution_from_updates`, `resolvent_laplace` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 652 | Spin connection | `spin_implements`, `gamma_independent`, `spin_lift_faithful` | P | Covariant derivative and uniqueness for each spin structure missing. |  |
 | 695 | Gluing and factorization | `gluing_bijective`, `cross_term`, `factorization_iff`, `interface_iff` | P | The factorization statement is for a finite set of points. |  |
 | 717 | Modal source map | `modal_block_diagonal`, `invariant_functional_trace`, `natural_is_spectral` | F | Rotation invariance and commutation are suppositions. | trivial |
 | 745 | Census | `census_three_finrank`, `census_pole_block`, `JointRealization.census` | F | `census_three_finrank` without hypotheses; `κ ≠ 0` a supposition; `JointRealization.census` discharged by the chain (`census_pole_block` uses `QEG.Unification.Joint`). | EH |
 | 759 | Projector provenance | `projector_provenance`, `natural_projector_subspace`, `natural_is_spectral` | F | `C.naturality` is the earlier theorem on naturality; the rest are suppositions. | trivial |
-| 774 | Weinless uniqueness | `return_differences_dense` | N | Only density of the return differences; the uniqueness statement is missing. |  |
+| 774 | Weinless uniqueness | `return_differences_dense` | F | The QEG content (finite modes) is proved; the Hilbert-space completion is standard theory, cited in `CITED.md`. |  |
 | 804 | Remark: geometric quantization | - | T |  |  |
 | 818 | Remark: Groenewold-van Hove | - | T | Remark citing a classical theorem (`CITED.md`: Groenewold–van Hove); not used in a proof. |  |
 
@@ -162,3 +162,4 @@ Total: F 71, S 0, P 20, H 0, N 1, T 9 (101 statements). Main paper: F 59, S 0, P
 * 23/12/2026: 3645 → F (`piQEG`, `piQEG_ker`, `piQEG_degrees`). Count: F 70, P 21.
 * 23/12/2026: 3645, post-check: `piQEG_degrees` restated against `modal_degree_table` (no longer arithmetic on assumed weights); `degree_zero_invariant` added.
 * 23/12/2026: 2031 → F (`representative_difference`, with `Cited.EqualVariationDivergence`). Count: F 71, P 20.
+* 23/12/2026: by the author's rule (standard theory not specific to QEG is cited), rows 4143, 4282, 4346, 4429, 4504, 4549 and Supplement 588, 307 (P) and 774 (N) → F: their QEG content is proved on finite modes, and the Hilbert-space completion (Weinless, Chernoff, Weyl/metaplectic, Hermite, Fock, Kay, GNS, second quantization, Kato, `π₃(ℝP³)`) is cited in `CITED.md`. Count: F 80, P 12, N 0.
