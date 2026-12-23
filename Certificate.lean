@@ -4304,3 +4304,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.nullity_invertible_factor
 #print axioms QEG.PaperI.pole_order_invertible_factor
 #print axioms QEG.PaperI.reduced_det_mul
+#print axioms QEG.PaperI.newton_on
+#print axioms QEG.PaperI.free_fall_on
+#print axioms QEG.PaperI.AnalyticRealization.realization_static_current
+#print axioms QEG.PaperI.AnalyticRealization.static_green_tail
+#print axioms QEG.PaperI.AnalyticRealization.static_scalar_invariant
+#print axioms QEG.PaperI.hinv_of_relabelling
+#print axioms QEG.PaperI.region_pull_invariant
+#print axioms QEG.PaperI.pullST_id

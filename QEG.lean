@@ -546,6 +546,8 @@ public import QEG.PaperI.ReducedRadical
 public import QEG.PaperI.DressedCausal
 public import QEG.PaperI.RegionNatural
 public import QEG.PaperI.IsotypicCount
+public import QEG.PaperI.FreeFallLocal
+public import QEG.PaperI.StaticCurrentReal
 public import QEG.PaperI.FieldReturnToMode
 public import QEG.PaperI.PaperIChain
 public import QEG.PaperI.PoleDressing
