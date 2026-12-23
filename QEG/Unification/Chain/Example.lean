@@ -60,7 +60,7 @@ variable {n : ℕ} {W : World} (E : World)
 
 /-- the carrier in the joined world -/
 noncomputable def RawCarrier.join (K : RawCarrier W n) : RawCarrier (W.join E) n :=
-  { C := K.C, Sec := K.Sec, emb := K.emb, Dist := K.Dist, chg := K.chg, V := K.V, F := K.F, F_cont := K.F_cont, F_null := K.F_null, F_ne := K.F_ne, F_grade := K.F_grade
+  { C := K.C, Sec := K.Sec, emb := K.emb, Dist := K.Dist, chg := K.chg, V := K.V, F := K.F, progRead := K.progRead.trans (W.joinL E), F_null := K.F_null, F_ne := K.F_ne, F_grade := K.F_grade
     resp := K.resp, Reg := K.Reg, Reg_open := K.Reg_open, Reg_cone := K.Reg_cone, zero_not_reg := K.zero_not_reg, resp_cont := K.resp_cont, part := K.part.trans (W.joinL E) }
 
 variable {hW : W.SingleSubstrate} {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen} {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates}

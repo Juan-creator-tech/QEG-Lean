@@ -4206,7 +4206,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.phase_source
 #print axioms QEG.Unification.Chain.joint_action_constants
 #print axioms QEG.Unification.Chain.alpha_unit
-#print axioms QEG.Unification.Chain.refine_sq
+#print axioms QEG.Unification.Chain.JointCarrier.refine_sq
 #print axioms QEG.Unification.Chain.joint_form
 #print axioms QEG.Unification.Chain.exists_sheet
 #print axioms QEG.Unification.Chain.null_frame
