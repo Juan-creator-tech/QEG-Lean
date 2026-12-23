@@ -4,7 +4,9 @@ public import QEG.Unification.Chain.JointDensity
 public import QEG.PaperI.OrderOfChanges
 
 /-!
-# The regularity of the joint response is a conclusion of the order of changes
+# The regularity of the joint response, from the order of changes
+
+With the character `t²`, the reading of the orders and the regularity `C²` at the vacuum are equivalent; `order_regular` is the direction that the chain uses.
 
 **Starting points**: `orderWorld` and `order_determined` of Paper I (clause (c): a response is described by what it records at each finite order of change; `QEG.PaperI.OrderOfChanges`), and the
 refinement character `t²` of the joint response (`refine_sq`).

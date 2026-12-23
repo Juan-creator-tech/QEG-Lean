@@ -10,7 +10,7 @@ public import QEG.PaperI.OnePostulateWitness
 
 `World.join`: the world with the readings of two worlds on one bearer. `OneChain.join`: a chain of Paper I in `W` is a chain in the joined world.
 `example_exists`: with the cited theorems there is one world that satisfies the postulate, a chain of Paper I over it, a phase carrier, a homogeneous cell and, for every numbering of the coordinates, a joint
-response of its carrier with its two static blocks; and the coefficient of the phase and the return of the phase line are read of one line for one `ħ > 0`. The theorem is not vacuous.
+response of its carrier with its two static blocks; and, for one `ħ > 0`, a Maxwell chart of the phase line. The theorem is not vacuous.
 -/
 
 @[expose] public section

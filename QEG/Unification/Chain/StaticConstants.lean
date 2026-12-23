@@ -124,7 +124,17 @@ theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : Pha
   rw [mul_one, one_pow, mul_one, hs, mul_one] at h5
   exact h5
 
-/-- **The value of `α`** of the joint action, from the postulate: with the stiffness `Z = −4z` in the Maxwell chart of the phase line. -/
+/-- **What the Maxwell chart assumes.** When the one-pass element is read in `𝒲`, a Maxwell chart for the stiffness `Z` and the unit `ħ` exists exactly when `4πZ/ħ` is the inverse of the return. The chart is therefore a
+premise as strong as the identification: `em_identification` gives it the form of the argument of Paper III and does not derive it from the joint action. -/
+theorem chart_iff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {Z ħ : ℝ} (hħ : ħ ≠ 0) (P : (factorWorld 𝒲.B fun b : Bool => if b then 1 / A.z else 1 / A.z).Part 𝒲) :
+    Nonempty (MaxwellChart 𝒲 A Z ħ) ↔ 4 * Real.pi * Z / ħ = 1 / A.returned := by
+  refine ⟨fun ⟨C⟩ => em_identification h𝒲 C, fun h => ?_⟩
+  have hz := (A.z_bounds h𝒲).1
+  have h2 : 4 * Real.pi * (ħ / (4 * Real.pi * A.z)) / ħ = 1 / A.z := by have := Real.pi_pos; field_simp
+  exact ⟨{ V := RetSp, Q := A.block, reduced := fun a => by rw [h]; exact A.block_least h𝒲 a, s := 1, toRet := fun _ => Equiv.refl _, chart := fun a q => by rw [one_mul]; rfl
+           Z₀ := ħ / (4 * Real.pi * A.z), chart₀ := fun a => by rw [h2, one_mul], onePass := by rw [h2]; exact P }⟩
+
+/-- **The value of `α`** of the joint action: with the stiffness `Z = −4z` in the Maxwell chart of the phase line. -/
 theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z ħ : ℝ} (C : MaxwellChart 𝒲 A (-4 * z) ħ) :
     1 / alphaPh z ħ = 1 / A.z - 1 + 2 * A.z / (1 + A.z * (1 + 86 / 9 * bubbleR (4 * Real.pi ^ 2 * (1 - Real.exp (-A.z))))) ∧ A.z = 1 / (16 * Real.pi) * Real.sqrt (5 / (12 * Real.pi)) ∧
       137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by

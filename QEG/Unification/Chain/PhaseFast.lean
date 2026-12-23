@@ -617,7 +617,7 @@ theorem returned_inv (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 1 / P.z -
   have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
   rw [hR, hf, mul_comm P.z]; ring
 
-/-- **The dressed quadratic block of the phase line** in the chart of the return: the retained coordinate `a` and the fast coordinate `q`, coupled by the fast image `w`. Without the return its entry is `z⁻¹ a²`. -/
+/-- **The dressed quadratic block of the phase line** in the chart of the return: the retained coordinate `a` and the fast coordinate `q`, coupled by the fast image `w`. It is written here so that its Schur reduction is the inverse of the return (`block_least`); without the fast image its entry is `z⁻¹ − 1 + 2z/(1 + z)`, the primitive return. -/
 noncomputable def block (a : ℝ) (q : RetSp) : ℝ :=
   (1 / P.z - 1) * a ^ 2 + 2 * P.z * ((a - √P.z * inner ℝ (fastImage P.incidence P.sites P.load) q) ^ 2 / (1 + P.z) + inner ℝ q q)
 

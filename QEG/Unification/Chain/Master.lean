@@ -83,7 +83,7 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
     n + 2 = 4 ∧
     (∀ (ξ₀ : Idx n → ℝ) (h₁ : C.prim.Gb C.ds ξ₀ = 0) (h₂ : C.prim.Gb ξ₀ ξ₀ ≠ 0), ∃ hn : n = 2, ∃ β : ℝ, β ≠ 0 ∧ β ^ 2 = -(C.prim.Gb ξ₀ ξ₀ / C.prim.Gb C.ds C.ds) ∧
       ∀ (t : ℝ) (s : sym0), (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂).tt.Rr t (toBlock hn s) = toBlock hn (circ2 (β * t) s)) ∧
-    -- the circle of the return is `ℝ/2πℤ`, faithfully; the rotation by `θ` about the ray is its element `2θ`; and the angle is the same on the ray
+    -- the circle of the return is `ℝ/2πℤ`, faithfully; the rotation by `θ` about the ray is its element `2θ`; and the return on the block is the one on the ray `e₃`
     ((∀ s, returnOp 0 s = s) ∧ (∀ x y s, returnOp (x + y) s = returnOp x (returnOp y s)) ∧ Function.Injective returnOp) ∧ (∀ (θ : ℝ) (s : sym0), rotS θ s = circ2 (2 * θ) s) ∧
     (∀ (θ : ℝ) (s : sym0), RayCircle.circleOp RayCircle.e₃ θ (RayCircle.embT s) = RayCircle.embT (circ2 θ s)) ∧
     -- no equivariant linear map joins the polarizations of the strain and of the phase (Theorem 4.3)
@@ -115,7 +115,7 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
         ((∀ ν, ContDiff ℝ 3 (a ν)) → ∀ x, ∑ ν, dd (j ν) ν x = 0) ∧
         ∀ x ν, -4 * z * (∑ μ, dd (Td G a μ ν) μ x - ∑ μ, ∑ l, chris (invMet G x) (dgAt G x) l μ ν * Td G a μ l x) = ∑ ρ, j ρ x * curv a ν ρ x)) ∧
     -- 7. the radiative content at every null momentum, `2 + 2`, and the split of the carrier form (Theorems 4.3 and 6.1 (iv))
-    -- (`carrierSym` is the symbol of `R.K`, the response along the metric, plus that of the density of a wave of the connection; `u * z` is the coefficient before the orientation)
+    -- (`carrierSym` is the symbol of `R.K`, the response along the metric, plus that of the density of a wave of the connection, each without its positive common factor; `u * z` is the coefficient before the orientation)
     (∀ k a : Fin 4 → ℝ, waveDens J.𝓛 (flatG C.prim.toFlatRealization e) k a = phSym (u * z) (flatG C.prim.toFlatRealization e)⁻¹ k a * Real.sqrt |(flatG C.prim.toFlatRealization e).det|) ∧
     (∃ cd : Idx n → Idx n → Fin (Fintype.card (Idx n × Idx n)) → Fin (Fintype.card (Idx n × Idx n)) → ℝ, densitySym cd = C.prim.K ∧
       ∀ k : Fin 4 → ℝ, k ≠ 0 → k2 (flatG C.prim.toFlatRealization e)⁻¹ k = 0 →

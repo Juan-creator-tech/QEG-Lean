@@ -159,7 +159,7 @@ theorem refine_sq (J : JointCarrier 𝒲 R.toFlatRealization e) (h𝒲 : 𝒲.Si
   field_simp at h5
   linarith
 
-/-- **The joint response is regular at the flat source-free vacuum** (`order_regular`): the regularity is a conclusion. -/
+/-- **The joint response is regular at the flat source-free vacuum** (`order_regular`), from the reading of its orders. -/
 theorem regular (J : JointCarrier 𝒲 R.toFlatRealization e) (h𝒲 : 𝒲.SingleSubstrate) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
     (hU : PaperI.Symbol.Cited.SymbolUnique (W n)) {g : M4} (hg : g.det ≠ 0) : ContDiffAt ℝ 2 (fun j => J.𝓛 ⟨g, 0, 0, j⟩) 0 :=
   order_regular (order_determined ((J.order J.bA g hg).single h𝒲)) fun t ht j => by
