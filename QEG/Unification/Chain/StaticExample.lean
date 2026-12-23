@@ -113,4 +113,23 @@ theorem static_exists {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ : ℝ} (h : Sel
     (fun t => (pot_d1 t).const_mul _) (fun t => (pot_d2 t).const_mul _) chg_cont q).2 fun t _ => ?_
   unfold chg; field_simp; ring
 
+/-- **The line of the joint action in the example**: when its constant is the return, the static fields of the action are read with their continuation after the first return. -/
+noncomputable def lineEx {𝒲 : World} (A : PhaseCarrier 𝒲) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ ħ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0)
+    (P : (restWorld 𝒲.B A.z A.first (fun r : {r : ℝ // 1 ≤ r} => A.z / r.1) fun x r => x * alphaPh z ħ / r.1).Part 𝒲) : ActionLine 𝒲 A 𝓛 s ħ where
+  Ψ x := potK z (x * ħ)
+  σ := chg
+  r₀ := 1
+  smooth _ := contDiff_const.mul (by exact_mod_cast contDiff_infty.1 pot_smooth 2)
+  cont := chg_cont
+  pos := one_pos
+  outside _ hr := chg_out hr
+  total := chg_total
+  decay _ := pot_decay _
+  stationary _ := static_exists h hs hz _
+  rest := by
+    have h1 : (fun r : {r : ℝ // 1 ≤ r} => A.passField r.1) = fun r => A.z / r.1 := funext fun r => A.passField_eq (one_pos.trans_le r.2)
+    have h2 : (fun (x : ℝ) (r : {r : ℝ // 1 ≤ r}) => potK z (x * ħ) (r.1 ^ 2)) = fun x r => x * alphaPh z ħ / r.1 := funext fun x => funext fun r => by
+      rw [potK_out _ _ r.2, ← static_alpha]; ring
+    rw [h1, h2]; exact P
+
 end QEG.Unification.Chain.Example

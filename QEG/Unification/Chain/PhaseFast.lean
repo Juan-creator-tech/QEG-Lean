@@ -508,24 +508,8 @@ structure PhaseCarrier (𝒲 : World) where
   unitPos : 0 < store.enclosed R
   /-- the determination over one history interval -/
   history : HistoryReading 𝒲
-  /-- the stiffness of the line before any return, in units of the action of the source of unit character, and its static field for that source: the flux of `Z₀ ∇Φ₀` is one unit -/
-  Z₀ : ℝ
-  Z₀_pos : 0 < Z₀
-  Φ₀ : ℝ → ℝ
-  Φ₀' : ℝ → ℝ
-  bareField : ∀ r, 0 < r → HasDerivAt Φ₀ (Φ₀' r) r
-  bareFlux : ∀ r, 0 < r → -(4 * π * r ^ 2 * (Z₀ * Φ₀' r)) = 1
-  bareDecay : Filter.Tendsto Φ₀ Filter.atTop (nhds 0)
-  /-- the response, before any return, of the phase line borne by a bearer to the source of unit character, at the distance `r`, read as an angle; the bearer of the stiffness `Z₀` answers with its static field, and the
-  bearer of the pass with the chain gluing, propagation, storage (Paper III, Theorems 6.16 and 6.20: the amplitude of that chain is the angle). Given the postulate, the two clauses say that the static field of the bare
-  line is one pass -/
-  once : 𝒲.B → ℝ → ℝ
-  bZ : 𝒲.B
-  bP : 𝒲.B
-  once_stiff : ∀ r, 0 < r → once bZ r = Φ₀ r
-  once_pass : ∀ r, 0 < r → once bP r = det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ r * (store.enclosed R / (4 * π * κ))
-  /-- the loop of the line: its kinetic coefficient is the inverse of the stiffness -/
-  loop : PhaseLoop 𝒲 (1 / Z₀)
+  /-- the loop of the line. Its kinetic coefficient is the inverse of the stiffness of the line before any return, which is the flux of the static field of one pass, `z Φ(r)/Φ(1)`, for the unit source -/
+  loop : PhaseLoop 𝒲 (-(4 * π * 1 ^ 2 * (det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ)) * (Φ' 1 / Φ 1))))
   /-- the relations of the cell and the storage of its sites -/
   incidence : Incidence 𝒲
   sites : CellStorage 𝒲
@@ -559,21 +543,25 @@ theorem z_eq (h𝒲 : 𝒲.SingleSubstrate) : P.z = 1 / (16 * π) * √(5 / (12 
     ring
   exact mul_left_cancel₀ (by positivity) this
 
-/-- **The stiffness of the line before any return** (Paper III, Theorem 6.20), from the postulate: `4πZ₀ = 1/z`. The content of the theorem of Paper III, that the angle with which the bare line answers
-its unit source is the amplitude of one pass, is in the clauses `once_stiff` and `once_pass`; the postulate makes the two bearers one. -/
-theorem bare_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.Z₀ = 4 * π * P.z := by
-  have hπ := Real.pi_pos
-  have hZ := P.Z₀_pos
-  have h1 : P.once P.bZ = P.once P.bP := congrArg P.once (World.bearer_unique h𝒲 _ _)
-  have h2 := congrFun h1 1
-  rw [P.once_stiff 1 one_pos, P.once_pass 1 one_pos] at h2
-  have h3 := green_number (Φ := fun r => P.Z₀ * P.Φ₀ r) (Φ' := fun r => P.Z₀ * P.Φ₀' r) (fun r hr => (P.bareField r hr).const_mul _) P.bareFlux
-    (by simpa using P.bareDecay.const_mul P.Z₀) 1 one_pos
-  have h4 : P.Z₀ * P.z = 1 / (4 * π) := by unfold z; rw [← h2]; simpa using h3
-  field_simp at h4 ⊢
-  linarith
+/-- the static field of one pass for the unit source, at the distance `r`: the pass is propagated by the field `Φ` of unit flux, normalized at the unit distance -/
+noncomputable def passField (r : ℝ) : ℝ := P.z * (P.Φ r / P.Φ 1)
 
-theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history (P.bare_stiffness h𝒲) P.loop
+/-- **The stiffness of the line before any return**, in units of its source: the unit source over the flux of the static field of one pass. -/
+noncomputable def Z₀ : ℝ := 1 / -(4 * π * 1 ^ 2 * (P.z * (P.Φ' 1 / P.Φ 1)))
+
+/-- the flux of the field of one pass is `4πz` through every sphere -/
+theorem pass_flux {r : ℝ} (hr : 0 < r) : -(4 * π * r ^ 2 * (P.z * (P.Φ' r / P.Φ 1))) = 4 * π * P.z := by
+  have hπ := Real.pi_pos
+  have h1 := green_number P.field' P.flux P.decay 1 one_pos
+  have h2 := P.flux r hr
+  rw [h1]
+  field_simp at h2 ⊢
+  linear_combination P.z * h2
+
+/-- **The stiffness before any return** (Paper III, Theorem 6.20): `4πZ₀ = 1/z`. It is the flux of the field of the pass, by Gauss' law. -/
+theorem bare_stiffness : 1 / P.Z₀ = 4 * π * P.z := by rw [Z₀, one_div_one_div, P.pass_flux one_pos]
+
+theorem load_eq (h𝒲 : 𝒲.SingleSubstrate) : P.load = 4 * π ^ 2 * (1 - exp (-P.z)) := history_load h𝒲 P.history (P.pass_flux one_pos) P.loop
 
 theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧ P.load < 1 := by
   have hz := P.z_eq h𝒲
@@ -623,10 +611,10 @@ theorem dressed_stiffness (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 4 * 
   obtain ⟨-, ha, hr⟩ := P.returned_sum h𝒲
   have hz0 := (P.z_bounds h𝒲).1
   have hπ := Real.pi_pos
-  have hZ := P.Z₀_pos
   have h1 : 4 * π * P.Z₀ = 1 / P.z := by
-    have := P.bare_stiffness h𝒲
-    field_simp at this ⊢; linarith
+    have h2 := P.bare_stiffness
+    have h3 : P.Z₀ = 1 / (4 * π * P.z) := by rw [← h2, one_div_one_div]
+    rw [h3]; field_simp
   rw [hr, h1]
   field_simp
 
@@ -672,6 +660,12 @@ noncomputable def field (r : ℝ) : ℝ := P.returned * (P.Φ r / P.Φ 1)
 theorem field_eq {r : ℝ} (hr : 0 < r) : P.field r = P.returned / r := by
   have hπ := Real.pi_pos
   unfold field
+  rw [green_number P.field' P.flux P.decay r hr, green_number P.field' P.flux P.decay 1 one_pos]
+  field_simp
+
+theorem passField_eq {r : ℝ} (hr : 0 < r) : P.passField r = P.z / r := by
+  have hπ := Real.pi_pos
+  unfold passField
   rw [green_number P.field' P.flux P.decay r hr, green_number P.field' P.flux P.decay 1 one_pos]
   field_simp
 

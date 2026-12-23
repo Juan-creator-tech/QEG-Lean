@@ -23,6 +23,7 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 inductive PhaseKey
   | cell | unmarked | weight | support | share
   | loop (g : ℝ)
+  | rest (p : {p : ℝ × ℝ × ℝ // p.2.2 = p.1 + p.2.1 * p.1 * p.2.2})
   | incidence | sites | directions
 
 /-- the coefficient of the storage of the example -/
@@ -36,6 +37,7 @@ noncomputable def phaseRead (B : Type) : PhaseKey → World
   | .support => supportWorld B (Metric.ball (0 : E3) 1)
   | .share => factorWorld B fun _ : Bool => (1 / 2 : ℝ)
   | .loop g => factorWorld B fun o : Option {v : Fin 2 → ℝ // v ⬝ᵥ v = 1} => o.elim g fun v => v.1 ⬝ᵥ (g • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ v.1
+  | .rest p => restWorld B p.1.1 p.1.2.1 (fun r : {r : ℝ // 1 ≤ r} => p.1.1 / r.1) fun x r => x * p.1.2.2 / r.1
   | .incidence => factorWorld B fun _ : Fin 3 => (1 : ℝ)
   | .sites => factorWorld B fun c => leastE (siteD c) 1
   | .directions => factorWorld B fun _ : Metric.sphere (0 : E3) 1 => (1 : ℝ)
@@ -64,6 +66,7 @@ theorem read_single {B : Type} (hB : ∃ b : B, ∀ a, a = b) (k : PhaseKey) : (
       · show v.1 ⬝ᵥ (g • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ v.1 = g
         rw [smul_mulVec, one_mulVec, dotProduct_smul, v.2, smul_eq_mul, mul_one]
     exact factor_single hB fun v w => by rw [h, h]
+  | rest p => exact rest_single hB one_pos p.2
   | incidence => exact factor_single hB fun _ _ => rfl
   | sites => exact factor_single hB fun _ _ => rfl
   | directions => exact factor_single hB fun _ _ => rfl
@@ -170,24 +173,6 @@ noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 whe
     field_simp
   unitPos := by rw [storeEx_enclosed]; have := Real.pi_pos; positivity
   history := historyEx P
-  Z₀ := 4 / Real.sqrt (5 / (12 * Real.pi))
-  Z₀_pos := by have := Real.pi_pos; positivity
-  Φ₀ r := Real.sqrt (5 / (12 * Real.pi)) / (16 * Real.pi) / r
-  Φ₀' r := -(Real.sqrt (5 / (12 * Real.pi)) / (16 * Real.pi)) / r ^ 2
-  bareField r hr := by simpa [div_eq_mul_inv, mul_comm, mul_left_comm] using (hasDerivAt_inv hr.ne').const_mul (Real.sqrt (5 / (12 * Real.pi)) / (16 * Real.pi))
-  bareFlux r hr := by
-    have := Real.pi_pos
-    have h : 0 < Real.sqrt (5 / (12 * Real.pi)) := Real.sqrt_pos.2 (by positivity)
-    field_simp; norm_num
-  bareDecay := Filter.Tendsto.div_atTop tendsto_const_nhds Filter.tendsto_id
-  once _ r := Real.sqrt (5 / (12 * Real.pi)) / (16 * Real.pi) / r
-  bZ := (World.singleSubstrate_iff.1 h𝒲).1.choose
-  bP := (World.singleSubstrate_iff.1 h𝒲).1.choose
-  once_stiff _ _ := rfl
-  once_pass r hr := by
-    have := Real.pi_pos
-    rw [storeEx_enclosed, gluing_number h𝒲 ⟨gluingMap, P .cell, P .unmarked⟩ (ξ := e1) (by simp [e1, dotProduct, Fin.sum_univ_two]) _ e1 (by simp [rinner, e1, dotProduct, Fin.sum_univ_two])]
-    field_simp; norm_num
   loop := ⟨_, P (.loop _), quarterEx⟩
   incidence := ⟨fun _ => 1, fun _ => one_pos, P .incidence⟩
   sites := sitesEx P

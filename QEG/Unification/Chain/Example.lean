@@ -12,8 +12,8 @@ public import QEG.PaperI.OnePostulateWitness
 
 `World.join`: the world with the readings of two worlds on one bearer. `OneChain.join`: a chain of Paper I in `W` is a chain in the joined world.
 `example_exists`: with the cited theorems there is one world that satisfies the postulate, a chain of Paper I over it, a phase carrier, a homogeneous cell and, for every numbering of the coordinates, a joint
-response of its carrier with its two static blocks; the renewal of the phase line in the action to a source `ħ > 0`, the representations of the waves of the carrier with that same `ħ`, and the readings of the phase origins. The
-theorems are not vacuous. `alpha_free`: without the renewal of the phase line in the action, every value of the constant of the joint action is possible.
+response of its carrier with its two static blocks; the reading of the phase line of the action to a source `ħ > 0`, the representations of the waves of the carrier with that same `ħ`, and the readings of the phase origins. The
+theorems are not vacuous. `alpha_free`: without the reading of the phase line of the action, every value of the constant of the joint action is possible.
 -/
 
 @[expose] public section
@@ -157,13 +157,13 @@ theorem keyRead_bearer {V : Family → World} (hV : ∀ f, (V f).B = Unit) (q : 
 
 end
 
-/-- **The world of the example with a given constant `α₀ > 0`**: all the readings, with the quantum `ħ` for which the constant of the joint action is `α₀`. The constant of the action obeys the renewal of the phase line when `α₀` is its return. -/
+/-- **The world of the example with a given constant `α₀ > 0`**: all the readings, with the quantum `ħ` for which the constant of the joint action is `α₀`. The phase line of the action has its reading when `α₀` is its return. -/
 theorem example_world (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)
     (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hSch : Heisenberg.Cited.SchroedingerRepresentation) {α₀ : ℝ} (hα : 0 < α₀) :
     ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W) (ħ : ℝ), 0 < ħ ∧
       (∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
-        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → alphaPh z ħ = α₀ ∧ (α₀ = A.returned → LineRenewal A z ħ)) ∧
+        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → alphaPh z ħ = α₀ ∧ (α₀ = A.returned → Nonempty (ActionLine W A (oriented u J.𝓛) s ħ))) ∧
       (∀ f : Family, HasQuantum W ħ f) ∧ Nonempty ((originRead W.B).Part W) ∧ Nonempty ((frameRead W.B).Part W) ∧ Nonempty ((admRead W.B).Part W) := by
   have h16 : 0 < 16 * Real.pi * α₀ := mul_pos (mul_pos (by norm_num) Real.pi_pos) hα
   choose V hVB hVS hVQ using quantum_exists hSch h16
@@ -248,23 +248,28 @@ theorem example_world (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : 
       exact h _
     rcases hu with rfl | rfl <;> rcases h3 with h3 | h3 | h3 <;> rw [h3] at h1 <;> linarith
   have h4 : alphaPh z (16 * Real.pi * α₀) = α₀ := by rw [h2]; unfold alphaPh; have := Real.pi_ne_zero; field_simp
-  exact ⟨h4, fun hr => (response_iff hW A).2 (h4.trans hr)⟩
+  refine ⟨h4, fun hr => ?_⟩
+  have h5 : alphaPh z (16 * Real.pi * α₀) = A.z + A.first * A.z * alphaPh z (16 * Real.pi * α₀) := by
+    obtain ⟨-, ha, hs'⟩ := A.returned_sum hW
+    have h6 : 1 - A.z * A.first ≠ 0 := by have := (abs_lt.1 ha).2; linarith
+    rw [h4, hr, hs']; field_simp; ring
+  exact ⟨lineEx A h hs hz.ne (P (.rest ⟨(A.z, A.first, alphaPh z (16 * Real.pi * α₀)), h5⟩))⟩
 
-/-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the renewal of the phase line in the action to the unit source `ħ` in every orientation with
+/-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the reading of the phase line of the action to the unit source `ħ` in every orientation with
 `Z > 0`; the representations of `carrier_quantum` and `alpha_quantum` with the character `exp(iA/ħ)`, for every finite family of momenta and all nonzero weights, so for those of the joint action (`actionOmega`); and the readings of `phase_descent`. -/
 theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)
     (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hSch : Heisenberg.Cited.SchroedingerRepresentation) :
     ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W) (ħ : ℝ), 0 < ħ ∧
       (∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
-        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → LineRenewal A z ħ) ∧
+        ∀ (u s c z θ : ℝ), u = 1 ∨ u = -1 → Selected (oriented u J.𝓛) s c z θ → s ^ 2 = 1 → z < 0 → Nonempty (ActionLine W A (oriented u J.𝓛) s ħ)) ∧
       (∀ f : Family, HasQuantum W ħ f) ∧ Nonempty ((originRead W.B).Part W) ∧ Nonempty ((frameRead W.B).Part W) ∧ Nonempty ((admRead W.B).Part W) := by
   obtain ⟨W, hW, K, C, A, S, ħ, h0, h1, h2⟩ := example_world hODE hCN hGF hCF hH hO hSF hFFT hU hSch QEG.Principle.alphaQEG_pos
   refine ⟨W, hW, K, C, A, S, ħ, h0, fun e => ?_, h2⟩
   obtain ⟨J, P, h⟩ := h1 e
   exact ⟨J, P, fun u s c z θ hu hsel hs hz => (h u s c z θ hu hsel hs hz).2 (returned_eq hW A).symm⟩
 
-/-- **What `LineRenewal` adds.** Without the renewal of the phase line in the joint action, every value `α₀ > 0` of the constant of the joint action is possible: for each there is a world that satisfies the postulate and all the other readings (the chain of Paper I, the
+/-- **What the reading of the line of the action adds.** Without it (`ActionLine`), every value `α₀ > 0` of the constant of the joint action is possible: for each there is a world that satisfies the postulate and all the other readings (the chain of Paper I, the
 joint response with its two static blocks, the phase line with its return, the homogeneous cell, the quantum of the waves of the carrier, the phase origins), in which the constant of the joint action is `α₀`. -/
 theorem alpha_free (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)

@@ -12,8 +12,8 @@ public import QEG.Unification.StaticClosure
 * `static_modulus`: a homogeneous strain `S` of the cell is recorded by its null data `n ↦ ⟨n, S n⟩`, one for each direction; no recorded datum distinguishes the directions, so its energy is
   `κ C(S)`, with one modulus `κ` for every strain.
 * `static_product`: with Newton's law read on the unit volume change as a force and Coulomb's law on the unit shear as a flux, `K_e = κ/15`, `𝒢 = 9/κ`, `𝒢 K_e = 3/5`.
-* `action_stiffness`: the amplitude with which the line of the joint action answers its source obeys the renewal of the line (`LineRenewal`), so its stiffness is the one before any return minus the first return;
-  `em_identification`: hence its constant is the return; `unit_source`: the unit source of the line is the `ħ` of the central character of Paper I.
+* `action_renewal`: what is still to come of the response of the line is determined by the source before it, so after the first return it is the response to the returned amplitude (from the postulate, `restWorld`);
+  `em_identification`: hence the constant of the action is the return; `rest_iff`: any other constant contradicts the postulate; `action_stiffness`: the stiffness before any return minus the first return; `unit_source`: the unit source of the line is the `ħ` of the central character of Paper I.
 * `alpha_value`: the inverse of the phase constant of the joint action is in `[137.035998, 137.036]`.
 -/
 
@@ -91,37 +91,93 @@ theorem static_product {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : Static
   · obtain ⟨-, -, -, -, b1, b2, -⟩ := static_readings_closure hκ.ne' Ssh Svol hsh hvol Ke KE h1' h2' hKE0 B hB 𝒢 Kc h.1 h.2
     exact ⟨b2, b1⟩
 
-/-- **The phase line in the joint action** (Paper III, Theorems 6.23 and 7.22). `z` is the coefficient of `f²` in the selected action, `Z = −4z` its stiffness, and `α = q/(4πZ)` the residue of its static field for the source
-`q` (`static_response`, `static_alpha`), which is the complete amplitude of the line. The source of a pass is the unit source together with the amplitude that has been returned: the stiffness before any return, `4πZ₀`,
-times the amplitude is `1 + u α`, with `u` the first return. -/
-def LineRenewal {𝒲 : World} (A : PhaseCarrier 𝒲) (z q : ℝ) : Prop := 4 * Real.pi * A.Z₀ * alphaPh z q = 1 + A.first * alphaPh z q
+/-- **The response of a line that is still to come, described by the source that the line has before it.** A presentation is an amount `x` of source and a stage: at the start, the source is `x`; after the first return, the source is
+the amplitude that has been returned, `u z x`. Nothing else is recorded of the line: a return gives the datum back to the same line (Paper I, Proposition 3.2 (e)). What is read, at each distance, is the response still to come:
+at the start, the whole response `resp x`; after the first return, the whole response without the field of the first pass. It is the reading of the histories of Paper I (`continuationWorld`). -/
+def restWorld (Bearer : Type) {ι : Type} (z u : ℝ) (pass : ι → ℝ) (resp : ℝ → ι → ℝ) : World where
+  B := Bearer
+  ι := ι
+  X _ := ℝ × Bool
+  D _ := ℝ
+  desc _ p := if p.2 then u * z * p.1 else p.1
+  O i p := if p.2 then resp p.1 i - p.1 * pass i else resp p.1 i
 
-/-- **The stiffness of the joint action** (Paper III, Theorem 7.22): `4πZ/q = 4πZ₀ − u`, the stiffness before any return minus the first return. Only the renewal is used. -/
-theorem action_stiffness {𝒲 : World} {A : PhaseCarrier 𝒲} {z q : ℝ} (C : LineRenewal A z q) : 4 * Real.pi * (-4 * z) / q = 4 * Real.pi * A.Z₀ - A.first := by
-  unfold LineRenewal at C
-  have h : (4 * Real.pi * A.Z₀ - A.first) * alphaPh z q = 1 := by linarith
-  rw [eq_div_of_mul_eq (right_ne_zero_of_mul_eq_one h) h, ← static_alpha, one_div_div]
+/-- **The phase line of the joint action** `𝓛` in the world `𝒲`: its static fields on `s η`, stationary for `𝓛` with a charge at rest of total `x ħ`, for every amount `x` of the unit source; and the reading of the response still
+to come. No equation between the constant of the action and the passes is stated. -/
+structure ActionLine (𝒲 : World) (A : PhaseCarrier 𝒲) {N : ℕ} (𝓛 : JPt N → ℝ) (s ħ : ℝ) where
+  /-- the potential for the amount `x`, as a function of the square of the distance, and the density of the charge -/
+  Ψ : ℝ → ℝ → ℝ
+  σ : ℝ → ℝ
+  r₀ : ℝ
+  smooth : ∀ x, ContDiff ℝ 2 (Ψ x)
+  cont : Continuous σ
+  pos : 0 < r₀
+  outside : ∀ r, r₀ ≤ r → σ (r ^ 2) = 0
+  total : ∫ r in (0 : ℝ)..r₀, 4 * Real.pi * r ^ 2 * σ (r ^ 2) = 1
+  decay : ∀ x, Filter.Tendsto (Ψ x) Filter.atTop (nhds 0)
+  stationary : ∀ x, ∀ φ : Fin 4 → (Fin 4 → ℝ) → ℝ, (∀ ν, ContDiff ℝ (⊤ : ℕ∞) (φ ν)) → (∀ ν, HasCompactSupport (φ ν)) → deriv (phaseVar 𝓛 (fun _ => s • eta) (staticJ (x * ħ) σ) (staticA (Ψ x)) φ) 0 = 0
+  rest : (restWorld 𝒲.B A.z A.first (fun r : {r : ℝ // r₀ ≤ r} => A.passField r.1) fun x r => Ψ x (r.1 ^ 2)).Part 𝒲
 
-/-- **The constant of the joint action is the return** (Paper III, `α_ph = α_ret`): the stiffness before any return is `1/z` (`bare_stiffness`), the renewal subtracts the first return, and `1/α_ret` is that difference
-(`dressed_stiffness`). -/
-theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {z q : ℝ} (C : LineRenewal A z q) : alphaPh z q = A.returned := by
-  have h := action_stiffness C
-  rw [← A.dressed_stiffness h𝒲] at h
-  rw [← static_alpha, ← one_div_div, h, one_div_one_div]
+/-- **One continuation gives the renewal.** If the response still to come is determined by the source before the line, a response `x ↦ a x/r` proportional to the source has `a = z + u z a`. -/
+theorem rest_renewal {B : Type} {z u a r₀ : ℝ} (h0 : 0 < r₀) {resp : ℝ → {r : ℝ // r₀ ≤ r} → ℝ} (hr : ∀ x r, resp x r = x * a / r.1)
+    (h : (restWorld B z u (fun r : {r : ℝ // r₀ ≤ r} => z / r.1) resp).SingleSubstrate) : a = z + u * z * a := by
+  have h1 := World.no_uncaused_difference h ⟨r₀, le_rfl⟩ (x := ((1 : ℝ), true)) (y := (u * z, false)) (by simp [restWorld])
+  simp only [restWorld, ite_true, Bool.false_eq_true, ite_false, hr] at h1
+  have := h0.ne'
+  field_simp at h1
+  linarith
 
-/-- **What the renewal states about the value.** In a world with the postulate, the constant of the action obeys the renewal of the line exactly when it is the return. -/
-theorem response_iff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z q : ℝ} : LineRenewal A z q ↔ alphaPh z q = A.returned := by
-  refine ⟨em_identification h𝒲, fun he => ?_⟩
-  have h1 := A.dressed_stiffness h𝒲
-  have h2 : A.returned ≠ 0 := (A.return_window h𝒲).2.2.ne'
-  have h3 : (4 * Real.pi * A.Z₀ - A.first) * A.returned = 1 := by rw [← h1, one_div_mul_cancel h2]
-  unfold LineRenewal; rw [he]; linarith
+/-- a response proportional to the source with `a = z + u z a` satisfies the postulate -/
+theorem rest_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) {z u a r₀ : ℝ} (h0 : 0 < r₀) (h1 : a = z + u * z * a) :
+    (restWorld B z u (fun r : {r : ℝ // r₀ ≤ r} => z / r.1) fun x r => x * a / r.1).SingleSubstrate := by
+  refine World.singleSubstrate_iff.2 ⟨hB, ?_⟩
+  rintro r ⟨x, b⟩ ⟨y, b'⟩ hd
+  have hr0 : r.1 ≠ 0 := (h0.trans_le r.2).ne'
+  have key : ∀ x : ℝ, x * a / r.1 - x * (z / r.1) = (u * z * x) * a / r.1 := fun x => by
+    field_simp; linear_combination x * h1
+  cases b <;> cases b' <;> simp only [restWorld, ite_true, Bool.false_eq_true, ite_false] at hd ⊢ <;> simp only [key, hd]
 
-/-- **The value of `α`** of the joint action, from the postulate and the renewal of the line. -/
-theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {z ħ : ℝ} (C : LineRenewal A z ħ) :
+/-- **The renewal of the line of the joint action**, from the postulate: `α = z + u z α`. -/
+theorem action_renewal {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ ħ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0) (C : ActionLine 𝒲 A 𝓛 s ħ) :
+    alphaPh z ħ = A.z + A.first * A.z * alphaPh z ħ := by
+  have h1 := C.rest.single h𝒲
+  have h2 : (fun r : {r : ℝ // C.r₀ ≤ r} => A.passField r.1) = fun r => A.z / r.1 := funext fun r => A.passField_eq (C.pos.trans_le r.2)
+  rw [h2] at h1
+  refine rest_renewal C.pos (fun x r => ?_) h1
+  rw [static_response h hs hz (C.smooth x) C.cont (x * ħ) C.pos C.outside C.total (C.decay x) (C.stationary x) r.1 r.2, ← static_alpha]
+  ring
+
+/-- **The constant of the joint action is the return** (Paper III, `α_ph = α_ret`), from the postulate: both are the one solution of the renewal. -/
+theorem em_identification {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ ħ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0) (C : ActionLine 𝒲 A 𝓛 s ħ) :
+    alphaPh z ħ = A.returned := by
+  obtain ⟨-, ha, hr⟩ := A.returned_sum h𝒲
+  have h1 := action_renewal h𝒲 h hs hz C
+  have h2 : 1 - A.z * A.first ≠ 0 := by have := (abs_lt.1 ha).2; linarith
+  rw [hr, eq_div_iff h2]; linarith
+
+/-- **The stiffness of the joint action** (Paper III, Theorem 7.22): `4πZ/ħ = 4πZ₀ − u`, the stiffness before any return minus the first return. -/
+theorem action_stiffness {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ ħ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0) (C : ActionLine 𝒲 A 𝓛 s ħ) :
+    4 * Real.pi * (-4 * z) / ħ = 4 * Real.pi * A.Z₀ - A.first := by
+  rw [← A.dressed_stiffness h𝒲, ← em_identification h𝒲 h hs hz C, ← static_alpha, one_div_div]
+
+/-- **By contradiction.** With any other constant `a` the same source before the line would have two responses, and the reading would not satisfy the postulate; with the return it does. -/
+theorem rest_iff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {a r₀ : ℝ} (h0 : 0 < r₀) :
+    (restWorld 𝒲.B A.z A.first (fun r : {r : ℝ // r₀ ≤ r} => A.z / r.1) fun x r => x * a / r.1).SingleSubstrate ↔ a = A.returned := by
+  obtain ⟨-, ha, hr⟩ := A.returned_sum h𝒲
+  have h2 : 1 - A.z * A.first ≠ 0 := by have := (abs_lt.1 ha).2; linarith
+  constructor
+  · intro h
+    have h1 := rest_renewal h0 (fun _ _ => rfl) h
+    rw [hr, eq_div_iff h2]; linarith
+  · intro he
+    have h1 : a = A.z + A.first * A.z * a := by rw [he, hr]; field_simp; ring
+    exact rest_single (World.singleSubstrate_iff.1 h𝒲).1 h0 h1
+
+/-- **The value of `α`** of the joint action, from the postulate. -/
+theorem alpha_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) {N : ℕ} {𝓛 : JPt N → ℝ} {s c z θ ħ : ℝ} (h : Selected 𝓛 s c z θ) (hs : s ^ 2 = 1) (hz : z ≠ 0) (C : ActionLine 𝒲 A 𝓛 s ħ) :
     1 / alphaPh z ħ = 1 / A.z - 1 + 2 * A.z / (1 + A.z * (1 + 86 / 9 * bubbleR (4 * Real.pi ^ 2 * (1 - Real.exp (-A.z))))) ∧ A.z = 1 / (16 * Real.pi) * Real.sqrt (5 / (12 * Real.pi)) ∧
       137.035998 ≤ 1 / alphaPh z ħ ∧ 1 / alphaPh z ħ ≤ 137.036 := by
-  rw [em_identification h𝒲 C]
+  rw [em_identification h𝒲 h hs hz C]
   exact ⟨A.phase_return h𝒲, A.z_eq h𝒲, (A.return_window h𝒲).1, (A.return_window h𝒲).2.1⟩
 
 /-- **The unit source.** A source `q` whose action turns the phase of the line by the unit character, `χ(qθ) = e^{iθ}`, is the quantum of action of the central character `χ(A) = e^{iA/ħ}`. -/
