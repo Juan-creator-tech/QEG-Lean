@@ -495,7 +495,8 @@ The propagating block (23/12/2026). `OneChain.poleRead` and `OneChain.histRead` 
 * `OnePostulate` (Paper I) → `JointDensity` → `GradeTwo`, `Invariants` → `JointForm` → `JointAction`, `CarrierHessian`, `Curvature` → `Selection` →
   `Signature` → `EinsteinMaxwell` → `FieldEquations` → `Palatini`, `HilbertVariation` → `Einstein` → `Constants`;
 * `OnePostulate` → `ReturnCircle`, `PhaseOrigin`;
-* `Signature` → `NullFrame` → `Radiative` → `SourceQuantum`.
+* `Signature` → `NullFrame` → `Radiative` → `SourceQuantum`;
+* `Example`: the hypotheses can be fulfilled together, over one world.
 
 The premises that are not the postulate are listed in `CORRESPONDENCE.md`, section «Gravity–electromagnetism paper: one chain from
 the postulate of Paper I». The older modules of `QEG/Unification` that start from the data of their own statements remain in the

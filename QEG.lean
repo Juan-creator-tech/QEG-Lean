@@ -583,5 +583,8 @@ public import QEG.Unification.Chain.Einstein
 public import QEG.Unification.Chain.Constants
 public import QEG.Unification.Chain.SourceQuantum
 public import QEG.Unification.Chain.Master
+public import QEG.Unification.Chain.ExampleDensity
+public import QEG.Unification.Chain.ExampleMetric
+public import QEG.Unification.Chain.Example
 
 @[expose] public section

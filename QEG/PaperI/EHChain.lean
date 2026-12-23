@@ -226,10 +226,10 @@ theorem block_value (κ : ℝ) (B Bi : Matrix (Idx 2) (Idx 2) ℝ) (hB : Bi * B 
   rw [e1, e2, Ld_ep]
   congr 1; simp [sg]; ring
 
-/-- **The complete chain of Paper I can be fulfilled, with a nonzero response** (with the cited theorems). -/
-theorem chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hFFT : Cited.FFTOrthogonalSymbols)
+/-- The chain of the example, on the section `flatS`. -/
+theorem chain_exists (hODE : Cited.ConstantCoefficientDimension) (hFFT : Cited.FFTOrthogonalSymbols)
     (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) :
-    Nonempty (ChainData hODE hI hCN hGF hCF (carrier hCN)) := by
+    ∃ C : ChainData hODE hI hCN hGF hCF (carrier hCN), C.S = flatS hCN := by
   obtain ⟨B, Bi, κ, hB, hκ, hG, hD⟩ := exists_density hI hCN hGF hCF
   have hBB : B * Bi = 1 := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).1 hB
   let an : AnalyticData (Fl hI hCN hGF hCF) := analyticOf _ (cdE κ (vecF (fun _ : W 2 => G₁) 0) B) hD
@@ -262,8 +262,15 @@ theorem chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hFFT : Cited
         rw [h2] at h1
         rw [Complex.ofReal_injective h1]; simp }
   have : Unique (carrier hCN).Bearer := inferInstanceAs (Unique Unit)
-  obtain ⟨C, -⟩ := chain_of_pole hFFT hU (flatS hCN)
+  obtain ⟨C, hC, -⟩ := chain_of_pole hFFT hU (flatS hCN)
     (fun _ => ⟨(WithLp.linearEquiv 2 ℝ (Idx 2 → ℝ)).symm, fun _ => rfl⟩) an pole B Bi hB 1 (Or.inl rfl) hfr
-  exact ⟨C⟩
+  exact ⟨C, hC⟩
+
+/-- **The complete chain of Paper I can be fulfilled, with a nonzero response** (with the cited theorems). -/
+theorem chain_nonempty (hODE : Cited.ConstantCoefficientDimension) (hFFT : Cited.FFTOrthogonalSymbols)
+    (hU : Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) :
+    Nonempty (ChainData hODE hI hCN hGF hCF (carrier hCN)) :=
+  let ⟨C, _⟩ := chain_exists hI hCN hGF hCF hODE hFFT hU
+  ⟨C⟩
 
 end QEG.PaperI.EH

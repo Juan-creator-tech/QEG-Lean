@@ -1616,7 +1616,12 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | Theorem 6.1 (iii): conservation of the current | `current_conserved` (`FieldEquations`) | `maxwell_iff` |
 | Theorem 6.1 (iv): the carrier form splits into its restrictions; one `ħ` | `form_split`, `one_quantum` (`SourceQuantum`) | `radiative_content`, the postulate, `internal_return_of_world` |
 
-**Premises besides the postulate.** The readings, each a `World.Part` of `W`: the joint response (`JointCarrier.read`), the phase
+**Not vacuous.** `Example.example_exists` (`Example`): with the cited theorems there is one world that satisfies the postulate, a chain of
+Paper I over it and, for every numbering of the coordinates, a joint response that reads the phase (density `R + f²`, on the
+Einstein–Hilbert carrier of Paper I).
+
+**Premises besides the postulate.** The joint response is local: a density of the metric, the connection and the covariant jets of `f` and
+of the curvature, of any finite order (`JPt N`, the setting of Section 5.1). The readings, each a `World.Part` of `W`: the joint response (`JointCarrier.read`), the phase
 origins, the induced frames and the admissible comparisons (`originWorld`, `frameWorld`, `admWorld`), the carrier form at a
 momentum (`CarrierForm`) and the representations (`formWorld`). `JointCarrier.metric`: the second variation of the joint response
 along the metric is the response `R.D` of Paper I. `JointCarrier.regular`: the density is twice differentiable in the jets at the flat
