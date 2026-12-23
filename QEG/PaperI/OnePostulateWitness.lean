@@ -52,7 +52,8 @@ theorem additive_hist {hODE : Cited.ConstantCoefficientDimension} {M : CarrierMo
 namespace OneWorld
 
 /-- the readings of a chain -/
-inductive Reading (X St : Type) : Type
+inductive Reading (X St Bk : Type) : Type
+  | block (k : Bk)
   | carrier | source | frames | scale | continuation | positions | translations
   | rotation (ξ : X)
   | form (ξ : X)
@@ -69,8 +70,32 @@ abbrev Cov : Type := {ξ // Transverse C.pole.real.G C.ds ξ}
 /-- the represented states of the two-dimensional blocks: the vacua (`FieldState.is_vacuum` shows that there are no others on an invertible skew block) -/
 abbrev States (K : ChartCarrier n) : Type := {p : Σ p : Matrix (Fin 2) (Fin 2) ℝ × ℝ, FieldFock.FieldState K.model p.1 p.2 // p.2.φ = FieldFock.gaussFn 1 p.1.2}
 
+/-- the complete reductions of the transverse blocks -/
+structure BlockKey {hODE : Cited.ConstantCoefficientDimension} {hI : Cited.InertiaOpen} {hCN : Cited.CurvatureNatural} {hGF : Cited.GlobalFlatCoordinates}
+    {hCF : Hann.Cited.CompactFlow} {K : ChartCarrier n} (C : ChainData hODE hI hCN hGF hCF K) where
+  h : n = 2
+  ξ : Idx n → ℝ
+  hξ : Transverse C.pole.real.G C.ds ξ
+  f : FieldBlock.Frame C.pole.real.G C.ds ξ
+  A : Fin n
+  B : Fin n
+  hAB : A ≠ B
+  N : ℕ
+  hN : 0 < N
+  E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)
+  hE : PrimitiveRealization.CompletelyReduced !![f.σ (.inr A), 0; 0, f.σ (.inr B)] E
+
+/-- the data count of a reduction: one simple pole pair -/
+theorem BlockKey.count (k : BlockKey C) : k.N * PoleContent.histDim PoleContent.simplePole.1 = 2 :=
+  ((C.unmarked k.h k.ξ k.hξ k.f k.A k.B k.hAB) k.N k.hN k.E k.hE).2.2
+
+/-- the description of a reduction: its data, relabelled as the two generated terms -/
+noncomputable def BlockKey.desc (k : BlockKey C) : (Fin (k.N * PoleContent.histDim PoleContent.simplePole.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) :=
+  (LinearEquiv.funCongrLeft ℝ ℝ (finCongr k.count.symm)).toLinearMap
+
 /-- each reading, as a world -/
-noncomputable def read : Reading (Cov C) (States K) → World
+noncomputable def read : Reading (Cov C) (States K) (BlockKey C) → World
+  | .block k => blockWorld K.Bearer _ 2 k.desc
   | .carrier => carrierWorld K.Bearer (({ G := Relab K.Sec K.emb, Pres := K.C, Dist := K.Dist, chg := K.chg } : Carrier).Aut 0) K.F K.resp K.Reg
   | .source => sourceWorld K.Bearer C.S.law.J
   | .frames => ratioWorld K.Bearer (frameKind C.S.Gf)
@@ -99,6 +124,10 @@ theorem single : (world C).SingleSubstrate := by
   have hB := bearer (K := K)
   refine World.bundle_single _ hB fun k => ?_
   cases k with
+  | block k =>
+    refine World.singleSubstrate_iff.2 ⟨hB, fun i x y hd => ?_⟩
+    have hxy : x = y := (LinearEquiv.funCongrLeft ℝ ℝ (finCongr k.count.symm)).injective hd
+    rw [hxy]
   | carrier => exact K.single
   | source => exact C.S.law.single
   | frames => exact C.S.single_frames
@@ -162,7 +191,7 @@ noncomputable def one : OneChain (world C) (single C) hODE hI hCN hGF hCF (rawK 
              rotations := fun ξ hξ => World.bundlePart (read C) (.rotation ⟨ξ, hξ⟩) (Equiv.refl _)
              real := C.field.real }
   clause := { form := fun ξ hξ => World.bundlePart (read C) (.form ⟨ξ, hξ⟩) (Equiv.refl _), hist := fun ξ hξ t ht => additive_hist (C.clause.hist ξ hξ) ht }
-  unmarked := C.unmarked
+  blocks := fun h ξ hξ f A B hAB N hN E hE => ⟨_, World.bundlePart (read C) (.block ⟨h, ξ, hξ, f, A, B, hAB, N, hN, E, hE⟩) (Equiv.refl _)⟩
   ξ₀ := C.ξ₀
   ξ₀_perp := C.ξ₀_perp
   ξ₀_nc := C.ξ₀_nc

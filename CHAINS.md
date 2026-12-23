@@ -482,3 +482,4 @@ pullback on the configuration space (`ChartSection.cont`, `R_resp`) for the rela
 then a theorem (`Hann.lie_deriv`, `Hann.flow_deriv`, `SectionRealization.toFlat`, l. 1694-1698), with the existence of
 the flow of a compactly supported field cited (`Hann.Cited.CompactFlow`).
 
+The propagating block (23/12/2026). `OneChain.blocks` reads every complete reduction of a transverse block in `W`: quantities its free Cauchy data, description the generated terms. `unmarkedBlock_of_postulate` derives that the block is primitive unmarked, which was a field before.

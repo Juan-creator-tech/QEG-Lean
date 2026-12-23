@@ -24,7 +24,7 @@ is one statement of the postulate, not fewer premises: the premises are the desc
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an` and `pole` with its sign frame and `block_prim`; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; `real` (l. 3009-3012); the orbit clause `RawClause.hist`; `unmarked`; `WeylState`.
+section; `an` and `pole` with its sign frame and `block_prim`; `mode`, `tt`; `start`, `cont`, `lin`, `linC`; `real` (l. 3009-3012); the orbit clause `RawClause.hist`; `WeylState`.
 
 `internal_return_of_world` and `adjoined_copy` use the same postulate but are not steps of `OneChain`.
 -/
@@ -406,6 +406,55 @@ def RawState.toState {m : Type} [Fintype m] [DecidableEq m] {W : World} {B : Mat
 
 /-! ### the chain -/
 
+/-! ### the propagating block (l. 2178): no Cauchy datum besides the generated terms -/
+
+/-- **The reading of a linear block.** Its quantities are the `m` free coordinates of its histories; its
+description is the linear map `d` to the `g` generated terms. -/
+noncomputable def blockWorld (Bearer : Type) (m g : ℕ) (d : (Fin m → ℝ) →ₗ[ℝ] (Fin g → ℝ)) : World where
+  B := Bearer
+  ι := Fin m
+  X _ := Fin m → ℝ
+  D _ := Fin g → ℝ
+  desc _ x := d x
+  O i x := x i
+
+/-- **Free data beyond the generated terms are excluded.** Every free coordinate is fixed by the generated
+terms, so the description is injective and the data are at most as many as the generated terms. -/
+theorem free_le_generated {Bearer : Type} {m g : ℕ} {d : (Fin m → ℝ) →ₗ[ℝ] (Fin g → ℝ)}
+    (h : (blockWorld Bearer m g d).SingleSubstrate) : m ≤ g := by
+  have hinj : Function.Injective d := by
+    rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
+    intro x hx
+    funext i
+    have := World.no_uncaused_difference h i (x := x) (y := (0 : Fin m → ℝ)) (by simp [blockWorld, LinearMap.mem_ker.mp hx])
+    simpa [blockWorld] using this
+  simpa using LinearMap.finrank_le_finrank_of_injective hinj
+
+/-- **A completely reduced transverse block, read in `W`**: for every complete reduction into `N` summands
+carrying the simple pole, the free Cauchy data of the summands are described by the generated terms. -/
+def BlockReading (W : World) (Bearer : Type) (η : Matrix (Fin 2) (Fin 2) ℝ) : Type :=
+  ∀ (N : ℕ) (_ : 0 < N) (E : Fin N → Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+    PrimitiveRealization.CompletelyReduced η E →
+      (d : (Fin (N * PoleContent.histDim PoleContent.simplePole.1) → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)) ×
+        (blockWorld Bearer _ 2 d).Part W
+
+/-- **The block is primitive unmarked** (premise of Theorem «Minimal spectral closure», l. 2178), from
+the postulate: one simple pole pair realizes the generated terms, and the postulate leaves no
+coordinate besides them. -/
+theorem unmarkedBlock_of_postulate (hODE : Cited.ConstantCoefficientDimension) {W : World} (hW : W.SingleSubstrate)
+    {Bearer : Type} {η : Matrix (Fin 2) (Fin 2) ℝ} (hR : BlockReading W Bearer η) :
+    PrimitiveRealization.UnmarkedBlock hODE η := by
+  intro N hN E hE
+  have hle := free_le_generated ((hR N hN E hE).2.single hW)
+  obtain ⟨⟨u, hu, hh⟩, -, h2⟩ := FieldBlock.RetWitness.linear_primitive hODE 1 one_ne_zero PoleContent.simplePole (by simp [PoleContent.simplePole])
+  have h2' : PoleContent.histDim PoleContent.simplePole.1 = 2 := h2
+  refine ⟨⟨fun _ => u, fun h => hu (congrFun h ⟨0, hN⟩), fun _ => hh⟩, ?_, ?_⟩
+  · show 0 < N * (Polynomial.X : Polynomial ℝ).natDegree
+    simpa using hN
+  · show N * PoleContent.histDim _ = 2
+    rw [h2'] at hle ⊢
+    omega
+
 /-- **The chain in the world `W`**: the fields of `ChainData`, with every reading taken in `W`. -/
 structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCoefficientDimension) (hI : Cited.InertiaOpen)
     (hCN : Cited.CurvatureNatural) (hGF : Cited.GlobalFlatCoordinates) (hCF : Hann.Cited.CompactFlow) (K : RawCarrier W n) where
@@ -417,8 +466,8 @@ structure OneChain (W : World) (hW : W.SingleSubstrate) (hODE : Cited.ConstantCo
   ds_nc : pole.real.Gb ds ds ≠ 0
   field : RawReturn W pole.real.G ds
   clause : RawClause W pole.real (field.toReturn hW)
-  unmarked : n = 2 → ∀ ξ, FieldBlock.Transverse pole.real.G ds ξ → ∀ (f : FieldBlock.Frame pole.real.G ds ξ) (A B : Fin n), A ≠ B →
-    PrimitiveRealization.UnmarkedBlock hODE !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
+  blocks : n = 2 → ∀ ξ, FieldBlock.Transverse pole.real.G ds ξ → ∀ (f : FieldBlock.Frame pole.real.G ds ξ) (A B : Fin n), A ≠ B →
+    BlockReading W (K.carrier hW).Bearer !![f.σ (.inr A), 0; 0, f.σ (.inr B)]
   ξ₀ : Idx n → ℝ
   ξ₀_perp : pole.real.Gb ds ξ₀ = 0
   ξ₀_nc : pole.real.Gb ξ₀ ξ₀ ≠ 0
@@ -435,7 +484,7 @@ noncomputable def OneChain.toChain {W : World} {hW : W.SingleSubstrate} {hODE : 
   ds_nc := C.ds_nc
   field := C.field.toReturn hW
   clause := C.clause.toClause hW hH
-  unmarked := C.unmarked
+  unmarked := fun h ξ hξ f A B hAB => unmarkedBlock_of_postulate hODE hW (C.blocks h ξ hξ f A B hAB)
   ξ₀ := C.ξ₀
   ξ₀_perp := C.ξ₀_perp
   ξ₀_nc := C.ξ₀_nc

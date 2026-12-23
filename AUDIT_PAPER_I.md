@@ -53,7 +53,7 @@ Total: F 23, S 38, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 23, S 26,
 | 2054 | Cotangent source pairing | `source_pairing`, `ResponseLaw` | F | J typed where 𝓔 takes values. |  |
 | 2100 | Pole content | `blockGrading`, `BlockCand`, `CompletelyReduced` | T | The general determinant (Smith-form) definition is not formalized. |  |
 | 2141 | Zeros count history data | `oscillatory_pair`, `exponential_pair`, `history_dim`, `history_data_count`, `block_history_dim`, `kernel_comp_injective` | P | Explicit families for non-real pairs and polynomial prefactors of multiple zeros missing; matrix block only with one common symbol. |  |
-| 2176 | Minimal spectral closure | `minimal_spectral_closure_general`, `block_minimal_closure`, `dressed_minimal_closure` | P | Minor: analytic symbol only as polynomial times unit. |  |
+| 2176 | Minimal spectral closure | `minimal_spectral_closure_general`, `block_minimal_closure`, `dressed_minimal_closure`, `unmarkedBlock_of_postulate`, `free_le_generated` | P | Minor: analytic symbol only as polynomial times unit. |  |
 | 2224 | Refinement dilation | `metric_dilation`, `resp_scale`, `action_dilation`, `stationary_dilation_iff`, `scalar_smul` | S |  |  |
 | 2254 | Stationary carrier is flat | `UnmarkedSection.riemann_zero`, `globalFlatChart`, `no_cosmological_term_flat`, `paperI_one_postulate` | F | Clause 1 of the one-postulate chain; inertia_open proved; cites CurvatureNatural, GlobalFlatCoordinates. |  |
 | 2288 | Analytic tensor symbol | `taylor_term_invariant`, `taylor_terms`, `K_even`, `tensor_pole_analytic`, `symbol_zero_order`, `symbol_odd_zero` | P | On the realization only the scale-free symbol is composed, not a general analytic germ. |  |
@@ -141,3 +141,4 @@ Total: F 23, S 38, P 28, H 2, N 2, T 8 (101 statements). Main paper: F 23, S 26,
 * 23/12/2026: l. 1448, 1472 P → F. The hypothesis of `radical_integrable` asked `ℒ_X G = 0` for every function `X`, differentiable or not, and no degenerate field satisfies it:
   it is restated for the smooth local sections of the radical, as in the text. The signature on a connected stratum of constant rank is proved without `InertiaOpen`.
 * 23/12/2026: l. 1640, 1943, 2017, 2054, 2254 S → F, after checking each starting point. Part (i) of l. 1640 now follows from the postulate; `tangent_same_signature` uses the proved `inertia_open`; l. 1943 stated for `M ü + K u = 0`.
+* 23/12/2026: the chain field `unmarked` (the propagating block is primitive unmarked) entered as data; it is now derived from the postulate (`BlockReading`, `free_le_generated`, `unmarkedBlock_of_postulate`): further Cauchy data would be unrecorded response coordinates. l. 2176 stays P for its own reason.

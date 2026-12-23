@@ -4170,3 +4170,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.configuration_variable_of_postulate
 #print axioms QEG.PaperI.configuration_is_section
 #print axioms QEG.PaperI.persistence_MK
+#print axioms QEG.PaperI.free_le_generated
+#print axioms QEG.PaperI.unmarkedBlock_of_postulate
+#print axioms QEG.PaperI.paperI_one_postulate
+#print axioms QEG.PaperI.one_chain_nonempty
