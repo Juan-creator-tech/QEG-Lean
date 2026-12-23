@@ -12,8 +12,8 @@ public import QEG.PaperI.OnePostulateWitness
 
 `World.join`: the world with the readings of two worlds on one bearer. `OneChain.join`: a chain of Paper I in `W` is a chain in the joined world.
 `example_exists`: with the cited theorems there is one world that satisfies the postulate, a chain of Paper I over it, a phase carrier, a homogeneous cell and, for every numbering of the coordinates, a joint
-response of its carrier with its two static blocks; the response of the phase line to a source `ħ > 0`, the representations of the waves of the carrier with that same `ħ`, and the readings of the phase origins. The
-theorems are not vacuous. `alpha_free`: without the response of the phase line, every value of the constant of the joint action is possible.
+response of its carrier with its two static blocks; the renewal of the phase line in the action to a source `ħ > 0`, the representations of the waves of the carrier with that same `ħ`, and the readings of the phase origins. The
+theorems are not vacuous. `alpha_free`: without the renewal of the phase line in the action, every value of the constant of the joint action is possible.
 -/
 
 @[expose] public section
@@ -250,7 +250,7 @@ theorem example_world (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : 
   have h4 : alphaPh z (16 * Real.pi * α₀) = α₀ := by rw [h2]; unfold alphaPh; have := Real.pi_ne_zero; field_simp
   exact ⟨h4, fun hr => (response_iff hW A).2 (h4.trans hr)⟩
 
-/-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the response of the phase line to the unit source `ħ` in every orientation with
+/-- **The hypotheses of the theorems can be fulfilled together**, in one world and with one `ħ > 0`: those of `gravity_electromagnetism`, with the renewal of the phase line in the action to the unit source `ħ` in every orientation with
 `Z > 0`; the representations of `carrier_quantum` and `alpha_quantum` with the character `exp(iA/ħ)`, for every finite family of momenta and all nonzero weights, so for those of the joint action (`actionOmega`); and the readings of `phase_descent`. -/
 theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN : PaperI.Cited.CurvatureNatural) (hGF : PaperI.Cited.GlobalFlatCoordinates)
     (hCF : Hann.Cited.CompactFlow) (hH : PaperI.Cited.HoelderLine) (hO : PaperI.Cited.FiniteDimOneParameter (EuclideanSpace ℝ (Fin 2))) (hSF : PaperI.Cited.SchurFrobenius)

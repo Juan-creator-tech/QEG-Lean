@@ -1651,7 +1651,7 @@ it; the postulate then gives the equality. The readings, each a `World.Part` of 
 * the phase line (`PhaseCarrier`): the closed cell, the weight and the support of the storage, the two halves of the history interval, the
   coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`), whose energy is
   by definition the integral of the square of its null record;
-* the stiffness of the phase line, in two clauses that are the content of two theorems of Paper III. Before any return (Theorem 6.20; `PhaseCarrier.once_stiff`, `once_pass`): the static field with which the line of
+* the stiffness of the phase line, in two clauses that are the content of theorems of Paper III. Before any return (Theorem 6.20; `PhaseCarrier.once_stiff`, `once_pass`): the static field with which the line of
   stiffness `Z₀` answers its unit source is one pass, gluing, propagation and storage. In the joint action (Theorems 6.23 and 7.22; `LineRenewal`): the
   residue `α` of the static field of the action, which is the complete amplitude of the line, obeys the renewal `4πZ₀ α = 1 + u α`, with `u` the first return.
 
@@ -1666,7 +1666,7 @@ the amplitude `α` of the returned datum; and the place of the two forms, the TT
 orders of the handoff beyond the quadratic one, which are not modelled; `metric_contact` bounds the quotient of the two quadratic forms.
 
 **What is not proved.** (a) `α = α_ret` is a theorem (`em_identification`) that starts from the two clauses of the previous list, and neither of them mentions `α_ret`: `4πZ₀ = 1/z` before any return, the renewal in the action subtracts
-the first return `u`, and the sum of the passes gives `1/α_ret = 1/z − u`. The clauses are not consequences of the postulate in this formalization. The postulate and the other premises admit every value `α₀ > 0` of the constant of
+the first return `u`, and the sum of the passes gives `1/α_ret = 1/z − u`. These clauses are not consequences of the postulate in this formalization. The postulate and the other premises admit every value `α₀ > 0` of the constant of
 the joint action (`Example.alpha_free`), so that some statement about the stiffness of the line is needed; given the postulate, the renewal holds exactly when the constant is the return (`response_iff`). In the
 first clause the postulate makes one line of the two bearers, and that the angle of the static field is the amplitude of the pass, with no further factor, is the content of the clause. In
 `alpha_quantum` the waves carry the symplectic form of the same action (`actionOmega`), so that the character and the charge are measured in the unit of that action, and the `ħ` of the unit source is that of the character
