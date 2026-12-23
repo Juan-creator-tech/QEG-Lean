@@ -28,7 +28,7 @@ is one statement of the postulate, not fewer premises: the premises are the desc
   content of a state (`stateWorld`, l. 4534-4540).
 
 **Premises that are not readings.** The grade `F_grade`, which is the definition of the primitive comparison (l. 1234); `comparison`; `law`; regularity of the carrier and of the
-section; `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start`, `cont`, `lin`, `linC`; the orbit clause `RawClause.hist`; `WeylState`.
+section; `an`; `pole`, a choice of sign frame whose existence is a theorem (`OneChain.exists_frame`, from `OneChain.two_le`); `mode`, `tt`; `start`, `cont`, `lin`, `linC`; the orbit clause `RawClause.hist` (the orbits are histories in every additive coordinate up to its unit, l. 2649-2650, 2664-2666); `WeylState`.
 
 **Supposition of the statements.** `changes`: the substrate changes along a history (Paper I, after Principle «Single
 substrate»). It gives `n ≥ 2` (Lemma «The primitive block is nonzero», `OneChain.two_le`), through `tt`.
@@ -290,9 +290,12 @@ structure RawReturn (W : World) (G : Matrix (Idx n) (Idx n) ℝ) (ds : Idx n →
   tt : ∀ ξ, Transverse G ds ξ → ∀ (w : TI n) u, IsMode ξ w (ev u) → w ∈ polT G⁻¹ ds ξ
   /-- `hist a u` is the history of the datum that is `u` at `a` -/
   hist : ℝ → E → ℝ → E
+  /-- definition of the history map: `q(b) = R_{[a,b]} q(a)` and `R_{[a,a]} = I_W` (l. 620-622, 667-668) -/
   start : ∀ a u, hist a u a = u
   cont : ∀ u, Continuous fun p : ℝ × ℝ => hist p.1 u p.2
   lin : ∀ a b, ∃ L : E →L[ℝ] E, ∀ u, hist a u b = L u
+  /-- the chart is the real chart read on complex amplitudes, `W ⊗ ℝ²` (l. 3014-3023); the return on them is the
+  complexified return -/
   linC : ∀ a b (c : ℂ) u, hist a (c • u) b = c • hist a u b
   junction : (continuationWorld W.B hist).Part W
   positions : ∀ hj, (positionWorld W.B (HistoryReturn.ofHistories hist start hj cont)).Part W
@@ -377,6 +380,9 @@ histories of the block (l. 2659-2664). That there is an additive coordinate is d
 structure RawClause (W : World) {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} (P : PrimitiveRealization hODE M n) {ds : Idx n → ℝ}
     (R : FieldReturn M.Bearer P.G ds) where
   form : ∀ ξ hξ, (recordedFormWorld M.Bearer (fun v w : polT P.G⁻¹ ds ξ => symB P ds v w) fun a b w => (R.retBlock ξ hξ).H.Ret a b w).Part W
+  /-- «Let `s` be the regular primitive history parameter» (l. 2649-2650): `s ↦ R(s)u` is a history of the block for
+  every configuration `u` (l. 2664-2666). Stated for every additive coordinate of the return, up to its unit, so
+  that it asserts no existence: that an additive coordinate exists is derived (`exists_additive`, l. 661-667). -/
   hist : ∀ ξ hξ (t : ℝ ≃o ℝ), (R.retBlock ξ hξ).H.Additive t →
     ∃ κ : ℝ, 0 < κ ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => ((R.retBlock ξ hξ).H.Ret (t.symm 0) (t.symm (κ * s)) w : TI n)
 
@@ -393,6 +399,22 @@ theorem RawClause.toClause {W : World} {hODE : Cited.ConstantCoefficientDimensio
       rw [← mul_sub, ← mul_sub] at e'
       exact congrArg (fun f : Equiv.Perm _ => f w) (ht a b c d (mul_left_cancel₀ hκ'.ne' e'))
     · simpa only [hs, mul_zero] using h w⟩
+
+open FieldBlock in
+/-- if the orbits are histories in one additive coordinate, they are in every one, up to the unit -/
+theorem additive_hist {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} {P : PrimitiveRealization hODE M n} {ds ξ : Idx n → ℝ}
+    {H : HistoryReturn (polT P.G⁻¹ ds ξ)}
+    (h : ∃ t : ℝ ≃o ℝ, (∀ a b c d w, t b - t a = t d - t c → H.Ret a b w = H.Ret c d w) ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => (H.Ret (t.symm 0) (t.symm s) w : TI n))
+    {ψ : ℝ ≃o ℝ} (hψ : H.Additive ψ) : ∃ κ : ℝ, 0 < κ ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => (H.Ret (ψ.symm 0) (ψ.symm (κ * s)) w : TI n) := by
+  obtain ⟨t, ht, hh⟩ := h
+  have ht' : H.Additive t := fun a b c d e => Equiv.ext fun w => ht a b c d w e
+  rcases additive_unique ht' hψ with h1 | ⟨l, hl, c, hc⟩
+  · refine ⟨1, one_pos, fun w => ?_⟩
+    simpa only [h1] using hh w
+  · refine ⟨l, hl, fun w => ?_⟩
+    have e : ∀ s, H.Ret (ψ.symm 0) (ψ.symm (l * s)) = H.Ret (t.symm 0) (t.symm s) := fun s => hψ _ _ _ _ (by
+      rw [hc, hc, OrderIso.apply_symm_apply, OrderIso.apply_symm_apply]; ring)
+    simpa only [e] using hh w
 
 /-! ### the represented state -/
 

@@ -34,21 +34,6 @@ theorem vacuum_returned {Br m : Type} [Fintype m] [DecidableEq m] {B : Matrix m 
   have h := key x.1 y.1 i.1 (congrArg Prod.snd hd)
   exact congrArg (fun c : ℂ => if i.2 then c.re else c.im) h
 
-/-- if the orbits are histories in one additive coordinate, they are in every one, up to the unit -/
-theorem additive_hist {hODE : Cited.ConstantCoefficientDimension} {M : CarrierModel} {P : PrimitiveRealization hODE M n} {ds ξ : Idx n → ℝ}
-    {H : HistoryReturn (polT P.G⁻¹ ds ξ)}
-    (h : ∃ t : ℝ ≃o ℝ, (∀ a b c d w, t b - t a = t d - t c → H.Ret a b w = H.Ret c d w) ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => (H.Ret (t.symm 0) (t.symm s) w : TI n))
-    {ψ : ℝ ≃o ℝ} (hψ : H.Additive ψ) : ∃ κ : ℝ, 0 < κ ∧ ∀ w, FieldBlock.IsHist P ds ξ fun s => (H.Ret (ψ.symm 0) (ψ.symm (κ * s)) w : TI n) := by
-  obtain ⟨t, ht, hh⟩ := h
-  have ht' : H.Additive t := fun a b c d e => Equiv.ext fun w => ht a b c d w e
-  rcases additive_unique ht' hψ with h1 | ⟨l, hl, c, hc⟩
-  · refine ⟨1, one_pos, fun w => ?_⟩
-    simpa only [h1] using hh w
-  · refine ⟨l, hl, fun w => ?_⟩
-    have e : ∀ s, H.Ret (ψ.symm 0) (ψ.symm (l * s)) = H.Ret (t.symm 0) (t.symm s) := fun s => hψ _ _ _ _ (by
-      rw [hc, hc, OrderIso.apply_symm_apply, OrderIso.apply_symm_apply]; ring)
-    simpa only [e] using hh w
-
 namespace OneWorld
 
 /-- the readings of a chain -/

@@ -4181,3 +4181,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.exists_perp_nonnull
 #print axioms QEG.PaperI.Gb_symm_nondeg
 #print axioms QEG.PaperI.OneChain.exists_ξ₀
+#print axioms QEG.PaperI.additive_hist
