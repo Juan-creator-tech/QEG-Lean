@@ -25,11 +25,61 @@ inductive PhaseKey
   | loop (g : ℝ)
   | scalar (g : ℝ)
   | leak (z : ℝ)
+  | endpoint
   | rest (p : {p : ℝ × ℝ × ℝ // p.2.2 = p.1 + p.2.1 * p.1 * p.2.2})
   | incidence | sites | directions
 
 /-- the coefficient of the storage of the example -/
 noncomputable def siteD : (Fin 3 → Bool) → ℝ := fun _ => 1
+
+/-- the history determination of the example: the integral -/
+noncomputable def meanL : C(unitInterval, ℝ) →L[ℝ] ℝ := LinearMap.mkContinuous
+  { toFun := meanP
+    map_add' := fun f g => by
+      have hc : ∀ f : C(unitInterval, ℝ), Continuous fun t : ℝ => f (Set.projIcc 0 1 zero_le_one t) := fun f => f.continuous.comp continuous_projIcc
+      exact intervalIntegral.integral_add ((hc f).intervalIntegrable _ _) ((hc g).intervalIntegrable _ _)
+    map_smul' := fun c f => intervalIntegral.integral_const_mul c _ } 1 fun f => by
+  rw [one_mul]
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1) (f := fun t => f (Set.projIcc 0 1 zero_le_one t)) (C := ‖f‖) fun t _ => f.norm_coe_le_norm _
+  rw [sub_zero, abs_one, mul_one] at this
+  exact this
+
+/-- the quarter turn of the sine -/
+noncomputable def quarterEx : QuarterTurn where
+  ω := 1
+  ω_pos := one_pos
+  y := Real.sin
+  v := Real.cos
+  vel t := by simpa using Real.hasDerivAt_sin t
+  acc t := by simpa using Real.hasDerivAt_cos t
+  start := Real.sin_zero
+  moves := by simp
+  period := by simp
+  primitive T h0 h1 h := by
+    obtain ⟨-, hc⟩ := h
+    rw [Real.cos_zero] at hc
+    obtain ⟨n, hn⟩ := (Real.cos_eq_one_iff T).1 hc
+    have hπ := Real.pi_pos
+    have h0' : (0 : ℝ) < n := by nlinarith
+    have h1' : (n : ℝ) < 1 := by nlinarith
+    have : (0 : ℤ) < n := by exact_mod_cast h0'
+    have : n < (1 : ℤ) := by exact_mod_cast h1'
+    omega
+  x := Real.pi / 2
+  x_pos := by have := Real.pi_pos; positivity
+  noConj t h0 h1 := (Real.sin_pos_of_pos_of_lt_pi h0 (by linarith [Real.pi_pos])).ne'
+
+/-- the endpoint of the example's interval is the only one with its record -/
+theorem quarterEx_endpoint (t : {t : ℝ // 0 < t ∧ quarterEx.marks t = quarterEx.marks quarterEx.x ∧
+    (t ∈ quarterEx.marks t ↔ quarterEx.x ∈ quarterEx.marks quarterEx.x)}) : t.1 = Real.pi / 2 := by
+  obtain ⟨t, h0, hm, hi⟩ := t
+  have hx : quarterEx.x ∈ quarterEx.marks quarterEx.x := ⟨by have := Real.pi_pos; change 0 < Real.pi / 2; positivity,
+    le_rfl, Or.inr (by change Real.cos (Real.pi / 2) = 0; exact Real.cos_pi_div_two)⟩
+  have ht : t ∈ quarterEx.marks quarterEx.x := hm ▸ hi.2 hx
+  obtain ⟨ht0, htx, hz⟩ := ht
+  change t ≤ Real.pi / 2 at htx
+  change Real.sin t = 0 ∨ Real.cos t = 0 at hz
+  exact (marked_iff ht0 (by linarith [Real.pi_pos])).1 hz
 
 /-- the reading of each key, on a given type of bearers -/
 noncomputable def phaseRead (B : Type) : PhaseKey → World
@@ -40,7 +90,9 @@ noncomputable def phaseRead (B : Type) : PhaseKey → World
   | .share => factorWorld B fun _ : Bool => (1 / 2 : ℝ)
   | .loop g => factorWorld B fun o : Option {v : Fin 2 → ℝ // v ⬝ᵥ v = 1} => o.elim g fun v => v.1 ⬝ᵥ (g • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ v.1
   | .scalar g => factorWorld B fun b : Bool => if b then g else g
-  | .leak z => leakWorld B z fun δ => (1 + δ * z)⁻¹
+  | .leak z => leakWorld B z (fun δ => (1 + δ * z)⁻¹) meanL
+  | .endpoint => factorWorld B fun t : {t : ℝ // 0 < t ∧ quarterEx.marks t = quarterEx.marks quarterEx.x ∧
+      (t ∈ quarterEx.marks t ↔ quarterEx.x ∈ quarterEx.marks quarterEx.x)} => quarterEx.responseAt t
   | .rest p => restWorld B p.1.1 p.1.2.1 (fun r : {r : ℝ // 1 ≤ r} => p.1.1 / r.1) fun x r => x * p.1.2.2 / r.1
   | .incidence => factorWorld B fun _ : Fin 3 => (1 : ℝ)
   | .sites => factorWorld B fun c => leastE (siteD c) 1
@@ -71,7 +123,11 @@ theorem read_single {B : Type} (hB : ∃ b : B, ∀ a, a = b) (k : PhaseKey) : (
         rw [smul_mulVec, one_mulVec, dotProduct_smul, v.2, smul_eq_mul, mul_one]
     exact factor_single hB fun v w => by rw [h, h]
   | scalar g => exact factor_single hB fun v w => by cases v <;> cases w <;> rfl
-  | leak z => exact leak_single hB z
+  | leak z => exact leak_single hB z (by show meanP 1 = 1; simp [meanP])
+  | endpoint =>
+    refine factor_single hB fun v w => ?_
+    change quarterEx.responseAt v.1 = quarterEx.responseAt w.1
+    rw [quarterEx_endpoint v, quarterEx_endpoint w]
   | rest p => exact rest_single hB one_pos p.2
   | incidence => exact factor_single hB fun _ _ => rfl
   | sites => exact factor_single hB fun _ _ => rfl
@@ -114,18 +170,6 @@ theorem storeEx_enclosed : (storeEx P).enclosed 1 = 4 * Real.pi * Real.sqrt (5 /
   rw [ENNReal.toReal_ofReal (by positivity)]
   simp [unitDens]; ring
 
-/-- the history determination of the example: the integral -/
-noncomputable def meanL : C(unitInterval, ℝ) →L[ℝ] ℝ := LinearMap.mkContinuous
-  { toFun := meanP
-    map_add' := fun f g => by
-      have hc : ∀ f : C(unitInterval, ℝ), Continuous fun t : ℝ => f (Set.projIcc 0 1 zero_le_one t) := fun f => f.continuous.comp continuous_projIcc
-      exact intervalIntegral.integral_add ((hc f).intervalIntegrable _ _) ((hc g).intervalIntegrable _ _)
-    map_smul' := fun c f => intervalIntegral.integral_const_mul c _ } 1 fun f => by
-  rw [one_mul]
-  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1) (f := fun t => f (Set.projIcc 0 1 zero_le_one t)) (C := ‖f‖) fun t _ => f.norm_coe_le_norm _
-  rw [sub_zero, abs_one, mul_one] at this
-  exact this
-
 noncomputable def historyEx : HistoryReading 𝒲 where
   P := meanL
   one := by show meanP 1 = 1; simp [meanP]
@@ -138,19 +182,6 @@ noncomputable def sitesEx : CellStorage 𝒲 where
   d := siteD
   ne _ := one_ne_zero
   sites := P .sites
-
-/-- the quarter turn of the sine -/
-noncomputable def quarterEx : QuarterTurn where
-  y := Real.sin
-  v := Real.cos
-  vel := Real.hasDerivAt_sin
-  acc := Real.hasDerivAt_cos
-  start := Real.sin_zero
-  moves := by simp
-  x := Real.pi / 2
-  x_pos := by have := Real.pi_pos; positivity
-  turn := Real.cos_pi_div_two
-  first t h1 h2 := (Real.cos_pos_of_mem_Ioo ⟨by linarith, h2⟩).ne'
 
 /-- the determination of the example -/
 noncomputable def detEx : PaperIII.Phase.W →ₗ[ℝ] ℝ :=
@@ -192,7 +223,7 @@ noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 whe
   history := historyEx P
   g := _
   oneScalar := P (.scalar _)
-  loop := ⟨_, P (.loop _), quarterEx⟩
+  loop := ⟨_, P (.loop _), quarterEx, P .endpoint⟩
   incidence := ⟨fun _ => 1, fun _ => one_pos, P .incidence⟩
   sites := sitesEx P
 

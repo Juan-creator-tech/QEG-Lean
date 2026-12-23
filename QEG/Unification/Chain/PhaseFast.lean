@@ -484,45 +484,61 @@ theorem cayley_eq {z : ℝ} (hz : 0 ≤ z) (v x : RetSp) : cayley z v x = x - (2
 
 /-- **The leak of a history subcell** (Paper III, Supplementary Theorem «One-sided Schur tangent of the primitive
 history channel», Equation (local Schur relation)): the one-pass map `L_z = z` pulled to the history interval is the
-constant section `t ↦ z`, and a subcell `[0, δ]` leaks of a retained amplitude `y` its integral over the subcell, for
-the determination of the history interval, which is Lebesgue measure (`history_unique`). -/
-noncomputable def subcellLeak (z δ y : ℝ) : ℝ := ∫ _t in (0 : ℝ)..δ, z * y
+constant section `t ↦ z`; a subcell `[0, δ]` leaks of a retained amplitude `y` the determination `Pm` of the history
+interval applied to the section `z y` on the subcell, pulled back to the whole interval by `t ↦ δ t` with its factor
+`δ`. That the pullback carries the determination of the subcell is the homogeneity of the determination, congruent
+subcells with one law (`history_unique`); `subcellLeak_subcell` states it. -/
+noncomputable def subcellLeak (Pm : C(unitInterval, ℝ) →L[ℝ] ℝ) (z δ y : ℝ) : ℝ :=
+  Pm (ContinuousMap.const unitInterval (δ * (z * y)))
 
-theorem subcellLeak_eq (z δ y : ℝ) : subcellLeak z δ y = δ * z * y := by
-  simp [subcellLeak, intervalIntegral.integral_const]; ring
+/-- the leak is `δ z y` for a determination normalized on the constant profile `1` (`HistoryReading.one`) -/
+theorem subcellLeak_eq {Pm : C(unitInterval, ℝ) →L[ℝ] ℝ} (hone : Pm 1 = 1) (z δ y : ℝ) :
+    subcellLeak Pm z δ y = δ * z * y := by
+  have e : ContinuousMap.const unitInterval (δ * (z * y)) = (δ * (z * y)) • (1 : C(unitInterval, ℝ)) := by
+    ext; simp
+  rw [subcellLeak, e, map_smul, hone, smul_eq_mul]; ring
+
+/-- **The leak is the determination of the subcell**: for the determination of the world, which is the integral
+over the history interval (`history_unique`), the leak through the rescaled section is the integral of the section
+`z y` over the subcell `[0, δ]`. -/
+theorem subcellLeak_subcell {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) (z δ y : ℝ) :
+    subcellLeak H.P z δ y = ∫ _t in (0 : ℝ)..δ, z * y := by
+  rw [subcellLeak, history_unique h𝒲 H, intervalIntegral.integral_const]
+  simp [meanP, intervalIntegral.integral_const]
 
 /-- **The balance at a history subcell**: a subcell of depth `δ` retains the fraction `ret δ` of the amplitude that
 enters it, and what enters is what it retains together with its leak (`subcellLeak`). A presentation is an amount `x`
 entering the subcell, read either as given or as the retained amplitude together with its leak; both are described by
 the incoming amount, and nothing else is recorded of the subcell. -/
-noncomputable def leakWorld (Bearer : Type) (z : ℝ) (ret : ℝ → ℝ) : World where
+noncomputable def leakWorld (Bearer : Type) (z : ℝ) (ret : ℝ → ℝ) (Pm : C(unitInterval, ℝ) →L[ℝ] ℝ) : World where
   B := Bearer
   ι := {δ : ℝ // 0 ≤ δ ∧ 1 + δ * z ≠ 0}
   X _ := ℝ × Bool
   D _ := ℝ
   desc _ p := p.1
-  O δ p := if p.2 then p.1 else ret δ.1 * p.1 + subcellLeak z δ.1 (ret δ.1 * p.1)
+  O δ p := if p.2 then p.1 else ret δ.1 * p.1 + subcellLeak Pm z δ.1 (ret δ.1 * p.1)
 
 /-- **The retained fraction of a subcell is `(1 + δz)⁻¹`**, from the postulate on the balance `leakWorld` and the
 leak `subcellLeak_eq`. -/
-theorem retain_eq {B : Type} {z : ℝ} {ret : ℝ → ℝ} (h : (leakWorld B z ret).SingleSubstrate) {δ : ℝ} (hδ : 0 ≤ δ)
+theorem retain_eq {B : Type} {z : ℝ} {ret : ℝ → ℝ} {Pm : C(unitInterval, ℝ) →L[ℝ] ℝ} (hone : Pm 1 = 1)
+    (h : (leakWorld B z ret Pm).SingleSubstrate) {δ : ℝ} (hδ : 0 ≤ δ)
     (hz : 1 + δ * z ≠ 0) : ret δ = (1 + δ * z)⁻¹ := by
   have h1 := World.no_uncaused_difference h ⟨δ, hδ, hz⟩ (x := ((1 : ℝ), true)) (y := ((1 : ℝ), false)) rfl
-  simp only [leakWorld, if_true, Bool.false_eq_true, if_false, mul_one, subcellLeak_eq] at h1
+  simp only [leakWorld, if_true, Bool.false_eq_true, if_false, mul_one, subcellLeak_eq hone] at h1
   rw [eq_comm, inv_eq_iff_eq_inv, eq_comm]
   have hr : ret δ ≠ 0 := fun h0 => by rw [h0] at h1; norm_num at h1
   field_simp
   linear_combination h1
 
 /-- the reading of the subcells is consistent: the fraction `(1 + δz)⁻¹` satisfies the postulate -/
-theorem leak_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) (z : ℝ) :
-    (leakWorld B z fun δ => (1 + δ * z)⁻¹).SingleSubstrate := by
+theorem leak_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) (z : ℝ) {Pm : C(unitInterval, ℝ) →L[ℝ] ℝ}
+    (hone : Pm 1 = 1) : (leakWorld B z (fun δ => (1 + δ * z)⁻¹) Pm).SingleSubstrate := by
   refine World.singleSubstrate_iff.2 ⟨hB, ?_⟩
   intro i p q hpq
   have hz : 1 + i.1 * z ≠ 0 := i.2.2
   have hxy : p.1 = q.1 := hpq
-  have key : ∀ x : ℝ, (1 + i.1 * z)⁻¹ * x + subcellLeak z i.1 ((1 + i.1 * z)⁻¹ * x) = x := fun x => by
-    rw [subcellLeak_eq]; field_simp
+  have key : ∀ x : ℝ, (1 + i.1 * z)⁻¹ * x + subcellLeak Pm z i.1 ((1 + i.1 * z)⁻¹ * x) = x := fun x => by
+    rw [subcellLeak_eq hone]; field_simp
   rcases p with ⟨x, b⟩
   rcases q with ⟨y, b'⟩
   change x = y at hxy
@@ -564,10 +580,10 @@ structure PhaseCarrier (𝒲 : World) where
     det (cell.Γ (PaperIII.Phase.proj ξ) inj) * Φ 1 * (store.enclosed R / (4 * π * κ))).Part 𝒲
   /-- the retained fraction of a history subcell, as a function of its depth -/
   retain : ℝ → ℝ
-  /-- the reading of the history subcells -/
-  leak : (leakWorld 𝒲.B pass retain).Part 𝒲
   /-- the determination over one history interval -/
   history : HistoryReading 𝒲
+  /-- the reading of the history subcells -/
+  leak : (leakWorld 𝒲.B pass retain history.P).Part 𝒲
   /-- the kinetic coefficient of the loop of the line -/
   g : ℝ
   /-- **One scalar on the one line** (Paper III, Proposition «Phase-loop coefficient and Jacobi response»; Paper I,
@@ -655,7 +671,7 @@ theorem survival_retained (h𝒲 : 𝒲.SingleSubstrate) (hz : 0 ≤ P.z) (t : u
   have heq : ∀ n : ℕ, P.retain ((t : ℝ) / n) ^ n = ((1 + (t : ℝ) / n * P.z)⁻¹) ^ n := fun n => by
     have h0 : 0 ≤ (t : ℝ) / n := div_nonneg ht n.cast_nonneg
     have h1 : 1 + (t : ℝ) / n * P.z ≠ 0 := by positivity
-    rw [retain_eq (P.leak.single h𝒲) h0 h1]; rfl
+    rw [retain_eq P.history.one (P.leak.single h𝒲) h0 h1]; rfl
   simp_rw [heq]
   change Filter.Tendsto _ _ (nhds (survives P.z t))
   rw [survives_eq]
