@@ -139,14 +139,20 @@ theorem survival_limit (z t : ℝ) : Filter.Tendsto (fun n : ℕ => ((1 + t / n 
   refine h.congr fun n => ?_
   rw [inv_pow]; congr 3; ring
 
+/-- the survival at depth `t`: the limit of the composed subcells under refinement -/
+noncomputable def survives (z t : ℝ) : ℝ := Filter.limUnder Filter.atTop fun n : ℕ => ((1 + t / n * z)⁻¹) ^ n
+
+theorem survives_eq (z t : ℝ) : survives z t = exp (-(z * t)) := (survival_limit z t).limUnder_eq
+
 /-- the survival as a profile over the interval -/
-noncomputable def survival (z : ℝ) : C(unitInterval, ℝ) := ⟨fun t => exp (-(z * t)), by fun_prop⟩
+noncomputable def survival (z : ℝ) : C(unitInterval, ℝ) := ⟨fun t => survives z t, by simp_rw [survives_eq]; fun_prop⟩
 
 theorem survival_mean (z : ℝ) : z * meanP (survival z) = 1 - exp (-z) := by
   have h1 : meanP (survival z) = ∫ t in (0 : ℝ)..1, exp (-(z * t)) := by
     refine intervalIntegral.integral_congr fun t ht => ?_
     rw [Set.uIcc_of_le zero_le_one] at ht
-    show exp (-(z * (Set.projIcc 0 1 zero_le_one t : unitInterval))) = _
+    show survives z (Set.projIcc 0 1 zero_le_one t : unitInterval) = _
+    rw [survives_eq]
     rw [Set.projIcc_of_mem zero_le_one ht]
   have h2 : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt (fun t => -exp (-(z * t))) (z * exp (-(z * t))) t := fun t _ => by
     have := (((hasDerivAt_id t).const_mul z).neg.exp).neg
@@ -157,27 +163,68 @@ theorem survival_mean (z : ℝ) : z * meanP (survival z) = 1 - exp (-z) := by
 
 /-! ### the loop -/
 
-/-- **The phase loop of the world `𝒲`** (Paper III, supplement, phase-loop coefficient): the kernel of the loop on the two transverse directions of the phase. -/
+/-- **The quarter turn of one phase direction** (Paper III, supplement, quarter-orbit Jacobi response): a solution of `y″ + y = 0` with `y(0) = 0`, on the interval that ends where the velocity vanishes for the first time. -/
+structure QuarterTurn where
+  y : ℝ → ℝ
+  v : ℝ → ℝ
+  vel : ∀ t, HasDerivAt y (v t) t
+  acc : ∀ t, HasDerivAt v (-y t) t
+  start : y 0 = 0
+  moves : v 0 ≠ 0
+  x : ℝ
+  x_pos : 0 < x
+  turn : v x = 0
+  first : ∀ t, 0 < t → t < x → v t ≠ 0
+
+/-- the response of the interval: the momentum injected at the source end over its value `y(x)/x` for the free equation `y″ = 0` -/
+noncomputable def QuarterTurn.response (q : QuarterTurn) : ℝ := q.v 0 / (q.y q.x / q.x)
+
+/-- **The response of the quarter turn is `π/2`.** -/
+theorem quarter_response (q : QuarterTurn) : q.response = π / 2 := by
+  have hE : ∀ t, HasDerivAt (fun t => (q.y t - q.v 0 * sin t) ^ 2 + (q.v t - q.v 0 * cos t) ^ 2) 0 t := fun t => by
+    have h1 := ((q.vel t).sub ((hasDerivAt_sin t).const_mul (q.v 0))).pow 2
+    have h2 := ((q.acc t).sub ((hasDerivAt_cos t).const_mul (q.v 0))).pow 2
+    refine (h1.add h2).congr_deriv ?_
+    simp; ring
+  have h0 : ∀ t, (q.y t - q.v 0 * sin t) ^ 2 + (q.v t - q.v 0 * cos t) ^ 2 = 0 := fun t => by
+    have := is_const_of_deriv_eq_zero (fun t => (hE t).differentiableAt) (fun t => (hE t).deriv) t 0
+    simpa [q.start] using this
+  have hy : ∀ t, q.y t = q.v 0 * sin t := fun t => by nlinarith [h0 t, sq_nonneg (q.y t - q.v 0 * sin t), sq_nonneg (q.v t - q.v 0 * cos t), pow_eq_zero_iff (two_ne_zero) |>.1 (le_antisymm (by linarith [h0 t, sq_nonneg (q.v t - q.v 0 * cos t)]) (sq_nonneg (q.y t - q.v 0 * sin t)))]
+  have hv : ∀ t, q.v t = q.v 0 * cos t := fun t => by nlinarith [pow_eq_zero_iff (two_ne_zero) |>.1 (le_antisymm (by linarith [h0 t, sq_nonneg (q.y t - q.v 0 * sin t)]) (sq_nonneg (q.v t - q.v 0 * cos t)))]
+  have hπ := Real.pi_pos
+  have hx : q.x = π / 2 := by
+    have hc : cos q.x = 0 := (mul_eq_zero.1 ((hv q.x).symm.trans q.turn)).resolve_left q.moves
+    rcases lt_trichotomy q.x (π / 2) with h | h | h
+    · exact absurd hc (cos_pos_of_mem_Ioo ⟨by linarith [q.x_pos], h⟩).ne'
+    · exact h
+    · exact absurd (by rw [hv, cos_pi_div_two, mul_zero]) (q.first (π / 2) (by positivity) h)
+  unfold QuarterTurn.response
+  rw [hy, hx, sin_pi_div_two, mul_one]
+  have := q.moves
+  field_simp
+
+/-- **The phase loop of the world `𝒲`** (Paper III, supplement, phase-loop coefficient): the kernel of the loop on the two transverse directions of the phase, and the quarter turn of a direction. -/
 structure PhaseLoop (𝒲 : World) (g : ℝ) where
   K : Matrix (Fin 2) (Fin 2) ℝ
   /-- the coefficient of the kernel in a physical direction, against the coefficient `g` of the line itself: one compact line carries one coefficient -/
   coefficient : (factorWorld 𝒲.B fun o : Option {v : Fin 2 → ℝ // v ⬝ᵥ v = 1} => o.elim g fun v => v.1 ⬝ᵥ K *ᵥ v.1).Part 𝒲
+  quarter : QuarterTurn
 
-/-- **The trace of the loop**, from the postulate: with the coefficient `z/N_Δ` of the line and the quarter-turn response `(π/2)/sin(π/2)` in each direction it is `4π² z`. -/
+/-- **The trace of the loop**, from the postulate: with the coefficient `z/N_Δ` of the line and the response of the quarter turn in each direction it is `4π² z`. -/
 theorem loop_trace {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} (L : PhaseLoop 𝒲 (z / (1 / (4 * π)))) :
-    trace (L.K * ((π / 2 / sin (π / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) = 4 * π ^ 2 * z := by
+    trace (L.K * (L.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) = 4 * π ^ 2 * z := by
   have h : ∀ i : Fin 2, L.K i i = z / (1 / (4 * π)) := fun i => by
     have h1 : (Pi.single i 1 : Fin 2 → ℝ) ⬝ᵥ Pi.single i 1 = 1 := by simp
     have := one_factor (L.coefficient.single h𝒲) (some ⟨Pi.single i 1, h1⟩) none
     have e : (Pi.single i 1 : Fin 2 → ℝ) ⬝ᵥ L.K *ᵥ Pi.single i 1 = L.K i i := by rw [single_one_dotProduct, mulVec_single_one]; rfl
     exact e.symm.trans this
   have hπ := Real.pi_ne_zero
-  rw [Matrix.mul_smul, Matrix.mul_one, trace_smul, trace_fin_two, h, h, sin_pi_div_two, smul_eq_mul]
+  rw [Matrix.mul_smul, Matrix.mul_one, trace_smul, trace_fin_two, h, h, quarter_response, smul_eq_mul]
   field_simp; ring
 
 /-- **The load of the loop over one history interval** is `4π²(1 − e^{−z})`: the determination of the surviving amplitude times the trace of the loop. -/
 theorem history_load {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) {z : ℝ} (L : PhaseLoop 𝒲 (z / (1 / (4 * π)))) :
-    H.P (trace (L.K * ((π / 2 / sin (π / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival z) = 4 * π ^ 2 * (1 - exp (-z)) := by
+    H.P (trace (L.K * (L.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival z) = 4 * π ^ 2 * (1 - exp (-z)) := by
   rw [map_smul, history_unique h𝒲, loop_trace h𝒲, smul_eq_mul, ← survival_mean]; ring
 
 end QEG.Unification.Chain

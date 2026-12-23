@@ -18,7 +18,10 @@ A datum of a block is prepared by its bare source; the prepared state is in equi
 * the ratio of the bare source of a datum to its comparison, for the data of the two blocks (clause (f): a factor that depends on the block is a coupling).
 
 From the postulate the prepared state is the datum (`state_eq`), the ratio is one number `κ` (`one_factor`), and the stiffness of either block is `κ` times its comparison: `calibration`.
-Hence `z ≠ 0`, the two constants have one sign (`one_sign`), and in the orientation of the action in which `κ > 0` both `G_N` and `α` are positive (`constants_positive`).
+Hence `z ≠ 0`, the two constants have one sign, and in the orientation of the action in which `κ > 0` both `G_N` and `α` are positive (`constants_positive`).
+
+What this proves is that the two constants have the same sign: the common sign is the choice of the orientation. The unit `ell` of the phase is a real datum of `StaticPorts`; its value `ell² = 8ħG_N/(αc³)` is a conclusion, and
+that the phase is measured in a real unit is what makes the sign of the phase block that of the strain block.
 -/
 
 @[expose] public section

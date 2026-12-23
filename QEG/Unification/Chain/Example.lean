@@ -156,7 +156,7 @@ theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN :
     (hFFT : PaperI.Cited.FFTOrthogonalSymbols) (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) :
     ∃ (W : World) (hW : W.SingleSubstrate) (K : RawCarrier W 2) (C : OneChain W hW hODE inertia_open hCN hGF hCF K) (A : PhaseCarrier W) (_ : StaticCell W),
       ∀ e : Idx 2 ≃ Fin 4, ∃ (J : JointCarrier W C.prim.toFlatRealization e) (_ : StaticPorts W C.prim e J.𝓛 C.ds),
-        ∀ z < 0, ∃ ħ > 0, Nonempty ((factorWorld W.B fun b : Bool => if b then alphaPh z ħ else A.returned).Part W) := by
+        ∀ z < 0, ∃ ħ > 0, Nonempty (MaxwellChart W A (-4 * z) ħ) := by
   obtain ⟨C, hC⟩ := chain_exists inertia_open hCN hGF hCF hODE hFFT hU
   let C₁ := OneWorld.one C
   let H := historyOf C₁ hH hO
@@ -232,9 +232,14 @@ theorem example_exists (hODE : PaperI.Cited.ConstantCoefficientDimension) (hCN :
   have hA := (A.return_window hW).2.2
   have hπ := Real.pi_pos
   refine ⟨-(16 * Real.pi * z) * A.returned, mul_pos (by nlinarith) hA, ?_⟩
-  have h : alphaPh z (-(16 * Real.pi * z) * A.returned) = A.returned := by
-    unfold alphaPh; have := hz.ne; field_simp
-  rw [h]
-  exact ⟨P (.line A.returned)⟩
+  set ħ := -(16 * Real.pi * z) * A.returned with hħ
+  have hz0 := (A.z_bounds hW).1
+  have hh : ħ ≠ 0 := (mul_pos (by nlinarith) hA).ne'
+  have h1 : 4 * Real.pi * (-4 * z) / ħ = 1 / A.returned := by
+    rw [hħ]; have := hz.ne; field_simp; ring
+  have h2 : 4 * Real.pi * (ħ / (4 * Real.pi * A.z)) / ħ = 1 / A.z := by field_simp
+  exact ⟨{ V := RetSp, Q := A.block, reduced := fun a => by rw [h1]; exact A.block_least hW a, s := 1, toRet := fun _ => Equiv.refl _, chart := fun a q => by rw [one_mul]; rfl
+           Z₀ := ħ / (4 * Real.pi * A.z), chart₀ := fun a => by rw [h2, one_mul]
+           onePass := by rw [h2]; exact P (.line (1 / A.z)) }⟩
 
 end QEG.Unification.Chain.Example

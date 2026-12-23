@@ -15,7 +15,6 @@ and every phase connection `a`
 `𝓛(G, a) √|G| = (c R[G] + z f_{μν} f^{μν}) √|G| + θ ε^{μνρσ} f_{μν} f_{ρσ}`,
 
 and the joint action is the integral of this density. There is no cosmological term, no curvature-squared term and no mixed term.
-`phase_read`: if the response distinguishes two phase connections at fixed metric in the bulk, `z ≠ 0`.
 -/
 
 @[expose] public section

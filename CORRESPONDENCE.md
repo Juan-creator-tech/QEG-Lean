@@ -1615,18 +1615,19 @@ Section 7: the minima of the force and flux readings and their attainment (`stat
 | Theorem 6.1 (ii): the Hilbert source, the Lorentz force | `phase_source`, `lorentz_force` (`FieldEquations`) | `einstein_maxwell` |
 | Theorem 6.1 (iii): conservation of the current | `current_conserved` (`FieldEquations`) | `maxwell_iff` |
 | Theorem 6.1 (iv): the carrier form splits into its restrictions; one `ħ` | `form_split`, `one_quantum` (`SourceQuantum`) | `radiative_content`, the postulate, `internal_return_of_world` |
-| Regularity of the joint response at the vacuum | `order_regular` (`Order`), `JointCarrier.regular` (`Selection`) | the postulate on the orders of the response |
+| Regularity of the joint response at the vacuum (equivalent to the reading of its orders) | `order_regular` (`Order`), `JointCarrier.regular` (`Selection`) | the postulate on the orders of the response |
 | The strain symbol in the constant of the density | `symbol_on_line` (`SymbolLine`), `modulus` (`Modulus`) | `Selected`, `JointCarrier.metric` |
-| `G_N > 0`, `α > 0`, `z ≠ 0`; the square of the unit of the phase is `8ħG_N/(αc³)` | `calibration`, `constants_positive` (`Calibration`) | the postulate on the two static blocks, `modulus` |
+| `G_N` and `α` have one sign, positive in one orientation of the action; `z ≠ 0`; the square of the unit of the phase is `8ħG_N/(αc³)` | `calibration`, `constants_positive` (`Calibration`) | the postulate on the two static blocks, `modulus` |
 | Section 7, the seed `z = (1/16π)√(5/12π)` (Paper III, Section 6) | `gluing_number`, `green_number`, `storage_ball`, `storage_enclosed`, `storage_number` (`PhaseSeed`), `PhaseCarrier.z_eq` | the postulate |
-| Section 7, the load `4π²(1 − e^{−z})` | `history_unique`, `survival_limit`, `loop_trace`, `history_load` (`PhaseHistory`) | the postulate, the seed |
-| Section 7, `q(ε) = 1 + (86/9) R(ε)` and `α⁻¹ = z⁻¹ − 1 + 2z/(1 + z q)` | `atlas_spectrum`, `pair_state`, `stored_quartic`, `fast_gram`, `PhaseCarrier.phase_return`, `PhaseCarrier.return_window` (`PhaseFast`), `alpha_value` (`StaticConstants`) | the postulate, the load |
+| Section 7, the load `4π²(1 − e^{−z})` | `history_unique`, `survival_limit`, `quarter_response`, `loop_trace`, `history_load` (`PhaseHistory`) | the postulate, the seed |
+| Section 7, `q(ε) = 1 + (86/9) R(ε)` and `α⁻¹ = z⁻¹ − 1 + 2z/(1 + z q)` | `freq_eq`, `pair_state`, `least_storage`, `stored_quartic`, `vertex_eq`, `cayley_eq`, `fast_gram`, `PhaseCarrier.phase_return`, `PhaseCarrier.return_window` (`PhaseFast`) | the postulate, the load |
+| Section 7, the constant of the joint action is the return (Paper III, dressed electromagnetic identification) | `PhaseCarrier.block_least` (`PhaseFast`), `em_identification`, `alpha_value` (`StaticConstants`), `alpha_quantum` (`Master`) | the postulate, `phase_return` |
 | Section 7, one static modulus and `𝒢 K_e = 3/5` | `static_modulus`, `static_product` (`StaticConstants`) | the postulate, `static_readings_closure` |
 
 **Not vacuous.** `Example.example_exists` (`Example`): with the cited theorems there is one world that satisfies the postulate, a chain of
 Paper I over it, a phase carrier, a homogeneous cell and, for every numbering of the coordinates, a joint response (density `R + z f²`, on the
-Einstein–Hilbert carrier of Paper I) with its two static blocks; and one `ħ > 0` for which the coefficient of the phase and the return of the
-phase line are read of one line.
+Einstein–Hilbert carrier of Paper I) with its two static blocks; and one `ħ > 0` with a Maxwell chart of the phase line. The example does not
+include a carrier form (`CarrierForm`), the readings of `phase_descent` or the representations of `one_quantum` and `alpha_quantum`.
 
 **Premises besides the postulate.** What is a premise is that a quantity of the carrier is read in the world `W`, and which data are recorded of
 it; the postulate then gives the equality. The readings, each a `World.Part` of `W`:
@@ -1639,13 +1640,23 @@ it; the postulate then gives the equality. The readings, each a `World.Part` of 
 * the two static blocks (`StaticPorts`): a datum is read on the state that its bare source prepares, and the ratio of the bare source of a
   datum to its comparison is read without the block being recorded;
 * the phase line (`PhaseCarrier`): the closed cell, the weight and the support of the storage, the two halves of the history interval, the
-  coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`);
-* the coefficient of the phase in the joint response and the return of the phase line, as two readings of one line (`alpha_value`).
+  coefficient of the loop, the three incidences and the eight sites; the null directions of the homogeneous cell (`StaticCell`), whose energy is
+  by definition the integral of the square of its null record;
+* the Maxwell chart of the phase line (`MaxwellChart`): its block has the stiffness of the joint action when the complement is eliminated, it is
+  the block of the return up to a scale of the line and a bijection of the complement, and the one-pass element is read in either chart.
 
-Definitions of `PhaseCarrier` that follow the text of Paper III and are not consequences of the postulate: the one-pass amplitude is the product of
-the three passes; the storage amplitude is the one that stores one unit `κ/R` of work; the response of the loop is the quarter-turn value
-`(π/2)/sin(π/2)` on two transverse directions; the record of the source is `(tr E)² + |S|²`; the normalization of the fast image is that of one
-unit of the source `tr E`; the first return is the Cayley transform of the enlarged rank-one generator.
+Definitions that follow the text of Paper III and are not consequences of the postulate: the one-pass amplitude `z` is the product of the three
+passes; the storage amplitude is the one that stores one unit `κ/R` of work (`unitStore`); the coefficient of the loop is `z/N_Δ`; a subcell of
+depth `δ` retains the fraction `(1 + δz)⁻¹`; the record of the source is `(tr E)² + |S|²`, with `tr E` the differential of the coupling; the
+normalization of the fast image is that of one unit of the source `tr E`; the enlarged generator is `|b + w⟩⟨b + w|`; the first return is the
+retained element of its Cayley transform; the return is the sum of the renewal series. `PhaseCarrier.block` is a quadratic block written here
+whose Schur reduction is the inverse of the return (`block_least`).
+
+**What is not proved.** (a) That the unit of action `ħ` for which the Maxwell chart exists is fixed independently: for a given coefficient of the
+action there is one such `ħ`. `alpha_quantum` takes `ħ` from the central character of Paper I, and the chart for it is then a premise.
+(b) That the modulus of `StaticCell` is the `κ` of `Calibration`, that its two constants are `newtonG` and `alphaPh`, and the metric contact
+`𝒟_G`: the static product is the `3/5` of primitive order. (c) That a carrier form is the symplectic form of the carrier: clause 7 holds for
+every bilinear form with the two readings.
 
 **Cited.** The theorems cited by the chain of Paper I. The first variation of the Einstein–Hilbert action (`hilbert_variation`) and Weyl's
 theorem in rank four (`weyl_rank_four`) are proved.

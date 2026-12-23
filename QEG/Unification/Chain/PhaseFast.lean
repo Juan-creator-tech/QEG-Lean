@@ -47,17 +47,25 @@ theorem atlas_spectrum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incide
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by rw [h1 i]; ring
     _ = _ := by rw [h2]; ring
 
-/-- the frequency of the character `σ` in the unit of the relations: its square is the ratio of the eigenvalue to that of one relation -/
-noncomputable def freq (σ : Fin 3 → Bool) : ℝ := √(wt σ)
+/-- the character of one single relation -/
+def oneRel : Fin 3 → Bool := ![true, false, false]
 
-theorem freq_spectrum {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (σ c : Fin 3 → Bool) : I.op (walsh σ) c = 2 * I.κ 0 * freq σ ^ 2 * walsh σ c := by
-  rw [atlas_spectrum h𝒲, freq, Real.sq_sqrt (Nat.cast_nonneg _)]
+/-- **The frequency of the character `σ`**, in the unit of one relation: its square is the eigenvalue of `σ` over that of the character of a single relation. -/
+noncomputable def Incidence.freq {𝒲 : World} (I : Incidence 𝒲) (σ : Fin 3 → Bool) : ℝ := √(I.op (walsh σ) (fun _ => false) / I.op (walsh oneRel) (fun _ => false))
+
+theorem freq_eq {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (σ : Fin 3 → Bool) : I.freq σ = √(wt σ) := by
+  have h1 : ∀ σ : Fin 3 → Bool, walsh σ (fun _ => false) = 1 := fun σ => by simp [walsh]
+  have h2 : wt oneRel = 1 := by decide
+  have h3 := I.positive 0
+  unfold Incidence.freq
+  rw [atlas_spectrum h𝒲, atlas_spectrum h𝒲, h1, h1, h2]
+  congr 1
+  push_cast; field_simp
 
 /-- the eliminated characters -/
 abbrev Fast : Type := {σ : Fin 3 → Bool // wt σ ≠ 0}
 
-theorem freq_pos (σ : Fast) : 1 ≤ freq σ.1 := by
-  unfold freq
+theorem freq_pos (σ : Fast) : 1 ≤ √(wt σ.1 : ℝ) := by
   have : (1 : ℝ) ≤ wt σ.1 := by exact_mod_cast Nat.one_le_iff_ne_zero.2 σ.2
   exact Real.one_le_sqrt.2 this
 
@@ -145,13 +153,29 @@ theorem pair_state {ω : ℝ} (hω : 0 < ω) :
     rw [h1, h2.deriv]
     unfold pairSt; field_simp; ring
 
+/-- the energy of an eigenvector `ψ` of `−½∂² + ½ω²y²` that does not vanish at the origin, read there -/
+noncomputable def energyAt (ψ : ℝ → ℝ) : ℝ := -(1 / 2) * deriv (deriv ψ) 0 / ψ 0
+
+theorem energy_ground {ω : ℝ} (hω : 0 < ω) : energyAt (ground ω) = ω / 2 := by
+  have h := (pair_state hω).2.2.2.1 0
+  have h0 : ground ω 0 ≠ 0 := (Real.exp_pos _).ne'
+  unfold energyAt; rw [div_eq_iff h0]; linarith
+
+theorem energy_pair {ω : ℝ} (hω : 0 < ω) : energyAt (pairSt ω) = ω / 2 + 2 * ω := by
+  have h := (pair_state hω).2.2.2.2 0
+  have h0 : pairSt ω 0 ≠ 0 := by
+    unfold pairSt; refine mul_ne_zero ?_ (Real.exp_pos _).ne'
+    have : 0 < 1 / (2 * ω) := by positivity
+    rw [zero_pow two_ne_zero, zero_sub]; exact (neg_neg_of_pos this).ne
+  unfold energyAt; rw [div_eq_iff h0]; linarith
+
 /-- the resolved weight of the pair state of frequency `ω`, `‖Qy²ψ₀‖²/((E₂ − E₀) − ε)`, below the pair threshold -/
-noncomputable def pairWeight (ω ε : ℝ) : ℝ := (∫ y, pairSt ω y ^ 2) / (∫ y, ground ω y ^ 2) / ((ω / 2 + 2 * ω) - ω / 2 - ε)
+noncomputable def pairWeight (ω ε : ℝ) : ℝ := (∫ y, pairSt ω y ^ 2) / (∫ y, ground ω y ^ 2) / (energyAt (pairSt ω) - energyAt (ground ω) - ε)
 
 theorem pairWeight_eq {ω : ℝ} (hω : 0 < ω) (ε : ℝ) : pairWeight ω ε = 1 / 2 * (1 / (ω ^ 2 * (2 * ω - ε))) := by
   obtain ⟨-, h1, h2, -⟩ := pair_state hω
   unfold pairWeight
-  rw [h1, mul_div_assoc, div_self h2.ne', show ω / 2 + 2 * ω - ω / 2 - ε = 2 * ω - ε by ring, mul_one, div_div, one_div_mul_one_div]
+  rw [energy_ground hω, energy_pair hω, h1, mul_div_assoc, div_self h2.ne', show ω / 2 + 2 * ω - ω / 2 - ε = 2 * ω - ε by ring, mul_one, div_div, one_div_mul_one_div]
   congr 1; ring
 
 /-! ### the stored quartic of the trace–shear record -/
@@ -197,6 +221,11 @@ theorem least_storage {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ 
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     nlinarith
 
+/-- the least energy that stores the datum `q` on the port `d` -/
+noncomputable def leastE {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (d : H) (q : ℝ) : ℝ := sInf ((fun u : H => 1 / 2 * ‖u‖ ^ 2) '' {u | inner ℝ d u = q})
+
+theorem leastE_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {d : H} (hd : d ≠ 0) (q : ℝ) : leastE d q = 1 / (2 * ‖d‖ ^ 2) * q ^ 2 := (least_storage hd q).csInf_eq
+
 /-- **The storage of the cell of the world `𝒲`**: at each of its eight sites the record is stored on a scalar port, with the least energy. -/
 structure CellStorage (𝒲 : World) where
   H : Type
@@ -204,14 +233,14 @@ structure CellStorage (𝒲 : World) where
   [ip : InnerProductSpace ℝ H]
   d : (Fin 3 → Bool) → H
   ne : ∀ c, d c ≠ 0
-  /-- no recorded datum distinguishes the sites by the coefficient of their storage -/
-  sites : (factorWorld 𝒲.B fun c => 1 / (2 * ‖d c‖ ^ 2)).Part 𝒲
+  /-- no recorded datum distinguishes the sites by the energy that stores a unit datum -/
+  sites : (factorWorld 𝒲.B fun c => leastE (d c) 1).Part 𝒲
 
 attribute [local instance] CellStorage.ng CellStorage.ip
 
 /-- the stored energy of a homogeneous field with the retained trace `τ₀` and the fast components `μ Y_σ`; the characters are normalized, `w_σ(c)/√8` -/
 noncomputable def CellStorage.energy {𝒲 : World} (S : CellStorage 𝒲) (τ₀ : ℝ) (Y : Fast → Matrix (Fin 3) (Fin 3) ℝ) (μ : ℝ) : ℝ :=
-  ∑ c, 1 / (2 * ‖S.d c‖ ^ 2) * recordQ ((1 / √8) • (τ₀ • traceB + μ • ∑ σ : Fast, walsh σ.1 c • Y σ)) ^ 2
+  ∑ c, leastE (S.d c) (recordQ ((1 / √8) • (τ₀ • traceB + μ • ∑ σ : Fast, walsh σ.1 c • Y σ)))
 
 theorem walsh_parseval (f : Fast → ℝ) : ∑ c, (∑ σ : Fast, walsh σ.1 c * f σ) ^ 2 = 8 * ∑ σ, f σ ^ 2 := by
   have h1 : ∀ c, (∑ σ : Fast, walsh σ.1 c * f σ) ^ 2 = ∑ σ : Fast, ∑ τ : Fast, f σ * f τ * (walsh σ.1 c * walsh τ.1 c) := fun c => by
@@ -246,17 +275,19 @@ theorem comp_sum (o : Option (Fin 5)) (f : Fast → ℝ) (Y : Fast → Matrix (F
   · fin_cases a <;> simp only [comp, e, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, Finset.sum_div] <;>
       exact Finset.sum_congr rfl fun _ _ => by ring
 
-/-- the coefficient of the vertex with two retained legs (at `τ₀ = 1`) and two fast legs of one component -/
-noncomputable def vertex (c₄ : ℝ) : Option (Fin 5) → ℝ
+/-- the values of the vertices, found in `vertex_eq` -/
+noncomputable def vertexVal (c₄ : ℝ) : Option (Fin 5) → ℝ
   | none => c₄ * (54 / 8)
   | some _ => c₄ * (6 / 8)
 
-theorem CellStorage.coeff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (c : Fin 3 → Bool) : 1 / (2 * ‖S.d c‖ ^ 2) = 1 / (2 * ‖S.d fun _ => false‖ ^ 2) :=
-  one_factor (S.sites.single h𝒲) _ _
+theorem CellStorage.coeff {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (c : Fin 3 → Bool) : 1 / (2 * ‖S.d c‖ ^ 2) = 1 / (2 * ‖S.d fun _ => false‖ ^ 2) := by
+  have h : leastE (S.d c) 1 = leastE (S.d fun _ => false) 1 := one_factor (S.sites.single h𝒲) _ _
+  rw [leastE_eq (S.ne _), leastE_eq (S.ne _)] at h
+  simpa using h
 
 /-- **The vertices of the stored quartic**: the part with two retained and two fast legs is `c₄ τ₀² Σ_σ (54 y_σ² + 6 |S_σ|²)/8`. The numbers `54 = 6·9` and `6` are those of the ray `(9, 6, 1)` of `(3τ² + |S|²)²`. -/
 theorem stored_quartic {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (τ₀ : ℝ) (Y : Fast → Matrix (Fin 3) (Fin 3) ℝ) (hY : ∀ σ, (Y σ)ᵀ = Y σ) : ∃ a b d e : ℝ, ∀ μ : ℝ,
-    S.energy τ₀ Y μ = a + b * μ + τ₀ ^ 2 * (∑ σ, ∑ o, vertex (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o * comp o (Y σ) ^ 2) * μ ^ 2 + d * μ ^ 3 + e * μ ^ 4 := by
+    S.energy τ₀ Y μ = a + b * μ + τ₀ ^ 2 * (∑ σ, ∑ o, vertexVal (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o * comp o (Y σ) ^ 2) * μ ^ 2 + d * μ ^ 3 + e * μ ^ 4 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have h8 : √8 ^ 2 = 8 := Real.sq_sqrt (by norm_num)
   have h30 : √3 ≠ 0 := by positivity
@@ -295,8 +326,8 @@ theorem stored_quartic {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellSt
     exact Finset.sum_congr rfl fun a _ => hsum _
   have hTT : ∑ c, T c ^ 2 = 8 * ∑ σ, comp none (Y σ) ^ 2 := hsum none
   refine ⟨∑ _c : Fin 3 → Bool, c₄ / 64 * (9 * τ₀ ^ 4), ∑ c, c₄ / 64 * (36 * τ₀ ^ 3 * T c), ∑ c, c₄ / 64 * (12 * τ₀ * T c * (3 * T c ^ 2 + A c)), ∑ c, c₄ / 64 * (3 * T c ^ 2 + A c) ^ 2, fun μ => ?_⟩
-  have hV : τ₀ ^ 2 * (∑ σ, ∑ o, vertex c₄ o * comp o (Y σ) ^ 2) = ∑ c, c₄ / 64 * (54 * τ₀ ^ 2 * T c ^ 2 + 6 * τ₀ ^ 2 * A c) := by
-    have e1 : ∑ σ, ∑ o, vertex c₄ o * comp o (Y σ) ^ 2 = c₄ * (54 / 8) * ∑ σ, comp none (Y σ) ^ 2 + c₄ * (6 / 8) * ∑ σ, ∑ a : Fin 5, comp (some a) (Y σ) ^ 2 := by
+  have hV : τ₀ ^ 2 * (∑ σ, ∑ o, vertexVal c₄ o * comp o (Y σ) ^ 2) = ∑ c, c₄ / 64 * (54 * τ₀ ^ 2 * T c ^ 2 + 6 * τ₀ ^ 2 * A c) := by
+    have e1 : ∑ σ, ∑ o, vertexVal c₄ o * comp o (Y σ) ^ 2 = c₄ * (54 / 8) * ∑ σ, comp none (Y σ) ^ 2 + c₄ * (6 / 8) * ∑ σ, ∑ a : Fin 5, comp (some a) (Y σ) ^ 2 := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [Fintype.sum_option, Finset.mul_sum]; rfl
@@ -307,19 +338,68 @@ theorem stored_quartic {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellSt
   unfold CellStorage.energy
   rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun c _ => ?_
-  rw [S.coeff h𝒲 c, ← hc₄, show recordQ _ = _ from hrec c μ]
+  rw [leastE_eq (S.ne c), S.coeff h𝒲 c, ← hc₄, show recordQ _ = _ from hrec c μ]
   have h34 : √3 ^ 4 = 9 := by rw [show √3 ^ 4 = (√3 ^ 2) ^ 2 by ring, h3]; norm_num
   have : ((√3 * τ₀ + μ * (√3 * T c)) ^ 2 + μ ^ 2 * A c) = 3 * (τ₀ + μ * T c) ^ 2 + μ ^ 2 * A c := by linear_combination ((τ₀ + μ * T c) ^ 2) * h3
   rw [this]; ring
 
+/-- the unit fields of the trace and of the five shear components -/
+noncomputable def unitField : Option (Fin 5) → Matrix (Fin 3) (Fin 3) ℝ
+  | none => traceB
+  | some a => ![(1 / √2) • !![1, 0, 0; 0, -1, 0; 0, 0, 0], (1 / √6) • !![1, 0, 0; 0, 1, 0; 0, 0, -2], (1 / √2) • !![0, 1, 0; 1, 0, 0; 0, 0, 0], (1 / √2) • !![0, 0, 1; 0, 0, 0; 1, 0, 0],
+      (1 / √2) • !![0, 0, 0; 0, 0, 1; 0, 1, 0]] a
+
+theorem unitField_symm (o : Option (Fin 5)) : (unitField o)ᵀ = unitField o := by
+  rcases o with _ | a
+  · simp [unitField, traceB]
+  · fin_cases a <;> (ext i j; fin_cases i <;> fin_cases j <;> simp [unitField])
+
+theorem comp_unitField (o o' : Option (Fin 5)) : comp o (unitField o') = if o = o' then 1 else 0 := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have n2 : √2 ≠ 0 := by positivity
+  have n3 : √3 ≠ 0 := by positivity
+  have n6 : √6 ≠ 0 := by positivity
+  rcases o with _ | a <;> rcases o' with _ | b
+  · simp only [comp, unitField, traceB, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul, ite_true]; push_cast; field_simp; linarith
+  · fin_cases b <;> simp [comp, unitField, trace, Fin.sum_univ_three] <;> ring
+  · fin_cases a <;> simp [comp, unitField, traceB] <;> ring
+  · fin_cases a <;> fin_cases b <;> simp [comp, unitField] <;> first | done | (field_simp; nlinarith)
+
+/-- **The vertex** with two retained legs (at `τ₀ = 1`) and two fast legs of the component `o` of the character `σ`: the coefficient of the second order of the stored energy along the unit field. -/
+noncomputable def CellStorage.vertex {𝒲 : World} (S : CellStorage 𝒲) (σ : Fast) (o : Option (Fin 5)) : ℝ := 1 / 2 * deriv (deriv (S.energy 1 (Pi.single σ (unitField o)))) 0
+
+theorem vertex_eq {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (σ : Fast) (o : Option (Fin 5)) : S.vertex σ o = vertexVal (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o := by
+  obtain ⟨a, b, d, e, h⟩ := stored_quartic h𝒲 S 1 (Pi.single σ (unitField o)) fun τ => by
+    by_cases hτ : τ = σ
+    · subst hτ; rw [Pi.single_eq_same]; exact unitField_symm o
+    · rw [Pi.single_eq_of_ne hτ, transpose_zero]
+  have hV : ∑ τ, ∑ o', vertexVal (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o' * comp o' ((Pi.single σ (unitField o) : Fast → Matrix (Fin 3) (Fin 3) ℝ) τ) ^ 2 = vertexVal (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o := by
+    have h0 : ∀ o', comp o' (0 : Matrix (Fin 3) (Fin 3) ℝ) = 0 := fun o' => by rcases o' with _ | a <;> [simp [comp]; (fin_cases a <;> simp [comp])]
+    rw [Finset.sum_eq_single σ (fun τ _ hτ => by rw [Pi.single_eq_of_ne hτ]; simp [h0]) (fun h => absurd (Finset.mem_univ _) h), Pi.single_eq_same]
+    simp [comp_unitField]
+  rw [hV] at h
+  set V := vertexVal (1 / (2 * ‖S.d fun _ => false‖ ^ 2)) o
+  have e1 : S.energy 1 (Pi.single σ (unitField o)) = fun μ => a + b * μ + 1 ^ 2 * V * μ ^ 2 + d * μ ^ 3 + e * μ ^ 4 := funext h
+  have d1 : ∀ μ : ℝ, HasDerivAt (fun μ : ℝ => a + b * μ + 1 ^ 2 * V * μ ^ 2 + d * μ ^ 3 + e * μ ^ 4) (b + 2 * V * μ + 3 * d * μ ^ 2 + 4 * e * μ ^ 3) μ := fun μ => by
+    refine (((((hasDerivAt_id μ).const_mul b).const_add a).add ((hasDerivAt_pow 2 μ).const_mul (1 ^ 2 * V))).add ((hasDerivAt_pow 3 μ).const_mul d)).add ((hasDerivAt_pow 4 μ).const_mul e) |>.congr_deriv ?_
+    simp; ring
+  have d2 : HasDerivAt (fun μ : ℝ => b + 2 * V * μ + 3 * d * μ ^ 2 + 4 * e * μ ^ 3) (2 * V) 0 := by
+    refine (((((hasDerivAt_id (0 : ℝ)).const_mul (2 * V)).const_add b).add ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (3 * d))).add ((hasDerivAt_pow 3 (0 : ℝ)).const_mul (4 * e))).congr_deriv ?_
+    simp
+  unfold CellStorage.vertex
+  rw [e1, show deriv (fun μ : ℝ => a + b * μ + 1 ^ 2 * V * μ ^ 2 + d * μ ^ 3 + e * μ ^ 4) = fun μ => b + 2 * V * μ + 3 * d * μ ^ 2 + 4 * e * μ ^ 3 from funext fun μ => (d1 μ).deriv, d2.deriv]
+  ring
+
 /-! ### the fast image and the return -/
 
 /-- the squared weight that the normalization of the trace source removes: the pair states of one unit of the source `s₀ = tr E₀`, `s₀² = (tr b)² τ₀²`, at zero load -/
-noncomputable def sourceNorm (c₄ : ℝ) : ℝ := ∑ σ : Fast, (vertex c₄ none / trace traceB ^ 2) ^ 2 * pairWeight (freq σ.1) 0
+noncomputable def sourceNorm {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) : ℝ := ∑ σ : Fast, (S.vertex σ none / trace traceB ^ 2) ^ 2 * pairWeight (I.freq σ.1) 0
 
 /-- **The normalized fast image** of the unit retained trace at the load `ε`: one component for each eliminated character and each trace or shear component (`none` is the retained line itself) -/
-noncomputable def fastImage (c₄ ε : ℝ) : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) :=
-  WithLp.toLp 2 fun o => o.elim 0 fun p => vertex c₄ p.2 * √(pairWeight (freq p.1.1) ε) / √(sourceNorm c₄)
+noncomputable def fastImage {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) (ε : ℝ) : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) :=
+  WithLp.toLp 2 fun o => o.elim 0 fun p => S.vertex p.1 p.2 * √(pairWeight (I.freq p.1.1) ε) / √(sourceNorm I S)
 
 /-- the retained line -/
 noncomputable def retained : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) := EuclideanSpace.single none 1
@@ -331,7 +411,7 @@ theorem trace_traceB : trace traceB ^ 2 = 3 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   simp only [traceB, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul, mul_pow, div_pow, h3]; norm_num
 
-theorem sum_fast (ε : ℝ) : ∑ σ : Fast, pairWeight (freq σ.1) ε = 1 / 2 * ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0), 1 / ((wt σ : ℝ) * (2 * √(wt σ) - ε)) := by
+theorem sum_fast (ε : ℝ) : ∑ σ : Fast, pairWeight (√(wt σ.1)) ε = 1 / 2 * ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0), 1 / ((wt σ : ℝ) * (2 * √(wt σ) - ε)) := by
   rw [Finset.mul_sum, ← Finset.sum_subtype_eq_sum_filter]
   refine Finset.sum_bij (fun σ _ => ⟨σ.1, σ.2⟩) ?_ ?_ ?_ ?_
   · intro σ _; simp
@@ -339,43 +419,68 @@ theorem sum_fast (ε : ℝ) : ∑ σ : Fast, pairWeight (freq σ.1) ε = 1 / 2 *
   · intro σ _; exact ⟨⟨σ.1, σ.2⟩, Finset.mem_univ _, rfl⟩
   · intro σ _
     rw [pairWeight_eq (by have := freq_pos σ; linarith)]
-    simp only [freq, Real.sq_sqrt (Nat.cast_nonneg _)]
+    simp only [Real.sq_sqrt (Nat.cast_nonneg _)]
 
 /-- **The square norm of the fast image** is `(86/9) R(ε)`, for every load below the pair threshold. -/
-theorem fast_gram {c₄ ε : ℝ} (hc : 0 < c₄) (hε : ε < 2) : inner ℝ (fastImage c₄ ε) (fastImage c₄ ε) = 86 / 9 * bubbleR ε := by
-  have hP : ∀ σ : Fast, ∀ e < 2, 0 < pairWeight (freq σ.1) e := fun σ e he => by
+theorem fast_gram {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) {ε : ℝ} (hε : ε < 2) : inner ℝ (fastImage I S ε) (fastImage I S ε) = 86 / 9 * bubbleR ε := by
+  set c₄ := 1 / (2 * ‖S.d fun _ => false‖ ^ 2) with hc₄
+  have hc : 0 < c₄ := by have := norm_pos_iff.2 (S.ne fun _ => false); positivity
+  have hv : ∀ σ o, S.vertex σ o = vertexVal c₄ o := fun σ o => vertex_eq h𝒲 S σ o
+  have hfr : ∀ σ, I.freq σ = √(wt σ) := freq_eq h𝒲 I
+  have hP : ∀ σ : Fast, ∀ e < 2, 0 < pairWeight (√(wt σ.1)) e := fun σ e he => by
     have h1 := freq_pos σ
     rw [pairWeight_eq (by linarith)]
-    have : 0 < 2 * freq σ.1 - e := by linarith
+    have : 0 < 2 * √(wt σ.1 : ℝ) - e := by linarith
     positivity
   have hne : (Finset.univ : Finset Fast).Nonempty := ⟨⟨fun _ => true, by decide⟩, Finset.mem_univ _⟩
-  have hB0 : 0 < ∑ σ : Fast, pairWeight (freq σ.1) 0 := Finset.sum_pos (fun σ _ => hP σ 0 (by norm_num)) hne
-  have hN : sourceNorm c₄ = (c₄ * (18 / 8)) ^ 2 * ∑ σ : Fast, pairWeight (freq σ.1) 0 := by
-    unfold sourceNorm; rw [trace_traceB, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by simp only [vertex]; ring
-  have hN0 : 0 < sourceNorm c₄ := by rw [hN]; positivity
-  have h1 : inner ℝ (fastImage c₄ ε) (fastImage c₄ ε) = ∑ σ : Fast, ∑ o, vertex c₄ o ^ 2 * pairWeight (freq σ.1) ε / sourceNorm c₄ := by
+  have hB0 : 0 < ∑ σ : Fast, pairWeight (√(wt σ.1)) 0 := Finset.sum_pos (fun σ _ => hP σ 0 (by norm_num)) hne
+  have hN : sourceNorm I S = (c₄ * (18 / 8)) ^ 2 * ∑ σ : Fast, pairWeight (√(wt σ.1)) 0 := by
+    unfold sourceNorm; rw [trace_traceB, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by rw [hv, hfr]; simp only [vertexVal]; ring
+  have hN0 : 0 < sourceNorm I S := by rw [hN]; positivity
+  have h1 : inner ℝ (fastImage I S ε) (fastImage I S ε) = ∑ σ : Fast, ∑ o, vertexVal c₄ o ^ 2 * pairWeight (√(wt σ.1)) ε / sourceNorm I S := by
     rw [PiLp.inner_apply, Fintype.sum_option, Fintype.sum_prod_type]
     simp only [fastImage, Option.elim_none, Option.elim_some, inner_zero_left, zero_add]
     refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun o _ => ?_
-    rw [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs, div_pow, mul_pow, Real.sq_sqrt (hP σ ε hε).le, Real.sq_sqrt hN0.le]
-  have h2 : ∑ σ : Fast, ∑ o, vertex c₄ o ^ 2 * pairWeight (freq σ.1) ε / sourceNorm c₄ = c₄ ^ 2 * (54 ^ 2 + 5 * 6 ^ 2) / 64 / sourceNorm c₄ * ∑ σ : Fast, pairWeight (freq σ.1) ε := by
+    rw [hv, hfr, real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs, div_pow, mul_pow, Real.sq_sqrt (hP σ ε hε).le, Real.sq_sqrt hN0.le]
+  have h2 : ∑ σ : Fast, ∑ o, vertexVal c₄ o ^ 2 * pairWeight (√(wt σ.1)) ε / sourceNorm I S = c₄ ^ 2 * (54 ^ 2 + 5 * 6 ^ 2) / 64 / sourceNorm I S * ∑ σ : Fast, pairWeight (√(wt σ.1)) ε := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Fintype.sum_option]; simp only [vertex, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
+    rw [Fintype.sum_option]; simp only [vertexVal, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
   rw [h1, h2, hN]
   have h3 := bubble_ratio ε
-  have h4 : (∑ σ : Fast, pairWeight (freq σ.1) ε) / (∑ σ : Fast, pairWeight (freq σ.1) 0) = bubbleR ε := by
+  have h4 : (∑ σ : Fast, pairWeight (√(wt σ.1)) ε) / (∑ σ : Fast, pairWeight (√(wt σ.1)) 0) = bubbleR ε := by
     rw [sum_fast, sum_fast, mul_div_mul_left _ _ (by norm_num)]; exact h3
   rw [← h4]
   field_simp
   ring
 
-/-- **The first return of the phase line**: the retained element of the Cayley transform `(1 − zΣ)(1 + zΣ)⁻¹` of `Σ = |v⟩⟨v|`, `v = b + w`. -/
-noncomputable def cayley (z : ℝ) (v x : EuclideanSpace ℝ (Option (Fast × Option (Fin 5)))) : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) :=
-  x - (2 * z / (1 + z * inner ℝ v v) * inner ℝ v x) • v
+/-- the space of the retained line and the fast components -/
+abbrev RetSp := EuclideanSpace ℝ (Option (Fast × Option (Fin 5)))
 
-/-- it is the Cayley transform -/
-theorem cayley_spec {z : ℝ} (hz : 0 ≤ z) (v x) : cayley z v (x + (z * inner ℝ v x) • v) = x - (z * inner ℝ v x) • v := (QEG.Gravity.Cayley.cayley_transfer v x z hz).1
+/-- the enlarged rank-one generator `Σ = |v⟩⟨v|` -/
+noncomputable def rankOne (v : RetSp) : Module.End ℝ RetSp := (LinearMap.toSpanSingleton ℝ RetSp v) ∘ₗ (innerₛₗ ℝ v)
+
+/-- **The Cayley transform** `(1 − zΣ)(1 + zΣ)⁻¹` of the generator -/
+noncomputable def cayley (z : ℝ) (v : RetSp) : Module.End ℝ RetSp := (1 - z • rankOne v) * Ring.inverse (1 + z • rankOne v)
+
+theorem cayley_eq {z : ℝ} (hz : 0 ≤ z) (v x : RetSp) : cayley z v x = x - (2 * z / (1 + z * inner ℝ v v) * inner ℝ v x) • v := by
+  have e : ∀ x, rankOne v x = (inner ℝ v x : ℝ) • v := fun x => rfl
+  let K : Module.End ℝ RetSp := 1 - (2 * z / (1 + z * inner ℝ v v)) • rankOne v
+  have h1 : K * (1 + z • rankOne v) = 1 - z • rankOne v := by
+    refine LinearMap.ext fun x => ?_
+    have h := (QEG.Gravity.Cayley.cayley_transfer v x z hz).1
+    show (x + z • rankOne v x) - (2 * z / (1 + z * inner ℝ v v)) • rankOne v (x + z • rankOne v x) = x - z • rankOne v x
+    simp only [e, smul_smul]
+    exact h
+  have hinj : Function.Injective (1 + z • rankOne v : Module.End ℝ RetSp) := (injective_iff_map_eq_zero _).2 fun x hx => by
+    refine (QEG.Gravity.Cayley.cayley_transfer v x z hz).2 ?_
+    have hx' : x + z • rankOne v x = 0 := hx
+    rwa [e, smul_smul] at hx'
+  have hu : IsUnit (1 + z • rankOne v : Module.End ℝ RetSp) := (Module.End.isUnit_iff _).2 ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩
+  have h2 : cayley z v = K := by unfold cayley; rw [← h1, mul_assoc, Ring.mul_inverse_cancel _ hu, mul_one]
+  rw [h2]
+  show x - (2 * z / (1 + z * inner ℝ v v)) • rankOne v x = _
+  rw [e, smul_smul]
 
 /-- **The phase carrier of the world `𝒲`**: the data of the passes, of the loop and of the cell, with their readings (Paper III, Sections 6–8). -/
 structure PhaseCarrier (𝒲 : World) where
@@ -415,9 +520,9 @@ variable {𝒲 : World} (P : PhaseCarrier 𝒲)
 /-- the one-pass amplitude: gluing, propagation, storage -/
 noncomputable def z : ℝ := P.det (P.cell.Γ (PaperIII.Phase.proj P.ξ) P.inj) * P.Φ 1 * (P.store.enclosed P.R / (4 * π * P.κ))
 /-- the load of the loop over the history interval -/
-noncomputable def load : ℝ := P.history.P (trace (P.loop.K * ((π / 2 / sin (π / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival P.z)
+noncomputable def load : ℝ := P.history.P (trace (P.loop.K * (P.loop.quarter.response • (1 : Matrix (Fin 2) (Fin 2) ℝ))) • survival P.z)
 /-- the enlarged generator, `v = b + w` -/
-noncomputable def gen : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) := retained + fastImage (1 / (2 * ‖P.sites.d fun _ => false‖ ^ 2)) P.load
+noncomputable def gen : EuclideanSpace ℝ (Option (Fast × Option (Fin 5))) := retained + fastImage P.incidence P.sites P.load
 /-- the first return of the retained line -/
 noncomputable def first : ℝ := inner ℝ retained (cayley P.z P.gen retained)
 /-- the amplitude of the phase line after all its passes -/
@@ -467,14 +572,13 @@ theorem z_bounds (h𝒲 : 𝒲.SingleSubstrate) : 0 < P.z ∧ P.z ≤ 0.0074 ∧
 theorem phase_return (h𝒲 : 𝒲.SingleSubstrate) :
     1 / P.returned = 1 / P.z - 1 + 2 * P.z / (1 + P.z * (1 + 86 / 9 * bubbleR (4 * π ^ 2 * (1 - exp (-P.z))))) := by
   obtain ⟨hz0, hz2, hl⟩ := P.z_bounds h𝒲
-  have hc : 0 < 1 / (2 * ‖P.sites.d fun _ => false‖ ^ 2) := by have := norm_pos_iff.2 (P.sites.ne fun _ => false); positivity
-  have hg := fast_gram hc (show P.load < 2 by linarith)
+  have hg := fast_gram h𝒲 P.incidence P.sites (show P.load < 2 by linarith)
   rw [← P.load_eq h𝒲, ← hg]
-  set w := fastImage (1 / (2 * ‖P.sites.d fun _ => false‖ ^ 2)) P.load with hw
+  set w := fastImage P.incidence P.sites P.load with hw
   have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
   have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
   obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
-  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by rw [← h2]; exact h1
+  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
   have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
   have hd : 0 < 1 + (1 + inner ℝ w w) * P.z := by positivity
   have hf1 : P.first ≤ 1 := by
@@ -499,6 +603,76 @@ theorem return_window (h𝒲 : 𝒲.SingleSubstrate) : 137.035998 ≤ 1 / P.retu
   refine ⟨h.1, h.2.1, ?_⟩
   have h1 : 0 < 1 / P.returned := by linarith [h.1]
   exact one_div_pos.1 h1
+
+/-- the inverse of the return is the undressed entry `z⁻¹` minus the first return -/
+theorem returned_inv (h𝒲 : 𝒲.SingleSubstrate) : 1 / P.returned = 1 / P.z - P.first := by
+  obtain ⟨hz0, -, hl⟩ := P.z_bounds h𝒲
+  have hg := fast_gram h𝒲 P.incidence P.sites (show P.load < 2 by linarith)
+  have hR := P.phase_return h𝒲
+  rw [← P.load_eq h𝒲, ← hg] at hR
+  set w := fastImage P.incidence P.sites P.load with hw
+  have hbb : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
+  have hbw : inner ℝ retained w = (0 : ℝ) := by simp [retained, hw, fastImage, EuclideanSpace.inner_single_left]
+  obtain ⟨h1, h2⟩ := QEG.Gravity.Cayley.cayley_readout retained w P.z hbb hbw
+  have hf : P.first = 1 - 2 * P.z / (1 + (1 + inner ℝ w w) * P.z) := by unfold first; rw [cayley_eq hz0.le, ← h2]; exact h1
+  rw [hR, hf, mul_comm P.z]; ring
+
+/-- **The dressed quadratic block of the phase line** in the chart of the return: the retained coordinate `a` and the fast coordinate `q`, coupled by the fast image `w`. Without the return its entry is `z⁻¹ a²`. -/
+noncomputable def block (a : ℝ) (q : RetSp) : ℝ :=
+  (1 / P.z - 1) * a ^ 2 + 2 * P.z * ((a - √P.z * inner ℝ (fastImage P.incidence P.sites P.load) q) ^ 2 / (1 + P.z) + inner ℝ q q)
+
+/-- **Schur reduction**: the least value of the block at the retained coordinate `a` is `a²/α_ret`. -/
+theorem block_least (h𝒲 : 𝒲.SingleSubstrate) (a : ℝ) : IsLeast (Set.range (P.block a)) (1 / P.returned * a ^ 2) := by
+  obtain ⟨hz0, -, hl⟩ := P.z_bounds h𝒲
+  have hg := fast_gram h𝒲 P.incidence P.sites (show P.load < 2 by linarith)
+  have hR := P.phase_return h𝒲
+  rw [← P.load_eq h𝒲, ← hg] at hR
+  set w := fastImage P.incidence P.sites P.load with hw
+  set Z := P.z
+  have hw0 : 0 ≤ inner ℝ w w := real_inner_self_nonneg
+  have hs : √Z ^ 2 = Z := Real.sq_sqrt hz0.le
+  have hd : 0 < 1 + Z * (1 + inner ℝ w w) := by positivity
+  have hd1 : 0 < 1 + Z := by positivity
+  rw [hR]
+  constructor
+  · refine ⟨(a * √Z / (1 + Z * (1 + inner ℝ w w))) • w, ?_⟩
+    show (1 / Z - 1) * a ^ 2 + 2 * Z * ((a - √Z * inner ℝ w ((a * √Z / (1 + Z * (1 + inner ℝ w w))) • w)) ^ 2 / (1 + Z) + inner ℝ ((a * √Z / (1 + Z * (1 + inner ℝ w w))) • w) ((a * √Z / (1 + Z * (1 + inner ℝ w w))) • w)) = _
+    simp only [inner_smul_left, inner_smul_right, RCLike.conj_to_real]
+    generalize (inner ℝ w w : ℝ) = n at *
+    have e1 : a - √Z * (a * √Z / (1 + Z * (1 + n)) * n) = a * (1 + Z) / (1 + Z * (1 + n)) := by
+      field_simp; linear_combination (-(a * n)) * hs
+    have e2 : a * √Z / (1 + Z * (1 + n)) * (a * √Z / (1 + Z * (1 + n)) * n) = a ^ 2 * Z * n / (1 + Z * (1 + n)) ^ 2 := by
+      field_simp; linear_combination (a ^ 2 * n) * hs
+    rw [e1, e2]
+    field_simp; ring
+  · rintro _ ⟨q, rfl⟩
+    show _ ≤ (1 / Z - 1) * a ^ 2 + 2 * Z * ((a - √Z * inner ℝ w q) ^ 2 / (1 + Z) + inner ℝ q q)
+    have hcs : (inner ℝ w q : ℝ) ^ 2 ≤ inner ℝ w w * inner ℝ q q := by rw [sq]; exact real_inner_mul_inner_self_le w q
+    have hq0 : 0 ≤ inner ℝ q q := real_inner_self_nonneg
+    generalize (inner ℝ w q : ℝ) = m at *
+    generalize (inner ℝ w w : ℝ) = n at *
+    generalize (inner ℝ q q : ℝ) = p at *
+    have key : a ^ 2 / (1 + Z * (1 + n)) ≤ (a - √Z * m) ^ 2 / (1 + Z) + p := by
+      rw [div_add' _ _ _ hd1.ne', div_le_div_iff₀ hd hd1]
+      have h1 : (√Z * m) ^ 2 ≤ Z * (n * p) := by rw [mul_pow, hs]; exact mul_le_mul_of_nonneg_left hcs hz0.le
+      set t := √Z * m
+      rcases hw0.lt_or_eq with hn | hn
+      · have h2 : 0 ≤ (Z * n * (a - t) - (1 + Z) * t) ^ 2 := sq_nonneg _
+        have h3 : 0 ≤ Z * n := by positivity
+        have h4 : t ^ 2 * (1 + Z) * (1 + Z * (1 + n)) ≤ Z * (n * p) * (1 + Z) * (1 + Z * (1 + n)) := by gcongr
+        have h5 : 0 ≤ (Z * n) * (((a - t) ^ 2 + p * (1 + Z)) * (1 + Z * (1 + n)) - a ^ 2 * (1 + Z)) := by nlinarith
+        have h6 : 0 < Z * n := by positivity
+        have := nonneg_of_mul_nonneg_right h5 h6
+        linarith
+      · rw [← hn] at h1 ⊢
+        have h0 : t = 0 := by nlinarith [sq_nonneg t]
+        rw [h0]; nlinarith [mul_nonneg hq0 (mul_nonneg hd1.le hd1.le)]
+    have : 1 / Z - 1 + 2 * Z / (1 + Z * (1 + n)) = (1 / Z - 1) + 2 * Z * (1 / (1 + Z * (1 + n))) := by ring
+    rw [this, add_mul]
+    have h7 : 2 * Z * (1 / (1 + Z * (1 + n))) * a ^ 2 = 2 * Z * (a ^ 2 / (1 + Z * (1 + n))) := by ring
+    rw [h7]
+    have := mul_le_mul_of_nonneg_left key (by positivity : 0 ≤ 2 * Z)
+    linarith
 
 end PhaseCarrier
 

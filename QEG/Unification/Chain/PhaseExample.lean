@@ -38,7 +38,7 @@ noncomputable def phaseRead (B : Type) : PhaseKey → World
   | .share => factorWorld B fun _ : Bool => (1 / 2 : ℝ)
   | .loop g => factorWorld B fun o : Option {v : Fin 2 → ℝ // v ⬝ᵥ v = 1} => o.elim g fun v => v.1 ⬝ᵥ (g • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ v.1
   | .incidence => factorWorld B fun _ : Fin 3 => (1 : ℝ)
-  | .sites => factorWorld B fun c => 1 / (2 * ‖siteD c‖ ^ 2)
+  | .sites => factorWorld B fun c => leastE (siteD c) 1
   | .directions => factorWorld B fun _ : Metric.sphere (0 : E3) 1 => (1 : ℝ)
   | .line α => factorWorld B fun b : Bool => if b then α else α
 
@@ -133,6 +133,19 @@ noncomputable def sitesEx : CellStorage 𝒲 where
   ne _ := one_ne_zero
   sites := P .sites
 
+/-- the quarter turn of the sine -/
+noncomputable def quarterEx : QuarterTurn where
+  y := Real.sin
+  v := Real.cos
+  vel := Real.hasDerivAt_sin
+  acc := Real.hasDerivAt_cos
+  start := Real.sin_zero
+  moves := by simp
+  x := Real.pi / 2
+  x_pos := by have := Real.pi_pos; positivity
+  turn := Real.cos_pi_div_two
+  first t h1 h2 := (Real.cos_pos_of_mem_Ioo ⟨by linarith, h2⟩).ne'
+
 /-- **A phase carrier** in every world that satisfies the postulate and has the readings of the example. -/
 noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 where
   cell := ⟨gluingMap, P .cell, P .unmarked⟩
@@ -160,7 +173,7 @@ noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 whe
     field_simp
   unitPos := by rw [storeEx_enclosed]; have := Real.pi_pos; positivity
   history := historyEx P
-  loop := ⟨_, P (.loop _)⟩
+  loop := ⟨_, P (.loop _), quarterEx⟩
   incidence := ⟨fun _ => 1, fun _ => one_pos, P .incidence⟩
   sites := sitesEx P
 

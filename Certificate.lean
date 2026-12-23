@@ -4213,6 +4213,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.static_modulus
 #print axioms QEG.Unification.Chain.static_product
 #print axioms QEG.Unification.Chain.alpha_value
+#print axioms QEG.Unification.Chain.em_identification
+#print axioms QEG.Unification.Chain.alpha_quantum
+#print axioms QEG.Unification.Chain.quarter_response
+#print axioms QEG.Unification.Chain.vertex_eq
+#print axioms QEG.Unification.Chain.PhaseCarrier.block_least
 #print axioms QEG.Unification.Chain.returned_eq
 #print axioms QEG.Unification.Chain.one_quantum
 #print axioms QEG.Unification.Chain.one_coupling

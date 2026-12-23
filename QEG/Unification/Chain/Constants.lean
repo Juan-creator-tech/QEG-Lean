@@ -14,6 +14,8 @@ history direction; the scalar curvature of the paper is `−s` times the contrac
 * `stiffness`: `Z = ħ/(4πα)`; `ratio`: the ratio of the two coefficients is `ħ G_N/(α c_l³)`;
 * `alpha_unit`: a change of unit of the response changes `ħ` and the stiffness together, and leaves `α` as it is;
 * `einstein_constants`: the Einstein equations in these constants.
+
+Conventions: `einU` is the Einstein tensor of the contraction `QEG.Connection.scalar`, whose sign is opposite to that of `scalarP`; `stressU` is the source `T^{μν}` with that sign. In `lorentz_force` the tensor `Td` is `−T^μ{}_ν`.
 -/
 
 @[expose] public section
