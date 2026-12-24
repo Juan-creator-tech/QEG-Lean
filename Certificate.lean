@@ -4386,3 +4386,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperI.comparison_dilation
 #print axioms QEG.PaperI.Carrier.phase_descends
 #print axioms QEG.Unification.Chain.curvature_squared_of_carrier
+#print axioms QEG.Unification.Chain.tensor_one_hbar
+#print axioms QEG.Unification.Chain.tensor_evolution
+#print axioms QEG.Unification.Chain.symplectic_identity
+#print axioms QEG.Unification.Chain.qg_length
+#print axioms QEG.Unification.Chain.waveFlow_preserves
+#print axioms QEG.Unification.Chain.heis_labels
+#print axioms QEG.Unification.Chain.modeLabels_deriv
+#print axioms QEG.Unification.Chain.tensor_evolution_fp
+#print axioms QEG.Unification.Chain.waveRot_modeLabels
+#print axioms QEG.Unification.Chain.alphaQEG_eq_returned
