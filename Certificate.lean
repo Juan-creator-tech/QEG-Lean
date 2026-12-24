@@ -4459,3 +4459,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.lattice_order
 #print axioms QEG.Unification.Chain.remainder_bound
 #print axioms QEG.Unification.Chain.marginal_part
+#print axioms QEG.Unification.Chain.H1_sq_pt
+#print axioms QEG.Unification.Chain.H2_sq_pt
+#print axioms QEG.Unification.Chain.V0_sq_pt
+#print axioms QEG.Unification.Chain.remainder_cells
+#print axioms QEG.Unification.Chain.remainder_flow_domain
+#print axioms QEG.Unification.Chain.flow_gap
+#print axioms QEG.Unification.Chain.remainder_bd
+#print axioms QEG.Unification.Chain.cauchy_lipschitz
