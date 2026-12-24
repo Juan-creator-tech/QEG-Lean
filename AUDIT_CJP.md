@@ -17,10 +17,10 @@ cited previous result, now derivable from the G&E chain (`carrier_form`, `joint_
 
 | Row | Statement | Lean | Status | Notes |
 |---|---|---|---|---|
-| 69 | Previous (Paper I): quadratic comparison, Lorentzian `G`, one massless pole, Fierz–Pauli symbol, TT plane | Paper I chain (`AUDIT_PAPER_I.md`) | P | to link from the postulate (Paper I is closed) |
-| 73 | Previous: `𝕂 = κ 𝕂̂`, one modulus inherited by blocks and Schur complements | — | P | to locate in Paper I / G&E (`static_modulus`) |
-| 77 | Previous: Weyl system of the returns, `ħ ≠ 0`, equal characters give equal `ħ` | `internal_return_of_world` (Paper I), `PaperII.hbar_unique` | P | to link |
-| 86 | Previous (Paper II): minimal closure EH + Maxwell, `ζ = c³/(16πG)`, Fierz–Pauli second variation | G&E master (`gravity_electromagnetism`, `newton_coefficient`) | P | G&E closed; to link |
+| 69 | Previous (Paper I): quadratic comparison, Lorentzian `G`, one massless pole, Fierz–Pauli symbol, TT plane | Paper I chain (`AUDIT_PAPER_I.md`: `tensor_pole_master`, `degree_two`, `tensor_pole_provenance`, `tt_block_zero`) | F | Paper I closed (F 92) |
+| 73 | Previous: `𝕂 = κ 𝕂̂`, one modulus inherited by blocks and Schur complements | `pullback_modulus`, `inverse_modulus`, `schur_modulus` (Paper I, row 3414 of `AUDIT_PAPER_I.md`) | F | |
+| 77 | Previous: Weyl system of the returns, `ħ ≠ 0`, equal characters give equal `ħ` | `internal_return_of_world` (Paper I), `PaperII.hbar_unique`, `carrier_quantum` | F | finite families of waves; analytic completion cited from Paper I |
+| 86 | Previous (Paper II): minimal closure EH + Maxwell, `ζ = c³/(16πG)`, Fierz–Pauli second variation | G&E master `gravity_electromagnetism`, `newton_coefficient`; `linearized_einstein_iff` | F | G&E closed (F 39) |
 | 108 | Prop. Divergence of the symplectic current | `symplectic_divergence`, `symplectic_conserved` (`Gravity/SymplecticCurrent`) | F | standard; exact identity for `C²` fields |
 | 122 | Cor. Conservation of the graviton current, surface independence (Stokes) | `cfp_symm`, `fp_symplectic_conserved` (`Gravity/SymplecticCurrent`); `Cfp`, `fp_density`, `linearized_einstein_iff` (`Unification/LinearizedEinstein`); `waveFlow_preserves` (`QGKinematics`) | F | `Cfp` is the Fierz–Pauli action whose field equations are the linearized Einstein equations; Stokes cited; on the carrier waves the free flow preserves the form |
 | 135 | Thm. Carrier–Einstein symplectic identity | `symplectic_identity` (`QGKinematics`), from `carrier_form` and `newton_coeff` | F | on the tensor block the flux is `√\|G\| (k·G⁻¹m) s ζ ⟨T₂x, T₂y⟩`, `ζ = c_l³/(16πG_N)`; it descends modulo `Origins` (zero-charge diffeomorphisms), its only null directions; closure and surface independence: row 122 and CITED (Crnković–Witten, Lee–Wald); finite families of waves (`Waves κ`), the analytic completion cited from Paper I |
