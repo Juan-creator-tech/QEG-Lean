@@ -122,3 +122,16 @@ convexity of the square and parity are proved), `size` (`|r| ≤ 3.1·10⁻⁹�
 `remaindersW_of_sources` (`RemaindersW` with no estimate as premise) and `pole_orbit_from_sources` (the conclusion of
 `pole_orbit_exists_unique_W`, word for word that of `pole_orbit_exists_unique`). Proposed: V-rem F and V-pole
 pointing to `pole_orbit_from_sources`, after the independent review. `Continuation.est` is no longer needed.
+
+## Step 6b (24/12/2026): the reviewer's objections 1–2 closed
+
+* Moments: per-cell moments enter as upper bounds `≤ c_k v^k` (the trace and shear components have different
+  variances; `v` the largest), in `remainder_dressed`, `mass_lip_point` and `FastPointData`.
+* Gaps: `freq_floor_flow` (every fast frequency `≥ √(1+m)` for masses `≥ m ≥ −1/4`), `V0_convex`, `flow_dressed_gap`
+  (dressed gap `≥ √(1+m)` from `FastGapBL.fast_gap`: ground-state representation, FKP, Brascamp–Lieb, cited);
+  `FastPointData.gap`, `free_gap`, `cY_le`, `sY_le` derived; `Δ′`, `hgap`, `hΔm`, `hΔm'` are no longer fields.
+* Hargé: `flowVacuum` (Gaussian vacuum at the masses, a definition), `HargeComparison` (the cited theorem, with its
+  hypotheses), `harge_cells`; `FastPointData.hHarge` derived from `harge`, the FKP density `hFKPQ` and `V0_convex`.
+
+Objection 3 (the text's `2.5·10⁻⁸⁹` vs the derived `1/10`): only `g_n′ ≥ 2` uses it; a one-sentence replacement of
+the complex-mass argument by the real one is proposed to Juan (PROPUESTA in the Paper V folder).

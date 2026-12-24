@@ -178,7 +178,7 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     -- the free gap is the least fast frequency; the dressed gap is at least it (Brascamp–Lieb, cited)
     (hΔm : √(1 + m) ≤ Δ) (hΔm' : √(1 + m) ≤ Δ')
     -- the oscillator form bound: 42 fast modes of frequency at least `√(1 + m)` (cited)
-    (hcY : R.cY = 2 / (1 + m)) (hsY : R.sY = 42 / √(1 + m))
+    (hcY : R.cY ≤ 2 / (1 + m)) (hsY : R.sY ≤ 42 / √(1 + m))
     -- the ground states are positive (Perron–Frobenius, cited)
     (hpos : 0 ≤ ⟪Ω₀, Ω⟫)
     -- the mass derivative of the free vacuum: `Ω₀μ = ρΩ₀`, the log-derivative of the Gaussian (cited)
@@ -186,11 +186,11 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     (hn0 : ⟪Ω₀, Ω₀μ⟫ = 0) (hΩ₀μ : Ω₀μ = R.mul ρ Ω₀)
     (hρ : ∀ y, |ρ y| ≤ QEG.PaperV.FastRealization.Ysq y / (4 * √(1 + m)) + 35 / (8 * (1 + m)))
     {S : Type*} [MeasurableSpace S] (P Q : Measure S) (y : S → Fin 8 → Fin 6 → ℝ)
-    -- the Gaussian cell moments (Isserlis, cited)
+    -- the Gaussian cell moments (Isserlis, cited; upper bounds with the largest component variance `v`)
     (h4 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 2) P) (h6 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 3) P)
     (h8 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 4) P)
-    (hM4 : ∀ c, ∫ s, cellSq (y s c) ^ 2 ∂P = 48 * v ^ 2) (hM6 : ∀ c, ∫ s, cellSq (y s c) ^ 3 ∂P = 480 * v ^ 3)
-    (hM8 : ∀ c, ∫ s, cellSq (y s c) ^ 4 ∂P = 5760 * v ^ 4)
+    (hM4 : ∀ c, ∫ s, cellSq (y s c) ^ 2 ∂P ≤ 48 * v ^ 2) (hM6 : ∀ c, ∫ s, cellSq (y s c) ^ 3 ∂P ≤ 480 * v ^ 3)
+    (hM8 : ∀ c, ∫ s, cellSq (y s c) ^ 4 ∂P ≤ 5760 * v ^ 4)
     -- the realization of the operators as multiplications
     (hAΩ : ‖R.mul (H1 κ γ e) Ω‖ ^ 2 = ∫ s, H1 κ γ e (y s) ^ 2 ∂Q)
     (hBΩ : ‖R.mul (H2 κ γ e) Ω‖ ^ 2 = ∫ s, H2 κ γ e (y s) ^ 2 ∂Q)
@@ -226,7 +226,7 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
       rw [hVΩ₀]
       have := integral_le_cells P (fun s => V0 κ γ (y s) ^ 2) (81 / 2 * γ ^ 2) (by positivity)
         (fun s c => cellSq (y s c) ^ 4) (fun s => V0_sq_pt κ γ h0 h3 (y s)) (fun s => sq_nonneg _) h8
-        (5760 * v ^ 4) (fun c => (hM8 c).le)
+        (5760 * v ^ 4) hM8
       linarith
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num)).1 (hw.trans ?_)
     have k := mul_le_mul_of_nonneg_left hv4 hg2
@@ -289,7 +289,8 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
         _ = 81 * γ ^ 2 * ∫ s, ∑ c, cellSq (y s c) ^ 3 ∂Q := integral_const_mul _ _
         _ ≤ 81 * γ ^ 2 * ∫ s, ∑ c, cellSq (y s c) ^ 3 ∂P := by gcongr
         _ = 81 * γ ^ 2 * ∑ c, ∫ s, cellSq (y s c) ^ 3 ∂P := by rw [integral_finsetSum _ fun c _ => h6 c]
-        _ = 648 * γ ^ 2 * (480 * v ^ 3) := by simp only [hM6]; simp; ring
+        _ ≤ 81 * γ ^ 2 * ∑ _c : Fin 8, 480 * v ^ 3 := by gcongr with c; exact hM6 c
+        _ = 648 * γ ^ 2 * (480 * v ^ 3) := by simp; ring
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num)).1 (hA.trans ?_)
     have k := mul_le_mul_of_nonneg_left hv3 hg2
     nlinarith only [k, hg2]
@@ -298,7 +299,7 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     have hb : ∫ s, H2 κ γ e (y s) ^ 2 ∂P ≤ 729 * γ ^ 2 * (48 * v ^ 2) := by
       have := integral_le_cells P (fun s => H2 κ γ e (y s) ^ 2) (729 / 8 * γ ^ 2) (by positivity)
         (fun s c => cellSq (y s c) ^ 2) (fun s => H2_sq_pt κ γ h0 h3 e he (y s)) (fun s => sq_nonneg _) h4
-        (48 * v ^ 2) (fun c => (hM4 c).le)
+        (48 * v ^ 2) hM4
       linarith
     have k := mul_le_mul_of_nonneg_left hv2 hg2
     have : ‖R.mul (H2 κ γ e) Ω‖ ^ 2 ≤ (81 * γ) ^ 2 := by rw [hBΩ]; nlinarith only [hHB, hb, k, hg2]
@@ -306,7 +307,7 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
   -- the mass operator: `‖NΩ₀‖, ‖NΩ‖ ≤ 12`
   have hNP : ∫ s, Nf (y s) ^ 2 ∂P ≤ 144 := by
     have := integral_le_cells P (fun s => Nf (y s) ^ 2) 2 (by norm_num) (fun s c => cellSq (y s c) ^ 2)
-      (fun s => nf_sq_pt hNdom (y s)) (fun s => sq_nonneg _) h4 (48 * v ^ 2) (fun c => (hM4 c).le)
+      (fun s => nf_sq_pt hNdom (y s)) (fun s => sq_nonneg _) h4 (48 * v ^ 2) hM4
     linarith only [this, hv2]
   have hNQ : ∫ s, Nf (y s) ^ 2 ∂Q ≤ ∫ s, Nf (y s) ^ 2 ∂P := hHarge _ hNconv hNeven hQN hPN
   have hN0 : ‖R.mul Nf Ω₀‖ ≤ 12 := by
@@ -349,7 +350,7 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     have hI := integral_le_two_cells P (fun s => (H2 κ γ e (y s) * ρ (y s)) ^ 2) (γ ^ 2 * 1000) (γ ^ 2 * 6300)
       (by positivity) (by positivity) (fun s c => cellSq (y s c) ^ 4) (fun s c => cellSq (y s c) ^ 2)
       (fun s => by have := B_rho_pt κ γ h0 h3 hγ0 e he hm hρ (y s); linarith) (fun s => sq_nonneg _) h8 h4
-      (5760 * v ^ 4) (48 * v ^ 2) (fun c => (hM8 c).le) (fun c => (hM4 c).le)
+      (5760 * v ^ 4) (48 * v ^ 2) hM8 hM4
     have k4 := mul_le_mul_of_nonneg_left hv4 hg2
     have k2 := mul_le_mul_of_nonneg_left hv2 hg2
     have : ‖R.mul (H2 κ γ e) Ω₀μ‖ ^ 2 ≤ (1500 * γ) ^ 2 := by rw [hΩ₀μ, hBρ]; nlinarith only [hI, k4, k2, hg2]
@@ -359,7 +360,7 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
       (by positivity) (by positivity) (fun s c => cellSq (y s c) ^ 4) (fun s c => cellSq (y s c) ^ 2)
       (fun s => by have := V_rho_pt κ γ h0 h3 hγ0 hm hρ (y s); linarith)
       (fun s => mul_nonneg (QEG.PaperV.FastRealization.V0_nonneg κ γ hγ0 _) (sq_nonneg _)) h8 h4
-      (5760 * v ^ 4) (48 * v ^ 2) (fun c => (hM8 c).le) (fun c => (hM4 c).le)
+      (5760 * v ^ 4) (48 * v ^ 2) hM8 hM4
     have k4 := mul_le_mul_of_nonneg_left hv4 hγ0
     have k2 := mul_le_mul_of_nonneg_left hv2 hγ0
     rw [hΩ₀μ, hVρ]; nlinarith only [hI, k4, k2, hγ0]
@@ -372,9 +373,9 @@ theorem mass_lip_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
   set g := √γ with hgdef
   have hg0 : 0 < g := Real.sqrt_pos.2 hγ
   have hgg : g ^ 2 = γ := Real.sq_sqrt hγ0
-  have hcYb : R.cY ≤ 8 / 3 := by rw [hcY, div_le_iff₀ (by linarith)]; linarith
+  have hcYb : R.cY ≤ 8 / 3 := hcY.trans (by rw [div_le_iff₀ (by linarith)]; linarith)
   have hcY0 : 0 ≤ R.cY := R.hcY
-  have hsYb : R.sY ≤ 49 := by rw [hsY, div_le_iff₀ (by linarith)]; linarith
+  have hsYb : R.sY ≤ 49 := hsY.trans (by rw [div_le_iff₀ (by linarith)]; linarith)
   have hsY0 : 0 ≤ R.sY := R.hsY
   set α := 9 * γ / (2 * √8 * g)
   set β := 2 * g / √8

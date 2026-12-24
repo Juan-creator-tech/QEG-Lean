@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.Chain.QGRemainderMass
 public import QEG.Unification.Chain.QGPoleExistW
+public import QEG.Unification.Chain.QGMoments
 
 /-!
 # The remainders of the cell flow from their sources, with the slope derived (Paper V, route B)
@@ -76,6 +77,82 @@ theorem _root_.QEG.PaperV.GroundPerturbation.Taylor2.toTaylor {E : Type*} [Norme
     have h := T.o20; rw [← sub_eq_zero, ← h]; module
   norm1 := T.n10
 
+/-! ## Frequencies and gaps on the flow domain -/
+
+/-- **The frequency floor on the flow domain**: with both masses at least `m ≥ −1/4`, every fast frequency is at
+least `√(1 + m)`, since every nonzero character has `|σ| ≥ 1`. -/
+theorem freq_floor_flow {m mτ mS : ℝ} (hm : -(1 / 4) ≤ m) (hτ : m ≤ mτ) (hS : m ≤ mS) (j : Fin 42) :
+    √(1 + m) ≤ fastFreq mτ mS j := by
+  have hs := (fast_char_range (fastIndex j).1.succ (Fin.succ_ne_zero _)).1
+  have hM : m ≤ fastM mτ mS j := by unfold fastM; split_ifs <;> assumption
+  unfold fastFreq fastS at *
+  exact Real.sqrt_le_sqrt (by linarith)
+
+/-- **The cell quartic is convex** (`κ ≥ 0`, `γ ≥ 0`): a sum of squares of nonnegative convex quadratics. -/
+theorem V0_convex (κ γ : ℝ) (h0 : 0 ≤ κ) (h3 : κ ≤ 3) (hγ : 0 ≤ γ) : ConvexOn ℝ Set.univ (V0 κ γ) := by
+  have hc : ∀ c : Fin 8, ConvexOn ℝ Set.univ (fun y : Fin 8 → Fin 6 → ℝ => (y c ⬝ᵥ (weightC κ *ᵥ y c)) ^ 2) :=
+    fun c => (weighted_convex κ h0 c).pow (fun y _ => (weightC_diag κ h0 h3 (y c)).1) 2
+  have := (convexOn_finsum Finset.univ _ hc).smul (by positivity : 0 ≤ γ / 4)
+  refine this.congr fun y _ => ?_
+  simp [V0, smul_eq_mul]
+
+/-- **The dressed gap is at least the least fast frequency** (CJP Supplement, Lemma S-dressed (b), on the flow
+domain): ground-state representation (`hdir`), Feynman–Kac–Prékopa for the convex quartic (`hFKP`) and
+Brascamp–Lieb (`hBL`), all cited, with the frequency floor `√(1 + m)`. -/
+theorem flow_dressed_gap {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (H : E →ₗ[ℝ] E) (Ω : E)
+    (Eg : ℝ) {m mτ mS : ℝ} (hm : -(1 / 4) ≤ m) (hτ : m ≤ mτ) (hS : m ≤ mS)
+    {Ωs : Type*} [MeasurableSpace Ωs] (μ : Measure Ωs) (g : E → Ωs → Fin 42 → ℝ)
+    (Hv : Ωs → Matrix (Fin 42) (Fin 42) ℝ) (hHv : ∀ ω v, 0 ≤ v ⬝ᵥ (Hv ω *ᵥ v))
+    (hdir : ∀ χ, ⟪χ, Ω⟫ = 0 → ⟪χ, H χ⟫ - Eg * ‖χ‖ ^ 2 = 1 / 2 * ∫ ω, g χ ω ⬝ᵥ g χ ω ∂μ)
+    (hBL : ∀ χ, ⟪χ, Ω⟫ = 0 → ‖χ‖ ^ 2 ≤ ∫ ω, g χ ω ⬝ᵥ
+      ((2 • (Matrix.diagonal (fastFreq mτ mS) + Hv ω))⁻¹ *ᵥ g χ ω) ∂μ)
+    (hi1 : ∀ χ, Integrable (fun ω => g χ ω ⬝ᵥ ((2 • (Matrix.diagonal (fastFreq mτ mS) + Hv ω))⁻¹ *ᵥ g χ ω)) μ)
+    (hi2 : ∀ χ, Integrable (fun ω => g χ ω ⬝ᵥ g χ ω) μ) :
+    ∀ χ, ⟪χ, Ω⟫ = 0 → √(1 + m) * ‖χ‖ ^ 2 ≤ ⟪χ, H χ - Eg • χ⟫ := by
+  let Hp : LinearMap.BilinForm ℝ E := LinearMap.mk₂ ℝ (fun x y => ⟪x, H y⟫)
+    (fun x x' y => by simp [inner_add_left]) (fun c x y => by simp [inner_smul_left])
+    (fun x y y' => by simp [inner_add_right]) (fun c x y => by simp [inner_smul_right])
+  let Nf : LinearMap.BilinForm ℝ E := LinearMap.mk₂ ℝ (fun x y => ⟪x, y⟫)
+    (fun x x' y => by simp [inner_add_left]) (fun c x y => by simp [inner_smul_left])
+    (fun x y y' => by simp [inner_add_right]) (fun c x y => by simp [inner_smul_right])
+  have eH : ∀ x, Hp x x = ⟪x, H x⟫ := fun x => rfl
+  have eN : ∀ x, Nf x x = ‖x‖ ^ 2 := fun x => real_inner_self_eq_norm_sq x
+  have h0 : 0 < √(1 + m) := Real.sqrt_pos.2 (by linarith)
+  have hgap := Gravity.FastGapBL.fast_gap Hp Nf {χ | ⟪χ, Ω⟫ = 0} Eg h0 μ g (Matrix.diagonal (fastFreq mτ mS))
+    (Gravity.FastGapBL.diag_lower _ (freq_floor_flow hm hτ hS)) Hv hHv
+    (fun χ hχ => by rw [eH, eN]; exact hdir χ hχ) (fun χ hχ => by rw [eN]; exact hBL χ hχ) hi1 hi2
+  intro χ hχ
+  have := hgap χ hχ
+  rw [eH, eN] at this
+  rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq]
+  linarith
+
+/-! ## The Gaussian vacuum on the flow domain and Hargé's comparison -/
+
+/-- **The Gaussian fast vacuum at masses `(μ_τ, μ_S)`**: the product of the ground-state laws of the 42 fast
+oscillators, centred Gaussians of variances `1/(2ω_j)`, `ω_j = fastFreq μ_τ μ_S j` (as `fastVacuum` on the carrier). -/
+noncomputable def flowVacuum (mτ mS : ℝ) : Measure (Fin 42 → ℝ) :=
+  Measure.pi fun j => ProbabilityTheory.gaussianReal 0 (oscVar (fastFreq mτ mS j)).toNNReal
+
+/-- **Hargé's moment comparison** for a centred Gaussian law `P` (cited: Hargé, PTRF 130 (2004), Thm. 1.1, with the
+centring by symmetry): a law with density `e^{−W}/Z` relative to `P`, `W` convex and even, has smaller expectations
+of every convex even function. -/
+def HargeComparison (P : Measure (Fin 42 → ℝ)) : Prop :=
+  ∀ (W : (Fin 42 → ℝ) → ℝ) (Q : Measure (Fin 42 → ℝ)), ConvexOn ℝ Set.univ W → (∀ z, W (-z) = W z) →
+    (∃ Z : ℝ, 0 < Z ∧ Q = P.withDensity (fun z => ENNReal.ofReal (Real.exp (-W z) / Z))) →
+    ∀ g : (Fin 42 → ℝ) → ℝ, ConvexOn ℝ Set.univ g → (∀ z, g (-z) = g z) →
+      Integrable g Q → Integrable g P → ∫ z, g z ∂Q ≤ ∫ z, g z ∂P
+
+/-- **Hargé's comparison in the cell coordinates**: the cell coordinates are a linear image of the mode coordinates,
+so convexity and parity pass to the mode coordinates. -/
+theorem harge_cells {P Q : Measure (Fin 42 → ℝ)} (hH : HargeComparison P)
+    (y : (Fin 42 → ℝ) →ₗ[ℝ] (Fin 8 → Fin 6 → ℝ)) (W : (Fin 42 → ℝ) → ℝ) (hW : ConvexOn ℝ Set.univ W)
+    (hWe : ∀ z, W (-z) = W z) (hQ : ∃ Z : ℝ, 0 < Z ∧ Q = P.withDensity (fun z => ENNReal.ofReal (Real.exp (-W z) / Z)))
+    (g : (Fin 8 → Fin 6 → ℝ) → ℝ) (hg : ConvexOn ℝ Set.univ g) (hge : ∀ z, g (-z) = g z)
+    (hiQ : Integrable (fun s => g (y s)) Q) (hiP : Integrable (fun s => g (y s)) P) :
+    ∫ s, g (y s) ∂Q ≤ ∫ s, g (y s) ∂P :=
+  hH W Q hW hWe hQ (fun s => g (y s)) (hg.comp_linearMap y) (fun z => by rw [map_neg, hge]) hiQ hiP
+
 /-! ## The data at one point -/
 
 /-- **The fast vacua at one point of the flow domain, along one mass** (inputs of `remainder_dressed` and
@@ -101,7 +178,6 @@ structure FastPointData (γ r D : ℝ) where
   Exμ : ℝ
   E₂μ : ℝ
   Nbar : ℝ
-  Δ' : ℝ
   κ : ℝ
   h0 : 0 ≤ κ
   h3 : κ ≤ 3
@@ -114,33 +190,54 @@ structure FastPointData (γ r D : ℝ) where
   Gr : Ground R.H₀ (R.mul (V0 κ γ)) Ω Eg
   T : Taylor2 (R.H₀ + R.mul (V0 κ γ)) (R.mul (H1 κ γ e)) (R.mul (H2 κ γ e)) (R.mul Nf) Ω Eg Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ
     E₁ Eμ E₂ Exμ E₂μ
-  hgap : ∀ χ, ⟪χ, Ω⟫ = 0 → Δ' * ‖χ‖ ^ 2 ≤ ⟪χ, (R.H₀ + R.mul (V0 κ γ)) χ - Eg • χ⟫
   m : ℝ
+  mτ : ℝ
+  mS : ℝ
   v : ℝ
   hm : -(1 / 4) ≤ m
+  hmτ : m ≤ mτ
+  hmS : m ≤ mS
   hv0 : 0 ≤ v
   hv : v ≤ QEG.Gravity.CanonicalStep.fastVar m
-  hΔm : √(1 + m) ≤ Δ
-  hΔm' : √(1 + m) ≤ Δ'
-  hcY : R.cY = 2 / (1 + m)
-  hsY : R.sY = 42 / √(1 + m)
+  -- the free fast block: its gap is at least the least frequency, and the oscillator form bound (cited)
+  hΔf : ∀ x, (∀ j, x ≤ fastFreq mτ mS j) → x ≤ Δ
+  hcY : ∀ x, 0 < x → (∀ j, x ≤ fastFreq mτ mS j) → R.cY ≤ 2 / x ^ 2
+  hsY : R.sY ≤ ∑ j, 1 / fastFreq mτ mS j
+  -- the dressed gap: ground-state representation, Feynman–Kac–Prékopa, Brascamp–Lieb (cited)
+  Ωs : Type
+  [msΩ : MeasurableSpace Ωs]
+  μg : Measure Ωs
+  gr : E → Ωs → Fin 42 → ℝ
+  Hv : Ωs → Matrix (Fin 42) (Fin 42) ℝ
+  hFKP : ConvexOn ℝ Set.univ (V0 κ γ) → ∀ ω w, 0 ≤ w ⬝ᵥ (Hv ω *ᵥ w)
+  hdir : ∀ χ, ⟪χ, Ω⟫ = 0 → ⟪χ, (R.H₀ + R.mul (V0 κ γ)) χ⟫ - Eg * ‖χ‖ ^ 2 = 1 / 2 * ∫ ω, gr χ ω ⬝ᵥ gr χ ω ∂μg
+  hBL : ∀ χ, ⟪χ, Ω⟫ = 0 → ‖χ‖ ^ 2 ≤ ∫ ω, gr χ ω ⬝ᵥ
+    ((2 • (Matrix.diagonal (fastFreq mτ mS) + Hv ω))⁻¹ *ᵥ gr χ ω) ∂μg
+  hi1 : ∀ χ, Integrable (fun ω => gr χ ω ⬝ᵥ
+    ((2 • (Matrix.diagonal (fastFreq mτ mS) + Hv ω))⁻¹ *ᵥ gr χ ω)) μg
+  hi2 : ∀ χ, Integrable (fun ω => gr χ ω ⬝ᵥ gr χ ω) μg
   hpos : 0 ≤ ⟪Ω₀, Ω⟫
   h0μ : R.H₀ Ω₀μ - R.e₀ • Ω₀μ + (R.mul Nf Ω₀ - Nbar • Ω₀) = 0
   hNbar : Nbar = ⟪Ω₀, R.mul Nf Ω₀⟫
   hn0 : ⟪Ω₀, Ω₀μ⟫ = 0
   hΩ₀μ : Ω₀μ = R.mul ρ Ω₀
   hρ : ∀ y, |ρ y| ≤ QEG.PaperV.FastRealization.Ysq y / (4 * √(1 + m)) + 35 / (8 * (1 + m))
-  S : Type
-  [ms : MeasurableSpace S]
-  P : Measure S
-  Q : Measure S
-  y : S → Fin 8 → Fin 6 → ℝ
+  -- the free law is the Gaussian vacuum; the cell coordinates are linear in the mode coordinates
+  P : Measure (Fin 42 → ℝ)
+  hP : P = flowVacuum mτ mS
+  Q : Measure (Fin 42 → ℝ)
+  y : (Fin 42 → ℝ) →ₗ[ℝ] (Fin 8 → Fin 6 → ℝ)
+  -- Hargé (cited, for the Gaussian vacuum) and the density of the dressed law (Feynman–Kac–Prékopa for the convex
+  -- even quartic, cited)
+  harge : HargeComparison (flowVacuum mτ mS)
+  hFKPQ : ConvexOn ℝ Set.univ (V0 κ γ) → ∃ W : (Fin 42 → ℝ) → ℝ, ConvexOn ℝ Set.univ W ∧ (∀ z, W (-z) = W z) ∧
+    ∃ Z : ℝ, 0 < Z ∧ Q = P.withDensity (fun z => ENNReal.ofReal (Real.exp (-W z) / Z))
   h4 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 2) P
   h6 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 3) P
   h8 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 4) P
-  hM4 : ∀ c, ∫ s, cellSq (y s c) ^ 2 ∂P = 48 * v ^ 2
-  hM6 : ∀ c, ∫ s, cellSq (y s c) ^ 3 ∂P = 480 * v ^ 3
-  hM8 : ∀ c, ∫ s, cellSq (y s c) ^ 4 ∂P = 5760 * v ^ 4
+  hM4 : ∀ c, ∫ s, cellSq (y s c) ^ 2 ∂P ≤ 48 * v ^ 2
+  hM6 : ∀ c, ∫ s, cellSq (y s c) ^ 3 ∂P ≤ 480 * v ^ 3
+  hM8 : ∀ c, ∫ s, cellSq (y s c) ^ 4 ∂P ≤ 5760 * v ^ 4
   hAΩ : ‖R.mul (H1 κ γ e) Ω‖ ^ 2 = ∫ s, H1 κ γ e (y s) ^ 2 ∂Q
   hBΩ : ‖R.mul (H2 κ γ e) Ω‖ ^ 2 = ∫ s, H2 κ γ e (y s) ^ 2 ∂Q
   hBΩ₀ : ‖R.mul (H2 κ γ e) Ω₀‖ ^ 2 = ∫ s, H2 κ γ e (y s) ^ 2 ∂P
@@ -149,8 +246,6 @@ structure FastPointData (γ r D : ℝ) where
   hNΩ₀ : ‖R.mul Nf Ω₀‖ ^ 2 = ∫ s, Nf (y s) ^ 2 ∂P
   hBρ : ‖R.mul (H2 κ γ e) (R.mul ρ Ω₀)‖ ^ 2 = ∫ s, (H2 κ γ e (y s) * ρ (y s)) ^ 2 ∂P
   hVρ : ⟪R.mul ρ Ω₀, R.mul (V0 κ γ) (R.mul ρ Ω₀)⟫ = ∫ s, V0 κ γ (y s) * ρ (y s) ^ 2 ∂P
-  hHarge : ∀ g : (Fin 8 → Fin 6 → ℝ) → ℝ, ConvexOn ℝ Set.univ g → (∀ z, g (-z) = g z) →
-    Integrable (fun s => g (y s)) Q → Integrable (fun s => g (y s)) P → ∫ s, g (y s) ∂Q ≤ ∫ s, g (y s) ∂P
   hQ6 : Integrable (fun s => ∑ c, cellSq (y s c) ^ 3) Q
   hQB : Integrable (fun s => H2 κ γ e (y s) ^ 2) Q
   hPB : Integrable (fun s => H2 κ γ e (y s) ^ 2) P
@@ -159,21 +254,54 @@ structure FastPointData (γ r D : ℝ) where
   hr : γ * r = E₂ - ⟪Ω₀, R.mul (H2 κ γ e) Ω₀⟫
   hD : γ * D = E₂μ - 2 * ⟪Ω₀μ, R.mul (H2 κ γ e) Ω₀⟫
 
-attribute [instance] FastPointData.nag FastPointData.ips FastPointData.ms
+attribute [instance] FastPointData.nag FastPointData.ips FastPointData.msΩ
+
+/-- Hargé's comparison at the point, derived from the cited theorem, the convexity of the quartic and the density -/
+theorem FastPointData.hHarge {γ r D : ℝ} (F : FastPointData γ r D) (hγ : 0 ≤ γ) :
+    ∀ g : (Fin 8 → Fin 6 → ℝ) → ℝ, ConvexOn ℝ Set.univ g → (∀ z, g (-z) = g z) →
+      Integrable (fun s => g (F.y s)) F.Q → Integrable (fun s => g (F.y s)) F.P →
+      ∫ s, g (F.y s) ∂F.Q ≤ ∫ s, g (F.y s) ∂F.P := by
+  obtain ⟨W, hW, hWe, hQ⟩ := F.hFKPQ (V0_convex F.κ γ F.h0 F.h3 hγ)
+  intro g hg hge hiQ hiP
+  have hH := F.harge
+  rw [← F.hP] at hH
+  exact harge_cells hH F.y W hW hWe hQ g hg hge hiQ hiP
+
+/-- the dressed gap at the point, derived -/
+theorem FastPointData.gap {γ r D : ℝ} (F : FastPointData γ r D) (hγ : 0 ≤ γ) :
+    ∀ χ, ⟪χ, F.Ω⟫ = 0 → √(1 + F.m) * ‖χ‖ ^ 2 ≤ ⟪χ, (F.R.H₀ + F.R.mul (V0 F.κ γ)) χ - F.Eg • χ⟫ :=
+  flow_dressed_gap _ F.Ω F.Eg F.hm F.hmτ F.hmS F.μg F.gr F.Hv (F.hFKP (V0_convex F.κ γ F.h0 F.h3 hγ)) F.hdir F.hBL
+    F.hi1 F.hi2
+
+/-- the free gap at the point, derived -/
+theorem FastPointData.free_gap {γ r D : ℝ} (F : FastPointData γ r D) : √(1 + F.m) ≤ F.Δ :=
+  F.hΔf _ (freq_floor_flow F.hm F.hmτ F.hmS)
+
+/-- the oscillator constants at the point, derived -/
+theorem FastPointData.cY_le {γ r D : ℝ} (F : FastPointData γ r D) : F.R.cY ≤ 2 / (1 + F.m) := by
+  have h := F.hcY _ (Real.sqrt_pos.2 (by linarith [F.hm])) (freq_floor_flow F.hm F.hmτ F.hmS)
+  rwa [Real.sq_sqrt (by linarith [F.hm])] at h
+
+theorem FastPointData.sY_le {γ r D : ℝ} (F : FastPointData γ r D) : F.R.sY ≤ 42 / √(1 + F.m) := by
+  refine F.hsY.trans ?_
+  have hp : 0 < √(1 + F.m) := Real.sqrt_pos.2 (by linarith [F.hm])
+  calc ∑ j, 1 / fastFreq F.mτ F.mS j ≤ ∑ _j : Fin 42, 1 / √(1 + F.m) :=
+        Finset.sum_le_sum fun j _ => one_div_le_one_div_of_le hp (freq_floor_flow F.hm F.hmτ F.hmS j)
+    _ = 42 / √(1 + F.m) := by simp [div_eq_mul_inv]
 
 /-- **the size of the higher-order part** (`remainder_dressed`) -/
 theorem FastPointData.size {γ r D : ℝ} (F : FastPointData γ r D) (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) :
     |r| ≤ 3.1e-90 :=
-  remainder_dressed F.G F.Gr F.T.toTaylor F.T.symmB F.hgap F.P F.Q F.y F.κ γ F.h0 F.h3 hγ hγ1 F.e F.he F.hm F.hv0
-    F.hv F.hΔm F.hΔm' F.h4 F.h6 F.h8 F.hM4 F.hM6 F.hM8 F.hAΩ F.hBΩ F.hBΩ₀ F.hVΩ₀ F.hHarge F.hQ6 F.hQB F.hPB r F.hr
+  remainder_dressed F.G F.Gr F.T.toTaylor F.T.symmB (F.gap hγ.le) F.P F.Q F.y F.κ γ F.h0 F.h3 hγ hγ1 F.e F.he F.hm
+    F.hv0 F.hv F.free_gap le_rfl F.h4 F.h6 F.h8 F.hM4 F.hM6 F.hM8 F.hAΩ F.hBΩ F.hBΩ₀ F.hVΩ₀ (F.hHarge hγ.le) F.hQ6 F.hQB F.hPB r F.hr
 
 /-- **the slope of the higher-order part** (`mass_lip_point`) -/
 theorem FastPointData.slope {γ r D : ℝ} (F : FastPointData γ r D) (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) :
     |D| ≤ 0.1 := by
   obtain ⟨hNdom, hNconv, hNeven⟩ := mass_op_facts F.hNf
-  have h := mass_lip_point F.R F.κ γ F.h0 F.h3 hγ hγ1 F.e F.he F.Nf F.ρ hNdom hNconv hNeven F.G F.Gr F.T F.hgap
-    F.hm F.hv0 F.hv F.hΔm F.hΔm' F.hcY F.hsY F.hpos F.h0μ F.hNbar F.hn0 F.hΩ₀μ F.hρ F.P F.Q F.y F.h4 F.h6 F.h8
-    F.hM4 F.hM6 F.hM8 F.hAΩ F.hBΩ F.hBΩ₀ F.hVΩ₀ F.hNΩ F.hNΩ₀ F.hBρ F.hVρ F.hHarge F.hQ6 F.hQB F.hPB F.hQN F.hPN
+  have h := mass_lip_point F.R F.κ γ F.h0 F.h3 hγ hγ1 F.e F.he F.Nf F.ρ hNdom hNconv hNeven F.G F.Gr F.T
+    (F.gap hγ.le) F.hm F.hv0 F.hv F.free_gap le_rfl F.cY_le F.sY_le F.hpos F.h0μ F.hNbar F.hn0 F.hΩ₀μ F.hρ F.P F.Q F.y F.h4 F.h6 F.h8
+    F.hM4 F.hM6 F.hM8 F.hAΩ F.hBΩ F.hBΩ₀ F.hVΩ₀ F.hNΩ F.hNΩ₀ F.hBρ F.hVρ (F.hHarge hγ.le) F.hQ6 F.hQB F.hPB F.hQN F.hPN
   rw [← F.hD, abs_mul, abs_of_pos hγ] at h
   have : γ * |D| ≤ γ * 0.1 := by linarith
   exact le_of_mul_le_mul_left this hγ

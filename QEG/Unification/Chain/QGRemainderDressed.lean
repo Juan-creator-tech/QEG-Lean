@@ -164,11 +164,11 @@ theorem remainder_dressed {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     {m v : ℝ} (hm : -(1 / 4) ≤ m) (hv0 : 0 ≤ v) (hv : v ≤ QEG.Gravity.CanonicalStep.fastVar m)
     -- the free gap is the least fast frequency; the dressed gap is at least it (Brascamp–Lieb, cited)
     (hΔm : Real.sqrt (1 + m) ≤ Δ) (hΔm' : Real.sqrt (1 + m) ≤ Δ')
-    -- the Gaussian cell moments (Isserlis, cited)
+    -- the Gaussian cell moments (Isserlis, cited; upper bounds with the largest component variance `v`)
     (h4 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 2) P) (h6 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 3) P)
     (h8 : ∀ c, Integrable (fun s => cellSq (y s c) ^ 4) P)
-    (hM4 : ∀ c, ∫ s, cellSq (y s c) ^ 2 ∂P = 48 * v ^ 2) (hM6 : ∀ c, ∫ s, cellSq (y s c) ^ 3 ∂P = 480 * v ^ 3)
-    (hM8 : ∀ c, ∫ s, cellSq (y s c) ^ 4 ∂P = 5760 * v ^ 4)
+    (hM4 : ∀ c, ∫ s, cellSq (y s c) ^ 2 ∂P ≤ 48 * v ^ 2) (hM6 : ∀ c, ∫ s, cellSq (y s c) ^ 3 ∂P ≤ 480 * v ^ 3)
+    (hM8 : ∀ c, ∫ s, cellSq (y s c) ^ 4 ∂P ≤ 5760 * v ^ 4)
     -- the realization of the operators as multiplications
     (hAΩ : ‖A Ω‖ ^ 2 = ∫ s, H1 κ γ e (y s) ^ 2 ∂Q) (hBΩ : ‖B Ω‖ ^ 2 = ∫ s, H2 κ γ e (y s) ^ 2 ∂Q)
     (hBΩ₀ : ‖B Ω₀‖ ^ 2 = ∫ s, H2 κ γ e (y s) ^ 2 ∂P) (hVΩ₀ : ‖V Ω₀‖ ^ 2 = ∫ s, V0 κ γ (y s) ^ 2 ∂P)
@@ -197,7 +197,8 @@ theorem remainder_dressed {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
       _ = 81 * γ ^ 2 * ∫ s, ∑ c, cellSq (y s c) ^ 3 ∂Q := integral_const_mul _ _
       _ ≤ 81 * γ ^ 2 * ∫ s, ∑ c, cellSq (y s c) ^ 3 ∂P := by gcongr
       _ = 81 * γ ^ 2 * ∑ c, ∫ s, cellSq (y s c) ^ 3 ∂P := by rw [integral_finsetSum _ fun c _ => h6 c]
-      _ = 648 * γ ^ 2 * (480 * v ^ 3) := by simp only [hM6]; simp; ring
+      _ ≤ 81 * γ ^ 2 * ∑ _c : Fin 8, 480 * v ^ 3 := by gcongr with c; exact hM6 c
+      _ = 648 * γ ^ 2 * (480 * v ^ 3) := by simp; ring
   -- `‖BΩ‖ ≤ ‖BΩ₀‖`
   have hB : ‖B Ω‖ ≤ ‖B Ω₀‖ := by
     have : ‖B Ω‖ ^ 2 ≤ ‖B Ω₀‖ ^ 2 := by rw [hBΩ, hBΩ₀]; exact hHargeB
@@ -207,13 +208,13 @@ theorem remainder_dressed {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     rw [hBΩ₀]
     have := integral_le_cells P (fun s => H2 κ γ e (y s) ^ 2) (729 / 8 * γ ^ 2) (by positivity)
       (fun s c => cellSq (y s c) ^ 2) (fun s => H2_sq_pt κ γ h0 h3 e he (y s)) (fun s => sq_nonneg _) h4
-      (48 * v ^ 2) (fun c => (hM4 c).le)
+      (48 * v ^ 2) hM4
     linarith
   have hw : ‖V Ω₀‖ ^ 2 ≤ 324 * γ ^ 2 * (5760 * v ^ 4) := by
     rw [hVΩ₀]
     have := integral_le_cells P (fun s => V0 κ γ (y s) ^ 2) (81 / 2 * γ ^ 2) (by positivity)
       (fun s c => cellSq (y s c) ^ 4) (fun s => V0_sq_pt κ γ h0 h3 (y s)) (fun s => sq_nonneg _) h8
-      (5760 * v ^ 4) (fun c => (hM8 c).le)
+      (5760 * v ^ 4) hM8
     linarith
   -- the closeness of the vacua
   have hcl := ground_closeness G (by linarith) R
