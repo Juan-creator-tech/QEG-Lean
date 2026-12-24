@@ -4421,3 +4421,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.cell_storage
 #print axioms QEG.Unification.Chain.initial_storage
 #print axioms QEG.Unification.Chain.hray_of_storage
+#print axioms QEG.Unification.Chain.moment_two_le
+#print axioms QEG.Unification.Chain.Y2_le
+#print axioms QEG.Unification.Chain.fast_moment
+#print axioms QEG.Unification.Chain.fast_moment_vacuum
