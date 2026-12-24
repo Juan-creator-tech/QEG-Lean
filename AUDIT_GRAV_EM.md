@@ -74,3 +74,6 @@ Total: F 39, S 0, P 0, H 0, N 0, T 2 (41 statements), eighth independent review,
 - 24/12/2026: 367 to F (record family with readings and exclusion, placement by composition with derived typing), 33 to P, S5 to F, after the sixth independent review.
 - 24/12/2026: 380 to F with the v13 text approved by Juan (four exclusions named).
 - 24/12/2026: `NewtonIdentification` (cell modulus, reading of the gravitational coefficient, `newton_fixed`); 221 stays P after the seventh independent review.
+- 24/12/2026: 221 to F (`StaticNewton`: Newton coefficient from Paper I's static Green tail; reading in the chart of the reference length; `newton_coefficient`).
+- 24/12/2026: 253 and 33 to F (`WaveOrthogonality`: cross terms of the mean current vanish; diagonal from `carrier_form`; CITED: conservation of the symplectic flux and Bohr mean).
+- 24/12/2026: S1 to F (v13 supplement text on `World.SingleSubstrate`, approved by Juan); 96 and 121 to F (linked to Paper II `regular_locus_of_family` and Paper I `character_integer`); 184 to F (`CurvatureSquared`, Stelle in CITED, carrier symbol from `degree_two`). G&E closed: F 39, T 2, after the independent review.
