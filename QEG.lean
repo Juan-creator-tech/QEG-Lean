@@ -630,6 +630,7 @@ public import QEG.Unification.Chain.QGIteration
 public import QEG.Unification.Chain.QGGap
 public import QEG.Unification.Chain.QGStorage
 public import QEG.Unification.Chain.QGMoments
+public import QEG.Unification.Chain.QGCarrierShear
 public import QEG.Unification.Chain.QGCell
 public import QEG.Unification.Chain.QGPort
 public import QEG.Unification.Chain.QGShell

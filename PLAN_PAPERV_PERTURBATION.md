@@ -165,3 +165,12 @@ Closest: 312 (a) and 374 (f).
 * (f) `engJ` (engineering factors `2⁴/2^{2r_k}`, `r_k ≥ 3`) with `engJ_norm` (`‖J‖ ≤ 1/4`).
 Remaining: (d) the generated coefficients as the actual Feshbach chains of the step, (e) the tadpole law, (g)
 integrabilities, (h) the range `N ≤ 10⁸⁵` (scope of the statement).
+
+### Step 7c (24/12/2026): the cell shear weight
+
+Fifth review: CJP Supplement l. 130 says `b_sh = 1`, which is the record weight of Paper V; on the carrier the pole
+weights are `(1, 0)`, realized on the cell scale by `(a₀, b₀)`, `b₀ = −1.132403·10⁻⁴³` (Paper V,
+`prop:v132unitweights`, `prop:qeguvpoleconditions`, unchanged since 26/11/2026). `QGCarrierShear`: floor
+`Δ_f = 1 − 10⁻⁹⁰` for shear weights in `[−10⁻⁴⁰, 0]`, gap at every window step, moments `Y₂ = √462/Δ_f ≤ 43/2`;
+`carrier_iteration_gap` uses `Δ_n = Δ_f`, `carrier_iteration_derived` takes `b₀` with its range. The CJP text change
+is proposed to the author (PROPUESTA_v32_peso_cizalla_celda.md, folder paper_v31_CJP).
