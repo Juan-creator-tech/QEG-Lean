@@ -30,3 +30,15 @@ Estimate: four to six batches.
   between dressed and Gaussian vacua; it needs `‖(H − E)φ‖ ≤ ‖VΩ₀‖ + (E − e₀)` (algebraic) and an operator relative bound
   of `N` and `B` with respect to `H`, i.e. the integration-by-parts (IMS) identity of the Schrödinger realization.
   So step 5 (realization, with the standard identities cited) comes before finishing step 4.
+
+## Downstream check (24/12/2026)
+
+`pole_orbit_exists_unique` has no consumer in the repo other than `QGRemainderLip`; its conclusion is what the CJP rows
+use (`a₀`). Its proof uses the Lipschitz bound of the remainders only through the total constant `5.4 + L ≤ 5.5` of the
+clamped sources. `QGPoleExistW`: `RemaindersW` (Lipschitz `1/10`), `Remainders.toW`, and `pole_orbit_exists_unique_W`
+with the same conclusion word for word. So route B only needs `|∂_μ r| ≤ 1/10`, and no statement downstream changes.
+
+Route B with this tolerance: with relative bounds of the multiplication operators `N, B, A` (and `H₀`, `V`) with
+respect to `H` (integration by parts, cited), the three terms of `γ∂_μ r` are bounded through `‖(H−E)Ωμ‖ = ‖(N−Eμ)Ω‖`,
+`‖(H−E)Ω₁‖ = ‖(A−E₁)Ω‖`, `‖(H−E)(Ω−Ω₀)‖ ≤ ‖VΩ₀‖ + (E−e₀)` and Hargé; the first term after writing
+`Ωμ − Ω₀μ` through `(H−E)(Ωμ − Ω₀μ) = −(N−Eμ)(Ω−Ω₀) + (Eμ − N̄₀)Ω₀ − (V − E + e₀)Ω₀μ`.

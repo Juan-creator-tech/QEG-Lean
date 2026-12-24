@@ -4488,3 +4488,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.H2_sq_convex
 #print axioms QEG.Unification.Chain.H2_convex
 #print axioms QEG.PaperV.GroundPerturbation.mixed_third_order
+#print axioms QEG.Unification.Chain.pole_orbit_exists_unique_W
+#print axioms QEG.Unification.Chain.Remainders.toW

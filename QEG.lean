@@ -617,6 +617,7 @@ public import QEG.Unification.Chain.QGFastBlock
 public import QEG.Unification.Chain.QGPoleCells
 public import QEG.Unification.Chain.QGPoleOrbit
 public import QEG.Unification.Chain.QGPoleExist
+public import QEG.Unification.Chain.QGPoleExistW
 public import QEG.Unification.Chain.QGGap
 public import QEG.Unification.Chain.QGStorage
 public import QEG.Unification.Chain.QGMoments
