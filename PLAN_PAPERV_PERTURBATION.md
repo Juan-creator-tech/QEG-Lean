@@ -144,3 +144,13 @@ the complex-mass argument by the real one is proposed to Juan (PROPUESTA in the 
   `carrier_gap_window` (`Δ_n = 1`); `carrier_iteration_derived`: also the fast data (`fast_data`) and the vacuum moment
   (`fast_moment_vacuum`) discharged; the cell value through `|a₀ − 1| ≤ 10⁻⁴⁰` (`cell_values`) and the initial storage
   through `hray` (`hray_of_storage`). Rows 369–509: notes updated; status pending review.
+
+### Review of step 7 (24/12/2026): window-conditioning approved; rows 312–509 not yet F
+
+To do, per row: (a) tie the masses of the gap to the flow (`mτ n = μ n`, shear mass `0`) — row 312 and all users of
+`Δ_n`; (b) define `h4 n` as the storage of step `n` and derive `hpt` (369, 443); (c) apply Rayleigh–Ritz to the step-`n`
+Hamiltonian with the Gaussian vacuum at the step's masses (`flowVacuum`) instead of `hvar` (369, 443, 449); (d) check
+that `GenCoeff.value` is defined from the step resolvent, not only bounded (449, 459, 471); (e) the tadpole `ht` as the
+Gaussian mean of the step (459, 509); (f) instantiate `J` with `engineering_factor`/`engineering_diag` (374, 501, 509);
+(g) prove the integrabilities for the Gaussian and the polynomials; (h) `N ≤ 10⁸⁵` from `drift_window` (501).
+Closest: 312 (a) and 374 (f).
