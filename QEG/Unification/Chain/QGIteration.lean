@@ -2,7 +2,6 @@ module
 
 public import QEG.Principle.GravityChainsDerived
 public import QEG.Unification.Chain.QGFastEmbed
-public import QEG.Unification.Chain.QGCarrierShear
 
 /-!
 # The uniform iteration at the carrier point with the gap derived at every step of the window
@@ -98,8 +97,7 @@ theorem carrier_iteration_window
 
 set_option maxHeartbeats 1000000 in
 /-- **The uniform iteration at the carrier point with the gap derived at every step** (CJP Section 5, rows 369–509):
-`carrier_iteration_window` with `Δ_n = Δ_f = 1 − 10⁻⁹⁰`, the gap of each step in the window given by `carrier_gap_window_cell` at the cell
-shear weight. -/
+`carrier_iteration_window` with `Δ_n = 1`, the gap of each step in the window given by `carrier_gap_window`. -/
 theorem carrier_iteration_gap
     (lam : Fin 3 → ℕ → ℝ)
     -- the initial storage is the closed return `γ₄ (3τ² + |S|²)²`
@@ -116,7 +114,7 @@ theorem carrier_iteration_gap
     (L R : ℕ → E →L[ℝ] E) (E₀ : ℕ → ℝ)
     -- the gap of each step: `L_n` is the shifted fast operator on the complement of the dressed vacuum (realization
     -- identities `hL`, `hNn`), with the ground-state representation, Feynman–Kac–Prékopa and Brascamp–Lieb (cited)
-    {ν b : ℝ} (hS : -(1 / 10 ^ 90) ≤ ν * b) (mτ : ℕ → ℝ) (hτ : ∀ n, 0 ≤ mτ n)
+    {ν b : ℝ} (hν : 0 ≤ ν) (hb : 0 ≤ b) (mτ : ℕ → ℝ) (hτ : ∀ n, 0 ≤ mτ n)
     (Hp Nn : ℕ → LinearMap.BilinForm ℝ E) (hL : ∀ n x, inner ℝ (L n x) x = Hp n x x - E₀ n * Nn n x x)
     (hNn : ∀ n x, Nn n x x = ‖x‖ ^ 2)
     {Ωs : Type*} [MeasurableSpace Ωs] (μs : ℕ → Measure Ωs) (gs' : ℕ → E → Ωs → Fin 42 → ℝ)
@@ -166,15 +164,15 @@ theorem carrier_iteration_gap
     (∀ n ≤ N + 1, ‖r n‖ ≤ ‖r 0‖ / 4 ^ n + 6.1e-183) := by
   obtain ⟨hl0, hl1, hl2⟩ := initial_quartics gammaQEG _ _ _ hray
   have hgap : ∀ n, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) →
-      ∀ x, (fun _ : ℕ => QEG.Unification.Chain.deltaF) n * ‖x‖ ^ 2 ≤ inner ℝ (L n x) x := by
+      ∀ x, (fun _ : ℕ => (1 : ℝ)) n * ‖x‖ ^ 2 ≤ inner ℝ (L n x) x := by
     intro n hwin x
-    have h := QEG.Unification.Chain.carrier_gap_window_cell lam hl0 hl1 hl2 n hwin (hτ n) hS (Hp n) (Nn n) Set.univ
+    have h := QEG.Unification.Chain.carrier_gap_window lam hl0 hl1 hl2 n hwin hν (hτ n) hb (Hp n) (Nn n) Set.univ
       (E₀ n) (μs n) (gs' n) (Hv n) (hFKP n) (fun y _ => hdir n y) (fun y _ => hBL n y) (hi1 n) (hi2 n) x trivial
     rw [hNn] at h
     rw [hL, hNn]
     simpa using h
-  exact carrier_iteration_window lam hray N hN κp κm β hκp hκm hβ L R (fun _ => QEG.Unification.Chain.deltaF) E₀
-    (fun n _ => QEG.Unification.Chain.gap_window_cell) hgap hLR hE0 sf ef hsf0 hsf hef0 hef μf h4 r2 Y₂ hY0 hY hpt hi4
+  exact carrier_iteration_window lam hray N hN κp κm β hκp hκm hβ L R (fun _ => 1) E₀
+    (fun n _ => QEG.Unification.Chain.gap_window) hgap hLR hE0 sf ef hsf0 hsf hef0 hef μf h4 r2 Y₂ hY0 hY hpt hi4
     hir hmom hvar gq cq hcq hlam μ t s cs a₀ ha₀ hμ0 hflow ρ yω κt hκt iτ ht gs hscs hcs r g J hJ hr gg hgg
 
 set_option maxHeartbeats 1000000 in
@@ -202,10 +200,8 @@ theorem carrier_iteration_derived
     (L R : ℕ → E →L[ℝ] E) (E₀ : ℕ → ℝ)
     -- the gap of each step: `L_n` is the shifted fast operator on the complement of the dressed vacuum (realization
     -- identities `hL`, `hNn`), with the ground-state representation, Feynman–Kac–Prékopa and Brascamp–Lieb (cited);
-    -- the fast frequencies are those of the carrier, `√(|σ| + νm_j)` with trace mass `3νa₀` and the cell shear weight
-    -- `b₀ ∈ [−10⁻⁴⁰, 0]` (Paper V, `prop:qeguvpoleconditions`: `b₀ = −1.132403·10⁻⁴³`; CJP Supplement, l. 130: only the
-    -- storage runs with the step)
-    {b₀ : ℝ} (hb₀0 : -(1 / 10 ^ 40) ≤ b₀) (hb₀ : b₀ ≤ 0)
+    -- the fast frequencies are those of the carrier, `√(|σ| + νm_j)` with trace mass `3νa₀` and shear weight `0`
+    -- (CJP Supplement, l. 130: only the storage runs with the step)
     (Hp Nn : ℕ → LinearMap.BilinForm ℝ E) (hL : ∀ n x, inner ℝ (L n x) x = Hp n x x - E₀ n * Nn n x x)
     (hNn : ∀ n x, Nn n x x = ‖x‖ ^ 2)
     {Ωs : Type*} [MeasurableSpace Ωs] (μs : ℕ → Measure Ωs) (gs' : ℕ → E → Ωs → Fin 42 → ℝ)
@@ -214,9 +210,9 @@ theorem carrier_iteration_derived
       ∀ ω v, 0 ≤ v ⬝ᵥ (Hv n ω *ᵥ v))
     (hdir : ∀ n y, Hp n y y - E₀ n * Nn n y y = 1 / 2 * ∫ ω, gs' n y ω ⬝ᵥ gs' n y ω ∂(μs n))
     (hBL : ∀ n y, Nn n y y ≤ ∫ ω, gs' n y ω ⬝ᵥ
-      ((2 • (Matrix.diagonal (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * b₀)) + Hv n ω))⁻¹ *ᵥ gs' n y ω) ∂(μs n))
+      ((2 • (Matrix.diagonal (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * 0)) + Hv n ω))⁻¹ *ᵥ gs' n y ω) ∂(μs n))
     (hi1 : ∀ n y, Integrable (fun ω => gs' n y ω ⬝ᵥ
-      ((2 • (Matrix.diagonal (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * b₀)) + Hv n ω))⁻¹ *ᵥ gs' n y ω)) (μs n))
+      ((2 • (Matrix.diagonal (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * 0)) + Hv n ω))⁻¹ *ᵥ gs' n y ω)) (μs n))
     (hi2 : ∀ n y, Integrable (fun ω => gs' n y ω ⬝ᵥ gs' n y ω) (μs n)) (hLR : ∀ n y, L n (R n y) = y)
     (hE0 : ∀ n, 0 ≤ E₀ n)
     -- the fast ground energy: variational bound with the Gaussian vacuum of the 42 fast
@@ -227,21 +223,21 @@ theorem carrier_iteration_derived
     -- the storage of step `n` on the fast modes (`stepStorage`); its pointwise bound on the window is derived
     (hi4 : ∀ n, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) →
       Integrable (QEG.Unification.Chain.stepStorage (fun i => lam i n))
-        (QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) b₀))
+        (QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0))
     (hir : Integrable (fun y => QEG.Unification.Chain.normSq42 y ^ 2)
-      (QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) b₀))
-    (hW : ∫ y, QEG.Unification.Chain.normSq42 y ^ 2 ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) b₀ =
-      (∑ j, QEG.Unification.Chain.oscVar (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * b₀) j)) ^ 2 +
-      2 * ∑ j, QEG.Unification.Chain.oscVar (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * b₀) j) ^ 2)
+      (QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0))
+    (hW : ∫ y, QEG.Unification.Chain.normSq42 y ^ 2 ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0 =
+      (∑ j, QEG.Unification.Chain.oscVar (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * 0) j)) ^ 2 +
+      2 * ∑ j, QEG.Unification.Chain.oscVar (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * 0) j) ^ 2)
     -- Rayleigh–Ritz (cited): `E₀ n` is the least value of the fast operator `Hf n` of step `n` on unit states, and the
     -- Gaussian vacuum `Ωf` of the carrier has energy `½Σω_j` plus the storage expectation (oscillator zero point and
     -- the storage as a multiplication under the vacuum law)
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] (Hf : ℕ → F →ₗ[ℝ] F) (Ωf : F) (hΩf : ‖Ωf‖ = 1)
     (hRR : ∀ n ψ, ‖ψ‖ = 1 → E₀ n ≤ inner ℝ ψ (Hf n ψ))
     (hΩfH : ∀ n, inner ℝ Ωf (Hf n Ωf) = (1 / 2) * ∑ j, Real.sqrt (QEG.Unification.Chain.fastS j +
-      QEG.Unification.Chain.fastE nuQEG a₀ b₀ j) +
+      QEG.Unification.Chain.fastE nuQEG a₀ 0 j) +
       ∫ y, QEG.Unification.Chain.stepStorage (fun i => lam i n) y
-        ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) b₀)
+        ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0)
     -- the generated coefficients
     (gq : Fin 3 → (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
@@ -269,13 +265,12 @@ theorem carrier_iteration_derived
     (∀ n ≤ N + 1, ‖r n‖ ≤ ‖r 0‖ / 4 ^ n + 6.1e-183) := by
   obtain ⟨h1, h2⟩ := abs_le.1 ha₀
   have hfd := fun j => QEG.Unification.Chain.fast_data nuQEG_pos (by linarith [nuQEG_window.2])
-    (a := a₀) (b := b₀) (by linarith [(by norm_num : (1 : ℝ) / 10 ^ 40 ≤ 1)]) (by linarith [(by norm_num : (1 : ℝ) / 10 ^ 40 ≤ 1)])
-    hb₀0 hb₀ j
+    (a := a₀) (b := 0) (by linarith [(by norm_num : (1 : ℝ) / 10 ^ 40 ≤ 1)]) (by linarith [(by norm_num : (1 : ℝ) / 10 ^ 40 ≤ 1)])
+    (by norm_num) le_rfl j
   have ha0 : (0 : ℝ) ≤ 3 * nuQEG * a₀ := by
     have : (0 : ℝ) ≤ a₀ := by linarith [(by norm_num : (1 : ℝ) / 10 ^ 40 ≤ 1)]
     have := nuQEG_pos; positivity
-  have hS := QEG.Unification.Chain.cell_shear_mass nuQEG_pos (by linarith [nuQEG_window.2]) hb₀0 hb₀
-  obtain ⟨hmom, hY0, hY⟩ := QEG.Unification.Chain.fast_moment_cell ha0 hS hW
+  obtain ⟨hmom, hY0, hY⟩ := QEG.Unification.Chain.fast_moment_vacuum nuQEG_pos.le ha0 le_rfl hW
   obtain ⟨hl0, hl1, hl2⟩ := initial_quartics gammaQEG _ _ _ hray
   have hγ := gammaQEG_pos
   -- the pointwise bound of the storage on the window
@@ -298,17 +293,17 @@ theorem carrier_iteration_derived
       (by have := hrat 2; rwa [hl2] at this) y
   -- Rayleigh–Ritz with the Gaussian vacuum
   have hvar : ∀ n, E₀ n ≤ (1 / 2) * ∑ j, Real.sqrt (QEG.Unification.Chain.fastS j +
-      QEG.Unification.Chain.fastE nuQEG a₀ b₀ j) +
+      QEG.Unification.Chain.fastE nuQEG a₀ 0 j) +
       ∫ y, QEG.Unification.Chain.stepStorage (fun i => lam i n) y
-        ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) b₀ := fun n => by
+        ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0 := fun n => by
     rw [← hΩfH n]; exact hRR n Ωf hΩf
-  exact carrier_iteration_gap lam hray N hN κp κm β hκp hκm hβ L R E₀ hS
+  exact carrier_iteration_gap lam hray N hN κp κm β hκp hκm hβ L R E₀ nuQEG_pos.le le_rfl
     (fun _ => 3 * nuQEG * a₀) (fun _ => ha0) Hp Nn hL hNn μs gs' Hv hFKP hdir
-    hBL hi1 hi2 hLR hE0 QEG.Unification.Chain.fastS (QEG.Unification.Chain.fastE nuQEG a₀ b₀)
+    hBL hi1 hi2 hLR hE0 QEG.Unification.Chain.fastS (QEG.Unification.Chain.fastE nuQEG a₀ 0)
     (fun j => (hfd j).1) (fun j => (hfd j).2.1) (fun j => (hfd j).2.2.1) (fun j => (hfd j).2.2.2)
-    (QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) b₀)
+    (QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0)
     (fun n => QEG.Unification.Chain.stepStorage (fun i => lam i n)) QEG.Unification.Chain.normSq42
-    (Real.sqrt 462 / QEG.Unification.Chain.deltaF) hY0 hY hpt hi4 hir hmom hvar gq cq hcq hlam μ t s cs a₀
+    ((1 / 2) * Real.sqrt (42 * 44)) hY0 hY hpt hi4 hir hmom hvar gq cq hcq hlam μ t s cs a₀
     (by linarith [(by norm_num : (1 : ℝ) / 10 ^ 40 = 1e-40)]) hμ0 hflow ρ yω κt hκt iτ ht gs hscs hcs r g
     (QEG.Unification.Chain.engJ rk) (QEG.Unification.Chain.engJ_norm rk hrk) hr gg hgg
 
