@@ -4406,3 +4406,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.srcT_le
 #print axioms QEG.Unification.Chain.shear_cell
 #print axioms QEG.Unification.Chain.trace_cell
+#print axioms QEG.Unification.Chain.fastVar_quarter
+#print axioms QEG.Unification.Chain.fastVar_lip
+#print axioms QEG.Unification.Chain.pole_orbit
+#print axioms QEG.Unification.Chain.cell_values
+#print axioms QEG.Unification.Chain.shear_unique

@@ -614,6 +614,7 @@ public import QEG.Unification.Chain.QGInputs
 public import QEG.Unification.Chain.QGCanonical
 public import QEG.Unification.Chain.QGFastBlock
 public import QEG.Unification.Chain.QGPoleCells
+public import QEG.Unification.Chain.QGPoleOrbit
 public import QEG.Unification.Chain.Palatini
 public import QEG.Unification.Chain.HilbertVariation
 public import QEG.Unification.Chain.Einstein
