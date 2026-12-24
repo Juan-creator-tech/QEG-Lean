@@ -313,3 +313,92 @@ theorem dressed_second_order (G : Gapped H₀ Ω₀ e₀ Δ) (R : Ground H₀ V 
     _ = _ := by ring
 
 end QEG.PaperV.GroundPerturbation
+
+namespace QEG.PaperV.GroundPerturbation
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- **The Taylor data of the ground state of a two-parameter family** `H(X, μ) = H + XA + (X²/2)B + μN`: the
+coefficients of `Ω(X, μ)` (`Ω₁ = ∂_X`, `Ωμ = ∂_μ`, `Ω₂ = ½∂²_X`, `Ωxμ = ∂_X∂_μ`, `Ω₂μ = ½∂²_X∂_μ`) and of `E(X, μ)`
+(`E₁`, `Eμ`, `E₂ = ∂²_X`, `Exμ`, `E₂μ = ∂²_X∂_μ`) satisfy the eigenvalue equation at the orders `(0,1)`, `(1,0)`,
+`(1,1)`, `(2,0)`, `(2,1)`, and the normalization at orders `(1,0)`, `(0,1)`, `(1,1)`, `(2,0)` (analyticity of an
+isolated eigenvalue in several parameters: Kato, cited). -/
+structure Taylor2 (H A B N : E →ₗ[ℝ] E) (Ω : E) (Eg : ℝ) (Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ : E)
+    (E₁ Eμ E₂ Exμ E₂μ : ℝ) : Prop where
+  symmH : ∀ x y, ⟪H x, y⟫ = ⟪x, H y⟫
+  symmA : ∀ x y, ⟪A x, y⟫ = ⟪x, A y⟫
+  symmB : ∀ x y, ⟪B x, y⟫ = ⟪x, B y⟫
+  symmN : ∀ x y, ⟪N x, y⟫ = ⟪x, N y⟫
+  unit : ‖Ω‖ = 1
+  eigen : H Ω = Eg • Ω
+  o01 : H Ωμ - Eg • Ωμ + (N Ω - Eμ • Ω) = 0
+  o10 : H Ω₁ - Eg • Ω₁ + (A Ω - E₁ • Ω) = 0
+  o11 : H Ωxμ - Eg • Ωxμ + (A Ωμ - E₁ • Ωμ) + (N Ω₁ - Eμ • Ω₁) - Exμ • Ω = 0
+  o20 : H Ω₂ - Eg • Ω₂ + (A Ω₁ - E₁ • Ω₁) + (1 / 2 : ℝ) • (B Ω - E₂ • Ω) = 0
+  o21 : H Ω₂μ - Eg • Ω₂μ + (A Ωxμ - E₁ • Ωxμ) + (N Ω₂ - Eμ • Ω₂) + (1 / 2 : ℝ) • (B Ωμ - E₂ • Ωμ)
+    - Exμ • Ω₁ - (E₂μ / 2) • Ω = 0
+  n10 : ⟪Ω, Ω₁⟫ = 0
+  n01 : ⟪Ω, Ωμ⟫ = 0
+
+variable {H A B N : E →ₗ[ℝ] E} {Ω Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ : E} {Eg E₁ Eμ E₂ Exμ E₂μ : ℝ}
+
+/-- `⟨x, (H − Eg) y⟩ = ⟨(H − Eg) x, y⟩` -/
+theorem shift_symm (T : Taylor2 H A B N Ω Eg Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ E₁ Eμ E₂ Exμ E₂μ) (x y : E) :
+    ⟪x, H y - Eg • y⟫ = ⟪H x - Eg • x, y⟫ := by
+  rw [inner_sub_right, inner_sub_left, inner_smul_right, inner_smul_left, T.symmH]; simp
+
+/-- **The mixed third-order formula** (Rayleigh–Schrödinger at order `(2,1)`):
+`∂_μE₂ = 2⟨Ωμ, BΩ⟩ + 4⟨Ωμ, (A − E₁)Ω₁⟩ + 2⟨Ω₁, (N − Eμ)Ω₁⟩`. -/
+theorem mixed_third_order (T : Taylor2 H A B N Ω Eg Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ E₁ Eμ E₂ Exμ E₂μ) :
+    E₂μ = 2 * ⟪Ωμ, B Ω⟫ + 4 * ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫ + 2 * ⟪Ω₁, N Ω₁ - Eμ • Ω₁⟫ := by
+  -- project the order-(2,1) equation on `Ω`
+  have hΩH : ∀ x, ⟪Ω, H x - Eg • x⟫ = 0 := fun x => by
+    rw [shift_symm T, T.eigen, sub_self, inner_zero_left]
+  have p21 := congrArg (fun z => ⟪Ω, z⟫) T.o21
+  simp only [inner_zero_right, inner_add_right, inner_sub_right, inner_smul_right, hΩH, T.n10,
+    real_inner_self_eq_norm_sq, T.unit] at p21
+  -- `⟨Ω,(A−E₁)Ωxμ⟩ = ⟨Ω₁,(A−E₁)Ωμ⟩ + ⟨Ω₁,(N−Eμ)Ω₁⟩`
+  have hA : ⟪Ω, A Ωxμ⟫ - E₁ * ⟪Ω, Ωxμ⟫ = ⟪Ω₁, A Ωμ - E₁ • Ωμ⟫ + ⟪Ω₁, N Ω₁ - Eμ • Ω₁⟫ := by
+    have e1 : ⟪Ω, A Ωxμ⟫ - E₁ * ⟪Ω, Ωxμ⟫ = ⟪A Ω - E₁ • Ω, Ωxμ⟫ := by
+      rw [inner_sub_left, inner_smul_left, T.symmA]; simp
+    have e2 : A Ω - E₁ • Ω = -(H Ω₁ - Eg • Ω₁) := by
+      rw [eq_neg_iff_add_eq_zero, add_comm]; exact T.o10
+    have e3 : ⟪H Ω₁ - Eg • Ω₁, Ωxμ⟫ = ⟪Ω₁, H Ωxμ - Eg • Ωxμ⟫ := (shift_symm T _ _).symm
+    have e4 : H Ωxμ - Eg • Ωxμ = -(A Ωμ - E₁ • Ωμ) - (N Ω₁ - Eμ • Ω₁) + Exμ • Ω := by
+      have := T.o11; rw [← sub_eq_zero]; rw [← this]; abel
+    have hΩ₁Ω : ⟪Ω₁, Ω⟫ = 0 := by rw [real_inner_comm]; exact T.n10
+    rw [e1, e2, inner_neg_left, e3, e4]
+    simp only [inner_add_right, inner_sub_right, inner_neg_right, inner_smul_right, hΩ₁Ω]
+    ring
+  -- `⟨Ω,(N−Eμ)Ω₂⟩ = ⟨Ωμ,(A−E₁)Ω₁⟩ + ½⟨Ωμ,(B−E₂)Ω⟩`
+  have hN : ⟪Ω, N Ω₂⟫ - Eμ * ⟪Ω, Ω₂⟫ = ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫ + (1 / 2) * ⟪Ωμ, B Ω - E₂ • Ω⟫ := by
+    have e1 : ⟪Ω, N Ω₂⟫ - Eμ * ⟪Ω, Ω₂⟫ = ⟪N Ω - Eμ • Ω, Ω₂⟫ := by
+      rw [inner_sub_left, inner_smul_left, T.symmN]; simp
+    have e2 : N Ω - Eμ • Ω = -(H Ωμ - Eg • Ωμ) := by
+      rw [eq_neg_iff_add_eq_zero, add_comm]; exact T.o01
+    have e3 : ⟪H Ωμ - Eg • Ωμ, Ω₂⟫ = ⟪Ωμ, H Ω₂ - Eg • Ω₂⟫ := (shift_symm T _ _).symm
+    have e4 : H Ω₂ - Eg • Ω₂ = -(A Ω₁ - E₁ • Ω₁) - (1 / 2 : ℝ) • (B Ω - E₂ • Ω) := by
+      have := T.o20; rw [← sub_eq_zero]; rw [← this]; abel
+    rw [e1, e2, inner_neg_left, e3, e4]
+    simp only [inner_sub_right, inner_neg_right, inner_smul_right]
+    ring
+  -- `⟨Ω,(B−E₂)Ωμ⟩ = ⟨Ωμ, BΩ⟩` and `⟨Ωμ,(B−E₂)Ω⟩ = ⟨Ωμ, BΩ⟩`
+  have hΩμΩ : ⟪Ωμ, Ω⟫ = 0 := by rw [real_inner_comm]; exact T.n01
+  have hB1 : ⟪Ω, B Ωμ⟫ = ⟪Ωμ, B Ω⟫ := by rw [← T.symmB, real_inner_comm]
+  have hB2 : ⟪Ωμ, B Ω - E₂ • Ω⟫ = ⟪Ωμ, B Ω⟫ := by rw [inner_sub_right, inner_smul_right, hΩμΩ]; ring
+  -- assemble
+  have hA' : ⟪Ω₁, A Ωμ - E₁ • Ωμ⟫ = ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫ := by
+    have h1 := T.symmA Ω₁ Ωμ
+    have h2 : ⟪A Ω₁, Ωμ⟫ = ⟪Ωμ, A Ω₁⟫ := real_inner_comm _ _
+    have h3 : ⟪Ω₁, Ωμ⟫ = ⟪Ωμ, Ω₁⟫ := real_inner_comm _ _
+    rw [inner_sub_right, inner_sub_right, inner_smul_right, inner_smul_right]
+    rw [← h1, h2, h3]
+  rw [hB2] at hN
+  rw [hA'] at hA
+  rw [T.n01] at p21
+  rw [hA, hN, hB1] at p21
+  linarith
+
+end QEG.PaperV.GroundPerturbation

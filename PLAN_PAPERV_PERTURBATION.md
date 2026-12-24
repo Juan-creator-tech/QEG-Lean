@@ -17,3 +17,16 @@ without changing any statement downstream (`Remainders`, `pole_orbit_exists_uniq
    instead of cited).
 
 Estimate: four to six batches.
+
+## Status (24/12/2026, evening)
+
+- Steps 1–3 done (`GroundPerturbation`, `QGRemainderDressed`): the size of the remainder is derived; Paper V's text is
+  correct (its Gaussian norms bound the dressed ones by Hargé).
+- Step 4a done: the mixed third-order formula `∂_μE₂ = 2⟨Ωμ,BΩ⟩ + 4⟨Ωμ,(A−E₁)Ω₁⟩ + 2⟨Ω₁,(N−Eμ)Ω₁⟩`
+  (`Taylor2`, `mixed_third_order`).
+- Step 4b–c pending: with `∂_μ⟨B⟩₀ = 2⟨Ω₀μ,BΩ₀⟩`, `γ∂_μr = 2[⟨Ωμ,BΩ⟩ − ⟨Ω₀μ,BΩ₀⟩] + T₂ + T₃`. `T₂`, `T₃` are of order
+  `γ²` by form bounds of the multiplication operators `A` (cubic, dominated by `V` and `H₀`) and `N` (quadratic,
+  dominated by `H₀ − e₀`). The first bracket is of order `γ` term by term and of order `γ²` only after the cancellation
+  between dressed and Gaussian vacua; it needs `‖(H − E)φ‖ ≤ ‖VΩ₀‖ + (E − e₀)` (algebraic) and an operator relative bound
+  of `N` and `B` with respect to `H`, i.e. the integration-by-parts (IMS) identity of the Schrödinger realization.
+  So step 5 (realization, with the standard identities cited) comes before finishing step 4.
