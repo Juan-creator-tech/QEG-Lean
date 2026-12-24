@@ -122,4 +122,57 @@ theorem remainder_bound {E : Type*} [SeminormedAddCommGroup E] (E₁ E₂ E₃ E
     mul_nonneg hC₂ hd, mul_nonneg hC₃ ha, mul_nonneg hC₃ hb, mul_nonneg hC₃ hd, mul_nonneg hC₄ ha,
     mul_nonneg hC₄ hb, mul_nonneg hC₄ hc]
 
+/-- **The composition of the remainder** (Paper V, Thm. «Flow into the quantum–Einstein universality class» (iv), in
+the explicit form of the proof proposed for v65): the remainder is the sum of its four contributions, each defined by
+its source, `𝓔_n = 𝓔^irr + 𝓔^gap + 𝓔^cell + 𝓔^mar` with
+* `𝓔^irr = L(r_n − r*_n)`: the irrelevant couplings of the presentation minus those of the canonical trajectory, both
+  driven by the same `ρ_b`-Lipschitz block maps, through the bounded map `L` to the normalized operators;
+* `𝓔^gap = (Σ w_j/(m_j²+k²) − Σ w_j/m_j²) O_gap`: the exchange of the gapped channels (`w_j ≥ 0`, `m_j ≥ M`) beyond its
+  matched local term;
+* `𝓔^cell = δ O_cell`, `δ` the departure of the cell kernel from the continuum symbol at `(p, X)` on the window;
+* `𝓔^mar = ū O_mar`, the marginal quartic.
+Then `‖𝓔_n‖ ≤ C[ρ_bⁿ + (k/M)² + |p|² + ū]` with `C = ‖L‖‖r₀ − r*₀‖ + (Σ w_j/m_j²)‖O_gap‖ + (3/50)‖O_cell‖ + ‖O_mar‖`. -/
+theorem remainder_composition {X Y ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y]
+    [NormedSpace ℝ Y] (L : Y →L[ℝ] X) (T : ℕ → Y → Y) {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (hT : ∀ n x y, ‖T n x - T n y‖ ≤ ρ * ‖x - y‖) (r rs : ℕ → Y)
+    (hr : ∀ n, r (n + 1) = T n (r n)) (hrs : ∀ n, rs (n + 1) = T n (rs n)) (n : ℕ)
+    (s : Finset ι) (w m : ι → ℝ) (hw : ∀ j, 0 ≤ w j) {M k : ℝ} (hM : 0 < M) (hm : ∀ j, M ≤ m j) (Ogap : X)
+    (p₁ p₂ p₃ Xc : ℝ) (hp : p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2 ≤ 1 / 25) (hX : |Xc| ≤ 1 / 50) (Ocell : X)
+    {u : ℝ} (hu : 0 ≤ u) (Omar : X) :
+    ‖L (r n - rs n) +
+      (∑ j ∈ s, w j * (1 / (m j ^ 2 + k ^ 2)) - ∑ j ∈ s, w j * (1 / m j ^ 2)) • Ogap +
+      (QEG.PaperV.Partials.kernelReg (1 - Real.cos (p₁ / 2)) (1 - Real.cos (p₂ / 2)) (1 - Real.cos (p₃ / 2))
+        (Xc / 4) - (-Xc + (p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2) / 2)) • Ocell +
+      u • Omar‖ ≤
+      (‖L‖ * ‖r 0 - rs 0‖ + (∑ j ∈ s, w j * (1 / m j ^ 2)) * ‖Ogap‖ + 3 / 50 * ‖Ocell‖ + ‖Omar‖) *
+        (ρ ^ n + (k / M) ^ 2 + (p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2) + u) := by
+  set P := p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2 with hP
+  have hP0 : 0 ≤ P := by positivity
+  have hW0 : 0 ≤ ∑ j ∈ s, w j * (1 / m j ^ 2) :=
+    Finset.sum_nonneg fun j _ => mul_nonneg (hw j) (by positivity)
+  -- the four sources
+  have h1 : ‖L (r n - rs n)‖ ≤ (‖L‖ * ‖r 0 - rs 0‖) * ρ ^ n := by
+    calc ‖L (r n - rs n)‖ ≤ ‖L‖ * ‖r n - rs n‖ := L.le_opNorm _
+      _ ≤ ‖L‖ * (ρ ^ n * ‖r 0 - rs 0‖) :=
+          mul_le_mul_of_nonneg_left (flow_part T hρ hT r rs hr hrs n) (norm_nonneg _)
+      _ = (‖L‖ * ‖r 0 - rs 0‖) * ρ ^ n := by ring
+  have h2 : ‖(∑ j ∈ s, w j * (1 / (m j ^ 2 + k ^ 2)) - ∑ j ∈ s, w j * (1 / m j ^ 2)) • Ogap‖ ≤
+      ((∑ j ∈ s, w j * (1 / m j ^ 2)) * ‖Ogap‖) * (k / M) ^ 2 := by
+    rw [norm_smul, Real.norm_eq_abs]
+    calc _ ≤ (k / M) ^ 2 * (∑ j ∈ s, w j * (1 / m j ^ 2)) * ‖Ogap‖ :=
+          mul_le_mul_of_nonneg_right (decoupling_sum s w m hw hM hm) (norm_nonneg _)
+      _ = _ := by ring
+  have h3 : ‖(QEG.PaperV.Partials.kernelReg (1 - Real.cos (p₁ / 2)) (1 - Real.cos (p₂ / 2))
+        (1 - Real.cos (p₃ / 2)) (Xc / 4) - (-Xc + P / 2)) • Ocell‖ ≤ (3 / 50 * ‖Ocell‖) * P := by
+    rw [norm_smul, Real.norm_eq_abs]
+    have hl := lattice_order p₁ p₂ p₃ Xc hp hX
+    have hb : P * (|Xc| + P) ≤ 3 / 50 * P := by nlinarith
+    calc _ ≤ P * (|Xc| + P) * ‖Ocell‖ := mul_le_mul_of_nonneg_right hl (norm_nonneg _)
+      _ ≤ 3 / 50 * P * ‖Ocell‖ := mul_le_mul_of_nonneg_right hb (norm_nonneg _)
+      _ = _ := by ring
+  have h4 : ‖u • Omar‖ ≤ ‖Omar‖ * u := marginal_part Omar hu
+  have hb := remainder_bound _ _ _ _ (by positivity) (by positivity) (by positivity) (norm_nonneg Omar)
+    (pow_nonneg hρ n) (sq_nonneg _) hP0 hu h1 h2 h3 h4
+  exact hb
+
 end QEG.Unification.Chain
