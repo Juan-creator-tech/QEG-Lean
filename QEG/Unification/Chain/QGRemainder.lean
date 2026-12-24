@@ -129,7 +129,8 @@ its source, `𝓔_n = 𝓔^irr + 𝓔^gap + 𝓔^cell + 𝓔^mar` with
   driven by the same `ρ_b`-Lipschitz block maps, through the bounded map `L` to the normalized operators;
 * `𝓔^gap = (Σ w_j/(m_j²+k²) − Σ w_j/m_j²) O_gap`: the exchange of the gapped channels (`w_j ≥ 0`, `m_j ≥ M`) beyond its
   matched local term;
-* `𝓔^cell = δ O_cell`, `δ` the departure of the cell kernel from the continuum symbol at `(p, X)` on the window;
+* `𝓔^cell = δ O_cell`, `δ` the departure of the cell kernel from the continuum symbol at `(p, X)` on the window
+  (`|p|²` in cell units is `(k_nℓ_ap)²`);
 * `𝓔^mar = ū O_mar`, the marginal quartic.
 Then `‖𝓔_n‖ ≤ C[ρ_bⁿ + (k/M)² + |p|² + ū]` with `C = ‖L‖‖r₀ − r*₀‖ + (Σ w_j/m_j²)‖O_gap‖ + (3/50)‖O_cell‖ + ‖O_mar‖`. -/
 theorem remainder_composition {X Y ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y]
@@ -174,5 +175,25 @@ theorem remainder_composition {X Y ι : Type*} [NormedAddCommGroup X] [NormedSpa
   have hb := remainder_bound _ _ _ _ (by positivity) (by positivity) (by positivity) (norm_nonneg Omar)
     (pow_nonneg hρ n) (sq_nonneg _) hP0 hu h1 h2 h3 h4
   exact hb
+
+/-- **The remainder bound with the marginal term of the text** (CJP eq. `remainder`): the marginal contribution is
+the largest marginal nonderivative coupling of the retained carrier, `ū_n = max_i λ_{i,n}` (Paper V, Thm. (iv)), so the
+fourth term of the bound is `max_i λ_{i,n}`. -/
+theorem remainder_composition_couplings {X Y ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (L : Y →L[ℝ] X) (T : ℕ → Y → Y) {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (hT : ∀ n x y, ‖T n x - T n y‖ ≤ ρ * ‖x - y‖) (r rs : ℕ → Y)
+    (hr : ∀ n, r (n + 1) = T n (r n)) (hrs : ∀ n, rs (n + 1) = T n (rs n)) (n : ℕ)
+    (s : Finset ι) (w m : ι → ℝ) (hw : ∀ j, 0 ≤ w j) {M k : ℝ} (hM : 0 < M) (hm : ∀ j, M ≤ m j) (Ogap : X)
+    (p₁ p₂ p₃ Xc : ℝ) (hp : p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2 ≤ 1 / 25) (hX : |Xc| ≤ 1 / 50) (Ocell : X)
+    (lam : Fin 3 → ℝ) (hlam : ∀ i, 0 ≤ lam i) (Omar : X) :
+    ‖L (r n - rs n) +
+      (∑ j ∈ s, w j * (1 / (m j ^ 2 + k ^ 2)) - ∑ j ∈ s, w j * (1 / m j ^ 2)) • Ogap +
+      (QEG.PaperV.Partials.kernelReg (1 - Real.cos (p₁ / 2)) (1 - Real.cos (p₂ / 2)) (1 - Real.cos (p₃ / 2))
+        (Xc / 4) - (-Xc + (p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2) / 2)) • Ocell +
+      (max (max (lam 0) (lam 1)) (lam 2)) • Omar‖ ≤
+      (‖L‖ * ‖r 0 - rs 0‖ + (∑ j ∈ s, w j * (1 / m j ^ 2)) * ‖Ogap‖ + 3 / 50 * ‖Ocell‖ + ‖Omar‖) *
+        (ρ ^ n + (k / M) ^ 2 + (p₁ ^ 2 + p₂ ^ 2 + p₃ ^ 2) + max (max (lam 0) (lam 1)) (lam 2)) :=
+  remainder_composition L T hρ hT r rs hr hrs n s w m hw hM hm Ogap p₁ p₂ p₃ Xc hp hX Ocell
+    ((hlam 0).trans ((le_max_left _ _).trans (le_max_left _ _))) Omar
 
 end QEG.Unification.Chain
