@@ -4,6 +4,7 @@ public import QEG.Unification.Chain.SourceQuantum
 public import QEG.Unification.Chain.Constants
 public import QEG.Unification.Chain.StaticConstants
 public import QEG.Unification.Chain.StaticReadings
+public import QEG.Unification.Chain.NewtonIdentification
 public import QEG.Unification.Chain.MetricHandoff
 public import QEG.Unification.Chain.PhaseOrigin
 
@@ -211,5 +212,26 @@ theorem alpha_quantum (hW : W.SingleSubstrate) (hRC : PaperI.Cited.RealCharacter
   have e := unit_source h0 h3 hq
   subst e
   exact ⟨rfl, fun A ⟨C⟩ => ⟨em_identification hW h hs hz C, (alpha_value hW A h hs hz C).2.2⟩⟩
+
+
+/-- **The Newton coefficient of the joint action** (Theorem 5.1, the tensor coefficient), as `alpha_quantum` for `α`:
+the coefficient `c_l³/(16πG_N)` of the Einstein–Hilbert density names the coefficient of the static Green tail of the
+carrier, `|G_N| = (c_l³/4) · 1/(8πz)` with `z = |c|/2` (`static_newton`), and this coefficient is the gravitational
+coefficient of the homogeneous cell after the handoff in the chart of the reference length `L` (`newton_fixed`):
+`G_N/c_l⁴ · αħc_l/L² = (3/5)𝒟_G` and `c = −s · 5αħ/(48π𝒟_G L²)`, fixed by the static modal reciprocity of the same carrier. -/
+theorem newton_coefficient (hWL : PaperI.Cited.WeylLiouville) (hW : W.SingleSubstrate) {hODE' : PaperI.Cited.ConstantCoefficientDimension}
+    {M' : CarrierModel} (R : PrimitiveRealization hODE' M' 2) (e : Idx 2 ≃ Fin 4) (J : JointCarrier W R.toFlatRealization e)
+    {s c z θ : ℝ} (hs : s = 1 ∨ s = -1) (hG : R.G = Matrix.diagonal fun i => if i = e.symm 0 then s else -s)
+    (hflat : OnSheet s (flatG R.toFlatRealization e)) (h : Selected J.𝓛 s c z θ) (hFFT : PaperI.Cited.FFTOrthogonalSymbols)
+    (hU : PaperI.Symbol.Cited.SymbolUnique (EuclideanSpace ℝ (Idx 2))) (hc : c ≠ 0) {cl : ℝ} (hcl : cl ≠ 0)
+    (A : PhaseCarrier W) (S : StaticCell W) (Rd : GravityReading W A S s c cl) :
+    (∃ zt : ℝ, 0 < zt ∧ zt = |c| / 2 ∧ |newtonG s c cl| = |cl| ^ 3 / 4 * (1 / (8 * Real.pi * zt))) ∧
+      newtonG s c cl = 3 / 5 * contactG A.returned * cl ^ 3 * Rd.L ^ 2 / (A.returned * Rd.ħ) ∧
+      newtonG s c cl / cl ^ 4 * (A.returned * Rd.ħ * cl) / Rd.L ^ 2 = 3 / 5 * contactG A.returned ∧
+      (0 < cl → A.returned ^ 2 < 3 → 0 < newtonG s c cl) ∧
+      c = -s * (5 * A.returned * Rd.ħ / (48 * Real.pi * contactG A.returned * Rd.L ^ 2)) := by
+  have hs2 : s ^ 2 = 1 := by rcases hs with rfl | rfl <;> norm_num
+  obtain ⟨-, -, zt, hzt, hzc, -, -, -, -, hN⟩ := static_newton hWL hW R e J hs hG hflat h hFFT hU cl
+  exact ⟨⟨zt, hzt, hzc, hN⟩, newton_fixed hW hs2 hc hcl Rd⟩
 
 end QEG.Unification.Chain

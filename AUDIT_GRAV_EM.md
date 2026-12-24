@@ -14,11 +14,11 @@ Verdicts, as in `AUDIT_PAPER_I.md`:
 
 Nonvacuity: the last column names a nontrivial example of the hypotheses. An empty cell means that it has not been checked.
 
-Total: F 32, S 0, P 4, H 0, N 3, T 2 (41 statements), sixth independent review, 24/12/2026.
+Total: F 33, S 0, P 3, H 0, N 3, T 2 (41 statements), sixth independent review, 24/12/2026.
 
 | Line | Statement | Lean (`QEG/Unification/Chain/`) | Verdict | Note | Nonvacuity |
 |---|---|---|---|---|---|
-| 33 | Theorem 1.1 (Unification), (i)–(iv) | `gravity_electromagnetism` (`Master`) | P | composite: all component rows F except 221 (P: the Newtonian limit `G_N = 𝒢_⋆`) | `Example.example_exists` |
+| 33 | Theorem 1.1 (Unification), (i)–(iv) | `gravity_electromagnetism`, `alpha_quantum`, `newton_coefficient` (`Master`) | P | composite: all component rows F except 253 (waves of different momenta do not pair) | `Example.example_exists` |
 | 82 | Previous result: quadratic comparison, Lorentzian signature, three spatial dimensions, one massless pole of Fierz–Pauli symbol, TT plane of dimension two | `OneChain` (Paper I), `tensor_pole_master`, `HistoryRealization.lorentzian`, `dimension_four` | F | Paper I, audited |  |
 | 86 | Previous result: the history return on the TT plane is `exp(tωI)`, periodic, helicities `±2` | `return_circle`, `returnOp_circle` (`ReturnCircle`) | F | `return_circle` |  |
 | 90 | Previous result: `𝕂 = κ 𝕂̂`, one modulus inherited by every block; one `ħ` | `calibration` (`Calibration`), `modulus` (`Modulus`), `carrier_quantum` (`SourceQuantum`) | F | via `calibration` (reading `StaticPorts.factor`, a `factorWorld`) and `carrier_quantum`; `common_modulus_bare` is no longer in the chain |  |
@@ -38,7 +38,7 @@ Total: F 32, S 0, P 4, H 0, N 3, T 2 (41 statements), sixth independent review, 
 | 188 | Theorem 5.1: the action `c³/(16πG_N) ∫R − ħ/(16πα) ∫f²`, no cosmological term | `one_functional`, `einstein_maxwell` (`EinsteinMaxwell`) | F |  |  |
 | 209 | Theorem 5.1: both coefficients are restrictions of one modulus `κ` | `modulus` (`Modulus`), `calibration` (`Calibration`) | F | `calibration` |  |
 | 215 | Theorem 5.1: `Z_ph = ħ/(4πα)`; `α` invariant under a change of unit | `joint_action_constants`, `stiffness`, `alpha_unit` (`Constants`) | F | `Z = ħ/(4πα)` is the definition of `α`; `alpha_unit` |  |
-| 221 | Theorem 5.1: tensor coefficient fixed by the static reciprocity; ratio `ħG_N/(αc³)` | `ratio` (`Constants`); `cellModulus_eq`, `GravityReading`, `newton_fixed` (`NewtonIdentification`) | P | the ratio is algebra; `newton_fixed` gives `G_N = u · 𝒟_G · 9/κ` (the constant `c` fixed by the modulus of the cell, `u` the SI chart, T), but through a reading whose left side is still the name `newtonG` of `c` (exclusion); for F: derive the Newton coefficient of the static limit of the joint action (Paper I `StaticTail.green_tail`, or the Newtonian limit cited and applied), a sign-consistent nonvacuity witness, and `newton_fixed` as a clause of the master theorem |  |
+| 221 | Theorem 5.1: tensor coefficient fixed by the static reciprocity; ratio `ħG_N/(αc³)` | `ratio` (`Constants`); `symbol_density`, `static_tt_pair`, `static_stiffness`, `static_newton` (`StaticNewton`); `cellModulus_eq`, `siUnit`, `siUnit_newton`, `GravityReading`, `newton_fixed`, `gravityReading_witness` (`NewtonIdentification`); `newton_coefficient` (`Master`) | F | the left side of the reading is derived: Paper I `green_tail` with `modulus` and `lgen_tt` gives `|G_N| = (c_l³/4)·1/(8πz)`, `z = |c|/2`; the chart of the reference length `L` is a definition (text l. 82, end of §5); `newton_fixed` gives `G_N/c_l⁴·αħc_l/L² = (3/5)𝒟_G`, `G_N > 0` and `c = −s·5αħ/(48π𝒟_G L²)`; the witness's `L` is that of `reference_length` | `gravityReading_witness` |
 | 197 | Theorem 5.1: vanishing mixed Hessian at the phase vacuum | `phase_quadratic` (`Radiative`) | F |  |  |
 | 200 | Theorem 5.1: Einstein equations with the phase stress; Maxwell equations | `palatini` (`Palatini`), `hilbert_variation` (`HilbertVariation`), `einstein_iff` (`Einstein`), `maxwell_iff`, `maxwell_free` (`FieldEquations`) | F |  |  |
 | 230 | A prescribed current gives `(4πα)⁻¹ ∇f = j` | `maxwell_iff` (`FieldEquations`) | F |  |  |

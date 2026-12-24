@@ -4362,3 +4362,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.walshVec_eq
 #print axioms QEG.Unification.Chain.cellModulus_eq
 #print axioms QEG.Unification.Chain.newton_fixed
+#print axioms QEG.Unification.Chain.symbol_density
+#print axioms QEG.Unification.Chain.static_stiffness
+#print axioms QEG.Unification.Chain.static_newton
+#print axioms QEG.Unification.Chain.gravityReading_witness
+#print axioms QEG.Unification.Chain.newton_coefficient
+#print axioms QEG.Unification.Chain.siUnit_newton
