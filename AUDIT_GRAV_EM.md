@@ -14,7 +14,7 @@ Verdicts, as in `AUDIT_PAPER_I.md`:
 
 Nonvacuity: the last column names a nontrivial example of the hypotheses. An empty cell means that it has not been checked.
 
-Total: F 35, S 0, P 1, H 0, N 3, T 2 (41 statements), seventh independent review, 24/12/2026.
+Total: F 39, S 0, P 0, H 0, N 0, T 2 (41 statements), eighth independent review, 24/12/2026.
 
 | Line | Statement | Lean (`QEG/Unification/Chain/`) | Verdict | Note | Nonvacuity |
 |---|---|---|---|---|---|
@@ -22,11 +22,11 @@ Total: F 35, S 0, P 1, H 0, N 3, T 2 (41 statements), seventh independent review
 | 82 | Previous result: quadratic comparison, Lorentzian signature, three spatial dimensions, one massless pole of Fierz–Pauli symbol, TT plane of dimension two | `OneChain` (Paper I), `tensor_pole_master`, `HistoryRealization.lorentzian`, `dimension_four` | F | Paper I, audited |  |
 | 86 | Previous result: the history return on the TT plane is `exp(tωI)`, periodic, helicities `±2` | `return_circle`, `returnOp_circle` (`ReturnCircle`) | F | `return_circle` |  |
 | 90 | Previous result: `𝕂 = κ 𝕂̂`, one modulus inherited by every block; one `ħ` | `calibration` (`Calibration`), `modulus` (`Modulus`), `carrier_quantum` (`SourceQuantum`) | F | via `calibration` (reading `StaticPorts.factor`, a `factorWorld`) and `carrier_quantum`; `common_modulus_bare` is no longer in the chain |  |
-| 96 | `M_reg` open and dense |  | N | definition T; «open and dense» not in Lean (on the chain's flat realization `M_reg` is everything) |  |
+| 96 | `M_reg` open and dense | `regular_locus_open_dense`, `rank_lsc`, `regular_locus_of_family` (`PaperII.AdmissibleRegular`) | F | the rank of a continuous family is lower semicontinuous and bounded, so the locus of locally constant rank is open and dense (Paper II, already formalized; linked) |  |
 | 102 | Lemma 4.1 (i): the circle depends only on the null ray; one circle `𝓡_x` | `return_circle`, `rotation_double`, `return_on_ray` (`ReturnCircle`) | F |  |  |
 | 103 | Lemma 4.1 (ii): the frames form a torsor; no frame is fixed by the records | `origin_unread`, `no_origin_recorded` (`PhaseOrigin`) | F | `originWorld` |  |
 | 104 | Lemma 4.1 (iii): cocycle, principal bundle, trivial (`χ : SO⁺(1,3) → U(1)` trivial) | `frame_equivariant`, `bundle_trivial` (`PhaseOrigin`) | F | `frameWorld`, `χ` trivial |  |
-| 121 | The characters of the circle form `ℤ`; the charge is an integer multiple |  | N | characters of `U(1)` are `ℤ` (standard); integer charge (Paper II) not formalized |  |
+| 121 | The characters of the circle form `ℤ`; the charge is an integer multiple | `phase_descends`, `character_integer` (`PaperI.CongruenceFromPostulate`); `faithful_character` (`PaperI.Closure`) | F | from the postulate the phase descends to the circle and every continuous phase of the return is `χ_m`, `m ∈ ℤ` (`Cited.RealCharacters`); the faithful one is `m = ±1`, so the charge of a sector is an integer multiple of the primitive character (Paper I, already formalized; linked) |  |
 | 123 | Connections are the sections of `J¹P/U(1)`; a change of origin shifts `a` by `dϑ`; admissibility is pointwise |  | T | `J¹P/U(1)` standard; pointwise admissibility is the form of the reading `admWorld` |  |
 | 127 | Proposition 4.2: every connection is admissible; curvatures exact, closed on contractible regions | `adm_all`, `every_connection` (`PhaseOrigin`) | F | Poincaré cited |  |
 | 150 | Theorem 4.3: weights two and one, no equivariant map, `2 + 2` | `null_frame` (`NullFrame`), `radiative_content`, `readings_independent` (`Radiative`) | F |  |  |
@@ -34,7 +34,7 @@ Total: F 35, S 0, P 1, H 0, N 3, T 2 (41 statements), seventh independent review
 | 180 | Grade zero: the cosmological coefficient is zero (weight `−1`, no unit in the records) | `joint_form` (`JointForm`) | F | statement as in the text; `Λ = 0` from the homogeneity `t²`, not from the weight `−1`: another valid route |  |
 | 180 | Grade one: no scalar linear in `f` | `no_DF` (`Invariants`) | F | `no_DF` |  |
 | 180 | Grade two: `R`, `f²`, `f f̃`; `f f̃` a divergence | `flat_form` (`Invariants`), `joint_form` (`JointForm`), `weyl_rank_four` (`WeylFour`) | F | `weyl_rank_four` proved |  |
-| 184 | The quadratic symbol excludes `R²`, `Ric²`, `Riem²` except Gauss–Bonnet |  | N | exclusion of curvature-squared terms by the quadratic symbol not in Lean |  |
+| 184 | The quadratic symbol excludes `R²`, `Ric²`, `Riem²` except Gauss–Bonnet | `Lgen_smul`, `carrier_symbol_scaling`, `quartic_part_zero`, `gauss_bonnet_iff`, `curvature_squared_excluded`, `curvature_squared_of_carrier` (`CurvatureSquared`) | F | the carrier symbol is `u·Lgen` (Paper I `degree_two`), homogeneous of degree two; the quartic symbol of the curvature squares (Stelle, CITED) must vanish on the spin-2 and spin-0 modes, which is exactly the Gauss–Bonnet combination |  |
 | 188 | Theorem 5.1: the action `c³/(16πG_N) ∫R − ħ/(16πα) ∫f²`, no cosmological term | `one_functional`, `einstein_maxwell` (`EinsteinMaxwell`) | F |  |  |
 | 209 | Theorem 5.1: both coefficients are restrictions of one modulus `κ` | `modulus` (`Modulus`), `calibration` (`Calibration`) | F | `calibration` |  |
 | 215 | Theorem 5.1: `Z_ph = ħ/(4πα)`; `α` invariant under a change of unit | `joint_action_constants`, `stiffness`, `alpha_unit` (`Constants`) | F | `Z = ħ/(4πα)` is the definition of `α`; `alpha_unit` |  |
@@ -57,7 +57,7 @@ Total: F 35, S 0, P 1, H 0, N 3, T 2 (41 statements), seventh independent review
 | 363 | `α⁻¹ = 137.035999198935…`, window `[137.035998, 137.036]` | `PhaseCarrier.return_window` (`PhaseFast`) | F | arithmetic; the value inherits 306 and 359 |  |
 | 367 | `𝒢_⋆K_e = (3/5) 𝒟_G`, `𝒟_G = 1 − (21/5)α² + O(α³)` | `mixed_leg`, `handoff_exchange`, `record_return`, `gram_mean`, `static_laws`, `metric_contact`, `nullRec_pairing`, `record_quarter_turn`, `ReturnRecord`, `returnRecord_gram`, `returnRecord_witness`, `phase_return_circle`, `handoff_placement`, `newton_by_composition`, `contact_typing`, `newton_typed` (`MetricHandoff`) | F | record family derived: (a) `noOld` reading (the configuration record contains no returned datum), (b) the phase turns the record by the return circle (`phase_return_circle`), generator the quarter turn (`record_quarter_turn`), (c) unit weight by exclusion (`oneT`), (d) amplitude `α_ret` (`A.returned`), (e) addition from (a); the comparison is the mean Gram (`returnRecord_gram`); placement of `ρ_TT` and `ρ_sc` by composition from `metric_contact` with derived typing (`contact_typing`: TT block fixed by `ttProj`, `no_scalar_contact`, rest source `I/3` killed); Newton coefficient `𝒟_G/K_E` (`newton_typed`); `L_P` and the canonical chart are definitions of the statement; the statement is to `O(α³)` |  |
 | 380 | Section 8: one physical hypothesis, the other premises readings; only the three standard axioms | `Certificate.lean` | F | text v13 (approved by Juan): one physical hypothesis; the other premises are readings, some closing by exclusion, all four named (`onePass`, `oneWeight`, `oneShear`, `oneT`); only the three standard axioms (`Certificate.lean`) |  |
-| S1 | Supplement S1: the formal content of the postulate (recorded data, congruence, reflexivity, nothing supplied) |  | P | the formal content described (`LabelFree`, `Generated`) is not the postulate of the chain (`World.SingleSubstrate`) |  |
+| S1 | Supplement S1: the formal content of the postulate (recorded data, congruence, reflexivity, nothing supplied) | `World.SingleSubstrate`, `World.Part.single`, `first_is_bearer`, `bearer_unique`, `no_uncaused_difference`, `singleSubstrate_iff`, `comparison_even`, `comparison_dilation`, `response_dilation` (`PaperI`); `one_factor` (`Calibration`) | F | v13 text rewritten (approved by Juan, 24/12): the formal content is the postulate of the chain, and (a)–(d) cite the theorems that give them from it |  |
 | S5 | Supplement S5: sketches of the static constants and of the return | as rows 290–367 | F | as rows 290–367, all F |  |
 
 ## Log

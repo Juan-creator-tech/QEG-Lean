@@ -4377,3 +4377,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.coupling_of_flux
 #print axioms QEG.Unification.Chain.carrierOmega_family
 #print axioms QEG.Unification.Chain.joint_family_form
+#print axioms QEG.Unification.Chain.carrier_symbol_scaling
+#print axioms QEG.Unification.Chain.curvature_squared_excluded
+#print axioms QEG.PaperI.World.first_is_bearer
+#print axioms QEG.PaperI.World.bearer_unique
+#print axioms QEG.PaperI.World.singleSubstrate_iff
+#print axioms QEG.PaperI.comparison_even
+#print axioms QEG.PaperI.comparison_dilation
+#print axioms QEG.PaperI.Carrier.phase_descends
+#print axioms QEG.Unification.Chain.curvature_squared_of_carrier
