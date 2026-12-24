@@ -209,3 +209,107 @@ theorem second_order_bound (T : Taylor H A B Ω Eg Ω₁ Ω₂ E₁ E₂) {Δ' :
   nlinarith [abs_le.1 hcs]
 
 end QEG.PaperV.GroundPerturbation
+
+namespace QEG.PaperV.GroundPerturbation
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {H₀ V A B : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω₂ : E} {e₀ Δ Eg E₁ E₂ : ℝ}
+
+/-- `(A − E₁)Ω` is the part of `AΩ` orthogonal to `Ω`, so its norm is at most `‖AΩ‖` -/
+theorem centred_le {A : E →ₗ[ℝ] E} {Ω : E} (hΩ : ‖Ω‖ = 1) :
+    ‖A Ω - ⟪Ω, A Ω⟫ • Ω‖ ≤ ‖A Ω‖ := by
+  have h : ‖A Ω - ⟪Ω, A Ω⟫ • Ω‖ ^ 2 = ‖A Ω‖ ^ 2 - ⟪Ω, A Ω⟫ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]
+    simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+      real_inner_self_eq_norm_sq, hΩ, real_inner_comm (A Ω) Ω]
+    ring
+  have : ‖A Ω - ⟪Ω, A Ω⟫ • Ω‖ ^ 2 ≤ ‖A Ω‖ ^ 2 := by rw [h]; nlinarith [sq_nonneg ⟪Ω, A Ω⟫]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) (by norm_num)).1 this
+
+/-- **The second-order coefficient in the dressed vacuum** (Paper V, step «Higher-order parts», with the norms taken
+in the dressed fast vacuum `Ω`, as in Lemma S-dressed of the companion paper): for the free gapped block `H₀` with
+vacuum `Ω₀`, the positive quartic `V`, the dressed vacuum `Ω` of `H₀ + V` (gap `Δ'` above it) and the Taylor data of the
+family `H₀ + V + XA + (X²/2)B`, if the moment comparison gives `‖AΩ‖² ≤ M_A` and `‖BΩ‖ ≤ ‖BΩ₀‖`, then
+`|E₂ − ⟨Ω₀,BΩ₀⟩| ≤ 2M_A/Δ' + (4 + ‖φ‖)‖φ‖‖BΩ₀‖`, with `φ` the component of `Ω` orthogonal to `Ω₀`. -/
+theorem dressed_second_order (G : Gapped H₀ Ω₀ e₀ Δ) (R : Ground H₀ V Ω Eg)
+    (T : Taylor (H₀ + V) A B Ω Eg Ω₁ Ω₂ E₁ E₂) (hsymB : ∀ x y, ⟪B x, y⟫ = ⟪x, B y⟫)
+    {Δ' : ℝ} (hΔ' : 0 < Δ') (hgap : ∀ ψ, ⟪ψ, Ω⟫ = 0 → Δ' * ‖ψ‖ ^ 2 ≤ ⟪ψ, (H₀ + V) ψ - Eg • ψ⟫)
+    {MA : ℝ} (hA : ‖A Ω‖ ^ 2 ≤ MA) (hB : ‖B Ω‖ ≤ ‖B Ω₀‖) :
+    |E₂ - ⟪Ω₀, B Ω₀⟫| ≤ 2 * MA / Δ' +
+      (4 + ‖Ω - ⟪Ω₀, Ω⟫ • Ω₀‖) * ‖Ω - ⟪Ω₀, Ω⟫ • Ω₀‖ * ‖B Ω₀‖ := by
+  set c := ⟪Ω₀, Ω⟫
+  set φ := Ω - c • Ω₀
+  have hφ : ⟪φ, Ω₀⟫ = 0 := decomp G Ω
+  have hφ' : ⟪Ω₀, φ⟫ = 0 := by rw [real_inner_comm]; exact hφ
+  have hΩ : Ω = c • Ω₀ + φ := by simp [φ]
+  have hn : c ^ 2 + ‖φ‖ ^ 2 = 1 := by
+    have e : ‖Ω‖ ^ 2 = c ^ 2 + ‖φ‖ ^ 2 := by
+      rw [hΩ, ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]
+      simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+        real_inner_self_eq_norm_sq, G.unit, hφ, hφ']
+      ring
+    rw [R.unit] at e; linarith
+  have hc : |c| ≤ 1 := by
+    have := abs_real_inner_le_norm Ω₀ Ω
+    rw [G.unit, R.unit, one_mul] at this; exact this
+  -- the expectation of `B` in the two vacua
+  have hdiff : ⟪Ω, B Ω⟫ - ⟪Ω₀, B Ω₀⟫ = -‖φ‖ ^ 2 * ⟪Ω₀, B Ω₀⟫ + 2 * c * ⟪φ, B Ω₀⟫ + ⟪φ, B φ⟫ := by
+    have hs : ⟪Ω₀, B φ⟫ = ⟪φ, B Ω₀⟫ := by rw [← hsymB, real_inner_comm]
+    rw [hΩ]
+    simp only [map_add, map_smul, inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
+      RCLike.conj_to_real, hs]
+    have : c ^ 2 = 1 - ‖φ‖ ^ 2 := by linarith
+    linear_combination ⟪Ω₀, B Ω₀⟫ * this
+  have hBφ : ‖B φ‖ ≤ 2 * ‖B Ω₀‖ := by
+    have : B φ = B Ω - c • B Ω₀ := by simp [φ, map_sub, map_smul]
+    rw [this]
+    calc ‖B Ω - c • B Ω₀‖ ≤ ‖B Ω‖ + ‖c • B Ω₀‖ := norm_sub_le _ _
+      _ ≤ ‖B Ω₀‖ + ‖B Ω₀‖ := by
+          gcongr
+          rw [norm_smul, Real.norm_eq_abs]
+          calc |c| * ‖B Ω₀‖ ≤ 1 * ‖B Ω₀‖ := by gcongr
+            _ = _ := one_mul _
+      _ = 2 * ‖B Ω₀‖ := by ring
+  have t1 : |⟪φ, B φ⟫| ≤ ‖φ‖ * (2 * ‖B Ω₀‖) :=
+    (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left hBφ (norm_nonneg _))
+  have t2 : |⟪φ, B Ω₀⟫| ≤ ‖φ‖ * ‖B Ω₀‖ := abs_real_inner_le_norm _ _
+  have t3 : |⟪Ω₀, B Ω₀⟫| ≤ ‖B Ω₀‖ := by
+    have := abs_real_inner_le_norm Ω₀ (B Ω₀); rwa [G.unit, one_mul] at this
+  have hpn := norm_nonneg φ
+  have hbn := norm_nonneg (B Ω₀)
+  have hexp : |⟪Ω, B Ω⟫ - ⟪Ω₀, B Ω₀⟫| ≤ (4 + ‖φ‖) * ‖φ‖ * ‖B Ω₀‖ := by
+    rw [hdiff]
+    have a1 : |-‖φ‖ ^ 2 * ⟪Ω₀, B Ω₀⟫| ≤ ‖φ‖ ^ 2 * ‖B Ω₀‖ := by
+      rw [abs_mul, abs_neg, abs_of_nonneg (sq_nonneg _)]; exact mul_le_mul_of_nonneg_left t3 (sq_nonneg _)
+    have a2 : |2 * c * ⟪φ, B Ω₀⟫| ≤ 2 * (‖φ‖ * ‖B Ω₀‖) := by
+      rw [abs_mul, abs_mul, abs_two]
+      have := abs_nonneg c
+      have := abs_nonneg ⟪φ, B Ω₀⟫
+      nlinarith
+    calc |-‖φ‖ ^ 2 * ⟪Ω₀, B Ω₀⟫ + 2 * c * ⟪φ, B Ω₀⟫ + ⟪φ, B φ⟫|
+        ≤ |-‖φ‖ ^ 2 * ⟪Ω₀, B Ω₀⟫| + |2 * c * ⟪φ, B Ω₀⟫| + |⟪φ, B φ⟫| := abs_add_three _ _ _
+      _ ≤ ‖φ‖ ^ 2 * ‖B Ω₀‖ + 2 * (‖φ‖ * ‖B Ω₀‖) + ‖φ‖ * (2 * ‖B Ω₀‖) := by gcongr
+      _ = (4 + ‖φ‖) * ‖φ‖ * ‖B Ω₀‖ := by ring
+  -- the second-order correction
+  have hE1 := first_order T
+  have hb := second_order_bound T hΔ' hgap
+  have hw : ‖A Ω - E₁ • Ω‖ ^ 2 ≤ MA := by
+    rw [hE1]
+    exact (pow_le_pow_left₀ (norm_nonneg _) (centred_le T.unit) 2).trans hA
+  have hcorr : 2 * ⟪Ω₁, (H₀ + V) Ω₁ - Eg • Ω₁⟫ ≤ 2 * MA / Δ' := by
+    have := hb.2.trans (div_le_div_of_nonneg_right hw hΔ'.le)
+    rw [mul_div_assoc]; linarith
+  have hso := second_order T
+  rw [hso]
+  have h0 := hb.1
+  calc |⟪Ω, B Ω⟫ - 2 * ⟪Ω₁, (H₀ + V) Ω₁ - Eg • Ω₁⟫ - ⟪Ω₀, B Ω₀⟫|
+      = |(⟪Ω, B Ω⟫ - ⟪Ω₀, B Ω₀⟫) - 2 * ⟪Ω₁, (H₀ + V) Ω₁ - Eg • Ω₁⟫| := by ring_nf
+    _ ≤ |⟪Ω, B Ω⟫ - ⟪Ω₀, B Ω₀⟫| + |2 * ⟪Ω₁, (H₀ + V) Ω₁ - Eg • Ω₁⟫| := abs_sub _ _
+    _ ≤ (4 + ‖φ‖) * ‖φ‖ * ‖B Ω₀‖ + 2 * MA / Δ' := by
+        gcongr
+        rw [abs_of_nonneg (by linarith)]; exact hcorr
+    _ = _ := by ring
+
+end QEG.PaperV.GroundPerturbation
