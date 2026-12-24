@@ -82,11 +82,13 @@ theorem carrier_iteration_chains
     -- the generated coefficients
     -- the realization of each step on the complement of its dressed vacuum (`StepReal`): compressed multiplications,
     -- Schrödinger form of `L_n`, the subtracted factors `κ_aF̃_aψ₀`, the square root `S_n` of the reduced resolvent; the
-    -- scale of each term lies in `[0, κ_n⁺]` (definition of the upper envelope `κ_n⁺`)
+    -- scale of each term is `γ₄` times the relative change of the quartic coupling `ia a` that carries it (CJP
+    -- Supplement: the scale of each term lies between `κ_n⁻` and `κ_n⁺`, derived below)
     (TR : (n : ℕ) → QEG.Unification.Chain.StepReal E (L n) (E₀ n)
       (QEG.Unification.Chain.fastFreq (3 * nuQEG * a₀) (nuQEG * 0))
       (QEG.Unification.Chain.stepStorage (fun i => lam i n)))
-    (hκa : ∀ n a, 0 ≤ (TR n).κa a ∧ (TR n).κa a ≤ κp n)
+    (ia : QEG.Unification.Chain.Fac → Fin 3)
+    (hκadef : ∀ n a, (TR n).κa a = gammaQEG * (lam (ia a) n / lam (ia a) 0))
     -- the dressed law of each step has density `e^{−W}/Z` relative to the Gaussian vacuum, `W` convex and even, when
     -- the storage of the step is convex (Feynman–Kac and Prékopa, cited); Hargé's comparison for the Gaussian vacuum
     -- (cited); the sixth moment of the Gaussian vacuum (Isserlis–Wick, cited)
@@ -166,6 +168,25 @@ theorem carrier_iteration_chains
         · exact (min_le_left _ _).trans (min_le_right _ _)
         · exact min_le_right _ _
       rw [le_div_iff₀ (h0 i)] at hm; linarith
+    -- the scale of each term lies between `κ_n⁻` and `κ_n⁺`
+    have hκa : ∀ a, 0 ≤ (TR n).κa a ∧ (TR n).κa a ≤ κp n := fun a => by
+      rw [hκadef n a]
+      refine ⟨mul_nonneg hγ.le (div_nonneg (le_trans (by linarith [h0 (ia a)]) (hwin (ia a)).1) (h0 (ia a)).le), ?_⟩
+      rw [hκp n]
+      refine mul_le_mul_of_nonneg_left ?_ hγ.le
+      generalize ia a = i
+      fin_cases i
+      · exact (le_max_left _ _).trans (le_max_left _ _)
+      · exact (le_max_right _ _).trans (le_max_left _ _)
+      · exact le_max_right _ _
+    have hκa' : ∀ a, κm n ≤ (TR n).κa a := fun a => by
+      rw [hκadef n a, hκm n]
+      refine mul_le_mul_of_nonneg_left ?_ hγ.le
+      generalize ia a = i
+      fin_cases i
+      · exact (min_le_left _ _).trans (min_le_left _ _)
+      · exact (min_le_left _ _).trans (min_le_right _ _)
+      · exact min_le_right _ _
     have hH4 : ∀ z, κm n * QEG.Gravity.CoeffDerived.F0 (QEG.Unification.Chain.fastEmb z) ≤
         QEG.Unification.Chain.stepStorage (fun i => lam i n) z := fun z =>
       QEG.Gravity.FastPotential.H4V_lower gammaQEG (κm n) hγ hκm0.le (fun i => lam i n)
@@ -177,7 +198,7 @@ theorem carrier_iteration_chains
     have hm6 := (QEG.Unification.Chain.dressed_moment harge Wd hWd hWde hlaw 3 (hiQ6 n) hiP6).trans hm6P
     have hend : ∀ a, Real.sqrt (∫ z, (TR n).facM a z ^ 2 ∂(TR n).law) ≤ β n := fun a => by
       rw [hβ n]
-      exact (TR n).end_sq a (hκa n a).1 (hκa n a).2 hY0 hY (hiF n a) (hiQ4 n) (hiQ6 n) hm4 hm6
+      exact (TR n).end_sq a (hκa a).1 (hκa a).2 hY0 hY (hiF n a) (hiQ4 n) (hiQ6 n) hm4 hm6
     have hfe : ∀ a, ‖(TR n).fe a‖ ≤ β n := fun a => by
       have e := (TR n).hfe a
       have hsq : ‖(TR n).fe a‖ ^ 2 ≤ ∫ z, (TR n).facM a z ^ 2 ∂(TR n).law := by
@@ -195,7 +216,7 @@ theorem carrier_iteration_chains
     have hint := QEG.Unification.Chain.interior_lin (TR n).S ((TR n).mul ((TR n).facM a)) (L n).toLinearMap
       ((TR n).mean a) (3 * κp n / (2 * Real.sqrt (κm n))) (β n) (E₀ n) 1 (by positivity) (hE0 n) one_pos
       (hmean a) (TR n).hS (fun x y => (TR n).mul_symm _ x y)
-      (fun x => (TR n).factor_form a (hκa n a).1 (hκa n a).2 hκm0 hκm1 hω hH4 x) (TR n).hLS
+      (fun x => (TR n).factor_form a (hκa a).1 (hκa a).2 hκm0 hκm1 hω hH4 x) (TR n).hLS
       (fun x => hgapW n hwin _) x
     simpa only [mul_one, div_one] using hint
   have hε0 : ∀ n, (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → 0 ≤ 3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1 := fun n h => by
