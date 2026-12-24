@@ -4429,3 +4429,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.ActionCell.cell_relations
 #print axioms QEG.Unification.Chain.ActionCell.cell_syzygies
 #print axioms QEG.Unification.Chain.ActionCell.cell_segment
+#print axioms QEG.Unification.Chain.port_cs
+#print axioms QEG.Unification.Chain.port_storage
+#print axioms QEG.Unification.Chain.ScalarPort.S_eq
+#print axioms QEG.Unification.Chain.ScalarPort.port_DDstar
+#print axioms QEG.Unification.Chain.ScalarPort.port_coupling
+#print axioms QEG.Unification.Chain.ScalarPort.gamma_carrier
+#print axioms QEG.Unification.Chain.coupling_of_storage
