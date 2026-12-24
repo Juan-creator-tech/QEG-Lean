@@ -626,7 +626,9 @@ public import QEG.Unification.Chain.QGRemainderMassNum
 public import QEG.Unification.Chain.QGRemainderMass
 public import QEG.Unification.Chain.QGRemainderSources
 public import QEG.Unification.Chain.QGFastEmbed
+public import QEG.Unification.Chain.QGStepChains
 public import QEG.Unification.Chain.QGIteration
+public import QEG.Unification.Chain.QGIterationChains
 public import QEG.Unification.Chain.QGGap
 public import QEG.Unification.Chain.QGStorage
 public import QEG.Unification.Chain.QGMoments

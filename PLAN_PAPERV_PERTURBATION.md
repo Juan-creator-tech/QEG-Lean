@@ -173,3 +173,12 @@ commit 9443eae) stands: the carrier block has the carrier pole weight `b = 0` (`
 the cell value `b₀` of Paper V belongs to the coefficient flow of the cosmological representative and is not an
 input of CJP. A detour through `b₀` (commits ed04ec9, f835a26) was reverted. The only text point left is the word
 `b_sh = 1` → `b_sh = 0` in l. 130, proposed to the author.
+
+### Step 8 (24/12/2026): Lemmas S-coeff and S-dressed (d), (e) instantiated
+
+`QGStepChains`: factors `Fac`, `facF`, pointwise domination `factor_dom`, `vf`; Gaussian sixth moment
+(`moment_three_le`, `fast_moment6_vacuum`); dressed moments by Hargé (`dressed_moment`); step realization `StepReal`
+(`factor_form`, `mean_sq_le`, `end_sq`); interior factor `interior_lin`, `form_lin_bound`; chains `chainR` in the text's
+form and their factorization `StepReal.factor`, `chain_factor`; `StepSkeleton`, `StepReal.toGen`, `toGen_value`.
+`QGIteration`: the generated coefficients are asked only in the window. `QGIterationChains.carrier_iteration_chains`:
+the iteration with the coefficients built from the step.

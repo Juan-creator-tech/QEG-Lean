@@ -4530,3 +4530,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.fastEmb_N
 #print axioms QEG.Unification.Chain.stepStorage_le
 #print axioms QEG.Unification.Chain.engJ_norm
+#print axioms QEG.Unification.Chain.StepReal.toGen_value
+#print axioms QEG.Unification.Chain.StepReal.factor
+#print axioms QEG.Principle.carrier_iteration_chains

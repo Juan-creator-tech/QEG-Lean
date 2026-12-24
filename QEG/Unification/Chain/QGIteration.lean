@@ -52,23 +52,23 @@ theorem carrier_iteration_window
     (hir : Integrable (fun ω => r2 ω ^ 2) μf) (hmom : ∫ ω, r2 ω ^ 2 ∂μf ≤ Y₂ ^ 2)
     (hvar : ∀ n, E₀ n ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + ∫ ω, h4 n ω ∂μf)
     -- the generated coefficients
-    (gq : Fin 3 → (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
+    (gq : Fin 3 → (n : ℕ) → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (cq : Fin 3 → ℕ → ℝ) (hcq : ∀ i n, cq i n = (gq i n).value)
+    (cq : Fin 3 → ℕ → ℝ) (hcq : ∀ i n (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), cq i n = (gq i n h).value)
     (hlam : ∀ i n, lam i (n + 1) = lam i n + cq i n)
     (μ t s cs : ℕ → ℝ) (a₀ : ℝ) (ha₀ : 1 - 1e-40 ≤ a₀) (hμ0 : μ 0 = 3 * nuQEG * a₀)
     (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n))
     {Ω : Type*} [MeasurableSpace Ω] (ρ : ℕ → Measure Ω) (yω : Ω → Fin 8 → Fin 6 → ℝ)
     (κt : ℕ → ℝ) (hκt : ∀ n, 0 ≤ κt n) (iτ : Fin 6)
     (ht : ∀ n, t n = κt n * ∫ ω, CoeffDerived.Fuu iτ (yω ω) ∂(ρ n))
-    (gs : (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
+    (gs : (n : ℕ) → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n, cs n = (gs n).value)
+    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), cs n = (gs n h).value)
     {ι : Type*} [Fintype ι] (r g : ℕ → ι → ℝ) (J : (ι → ℝ) →L[ℝ] (ι → ℝ)) (hJ : ‖J‖ ≤ 1 / 4)
     (hr : ∀ n, r (n + 1) = J (r n) + g n)
-    (gg : (n : ℕ) → ι → CoeffDerived.GenCoeff (R n) (β n)
+    (gg : (n : ℕ) → ι → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (hgg : ∀ n k, g n k = (gg n k).value) :
+    (hgg : ∀ n k (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), g n k = (gg n k h).value) :
     (∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) ∧
     (∀ n ≤ N + 1, Mixing.BN 9 ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
         ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 (κp n) (κm n) ≤ 2 * BzeroQEG ∧
@@ -90,10 +90,10 @@ theorem carrier_iteration_window
     exact CoeffDerived.GenCoeff.bound (L n) (R n) (hΔ n hwin) (hgap n hwin) (hLR n) hβ0 hβ2
       gammaQEG_window.1 gammaQEG_window.2 hκ0 hκ hκm' (hE0 n) hE g
   refine carrier_iteration_coeff lam hl0 hl1 hl2 N hN κp κm β hκp hκm hβ cq hlam
-    (fun n hwin i => by rw [hcq]; exact hbound n hwin _) μ t s cs a₀ ha₀ hμ0 hflow
+    (fun n hwin i => by rw [hcq i n hwin]; exact hbound n hwin _) μ t s cs a₀ ha₀ hμ0 hflow
     (fun n _ _ => by rw [ht n]; exact CoeffDerived.tadpole_nonneg (ρ n) yω (κt n) (hκt n) iτ)
-    hscs (fun n _ hwin => by rw [hcs]; exact hbound n hwin _) r g J hJ hr
-    (fun n _ hwin k => by rw [hgg]; exact hbound n hwin _)
+    hscs (fun n _ hwin => by rw [hcs n hwin]; exact hbound n hwin _) r g J hJ hr
+    (fun n _ hwin k => by rw [hgg n k hwin]; exact hbound n hwin _)
 
 set_option maxHeartbeats 1000000 in
 /-- **The uniform iteration at the carrier point with the gap derived at every step** (CJP Section 5, rows 369–509):
@@ -139,23 +139,23 @@ theorem carrier_iteration_gap
     (hir : Integrable (fun ω => r2 ω ^ 2) μf) (hmom : ∫ ω, r2 ω ^ 2 ∂μf ≤ Y₂ ^ 2)
     (hvar : ∀ n, E₀ n ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + ∫ ω, h4 n ω ∂μf)
     -- the generated coefficients
-    (gq : Fin 3 → (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
+    (gq : Fin 3 → (n : ℕ) → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (cq : Fin 3 → ℕ → ℝ) (hcq : ∀ i n, cq i n = (gq i n).value)
+    (cq : Fin 3 → ℕ → ℝ) (hcq : ∀ i n (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), cq i n = (gq i n h).value)
     (hlam : ∀ i n, lam i (n + 1) = lam i n + cq i n)
     (μ t s cs : ℕ → ℝ) (a₀ : ℝ) (ha₀ : 1 - 1e-40 ≤ a₀) (hμ0 : μ 0 = 3 * nuQEG * a₀)
     (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n))
     {Ω : Type*} [MeasurableSpace Ω] (ρ : ℕ → Measure Ω) (yω : Ω → Fin 8 → Fin 6 → ℝ)
     (κt : ℕ → ℝ) (hκt : ∀ n, 0 ≤ κt n) (iτ : Fin 6)
     (ht : ∀ n, t n = κt n * ∫ ω, CoeffDerived.Fuu iτ (yω ω) ∂(ρ n))
-    (gs : (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
+    (gs : (n : ℕ) → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n, cs n = (gs n).value)
+    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), cs n = (gs n h).value)
     {ι : Type*} [Fintype ι] (r g : ℕ → ι → ℝ) (J : (ι → ℝ) →L[ℝ] (ι → ℝ)) (hJ : ‖J‖ ≤ 1 / 4)
     (hr : ∀ n, r (n + 1) = J (r n) + g n)
-    (gg : (n : ℕ) → ι → CoeffDerived.GenCoeff (R n) (β n)
+    (gg : (n : ℕ) → ι → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (hgg : ∀ n k, g n k = (gg n k).value) :
+    (hgg : ∀ n k (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), g n k = (gg n k h).value) :
     (∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) ∧
     (∀ n ≤ N + 1, Mixing.BN 9 ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
         ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 (κp n) (κm n) ≤ 2 * BzeroQEG ∧
@@ -239,24 +239,24 @@ theorem carrier_iteration_derived
       ∫ y, QEG.Unification.Chain.stepStorage (fun i => lam i n) y
         ∂QEG.Unification.Chain.fastVacuum nuQEG (3 * nuQEG * a₀) 0)
     -- the generated coefficients
-    (gq : Fin 3 → (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
+    (gq : Fin 3 → (n : ℕ) → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (cq : Fin 3 → ℕ → ℝ) (hcq : ∀ i n, cq i n = (gq i n).value)
+    (cq : Fin 3 → ℕ → ℝ) (hcq : ∀ i n (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), cq i n = (gq i n h).value)
     (hlam : ∀ i n, lam i (n + 1) = lam i n + cq i n)
     (μ t s cs : ℕ → ℝ) (hμ0 : μ 0 = 3 * nuQEG * a₀)
     (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n))
     {Ω : Type*} [MeasurableSpace Ω] (ρ : ℕ → Measure Ω) (yω : Ω → Fin 8 → Fin 6 → ℝ)
     (κt : ℕ → ℝ) (hκt : ∀ n, 0 ≤ κt n) (iτ : Fin 6)
     (ht : ∀ n, t n = κt n * ∫ ω, CoeffDerived.Fuu iτ (yω ω) ∂(ρ n))
-    (gs : (n : ℕ) → CoeffDerived.GenCoeff (R n) (β n)
+    (gs : (n : ℕ) → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n, cs n = (gs n).value)
+    (hscs : ∀ n, s n = 2 * cs n) (hcs : ∀ n (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), cs n = (gs n h).value)
     -- the irrelevant couplings: the linearized blocking is the engineering contraction of scaling degrees `≥ 3`
     {ι : Type*} [Fintype ι] (r g : ℕ → ι → ℝ) (rk : ι → ℕ) (hrk : ∀ k, 3 ≤ rk k)
     (hr : ∀ n, r (n + 1) = QEG.Unification.Chain.engJ rk (r n) + g n)
-    (gg : (n : ℕ) → ι → CoeffDerived.GenCoeff (R n) (β n)
+    (gg : (n : ℕ) → ι → (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) → CoeffDerived.GenCoeff (R n) (β n)
       (3 * κp n / (2 * Real.sqrt (κm n) * 1) * (1 + E₀ n / 1) + β n / 1))
-    (hgg : ∀ n k, g n k = (gg n k).value) :
+    (hgg : ∀ n k (h : (∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)), g n k = (gg n k h).value) :
     (∀ n ≤ N + 1, ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0) ∧
     (∀ n ≤ N + 1, Mixing.BN 9 ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
         ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 64 (κp n) (κm n) ≤ 2 * BzeroQEG ∧
