@@ -4413,3 +4413,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.shear_unique
 #print axioms QEG.Unification.Chain.pair_fixed
 #print axioms QEG.Unification.Chain.pole_orbit_exists_unique
+#print axioms QEG.Unification.Chain.freq_floor
+#print axioms QEG.Unification.Chain.step_floor
+#print axioms QEG.Unification.Chain.step_gap
