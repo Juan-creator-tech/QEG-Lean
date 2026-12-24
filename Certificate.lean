@@ -4398,3 +4398,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.alphaQEG_eq_returned
 #print axioms QEG.Unification.Chain.canonical_from_carrier
 #print axioms QEG.Unification.Chain.carrier_irrelevant_zero
+#print axioms QEG.Unification.Chain.edge_form
+#print axioms QEG.Unification.Chain.fast_mode
+#print axioms QEG.Unification.Chain.fast_data

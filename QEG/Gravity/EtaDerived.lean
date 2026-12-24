@@ -7,7 +7,7 @@ public import QEG.Gravity.CoeffLemma
 
 The numerical hypotheses `E₀ < 37` and `G < 38` of `CoeffLemma` are derived from their sources.
 
-* `frequency_le`: each fast frequency `√(s + e)`, `s ≤ 3`, `0 ≤ e ≤ 6·10⁻⁵⁰`, is at most
+* `frequency_le`: each fast frequency `√(s + e)`, `s ≤ 3`, `-10⁻⁹⁰ ≤ e ≤ 6·10⁻⁵⁰` (the shear mass is negative), is at most
   `√3 (1 + 10⁻⁵⁰)`.
 * `storage_pointwise`: the quartic storage `(κ/4) Σ_c (ξ_cᵀ C ξ_c)²` with `0 ≤ ξᵀCξ ≤ 3|ξ|²` is at
   most `(9κ/4) (Σ_c |ξ_c|²)²`.
@@ -28,7 +28,7 @@ namespace QEG.Gravity.EtaDerived
 open Real MeasureTheory
 
 /-- **A fast frequency is at most `√3 (1 + 10⁻⁵⁰)`.** -/
-theorem frequency_le (s e : ℝ) (hs0 : 0 ≤ s) (hs : s ≤ 3) (he0 : 0 ≤ e) (he : e ≤ 6e-50) :
+theorem frequency_le (s e : ℝ) (hs0 : 0 ≤ s) (hs : s ≤ 3) (he0 : -(1 / 10 ^ 90) ≤ e) (he : e ≤ 6e-50) :
     Real.sqrt (s + e) ≤ Real.sqrt 3 * (1 + 1 / 10 ^ 50) := by
   have h3 : 0 ≤ Real.sqrt 3 := Real.sqrt_nonneg 3
   rw [show Real.sqrt 3 * (1 + 1 / 10 ^ 50) = Real.sqrt (3 * (1 + 1 / 10 ^ 50) ^ 2) by
@@ -86,9 +86,9 @@ theorem storage_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- **The fast ground energy** (Lemma S-dressed): the variational bound with the Gaussian vacuum,
 `E₀ ≤ ½ Σ_j ω_j + ⟨Ω_f, H₄⁽⁰⁾ Ω_f⟩`, over the `42` fast frequencies `ω_j = √(s_j + e_j)`,
-`s_j ≤ 3`, `0 ≤ e_j ≤ 6·10⁻⁵⁰`, gives `E₀ < 36.4`. -/
+`s_j ≤ 3`, `-10⁻⁹⁰ ≤ e_j ≤ 6·10⁻⁵⁰`, gives `E₀ < 36.4`. -/
 theorem ground_energy_derived (E₀ s4 : ℝ) (s e : Fin 42 → ℝ) (hs0 : ∀ j, 0 ≤ s j)
-    (hs : ∀ j, s j ≤ 3) (he0 : ∀ j, 0 ≤ e j) (he : ∀ j, e j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
+    (hs : ∀ j, s j ≤ 3) (he0 : ∀ j, -(1 / 10 ^ 90) ≤ e j) (he : ∀ j, e j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
     (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (s j + e j) + s4) : E₀ < 36.4 := by
   have hsum : ∑ j, Real.sqrt (s j + e j) ≤ ∑ _j : Fin 42, Real.sqrt 3 * (1 + 1 / 10 ^ 50) :=
     Finset.sum_le_sum fun j _ => frequency_le _ _ (hs0 j) (hs j) (he0 j) (he j)

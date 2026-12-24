@@ -43,7 +43,7 @@ theorem eta_carrier_window {E : Type*} [AddCommGroup E] [Module ℝ E]
     (hF₁ : ∀ i y, |F₁ i y y| ≤ 3 * κp n / (2 * Real.sqrt (κm n) * 1) * H y y)
     (hF₂ : ∀ p y, |F₂ p y y| ≤ 3 / 8 * 3 ^ 2 * κp n * H y y)
     {E₀ Δ s4 : ℝ} (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 0 ≤ sf j) (hsf : ∀ j, sf j ≤ 3)
-    (hef0 : ∀ j, 0 ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
+    (hef0 : ∀ j, -(1 / 10 ^ 90) ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
     (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + s4) (hE0 : 0 ≤ E₀)
     (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ) (hΔ1 : Δ ≤ 1)
     (hN : ∀ z, 0 ≤ Nf z z) (hdec : ∀ z ∈ RQ, H z z = T z z + E₀ * Nf z z)
@@ -219,7 +219,7 @@ theorem eta_carrier_fast {E : Type*} [AddCommGroup E] [Module ℝ E]
     (hiV : ∀ z, Integrable (fun o => FastPotential.Vharm ω (yω o)) (μ z))
     (hiH : ∀ z, Integrable (fun o => FastPotential.H4V (fun i => lam i n) (yω o)) (μ z))
     {E₀ Δ s4 : ℝ} (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 0 ≤ sf j) (hsf : ∀ j, sf j ≤ 3)
-    (hef0 : ∀ j, 0 ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
+    (hef0 : ∀ j, -(1 / 10 ^ 90) ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
     (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + s4) (hE0 : 0 ≤ E₀)
     (hΔ : 1 - 1 / 10 ^ 20 ≤ Δ) (hΔ1 : Δ ≤ 1)
     (hN : ∀ z, 0 ≤ Nf z z) (hdec : ∀ z ∈ RQ, H z z = T z z + E₀ * Nf z z)
@@ -263,7 +263,7 @@ theorem eta_carrier_BL {E : Type*} [AddCommGroup E] [Module ℝ E]
     (hiV : ∀ z, Integrable (fun o => FastPotential.Vharm ω (yω o)) (μ z))
     (hiH : ∀ z, Integrable (fun o => FastPotential.H4V (fun i => lam i n) (yω o)) (μ z))
     {E₀ s4 : ℝ} (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 0 ≤ sf j) (hsf : ∀ j, sf j ≤ 3)
-    (hef0 : ∀ j, 0 ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
+    (hef0 : ∀ j, -(1 / 10 ^ 90) ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hs4 : s4 < 1 / 10 ^ 90)
     (hvar : E₀ ≤ (1 / 2) * ∑ j, Real.sqrt (sf j + ef j) + s4) (hE0 : 0 ≤ E₀)
     (hN : ∀ z, 0 ≤ Nf z z)
     -- ground-state representation in `μg = ψ₀²` and Brascamp–Lieb on the complement `R` of `ψ₀`;
@@ -301,7 +301,7 @@ envelope `κ ≤ (11/10)γ₄` obeys `H₄ ≤ (9κ/4)|y|⁴` (`FastPotential.H4
 theorem storage_from_vacuum {l : Fin 3 → ℝ} {κ : ℝ} (hl : RunningVertexForms.InEnv l κ)
     (hκ : κ ≤ 11 / 10 * gammaQEG)
     {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀) (v : Ω₀ → Fin 42 → ℝ)
-    (sf ef k : Fin 42 → ℝ) (hsf1 : ∀ j, 1 ≤ sf j) (hef0 : ∀ j, 0 ≤ ef j)
+    (sf ef k : Fin 42 → ℝ) (hsf1 : ∀ j, 1 ≤ sf j) (hef0 : ∀ j, -(1 / 10 ^ 90) ≤ ef j)
     (hkdef : ∀ j, k j = 1 / (2 * Real.sqrt (sf j + ef j)))
     (hW : PaperV.Blocking.WickMoments P v (Matrix.diagonal k))
     (emb : (Fin 42 → ℝ) → Fin 8 → Fin 6 → ℝ) (hiso : ∀ w, CoeffDerived.N (emb w) = ∑ j, w j ^ 2)
@@ -310,12 +310,14 @@ theorem storage_from_vacuum {l : Fin 3 → ℝ} {κ : ℝ} (hl : RunningVertexFo
   have hγ := gammaQEG_window
   have hγ0 := gammaQEG_pos
   have hk0 : ∀ j, 0 ≤ k j := fun j => by rw [hkdef j]; positivity
-  have hk : ∀ j, k j ≤ 1 / 2 := fun j => by
+  have hk : ∀ j, k j ≤ 1 / 2 + 1 / 10 ^ 80 := fun j => by
     rw [hkdef j]
-    have h1 : 1 ≤ Real.sqrt (sf j + ef j) := by
-      rw [show (1 : ℝ) = Real.sqrt 1 by simp]
-      exact Real.sqrt_le_sqrt (by linarith [hsf1 j, hef0 j])
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+    have h1 : 1 - 1 / 10 ^ 90 ≤ Real.sqrt (sf j + ef j) := by
+      have hb : (1 - 1 / 10 ^ 90) ^ 2 ≤ sf j + ef j := by nlinarith [hsf1 j, hef0 j]
+      calc 1 - 1 / 10 ^ 90 = Real.sqrt ((1 - 1 / 10 ^ 90) ^ 2) := by rw [Real.sqrt_sq (by norm_num)]
+        _ ≤ _ := Real.sqrt_le_sqrt hb
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
   have hsq : ∀ o, (∑ j, v o j ^ 2) = v o ⬝ᵥ (Matrix.diagonal (fun _ => (1 : ℝ)) *ᵥ v o) := fun o => by
     rw [PaperV.Blocking.quad_diag]; exact Finset.sum_congr rfl fun j _ => by ring
   have hir : Integrable (fun o => (∑ j, v o j ^ 2) ^ 2) P := by
@@ -327,15 +329,15 @@ theorem storage_from_vacuum {l : Fin 3 → ℝ} {κ : ℝ} (hl : RunningVertexFo
   have hmom : ∫ o, (∑ j, v o j ^ 2) ^ 2 ∂P ≤ (43 / 2) ^ 2 := by
     simp_rw [hsq]
     rw [PaperV.Blocking.expect_D2 _ _ hW]
-    have h1 : ∑ i, (1 : ℝ) * k i ≤ 21 := by
-      calc ∑ i, (1 : ℝ) * k i ≤ ∑ _i : Fin 42, (1 / 2 : ℝ) :=
+    have h1 : ∑ i, (1 : ℝ) * k i ≤ 21 + 42 / 10 ^ 80 := by
+      calc ∑ i, (1 : ℝ) * k i ≤ ∑ _i : Fin 42, (1 / 2 + 1 / 10 ^ 80 : ℝ) :=
             Finset.sum_le_sum fun i _ => by linarith [hk i]
-        _ = 21 := by simp; norm_num
+        _ = 21 + 42 / 10 ^ 80 := by simp; norm_num
     have h1' : 0 ≤ ∑ i, (1 : ℝ) * k i := Finset.sum_nonneg fun i _ => by linarith [hk0 i]
-    have h2 : ∑ i, (1 : ℝ) ^ 2 * k i ^ 2 ≤ 21 / 2 := by
-      calc ∑ i, (1 : ℝ) ^ 2 * k i ^ 2 ≤ ∑ _i : Fin 42, (1 / 4 : ℝ) :=
+    have h2 : ∑ i, (1 : ℝ) ^ 2 * k i ^ 2 ≤ 42 * (1 / 2 + 1 / 10 ^ 80) ^ 2 := by
+      calc ∑ i, (1 : ℝ) ^ 2 * k i ^ 2 ≤ ∑ _i : Fin 42, ((1 / 2 + 1 / 10 ^ 80) ^ 2 : ℝ) :=
             Finset.sum_le_sum fun i _ => by nlinarith [hk i, hk0 i]
-        _ = 21 / 2 := by simp; norm_num
+        _ = 42 * (1 / 2 + 1 / 10 ^ 80) ^ 2 := by simp
     nlinarith
   obtain ⟨h0, h1, h2, u0, u1, u2⟩ := hl
   have hκ0 : 0 ≤ κ := by linarith
@@ -375,7 +377,7 @@ theorem eta_carrier_vacuum {E : Type*} [AddCommGroup E] [Module ℝ E]
     (hiV : ∀ z, Integrable (fun o => FastPotential.Vharm ω (yω o)) (μ z))
     (hiH : ∀ z, Integrable (fun o => FastPotential.H4V (fun i => lam i n) (yω o)) (μ z))
     {E₀ s4 : ℝ} (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 0 ≤ sf j) (hsf : ∀ j, sf j ≤ 3)
-    (hef0 : ∀ j, 0 ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hsf1 : ∀ j, 1 ≤ sf j)
+    (hef0 : ∀ j, -(1 / 10 ^ 90) ≤ ef j) (hef : ∀ j, ef j ≤ 6e-50) (hsf1 : ∀ j, 1 ≤ sf j)
     -- the fast Gaussian vacuum in the character basis and its storage expectation
     {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀) (v : Ω₀ → Fin 42 → ℝ) (k : Fin 42 → ℝ)
     (hkdef : ∀ j, k j = 1 / (2 * Real.sqrt (sf j + ef j)))

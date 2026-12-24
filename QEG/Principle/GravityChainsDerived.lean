@@ -82,7 +82,7 @@ theorem carrier_iteration_generated
     -- the fast ground energy: variational bound with the Gaussian vacuum of the 42 fast
     -- frequencies `√(s_j + e_j)` and the storage expectation `s4 n` of the quartic storage of scale
     -- at most `κ_n⁺`, pointwise at most `(9κ_n⁺/4)|y|⁴`, in a vacuum of fourth moment at most `Y₂²`
-    (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 0 ≤ sf j) (hsf : ∀ j, sf j ≤ 3) (hef0 : ∀ j, 0 ≤ ef j)
+    (sf ef : Fin 42 → ℝ) (hsf0 : ∀ j, 1 ≤ sf j) (hsf : ∀ j, sf j ≤ 3) (hef0 : ∀ j, -(1 / 10 ^ 90) ≤ ef j)
     (hef : ∀ j, ef j ≤ 6e-50) {Ωf : Type*} [MeasurableSpace Ωf] (μf : Measure Ωf)
     (h4 : ℕ → Ωf → ℝ) (r2 : Ωf → ℝ) (Y₂ : ℝ) (hY0 : 0 ≤ Y₂) (hY : Y₂ ≤ 43 / 2)
     (hpt : ∀ n ω, h4 n ω ≤ 9 * κp n / 4 * r2 ω ^ 2) (hi4 : ∀ n, Integrable (h4 n) μf)
@@ -123,7 +123,7 @@ theorem carrier_iteration_generated
     have hκ' : κp n ≤ 11 / 10 * 5.228e-96 := le_trans hκ (by linarith [gammaQEG_window.2])
     have hs4 := EtaDerived.storage_expectation μf (h4 n) r2 (κp n) Y₂ hκ0 hκ' hY0 hY (hpt n)
       (hi4 n) hir hmom
-    have hE := EtaDerived.ground_energy_derived (E₀ n) _ sf ef hsf0 hsf hef0 hef hs4 (hvar n)
+    have hE := EtaDerived.ground_energy_derived (E₀ n) _ sf ef (fun j => by linarith [hsf0 j]) hsf hef0 hef hs4 (hvar n)
     exact CoeffDerived.GenCoeff.bound (L n) (R n) (hΔ n) (hgap n) (hLR n) hβ0 hβ2
       gammaQEG_window.1 gammaQEG_window.2 hκ0 hκ hκm' (hE0 n) hE g
   refine carrier_iteration_coeff lam hl0 hl1 hl2 N hN κp κm β hκp hκm hβ cq hlam
