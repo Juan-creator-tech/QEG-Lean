@@ -4493,3 +4493,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.GroundPerturbation.gap_inverse
 #print axioms QEG.PaperV.GroundPerturbation.centred_le_any
 #print axioms QEG.PaperV.GroundPerturbation.mass_derivative
+#print axioms QEG.PaperV.FastRealization.Realization.H0_rel
+#print axioms QEG.PaperV.FastRealization.Realization.V_rel
+#print axioms QEG.PaperV.FastRealization.Realization.mul_rel

@@ -51,3 +51,12 @@ bounds of `N, B` (and of `A` on `Ω₁`) with respect to `H − E`; every term i
 relative constant, far below the tolerance `γ/10`. Remaining: the relative bounds (Schrödinger realization,
 integration by parts cited) and `‖VΩ₀μ‖` (explicit Gaussian computation), then the numerical instantiation and
 `RemaindersW` from its sources.
+
+## Step 5a (24/12/2026, night)
+
+`PaperV/FastRealization`: abstract Schrödinger realization (multiplication operators, monotone in norm; harmonic
+oscillator bound and integration by parts cited) and the derived relative bounds `H0_rel`, `V_rel`, `mul_rel`.
+Open point found: the constants of these bounds contain the zero-point energy of the block, which grows with the
+trace mass (the stiff trace modes); the Lipschitz bound must hold for all trace masses `≥ −1/4`. Needed: a version of
+the oscillator bound and of the relative bounds measured from the zero point, mode by mode (stiff modes contribute
+`1/ω_j`, which decreases), so that the constants are uniform in the trace mass.

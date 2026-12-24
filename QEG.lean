@@ -361,6 +361,7 @@ public import QEG.PaperV.FastSector
 public import QEG.PaperV.OperatorInputs
 public import QEG.PaperV.HigherOrder
 public import QEG.PaperV.GroundPerturbation
+public import QEG.PaperV.FastRealization
 public import QEG.PaperV.RunningVertex
 public import QEG.Principle.PartialChains
 public import QEG.Principle.UnificationChains
