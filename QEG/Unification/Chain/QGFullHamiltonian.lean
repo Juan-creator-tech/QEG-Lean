@@ -1,57 +1,71 @@
 module
 
-public import QEG.Unification.Chain.QGPort
+public import QEG.Unification.Chain.QGStorage
+public import QEG.PaperII.Quartic
 
 /-!
 # The quartic storage of the complete Hamiltonian (CJP Eq. `Hfull`: `H = H₂ + H₄`, `H₄ = c₄𝒬² ≥ 0`, `c₄ > 0`)
 
-**Starting points**: the scalar port of the carrier (`QGPort.ScalarPort`: readout `c₁∫u`, storage `½c₂∫u²` on the
-depth interval of Haar length `S`), its least storage (`port_storage`, Paper II Thm. 13.3 / Paper V, Supplement
-Prop. «Scalar port») and its compliance `DD* = S_ret²` (`port_DDstar`, from the postulate); the returned invariant
-(`PhaseCarrier.return_window`).
+**Starting points**: the cell storage of the world (`PhaseFast.CellStorage`, `QGStorage.cell_storage`: the record of each
+site is stored on a scalar port `u ↦ ⟨d, u⟩` with the least energy, the shear with weight one), the trace–shear record
+`𝒬 = recordQ` (Paper III, Thm. 7.5: `3τ² + |S|²` on the cell value), and Paper II's minimum-storage law
+(`PaperII.Quartic.storage_law`, Thm. 9.3).
 
-The quartic storage of the carrier is the least storage of the recorded quadratic comparison `𝒬`: a configuration `X`
-records the datum `𝒬 X` through the port, and the least storage of a datum `a` is `c₄a²`, `c₄ = 1/(2DD*)`. So
-`H₄ = c₄𝒬²`, with `c₄ = 1/(2S_ret²) > 0`, nonnegative and of degree four when `𝒬` is quadratic. The common dense core
-(finite Hermite combinations) and the self-adjointness of `H = H₂ + H₄` by the representation theorem of closed
-positive forms (Kato, VI.2.6) are cited (`CITED.md`).
+The quartic storage of the carrier is the stored energy of its record: `H₄ = c₄𝒬²`, with the same `c₄ = 1/(2‖d‖²)` that
+gives the initial couplings of the flow (`initial_storage`, `hray_of_storage`). `paperII_bridge` identifies the least
+storage `leastE` of the chain with Paper II's section `B = D*(DD*)⁻¹` and its `c₄ = 1/(2DD*)` for the determination
+`D = ⟨d, ·⟩`, so the two are the same law. The common dense core (finite Hermite combinations) and the self-adjointness
+of `H = H₂ + H₄` by the representation theorem of closed positive forms (Kato, VI.2.6) are cited (`CITED.md`).
 -/
 
 @[expose] public section
 
 namespace QEG.Unification.Chain
 
-open Real QEG.PaperI
+open Matrix QEG.PaperI
+attribute [local instance] CellStorage.ng CellStorage.ip
 
-variable {𝒲 : World} {A : PhaseCarrier 𝒲}
+/-- **Paper II's minimum-storage law on the port of the chain**: for the determination `D = ⟨d, ·⟩` of a Hilbert port,
+`DD* = ‖d‖²`, Paper II's `c₄ = 1/(2DD*)` is `1/(2‖d‖²)`, and the least storage `leastE d q` is the storage
+`½‖B q‖²` of Paper II's minimum-storage section. -/
+theorem paperII_bridge {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {d : H}
+    (hd : d ≠ 0) (q : ℝ) :
+    QEG.PaperII.Quartic.DDstar (innerSL ℝ d) = ‖d‖ ^ 2 ∧
+    QEG.PaperII.Quartic.c4 (innerSL ℝ d) = 1 / (2 * ‖d‖ ^ 2) ∧
+    leastE d q = 1 / 2 * ‖QEG.PaperII.Quartic.B (innerSL ℝ d) q‖ ^ 2 := by
+  have hr : QEG.PaperII.Quartic.rieszVec (innerSL ℝ d) = d := by
+    unfold QEG.PaperII.Quartic.rieszVec
+    rw [LinearIsometryEquiv.symm_apply_eq]; ext x; simp
+  have hD : innerSL ℝ d ≠ 0 := by
+    intro h; apply hd
+    have := congrArg (fun f => f d) h
+    simp only [innerSL_apply_apply, ContinuousLinearMap.zero_apply, real_inner_self_eq_norm_sq] at this
+    exact norm_eq_zero.1 (by nlinarith [norm_nonneg d])
+  have hDD : QEG.PaperII.Quartic.DDstar (innerSL ℝ d) = ‖d‖ ^ 2 := by
+    unfold QEG.PaperII.Quartic.DDstar; rw [hr]
+  have hc : QEG.PaperII.Quartic.c4 (innerSL ℝ d) = 1 / (2 * ‖d‖ ^ 2) := by
+    unfold QEG.PaperII.Quartic.c4; rw [hDD]
+  refine ⟨hDD, hc, ?_⟩
+  rw [leastE_eq hd, (QEG.PaperII.Quartic.storage_law hD q).1, hc]
 
-/-- **The quartic storage of the carrier** (CJP Eq. `Hfull`). With `c₄ = 1/(2DD*)` the storage coefficient of the
-scalar port: `c₄ = 1/(2S_ret²) > 0`; for every configuration `X` the least storage of the recorded datum `𝒬 X` is
-`c₄(𝒬X)²` (no preparation stores less, the homogeneous one attains it); `H₄ = c₄𝒬² ≥ 0`, and `H₄(tX) = t⁴H₄(X)` when
-`𝒬` is quadratic. -/
-theorem full_storage (h𝒲 : 𝒲.SingleSubstrate) (P : ScalarPort 𝒲 A) {V : Type*} [AddCommGroup V] [Module ℝ V]
-    (Q : V → ℝ) :
-    1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) = 1 / (2 * P.Sret ^ 2) ∧
-    0 < 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) ∧
-    (∀ X, (∀ u : ℝ → ℝ, Continuous u → P.c₁ * ∫ x in (0 : ℝ)..P.S, u x = Q X →
-        1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * Q X ^ 2 ≤ 1 / 2 * (P.c₂ * ∫ x in (0 : ℝ)..P.S, u x ^ 2)) ∧
-      ∃ u : ℝ → ℝ, Continuous u ∧ P.c₁ * ∫ x in (0 : ℝ)..P.S, u x = Q X ∧
-        1 / 2 * (P.c₂ * ∫ x in (0 : ℝ)..P.S, u x ^ 2) = 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * Q X ^ 2) ∧
-    (∀ X, 0 ≤ 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * Q X ^ 2) ∧
-    ((∀ (t : ℝ) X, Q (t • X) = t ^ 2 * Q X) → ∀ (t : ℝ) X,
-      1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * Q (t • X) ^ 2 = t ^ 4 * (1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * Q X ^ 2)) := by
-  have hS : 0 < P.S := by
-    rw [P.S_eq]
-    have : 0 < √5 := Real.sqrt_pos.2 (by norm_num)
-    exact Real.log_pos (by linarith)
-  have hpos : 0 < 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) := by
-    have := P.h₁; have := P.h₂; positivity
-  have hc : 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * 1 = 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) := mul_one _
-  refine ⟨by rw [P.port_DDstar h𝒲], hpos, fun X => ?_, fun X => by positivity, fun hQ t X => by rw [hQ]; ring⟩
-  obtain ⟨hmin, hread, hst⟩ := port_storage (a := Q X) P.h₁ P.h₂ hS
-  have e : ∀ a : ℝ, a ^ 2 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) = 1 / (2 * (P.c₁ ^ 2 * P.S / P.c₂)) * a ^ 2 :=
-    fun a => by ring
-  refine ⟨fun u hu hr => by rw [← e]; exact hmin u hu hr, fun _ => Q X / (P.c₁ * P.S), continuous_const, hread, ?_⟩
-  rw [hst, e]
+/-- **The quartic storage of the carrier** (CJP Eq. `Hfull`): the stored energy of the record of a site with cell value
+`E = τ b_Θ + S` is `H₄ = c₄𝒬²`, `𝒬 = 3τ² + |S|²` the trace–shear record, with `c₄ = 1/(2‖d‖²) > 0` the coefficient of
+the initial couplings of the flow; `H₄ ≥ 0`, and `H₄` is homogeneous of degree four in the cell value. -/
+theorem full_storage {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : CellStorage 𝒲) (c : Fin 3 → Bool) :
+    0 < 1 / (2 * ‖S.d fun _ => false‖ ^ 2) ∧
+    ∀ (τ : ℝ) (Sh : Matrix (Fin 3) (Fin 3) ℝ), trace Sh = 0 →
+      leastE (S.d c) (recordQ S.shearW (τ • traceB + Sh)) =
+        1 / (2 * ‖S.d fun _ => false‖ ^ 2) * (3 * τ ^ 2 + trace (Sh * Shᵀ)) ^ 2 ∧
+      0 ≤ leastE (S.d c) (recordQ S.shearW (τ • traceB + Sh)) ∧
+      ∀ t : ℝ, leastE (S.d c) (recordQ S.shearW ((t * τ) • traceB + t • Sh)) =
+        t ^ 4 * leastE (S.d c) (recordQ S.shearW (τ • traceB + Sh)) := by
+  have hpos : 0 < 1 / (2 * ‖S.d fun _ => false‖ ^ 2) := by
+    have := norm_pos_iff.2 (S.ne fun _ => false); positivity
+  refine ⟨hpos, fun τ Sh hS => ⟨cell_storage h𝒲 S c τ Sh hS, ?_, fun t => ?_⟩⟩
+  · rw [cell_storage h𝒲 S c τ Sh hS]; positivity
+  · have hS' : trace (t • Sh) = 0 := by rw [trace_smul, hS, smul_zero]
+    rw [cell_storage h𝒲 S c (t * τ) (t • Sh) hS', cell_storage h𝒲 S c τ Sh hS]
+    simp only [transpose_smul, smul_mul_smul_comm, trace_smul, smul_eq_mul]
+    ring
 
 end QEG.Unification.Chain
