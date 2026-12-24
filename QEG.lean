@@ -626,6 +626,7 @@ public import QEG.Unification.Chain.QGModes
 public import QEG.Unification.Chain.QGComplex
 public import QEG.Unification.Chain.QGRemainder
 public import QEG.Unification.Chain.QGRemainderCells
+public import QEG.Unification.Chain.QGRemainderLip
 public import QEG.Unification.Chain.Palatini
 public import QEG.Unification.Chain.HilbertVariation
 public import QEG.Unification.Chain.Einstein

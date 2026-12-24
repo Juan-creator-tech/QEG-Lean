@@ -4467,3 +4467,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.flow_gap
 #print axioms QEG.Unification.Chain.remainder_bd
 #print axioms QEG.Unification.Chain.cauchy_lipschitz
+#print axioms QEG.Unification.Chain.fastVarC_ofReal
+#print axioms QEG.Unification.Chain.fastVarC_bound
+#print axioms QEG.Unification.Chain.freq_disc
+#print axioms QEG.Unification.Chain.circle_bound
+#print axioms QEG.Unification.Chain.lip_one
+#print axioms QEG.Unification.Chain.Continuation.lip
+#print axioms QEG.Unification.Chain.CellData.bound
+#print axioms QEG.Unification.Chain.remainders_of_sources
