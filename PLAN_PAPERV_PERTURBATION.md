@@ -112,3 +112,13 @@ Remaining for V-rem: the mass family (Kato: along each mass the Taylor data of `
 analytic ground energy, and `∂_μ⟨Ω₀,BΩ₀⟩ = 2⟨Ω₀μ,BΩ₀⟩`), the mean value theorem on the convex flow domain, and
 `RemaindersW` from its sources (size: `remainder_dressed`; Lipschitz: `mass_lip_point`), then V-rem and V-pole via
 `pole_orbit_exists_unique_W`.
+
+## Step 6 (24/12/2026, evening): the remainders from their sources, slope derived
+
+`QGRemainderSources`: `FastPointData γ r D` (the inputs of `remainder_dressed` and `mass_lip_point` at one point,
+with `γr = E₂ − ⟨Ω₀,BΩ₀⟩` and `γD = ∂_μE₂ − 2⟨Ω₀μ,BΩ₀⟩`; the mass operator is `massT` or `massS`, whose dominance,
+convexity of the square and parity are proved), `size` (`|r| ≤ 3.1·10⁻⁹⁰`), `slope` (`|D| ≤ 1/10`); `LineSources`
+(Kato: along each mass `r` has derivative `D`; cited), `LineSources.lip` (mean value theorem on the convex domain),
+`remaindersW_of_sources` (`RemaindersW` with no estimate as premise) and `pole_orbit_from_sources` (the conclusion of
+`pole_orbit_exists_unique_W`, word for word that of `pole_orbit_exists_unique`). Proposed: V-rem F and V-pole
+pointing to `pole_orbit_from_sources`, after the independent review. `Continuation.est` is no longer needed.

@@ -624,6 +624,7 @@ public import QEG.Unification.Chain.QGPoleExist
 public import QEG.Unification.Chain.QGPoleExistW
 public import QEG.Unification.Chain.QGRemainderMassNum
 public import QEG.Unification.Chain.QGRemainderMass
+public import QEG.Unification.Chain.QGRemainderSources
 public import QEG.Unification.Chain.QGGap
 public import QEG.Unification.Chain.QGStorage
 public import QEG.Unification.Chain.QGMoments

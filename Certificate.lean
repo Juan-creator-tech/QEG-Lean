@@ -4511,3 +4511,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.B_rho_pt
 #print axioms QEG.Unification.Chain.V_rho_pt
 #print axioms QEG.Unification.Chain.mass_lip_point
+#print axioms QEG.PaperV.GroundPerturbation.Taylor2.toTaylor
+#print axioms QEG.Unification.Chain.FastPointData.size
+#print axioms QEG.Unification.Chain.FastPointData.slope
+#print axioms QEG.Unification.Chain.LineSources.lip
+#print axioms QEG.Unification.Chain.remaindersW_of_sources
+#print axioms QEG.Unification.Chain.pole_orbit_from_sources
