@@ -4477,3 +4477,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.remainders_of_sources
 #print axioms QEG.PaperV.GroundPerturbation.ground_closeness
 #print axioms QEG.PaperV.GroundPerturbation.ground_energy_window
+#print axioms QEG.PaperV.GroundPerturbation.first_order
+#print axioms QEG.PaperV.GroundPerturbation.second_order
+#print axioms QEG.PaperV.GroundPerturbation.second_order_bound

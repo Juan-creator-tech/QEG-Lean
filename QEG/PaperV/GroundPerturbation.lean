@@ -12,6 +12,9 @@ Abstract setting, valid for the dressed fast block of the cell: a real inner pro
 (the quartic storage); and a unit ground vector `Ω` of `H = H₀ + V`, minimal among unit vectors.
 
 * `ground_energy_window`: `e₀ ≤ E ≤ e₀ + ⟨Ω₀, VΩ₀⟩`.
+* `first_order`, `first_order_eq`, `second_order`, `second_order_bound` (structure `Taylor`): Hellmann–Feynman, the
+  second-order formula `E₂ = ⟨Ω,BΩ⟩ − 2⟨Ω₁,(H − E)Ω₁⟩` and `0 ≤ ⟨Ω₁,(H − E)Ω₁⟩ ≤ ‖(A − E₁)Ω‖²/Δ′`, from the Taylor
+  data of an isolated ground state (analyticity: Kato, cited).
 * `ground_closeness`: the component of `Ω` orthogonal to `Ω₀` has norm at most `‖VΩ₀‖ / (Δ − ⟨Ω₀,VΩ₀⟩)`;
   with `⟨Ω₀,VΩ₀⟩ ≤ Δ/2` this is at most `2‖VΩ₀‖/Δ` (Paper V: `‖Ω − |0⟩‖ ≤ 4‖V|0⟩‖/Δ₂`).
 -/
@@ -131,5 +134,78 @@ theorem ground_closeness (G : Gapped H₀ Ω₀ e₀ Δ) (hΔ : 0 ≤ Δ) (R : G
   · rw [← h0]; simp
   · have : (Δ - ⟪Ω₀, V Ω₀⟫) * ‖φ‖ * ‖φ‖ ≤ ‖V Ω₀‖ * ‖φ‖ := by nlinarith
     exact le_of_mul_le_mul_right this hpos
+
+end QEG.PaperV.GroundPerturbation
+
+namespace QEG.PaperV.GroundPerturbation
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- **The Taylor data of an isolated ground state of a family** `H(X) = H + X A + (X²/2) B + O(X³)`: the coefficients
+`Ω₁, Ω₂` of the unit ground vector and `E₁, E₂` of the ground energy, `Ω(X) = Ω + XΩ₁ + X²Ω₂ + O(X³)`,
+`E(X) = Eg + XE₁ + (X²/2)E₂ + O(X³)`, satisfy the eigenvalue equation and the normalization at orders one and two.
+(That they exist is the analyticity of an isolated eigenvalue and of its eigenvector: Kato, cited.) -/
+structure Taylor (H A B : E →ₗ[ℝ] E) (Ω : E) (Eg : ℝ) (Ω₁ Ω₂ : E) (E₁ E₂ : ℝ) : Prop where
+  symmH : ∀ x y, ⟪H x, y⟫ = ⟪x, H y⟫
+  symmA : ∀ x y, ⟪A x, y⟫ = ⟪x, A y⟫
+  unit : ‖Ω‖ = 1
+  eigen : H Ω = Eg • Ω
+  order1 : H Ω₁ + A Ω = Eg • Ω₁ + E₁ • Ω
+  order2 : H Ω₂ + A Ω₁ + (1 / 2 : ℝ) • B Ω = Eg • Ω₂ + E₁ • Ω₁ + (E₂ / 2) • Ω
+  norm1 : ⟪Ω, Ω₁⟫ = 0
+
+variable {H A B : E →ₗ[ℝ] E} {Ω Ω₁ Ω₂ : E} {Eg E₁ E₂ : ℝ}
+
+/-- **Hellmann–Feynman**: `E₁ = ⟨Ω, AΩ⟩`. -/
+theorem first_order (T : Taylor H A B Ω Eg Ω₁ Ω₂ E₁ E₂) : E₁ = ⟪Ω, A Ω⟫ := by
+  have h := congrArg (fun x => ⟪Ω, x⟫) T.order1
+  simp only [inner_add_right, inner_smul_right, real_inner_self_eq_norm_sq, T.unit, T.norm1] at h
+  have hH : ⟪Ω, H Ω₁⟫ = 0 := by rw [← T.symmH, T.eigen, inner_smul_left, T.norm1]; simp
+  rw [hH] at h; linarith
+
+/-- the first-order equation on the complement: `(H − Eg)Ω₁ = −(A − E₁)Ω` -/
+theorem first_order_eq (T : Taylor H A B Ω Eg Ω₁ Ω₂ E₁ E₂) : H Ω₁ - Eg • Ω₁ = -(A Ω - E₁ • Ω) := by
+  have := T.order1
+  rw [← sub_eq_zero] at this ⊢
+  rw [← this]; abel
+
+/-- **The second-order formula**: `E₂ = ⟨Ω, BΩ⟩ − 2⟨Ω₁, (H − Eg)Ω₁⟩`. -/
+theorem second_order (T : Taylor H A B Ω Eg Ω₁ Ω₂ E₁ E₂) :
+    E₂ = ⟪Ω, B Ω⟫ - 2 * ⟪Ω₁, H Ω₁ - Eg • Ω₁⟫ := by
+  have h := congrArg (fun x => ⟪Ω, x⟫) T.order2
+  simp only [inner_add_right, inner_smul_right, real_inner_self_eq_norm_sq, T.unit, T.norm1] at h
+  have hH : ⟪Ω, H Ω₂⟫ = Eg * ⟪Ω, Ω₂⟫ := by rw [← T.symmH, T.eigen, inner_smul_left]; simp
+  have hA : ⟪Ω, A Ω₁⟫ = -⟪Ω₁, H Ω₁ - Eg • Ω₁⟫ := by
+    rw [← T.symmA, real_inner_comm]
+    have e := congrArg (fun x => ⟪Ω₁, x⟫) (first_order_eq T)
+    simp only [inner_neg_right, inner_sub_right, inner_smul_right] at e
+    have h01 : ⟪Ω₁, Ω⟫ = 0 := by rw [real_inner_comm]; exact T.norm1
+    rw [h01, mul_zero, sub_zero] at e
+    rw [inner_sub_right, inner_smul_right]; linarith
+  rw [hH, hA] at h
+  linarith
+
+/-- **The second-order correction is bounded by the gap**: if `(H − Eg)` is at least `Δ'` on the complement of `Ω`,
+then `0 ≤ ⟨Ω₁,(H − Eg)Ω₁⟩ ≤ ‖(A − E₁)Ω‖²/Δ'`. -/
+theorem second_order_bound (T : Taylor H A B Ω Eg Ω₁ Ω₂ E₁ E₂) {Δ' : ℝ} (hΔ' : 0 < Δ')
+    (hgap : ∀ ψ, ⟪ψ, Ω⟫ = 0 → Δ' * ‖ψ‖ ^ 2 ≤ ⟪ψ, H ψ - Eg • ψ⟫) :
+    0 ≤ ⟪Ω₁, H Ω₁ - Eg • Ω₁⟫ ∧ ⟪Ω₁, H Ω₁ - Eg • Ω₁⟫ ≤ ‖A Ω - E₁ • Ω‖ ^ 2 / Δ' := by
+  have h1 : ⟪Ω₁, Ω⟫ = 0 := by rw [real_inner_comm]; exact T.norm1
+  have hg := hgap Ω₁ h1
+  have hq : ⟪Ω₁, H Ω₁ - Eg • Ω₁⟫ = -⟪Ω₁, A Ω - E₁ • Ω⟫ := by rw [first_order_eq T, inner_neg_right]
+  have hcs : |⟪Ω₁, A Ω - E₁ • Ω⟫| ≤ ‖Ω₁‖ * ‖A Ω - E₁ • Ω‖ := abs_real_inner_le_norm _ _
+  have hn := norm_nonneg Ω₁
+  have hw := norm_nonneg (A Ω - E₁ • Ω)
+  refine ⟨by nlinarith [sq_nonneg ‖Ω₁‖], ?_⟩
+  rw [le_div_iff₀ hΔ']
+  -- `Δ'‖Ω₁‖² ≤ ‖Ω₁‖‖w‖`, so `Δ'‖Ω₁‖ ≤ ‖w‖`, and the form is at most `‖Ω₁‖‖w‖ ≤ ‖w‖²/Δ'`
+  have hb : Δ' * ‖Ω₁‖ ≤ ‖A Ω - E₁ • Ω‖ := by
+    rcases hn.eq_or_lt with h0 | hpos
+    · rw [← h0, mul_zero]; exact hw
+    · have : Δ' * ‖Ω₁‖ * ‖Ω₁‖ ≤ ‖A Ω - E₁ • Ω‖ * ‖Ω₁‖ := by nlinarith [abs_le.1 hcs]
+      exact le_of_mul_le_mul_right this hpos
+  nlinarith [abs_le.1 hcs]
 
 end QEG.PaperV.GroundPerturbation
