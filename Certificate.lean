@@ -4436,3 +4436,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.ScalarPort.port_coupling
 #print axioms QEG.Unification.Chain.ScalarPort.gamma_carrier
 #print axioms QEG.Unification.Chain.coupling_of_storage
+#print axioms QEG.Unification.Chain.LocalShell.m_eq
+#print axioms QEG.Unification.Chain.LocalShell.caliper
+#print axioms QEG.Unification.Chain.caliper_ratio_shell
+#print axioms QEG.Unification.Chain.shell_depth
+#print axioms QEG.Unification.Chain.port_caliper_shell
+#print axioms QEG.Unification.Chain.local_shell_realized
+#print axioms QEG.Unification.Chain.readRet_not_unweighted

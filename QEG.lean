@@ -621,6 +621,7 @@ public import QEG.Unification.Chain.QGStorage
 public import QEG.Unification.Chain.QGMoments
 public import QEG.Unification.Chain.QGCell
 public import QEG.Unification.Chain.QGPort
+public import QEG.Unification.Chain.QGShell
 public import QEG.Unification.Chain.Palatini
 public import QEG.Unification.Chain.HilbertVariation
 public import QEG.Unification.Chain.Einstein

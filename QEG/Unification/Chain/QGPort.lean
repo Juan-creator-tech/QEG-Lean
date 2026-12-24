@@ -81,7 +81,10 @@ factor, `PaperV.scale_haar_unique`), of total length `S = ∫_{r₀}^{r_c} dr/r`
   is the invariant mean and gives the homogeneous vector the cell storage: `c₂ S = 1`;
 * `readRet`: the readout accumulates the returned depth, the bulk record of a localized datum being its integral with
   the full returned measure, whose character is constant on the interval: `c₁ = 1 − 7α²`, with `α` the returned
-  invariant of the carrier (Paper IV, returned depth, `ReturnedDepth.returned_depth_selected`: one exchanged mode). -/
+  invariant of the carrier. The candidate readings are `(1 − 7α²)^k` (Paper IV, Supp. Prop. «returned depth»); this
+  field is a declared exclusion with the text's argument: `k = 0` contradicts the exchange (`readRet_not_unweighted`,
+  from `ReturnedDepth.unweighted_contradiction` and `PhaseCarrier.return_window`), and `k ≥ 2` inserts the returned
+  character more often than the single exchanged mode of coefficient `−7` requires (minimality). -/
 structure ScalarPort (𝒲 : World) (A : PhaseCarrier 𝒲) where
   r₀ : ℝ
   hr₀ : 0 < r₀
@@ -93,6 +96,13 @@ structure ScalarPort (𝒲 : World) (A : PhaseCarrier 𝒲) where
     if b then c₂ * ∫ r in r₀..2 * (r₀ / (2 * Real.sin (π / 10))), r⁻¹ else 1).Part 𝒲
   readRet : (factorWorld 𝒲.B fun b : Bool =>
     if b then c₁ else QEG.PaperIV.ReturnedDepth.depthReading A.returned 1 1).Part 𝒲
+
+/-- **The unweighted reading is refuted**: for every phase carrier of the world the returned invariant is nonzero
+(`return_window`), so the reading `k = 0` differs from the returned one (`unweighted_contradiction`). -/
+theorem readRet_not_unweighted {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) :
+    QEG.PaperIV.ReturnedDepth.depthReading A.returned 1 1 ≠
+      QEG.PaperIV.ReturnedDepth.depthReading A.returned 1 0 :=
+  QEG.PaperIV.ReturnedDepth.unweighted_contradiction _ _ (A.return_window h𝒲).2.2.ne' one_ne_zero
 
 namespace ScalarPort
 
