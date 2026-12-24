@@ -154,3 +154,14 @@ that `GenCoeff.value` is defined from the step resolvent, not only bounded (449,
 Gaussian mean of the step (459, 509); (f) instantiate `J` with `engineering_factor`/`engineering_diag` (374, 501, 509);
 (g) prove the integrabilities for the Gaussian and the polynomials; (h) `N ≤ 10⁸⁵` from `drift_window` (501).
 Closest: 312 (a) and 374 (f).
+
+### Step 7b (24/12/2026): items (a), (b), (c), (f) of the review
+
+* (a) the fast frequencies of the gap are those of the carrier, `fastFreq (3νa₀) (ν·0)` (CJP Supplement l. 130: the
+  fast block `H_f` is fixed, only the storage runs with the step; the running `μ_n` is the retained trace mass);
+* (b) `QGFastEmbed`: `fastEmb` (fast modes → cell coordinates, Walsh), `fastEmb_N` (isometry), `stepStorage`,
+  `stepStorage_le` (pointwise bound on the window, from `H4V_upper`); `hpt`, `hi4` now asked only on the window;
+* (c) Rayleigh–Ritz applied: `hRR` (least value on unit states) and `hΩfH` (energy of the Gaussian vacuum);
+* (f) `engJ` (engineering factors `2⁴/2^{2r_k}`, `r_k ≥ 3`) with `engJ_norm` (`‖J‖ ≤ 1/4`).
+Remaining: (d) the generated coefficients as the actual Feshbach chains of the step, (e) the tadpole law, (g)
+integrabilities, (h) the range `N ≤ 10⁸⁵` (scope of the statement).

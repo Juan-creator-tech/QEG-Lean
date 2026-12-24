@@ -4527,3 +4527,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.Principle.carrier_iteration_window
 #print axioms QEG.Principle.carrier_iteration_gap
 #print axioms QEG.Principle.carrier_iteration_derived
+#print axioms QEG.Unification.Chain.fastEmb_N
+#print axioms QEG.Unification.Chain.stepStorage_le
+#print axioms QEG.Unification.Chain.engJ_norm
