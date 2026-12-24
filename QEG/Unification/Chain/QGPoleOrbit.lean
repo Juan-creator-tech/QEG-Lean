@@ -315,4 +315,61 @@ theorem shear_unique {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {t rτ 
   | zero => exact h00
   | succ n ih => rw [Fx.flow_S n, Fy.flow_S n, ih]
 
+/-- **Exactly one shear orbit with vanishing pole** (Paper V, Proposition «Pole conditions» (i), «exactly one cell
+value `b = b₀`»). For a trace orbit `t` and step sources `f_n(μ) = f^{(1)}_S(t_n, μ) + r_n(μ)` with the remainders
+bounded by `3.1·10⁻⁹⁰` and with mass derivatives at most `1/10` on `[−1/4, 1/4]` (Paper V v64, proof: the real-mass
+argument, `remaindersW_of_sources`), two shear orbits on the domain with vanishing pole coincide: both lie in `(−5γ₄, 0)`, where each step map
+has slope at least `2`. -/
+theorem shear_unique_W {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {t rτ : ℕ → ℝ} (r : ℕ → ℝ → ℝ)
+    (hr : ∀ n x, |r n x| ≤ 3.1e-90)
+    (hrL : ∀ n x y, -(1 / 4) ≤ x → x ≤ 1 / 4 → -(1 / 4) ≤ y → y ≤ 1 / 4 → |r n x - r n y| ≤ 0.1 * |x - y|)
+    {x y : ℕ → ℝ} (Fx : CellFlow γ t x rτ (fun n => r n (x n))) (Fy : CellFlow γ t y rτ (fun n => r n (y n)))
+    (ht : ∀ n, 0 ≤ t n)
+    (hx0 : x 0 = -∑' k, (1 / 4 : ℝ) ^ k * gS γ t x (fun n => r n (x n)) k)
+    (hy0 : y 0 = -∑' k, (1 / 4 : ℝ) ^ k * gS γ t y (fun n => r n (y n)) k) : x = y := by
+  have wx := fun n => (shear_window_of_pole hγ0 hγ Fx ht hx0 n).1
+  have wy := fun n => (shear_window_of_pole hγ0 hγ Fy ht hy0 n).1
+  have hI : ∀ n, -(1 / 4) ≤ x n ∧ x n ≤ 1 / 4 ∧ -(1 / 4) ≤ y n ∧ y n ≤ 1 / 4 := fun n => by
+    obtain ⟨x1, x2⟩ := wx n
+    obtain ⟨y1, y2⟩ := wy n
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
+  -- the slope of the step maps
+  have hstep : ∀ n, 2 * |x n - y n| ≤ |x (n + 1) - y (n + 1)| := fun n => by
+    obtain ⟨a1, a2, a3, a4⟩ := hI n
+    have hL := fastVar_lip a1 a3
+    have hR := hrL n (x n) (y n) a1 a2 a3 a4
+    have e : x (n + 1) - y (n + 1) = 4 * ((x n - y n) + γ * (7 * (CanonicalStep.fastVar (x n) -
+        CanonicalStep.fastVar (y n)) + (r n (x n) - r n (y n)))) := by
+      rw [Fx.flow_S n, Fy.flow_S n]; unfold srcS; ring
+    rw [e, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
+    have hd := abs_nonneg (x n - y n)
+    have h1 : |γ * (7 * (CanonicalStep.fastVar (x n) - CanonicalStep.fastVar (y n)) + (r n (x n) - r n (y n)))|
+        ≤ γ * (1.4 + 0.1) * |x n - y n| := by
+      rw [abs_mul, abs_of_pos hγ0]
+      have := abs_add_le (7 * (CanonicalStep.fastVar (x n) - CanonicalStep.fastVar (y n))) (r n (x n) - r n (y n))
+      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 7)] at this
+      nlinarith
+    have h2 := abs_sub_abs_le_abs_sub (x n - y n) (-(γ * (7 * (CanonicalStep.fastVar (x n) -
+      CanonicalStep.fastVar (y n)) + (r n (x n) - r n (y n)))))
+    rw [sub_neg_eq_add, abs_neg] at h2
+    nlinarith
+  have hgrow : ∀ n, 2 ^ n * |x 0 - y 0| ≤ |x n - y n| := fun n => by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [pow_succ]; nlinarith [hstep n]
+  have hbd : ∀ n, |x n - y n| ≤ 1 / 2 := fun n => by
+    obtain ⟨a1, a2, a3, a4⟩ := hI n
+    rw [abs_le]; constructor <;> linarith
+  have h00 : x 0 = y 0 := by
+    by_contra hne
+    have hpos : 0 < |x 0 - y 0| := abs_pos.2 (sub_ne_zero.2 hne)
+    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (1 / |x 0 - y 0|) (by norm_num : (1 : ℝ) < 2)
+    have := hgrow n
+    have : 1 < 2 ^ n * |x 0 - y 0| := by rwa [div_lt_iff₀ hpos] at hn
+    linarith [hbd n]
+  funext n
+  induction n with
+  | zero => exact h00
+  | succ n ih => rw [Fx.flow_S n, Fy.flow_S n, ih]
+
 end QEG.Unification.Chain

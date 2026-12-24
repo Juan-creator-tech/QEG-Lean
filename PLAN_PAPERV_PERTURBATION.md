@@ -135,3 +135,12 @@ pointing to `pole_orbit_from_sources`, after the independent review. `Continuati
 
 Objection 3 (the text's `2.5·10⁻⁸⁹` vs the derived `1/10`): only `g_n′ ≥ 2` uses it; a one-sentence replacement of
 the complex-mass argument by the real one is proposed to Juan (PROPUESTA in the Paper V folder).
+
+## Step 7 (24/12/2026, evening): the iteration with its Paper V inputs
+
+* `QGPoleOrbit.shear_unique_W`: uniqueness of the shear orbit with remainder Lipschitz `1/10` (Paper V v64).
+* `QGIteration.carrier_iteration_window`: the iteration with the gap asked only on the scale window (all the proof
+  uses), which removes the circularity gap ↔ window; `carrier_iteration_gap`: the gap of every step from
+  `carrier_gap_window` (`Δ_n = 1`); `carrier_iteration_derived`: also the fast data (`fast_data`) and the vacuum moment
+  (`fast_moment_vacuum`) discharged; the cell value through `|a₀ − 1| ≤ 10⁻⁴⁰` (`cell_values`) and the initial storage
+  through `hray` (`hray_of_storage`). Rows 369–509: notes updated; status pending review.

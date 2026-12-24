@@ -4523,3 +4523,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.harge_cells
 #print axioms QEG.Unification.Chain.FastPointData.gap
 #print axioms QEG.Unification.Chain.FastPointData.hHarge
+#print axioms QEG.Unification.Chain.shear_unique_W
+#print axioms QEG.Principle.carrier_iteration_window
+#print axioms QEG.Principle.carrier_iteration_gap
+#print axioms QEG.Principle.carrier_iteration_derived
