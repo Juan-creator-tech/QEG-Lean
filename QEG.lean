@@ -611,6 +611,7 @@ public import QEG.Unification.Chain.WaveOrthogonality
 public import QEG.Unification.Chain.CurvatureSquared
 public import QEG.Unification.Chain.QGKinematics
 public import QEG.Unification.Chain.QGInputs
+public import QEG.Unification.Chain.QGCanonical
 public import QEG.Unification.Chain.Palatini
 public import QEG.Unification.Chain.HilbertVariation
 public import QEG.Unification.Chain.Einstein
