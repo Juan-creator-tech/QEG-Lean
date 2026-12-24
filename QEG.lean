@@ -607,6 +607,7 @@ public import QEG.Unification.Chain.ReturnCircle
 public import QEG.Unification.Chain.NullFrame
 public import QEG.Unification.Chain.Radiative
 public import QEG.Unification.Chain.CarrierFlux
+public import QEG.Unification.Chain.WaveOrthogonality
 public import QEG.Unification.Chain.Palatini
 public import QEG.Unification.Chain.HilbertVariation
 public import QEG.Unification.Chain.Einstein

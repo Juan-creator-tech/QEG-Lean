@@ -14,7 +14,7 @@ public import QEG.Unification.Chain.Calibration
   static blocks `8 s z = c ℓ²`, `ℓ` the unit of the phase (`weights_one`): one form, with one coefficient.
 * `carrier_form_properties`: it does not see relabellings nor changes of phase origin, it is invariant under the rotations about the ray, it is the sum of its restrictions to the two sectors, and for `k·m ≠ 0` its only null
   directions are the relabellings and the changes of origin.
-* `carrierOmega`: the symplectic form of the waves of a finite family of momenta. That waves of different momenta do not pair is part of its definition.
+* `carrierOmega`: the symplectic form of the waves of a finite family of momenta, the sum of the forms at each momentum; that it is the mean current of the family, the waves of different momenta leaving no trace, is `carrierOmega_mean` (`WaveOrthogonality`).
 -/
 
 @[expose] public section

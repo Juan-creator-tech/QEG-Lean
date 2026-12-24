@@ -4368,3 +4368,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.gravityReading_witness
 #print axioms QEG.Unification.Chain.newton_coefficient
 #print axioms QEG.Unification.Chain.siUnit_newton
+#print axioms QEG.Unification.Chain.cubeMean_exp_zero
+#print axioms QEG.Unification.Chain.pair_cross
+#print axioms QEG.Unification.Chain.pair_diag
+#print axioms QEG.Unification.Chain.total_current_mean
+#print axioms QEG.Unification.Chain.carrierOmega_mean
+#print axioms QEG.Unification.Chain.future_family
+#print axioms QEG.Unification.Chain.coupling_of_flux
+#print axioms QEG.Unification.Chain.carrierOmega_family
+#print axioms QEG.Unification.Chain.joint_family_form
