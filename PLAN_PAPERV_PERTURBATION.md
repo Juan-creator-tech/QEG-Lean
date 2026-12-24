@@ -42,3 +42,12 @@ Route B with this tolerance: with relative bounds of the multiplication operator
 respect to `H` (integration by parts, cited), the three terms of `γ∂_μ r` are bounded through `‖(H−E)Ωμ‖ = ‖(N−Eμ)Ω‖`,
 `‖(H−E)Ω₁‖ = ‖(A−E₁)Ω‖`, `‖(H−E)(Ω−Ω₀)‖ ≤ ‖VΩ₀‖ + (E−e₀)` and Hargé; the first term after writing
 `Ωμ − Ω₀μ` through `(H−E)(Ωμ − Ω₀μ) = −(N−Eμ)(Ω−Ω₀) + (Eμ − N̄₀)Ω₀ − (V − E + e₀)Ω₀μ`.
+
+## Step 4b (24/12/2026, night)
+
+`mass_derivative` (abstract, derived): `|∂_μE₂ − 2⟨Ω₀μ,BΩ₀⟩|` bounded by an explicit expression in the norms
+`‖AΩ‖, ‖BΩ‖, ‖(N−N̄)Ω‖, ‖(N−N̄)Ω₀‖, ‖VΩ₀μ‖, ‖Ω−Ω₀‖, ‖(H−E)(Ω−Ω₀)‖, |Eμ−N̄|, |Eμ|, E−e₀`, the gaps and the relative
+bounds of `N, B` (and of `A` on `Ω₁`) with respect to `H − E`; every term is of order `γ²` or `γ` times a small
+relative constant, far below the tolerance `γ/10`. Remaining: the relative bounds (Schrödinger realization,
+integration by parts cited) and `‖VΩ₀μ‖` (explicit Gaussian computation), then the numerical instantiation and
+`RemaindersW` from its sources.

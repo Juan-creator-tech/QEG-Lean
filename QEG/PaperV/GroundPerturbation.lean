@@ -402,3 +402,192 @@ theorem mixed_third_order (T : Taylor2 H A B N Ω Eg Ω₁ Ωμ Ω₂ Ωxμ Ω�
   linarith
 
 end QEG.PaperV.GroundPerturbation
+
+namespace QEG.PaperV.GroundPerturbation
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- a vector orthogonal to `Ω` with `‖(H − Eg)ψ‖ ≤ ρ` has `‖ψ‖ ≤ ρ/Δ′` under a gap `Δ′` -/
+theorem gap_inverse {H : E →ₗ[ℝ] E} {Ω ψ : E} {Eg Δ' ρ : ℝ} (hΔ' : 0 < Δ')
+    (hgap : ∀ χ, ⟪χ, Ω⟫ = 0 → Δ' * ‖χ‖ ^ 2 ≤ ⟪χ, H χ - Eg • χ⟫) (hψ : ⟪ψ, Ω⟫ = 0)
+    (hρ : ‖H ψ - Eg • ψ‖ ≤ ρ) : ‖ψ‖ ≤ ρ / Δ' := by
+  have hg := hgap ψ hψ
+  have hcs := real_inner_le_norm ψ (H ψ - Eg • ψ)
+  rw [le_div_iff₀ hΔ']
+  rcases (norm_nonneg ψ).eq_or_lt with h0 | hpos
+  · rw [← h0]; simp; exact (norm_nonneg _).trans hρ
+  · have : Δ' * ‖ψ‖ * ‖ψ‖ ≤ ρ * ‖ψ‖ := by nlinarith [norm_nonneg (H ψ - Eg • ψ)]
+    nlinarith [le_of_mul_le_mul_right this hpos]
+
+/-- the projection of `Mx` off `x`, for a unit `x`, is the closest multiple: `‖Mx − ⟨x,Mx⟩x‖ ≤ ‖Mx − c x‖` -/
+theorem centred_le_any {x y : E} (hx : ‖x‖ = 1) (c : ℝ) : ‖y - ⟪x, y⟫ • x‖ ≤ ‖y - c • x‖ := by
+  have e : ‖y - c • x‖ ^ 2 = ‖y - ⟪x, y⟫ • x‖ ^ 2 + (⟪x, y⟫ - c) ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]
+    simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+      real_inner_self_eq_norm_sq, hx, real_inner_comm y x]
+    ring
+  have : ‖y - ⟪x, y⟫ • x‖ ^ 2 ≤ ‖y - c • x‖ ^ 2 := by rw [e]; nlinarith [sq_nonneg (⟪x, y⟫ - c)]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) (by norm_num)).1 this
+
+end QEG.PaperV.GroundPerturbation
+
+namespace QEG.PaperV.GroundPerturbation
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- **The mass derivative of the higher-order part** (route B, real masses). With the two-parameter Taylor data of the
+dressed vacuum of `H = H₀ + V` (gap `Δ′`), the Gaussian vacuum `Ω₀` of `H₀` (gap `Δ`) and its mass derivative
+`Ω₀μ`, `(H₀ − e₀)Ω₀μ = −(N − N̄)Ω₀`, the phase `⟨Ω₀,Ω⟩ ≥ 0`, relative bounds of `N`, `B` and of `A` on `Ω₁` with
+respect to `H − Eg`, and the norms `‖AΩ‖ ≤ sA`, `‖BΩ‖ ≤ sB`, `‖NΩ − N̄Ω‖ ≤ sN`, `‖NΩ₀ − N̄Ω₀‖ ≤ s₀`,
+`‖VΩ₀μ‖ ≤ KV`, `‖Ω − Ω₀‖ ≤ ε`, `‖(H − Eg)(Ω − Ω₀)‖ ≤ η`, `|Eμ − N̄| ≤ dN`, `|Eμ| ≤ m`, `0 ≤ Eg − e₀ ≤ δE`:
+`|∂_μE₂ − 2⟨Ω₀μ, BΩ₀⟩| ≤ 2((ρ/Δ′ + ε s₀/Δ) sB + (s₀/Δ)(aB η + bB ε))
+   + 4(sN/Δ′)(aA sA + bA sA/Δ′) + 2(sA/Δ′)(aN sA + (bN + m) sA/Δ′)`,
+with `ρ = aN η + bN ε + m ε + dN + KV + δE s₀/Δ`. -/
+theorem mass_derivative {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ Ω₀μ : E}
+    {e₀ Δ Eg E₁ Eμ E₂ Exμ E₂μ Nbar Δ' : ℝ}
+    (T : Taylor2 (H₀ + V) A B N Ω Eg Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ E₁ Eμ E₂ Exμ E₂μ) (G : Gapped H₀ Ω₀ e₀ Δ) (hΔ : 0 < Δ)
+    (hΔ' : 0 < Δ') (hgap : ∀ χ, ⟪χ, Ω⟫ = 0 → Δ' * ‖χ‖ ^ 2 ≤ ⟪χ, (H₀ + V) χ - Eg • χ⟫)
+    (h0μ : H₀ Ω₀μ - e₀ • Ω₀μ + (N Ω₀ - Nbar • Ω₀) = 0) (hNbar : Nbar = ⟪Ω₀, N Ω₀⟫) (hn0 : ⟪Ω₀, Ω₀μ⟫ = 0)
+    {aN bN aB bB aA bA : ℝ} (haN : 0 ≤ aN) (hbN : 0 ≤ bN) (haB : 0 ≤ aB) (hbB : 0 ≤ bB) (haA : 0 ≤ aA)
+    (hbA : 0 ≤ bA)
+    (hrelN : ∀ ψ, ‖N ψ‖ ≤ aN * ‖(H₀ + V) ψ - Eg • ψ‖ + bN * ‖ψ‖)
+    (hrelB : ∀ ψ, ‖B ψ‖ ≤ aB * ‖(H₀ + V) ψ - Eg • ψ‖ + bB * ‖ψ‖)
+    (hrelA : ‖A Ω₁ - E₁ • Ω₁‖ ≤ aA * ‖(H₀ + V) Ω₁ - Eg • Ω₁‖ + bA * ‖Ω₁‖)
+    {sA sB sN s₀ KV ε η dN m δE : ℝ} (hsA : ‖A Ω‖ ≤ sA) (hsB : ‖B Ω‖ ≤ sB) (hsN : ‖N Ω - Nbar • Ω‖ ≤ sN)
+    (hs₀ : ‖N Ω₀ - Nbar • Ω₀‖ ≤ s₀) (hKV : ‖V Ω₀μ‖ ≤ KV) (hε : ‖Ω - Ω₀‖ ≤ ε)
+    (hη : ‖(H₀ + V) (Ω - Ω₀) - Eg • (Ω - Ω₀)‖ ≤ η) (hdN : |Eμ - Nbar| ≤ dN) (hm : |Eμ| ≤ m)
+    (hδ0 : 0 ≤ Eg - e₀) (hδE : Eg - e₀ ≤ δE) :
+    |E₂μ - 2 * ⟪Ω₀μ, B Ω₀⟫| ≤
+      2 * (((aN * η + bN * ε + m * ε + dN + KV + δE * (s₀ / Δ)) / Δ' + ε * (s₀ / Δ)) * sB +
+        s₀ / Δ * (aB * η + bB * ε)) +
+      4 * (sN / Δ') * (aA * sA + bA * (sA / Δ')) + 2 * (sA / Δ') * (aN * sA + (bN + m) * (sA / Δ')) := by
+  set H := H₀ + V
+  have hsym : ∀ x y, ⟪x, H y - Eg • y⟫ = ⟪H x - Eg • x, y⟫ := shift_symm T
+  have hΩΩμ : ⟪Ωμ, Ω⟫ = 0 := by rw [real_inner_comm]; exact T.n01
+  have hΩΩ₁ : ⟪Ω₁, Ω⟫ = 0 := by rw [real_inner_comm]; exact T.n10
+  -- Hellmann–Feynman in the mass and in `X`
+  have hEμ : Eμ = ⟪Ω, N Ω⟫ := by
+    have p := congrArg (fun z => ⟪Ω, z⟫) T.o01
+    simp only [inner_zero_right, inner_add_right, inner_sub_right, inner_smul_right,
+      real_inner_self_eq_norm_sq, T.unit] at p
+    have h0 : ⟪Ω, H Ωμ⟫ - Eg * ⟪Ω, Ωμ⟫ = 0 := by
+      rw [← inner_smul_right, ← inner_sub_right, hsym, T.eigen, sub_self, inner_zero_left]
+    linarith
+  have hE₁ : E₁ = ⟪Ω, A Ω⟫ := by
+    have p := congrArg (fun z => ⟪Ω, z⟫) T.o10
+    simp only [inner_zero_right, inner_add_right, inner_sub_right, inner_smul_right,
+      real_inner_self_eq_norm_sq, T.unit] at p
+    have h0 : ⟪Ω, H Ω₁⟫ - Eg * ⟪Ω, Ω₁⟫ = 0 := by
+      rw [← inner_smul_right, ← inner_sub_right, hsym, T.eigen, sub_self, inner_zero_left]
+    linarith
+  -- the first-order vectors
+  have eμ : H Ωμ - Eg • Ωμ = -(N Ω - Eμ • Ω) := by rw [eq_neg_iff_add_eq_zero]; exact T.o01
+  have e1 : H Ω₁ - Eg • Ω₁ = -(A Ω - E₁ • Ω) := by rw [eq_neg_iff_add_eq_zero]; exact T.o10
+  have hNc : ‖N Ω - Eμ • Ω‖ ≤ sN := by rw [hEμ]; exact (centred_le_any T.unit Nbar).trans hsN
+  have hAc : ‖A Ω - E₁ • Ω‖ ≤ sA := by rw [hE₁]; exact (centred_le_any T.unit 0).trans (by simpa using hsA)
+  have hΩμ : ‖Ωμ‖ ≤ sN / Δ' := gap_inverse hΔ' hgap hΩΩμ (by rw [eμ, norm_neg]; exact hNc)
+  have hΩ₁ : ‖Ω₁‖ ≤ sA / Δ' := gap_inverse hΔ' hgap hΩΩ₁ (by rw [e1, norm_neg]; exact hAc)
+  have hHΩ₁ : ‖H Ω₁ - Eg • Ω₁‖ ≤ sA := by rw [e1, norm_neg]; exact hAc
+  -- the free first-order vector
+  have hΩ₀μ : ‖Ω₀μ‖ ≤ s₀ / Δ := by
+    have e : H₀ Ω₀μ - e₀ • Ω₀μ = -(N Ω₀ - Nbar • Ω₀) := by rw [eq_neg_iff_add_eq_zero]; exact h0μ
+    have hg : ∀ χ, ⟪χ, Ω₀⟫ = 0 → Δ * ‖χ‖ ^ 2 ≤ ⟪χ, H₀ χ - e₀ • χ⟫ := fun χ hχ => by
+      have := G.gap χ hχ
+      rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq]; linarith
+    exact gap_inverse hΔ hg (by rw [real_inner_comm]; exact hn0) (by rw [e, norm_neg]; exact hs₀)
+  -- term 3: `2⟨Ω₁,(N − Eμ)Ω₁⟩`
+  have t3 : |2 * ⟪Ω₁, N Ω₁ - Eμ • Ω₁⟫| ≤ 2 * (sA / Δ') * (aN * sA + (bN + m) * (sA / Δ')) := by
+    have hNΩ₁ : ‖N Ω₁ - Eμ • Ω₁‖ ≤ aN * sA + (bN + m) * (sA / Δ') := by
+      calc ‖N Ω₁ - Eμ • Ω₁‖ ≤ ‖N Ω₁‖ + ‖Eμ • Ω₁‖ := norm_sub_le _ _
+        _ ≤ (aN * ‖H Ω₁ - Eg • Ω₁‖ + bN * ‖Ω₁‖) + m * ‖Ω₁‖ := by
+            gcongr; exact hrelN Ω₁; rw [norm_smul, Real.norm_eq_abs]; gcongr
+        _ ≤ aN * sA + (bN + m) * (sA / Δ') := by
+            have := norm_nonneg Ω₁; have hm0 : 0 ≤ m := (abs_nonneg _).trans hm; nlinarith
+    rw [abs_mul, abs_two]
+    have := (abs_real_inner_le_norm Ω₁ (N Ω₁ - Eμ • Ω₁)).trans
+      (mul_le_mul hΩ₁ hNΩ₁ (norm_nonneg _) ((norm_nonneg Ω₁).trans hΩ₁))
+    linarith
+  -- term 2: `4⟨Ωμ,(A − E₁)Ω₁⟩`
+  have t2 : |4 * ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫| ≤ 4 * (sN / Δ') * (aA * sA + bA * (sA / Δ')) := by
+    have hA1 : ‖A Ω₁ - E₁ • Ω₁‖ ≤ aA * sA + bA * (sA / Δ') :=
+      hrelA.trans (by have := norm_nonneg Ω₁; nlinarith)
+    rw [abs_mul, show |(4 : ℝ)| = 4 by norm_num]
+    have := (abs_real_inner_le_norm Ωμ (A Ω₁ - E₁ • Ω₁)).trans
+      (mul_le_mul hΩμ hA1 (norm_nonneg _) ((norm_nonneg Ωμ).trans hΩμ))
+    linarith
+  -- term 1: `2[⟨Ωμ,BΩ⟩ − ⟨Ω₀μ,BΩ₀⟩] = 2⟨Ωμ − Ω₀μ, BΩ⟩ + 2⟨Ω₀μ, B(Ω − Ω₀)⟩`
+  set ε' := Ω - Ω₀
+  set D := Ωμ - Ω₀μ
+  have hsplit : ⟪Ωμ, B Ω⟫ - ⟪Ω₀μ, B Ω₀⟫ = ⟪D, B Ω⟫ + ⟪Ω₀μ, B ε'⟫ := by
+    simp only [D, ε', map_sub, inner_sub_left, inner_sub_right]; ring
+  have hBε : ‖B ε'‖ ≤ aB * η + bB * ε := (hrelB ε').trans (by gcongr)
+  -- `(H − Eg)D = −(N − Eμ)ε′ + (Eμ − Nbar)Ω₀ − (V − (Eg − e₀))Ω₀μ`
+  have hHD : H D - Eg • D = -(N ε' - Eμ • ε') + (Eμ - Nbar) • Ω₀ - (V Ω₀μ - (Eg - e₀) • Ω₀μ) := by
+    have eμ' := eμ
+    have e0 : H₀ Ω₀μ = e₀ • Ω₀μ - (N Ω₀ - Nbar • Ω₀) := by rw [← sub_eq_zero]; rw [← h0μ]; abel
+    simp only [D, ε', H, LinearMap.add_apply, map_sub] at eμ' ⊢
+    have this : H₀ Ωμ + V Ωμ - Eg • Ωμ = -(N Ω - Eμ • Ω) := eμ'
+    have key : H₀ Ωμ + V Ωμ - (H₀ Ω₀μ + V Ω₀μ) - Eg • (Ωμ - Ω₀μ) =
+        (H₀ Ωμ + V Ωμ - Eg • Ωμ) - H₀ Ω₀μ - V Ω₀μ + Eg • Ω₀μ := by rw [smul_sub]; abel
+    rw [key, this, e0]
+    module
+  have hρ : ‖H D - Eg • D‖ ≤ aN * η + bN * ε + m * ε + dN + KV + δE * (s₀ / Δ) := by
+    rw [hHD]
+    have n1 : ‖N ε' - Eμ • ε'‖ ≤ aN * η + bN * ε + m * ε := by
+      calc ‖N ε' - Eμ • ε'‖ ≤ ‖N ε'‖ + ‖Eμ • ε'‖ := norm_sub_le _ _
+        _ ≤ (aN * η + bN * ε) + m * ε := by
+            gcongr
+            · exact (hrelN ε').trans (by gcongr)
+            · rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul hm hε (norm_nonneg _) ((abs_nonneg _).trans hm)
+    have n2 : ‖(Eμ - Nbar) • Ω₀‖ ≤ dN := by rw [norm_smul, G.unit, mul_one, Real.norm_eq_abs]; exact hdN
+    have n3 : ‖V Ω₀μ - (Eg - e₀) • Ω₀μ‖ ≤ KV + δE * (s₀ / Δ) := by
+      calc ‖V Ω₀μ - (Eg - e₀) • Ω₀μ‖ ≤ ‖V Ω₀μ‖ + ‖(Eg - e₀) • Ω₀μ‖ := norm_sub_le _ _
+        _ ≤ KV + δE * (s₀ / Δ) := by
+            gcongr
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hδ0]
+            exact mul_le_mul hδE hΩ₀μ (norm_nonneg _) (hδ0.trans hδE)
+    calc ‖-(N ε' - Eμ • ε') + (Eμ - Nbar) • Ω₀ - (V Ω₀μ - (Eg - e₀) • Ω₀μ)‖
+        ≤ ‖-(N ε' - Eμ • ε')‖ + ‖(Eμ - Nbar) • Ω₀‖ + ‖V Ω₀μ - (Eg - e₀) • Ω₀μ‖ := by
+          refine (norm_sub_le _ _).trans ?_; gcongr; exact norm_add_le _ _
+      _ ≤ (aN * η + bN * ε + m * ε) + dN + (KV + δE * (s₀ / Δ)) := by rw [norm_neg]; gcongr
+      _ = _ := by ring
+  -- `D = QD + ⟨Ω,D⟩Ω` with `|⟨Ω,D⟩| = |⟨ε′,Ω₀μ⟩| ≤ ε s₀/Δ`
+  have hΩD : ⟪Ω, D⟫ = -⟪ε', Ω₀μ⟫ := by
+    simp only [D, ε', inner_sub_right, inner_sub_left, T.n01, hn0]; ring
+  have hQD : ‖D - ⟪Ω, D⟫ • Ω‖ ≤ (aN * η + bN * ε + m * ε + dN + KV + δE * (s₀ / Δ)) / Δ' := by
+    refine gap_inverse hΔ' hgap ?_ ?_
+    · rw [inner_sub_left, inner_smul_left, real_inner_self_eq_norm_sq, T.unit, real_inner_comm]; simp
+    · have : H (D - ⟪Ω, D⟫ • Ω) - Eg • (D - ⟪Ω, D⟫ • Ω) = H D - Eg • D := by
+        rw [map_sub, map_smul, T.eigen, smul_sub, smul_comm Eg]; abel
+      rw [this]; exact hρ
+  have hD : ‖D‖ ≤ (aN * η + bN * ε + m * ε + dN + KV + δE * (s₀ / Δ)) / Δ' + ε * (s₀ / Δ) := by
+    have hpar : ‖⟪Ω, D⟫ • Ω‖ ≤ ε * (s₀ / Δ) := by
+      rw [norm_smul, T.unit, mul_one, Real.norm_eq_abs, hΩD, abs_neg]
+      exact (abs_real_inner_le_norm _ _).trans (mul_le_mul hε hΩ₀μ (norm_nonneg _) ((norm_nonneg _).trans hε))
+    calc ‖D‖ = ‖(D - ⟪Ω, D⟫ • Ω) + ⟪Ω, D⟫ • Ω‖ := by rw [sub_add_cancel]
+      _ ≤ ‖D - ⟪Ω, D⟫ • Ω‖ + ‖⟪Ω, D⟫ • Ω‖ := norm_add_le _ _
+      _ ≤ _ := add_le_add hQD hpar
+  have t1 : |2 * (⟪Ωμ, B Ω⟫ - ⟪Ω₀μ, B Ω₀⟫)| ≤
+      2 * (((aN * η + bN * ε + m * ε + dN + KV + δE * (s₀ / Δ)) / Δ' + ε * (s₀ / Δ)) * sB +
+        s₀ / Δ * (aB * η + bB * ε)) := by
+    rw [hsplit, abs_mul, abs_two]
+    have a1 := (abs_real_inner_le_norm D (B Ω)).trans (mul_le_mul hD hsB (norm_nonneg _) ((norm_nonneg _).trans hD))
+    have a2 := (abs_real_inner_le_norm Ω₀μ (B ε')).trans
+      (mul_le_mul hΩ₀μ hBε (norm_nonneg _) ((norm_nonneg _).trans hΩ₀μ))
+    have := abs_add_le ⟪D, B Ω⟫ ⟪Ω₀μ, B ε'⟫
+    linarith
+  -- assemble with the mixed third-order formula
+  have hmix := mixed_third_order T
+  have e : E₂μ - 2 * ⟪Ω₀μ, B Ω₀⟫ = 2 * (⟪Ωμ, B Ω⟫ - ⟪Ω₀μ, B Ω₀⟫) + 4 * ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫ +
+      2 * ⟪Ω₁, N Ω₁ - Eμ • Ω₁⟫ := by rw [hmix]; ring
+  rw [e]
+  calc |2 * (⟪Ωμ, B Ω⟫ - ⟪Ω₀μ, B Ω₀⟫) + 4 * ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫ + 2 * ⟪Ω₁, N Ω₁ - Eμ • Ω₁⟫|
+      ≤ |2 * (⟪Ωμ, B Ω⟫ - ⟪Ω₀μ, B Ω₀⟫)| + |4 * ⟪Ωμ, A Ω₁ - E₁ • Ω₁⟫| + |2 * ⟪Ω₁, N Ω₁ - Eμ • Ω₁⟫| :=
+        abs_add_three _ _ _
+    _ ≤ _ := by gcongr
+
+end QEG.PaperV.GroundPerturbation

@@ -4490,3 +4490,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.GroundPerturbation.mixed_third_order
 #print axioms QEG.Unification.Chain.pole_orbit_exists_unique_W
 #print axioms QEG.Unification.Chain.Remainders.toW
+#print axioms QEG.PaperV.GroundPerturbation.gap_inverse
+#print axioms QEG.PaperV.GroundPerturbation.centred_le_any
+#print axioms QEG.PaperV.GroundPerturbation.mass_derivative
