@@ -4443,3 +4443,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.port_caliper_shell
 #print axioms QEG.Unification.Chain.local_shell_realized
 #print axioms QEG.Unification.Chain.readRet_not_unweighted
+#print axioms QEG.Unification.Chain.shift_unit
+#print axioms QEG.Unification.Chain.fast_block_floor
+#print axioms QEG.Unification.Chain.poles_below_gap
+#print axioms QEG.Unification.Chain.ward_step
+#print axioms QEG.Unification.Chain.only_scalar_channel
+#print axioms QEG.Unification.Chain.symForm_dim
+#print axioms QEG.Unification.Chain.ambient_dim
+#print axioms QEG.Unification.Chain.frame_invariants
+#print axioms QEG.Unification.Chain.time_labels
+#print axioms QEG.Unification.Chain.gluing_assoc
