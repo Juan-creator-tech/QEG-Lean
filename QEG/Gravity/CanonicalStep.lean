@@ -53,7 +53,7 @@ noncomputable def fastVar (μ : ℝ) : ℝ :=
   (1 / ((16 : ℕ) : ℝ)) * (((3 : ℕ) : ℝ) / Real.sqrt (1 + μ) + ((3 : ℕ) : ℝ) / Real.sqrt (((2 : ℕ) : ℝ) + μ) +
     1 / Real.sqrt (((3 : ℕ) : ℝ) + μ))
 
-theorem fastVar_pos {μ : ℝ} (hμ : 0 ≤ μ) : 0 < fastVar μ := by
+theorem fastVar_pos {μ : ℝ} (hμ : -1 < μ) : 0 < fastVar μ := by
   unfold fastVar
   push_cast
   have h1 : 0 < Real.sqrt (1 + μ) := Real.sqrt_pos.2 (by linarith)
@@ -62,8 +62,8 @@ theorem fastVar_pos {μ : ℝ} (hμ : 0 ≤ μ) : 0 < fastVar μ := by
   positivity
 
 /-- **The first-order trace tadpole is nonnegative.** With `Θ = 3 v_τ + 5 κ_V v_S`, the tadpole
-`γ₄ (3Θ + 18 v_τ)` of the trace flow is nonnegative. -/
-theorem tadpole_nonneg {γ κ μτ μS : ℝ} (hγ : 0 ≤ γ) (hκ : 0 ≤ κ) (hτ : 0 ≤ μτ) (hS : 0 ≤ μS) :
+`γ₄ (3Θ + 18 v_τ)` of the trace flow is nonnegative (masses above `−1`: the shear mass `νb₀` is negative). -/
+theorem tadpole_nonneg {γ κ μτ μS : ℝ} (hγ : 0 ≤ γ) (hκ : 0 ≤ κ) (hτ : -1 < μτ) (hS : -1 < μS) :
     0 ≤ γ * (3 * (3 * fastVar μτ + 5 * κ * fastVar μS) + 18 * fastVar μτ) := by
   have := fastVar_pos hτ
   have := fastVar_pos hS

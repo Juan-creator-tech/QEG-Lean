@@ -4401,3 +4401,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.edge_form
 #print axioms QEG.Unification.Chain.fast_mode
 #print axioms QEG.Unification.Chain.fast_data
+#print axioms QEG.Unification.Chain.fastVar_walsh
+#print axioms QEG.Unification.Chain.srcS_window
+#print axioms QEG.Unification.Chain.srcT_le
+#print axioms QEG.Unification.Chain.shear_cell
+#print axioms QEG.Unification.Chain.trace_cell

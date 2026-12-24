@@ -38,7 +38,7 @@ theorem master_flow
     -- trace flow: `μ_{n+1} = 4 (μ_n + t_n + s_n)` [derived: `CanonicalStep.canonical_scaling`]
     (μ t s B : ℕ → ℝ) (K B₀ : ℝ) (hK : 0 ≤ K)
     (hflow : ∀ n, μ (n + 1) = 4 * (μ n + t n + s n))
-    -- nonnegative tadpoles [derived: `CanonicalStep.tadpole_nonneg`]
+    -- nonnegative tadpoles [derived: `CanonicalStep.tadpole_nonneg`, masses above `−1`]
     (ht : ∀ n, 0 ≤ t n)
     -- Schur correction bound `|s_n| ≤ 𝔎 B_n²/(1-B_n)` [Paper V, to derive: Schur sandwich]
     (hs : ∀ n, |s n| ≤ K * B n ^ 2 / (1 - B n))
