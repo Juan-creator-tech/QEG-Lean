@@ -4496,3 +4496,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.FastRealization.Realization.H0_rel
 #print axioms QEG.PaperV.FastRealization.Realization.V_rel
 #print axioms QEG.PaperV.FastRealization.Realization.mul_rel
+#print axioms QEG.PaperV.GroundPerturbation.root_le
+#print axioms QEG.PaperV.GroundPerturbation.quad_solve
+#print axioms QEG.PaperV.GroundPerturbation.mass_derivative_form
+#print axioms QEG.PaperV.FastRealization.FormRealization.form_nonneg
+#print axioms QEG.PaperV.FastRealization.gapped_shift_nonneg
+#print axioms QEG.PaperV.FastRealization.FormRealization.form_dom
+#print axioms QEG.PaperV.FastRealization.massT_dom
+#print axioms QEG.PaperV.FastRealization.massS_dom
+#print axioms QEG.PaperV.FastRealization.V0_nonneg
+#print axioms QEG.PaperV.FastRealization.H1_dom

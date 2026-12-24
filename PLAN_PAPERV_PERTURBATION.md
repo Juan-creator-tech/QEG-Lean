@@ -60,3 +60,25 @@ Open point found: the constants of these bounds contain the zero-point energy of
 trace mass (the stiff trace modes); the Lipschitz bound must hold for all trace masses `≥ −1/4`. Needed: a version of
 the oscillator bound and of the relative bounds measured from the zero point, mode by mode (stiff modes contribute
 `1/ω_j`, which decreases), so that the constants are uniform in the trace mass.
+
+## Step 5b (24/12/2026, evening): uniformity in the trace mass solved
+
+The zero-point problem of step 5a is removed by working with **form** bounds measured from the ground energy instead
+of operator relative bounds.
+
+* `PaperV/FastForm`: `FormRealization` (multiplications linear in `f`; weighted Cauchy–Schwarz; oscillator bound
+  `⟨ψ, Ysq ψ⟩ ≤ c_Y⟨ψ,(H₀ − e₀)ψ⟩ + s_Y‖ψ‖²`, `c_Y = 2/ω_min²`, `s_Y = Σ_j 1/ω_j`, mode by mode, cited). Derived:
+  `gapped_shift_nonneg`, `form_nonneg`, and `form_dom`: every multiplication with `|f| ≤ αYsq + βV0` obeys
+  `|⟨φ,fχ⟩| ≤ √(a h(φ) + b‖φ‖²)√(a h(χ) + b‖χ‖²)`, `h = ⟨·,(H − E)·⟩`, `a = αc_Y + β`, `b = aδE + αs_Y`.
+  With `ω_min² ≥ 3/4` for every mass of the flow domain the constants are uniform.
+* `PaperV/FastDomination`: `massT_dom`, `massS_dom` (`|N| ≤ ½Ysq`), `V0_nonneg`, `H1_dom`
+  (`|H1| ≤ 9γ/(2√8t) Ysq + 2t/√8 V0` for every `t > 0`; with `t ~ √γ` both constants are of order `√γ`).
+* `PaperV/MassDerivativeForm`: `mass_derivative_form`, the bound of `|∂_μE₂ − 2⟨Ω₀μ,BΩ₀⟩|` from the form bounds of
+  `N`, `V`, `A`; the quadratic forms of `Ωμ`, `Ω₁`, `Ω₀μ`, `Ω − Ω₀` and of `Ωμ − Ω₀μ` are bounded through the Taylor
+  equations (`quad_solve`), so no zero-point energy enters. Its Gaussian inputs are `‖BΩ₀μ‖` and `⟨Ω₀μ,VΩ₀μ⟩`
+  (moments of degree at most eight, the same per-cell moments as `CellData`); `‖VΩ₀μ‖` (degree twelve) is no longer
+  needed.
+
+Remaining for V-rem: the point structure at given masses (realization identities `‖fΩ‖² = ∫f² dQ`, explicit
+`Ω₀μ = ρΩ₀`, Hargé for `N²`), the numerical instantiation `≤ γ/10`, the mass family (Kato) with the mean value
+theorem, and `RemaindersW` from its sources.
