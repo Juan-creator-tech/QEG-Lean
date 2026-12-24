@@ -4453,3 +4453,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.frame_invariants
 #print axioms QEG.Unification.Chain.time_labels
 #print axioms QEG.Unification.Chain.gluing_assoc
+#print axioms QEG.Unification.Chain.flow_part
+#print axioms QEG.Unification.Chain.decoupling
+#print axioms QEG.Unification.Chain.decoupling_sum
+#print axioms QEG.Unification.Chain.lattice_order
+#print axioms QEG.Unification.Chain.remainder_bound
+#print axioms QEG.Unification.Chain.marginal_part
