@@ -4538,3 +4538,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.hray_cell
 #print axioms QEG.Unification.Chain.remainder_composition
 #print axioms QEG.Unification.Chain.remainder_composition_couplings
+#print axioms QEG.Unification.Chain.commute_isometries_scalar
+#print axioms QEG.Unification.Chain.effort_conormal
+#print axioms QEG.Unification.Chain.DirectedAmplitude.scalar
+#print axioms QEG.Unification.Chain.BoundaryTransfer.incoming_eq
+#print axioms QEG.Unification.Chain.BoundaryTransfer.transfer_directed
+#print axioms QEG.Unification.Chain.transfer_cayley
+#print axioms QEG.Unification.Chain.clockRate_hasDerivAt
+#print axioms QEG.Unification.Chain.DatumEnergy.eq
+#print axioms QEG.Unification.Chain.datumEnergyWitness
+#print axioms QEG.Unification.Chain.mixed_leg
+#print axioms QEG.Unification.Chain.metric_contact
+#print axioms QEG.Unification.Chain.Example.boundaryEx

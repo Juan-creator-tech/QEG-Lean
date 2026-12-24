@@ -154,18 +154,19 @@ theorem gravity_electromagnetism (C : OneChain W hW hODE inertia_open hCN hGF hC
             (∀ J : n → ℝ, IsLeast ((fun D : m → ℝ => Ke / 2 * (D ⬝ᵥ D)) '' {D | Bᵀ *ᵥ D = J}) (fluxMin (Bᵀ * B) Ke J)) ∧
             ∀ 𝒢 Kc : ℝ, StaticLaws B KE Ke 𝒢 Kc ↔ 𝒢 = 9 / κ ∧ Kc = κ / 15) ∧
     -- 10. the metric contact (Section 7): the two quadratic forms after the handoff, their quotient `𝒟_G`, and the static laws with it, `𝒢 K_e = (3/5) 𝒟_G`
-    ∀ (A : PhaseCarrier W) (S : StaticCell W),
-      (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), n ⬝ᵥ n = 1 → Eᵀ = E → E *ᵥ n = 0 → trace E = 0 →
-        IsLeast (Set.range fun q : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, ℝ) => handoffE S A.returned (directTT A.returned n E) E q) (rhoTT A.returned * trace (E * E) / 2)) ∧
+    --     (the returned datum of each direction is a `DatumEnergy`, its energy derived; the direct TT term is the comparison of its record family, `ReturnRecord.gram`)
+    ∀ (A : PhaseCarrier W) (S : StaticCell W) (Dt : ∀ n : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, DatumEnergy n),
+      (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), n ⬝ᵥ n = 1 → Eᵀ = E → E *ᵥ n = 0 → trace E = 0 → ∀ F : ReturnRecord W n,
+        IsLeast (Set.range fun q : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, ℝ) => handoffE S Dt A.returned (F.gram A.returned E) E q) (rhoTT A.returned * trace (E * E) / 2)) ∧
       (∀ n : Fin 3 → ℝ, n ⬝ᵥ n = 1 → PaperIII.ttProj n 1 = 0) ∧
       (∀ E : Matrix (Fin 3) (Fin 3) ℝ, Eᵀ = E → traceFree E = 0 →
-        IsLeast (Set.range fun q : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, ℝ) => handoffE S A.returned (trace (E * E)) E q) (rhoSc A.returned * trace (E * E) / 2)) ∧
+        IsLeast (Set.range fun q : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, ℝ) => handoffE S Dt A.returned (trace (E * E)) E q) (rhoSc A.returned * trace (E * E) / 2)) ∧
       |contactG A.returned - (1 - 21 / 5 * A.returned ^ 2)| ≤ 17 * A.returned ^ 4 ∧ 0.999776 ≤ contactG A.returned ∧ contactG A.returned ≤ 0.999777 ∧
       ∃ κ : ℝ, 0 < κ ∧ (∀ E, S.energy E = κ * comparison E) ∧ contactG A.returned * (9 / κ) * (κ / 15) = 3 / 5 * contactG A.returned ∧
         ∀ (m n : Type) [Fintype m] [Fintype n] [DecidableEq n] [Nonempty n] (B : Matrix m n ℝ), (Bᵀ * B).PosDef → ∀ 𝒢 Kc : ℝ,
           StaticLaws B (rhoTT A.returned * (κ / 9) / rhoSc A.returned) (κ / 15) 𝒢 Kc ↔ 𝒢 = contactG A.returned * (9 / κ) ∧ Kc = κ / 15 := by
   obtain ⟨hn, -⟩ := return_circle (jointOf C hH hO hOT hSF hFFT hU _ C.exists_ξ₀.choose_spec.1 C.exists_ξ₀.choose_spec.2) hSF hSO hFFT hU
-  refine ⟨by rw [hn], fun ξ₀ h₁ h₂ => return_circle (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂) hSF hSO hFFT hU, returnOp_circle, rotation_double, return_on_ray, readings_independent, fun e J P => ?_, fun S => static_clause hW S, fun A S => metric_contact hW A S⟩
+  refine ⟨by rw [hn], fun ξ₀ h₁ h₂ => return_circle (jointOf C hH hO hOT hSF hFFT hU ξ₀ h₁ h₂) hSF hSO hFFT hU, returnOp_circle, rotation_double, return_on_ray, readings_independent, fun e J P => ?_, fun S => static_clause hW S, fun A S Dt => metric_contact hW A S Dt⟩
   obtain ⟨s, hs, hflat, c, z, θ, hc, hall⟩ := einstein_maxwell hW (historyOf C hH hO) e J hSF hFFT hU
   have hs2 : s ^ 2 = 1 := by rcases hs with h | h <;> rw [h] <;> norm_num
   have hsel₀ : Selected J.𝓛 s c z θ := fun G a hG => (hall G a hG).1

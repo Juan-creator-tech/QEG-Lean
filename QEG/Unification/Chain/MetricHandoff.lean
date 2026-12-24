@@ -4,16 +4,18 @@ public import QEG.Unification.Chain.StaticConstants
 public import QEG.PaperIII.MetricContact
 public import QEG.PaperIII.GravityExchange
 public import QEG.Unification.Chain.ReturnCircle
+public import QEG.PaperIII.ReturnClock
+public import QEG.PaperII.PhaseStress
 
 /-!
 # The second metric contact `𝒟_G` (Paper III, Theorem 10.37 and 10.42)
 
 **Starting points**: the return `α` of the phase line (`PhaseCarrier.returned`, `PhaseFast`), the homogeneous cell (`static_modulus`, `static_product`), the TT projector (`tt_projector`).
 
-The returned datum has the amplitude `a = α`. In the direction `n` its energy on a strain `S` is `½ q²(1 − ⟨n n, S⟩)` (`datumE`, Lemma 10.36), and the comparison of the TT block is the Gram of the two records of the strain, its own
+The returned datum has the amplitude `a = α`. In the direction `n` its energy on a strain `S` is `½ q² ω(S)/ω(0)`, derived from `E = Jω` at fixed adiabatic action and the Hilbert monopole of Paper II (`DatumEnergy.eq`, Lemma 10.36); to first order `½ q²(1 − ⟨n n, S⟩)`, and the comparison of the TT block is the Gram of the two records of the strain, its own
 and that of the returned datum, `δ(P γ P)` for `γ = 1 + 2S` (Lemma 10.34).
 
-* `mixed_leg`: the mixed derivative of `datumE` at the returned datum is `−a ⟨n n, S⟩`.
+* `mixed_leg`: the mixed derivative of the datum energy at the returned datum is `−a ⟨n n, S⟩`.
 * `handoff_exchange`: eliminating the phase data of all the directions subtracts `a² C(S)`, `C` the comparison of the homogeneous cell; the directions have one weight from the postulate.
 * `record_return`: `δ(P γ P) = P S + S P`, which is `2 S` on the TT block.
 * `metric_contact`: the least value of the form of the handoff is `1 + (58/15) α²` on the TT block and `1 − α²/3` on the scalar source line. The quotient of these two quadratic forms differs from `1 − (21/5) α²` by at most `17 α⁴`;
@@ -37,69 +39,180 @@ theorem nullRec_cont (S : Matrix (Fin 3) (Fin 3) ℝ) : Continuous (nullRec S) :
   have := continuous_co 0; have := continuous_co 1; have := continuous_co 2
   unfold nullRec; simp only [Fin.sum_univ_three]; fun_prop
 
-/-- **The energy of the phase datum `q`** that propagates along `n`, on the strain `S` (Lemma 10.36) -/
-noncomputable def datumE (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') (q : ℝ) : ℝ := 1 / 2 * q ^ 2 * (1 - nullRec S n)
+/-- the coordinates of a unit direction -/
+noncomputable def nvec (n : S2') : Fin 3 → ℝ := fun i => co i n
 
-/-- **The mixed leg** at the returned datum `a`, along the datum `q` and the strain `S`; the second derivative along the datum is one. -/
-theorem mixed_leg (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') (a q : ℝ) :
-    deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • S) n (a + η * q)) 0) 0 = -(a * q * nullRec S n) ∧ deriv (fun η : ℝ => deriv (fun t : ℝ => datumE 0 n t) η) 0 = 1 := by
-  have h1 : ∀ ε : ℝ, nullRec (ε • S) n = ε * nullRec S n := fun ε => by
-    unfold nullRec; simp only [Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-  have h2 : ∀ (S' : Matrix (Fin 3) (Fin 3) ℝ) (t : ℝ), HasDerivAt (fun t : ℝ => datumE S' n t) (t * (1 - nullRec S' n)) t := fun S' t => by
-    have := ((hasDerivAt_pow 2 t).const_mul (1 / 2 : ℝ)).mul_const (1 - nullRec S' n)
-    refine this.congr_deriv ?_; simp
-  constructor
-  · have h3 : (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • S) n (a + η * q)) 0) = fun ε => a * q - ε * (a * q * nullRec S n) := by
-      funext ε
-      have k1 : HasDerivAt (fun η : ℝ => a + η * q) q 0 := by simpa using ((hasDerivAt_id (0 : ℝ)).mul_const q).const_add a
-      have k2 : HasDerivAt (fun t : ℝ => datumE (ε • S) n t) ((a + 0 * q) * (1 - nullRec (ε • S) n)) (a + 0 * q) := h2 _ _
-      have := (k2.comp (0 : ℝ) k1).deriv
-      refine this.trans ?_
-      rw [h1]; ring
-    rw [h3]
-    simp
-  · have h3 : (fun η : ℝ => deriv (fun t : ℝ => datumE 0 n t) η) = fun η => η := by
-      funext η; rw [(h2 0 η).deriv]; simp [nullRec]
-    rw [h3]; exact deriv_id 0
+theorem nvec_unit (n : S2') : nvec n ⬝ᵥ nvec n = 1 := by
+  have h : ‖(n : EuclideanSpace ℝ (Fin 3))‖ = 1 := by simpa using n.2
+  have h2 : ‖(n : EuclideanSpace ℝ (Fin 3))‖ ^ 2 = ∑ i, ‖(n : EuclideanSpace ℝ (Fin 3)) i‖ ^ 2 := by
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+  rw [h, one_pow] at h2
+  simp only [Real.norm_eq_abs, sq_abs] at h2
+  simpa [nvec, co, dotProduct, sq] using h2.symm
+
+theorem nullRec_eq (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') : nullRec S n = nvec n ⬝ᵥ (S *ᵥ nvec n) := by
+  simp only [nullRec, nvec, dotProduct, mulVec, Fin.sum_univ_three]; ring
+
+/-- **The rate of the return clock of a null datum** along `n` on the strain `S`, relative to the unstrained rate:
+`ω(S)/ω(0) = √(nᵀ(I + 2S)⁻¹n)`. A null datum with covector `k n` in the static chart `G₀₀ = 1`, `γ = I + 2S` has
+`ω² = c² k_i γ^{ij} k_j` (the null condition; Paper III, Lemma 10.19), and `nᵀn = 1`. -/
+noncomputable def clockRate (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') : ℝ :=
+  Real.sqrt (nvec n ⬝ᵥ ((1 + (2 : ℝ) • S)⁻¹ *ᵥ nvec n))
+
+theorem clockRate_zero (n : S2') : clockRate 0 n = 1 := by
+  simp [clockRate, nvec_unit]
+
+/-- a function `t ↦ t g(t)` with `g` continuous at `0` has derivative `g 0` at `0` -/
+theorem hasDerivAt_mul_self_of_continuousAt {g : ℝ → ℝ} (hg : ContinuousAt g 0) :
+    HasDerivAt (fun t => t * g t) (g 0) 0 := by
+  rw [hasDerivAt_iff_tendsto_slope_zero]
+  refine (hg.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  simp only [zero_add, zero_mul, sub_zero, smul_eq_mul]
+  field_simp [show t ≠ 0 from ht]
+
+/-- **The first variation of the clock rate** along a symmetric strain is `−⟨n, S n⟩` (Paper III, Lemma 10.19: the rate
+is `1 − σ + O(S²)`; `QEG.PaperIII.clock_expansion`). -/
+theorem clockRate_hasDerivAt (S : Matrix (Fin 3) (Fin 3) ℝ) (hS : Sᵀ = S) (n : S2') :
+    HasDerivAt (fun ε : ℝ => clockRate (ε • S) n) (-nullRec S n) 0 := by
+  obtain ⟨ρ, hρ, hev⟩ := QEG.PaperIII.clock_expansion (nvec n) (nvec_unit n) S hS
+  set σ := nvec n ⬝ᵥ (S *ᵥ nvec n)
+  set c := (1 / 2) * (4 * ((S *ᵥ nvec n - σ • nvec n) ⬝ᵥ (S *ᵥ nvec n - σ • nvec n)) + 3 * σ ^ 2)
+  have hpath : ∀ ε : ℝ, clockRate (ε • S) n = Real.sqrt (nvec n ⬝ᵥ ((QEG.PaperIII.metricPath S ε)⁻¹ *ᵥ nvec n)) :=
+    fun ε => by simp only [clockRate, QEG.PaperIII.metricPath, smul_smul, mul_comm (2 : ℝ) ε]
+  have hg : ContinuousAt (fun t : ℝ => c * t + t ^ 2 * ρ t) 0 :=
+    (by fun_prop : ContinuousAt (fun t : ℝ => c * t) 0).add ((by fun_prop : ContinuousAt (fun t : ℝ => t ^ 2) 0).mul hρ)
+  have h1 := hasDerivAt_mul_self_of_continuousAt hg
+  have h2 : HasDerivAt (fun t : ℝ => 1 - σ * t + t * (c * t + t ^ 2 * ρ t)) (-σ + (c * 0 + 0 ^ 2 * ρ 0)) 0 := by
+    have := (((hasDerivAt_id (0 : ℝ)).const_mul σ).const_sub 1).add h1
+    convert this using 1
+    · funext t; simp
+    · simp
+  simp only [mul_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, add_zero] at h2
+  rw [nullRec_eq]
+  refine h2.congr_of_eventuallyEq ?_
+  filter_upwards [hev] with t ht
+  rw [hpath, ht]; ring
+
+/-- **A returned null phase datum along `n`** (Paper III, Lemmas 10.19 and 10.36): its energy `E(S, q)` on the static
+strain `S` at whitened amplitude `q`. -/
+structure DatumEnergy (n : S2') where
+  E : Matrix (Fin 3) (Fin 3) ℝ → ℝ → ℝ
+  /-- the adiabatic action of the mode, fixed by its amplitude, and its unstrained clock rate -/
+  J : ℝ → ℝ
+  ω₀ : ℝ
+  /-- **the stationary energy at fixed adiabatic action is `J ω`** (the Hamiltonian of a mode in action–angle variables;
+  a static strain changes the mode adiabatically, so `J` is conserved; standard, `CITED.md`), with `ω` the rate of the
+  return clock of the null datum -/
+  adiabatic : ∀ S q, E S q = J q * (ω₀ * clockRate S n)
+  /-- the phase field of the datum at unit amplitude, and the coefficient of the phase action -/
+  cZ : ℝ
+  Ef : Fin 3 → ℝ
+  Bf : Fin 3 → ℝ
+  /-- on the unstrained chart the energy of the datum is the Hilbert monopole of its phase field, which scales with the
+  amplitude (Paper II, Theorem 8.13, `QEG.PaperII.phase_energy`); it is written with the energy density `T₀₀` of the
+  field at unit profile, and any other positive normalization of the profile (its integral over the support) is
+  removed by `whitened` -/
+  monopole : ∀ q, E 0 q = QEG.PaperII.phaseStress cZ QEG.PaperII.etaM QEG.PaperII.etaM (q • QEG.PaperII.fEB Ef Bf) 0 0
+  /-- `q` is the whitened amplitude: the second derivative of the energy in it is one -/
+  whitened : deriv (fun t => deriv (fun q => E 0 q) t) 0 = 1
+
+/-- **The energy of the returned datum is `½ q² ω(S)/ω(0)`** (Paper III, Lemma 10.36), from Lemma 10.19 and Paper II:
+the Hilbert monopole is quadratic in the amplitude (`phase_stress_quadratic`), so `E(0, q) = K q²`; the whitening gives
+`2K = 1`; and at fixed adiabatic action `E(S, q) = E(0, q) ω(S)/ω(0)`. To first order in `S` it is
+`½ q²(1 − ⟨n, S n⟩)`. -/
+theorem DatumEnergy.eq {n : S2'} (D : DatumEnergy n) (S : Matrix (Fin 3) (Fin 3) ℝ) (q : ℝ) :
+    D.E S q = 1 / 2 * q ^ 2 * clockRate S n := by
+  set K := QEG.PaperII.phaseStress D.cZ QEG.PaperII.etaM QEG.PaperII.etaM (QEG.PaperII.fEB D.Ef D.Bf) 0 0
+  have h0 : ∀ q, D.E 0 q = K * q ^ 2 := fun q => by
+    rw [D.monopole, QEG.PaperII.phase_stress_quadratic]; ring
+  have hd : ∀ t, deriv (fun q => D.E 0 q) t = 2 * K * t := fun t => by
+    have : (fun q => D.E 0 q) = fun q => K * q ^ 2 := funext h0
+    rw [this, ((hasDerivAt_pow 2 t).const_mul K).deriv]; ring
+  have hK : K = 1 / 2 := by
+    have h := D.whitened
+    have : (fun t => deriv (fun q => D.E 0 q) t) = fun t => 2 * K * t := funext hd
+    rw [this, deriv_const_mul_field', deriv_id''] at h
+    linarith
+  have hJ : D.J q * D.ω₀ = 1 / 2 * q ^ 2 := by
+    have := D.adiabatic 0 q
+    rw [clockRate_zero, h0, hK] at this; linarith
+  rw [D.adiabatic, ← mul_assoc, hJ]
+
+/-- **The hypotheses of `DatumEnergy` are met**: the mode of unit electric field along one axis, `J = ½ q²`, `ω₀ = 1`,
+`cZ = 1`; its unstrained energy is `½ q²` and its second derivative is one. -/
+noncomputable def datumEnergyWitness (n : S2') : DatumEnergy n where
+  E S q := 1 / 2 * q ^ 2 * clockRate S n
+  J q := 1 / 2 * q ^ 2
+  ω₀ := 1
+  adiabatic S q := by ring
+  cZ := 1
+  Ef := ![1, 0, 0]
+  Bf := 0
+  monopole q := by
+    rw [QEG.PaperII.phase_stress_quadratic, QEG.PaperII.phase_energy, clockRate_zero]; simp; ring
+  whitened := by
+    have h : (fun t => deriv (fun q => 1 / 2 * q ^ 2 * clockRate 0 n) t) = fun t => t := by
+      funext t; rw [clockRate_zero]
+      have := ((hasDerivAt_pow 2 t).const_mul (1 / 2 : ℝ)).mul_const (1 : ℝ)
+      rw [this.deriv]; ring
+    simp only [h, deriv_id'']
+
+/-- **The mixed leg** at the returned datum `a`, along the datum `q` and the symmetric strain `S`: `−a q ⟨n, S n⟩`; the
+second derivative along the datum is one (`DatumEnergy.eq`, `clockRate_hasDerivAt`). -/
+theorem mixed_leg {n : S2'} (D : DatumEnergy n) (S : Matrix (Fin 3) (Fin 3) ℝ) (hS : Sᵀ = S) (a q : ℝ) :
+    deriv (fun ε : ℝ => deriv (fun η : ℝ => D.E (ε • S) (a + η * q)) 0) 0 = -(a * q * nullRec S n) ∧
+      deriv (fun η : ℝ => deriv (fun t : ℝ => D.E 0 t) η) 0 = 1 := by
+  have h2 : ∀ (S' : Matrix (Fin 3) (Fin 3) ℝ) (t : ℝ), HasDerivAt (fun t : ℝ => D.E S' t) (t * clockRate S' n) t :=
+    fun S' t => by
+      have := ((hasDerivAt_pow 2 t).const_mul (1 / 2 : ℝ)).mul_const (clockRate S' n)
+      simp only [D.eq]
+      refine this.congr_deriv ?_; ring
+  refine ⟨?_, D.whitened⟩
+  have h3 : (fun ε : ℝ => deriv (fun η : ℝ => D.E (ε • S) (a + η * q)) 0) = fun ε => a * q * clockRate (ε • S) n := by
+    funext ε
+    have k1 : HasDerivAt (fun η : ℝ => a + η * q) q 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const q).const_add a
+    have k2 := h2 (ε • S) (a + 0 * q)
+    have := (k2.comp (0 : ℝ) k1).deriv
+    simp only [Function.comp_def, zero_mul, add_zero] at this
+    rw [this]; ring
+  rw [h3, ((clockRate_hasDerivAt S hS n).const_mul (a * q)).deriv]; ring
 
 /-- **The null record is the Hilbert pairing of the dyad** (Paper III, Lemma 10.19, `QEG.PaperIII.record_source_splitting`):
-`⟨n̂, S n̂⟩ = tr(n̂n̂ᵀ S)`; with it the mixed leg of `datumE` at the unit datum is the mixed vertex `−tr(n̂n̂ᵀ S)` of
+`⟨n̂, S n̂⟩ = tr(n̂n̂ᵀ S)`; with it the mixed leg of the datum energy at the unit datum is the mixed vertex `−tr(n̂n̂ᵀ S)` of
 Lemma 10.36 (`QEG.PaperIII.mixed_vertex`). -/
-theorem nullRec_pairing (S : Matrix (Fin 3) (Fin 3) ℝ) (n : S2') :
+theorem nullRec_pairing {n : S2'} (D : DatumEnergy n) (S : Matrix (Fin 3) (Fin 3) ℝ) (hS : Sᵀ = S) :
     nullRec S n = (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace ∧
-      deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • S) n (1 + η * 1)) 0) 0 =
+      deriv (fun ε : ℝ => deriv (fun η : ℝ => D.E (ε • S) (1 + η * 1)) 0) 0 =
         -(vecMulVec (fun i => co i n) (fun i => co i n) * S).trace ∧
       HasDerivAt (fun q : ℝ => -(1 / 2) * q ^ 2 * (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace)
         (-(vecMulVec (fun i => co i n) (fun i => co i n) * S).trace) 1 := by
   have h1 : nullRec S n = (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace := by
     simp only [nullRec, trace, diag, Matrix.mul_apply, vecMulVec_apply, Fin.sum_univ_three]; ring
   refine ⟨h1, ?_, QEG.PaperIII.mixed_vertex _ S⟩
-  rw [(mixed_leg S n 1 1).1, h1, show -(1 * 1 * (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace) =
-    deriv (fun q : ℝ => -(1 / 2) * q ^ 2 * (vecMulVec (fun i => co i n) (fun i => co i n) * S).trace) 1 by
-      rw [(QEG.PaperIII.mixed_vertex _ S).deriv]; ring]
-  rw [(QEG.PaperIII.mixed_vertex _ S).deriv]
+  rw [(mixed_leg D S hS 1 1).1, h1]; ring
 
 /-- the mean over the directions, with the weights of the cell -/
 noncomputable def StaticCell.mean {𝒲 : World} (S : StaticCell 𝒲) (f : S2' → ℝ) : ℝ := (∫ n, S.weight n * f n ∂σ) / ∫ n, S.weight n ∂σ
 
 /-- **The quadratic form of the handoff** (Lemma 10.32): half the direct form `D` on the strain `E`, the mixed derivative of the energy of the data at the returned datum `a`, and half their second derivative along the data `q`, in
 the mean over the directions -/
-noncomputable def handoffE {𝒲 : World} (S : StaticCell 𝒲) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (q : S2' → ℝ) : ℝ :=
-  D / 2 + S.mean (fun n => deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • E) n (a + η * q n)) 0) 0) + S.mean (fun n => deriv (fun η : ℝ => deriv (fun t : ℝ => datumE 0 n t) η) 0 * q n ^ 2) / 2
+noncomputable def handoffE {𝒲 : World} (S : StaticCell 𝒲) (Dt : ∀ n : S2', DatumEnergy n) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (q : S2' → ℝ) : ℝ :=
+  D / 2 + S.mean (fun n => deriv (fun ε : ℝ => deriv (fun η : ℝ => (Dt n).E (ε • E) (a + η * q n)) 0) 0) + S.mean (fun n => deriv (fun η : ℝ => deriv (fun t : ℝ => (Dt n).E 0 t) η) 0 * q n ^ 2) / 2
 
-theorem handoffE_eq {𝒲 : World} (S : StaticCell 𝒲) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (q : S2' → ℝ) :
-    handoffE S a D E q = D / 2 - S.mean (fun n => a * q n * nullRec E n) + S.mean (fun n => q n ^ 2) / 2 := by
-  have h1 : (fun n => deriv (fun ε : ℝ => deriv (fun η : ℝ => datumE (ε • E) n (a + η * q n)) 0) 0) = fun n => -(a * q n * nullRec E n) := funext fun n => (mixed_leg E n a (q n)).1
-  have h2 : (fun n : S2' => deriv (fun η : ℝ => deriv (fun t : ℝ => datumE 0 n t) η) 0 * q n ^ 2) = fun n => q n ^ 2 := funext fun n => by rw [(mixed_leg E n a (q n)).2, one_mul]
+theorem handoffE_eq {𝒲 : World} (S : StaticCell 𝒲) (Dt : ∀ n : S2', DatumEnergy n) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (hE : Eᵀ = E) (q : S2' → ℝ) :
+    handoffE S Dt a D E q = D / 2 - S.mean (fun n => a * q n * nullRec E n) + S.mean (fun n => q n ^ 2) / 2 := by
+  have h1 : (fun n => deriv (fun ε : ℝ => deriv (fun η : ℝ => (Dt n).E (ε • E) (a + η * q n)) 0) 0) = fun n => -(a * q n * nullRec E n) := funext fun n => (mixed_leg (Dt n) E hE a (q n)).1
+  have h2 : (fun n : S2' => deriv (fun η : ℝ => deriv (fun t : ℝ => (Dt n).E 0 t) η) 0 * q n ^ 2) = fun n => q n ^ 2 := funext fun n => by rw [(mixed_leg (Dt n) E hE a (q n)).2, one_mul]
   have h3 : S.mean (fun n => -(a * q n * nullRec E n)) = -S.mean (fun n => a * q n * nullRec E n) := by
     unfold StaticCell.mean; simp only [mul_neg, integral_neg, neg_div]
   unfold handoffE; rw [h1, h2, h3]; ring
 
 /-- **The exchange through the phase data of all the directions** (Lemma 10.32): the least value of the form of the handoff over the data subtracts `a² C(E)` from the direct form `D`. -/
-theorem handoff_exchange {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : StaticCell 𝒲) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) :
-    IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S a D E q) ((D - a ^ 2 * comparison E) / 2) := by
-  simp only [handoffE_eq]
+theorem handoff_exchange {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (S : StaticCell 𝒲) (Dt : ∀ n : S2', DatumEnergy n) (a D : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) (hE : Eᵀ = E) :
+    IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt a D E q) ((D - a ^ 2 * comparison E) / 2) := by
+  simp only [handoffE_eq S Dt a D E hE]
   let n₀ : S2' := ⟨EuclideanSpace.single 0 1, by simp⟩
   have hw : ∀ n, S.weight n = S.weight n₀ := fun n => one_factor (S.directions.single h𝒲) n n₀
   have hw0 := S.positive n₀
@@ -265,6 +378,12 @@ structure ReturnRecord (𝒲 : World) (n : Fin 3 → ℝ) where
   (exclusion). -/
   oneT : (factorWorld 𝒲.B fun b : Bool => if b then t else 1).Part 𝒲
 
+/-- **The comparison of the TT block with the returned datum** (Lemma 10.34): the mean, over the unrecorded origins `ψ`
+of the phase, of the Gram of the record `R₀ + R_ret` of the strain `S` at the amplitude `a` -/
+noncomputable def ReturnRecord.gram {𝒲 : World} {n : Fin 3 → ℝ} (F : ReturnRecord 𝒲 n) (a : ℝ)
+    (S : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
+  (∫ ψ in (0 : ℝ)..2 * Real.pi, trace ((F.R0 a S + F.Rret a ψ S)ᵀ * (F.R0 a S + F.Rret a ψ S))) / (2 * Real.pi)
+
 /-- **The comparison of the TT block with the returned datum is the mean Gram of the record family** (Lemma 10.34),
 from the postulate: (a) the configuration record does not depend on the amplitude, so the records add and no record
 is rotated (e); (c) the weight is one; (b) in the mean over the unrecorded origins of the phase the cross term
@@ -383,14 +502,15 @@ theorem newton_handoff {n : Type} [Fintype n] [DecidableEq n] (L : Matrix n n �
   field_simp
 
 /-- **The metric contact of the carrier** (Theorems 10.37 and 10.42), from the postulate. -/
-theorem metric_contact {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲) :
+theorem metric_contact {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲) (Dt : ∀ n : S2', DatumEnergy n) :
     -- the TT form in the direction `n`: the direct term, minus the exchange
-    (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), n ⬝ᵥ n = 1 → Eᵀ = E → E *ᵥ n = 0 → trace E = 0 →
-      IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (directTT A.returned n E) E q) (rhoTT A.returned * trace (E * E) / 2)) ∧
+    -- (the direct term is the comparison of the record family of the returned datum, `ReturnRecord.gram`)
+    (∀ (n : Fin 3 → ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ), n ⬝ᵥ n = 1 → Eᵀ = E → E *ᵥ n = 0 → trace E = 0 → ∀ F : ReturnRecord 𝒲 n,
+      IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt A.returned (F.gram A.returned E) E q) (rhoTT A.returned * trace (E * E) / 2)) ∧
     -- the scalar source form: the direct contact has no scalar element, and the exchange is the only term
     (∀ n : Fin 3 → ℝ, n ⬝ᵥ n = 1 → PaperIII.ttProj n 1 = 0) ∧
     (∀ E : Matrix (Fin 3) (Fin 3) ℝ, Eᵀ = E → traceFree E = 0 →
-      IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (trace (E * E)) E q) (rhoSc A.returned * trace (E * E) / 2)) ∧
+      IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt A.returned (trace (E * E)) E q) (rhoSc A.returned * trace (E * E) / 2)) ∧
     -- the quotient of the two forms
     |contactG A.returned - (1 - 21 / 5 * A.returned ^ 2)| ≤ 17 * A.returned ^ 4 ∧ 0.999776 ≤ contactG A.returned ∧ contactG A.returned ≤ 0.999777 ∧
     -- the static laws with the TT form in the stiffness of Newton's law and the scalar form in its source
@@ -407,12 +527,14 @@ theorem metric_contact {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseC
   have b2 : a ^ 2 ≤ (1 / 137.035998) ^ 2 := pow_le_pow_left₀ ha0.le a2 2
   have hD : 0 < rhoTT a := by unfold rhoTT; nlinarith [sq_nonneg a]
   have hN : 0 < rhoSc a := by unfold rhoSc; norm_num at b2 ⊢; linarith
-  refine ⟨fun n E hn h1 h2 h3 => ?_, fun n hn => (PaperIII.tt_projector n hn 1).1, fun E h1 h2 => ?_, ?_, ?_, ?_, κ, hκ, hE, by field_simp; ring, fun m n _ _ _ _ B hB 𝒢 Kc => ?_⟩
-  · have h := handoff_exchange h𝒲 S a (directTT a n E) E
+  refine ⟨fun n E hn h1 h2 h3 F => ?_, fun n hn => (PaperIII.tt_projector n hn 1).1, fun E h1 h2 => ?_, ?_, ?_, ?_, κ, hκ, hE, by field_simp; ring, fun m n _ _ _ _ B hB 𝒢 Kc => ?_⟩
+  · have hF : F.gram a E = directTT a n E := returnRecord_gram h𝒲 F a E
+    rw [hF]
+    have h := handoff_exchange h𝒲 S Dt a (directTT a n E) E h1
     have e : directTT a n E - a ^ 2 * comparison E = rhoTT a * trace (E * E) := by
       rw [directTT_eq a hn h1 h2, comparison_eq E h1, h3]; unfold rhoTT; ring
     rwa [e] at h
-  · have h := handoff_exchange h𝒲 S a (trace (E * E)) E
+  · have h := handoff_exchange h𝒲 S Dt a (trace (E * E)) E h1
     have e : trace (E * E) - a ^ 2 * comparison E = rhoSc a * trace (E * E) := by
       have h4 : E = (trace E / 3) • 1 := by
         have : E - (trace E / 3) • 1 = 0 := h2
@@ -439,12 +561,12 @@ of a TT strain by the ratio `ρ_T` of the least value of its handoff form to its
 the propagating block and enters the inverse Hessian; and the form of the scalar source line by the ratio `ρ_S` of the
 least value of its handoff form, which enters the source. Both ratios are read from `metric_contact`, and the Newton
 interaction of two rest sources has the coefficient `(ρ_S/ρ_T)/K_E = 𝒟_G/K_E`. -/
-theorem newton_by_composition {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲)
+theorem newton_by_composition {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲) (Dt : ∀ n : S2', DatumEnergy n)
     {nv : Fin 3 → ℝ} {E Es : Matrix (Fin 3) (Fin 3) ℝ} (hn : nv ⬝ᵥ nv = 1) (hE : Eᵀ = E) (hEn : E *ᵥ nv = 0)
     (hEt : trace E = 0) (hE0 : trace (E * E) ≠ 0) (hEs : Esᵀ = Es) (hEsf : traceFree Es = 0)
     (hEs0 : trace (Es * Es) ≠ 0) {mT mS : ℝ}
-    (hT : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (directTT A.returned nv E) E q) mT)
-    (hS : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (trace (Es * Es)) Es q) mS)
+    (F : ReturnRecord 𝒲 nv) (hT : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt A.returned (F.gram A.returned E) E q) mT)
+    (hS : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt A.returned (trace (Es * Es)) Es q) mS)
     {m : Type} [Fintype m] [DecidableEq m] (L : Matrix m m ℝ) (hL : Lᵀ = L) (KE : ℝ) (J₁ J₂ : m → ℝ) :
     let ρT := mT / (trace (E * E) / 2)
     let ρS := mS / (trace (Es * Es) / 2)
@@ -452,8 +574,8 @@ theorem newton_by_composition {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A :
       forceMin L (ρT * KE) (√ρS • (J₁ + J₂)) - forceMin L (ρT * KE) (√ρS • J₁) - forceMin L (ρT * KE) (√ρS • J₂) =
         -(ρS / ρT / KE) * (J₁ ⬝ᵥ L⁻¹ *ᵥ J₂) := by
   intro ρT ρS
-  obtain ⟨h1, -, h3, -, -, -, -⟩ := metric_contact h𝒲 A S
-  have eT : mT = rhoTT A.returned * trace (E * E) / 2 := hT.unique (h1 nv E hn hE hEn hEt)
+  obtain ⟨h1, -, h3, -, -, -, -⟩ := metric_contact h𝒲 A S Dt
+  have eT : mT = rhoTT A.returned * trace (E * E) / 2 := hT.unique (h1 nv E hn hE hEn hEt F)
   have eS : mS = rhoSc A.returned * trace (Es * Es) / 2 := hS.unique (h3 Es hEs hEsf)
   have hρT : ρT = rhoTT A.returned := by simp only [ρT, eT]; field_simp
   have hρS : ρS = rhoSc A.returned := by simp only [ρS, eS]; field_simp
@@ -504,11 +626,11 @@ theorem contact_typing {nv : Fin 3 → ℝ} (hn : nv ⬝ᵥ nv = 1) :
 is in the range of the direct contact and the rest source `I/3` is killed by it (`contact_typing`), so the TT ratio
 multiplies the stiffness and the scalar ratio the source (`newton_by_composition`), and the coefficient is
 `𝒟_G/K_E`. -/
-theorem newton_typed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲)
+theorem newton_typed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCarrier 𝒲) (S : StaticCell 𝒲) (Dt : ∀ n : S2', DatumEnergy n)
     {nv : Fin 3 → ℝ} {E : Matrix (Fin 3) (Fin 3) ℝ} (hn : nv ⬝ᵥ nv = 1) (hE : Eᵀ = E) (hEn : E *ᵥ nv = 0)
     (hEt : trace E = 0) (hE0 : trace (E * E) ≠ 0) {mT mS : ℝ}
-    (hT : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned (directTT A.returned nv E) E q) mT)
-    (hS : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S A.returned
+    (F : ReturnRecord 𝒲 nv) (hT : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt A.returned (F.gram A.returned E) E q) mT)
+    (hS : IsLeast (Set.range fun q : C(S2', ℝ) => handoffE S Dt A.returned
       (trace (((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) * ((1 / 3 : ℝ) • 1))) ((1 / 3 : ℝ) • 1) q) mS)
     {m : Type} [Fintype m] [DecidableEq m] (L : Matrix m m ℝ) (hL : Lᵀ = L) (KE : ℝ) (J₁ J₂ : m → ℝ) :
     PaperIII.ttProj nv E = E ∧ PaperIII.ttProj nv ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 ∧
@@ -523,8 +645,8 @@ theorem newton_typed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (A : PhaseCar
     norm_num
   have hf : traceFree ((1 / 3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 := by
     simp only [traceFree, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]; push_cast; norm_num
-  exact ⟨t1 E hE hEn hEt, t3, newton_by_composition h𝒲 A S hn hE hEn hEt hE0 (by rw [transpose_smul, transpose_one])
-    hf hEs0 hT hS L hL KE J₁ J₂⟩
+  exact ⟨t1 E hE hEn hEt, t3, newton_by_composition h𝒲 A S Dt hn hE hEn hEt hE0 (by rw [transpose_smul, transpose_one])
+    hf hEs0 F hT hS L hL KE J₁ J₂⟩
 
 /-! ### The static constants in the units of the joint action -/
 

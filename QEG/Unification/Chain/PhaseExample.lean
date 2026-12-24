@@ -200,14 +200,33 @@ theorem passEx_pos (h𝒲 : 𝒲.SingleSubstrate) : 0 < passEx P := by
   rw [passEx, hg, storeEx_enclosed]
   positivity
 
-/-- the boundary pair of the example: unit dual weight and the Cayley transfer -/
+/-- the directed amplitude of the example, `(x + y)/√2` -/
+noncomputable def ampEx : DirectedAmplitude where
+  L := (√2)⁻¹ • (LinearMap.fst ℝ RetSp RetSp + LinearMap.snd ℝ RetSp RetSp)
+  natural U x y := by simp [map_add, map_smul]
+
+/-- the boundary pair of the example: unit dual weight, the amplitudes `(x ± y)/√2` and the Cayley transfer -/
 noncomputable def boundaryEx {z : ℝ} (hz : 0 ≤ z) (v : RetSp) : BoundaryTransfer 𝒲 z v where
   dualWeight := 1
   oneWeight := P (.scalar 1)
+  incoming := ampEx
+  orthonormal x y := by
+    simp only [ampEx, reversal, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.fst_apply, LinearMap.snd_apply,
+      norm_smul, mul_pow, one_mul]
+    rw [← sub_eq_add_neg, norm_inv, Real.norm_eq_abs, abs_of_pos (by positivity), inv_pow, Real.sq_sqrt (by norm_num)]
+    have h := parallelogram_law_with_norm ℝ x y
+    nlinarith [h]
+  oriented x := by
+    simp only [ampEx, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.fst_apply, LinearMap.snd_apply, add_zero,
+      zero_add, inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, RCLike.conj_to_real]
+    positivity
   transfer := cayley z v
-  directed x := by
-    rw [one_smul, cayley_eq hz, rankOne_apply, smul_smul]
-    exact (QEG.Gravity.Cayley.cayley_transfer v x z hz).1
+  carries x := by
+    simp only [ampEx, reversal, effort, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.fst_apply,
+      LinearMap.snd_apply, map_smul]
+    rw [cayley_eq hz, rankOne_apply, smul_smul]
+    rw [(QEG.Gravity.Cayley.cayley_transfer v x z hz).1]
+    simp only [rankOne_apply, smul_smul, sub_eq_add_neg, neg_smul]
 
 /-- **A phase carrier** in every world that satisfies the postulate and has the readings of the example. -/
 noncomputable def phaseEx (h𝒲 : 𝒲.SingleSubstrate) : PhaseCarrier 𝒲 where

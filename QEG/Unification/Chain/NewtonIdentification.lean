@@ -90,7 +90,10 @@ structure GravityReading (𝒲 : World) (A : PhaseCarrier 𝒲) (S : StaticCell 
 reference length `L`, `G_N = (3/5) 𝒟_G c_l³ L²/(α ħ)`; the dimensionless product of the Newton compliance and the
 Coulomb stiffness is `G_N/c_l⁴ · α ħ c_l/L² = (3/5) 𝒟_G`, a number of the carrier; `G_N > 0` for `c_l > 0`; and the coefficient
 `c_l³/(16πG_N)` of the Einstein–Hilbert density is `−s c`, so the constant `c` of the joint action is
-`c = −s · 5αħ/(48π 𝒟_G L²)`, fixed by `α`, `𝒟_G` and the chart. -/
+`c = −s · 5αħ/(48π 𝒟_G L²)`, fixed by `α`, `𝒟_G` and the chart. 
+With `L` free, the equality fixes `L` in terms of `G_N` (`reference_length`): the number of the carrier is the
+dimensionless product `(3/5) 𝒟_G`, and `G_N` is fixed in units of one reference length.
+-/
 theorem newton_fixed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {A : PhaseCarrier 𝒲} {S : StaticCell 𝒲} {s c cl : ℝ}
     (hs : s ^ 2 = 1) (hc : c ≠ 0) (hcl : cl ≠ 0) (R : GravityReading 𝒲 A S s c cl) :
     newtonG s c cl = 3 / 5 * contactG A.returned * cl ^ 3 * R.L ^ 2 / (A.returned * R.ħ) ∧

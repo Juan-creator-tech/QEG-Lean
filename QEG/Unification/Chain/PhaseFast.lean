@@ -561,43 +561,174 @@ theorem leak_single {B : Type} (hB : ∃ b : B, ∀ c, c = b) (z : ℝ) {Pm : C(
   subst hxy
   cases b <;> cases b' <;> simp [leakWorld, key]
 
+/-- **An endomorphism that commutes with every isometry of a finite-dimensional inner product space is a homothety**
+(standard linear algebra: the reflection in the hyperplane orthogonal to `u` has `ℝ u` as its `−1` eigenspace, so the
+endomorphism keeps every line, and an endomorphism that keeps every line is a multiple of the identity). -/
+theorem commute_isometries_scalar {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (A : E →ₗ[ℝ] E) (h : ∀ U : E ≃ₗᵢ[ℝ] E, ∀ x, A (U x) = U (A x)) : ∃ c : ℝ, A = c • 1 := by
+  apply LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
+  intro u hli
+  set K := (ℝ ∙ u)ᗮ
+  have hR : K.reflection (A u) = -(A u) := by
+    rw [← h, Submodule.reflection_orthogonalComplement_singleton_eq_neg, map_neg]
+  have hP : K.starProjection (A u) = 0 := by
+    rw [Submodule.reflection_apply] at hR
+    have h2 : (2:ℕ) • K.starProjection (A u) = 0 := by
+      have := congrArg (· + A u) hR; simpa using this
+    rw [two_nsmul] at h2
+    have : (2:ℝ) • K.starProjection (A u) = 0 := by rw [two_smul]; exact h2
+    exact (smul_eq_zero.1 this).resolve_left (by norm_num)
+  have hmem : A u ∈ Kᗮ := by rwa [Submodule.starProjection_apply_eq_zero_iff] at hP
+  rw [Submodule.orthogonal_orthogonal] at hmem
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
+  have := LinearIndependent.pair_iff.1 hli c (-1)
+  simp [hc] at this
+
+/-- the rank-one generator applied to `x` is `⟨v, x⟩ v` -/
+theorem rankOne_apply (v x : RetSp) : rankOne v x = inner ℝ v x • v := rfl
+
+/-- **The eliminated contribution of the positive Schur relation** on the boundary trace `x`: `−½ ⟨x, z Σ x⟩`, the
+value of the quadratic boundary functional at the stationary eliminated variable (Paper III, Proposition «Primitive
+Cayley transfer», Equation (Schur boundary functional); the Schur complement, standard). -/
+noncomputable def eliminated (z : ℝ) (v x : RetSp) : ℝ := -(1 / 2 * inner ℝ x (z • rankOne v x))
+
+/-- **The returned-side effort** of the boundary trace `x`: `y = z Σ x`. -/
+noncomputable def effort (z : ℝ) (v x : RetSp) : RetSp := z • rankOne v x
+
+/-- **The effort is the conormal response of the eliminated contribution** with the returned-side orientation
+(Paper III, proof of the Cayley transfer: «Its derivative in `x` is the conormal response `−Σ_P x`, which is `+Σ_P x`
+with the returned-side orientation»): the gradient of `eliminated z v` at `x` is `−y`. -/
+theorem effort_conormal (z : ℝ) (v x : RetSp) : HasGradientAt (eliminated z v) (-effort z v x) x := by
+  have he : eliminated z v = fun x => -(z / 2) * inner ℝ v x ^ 2 := by
+    funext x; simp only [eliminated, rankOne_apply, inner_smul_right, real_inner_comm x v]; ring
+  rw [he, hasGradientAt_iff_hasFDerivAt]
+  have h1 : HasFDerivAt (fun x : RetSp => inner ℝ v x) (innerSL ℝ v) x := (innerSL ℝ v).hasFDerivAt
+  have h2 := (h1.pow 2).const_mul (-(z / 2))
+  convert h2 using 1
+  ext w
+  simp only [effort, rankOne_apply, InnerProductSpace.toDual_apply_apply, ContinuousLinearMap.smul_apply,
+    innerSL_apply_apply, smul_eq_mul, inner_neg_left, inner_smul_left, RCLike.conj_to_real]
+  push_cast; ring
+
+/-- **The reversal of the boundary orientation** on the pairs `(x, y)`, trace and Riesz image of the conormal
+momentum (Paper III, Equation (boundary involution)): `ℐ(x, y) = (x, −y)`. -/
+def reversal (p : RetSp × RetSp) : RetSp × RetSp := (p.1, -p.2)
+
+/-- **A directed amplitude of the boundary pair**: a linear map of the pairs `(x, y)` to the retained space, built from
+the boundary structure alone, the Gram metric of the trace and of the Riesz image of its momentum and the presymplectic
+pairing; so it commutes with every isometry of the Gram metric acting on trace and momentum together, which keeps that
+structure. The outgoing amplitude is the incoming one composed with the reversal (the two amplitudes are exchanged by
+`ℐ`). -/
+structure DirectedAmplitude where
+  L : RetSp × RetSp →ₗ[ℝ] RetSp
+  natural : ∀ U : RetSp ≃ₗᵢ[ℝ] RetSp, ∀ x y, L (U x, U y) = U (L (x, y))
+
+namespace DirectedAmplitude
+
+/-- **A directed amplitude is a combination `a x + b y`** with real coefficients (`commute_isometries_scalar` on its
+two legs): the Riesz map has identified the momentum with the retained space, and the isometries leave no other
+operator. -/
+theorem scalar (u : DirectedAmplitude) : ∃ a b : ℝ, ∀ x y, u.L (x, y) = a • x + b • y := by
+  obtain ⟨a, ha⟩ := commute_isometries_scalar (u.L ∘ₗ LinearMap.inl ℝ RetSp RetSp) fun U x => by
+    simpa using u.natural U x 0
+  obtain ⟨b, hb⟩ := commute_isometries_scalar (u.L ∘ₗ LinearMap.inr ℝ RetSp RetSp) fun U y => by
+    simpa using u.natural U 0 y
+  refine ⟨a, b, fun x y => ?_⟩
+  have hx := LinearMap.congr_fun ha x
+  have hy := LinearMap.congr_fun hb y
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.inl_apply, LinearMap.inr_apply,
+    LinearMap.smul_apply, Module.End.one_apply] at hx hy
+  rw [← hx, ← hy, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
+
+end DirectedAmplitude
+
 /-- **The boundary pair of the retained channel** (Paper III, Proposition «Primitive Cayley transfer forced by the
-carrier boundary pair»): the retained boundary trace `x` and its returned-side effort `y = z Σ x`, the positive Schur
-relation of the eliminated block, with `Σ = v v*` the generator of the channel and `z` its scalar matrix element. The
-boundary metric on trace and momentum is `g ⊕ λ g⁻¹`, `λ` the weight of the dual line relative to the Gram weight `1`
-of the line, and the directed amplitudes exchanged by the reversal `(x, y) ↦ (x, −y)` are `x ± λ y`, up to a common
-factor and sign that cancel. The transfer of the channel takes the incoming amplitude to the outgoing one. -/
+carrier boundary pair»): the retained boundary trace `x` and its returned-side effort `y = z Σ x` (`effort`, the conormal
+response of the eliminated block, `effort_conormal`), with `Σ = v v*` the generator of the channel and `z` its scalar
+matrix element. The boundary metric on trace and momentum is `g ⊕ λ g⁻¹`, `λ` the weight of the dual line relative to the
+Gram weight `1` of the line. The directed amplitudes are a pair exchanged by the reversal, orthonormal in the boundary
+metric, the incoming one oriented along the returned-side effort; the transfer of the channel takes the incoming
+amplitude to the outgoing one. The amplitudes themselves are derived (`incoming_eq`). -/
 structure BoundaryTransfer (𝒲 : World) (z : ℝ) (v : RetSp) where
   dualWeight : ℝ
   /-- **The weight of the dual line is not recorded** (Paper III, proof of the Cayley transfer; Paper I, Corollary 3.5):
   a weight `λ ≠ 1` would be a relative scalar between the retained line and its dual that no carrier datum
   distinguishes. The alternative `λ ≠ 1` is excluded by the postulate (exclusion, not a derived reading). -/
   oneWeight : (factorWorld 𝒲.B fun b : Bool => if b then dualWeight else 1).Part 𝒲
-  transfer : RetSp → RetSp
-  directed : ∀ x, transfer (x + dualWeight • (z • rankOne v x)) = x - dualWeight • (z • rankOne v x)
+  /-- the incoming directed amplitude; the outgoing one is `incoming ∘ ℐ` -/
+  incoming : DirectedAmplitude
+  /-- the incoming and outgoing amplitudes are an orthonormal pair for the boundary metric `g ⊕ λ g⁻¹` -/
+  orthonormal : ∀ x y, ‖incoming.L (x, y)‖ ^ 2 + ‖incoming.L (reversal (x, y))‖ ^ 2 = ‖x‖ ^ 2 + dualWeight * ‖y‖ ^ 2
+  /-- the incoming amplitude is oriented along the returned-side effort (Paper III: the conormal response `−Σ_P x` «is
+  `+Σ_P x` with the returned-side orientation»): its trace and momentum parts have one sign -/
+  oriented : ∀ x, 0 ≤ inner ℝ (incoming.L (x, 0)) (incoming.L (0, x))
+  /-- the transfer of the channel, a linear map of the retained space -/
+  transfer : RetSp →ₗ[ℝ] RetSp
+  /-- it takes the incoming amplitude of the boundary pair `(x, z Σ x)` to the outgoing one -/
+  carries : ∀ x, transfer (incoming.L (x, effort z v x)) = incoming.L (reversal (x, effort z v x))
 
-theorem rankOne_apply (v x : RetSp) : rankOne v x = inner ℝ v x • v := rfl
+namespace BoundaryTransfer
 
-/-- **The transfer of the boundary pair is the Cayley transform** `(I − zΣ)(I + zΣ)⁻¹`, from the postulate: the dual
-weight is `1`, every incoming amplitude comes from one trace (`I + zΣ` is onto for `z ≥ 0`), and eliminating the
-trace gives the Cayley transform. -/
-theorem transfer_cayley {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} (hz : 0 ≤ z) {v : RetSp}
-    (T : BoundaryTransfer 𝒲 z v) (w : RetSp) : T.transfer w = cayley z v w := by
+/-- **The directed amplitudes are `(x ± y)/√2`**, up to a common sign (Paper III, Equation (boundary waves)), from the
+postulate: the dual weight is `1` (`oneWeight`), the amplitude is `a x + b y` (`DirectedAmplitude.scalar`), the
+orthonormality at `y = 0` and at `x = 0` gives `2a² = 1` and `2b² = λ = 1`, and the orientation gives `ab > 0`, so
+`b = a` with `a² = 1/2`. -/
+theorem incoming_eq {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} {v : RetSp} (T : BoundaryTransfer 𝒲 z v) :
+    T.dualWeight = 1 ∧ ∃ a : ℝ, a ^ 2 = 1 / 2 ∧ ∀ x y, T.incoming.L (x, y) = a • (x + y) := by
   have hlam : T.dualWeight = 1 := by
     have h := one_factor (T.oneWeight.single h𝒲) true false
     simpa only [if_true, Bool.false_eq_true, if_false] using h
+  refine ⟨hlam, ?_⟩
+  obtain ⟨a, b, hab⟩ := T.incoming.scalar
+  obtain ⟨e, he⟩ : ∃ e : RetSp, ‖e‖ = 1 := ⟨EuclideanSpace.single none 1, by simp⟩
+  have h1 := T.orthonormal e 0
+  have h2 := T.orthonormal 0 e
+  have h3 := T.oriented e
+  simp only [reversal, neg_zero, hab, smul_zero, add_zero, zero_add, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, he,
+    smul_neg, norm_neg, norm_zero, inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, hlam] at h1 h2 h3
+  have ha : a ^ 2 = 1 / 2 := by nlinarith
+  have hb : b ^ 2 = 1 / 2 := by nlinarith
+  have hpos : 0 ≤ a * b := by simpa [mul_comm] using h3
+  have hba : b = a := by
+    have h0 : (b - a) * (b + a) = 0 := by nlinarith
+    rcases mul_eq_zero.1 h0 with h | h
+    · linarith
+    · have : b = -a := by linarith
+      subst this; nlinarith
+  refine ⟨a, ha, fun x y => ?_⟩
+  rw [hab, hba, smul_add]
+
+/-- **The transfer of the boundary pair is the Cayley transform** `(I − zΣ)(I + zΣ)⁻¹`, from the postulate: the directed
+amplitudes are `a(x ± zΣx)` with `a ≠ 0` (`incoming_eq`), so the transfer takes `x + zΣx` to `x − zΣx`; every incoming
+amplitude comes from one trace (`I + zΣ` is onto for `z ≥ 0`), and eliminating the trace gives the Cayley transform. -/
+theorem transfer_directed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} {v : RetSp} (T : BoundaryTransfer 𝒲 z v)
+    (x : RetSp) : T.transfer (x + z • rankOne v x) = x - z • rankOne v x := by
+  obtain ⟨-, a, ha, hL⟩ := T.incoming_eq h𝒲
+  have h := T.carries x
+  simp only [hL, reversal, effort, map_smul] at h
+  have ha0 : a ≠ 0 := by rintro rfl; norm_num at ha
+  rw [← sub_eq_add_neg] at h
+  exact smul_right_injective RetSp ha0 h
+
+end BoundaryTransfer
+
+/-- **The transfer of the boundary pair is the Cayley transform** `(I − zΣ)(I + zΣ)⁻¹` (Paper III, Equation (primitive
+Cayley)), from the postulate: the transfer takes `x + zΣx` to `x − zΣx` (`transfer_directed`), `I + zΣ` is onto for
+`z ≥ 0`, and eliminating the trace gives the Cayley transform. -/
+theorem transfer_cayley {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {z : ℝ} (hz : 0 ≤ z) {v : RetSp}
+    (T : BoundaryTransfer 𝒲 z v) (w : RetSp) : T.transfer w = cayley z v w := by
   have hq : 0 ≤ inner ℝ v v := real_inner_self_nonneg
   have hd : 0 < 1 + z * inner ℝ v v := by positivity
   set c := inner ℝ v w
   set x := w - (z / (1 + z * inner ℝ v v) * c) • v with hx
   have hvx : inner ℝ v x = c / (1 + z * inner ℝ v v) := by
     rw [hx, inner_sub_right, inner_smul_right]; field_simp; ring
-  have hin : x + T.dualWeight • (z • rankOne v x) = w := by
-    rw [hlam, one_smul, rankOne_apply, hvx, smul_smul, hx, sub_add_eq_add_sub, sub_eq_iff_eq_add]
+  have hin : x + z • rankOne v x = w := by
+    rw [rankOne_apply, hvx, smul_smul, hx, sub_add_eq_add_sub, sub_eq_iff_eq_add]
     congr 1; ring_nf
-  have h := T.directed x
+  have h := T.transfer_directed h𝒲 x
   rw [hin] at h
-  rw [h, cayley_eq hz, hlam, one_smul, rankOne_apply, hvx, smul_smul, hx, sub_sub, ← add_smul]
+  rw [h, cayley_eq hz, rankOne_apply, hvx, smul_smul, hx, sub_sub, ← add_smul]
   congr 2; ring
 
 /-- **The phase carrier of the world `𝒲`**: the data of the passes, of the loop and of the cell, with their readings (Paper III, Sections 6–8). -/
