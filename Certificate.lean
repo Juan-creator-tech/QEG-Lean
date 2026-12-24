@@ -4411,3 +4411,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.pole_orbit
 #print axioms QEG.Unification.Chain.cell_values
 #print axioms QEG.Unification.Chain.shear_unique
+#print axioms QEG.Unification.Chain.pair_fixed
+#print axioms QEG.Unification.Chain.pole_orbit_exists_unique
