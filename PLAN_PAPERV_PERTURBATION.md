@@ -92,3 +92,23 @@ Notes for the assembly step (none changes what is published):
 * `y` must be the fast part (mean over the cells removed, `Σ_c y_c = 0`, 42 fast coordinates as in Paper V SUPP
   l. 2486 «the six fast spatial components»): then `massT = ½Σ_c y_{c0}²` is exactly `∂H_fast/∂μ_τ`. The point
   structure will state the realization on the fast part.
+
+## Step 5c (24/12/2026, evening): the bound at one point, derived
+
+* `mass_derivative_form` now takes the asymmetric bound of the quartic, `|⟨φ,Vχ⟩| ≤ √(h(φ) + δE‖φ‖²)√⟨χ,Vχ⟩`
+  (`FastForm.form_V`), which keeps the factor `γ` of `V` on the free vector (the symmetric form bound would put the
+  `O(1)` quantity `⟨Ω₀μ,(H₀ − e₀)Ω₀μ⟩` in its place).
+* `QGRemainderMassNum.mass_lip_numeric`: the bound of `mass_derivative_form` is `≤ γ/10` once every input has its size
+  (all terms of order `γ²` or `γ^{3/2}`).
+* `QGRemainderMass.mass_lip_point`: `|∂_μE₂ − 2⟨Ω₀μ,BΩ₀⟩| ≤ γ/10` at one point of the flow domain, every input
+  derived: `‖VΩ₀‖ ≤ 220γ` (moments), `δE ≤ 260γ` (`ground_energy_window`), `‖Ω − Ω₀‖ ≤ 440γ` (`ground_closeness` and
+  positivity), `‖(H − E)(Ω − Ω₀)‖ ≤ 520γ`, `‖AΩ‖ ≤ 160γ`, `‖BΩ‖ ≤ 81γ`, `‖NΩ‖, ‖NΩ₀‖ ≤ 12` (Hargé and moments),
+  `|Eμ − N̄| ≤ 11000γ`, `‖BΩ₀μ‖ ≤ 1500γ`, `⟨Ω₀μ,VΩ₀μ⟩ ≤ 4·10⁵γ` (moments of degree ≤ 8 with `Ω₀μ = ρΩ₀`), and the form
+  constants (`form_dom`, `form_V`, `H1_dom` with `t = √γ`, `c_Y = 2/(1+m)`, `s_Y = 42/√(1+m)`). Cited inputs: the
+  realization identities and moments (as in `remainder_dressed`), Hargé, Brascamp–Lieb, the oscillator bound,
+  positivity of ground states and the explicit mass derivative of the Gaussian vacuum (CITED.md).
+
+Remaining for V-rem: the mass family (Kato: along each mass the Taylor data of `Taylor2` are the derivatives of the
+analytic ground energy, and `∂_μ⟨Ω₀,BΩ₀⟩ = 2⟨Ω₀μ,BΩ₀⟩`), the mean value theorem on the convex flow domain, and
+`RemaindersW` from its sources (size: `remainder_dressed`; Lipschitz: `mass_lip_point`), then V-rem and V-pole via
+`pole_orbit_exists_unique_W`.

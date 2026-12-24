@@ -111,4 +111,20 @@ theorem FormRealization.form_dom {Ω₀ : E} {Δ : ℝ} (G : Gapped R.H₀ Ω₀
   exact (R.wcs f g φ χ hfg).trans
     (mul_le_mul (Real.sqrt_le_sqrt (key φ)) (Real.sqrt_le_sqrt (key χ)) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
+/-- **Asymmetric form bound of the quartic**: `|⟨φ, Vχ⟩| ≤ √(h(φ) + δE‖φ‖²) √⟨χ, Vχ⟩`. -/
+theorem FormRealization.form_V {Ω₀ : E} {Δ : ℝ} (G : Gapped R.H₀ Ω₀ R.e₀ Δ) (hΔ : 0 ≤ Δ)
+    {V0 : (Fin 8 → Fin 6 → ℝ) → ℝ} (hV0 : ∀ y, 0 ≤ V0 y) {Eg δE : ℝ} (hδ0 : R.e₀ ≤ Eg)
+    (hδE : Eg - R.e₀ ≤ δE) (φ χ : E) :
+    |⟪φ, R.mul V0 χ⟫| ≤ √(1 * ⟪φ, (R.H₀ + R.mul V0) φ - Eg • φ⟫ + δE * ‖φ‖ ^ 2) * √⟪χ, R.mul V0 χ⟫ := by
+  have h := R.wcs V0 V0 φ χ (fun y => by rw [abs_of_nonneg (hV0 y)])
+  refine h.trans (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _))
+  have h0 := gapped_shift_nonneg G hΔ φ
+  have e : ⟪φ, (R.H₀ + R.mul V0) φ - Eg • φ⟫ =
+      ⟪φ, R.H₀ φ - R.e₀ • φ⟫ + ⟪φ, R.mul V0 φ⟫ - (Eg - R.e₀) * ‖φ‖ ^ 2 := by
+    simp only [LinearMap.add_apply, inner_sub_right, inner_add_right, inner_smul_right, real_inner_self_eq_norm_sq]
+    ring
+  rw [e]
+  have := mul_le_mul_of_nonneg_right hδE (sq_nonneg ‖φ‖)
+  linarith
+
 end QEG.PaperV.FastRealization

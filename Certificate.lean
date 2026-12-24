@@ -4506,3 +4506,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.FastRealization.massS_dom
 #print axioms QEG.PaperV.FastRealization.V0_nonneg
 #print axioms QEG.PaperV.FastRealization.H1_dom
+#print axioms QEG.PaperV.FastRealization.FormRealization.form_V
+#print axioms QEG.Unification.Chain.mass_lip_numeric
+#print axioms QEG.Unification.Chain.B_rho_pt
+#print axioms QEG.Unification.Chain.V_rho_pt
+#print axioms QEG.Unification.Chain.mass_lip_point

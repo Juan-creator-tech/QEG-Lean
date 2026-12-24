@@ -11,8 +11,9 @@ same bound is derived from **form** bounds measured from the ground energy,
 
   `|⟨φ, Xχ⟩| ≤ √(a h(φ) + b‖φ‖²) √(a h(χ) + b‖χ‖²)`,   `h(ψ) = ⟨ψ, (H − E)ψ⟩`,
 
-for `X = N` (mass operator), `X = V` (quartic) and `X = A` (first derivative of the cell quartic). The quadratic forms that occur,
-`h(Ωμ)`, `h(Ω₁)`, `h(Ω₀μ)`, `h(Ω − Ω₀)` and `h` of the difference `Ωμ − Ω₀μ`, are bounded through the Taylor equations, so no
+for `X = N` (mass operator) and `X = A` (first derivative of the cell quartic), and for the quartic the asymmetric
+bound `|⟨φ, Vχ⟩| ≤ √(a h(φ) + b‖φ‖²) √⟨χ, Vχ⟩` (which keeps the factor `γ` of `V` on the free vector). The quadratic forms that occur,
+`h(Ωμ)`, `h(Ω₁)`, `h(Ω − Ω₀)` and `h` of the difference `Ωμ − Ω₀μ`, are bounded through the Taylor equations, so no
 zero-point energy enters. The operator `B` only acts on the free vector `Ω₀μ` and on `Ω` (`‖BΩ₀μ‖ ≤ K_B`,
 `‖BΩ‖ ≤ s_B`), and `V` enters on `Ω₀μ` only through `⟨Ω₀μ, VΩ₀μ⟩ ≤ K_V`: all are Gaussian moments of degree at
 most eight.
@@ -85,9 +86,9 @@ theorem quad_solve {k X a₁ b₁ W₁ a₂ b₂ W₂ K Δ' : ℝ} (hΔ' : 0 < �
   nlinarith [mul_le_mul_of_nonneg_left htX ht0.le]
 
 /-- **The mass derivative of the dressed second-order energy, from form bounds** (route B of the remainder
-Lipschitz bound). With `W = a_N ε η + b_N ε²`, `W′ = a_V((s₀/Δ)s₀ + K_V) + b_V(s₀/Δ)²` (`K_V ≥ ⟨Ω₀μ, VΩ₀μ⟩`) and
+Lipschitz bound). With `W = a_N ε η + b_N ε²`, `K_V ≥ ⟨Ω₀μ, VΩ₀μ⟩` and
 `K₂ = mε + d_N + δE s₀/Δ`,
-`|∂_μE₂ − 2⟨Ω₀μ,BΩ₀⟩| ≤ 2[((√(a_NΔ′ + b_N)√W + √(a_VΔ′ + b_V)√W′ + K₂)/Δ′ + ε s₀/Δ) s_B + K_B ε]
+`|∂_μE₂ − 2⟨Ω₀μ,BΩ₀⟩| ≤ 2[((√(a_NΔ′ + b_N)√W + √(a_VΔ′ + b_V)√K_V + K₂)/Δ′ + ε s₀/Δ) s_B + K_B ε]
    + 4[√(a_A s_N²/Δ′ + b_A s_N²/Δ′²) √(a_A s_A²/Δ′ + b_A s_A²/Δ′²) + s_A (s_N/Δ′)(s_A/Δ′)]
    + 2[a_N s_A²/Δ′ + b_N s_A²/Δ′² + m s_A²/Δ′²]`. -/
 theorem mass_derivative_form {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ωμ Ω₂ Ωxμ Ω₂μ Ω₀μ : E}
@@ -99,8 +100,7 @@ theorem mass_derivative_form {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω
     (hbA : 0 ≤ bA)
     (hfN : ∀ φ χ, |⟪φ, N χ⟫| ≤ √(aN * ⟪φ, (H₀ + V) φ - Eg • φ⟫ + bN * ‖φ‖ ^ 2) *
       √(aN * ⟪χ, (H₀ + V) χ - Eg • χ⟫ + bN * ‖χ‖ ^ 2))
-    (hfV : ∀ φ χ, |⟪φ, V χ⟫| ≤ √(aV * ⟪φ, (H₀ + V) φ - Eg • φ⟫ + bV * ‖φ‖ ^ 2) *
-      √(aV * ⟪χ, (H₀ + V) χ - Eg • χ⟫ + bV * ‖χ‖ ^ 2))
+    (hfV : ∀ φ χ, |⟪φ, V χ⟫| ≤ √(aV * ⟪φ, (H₀ + V) φ - Eg • φ⟫ + bV * ‖φ‖ ^ 2) * √⟪χ, V χ⟫)
     (hfA : ∀ φ χ, |⟪φ, A χ⟫| ≤ √(aA * ⟪φ, (H₀ + V) φ - Eg • φ⟫ + bA * ‖φ‖ ^ 2) *
       √(aA * ⟪χ, (H₀ + V) χ - Eg • χ⟫ + bA * ‖χ‖ ^ 2))
     {sA sB sN s₀ KV KB ε η dN m δE : ℝ} (hsA : ‖A Ω‖ ≤ sA) (hsB : ‖B Ω‖ ≤ sB) (hsN : ‖N Ω - Nbar • Ω‖ ≤ sN)
@@ -109,8 +109,7 @@ theorem mass_derivative_form {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω
     (hδ0 : 0 ≤ Eg - e₀) (hδE : Eg - e₀ ≤ δE) :
     |E₂μ - 2 * ⟪Ω₀μ, B Ω₀⟫| ≤
       2 * (((√(aN * Δ' + bN) * √(aN * (ε * η) + bN * ε ^ 2) +
-            √(aV * Δ' + bV) * √(aV * (s₀ / Δ * s₀ + KV) + bV * (s₀ / Δ) ^ 2) +
-            (m * ε + dN + δE * (s₀ / Δ))) / Δ' + ε * (s₀ / Δ)) * sB + KB * ε) +
+            √(aV * Δ' + bV) * √KV + (m * ε + dN + δE * (s₀ / Δ))) / Δ' + ε * (s₀ / Δ)) * sB + KB * ε) +
       4 * (√(aA * (sN ^ 2 / Δ') + bA * (sN / Δ') ^ 2) * √(aA * (sA ^ 2 / Δ') + bA * (sA / Δ') ^ 2) +
           sA * (sN / Δ') * (sA / Δ')) +
       2 * (aN * (sA ^ 2 / Δ') + bN * (sA / Δ') ^ 2 + m * (sA / Δ') ^ 2) := by
@@ -248,21 +247,7 @@ theorem mass_derivative_form {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω
         ≤ ‖Eμ • ε'‖ + ‖(Eμ - Nbar) • Ω₀‖ + ‖(Eg - e₀) • Ω₀μ‖ := by
           refine (norm_add_le _ _).trans ?_; gcongr; exact norm_add_le _ _
       _ ≤ m * ε + dN + δE * (s₀ / Δ) := by gcongr
-  -- the shifted form of the free first-order vector: `h(Ω₀μ) ≤ (s₀/Δ)s₀ + K_V`
-  have hh0μ : ⟪Ω₀μ, H Ω₀μ - Eg • Ω₀μ⟫ ≤ s₀ / Δ * s₀ + KV := by
-    have e : H Ω₀μ - Eg • Ω₀μ = -(N Ω₀ - Nbar • Ω₀) + V Ω₀μ - (Eg - e₀) • Ω₀μ := by
-      have e0 : H₀ Ω₀μ = e₀ • Ω₀μ - (N Ω₀ - Nbar • Ω₀) := by rw [← sub_eq_zero]; rw [← h0μ]; abel
-      simp only [H, LinearMap.add_apply]; rw [e0]; module
-    rw [e, inner_sub_right, inner_add_right, inner_neg_right, inner_smul_right, real_inner_self_eq_norm_sq]
-    have a1 := (neg_le_abs ⟪Ω₀μ, N Ω₀ - Nbar • Ω₀⟫).trans ((abs_real_inner_le_norm _ _).trans
-      (mul_le_mul hΩ₀μ hs₀ (norm_nonneg _) (by positivity)))
-    have a2 := mul_nonneg hδ0 (sq_nonneg ‖Ω₀μ‖)
-    linarith
-  obtain ⟨W', hW'd⟩ : ∃ W', W' = aV * (s₀ / Δ * s₀ + KV) + bV * (s₀ / Δ) ^ 2 := ⟨_, rfl⟩
-  have hW' : aV * ⟪Ω₀μ, H Ω₀μ - Eg • Ω₀μ⟫ + bV * ‖Ω₀μ‖ ^ 2 ≤ W' := by
-    have := mul_le_mul_of_nonneg_left hh0μ haV
-    have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hΩ₀μ 2) hbV
-    rw [hW'd]; linarith
+  have hW' : ⟪Ω₀μ, V Ω₀μ⟫ ≤ KV := hKV
   -- `D = D⊥ + ⟨Ω,D⟩Ω` with `|⟨Ω,D⟩| = |⟨ε′,Ω₀μ⟩| ≤ ε s₀/Δ`
   have hΩD : ⟪Ω, D⟫ = -⟪ε', Ω₀μ⟫ := by
     simp only [D, ε', inner_sub_right, inner_sub_left, T.n01, hn0]; ring
@@ -284,13 +269,13 @@ theorem mass_derivative_form {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω
     have := mul_le_mul_of_nonneg_left h1 haN
     have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hε 2) hbN
     rw [hWd]; linarith
-  have hk : k ≤ √(aN * k + bN * X ^ 2) * √W + √(aV * k + bV * X ^ 2) * √W' + X * K₂ := by
+  have hk : k ≤ √(aN * k + bN * X ^ 2) * √W + √(aV * k + bV * X ^ 2) * √KV + X * K₂ := by
     have ek : k = -⟪Dp, N ε'⟫ + -⟪Dp, V Ω₀μ⟫ + ⟪Dp, Eμ • ε' + (Eμ - Nbar) • Ω₀ + (Eg - e₀) • Ω₀μ⟫ := by
       rw [hkd, hHDp, hHD, inner_add_right, inner_add_right, inner_neg_right, inner_neg_right]
     have a1 : -⟪Dp, N ε'⟫ ≤ √(aN * k + bN * X ^ 2) * √W :=
       (neg_le_abs _).trans ((hfN Dp ε').trans <| by rw [← hkd, ← hXd]; exact
         (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hW) (Real.sqrt_nonneg _)))
-    have a1' : -⟪Dp, V Ω₀μ⟫ ≤ √(aV * k + bV * X ^ 2) * √W' :=
+    have a1' : -⟪Dp, V Ω₀μ⟫ ≤ √(aV * k + bV * X ^ 2) * √KV :=
       (neg_le_abs _).trans ((hfV Dp Ω₀μ).trans <| by rw [← hkd, ← hXd]; exact
         (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hW') (Real.sqrt_nonneg _)))
     have a2 := (real_inner_le_norm Dp (Eμ • ε' + (Eμ - Nbar) • Ω₀ + (Eg - e₀) • Ω₀μ)).trans
@@ -298,19 +283,19 @@ theorem mass_derivative_form {H₀ V A B N : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω
     rw [← hXd] at a2
     linarith
   -- solve: `Δ′ X ≤ √(a_NΔ′ + b_N)√W + K₂`
-  have hDp : X ≤ (√(aN * Δ' + bN) * √W + √(aV * Δ' + bV) * √W' + K₂) / Δ' :=
+  have hDp : X ≤ (√(aN * Δ' + bN) * √W + √(aV * Δ' + bV) * √KV + K₂) / Δ' :=
     quad_solve hΔ' hX0 haN hbN haV hbV hK₂0 hkX hk0 hk
-  have hD : ‖D‖ ≤ (√(aN * Δ' + bN) * √W + √(aV * Δ' + bV) * √W' + K₂) / Δ' + ε * (s₀ / Δ) := by
+  have hD : ‖D‖ ≤ (√(aN * Δ' + bN) * √W + √(aV * Δ' + bV) * √KV + K₂) / Δ' + ε * (s₀ / Δ) := by
     have hpar : ‖⟪Ω, D⟫ • Ω‖ ≤ ε * (s₀ / Δ) := by
       rw [norm_smul, T.unit, mul_one, Real.norm_eq_abs, hΩD, abs_neg]
       exact (abs_real_inner_le_norm _ _).trans (mul_le_mul hε hΩ₀μ (norm_nonneg _) hε0)
     calc ‖D‖ = ‖Dp + ⟪Ω, D⟫ • Ω‖ := by simp only [Dp]; rw [sub_add_cancel]
       _ ≤ ‖Dp‖ + ‖⟪Ω, D⟫ • Ω‖ := norm_add_le _ _
       _ ≤ _ := add_le_add (hXd ▸ hDp) hpar
-  subst hWd hW'd
+  subst hWd
   have t1 : |2 * (⟪Ωμ, B Ω⟫ - ⟪Ω₀μ, B Ω₀⟫)| ≤
       2 * (((√(aN * Δ' + bN) * √(aN * (ε * η) + bN * ε ^ 2) +
-            √(aV * Δ' + bV) * √(aV * (s₀ / Δ * s₀ + KV) + bV * (s₀ / Δ) ^ 2) + K₂) / Δ' +
+            √(aV * Δ' + bV) * √KV + K₂) / Δ' +
           ε * (s₀ / Δ)) * sB + KB * ε) := by
     rw [hsplit, abs_mul, abs_two]
     have a1 := (abs_real_inner_le_norm D (B Ω)).trans (mul_le_mul hD hsB (norm_nonneg _) ((norm_nonneg _).trans hD))
