@@ -82,3 +82,13 @@ of operator relative bounds.
 Remaining for V-rem: the point structure at given masses (realization identities `‖fΩ‖² = ∫f² dQ`, explicit
 `Ω₀μ = ρΩ₀`, Hargé for `N²`), the numerical instantiation `≤ γ/10`, the mass family (Kato) with the mean value
 theorem, and `RemaindersW` from its sources.
+
+### Independent review of steps 4a–5b (24/12/2026): APPROVED
+
+Notes for the assembly step (none changes what is published):
+* `δE`, `KV`, `ε`, `η` must come as linked lemmas (`ground_energy_window`, Gaussian moments, `ground_closeness`),
+  not as undischarged hypotheses;
+* `c_Y`, `s_Y` derived from the carrier frequencies (a lemma, not free numbers);
+* `y` must be the fast part (mean over the cells removed, `Σ_c y_c = 0`, 42 fast coordinates as in Paper V SUPP
+  l. 2486 «the six fast spatial components»): then `massT = ½Σ_c y_{c0}²` is exactly `∂H_fast/∂μ_τ`. The point
+  structure will state the realization on the fast part.
