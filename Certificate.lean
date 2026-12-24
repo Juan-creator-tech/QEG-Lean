@@ -4425,3 +4425,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.Y2_le
 #print axioms QEG.Unification.Chain.fast_moment
 #print axioms QEG.Unification.Chain.fast_moment_vacuum
+#print axioms QEG.Unification.Chain.haar_mean
+#print axioms QEG.Unification.Chain.ActionCell.cell_relations
+#print axioms QEG.Unification.Chain.ActionCell.cell_syzygies
+#print axioms QEG.Unification.Chain.ActionCell.cell_segment
