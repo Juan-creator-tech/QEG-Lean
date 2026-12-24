@@ -4416,3 +4416,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.freq_floor
 #print axioms QEG.Unification.Chain.carrier_shear_weight
 #print axioms QEG.Unification.Chain.carrier_gap
+#print axioms QEG.Unification.Chain.carrier_gap_window
+#print axioms QEG.Unification.Chain.cell_record
+#print axioms QEG.Unification.Chain.cell_storage
+#print axioms QEG.Unification.Chain.initial_storage
+#print axioms QEG.Unification.Chain.hray_of_storage

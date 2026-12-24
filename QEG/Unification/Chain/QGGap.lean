@@ -3,6 +3,7 @@ module
 public import QEG.Unification.Chain.QGFastBlock
 public import QEG.Gravity.FastGapBL
 public import QEG.PaperV.UnitWeights
+public import QEG.Principle.EtaWindowChain
 
 /-!
 # The fast gap of the carrier block (CJP Eq. `gap`, Supplement Lemma S-dressed (b))
@@ -20,6 +21,9 @@ components); the carrier weights of the vacuum cell (`PaperV.UnitWeights.carrier
 * `carrier_shear_weight`: on the carrier the shear weight of the on-site term is `0`.
 * `carrier_gap`: the dressed fast operator of the carrier block has gap at least `Δ_f = 1` on the complement of its
   ground state.
+* `carrier_gap_window`: the same at every step `n` of the scale window, with the log-concavity of the dressed vacuum
+  obtained from the convexity of the fast quartic of that step (`Principle.H4_convex_window`) through Feynman–Kac and
+  Prékopa (cited).
 -/
 
 @[expose] public section
@@ -70,6 +74,30 @@ theorem carrier_gap {ν mτ b : ℝ} (hν : 0 ≤ ν) (hτ : 0 ≤ mτ) (hb : 0 
     ∀ y ∈ R, 1 * Nf y y ≤ Hp y y - E₀ * Nf y y :=
   Gravity.FastGapBL.fast_gap Hp Nf R E₀ (by norm_num) μ g (Matrix.diagonal (fastFreq mτ (ν * b)))
     (Gravity.FastGapBL.diag_lower _ (freq_floor hτ (mul_nonneg hν hb))) Hv hHv hdir hBL hi1 hi2
+
+/-- **The gap at every step of the scale window** (CJP Supplement, Lemma S-dressed (a), (b)). The couplings of step `n`
+lie in the scale window of the iteration (`carrier_iteration_generated`, conclusion (i)) around the initial quartics `(9, 6, 1)γ₄`, so the fast quartic `H₄` of that step is convex
+(`Principle.H4_convex_window`); by Feynman–Kac and Prékopa (cited, `hFKP`: a convex fast quartic makes `ψ₀/Ω_f`
+log-concave, that is `∇²v ≥ 0`; the quadratic part enters as the Gaussian reference, the stationary Ornstein–Uhlenbeck
+process of `H_f`, whose frequencies are positive by `freq_floor`, so only the convexity of `H₄` is needed, as in the
+text, Supplement l. 166) the Hessian of `v` is nonnegative, and `carrier_gap` gives the gap `Δ_f = 1`. -/
+theorem carrier_gap_window (lam : Fin 3 → ℕ → ℝ) (hl0 : lam 0 0 = 9 * Principle.gammaQEG)
+    (hl1 : lam 1 0 = 6 * Principle.gammaQEG) (hl2 : lam 2 0 = Principle.gammaQEG) (n : ℕ)
+    (hwin : ∀ i, lam i 0 / 2 ≤ lam i n ∧ lam i n ≤ 11 / 10 * lam i 0)
+    {ν mτ b : ℝ} (hν : 0 ≤ ν) (hτ : 0 ≤ mτ) (hb : 0 ≤ b)
+    {E : Type*} [AddCommGroup E] [Module ℝ E] (Hp Nf : LinearMap.BilinForm ℝ E) (R : Set E) (E₀ : ℝ)
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (g : E → Ω → Fin 42 → ℝ)
+    (Hv : Ω → Matrix (Fin 42) (Fin 42) ℝ)
+    (hFKP : ConvexOn ℝ Set.univ (Gravity.FastPotential.H4V (fun i => lam i n)) → ∀ ω v, 0 ≤ v ⬝ᵥ (Hv ω *ᵥ v))
+    (hdir : ∀ y ∈ R, Hp y y - E₀ * Nf y y = 1 / 2 * ∫ ω, g y ω ⬝ᵥ g y ω ∂μ)
+    (hBL : ∀ y ∈ R, Nf y y ≤ ∫ ω, g y ω ⬝ᵥ
+      ((2 • (Matrix.diagonal (fastFreq mτ (ν * b)) + Hv ω))⁻¹ *ᵥ g y ω) ∂μ)
+    (hi1 : ∀ y, Integrable (fun ω => g y ω ⬝ᵥ
+      ((2 • (Matrix.diagonal (fastFreq mτ (ν * b)) + Hv ω))⁻¹ *ᵥ g y ω)) μ)
+    (hi2 : ∀ y, Integrable (fun ω => g y ω ⬝ᵥ g y ω) μ) :
+    ∀ y ∈ R, 1 * Nf y y ≤ Hp y y - E₀ * Nf y y :=
+  carrier_gap hν hτ hb Hp Nf R E₀ μ g Hv (hFKP (Principle.H4_convex_window lam hl0 hl1 hl2 n hwin))
+    hdir hBL hi1 hi2
 
 /-- The gap hypothesis `Δ_n ≥ 1 − 10⁻²⁰` of the flow chain holds with `Δ_n = Δ_f = 1`. -/
 theorem gap_window : (1 : ℝ) - 1 / 10 ^ 20 ≤ 1 := by norm_num
