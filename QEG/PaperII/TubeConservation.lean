@@ -204,7 +204,9 @@ Hilbert source `J = stSource ρ P S` of a configuration in a `C¹` symmetric inv
 is conserved by relabelling invariance of the populated action (Paper I, `hinv_of_relabelling`,
 Corollary 5.23); the tube part `stSource ρt Pt St` agrees with it near the tube and vanishes off
 it. At leading order in the ratio of the tube size to the scale of `G` the connection on the
-tube is its value `γ(t)` at the centre (`hlead`, the supposition of Corollary 6.14). -/
+tube is its value `γ(t)` at the centre (`hlead`, the supposition of Corollary 6.14); the terms of
+higher order in the tube size are the moments of the source and lie outside the statement, as in
+the text. -/
 theorem TubeSource.of_relabelling {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C]
     (emb : STField 3 →ₗ[ℝ] C) (Sact : C → ℝ) (DS : C →L[ℝ] ℝ) (g gi : STField 3)
     (hS : HasFDerivAt Sact DS (emb g)) (pair : C → ℝ) (dens : STField 3 → ℝ × (Fin 3 → ℝ) → ℝ)

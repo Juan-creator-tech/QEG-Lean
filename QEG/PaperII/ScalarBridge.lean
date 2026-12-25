@@ -151,8 +151,9 @@ structure ScalarChannel (𝒲 : World) where
   kin : A 0 0 = e ⬝ᵥ (hV *ᵥ e)
   /-- Definition 8.2 (ii): positive carrier comparison of the marked direction -/
   gVpos : 0 < e ⬝ᵥ (gVm *ᵥ e)
-  /-- primitive congruence makes the Hessian natural under the stabilizer of the carrier, and the
-  scalar mark preserves it: `A` and `Λ A Λᵀ` carry one description -/
+  /-- primitive congruence makes the Hessian natural under the stabilizer of the carrier (Paper I,
+  Proposition 3.4 and Corollary 4.10), and a scalar mark preserves that stabilizer by the definition
+  of a scalar mark (Definition 8.2): `A` and `Λ A Λᵀ` carry one description -/
   natural : ∀ Λ : Matrix (Fin 4) (Fin 4) ℝ, Λᵀ * eta * Λ = eta → ∀ i j,
     (pairWorld 𝒲.B fun b => if b then A i j else (Λ * A * Λᵀ) i j).Part 𝒲
 
