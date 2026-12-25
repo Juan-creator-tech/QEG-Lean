@@ -74,6 +74,8 @@ public import QEG.PaperII.PhaseDivergence
 public import QEG.PaperII.PhaseStress
 public import QEG.PaperII.PhaseVariation
 public import QEG.PaperII.Quartic
+public import QEG.PaperII.SameDatum
+public import QEG.PaperII.ActionHandoff
 public import QEG.PaperII.ScalarChannel
 public import QEG.PaperII.ScalarConditions
 public import QEG.PaperII.ScalingGluing

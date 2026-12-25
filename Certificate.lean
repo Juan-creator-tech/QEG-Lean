@@ -4550,3 +4550,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.mixed_leg
 #print axioms QEG.Unification.Chain.metric_contact
 #print axioms QEG.Unification.Chain.Example.boundaryEx
+#print axioms QEG.PaperII.SameDatum.SameDatumPort.prep_eq
+#print axioms QEG.PaperII.SameDatum.SameDatumPort.storage
+#print axioms QEG.PaperII.SameDatum.PrimitiveExtension.no_bare_tail
+#print axioms QEG.PaperII.SameDatum.PrimitiveExtension.exact_quartic
+#print axioms QEG.PaperII.SameDatum.PrimitiveExtension.handoff
+#print axioms QEG.PaperII.admissible_generators_iff
+#print axioms QEG.PaperII.action_line_handoff
+#print axioms QEG.PaperII.action_line_handoff_nonvacuous
