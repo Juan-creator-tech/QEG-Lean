@@ -1,6 +1,6 @@
 # Paper II and its Supplement, statement by statement
 
-Text: `II_v20261215_lean/QEG_Paper_II_AFLB.tex` and `QEG_Paper_II_AFLB_supplement.tex` (the author's latest own version of Paper II; numbering of that file). Same verdicts and criterion as `AUDIT_PAPER_I.md`:
+Text: `II_v20261215_lean/QEG_Paper_II_AFLB.tex` and `QEG_Paper_II_AFLB_supplement.tex` (the author's latest own version of Paper II; numbering of that file). From 26/12/2026 the current text is `II_v20261226_estabilidad/` (Definition 8.2 (iii) and Proposition 8.3 (b) changed); row numbers keep the numbering of `II_v20261215_lean`. Same verdicts and criterion as `AUDIT_PAPER_I.md`:
 
 * **F**: the Lean statement is the one of the text, it is proved, and its starting point has been checked (each hypothesis is an earlier theorem, standard theory cited in `CITED.md`, a definition or realization of the text, or a declared exclusion with the text's argument);
 * **S**: a Lean statement is there and proved, but neither its match with the text nor its starting point has been checked yet. It must not be read as complete;
