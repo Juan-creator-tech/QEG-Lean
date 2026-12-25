@@ -76,6 +76,8 @@ public import QEG.PaperII.PhaseVariation
 public import QEG.PaperII.Quartic
 public import QEG.PaperII.SameDatum
 public import QEG.PaperII.ActionHandoff
+public import QEG.PaperII.ScalarBridge
+public import QEG.PaperII.TubeConservation
 public import QEG.PaperII.ScalarChannel
 public import QEG.PaperII.ScalarConditions
 public import QEG.PaperII.ScalingGluing
