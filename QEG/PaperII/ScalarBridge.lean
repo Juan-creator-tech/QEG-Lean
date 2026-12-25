@@ -19,9 +19,8 @@ public import QEG.PaperI.NormalizationComposite
   `A` and `Λ A Λᵀ` of the principal tensor carry one description; the time-kinetic coefficient is
   the block Hessian on the marked direction, and the block Hessian is `κ g_V` by self-calibration
   from the bare port (Paper I, Lemma 5.24, `self_calibration_from_bareness`).
-* The return of the homogeneous mode (Proposition 8.3 (b)) is carried as the hypothesis
-  `ScalarChannel.Returns`: the text cites the history clause of Paper I, Proposition 3.3, which is
-  stated for the unmarked primitive block.
+* Definition 8.2 (iii) (version of 26/12/2026): no homogeneous history of the channel grows
+  exponentially; `noExpGrowth_iff` proves that this is `H_S ≥ 0` (Proposition 8.3 (b)).
 * `ScalarChannel.common_cone` (Proposition 8.3 (a)), `ScalarChannel.stable` (8.3 (b)),
   `ScalarChannel.principal` (Lemma 8.4 on the channel, `Z_S > 0`), `ScalarChannel.klein_gordon`
   (Theorem 8.5: the reduced Lagrangian is the Klein–Gordon one, the dispersion relation and the
@@ -109,6 +108,129 @@ theorem common_null_cone {m : ℕ} (hm : 2 ≤ m) (A : Matrix (Fin (m + 1)) (Fin
     · subst hij; simp [Fin.succ_ne_zero, (hdiag i).1]
     · simp [Fin.succ_inj, hij, hoff i j hij]
 
+/-! ### Clause (iii): no exponentially growing homogeneous history -/
+
+/-- `q` grows exponentially forward: `C e^{a t} ≤ |q t|` for `t ≥ 0`, `a, C > 0` -/
+def GrowsExp (q : ℝ → ℝ) : Prop :=
+  ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ ∀ t, 0 ≤ t → C * Real.exp (a * t) ≤ |q t|
+
+/-- a homogeneous history `q̈ = −k q` -/
+def IsHomHistory (k : ℝ) (q : ℝ → ℝ) : Prop :=
+  (∀ t, HasDerivAt q (deriv q t) t) ∧ ∀ t, HasDerivAt (deriv q) (-k * q t) t
+
+/-- no homogeneous history grows exponentially in either history direction -/
+def NoExpGrowth (k : ℝ) : Prop :=
+  ∀ q, IsHomHistory k q → ¬ GrowsExp q ∧ ¬ GrowsExp (fun t => q (-t))
+
+/-- an exponential is not dominated by an affine function on `t ≥ 0` -/
+theorem not_exp_le_affine {a C A B : ℝ} (ha : 0 < a) (hC : 0 < C) :
+    ¬ ∀ t, 0 ≤ t → C * Real.exp (a * t) ≤ A + B * t := by
+  intro h
+  set T : ℝ := 1 + 2 * (|A| + |B|) / (C * a ^ 2) with hT
+  have hCa : 0 < C * a ^ 2 := by positivity
+  have hT1 : 1 ≤ T := by
+    have : 0 ≤ 2 * (|A| + |B|) / (C * a ^ 2) := by positivity
+    linarith
+  have hT0 : 0 ≤ T := by linarith
+  have h1 := h T hT0
+  have he := Real.quadratic_le_exp_of_nonneg (mul_nonneg ha.le hT0)
+  have hAB : A + B * T ≤ (|A| + |B|) * T := by
+    have := le_abs_self A; have := le_abs_self B
+    have : B * T ≤ |B| * T := mul_le_mul_of_nonneg_right (le_abs_self B) hT0
+    nlinarith [abs_nonneg A]
+  have hkey : (C * a ^ 2) * (T - 1) = 2 * (|A| + |B|) := by
+    rw [hT]; field_simp; ring
+  have hq : C * ((a * T) ^ 2 / 2) ≤ C * Real.exp (a * T) := by
+    have : (a * T) ^ 2 / 2 ≤ Real.exp (a * T) := by nlinarith [sq_nonneg (a * T)]
+    exact mul_le_mul_of_nonneg_left this hC.le
+  -- `C (aT)²/2 = (C a² T/2) T ≥ (|A| + |B| + C a²/2) T > (|A| + |B|) T`
+  have hgt : (|A| + |B|) * T < C * ((a * T) ^ 2 / 2) := by
+    have : C * ((a * T) ^ 2 / 2) = ((C * a ^ 2) * (T - 1) / 2 + C * a ^ 2 / 2) * T := by ring
+    rw [this, hkey]
+    have : 0 < C * a ^ 2 / 2 * T := by positivity
+    nlinarith
+  linarith
+
+/-- a homogeneous history with `k ≥ 0` is bounded by an affine function of `|t|` -/
+theorem history_affine_bound {k : ℝ} (hk : 0 ≤ k) {q : ℝ → ℝ} (hq : IsHomHistory k q) :
+    ∃ A B : ℝ, ∀ t, |q t| ≤ A + B * |t| := by
+  obtain ⟨h1, h2⟩ := hq
+  rcases hk.lt_or_eq with hk | hk
+  · -- energy `q'² + k q²` is constant
+    have hd : ∀ t, HasDerivAt (fun t => deriv q t ^ 2 + k * q t ^ 2) 0 t := fun t => by
+      have := ((h2 t).pow 2).add (((h1 t).pow 2).const_mul k)
+      convert this using 1; ring
+    have hE : ∀ t, deriv q t ^ 2 + k * q t ^ 2 = deriv q 0 ^ 2 + k * q 0 ^ 2 := fun t =>
+      is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) (fun t => (hd t).deriv) t 0
+    refine ⟨Real.sqrt ((deriv q 0 ^ 2 + k * q 0 ^ 2) / k), 0, fun t => ?_⟩
+    rw [zero_mul, add_zero]
+    apply Real.abs_le_sqrt
+    rw [le_div_iff₀ hk]
+    nlinarith [hE t, sq_nonneg (deriv q t), sq_abs (q t)]
+  · subst hk
+    have hc : ∀ t, deriv q t = deriv q 0 := fun t =>
+      is_const_of_deriv_eq_zero (fun t => (h2 t).differentiableAt)
+        (fun t => by simpa using (h2 t).deriv) t 0
+    have hd : ∀ t, HasDerivAt (fun t => q t - deriv q 0 * t) 0 t := fun t => by
+      have := (h1 t).sub ((hasDerivAt_id' t).const_mul (deriv q 0))
+      convert this using 1; rw [hc t]; ring
+    have hl : ∀ t, q t - deriv q 0 * t = q 0 := fun t => by
+      have := is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) (fun t => (hd t).deriv) t 0
+      simpa using this
+    refine ⟨|q 0|, |deriv q 0|, fun t => ?_⟩
+    have : q t = q 0 + deriv q 0 * t := by linarith [hl t]
+    rw [this]
+    calc |q 0 + deriv q 0 * t| ≤ |q 0| + |deriv q 0 * t| := abs_add_le _ _
+      _ = |q 0| + |deriv q 0| * |t| := by rw [abs_mul]
+
+/-- the reversed history `t ↦ q(−t)` is a homogeneous history with the same `k` -/
+theorem IsHomHistory.reverse {k : ℝ} {q : ℝ → ℝ} (hq : IsHomHistory k q) :
+    ∃ q' : ℝ → ℝ, (∀ t, q' t = q (-t)) ∧ IsHomHistory k q' := by
+  obtain ⟨h1, h2⟩ := hq
+  have hd1 : ∀ t, HasDerivAt (fun s => q (-s)) (-deriv q (-t)) t := fun t => by
+    have := (h1 (-t)).comp t (hasDerivAt_neg t)
+    convert this using 1
+    · rfl
+    · ring
+  have hderiv : deriv (fun s => q (-s)) = fun t => -deriv q (-t) := funext fun t => (hd1 t).deriv
+  refine ⟨fun s => q (-s), fun _ => rfl, fun t => by rw [hderiv]; exact hd1 t, fun t => ?_⟩
+  rw [hderiv]
+  have := ((h2 (-t)).comp t (hasDerivAt_neg t)).neg
+  convert this using 1
+  · funext x; simp
+  · simp [Function.comp_def]
+
+/-- **Proposition 8.3 (b)**, the equivalence: clause (iii) holds iff `k ≥ 0` (`k = H_S/Z_S`). -/
+theorem noExpGrowth_iff (k : ℝ) : NoExpGrowth k ↔ 0 ≤ k := by
+  constructor
+  · intro h
+    by_contra hneg
+    push_neg at hneg
+    set s := Real.sqrt (-k) with hs
+    have hs0 : 0 < s := Real.sqrt_pos.2 (by linarith)
+    have hs2 : s ^ 2 = -k := Real.sq_sqrt (by linarith)
+    have hq1 : ∀ t, HasDerivAt (fun t => Real.exp (s * t)) (s * Real.exp (s * t)) t := fun t => by
+      have := ((hasDerivAt_id' t).const_mul s).exp
+      convert this using 1; ring
+    have hderiv : deriv (fun t => Real.exp (s * t)) = fun t => s * Real.exp (s * t) :=
+      funext fun t => (hq1 t).deriv
+    have hist : IsHomHistory k (fun t => Real.exp (s * t)) := by
+      refine ⟨fun t => by rw [hderiv]; exact hq1 t, fun t => ?_⟩
+      rw [hderiv]
+      have := (hq1 t).const_mul s
+      convert this using 1; rw [← hs2]; ring
+    refine (h _ hist).1 ⟨s, 1, hs0, one_pos, fun t _ => ?_⟩
+    rw [one_mul, abs_of_pos (Real.exp_pos _)]
+  · intro hk q hq
+    obtain ⟨A, B, hAB⟩ := history_affine_bound hk hq
+    constructor
+    · rintro ⟨a, C, ha, hC, hg⟩
+      exact not_exp_le_affine (A := A) (B := B) ha hC fun t ht => by
+        have := hAB t; rw [abs_of_nonneg ht] at this; linarith [hg t ht]
+    · rintro ⟨a, C, ha, hC, hg⟩
+      exact not_exp_le_affine (A := A) (B := B) ha hC fun t ht => by
+        have := hAB (-t); rw [abs_neg, abs_of_nonneg ht] at this; linarith [hg t ht]
+
 /-! ### The scalar eigenchannel -/
 
 /-- **A regular common-cone scalar eigenchannel** (Definition 8.2), with the readings of the proofs
@@ -156,16 +278,13 @@ structure ScalarChannel (𝒲 : World) where
   of a scalar mark (Definition 8.2): `A` and `Λ A Λᵀ` carry one description -/
   natural : ∀ Λ : Matrix (Fin 4) (Fin 4) ℝ, Λᵀ * eta * Λ = eta → ∀ i j,
     (pairWorld 𝒲.B fun b => if b then A i j else (Λ * A * Λᵀ) i j).Part 𝒲
+  /-- Definition 8.2 (iii): the selected homogeneous background is a state of the channel, no
+  homogeneous history of `Z q̈ + H q = 0` grows exponentially in either history direction -/
+  state : NoExpGrowth (H / A 0 0)
 
 /-- the comparison of the marked direction, `g_V(e_S, e_S)` -/
 def ScalarChannel.gV {𝒲 : World} (S : ScalarChannel 𝒲) : ℝ := S.e ⬝ᵥ (S.gVm *ᵥ S.e)
 
-/-- the return of the homogeneous mode `Z q̈ + H q = 0`: every history is periodic. The text of
-Proposition 8.3 (b) obtains it from the reflexive clause; it is carried as a hypothesis (see the
-audit, row 2269). -/
-def ScalarChannel.Returns {𝒲 : World} (S : ScalarChannel 𝒲) : Prop :=
-  ∀ q : ℝ → ℝ, (∀ t, HasDerivAt q (deriv q t) t) →
-    (∀ t, HasDerivAt (deriv q) (-(S.H / S.A 0 0) * q t) t) → ∃ T ≠ 0, Function.Periodic q T
 
 namespace ScalarChannel
 
@@ -204,15 +323,26 @@ theorem common_cone (h𝒲 : 𝒲.SingleSubstrate) (S : ScalarChannel 𝒲) (k :
   · intro h; rw [h, mul_zero]
 
 /-- **Scalar stability** (Proposition 8.3 (b)): `H_S ≥ 0`. -/
-theorem stable (h𝒲 : 𝒲.SingleSubstrate) (S : ScalarChannel 𝒲) (hret : S.Returns) : 0 ≤ S.H :=
-  scalar_stable_of_return (S.principal h𝒲).2 hret
+theorem stable (h𝒲 : 𝒲.SingleSubstrate) (S : ScalarChannel 𝒲) : 0 ≤ S.H := by
+  have hZ := (S.principal h𝒲).2
+  have := (noExpGrowth_iff _).1 S.state
+  exact (div_nonneg_iff.1 this).elim (fun h => h.1) fun h => absurd h.2 (not_le.2 hZ)
+
+/-- **Proposition 8.3 (b), the equivalence**: for a channel with (i) and (ii), clause (iii) holds
+iff `H_S ≥ 0`. -/
+theorem state_iff (h𝒲 : 𝒲.SingleSubstrate) (S : ScalarChannel 𝒲) :
+    NoExpGrowth (S.H / S.A 0 0) ↔ 0 ≤ S.H := by
+  have hZ := (S.principal h𝒲).2
+  rw [noExpGrowth_iff]
+  exact ⟨fun h => (div_nonneg_iff.1 h).elim (fun h => h.1) fun h => absurd h.2 (not_le.2 hZ),
+    fun h => div_nonneg h hZ.le⟩
 
 /-- **The Klein–Gordon bridge** (Theorem 8.5). With `Z = A⁰⁰ > 0`, `φ = √Z σ`, `μ² = H/Z`:
 (i) the reduced Lagrangian `½(A^{μν} ∂σ ∂σ − H σ²)` is `½(g^{μν} ∂φ ∂φ − μ² φ²)` at every point;
 (ii) with `m = ħ μ / c`, the plane wave of energy `E` and momentum `p` is on shell iff
 `E² = c²p² + m²c⁴`; (iii) the static kernel `f = e^{−μr}/(4πr)` solves the radial equation away from
 the source, in the form `(r f)'' = μ² (r f)` for `r > 0` (equivalent to `f'' + (2/r) f' = μ² f`).
-The real mass needs `H ≥ 0`, which `stable` gives from the return of the channel. -/
+The real mass needs `H ≥ 0`, which `stable` gives from clause (iii). -/
 theorem klein_gordon (h𝒲 : 𝒲.SingleSubstrate) (S : ScalarChannel 𝒲) (hH : 0 ≤ S.H) (σ : ℝ) (dσ : Fin 4 → ℝ)
     (ħ c E p : ℝ) (hc : c ≠ 0) (hħ : ħ ≠ 0) :
     let Z := S.A 0 0
@@ -386,10 +516,7 @@ noncomputable def scalarWitness : ScalarChannel constWorld where
   natural Λ hΛ i j := constPart _ (by
     have : Λ * gmat * Λᵀ = gmat := lorentz_contra hΛ
     simp [this])
+  state := (noExpGrowth_iff _).2 (by simp [gmat])
 
-/-- the return hypothesis is satisfied by the witness: every history of `q̈ + q = 0` is periodic -/
-theorem scalarWitness_returns : scalarWitness.Returns := fun q h1 h2 =>
-  ⟨2 * Real.pi, by positivity, harmonic_periodic q h1 fun t => by
-    have := h2 t; simpa [scalarWitness, gmat] using this⟩
 
 end QEG.PaperII.ScalarBridge

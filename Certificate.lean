@@ -4569,7 +4569,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.ScalarBridge.envelope_exact
 #print axioms QEG.PaperII.ScalarBridge.ScalarChannel.reduction
 #print axioms QEG.PaperII.ScalarBridge.scalarWitness
-#print axioms QEG.PaperII.ScalarBridge.scalarWitness_returns
+#print axioms QEG.PaperII.ScalarBridge.noExpGrowth_iff
+#print axioms QEG.PaperII.ScalarBridge.ScalarChannel.state_iff
 #print axioms QEG.PaperII.TubeConservation.christoffel_form
 #print axioms QEG.PaperII.TubeConservation.tube_conservation
 #print axioms QEG.PaperII.TubeConservation.part_conservation
