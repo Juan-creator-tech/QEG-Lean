@@ -4558,3 +4558,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.admissible_generators_iff
 #print axioms QEG.PaperII.action_line_handoff
 #print axioms QEG.PaperII.action_line_handoff_nonvacuous
+#print axioms QEG.PaperII.SameDatum.sameDatumWitness
+#print axioms QEG.PaperII.SameDatum.extensionWitness

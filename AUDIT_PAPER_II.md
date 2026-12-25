@@ -6,11 +6,13 @@ Text: `II_v20261215_lean/QEG_Paper_II_AFLB.tex` and `QEG_Paper_II_AFLB_supplemen
 * **S**: a Lean statement is there and proved, but neither its match with the text nor its starting point has been checked yet. It must not be read as complete;
 * **P**: partial, with the missing sentence named; **H**: something the text derives enters as a field, a hypothesis or a separate postulate; **N**: absent; **T**: definition or convention.
 
+Declared exclusions of Paper II (the alternative is a functional or a component that no recorded datum distinguishes, removed as in the text): `PrimitiveExtension.unproduced` (Lemma 9.4).
+
 Results from a previous manuscript (environment `previous`) are rows: they are F once the Paper I row they cite is F and the wording matches.
 
 Rows not yet worked on keep the candidates found in the first inventory (25/12/2026).
 
-Total: F 45, S 16, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 41, S 12, P 1, H 0, N 6, T 6. Supplement: F 4, S 4, P 2, H 0, N 11, T 2.
+Total: F 46, S 9, P 9, H 0, N 17, T 8 (89 statements). Main paper: F 42, S 5, P 7, H 0, N 6, T 6. Supplement: F 4, S 4, P 2, H 0, N 11, T 2.
 
 ## Main paper
 
@@ -34,7 +36,7 @@ Total: F 45, S 16, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 41, S 12, 
 | 662 | Theorem 4.5: action-line handoff and covariance (ħ′ = λ²ħ, J′ = λ²J) | `action_line_handoff` (`PaperII/ActionHandoff`): Paper I `Gluing.chain_glue`, `least_eigenvalue`, `modal_degree_table`; `faithful_iff` | F | degree two from Paper I l. 3566 (F) at `D = 4`; reference covariance l. 3697 (F) | `action_line_handoff_nonvacuous` (Paper I `modal_action_dilation`) |
 | 711 | Proposition 5.1: primitive homogeneous pole content | as G&E row 82 (F): `tensor_pole_master`, `dimension_four`; Paper I l. 3193 | F | same statement as G&E row 82 |  |
 | 730 | Definition 5.2: state-independent faithful return line, with the claim that `M_reg` is open and dense | `regular_locus_open_dense`, `rank_lsc`, `regular_locus_of_family` (`PaperII/AdmissibleRegular`); G&E row 96 (F) | F | same statement as G&E row 96 |  |
-| 765 | Theorem 5.3: spacetime phase-frame torsor from carrier descent | `origin_unread`, `no_origin_recorded`, `frame_equivariant`, `bundle_trivial` (`Unification/Chain/PhaseOrigin`), `return_circle` (`ReturnCircle`); G&E rows 102–104 (F) | F | same content as G&E Lemma 4.1 |  |
+| 765 | Theorem 5.3: spacetime phase-frame torsor from carrier descent | `origin_unread`, `no_origin_recorded`, `frame_equivariant`, `bundle_trivial` (`Unification/Chain/PhaseOrigin`), `return_circle` (`ReturnCircle`); G&E rows 102–104 (F) | F | same content as G&E Lemma 4.1 (rows 102–104); the full regular locus is row 730 (`regular_locus_open_dense`, G&E row 96) |  |
 | 795 | Proposition 5.4: transition cocycle and integral character lattice | `phase_descends`, `character_integer` (Paper I), `transition_cocycle` (`Unification/PhaseBundle`); G&E row 121 (F) | F | same content as G&E row 121, with the cocycle |  |
 | 823 | Proposition 5.6: first-order regional comparisons are connections | standard differential geometry, `CITED.md` (principal connections, `J¹P/G`) | T | standard: principal connections are the sections of the affine bundle `J¹P/G` over `T*M ⊗ ad P` (Kobayashi–Nomizu I, §II.1; Kolář–Michor–Slovák §17); as G&E row 123 |  |
 | 846 | Proposition 5.7: connection bundle `J¹P/U(1)`, affine over `T*M ⊗ ad P` | standard differential geometry, `CITED.md` (principal connections, `J¹P/G`) | T | standard: principal connections are the sections of the affine bundle `J¹P/G` over `T*M ⊗ ad P` (Kobayashi–Nomizu I, §II.1; Kolář–Michor–Slovák §17); as G&E row 123 |  |
@@ -53,7 +55,7 @@ Total: F 45, S 16, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 41, S 12, 
 | 1330 | Proposition 6.1: Einstein completion reunifies the full metric carrier (linear constraints fix the scalar/vector potentials) | — | N |  |  |
 | 1383 | Theorem 6.2: derived tensor projection and universal infrared residue | Paper I l. 3193 (F): `positive_residue`; `static_tt_pair` (`Unification/Chain/StaticNewton`); G&E rows 82, 221a (F) | F | same content |  |
 | 1455 | Theorem 6.3: Einstein–Hilbert kinetic action from minimal physical closure | `grade_two`, `weyl_rank_four`, `joint_form`, `one_functional`, `einstein_maxwell` (`Unification/Chain`); G&E rows 178–188 (F) | F | same content as G&E Theorem 5.1 |  |
-| 1502 | Corollary 6.4: generated vacuum-density extension (Λ = 0 unmarked) | `joint_form` (`Unification/Chain/JointForm`), Paper I `no_cosmological_term_flat`; G&E row 180 (F) | F | grade zero; the generated extension is the reading of a generated scalar datum |  |
+| 1502 | Corollary 6.4: generated vacuum-density extension (Λ = 0 unmarked) | `joint_form` (`Unification/Chain/JointForm`), Paper I `no_cosmological_term_flat` (G&E row 180, F); `vacuum_channel`, `rotation_invariant_scalar` (`Gravity/Consequences`), `only_scalar_channel` (`QGModes`), `einstein_iff` with the source `−ρ_vac g` (CJP rows 536a, 536b, F) | F | `Λ = 0` on the unmarked closure (G&E row 180); a nonzero `Λ` is fed only by a generated scalar (trace) datum and enters as `ζ∫(R − 2Λ)` (CJP rows 536a, 536b) |  |
 | 1563 | Lemma 6.5: linearized carrier naturality | `einstein_quadratic_gauge` (`PaperII/EinsteinSeed`) | S |  |  |
 | 1580 | Lemma 6.6: Einstein second variation is Fierz–Pauli | `einstein_quadratic_eq_fp` (`PaperII/EinsteinSeed`) | S |  |  |
 | 1622 | Proposition 6.7: one carrier, one total Hilbert source | `one_coupling` (`Unification/Chain/SourceQuantum`); G&E row 245 (F) | F | same content as G&E Theorem 6.1 (i) |  |
@@ -63,25 +65,25 @@ Total: F 45, S 16, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 41, S 12, 
 | 1786 | Proposition 6.11: Ward–Deser tower | — | N |  |  |
 | 1811 | Corollary 6.12: coefficient-level Einstein closure | — | N | follows from 6.11 |  |
 | 1824 | Theorem 6.13: Einstein equations of the primitive closure | `palatini`, `hilbert_variation`, `einstein_iff` (`Unification/Chain`); G&E row 200 (F) | F | same content as G&E Theorem 5.1 |  |
-| 1851 | Corollary 6.14: geodesic free fall of a small source | `geodesic_free_fall`, `monopole_law`, `dipole_law` (`PaperII/TubeMoments`), `geodesic_of_moments` (`PaperII/Geodesic`) | S |  |  |
+| 1851 | Corollary 6.14: geodesic free fall of a small source | `geodesic_free_fall`, `monopole_law`, `dipole_law` (`PaperII/TubeMoments`), `geodesic_of_moments` (`PaperII/Geodesic`) | P | `TubeSource.cons` (covariant conservation with the connection at the centre) is a field; the text derives `∇T = 0` from the contracted Bianchi identity of the Einstein equation (row 1824) or the relabelling invariance of the populated action (Paper I Cor. 5.23). The evaluation at the centre and the vanishing dipole are the smallness supposition of the statement. Part (i) is Paper I l. 3348 (F) |  |
 | 1966 | Proposition 7.1: carrier–Einstein symplectic identity | `carrier_form` (`Unification/Chain/CarrierFlux`) | S | the restriction to the TT block to be checked |  |
 | 2013 | Previous result: carrier Heisenberg extension of the TT Cauchy space | Paper I l. 4143 (F): `centre_action_line`, `weyl_system_unique` | F | restates the Paper I row |  |
-| 2044 | Proposition 7.3: restriction of the carrier action character | `carrier_quantum`, `one_quantum` (`Unification/Chain/SourceQuantum`), `carrier_form`, `weights_one` (`CarrierFlux`); G&E rows 90, 253 (F) | F | same content as G&E Theorem 6.1 (iv) |  |
+| 2044 | Proposition 7.3: restriction of the carrier action character | `repRestrict`, `restrict_chi`, `tensor_one_hbar` (`QGKinematics`; CJP row 160, F); `carrier_quantum`, `carrier_form`, `weights_one` (G&E rows 90, 253, F) | F | the restriction of the character to the tensor Weyl algebra is CJP row 160 |  |
 | 2076 | Theorem 7.4: gravitational Weyl representation | Paper I `weyl_system_unique`; `QGKinematics` (CJP) | S | the finite positive-frequency TT sector to be checked |  |
 | 2184 | Theorem 7.5: quantum–Einstein bridge | 7.1, 7.3, 7.4, 6.13 | P | the coherent classical limit (Supplement S5.3) is not formalized |  |
-| 2230 | Proposition 8.1: provenance of the scalar eigenchannel | Paper I `projector_provenance` | S |  |  |
+| 2230 | Proposition 8.1: provenance of the scalar eigenchannel | Paper I Suppl. l. 759 (F): `projector_provenance` | F | the scalar projectors admitted are marked ones (Definition 8.2); the pole count is Paper I l. 3193 |  |
 | 2262 | Definition 8.2: regular common-cone scalar eigenchannel | `PaperII/ScalarConditions` | T |  |  |
-| 2269 | Proposition 8.3: common cone and scalar stability | `scalar_stable_of_return` (`PaperII/ScalarConditions`) | S | part (a) to be located |  |
-| 2290 | Lemma 8.4: a common null cone fixes the principal form | `scalar_principal_tensor` (`PaperII/ScalarConditions`) | S |  |  |
-| 2307 | Theorem 8.5: Klein–Gordon bridge | `kg_dispersion` (`PaperII/ScalarChannel`) | S |  |  |
+| 2269 | Proposition 8.3: common cone and scalar stability | `scalar_stable_of_return` (`PaperII/ScalarConditions`) | P | (a) `scalar_principal_tensor` takes the invariance under the stabilizer as a supposition; the text derives it from primitive congruence (Paper I Prop. 3.4, Cor. 4.10). (b) `scalar_stable_of_return` takes the periodic return as a supposition; the text derives it from the reflexive clause (Paper I l. 539) |  |
+| 2290 | Lemma 8.4: a common null cone fixes the principal form | `common_cone` (`PaperII/ScalarChannel`) | P | proved in spacetime dimension four only (the text says at least three); `Z_S > 0` from self-calibration (Paper I Lemma 5.24) not formalized |  |
+| 2307 | Theorem 8.5: Klein–Gordon bridge | `kg_dispersion` (`PaperII/ScalarChannel`) | P | only the dispersion relation is formalized; the reduced action, its Euler–Lagrange equation and the static Yukawa kernel are missing |  |
 | 2363 | Previous result: one frequency complex coefficient, independent helicity operator | Paper I l. 3912 (F): `Jf_sq`, `Kp_Jf_comm`, `helicity_split` | F | restates the Paper I row |  |
-| 2383 | Theorem 8.7: controlled Schrödinger limit | `schrodinger_identity`, `schrodinger_bound` (`PaperII/ScalarChannel`) | S |  |  |
-| 2441 | Corollary 8.8: reduction of the scalar eigenchannel | 8.3, 8.5, 8.7 | S |  |  |
-| 2498 | Proposition 9.2: static same-datum return `DΦ = I_L` | `SameDatumPort.static_return`, `SameDatumPort.prep_eq`, `SameDatumPort.least_storage` (`PaperII/SameDatum`); Paper I `BarePort.static_return` (l. 539, F) | F | `D Φ = I_L` from Paper I; the kernel component is excluded by the reading `unmarked` (presentations related by an isometry fixing `D` carry one description: projector provenance and selector clause), then `unmarked_section` |  |
-| 2540 | Theorem 9.3: Riesz storage law | `SameDatumPort.storage` (`PaperII/SameDatum`), from `storage_law` | F |  |  |
-| 2588 | Lemma 9.4: the same-datum storage is the whole bare increment | `PrimitiveExtension.no_bare_tail` (`PaperII/SameDatum`) | F | the remainder beyond the port energy of the same-datum preparation is a functional no change has produced (reading `unproduced`); the postulate makes it constant, and it vanishes at `0` |  |
-| 2636 | Theorem 9.5: exact quartic closure `c₄ = 1/(2DD*)` | `PrimitiveExtension.exact_quartic` (`PaperII/SameDatum`) | F |  |  |
-| 2679 | Corollary 9.6: single nonlinear handoff | `PrimitiveExtension.handoff` (`PaperII/SameDatum`) | F |  |  |
+| 2383 | Theorem 8.7: controlled Schrödinger limit | `schrodinger_identity`, `schrodinger_bound` (`PaperII/ScalarChannel`) | P | the dispersion identity and the pointwise bound are formalized; the exact envelope equation is missing, and the operator bound needs Plancherel (standard) |  |
+| 2441 | Corollary 8.8: reduction of the scalar eigenchannel | 8.3, 8.5, 8.7 | P | follows from 8.3, 8.5, 8.7 |  |
+| 2498 | Proposition 9.2: static same-datum return `DΦ = I_L` | `SameDatumPort.static_return`, `SameDatumPort.prep_eq`, `SameDatumPort.least_storage` (`PaperII/SameDatum`); Paper I `BarePort.static_return` (l. 539, F) | F | `D Φ = I_L` from Paper I; the kernel component is excluded by the reading `unmarked` (presentations related by an isometry fixing `D` carry one description: projector provenance and selector clause), then `unmarked_section` | `sameDatumWitness` (`H = ℝ`, `D = id`, over `constWorld`) |
+| 2540 | Theorem 9.3: Riesz storage law | `SameDatumPort.storage` (`PaperII/SameDatum`), from `storage_law` | F |  | `sameDatumWitness` (`H = ℝ`, `D = id`, over `constWorld`) |
+| 2588 | Lemma 9.4: the same-datum storage is the whole bare increment | `PrimitiveExtension.no_bare_tail` (`PaperII/SameDatum`) | F | F with a **declared exclusion** (`unproduced`): the remainder beyond the port energy of the same-datum preparation either changes a recorded relation (a new change, later stage: Paper I Prop. 3.2 (b), (c)) or changes none (redundant, removed by primitive congruence, Prop. 3.4); the postulate then makes it constant, and it vanishes at `0` | `extensionWitness` (`V = c₂X² + ½X⁴` on `ℝ`) |
+| 2636 | Theorem 9.5: exact quartic closure `c₄ = 1/(2DD*)` | `PrimitiveExtension.exact_quartic` (`PaperII/SameDatum`) | F | uses the declared exclusion of row 2588 | `extensionWitness` |
+| 2679 | Corollary 9.6: single nonlinear handoff | `PrimitiveExtension.handoff` (`PaperII/SameDatum`) | F | uses the declared exclusion of row 2588 | `extensionWitness` |
 
 ## Supplement
 
@@ -115,3 +117,5 @@ Total: F 45, S 16, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 41, S 12, 
 
 * 25/12/2026: first inventory, 89 statements.
 * 25/12/2026: first batch. The results of Paper I restated in Paper II, F with their Paper I rows; Section 4 F (`ActionHandoff`); Section 9 F (`SameDatum`, from the postulate: same-datum return from Paper I, the kernel component and the bare remainder excluded by readings); the statements of Sections 5–7 that coincide with rows of the G&E audit, F with those rows; the facts on principal connections, T (standard, cited).
+* 25/12/2026: Section 8 and Corollary 6.14 read against the text: 8.1 F; 6.14, 8.3, 8.4, 8.5, 8.7, 8.8 P (missing pieces named).
+* 25/12/2026, independent review of batch 1: no blocking finding. `unproduced` declared as an exclusion (row 2588); witnesses `sameDatumWitness`, `extensionWitness` for Section 9; row 1502 linked to CJP rows 536a/536b (Λ ≠ 0 only from a generated scalar datum); row 2044 cites CJP row 160. The other rows of the batch approved.

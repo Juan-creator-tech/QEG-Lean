@@ -100,10 +100,14 @@ end SameDatumPort
 `V` on the unmarked homogeneous stable block, the already reconstructed quadratic coefficient `c₂`,
 the quadratic comparison `Q X = h X X` (the record, Paper I, quadratic comparison) and the bare
 increment `W = V − V₀ − c₂Q`, `V₀ = V(0)` the response-null constant. The increment at this stage is
-built from the generated data alone, the record and the closed linear port: the remainder `T` of the
-increment beyond the port energy of the same-datum preparation of the record is a functional that no
-change has produced, so its presentations carry one description (Paper I, Proposition 3.2 (b), (c),
-(f); Lemma 9.4). -/
+built from the generated data alone, the record and the closed linear port (Lemma 9.4). The remainder
+`T` of the increment beyond the port energy of the same-datum preparation of the record is closed by
+**exclusion**, as in the proof of Lemma 9.4: if `T` changed a recorded relation beyond the value fixed
+by the same-datum preparation, it would be a new change and belong to a later stage (Paper I,
+Proposition 3.2 (b), (c)), not to the primitive operation; if it changes no recorded relation, it is
+redundant and primitive congruence removes it (Paper I, Proposition 3.4). In the primitive operation the
+values of `T` therefore carry one description (`unproduced`; a declared exclusion, not a derived
+reading). -/
 structure PrimitiveExtension (𝒲 : World) (C : Carrier) (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (V : Type*) [AddCommGroup V] [Module ℝ V] where
   port : SameDatumPort 𝒲 C H
@@ -162,5 +166,80 @@ theorem handoff (h𝒲 : 𝒲.SingleSubstrate) (E : PrimitiveExtension 𝒲 C H 
   ⟨E.port.prep_eq h𝒲, fun X => (E.no_bare_tail h𝒲 X).2.2, by rw [c4, one_div]⟩
 
 end PrimitiveExtension
+
+/-! ### Nonvacuity -/
+
+section Witness
+
+/-- a world of one bearer whose readings are the real numbers, each read with one value on every
+presentation -/
+def constWorld : World where
+  B := Unit
+  ι := ℝ
+  X _ := Bool
+  D _ := Unit
+  desc _ _ := ()
+  O r _ := r
+
+theorem constWorld_single : constWorld.SingleSubstrate :=
+  World.singleSubstrate_iff.2 ⟨⟨(), fun _ => rfl⟩, fun _ _ _ _ => rfl⟩
+
+/-- a reading with one value on its two presentations is a part of `constWorld` -/
+def constPart (q : Bool → ℝ) (hq : q true = q false) : (pairWorld Unit q).Part constWorld where
+  b := Equiv.refl _
+  i _ := q true
+  x _ p := p
+  d _ _ _ _ := rfl
+  o _ p := by cases p <;> simp [constWorld, pairWorld, hq]
+
+/-- the carrier of the witness: one recorded distinction per real datum, `none` before -/
+abbrev witnessCarrier : Carrier where
+  G := ℤˣ
+  Pres := Unit
+  actP := { smul := fun _ d => d, one_smul := fun _ => rfl, mul_smul := fun _ _ _ => rfl }
+  Dist := Option ℝ
+  actD := { smul := fun _ d => d, one_smul := fun _ => rfl, mul_smul := fun _ _ _ => rfl }
+  chg := fun _ => none
+
+/-- the bare port of the witness: `H = ℝ`, `Φ a = a`, `D x = x` -/
+def witnessPort : BarePort witnessCarrier ℝ ℝ where
+  dat x := {some x}
+  before := ∅
+  ρ := some
+  ρ_inj := Option.some_injective _
+  fresh _ := by simp
+  Φ := id
+  D := id
+  prep _ := by simp
+  read _ := by simp
+
+theorem rieszVec_id : rieszVec (ContinuousLinearMap.id ℝ ℝ) = 1 := by
+  apply ext_inner_right ℝ; intro u
+  rw [rieszVec_inner]; simp [real_inner_comm]
+
+/-- **The structure of Proposition 9.2 is not vacuous**: on `H = ℝ` with `D = id`, the only isometry
+fixing `D* 1 = 1` is the identity. -/
+noncomputable def sameDatumWitness : SameDatumPort constWorld witnessCarrier ℝ where
+  port := witnessPort
+  D := ContinuousLinearMap.id ℝ ℝ
+  read _ := rfl
+  nonzero := by
+    intro h; have := congrArg (fun f => f 1) h; simp at this
+  unmarked a R hR u := constPart _ (by
+    have hR1 : R 1 = 1 := by rw [rieszVec_id] at hR; exact hR
+    have : R a = a := by
+      have := R.map_smul a 1; simp only [smul_eq_mul, mul_one] at this; rw [this, hR1, mul_one]
+    simp [witnessPort, this])
+
+/-- **The structure of Lemma 9.4 is not vacuous**: the potential `V(X) = c₂ X² + c₄ X⁴` on `V = ℝ`, with
+`Q X = X²` and `c₄ = 1/2` (`DD* = 1`); its remainder is zero. -/
+noncomputable def extensionWitness (c₂ : ℝ) : PrimitiveExtension constWorld witnessCarrier ℝ ℝ where
+  port := sameDatumWitness
+  h := LinearMap.mul ℝ ℝ
+  pot X := c₂ * X ^ 2 + (1 / 2) * X ^ 4
+  c₂ := c₂
+  unproduced X := constPart _ (by simp [sameDatumWitness, witnessPort]; ring)
+
+end Witness
 
 end QEG.PaperII.SameDatum
