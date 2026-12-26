@@ -4714,3 +4714,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.trace_weight
 #print axioms QEG.PaperIII.unit_source_vertex
 #print axioms QEG.PaperIII.return_dimension_chain
+#print axioms QEG.PaperIII.complete_second_depth
+#print axioms QEG.PaperIII.bubble_zero
+#print axioms QEG.PaperIII.delta2_ray
+#print axioms QEG.PaperIII.slot_closure
