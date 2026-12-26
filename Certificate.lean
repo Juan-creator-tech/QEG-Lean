@@ -4686,3 +4686,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.direct_response
 #print axioms QEG.PaperIII.modulus_response
 #print axioms QEG.PaperIII.direct_root_term
+#print axioms QEG.PaperIII.labels_chain
+#print axioms QEG.PaperIII.source_weight
+#print axioms QEG.PaperIII.leg_weights
+#print axioms QEG.PaperIII.coupling_norm
+#print axioms QEG.PaperIII.Cube.edge_haar
+#print axioms QEG.PaperIII.Cube.vertex_haar
+#print axioms QEG.PaperIII.Cube.reflection_compatible

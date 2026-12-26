@@ -220,6 +220,9 @@ public import QEG.PaperIII.ChannelTrace
 public import QEG.PaperIII.WalshTensor
 public import QEG.PaperIII.Polarity
 public import QEG.PaperIII.SchurPolarity
+public import QEG.PaperIII.LabelsChain
+public import QEG.PaperIII.CouplingVector
+public import QEG.PaperIII.EdgeHaar
 public import QEG.PaperIII.CubeSpectra
 public import QEG.PaperIII.DegreeLedger
 public import QEG.PaperIII.DualResponse
