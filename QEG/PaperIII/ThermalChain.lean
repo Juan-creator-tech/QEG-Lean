@@ -2,6 +2,7 @@ module
 
 public import QEG.PaperIII.ThermalTrace
 public import QEG.PaperI.NormalizationComposite
+public import QEG.PaperII.ScalarBridge
 
 /-!
 # Paper III, Section 9 and Supplement S10: the thermal trace chain
@@ -103,6 +104,39 @@ theorem line_endomorphism (T : ℝ →ₗ[ℝ] ℝ) (x : ℝ) : T x = x * T 1 :=
 theorem dressed_coefficient (T : ℝ →ₗ[ℝ] ℝ) (FT μ c : ℝ) (hT : T 1 = FT) :
     T (μ / c ^ 2) = μ / c ^ 2 * FT := by
   rw [line_endomorphism, hT]
+
+/-- S10.7, the slope of the torsional cone: the torsional and Maxwell principal forms both vanish on the
+null set of the one carrier form (common cone, Paper I Cor. 5.14 / row 2648), so by `common_null_cone`
+(long II row 2290) each is proportional to it. In a chart whose time is rescaled by `s`, the temporal and
+spatial coefficients of the two blocks are `(s²A₀₀, A₀₀)`; hence `m_kin · Z_B = μ · Z_E`. With
+`Z_E = ε`, `Z_B = μ⁻¹` and `c² = 1/(με)` (`masters_pullback`), `m_kin = μ/c²`. -/
+theorem torsional_cone_slope (AT AM : Matrix (Fin 4) (Fin 4) ℝ) (hsT : ∀ i j, AT i j = AT j i)
+    (hsM : ∀ i j, AM i j = AM j i)
+    (hT : ∀ k, QEG.PaperII.ScalarBridge.gform k = 0 → QEG.PaperII.ScalarBridge.qform AT k = 0)
+    (hM : ∀ k, QEG.PaperII.ScalarBridge.gform k = 0 → QEG.PaperII.ScalarBridge.qform AM k = 0) (s : ℝ) :
+    (s ^ 2 * AT 0 0) * (-AM 1 1) = (-AT 1 1) * (s ^ 2 * AM 0 0) := by
+  have h1 := QEG.PaperII.ScalarBridge.common_null_cone (by norm_num) AT hsT hT 1 1
+  have h2 := QEG.PaperII.ScalarBridge.common_null_cone (by norm_num) AM hsM hM 1 1
+  simp at h1 h2
+  rw [h1, h2]; ring
+
+theorem kinetic_from_maxwell (m μ ε c : ℝ) (hμ : 0 < μ) (hε : 0 < ε) (hc : c ^ 2 = 1 / (μ * ε))
+    (h : m * μ⁻¹ = μ * ε) : m = μ / c ^ 2 := by
+  rw [hc]; field_simp at h ⊢; nlinarith [h]
+
+/-- S10.7 composite: the kinetic coefficient of the torsional block in the laboratory chart is `μ/c²`,
+with `μ` its spatial coefficient (the permeability, Prop. 8.9), the Maxwell block read as `(ε, μ⁻¹)`
+(definition of `ε`, `μ`) and `c² = 1/(με)` (`masters_pullback`, row 6008). -/
+theorem torsional_kinetic_chain (AT AM : Matrix (Fin 4) (Fin 4) ℝ) (hsT : ∀ i j, AT i j = AT j i)
+    (hsM : ∀ i j, AM i j = AM j i)
+    (hT : ∀ k, QEG.PaperII.ScalarBridge.gform k = 0 → QEG.PaperII.ScalarBridge.qform AT k = 0)
+    (hM : ∀ k, QEG.PaperII.ScalarBridge.gform k = 0 → QEG.PaperII.ScalarBridge.qform AM k = 0)
+    (s μ ε c : ℝ) (hμ : 0 < μ) (hε : 0 < ε) (hμT : -AT 1 1 = μ) (hZE : s ^ 2 * AM 0 0 = ε)
+    (hZB : -AM 1 1 = μ⁻¹) (hc : c ^ 2 = 1 / (μ * ε)) :
+    s ^ 2 * AT 0 0 = μ / c ^ 2 := by
+  have h := torsional_cone_slope AT AM hsT hsM hT hM s
+  rw [hZE, hZB, hμT] at h
+  exact kinetic_from_maxwell _ μ ε c hμ hε hc h
 
 section Gibbs
 

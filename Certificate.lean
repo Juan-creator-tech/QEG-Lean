@@ -4757,3 +4757,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.log_partition_derivative
 #print axioms QEG.PaperIII.mean_energy_derivative
 #print axioms QEG.PaperIII.entropy_slope
+#print axioms QEG.PaperIII.torsional_cone_slope
+#print axioms QEG.PaperIII.kinetic_from_maxwell
+#print axioms QEG.PaperIII.torsional_kinetic_chain
