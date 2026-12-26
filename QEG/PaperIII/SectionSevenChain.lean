@@ -23,4 +23,14 @@ theorem homogeneous_chain {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {V : Typ
     c x = c 0 :=
   origin_unread (hread.single h𝒲) () x 0
 
+/-- **Exact two-endpoint form** (Theorem 7.12): an endpoint form symmetric under the exchange of the
+two endpoints and vanishing on constants is `K_∂ = κ (I − T)`. -/
+theorem endpoint_form_neutral (K : Matrix Bool Bool ℝ) (hex : ∀ x y, K (!x) (!y) = K x y)
+    (hconst : ∀ x, K x true + K x false = 0) (f : Bool → ℝ) (x : Bool) :
+    K.mulVec f x = K true true * (f x - f (!x)) := by
+  have hff : K false false = K true true := by simpa using hex true true
+  have htf : K true false = -K true true := by linarith [hconst true]
+  have hft : K false true = -K true true := by linarith [hconst false, hff]
+  cases x <;> simp [Matrix.mulVec, dotProduct, hff, htf, hft] <;> ring
+
 end QEG.PaperIII
