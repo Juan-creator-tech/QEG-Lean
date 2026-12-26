@@ -61,4 +61,124 @@ theorem slot_closure (ρ r : ℝ) (hρ : 0 < ρ) : 18 + 10 / 9 * r = 2 * (ρ ^ 2
     nlinarith [sq_nonneg (ρ - 3), sq_nonneg (ρ + 3)]
   · rintro rfl; ring
 
+/-! ### On the chain objects -/
+
+section Chain
+open QEG.PaperI QEG.Gravity.Alpha Matrix
+attribute [local instance] CellStorage.ng CellStorage.ip
+
+/-- the trace part of the second Feshbach contraction on the chain: physical trace vertices `S.vertex σ none` over the
+seven characters, with the derived pair weights at the derived frequencies -/
+noncomputable def chainT {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) : ℝ :=
+  ∑ σ : Fast, S.vertex σ none ^ 2 * pairWeight (I.freq σ.1) 0
+
+/-- the shear part -/
+noncomputable def chainSh {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) : ℝ :=
+  ∑ σ : Fast, ∑ a : Fin 5, S.vertex σ (some a) ^ 2 * pairWeight (I.freq σ.1) 0
+
+/-- the normalized second-depth moment: the contraction per unit of the carrier trace vertex, which is the physical
+vertex divided by the binomial factor `C(4,2)/2` -/
+noncomputable def delta2 {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) : ℝ :=
+  2 * (chainT I S + chainSh I S) / (chainT I S / ((Nat.choose 4 2 : ℝ) / 2) ^ 2)
+
+/-- the Gram norm of the fast image for a trace slot `ρ`: the source vertex per unit `s₀`, `s₀² = ρ τ₀²` -/
+noncomputable def gramW {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) (ρ : ℝ) : ℝ :=
+  (chainT I S + chainSh I S) / (chainT I S / ρ ^ 2)
+
+theorem chainT_pos {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) :
+    0 < chainT I S ∧ 0 ≤ chainSh I S := by
+  have hc : 0 < 1 / (2 * ‖S.d fun _ => false‖ ^ 2) := by
+    have := norm_pos_iff.2 (S.ne fun _ => false); positivity
+  have hP : ∀ σ : Fast, 0 < pairWeight (I.freq σ.1) 0 := fun σ => by
+    rw [freq_eq h𝒲 I]
+    have h1 := freq_pos σ
+    rw [pairWeight_eq (by linarith)]
+    have : 0 < 2 * √(wt σ.1 : ℝ) - 0 := by linarith
+    positivity
+  have hne : (Finset.univ : Finset Fast).Nonempty := ⟨⟨fun _ => true, by decide⟩, Finset.mem_univ _⟩
+  refine ⟨Finset.sum_pos (fun σ _ => ?_) hne, Finset.sum_nonneg fun σ _ => Finset.sum_nonneg fun a _ =>
+    mul_nonneg (sq_nonneg _) (hP σ).le⟩
+  rw [vertex_eq h𝒲 S σ none]
+  simp only [vertexVal]
+  exact mul_pos (pow_pos (mul_pos hc (by norm_num)) 2) (hP σ)
+
+/-- **Gram form** (Lemma S5.10): the squared norm of the chain's fast image at zero load is the contraction divided by
+the normalization `sourceNorm`, which is the trace contraction per unit `s₀` with `s₀² = (tr b)² τ₀²`. -/
+theorem gram_form {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) :
+    sourceNorm I S = chainT I S / (trace traceB ^ 2) ^ 2 ∧
+      inner ℝ (fastImage I S 0) (fastImage I S 0) = gramW I S (trace traceB ^ 2) := by
+  have hP : ∀ σ : Fast, 0 < pairWeight (I.freq σ.1) 0 := fun σ => by
+    rw [freq_eq h𝒲 I]
+    have h1 := freq_pos σ
+    rw [pairWeight_eq (by linarith)]
+    have : 0 < 2 * √(wt σ.1 : ℝ) - 0 := by linarith
+    positivity
+  have hN : sourceNorm I S = chainT I S / (trace traceB ^ 2) ^ 2 := by
+    unfold sourceNorm chainT; rw [Finset.sum_div]
+    exact Finset.sum_congr rfl fun σ _ => by ring
+  have hT := (chainT_pos h𝒲 I S).1
+  have hN0 : 0 < sourceNorm I S := by rw [hN, trace_traceB]; positivity
+  refine ⟨hN, ?_⟩
+  rw [PiLp.inner_apply, Fintype.sum_option, Fintype.sum_prod_type]
+  simp only [fastImage, Option.elim_none, Option.elim_some, inner_zero_left, zero_add]
+  have e : ∀ σ : Fast, ∀ o, inner ℝ (S.vertex σ o * √(pairWeight (I.freq σ.1) 0) / √(sourceNorm I S))
+      (S.vertex σ o * √(pairWeight (I.freq σ.1) 0) / √(sourceNorm I S)) =
+      S.vertex σ o ^ 2 * pairWeight (I.freq σ.1) 0 / sourceNorm I S := fun σ o => by
+    rw [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs, div_pow, mul_pow, Real.sq_sqrt (hP σ).le,
+      Real.sq_sqrt hN0.le]
+  simp_rw [e]
+  unfold gramW chainSh
+  rw [← hN]
+  have : chainT I S + ∑ σ : Fast, ∑ a : Fin 5, S.vertex σ (some a) ^ 2 * pairWeight (I.freq σ.1) 0 =
+      ∑ σ : Fast, ∑ o : Option (Fin 5), S.vertex σ o ^ 2 * pairWeight (I.freq σ.1) 0 := by
+    unfold chainT; rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun σ _ => by rw [Fintype.sum_option]
+  rw [this, Finset.sum_div]
+  exact Finset.sum_congr rfl fun σ _ => by rw [Finset.sum_div]
+
+/-- **The second determination of the trace slot** (Corollary 7.6, Lemma S5.10): equating the contraction per unit
+carrier vertex with twice the Gram norm for a slot `ρ > 0`, `δ₂ = 2‖w‖²_ρ`, holds iff `ρ = 3`, for any positive
+trace part and nonnegative shear part (the bubble sums enter both sides); the coupling slot `(tr b)² = 3`
+(`trace_traceB`) satisfies it, so `δ₂ = 2‖w‖²` on the chain. -/
+theorem slot_equation {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) (ρ : ℝ)
+    (hρ : 0 < ρ) : delta2 I S = 2 * gramW I S ρ ↔ ρ = 3 := by
+  obtain ⟨hT, hSh⟩ := chainT_pos h𝒲 I S
+  have hb : (Nat.choose 4 2 : ℝ) / 2 = 3 := by norm_num [Nat.choose]
+  unfold delta2 gramW
+  rw [hb]
+  have hpos : 0 < chainT I S + chainSh I S := by linarith
+  constructor
+  · intro h
+    have h' : (chainT I S + chainSh I S) * 3 ^ 2 = (chainT I S + chainSh I S) * ρ ^ 2 := by
+      field_simp at h; nlinarith [h]
+    have h9 : ρ ^ 2 = 9 := by
+      have := mul_left_cancel₀ hpos.ne' h'; nlinarith [this]
+    nlinarith [sq_nonneg (ρ - 3), sq_nonneg (ρ + 3)]
+  · rintro rfl; ring
+
+theorem delta2_chain {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) :
+    delta2 I S = 2 * inner ℝ (fastImage I S 0) (fastImage I S 0) := by
+  rw [(gram_form h𝒲 I S).2, trace_traceB]
+  exact (slot_equation h𝒲 I S 3 (by norm_num)).2 rfl
+
+/-- **The complete second-depth moment on the chain** (S5.7): with the derived vertices (`vertex_eq`: trace
+`c₄·54/8`, shear `c₄·6/8` on five components, the ray `u_S/u = 2/3` in the text's normalization) and the common
+frequencies (`𝖠 = I`), `chainSh = (5/81) chainT` and `δ₂ = 18 + 10/9`. -/
+theorem delta2_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) :
+    chainSh I S = 5 / 81 * chainT I S ∧ delta2 I S = 18 + 10 / 9 := by
+  have hSh : chainSh I S = 5 / 81 * chainT I S := by
+    unfold chainSh chainT
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    simp only [vertex_eq h𝒲 S, vertexVal, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    push_cast; ring
+  obtain ⟨hT, -⟩ := chainT_pos h𝒲 I S
+  refine ⟨hSh, ?_⟩
+  unfold delta2
+  rw [hSh, show (Nat.choose 4 2 : ℝ) / 2 = 3 by norm_num [Nat.choose]]
+  field_simp
+  ring
+
+end Chain
+
 end QEG.PaperIII

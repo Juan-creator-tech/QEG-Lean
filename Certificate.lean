@@ -4718,3 +4718,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.bubble_zero
 #print axioms QEG.PaperIII.delta2_ray
 #print axioms QEG.PaperIII.slot_closure
+#print axioms QEG.PaperIII.gram_form
+#print axioms QEG.PaperIII.slot_equation
+#print axioms QEG.PaperIII.delta2_chain
+#print axioms QEG.PaperIII.delta2_value
+#print axioms QEG.PaperIII.chainT_pos
