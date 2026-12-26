@@ -4728,3 +4728,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.slot_equation_generic
 #print axioms QEG.PaperIII.second_determination
 #print axioms QEG.PaperIII.gram_at
+#print axioms QEG.PaperIII.completed_ratios
+#print axioms QEG.PaperIII.rank_one_multiplet
