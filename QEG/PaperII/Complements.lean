@@ -11,12 +11,16 @@ public import Mathlib.LinearAlgebra.BilinearMap
 * `source_vertex_unit`: Corollary S2.10. The Hilbert source variation
   `δS_src = −(1/2c) ⟨T, δG⟩` read in the chart `δG = κ δh` gives the linear coupling
   `−(κ/2c) ⟨h, T⟩`; if the same coupling is written `−(κ z_J/2c) ⟨h, T⟩` for every `h` and the
-  source pairs nontrivially, then `z_J = 1`.
+  source pairs nontrivially, then `z_J = 1`. The text's reason, that an extra coefficient would
+  redefine the Hilbert tensor or the declared chart, is the supposition `hsame`; `z_G` is not fixed.
 * `green_residue`: Proposition S4.1. For `L = ½ M g₀(q̇, q̇) − ½ M ω_k² g₀(q, q)`, with
   `z = ω² − ω_k²`, the Hessian is `M z g₀` and the Green response `(1/z) M⁻¹ g₀^♯`; its residue at
-  `z = 0` is `M⁻¹ = ω_k / g_J` for `g_J = M ω_k`.
+  `z = 0` is `M⁻¹ = ω_k / g_J` for `g_J = M ω_k`, the action metric of Result «retplane» (row 301:
+  Paper I `action_metric_invariant`, `jacobi_metric`); since `g_J` is invariant, the residue
+  transforms with `ω_k` along the null cone.
 * `symplectic_current_change`: Proposition S5.1. Under `θ ↦ θ + δB + dY`, with commuting field-space
-  variations, the symplectic current changes by `d(δ₁Y(δ₂) − δ₂Y(δ₁))`, an exact form.
+  variations (Schwarz's theorem in field space, `CITED.md`), the symplectic current changes by
+  `d(δ₁Y(δ₂) − δ₂Y(δ₁))`, an exact form.
 -/
 
 namespace QEG.PaperII.Complements
