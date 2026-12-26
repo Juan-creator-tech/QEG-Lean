@@ -4642,3 +4642,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.Lab.lab_quotient
 #print axioms QEG.PaperIII.Lab.degree_table
 #print axioms QEG.PaperIII.Lab.lab_nonvacuous
+#print axioms QEG.PaperIII.born_chain
+#print axioms QEG.PaperIII.PreparedRecord.stabilizer_natural
+#print axioms QEG.PaperIII.TorsionalPort.K_eq
+#print axioms QEG.PaperIII.TorsionalPort.response_norm
+#print axioms QEG.PaperIII.TorsionalPort.action_period
+#print axioms QEG.PaperIII.mode_independent

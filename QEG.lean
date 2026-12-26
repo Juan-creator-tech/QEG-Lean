@@ -203,6 +203,8 @@ public import QEG.Foundations.KayUniqueness
 public import QEG.PaperIII.ActionResponse
 public import QEG.PaperIII.TorsionalScalar
 public import QEG.PaperIII.LabQuotient
+public import QEG.PaperIII.BornChain
+public import QEG.PaperIII.TorsionalChain
 public import QEG.PaperIII.BornIsotropy
 public import QEG.PaperIII.ClosureAssembly
 public import QEG.PaperIII.ConstitutiveClosure
