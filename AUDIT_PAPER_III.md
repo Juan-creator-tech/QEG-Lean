@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 51, S 81, P 17, H 0, N 73, T 0 (222 statements). Main paper: F 51, S 81, P 17, N 0. Supplement: F 0, S 0, N 73.
+Total: F 52, S 81, P 16, H 0, N 73, T 0 (222 statements). Main paper: F 52, S 81, P 16, N 0. Supplement: F 0, S 0, N 73.
 
 
 ## Main paper
@@ -122,7 +122,7 @@ Total: F 51, S 81, P 17, H 0, N 73, T 0 (222 statements). Main paper: F 51, S 81
 | 4924 | Theorem 7.19: Restriction of the unreduced carrier to the alpha fast block | `diagonal_commutes_projector` (`PaperIII/ReturnBlock`); `pair_state`, `freq_eq` (`PhaseFast`) | P | The restriction `⊕[−½Δ_σ + (|σ|/2)|X_σ|²]` is not stated; depends on the relational carrier of the Supplement (N) |  |
 | 4987 | Theorem 7.20: Fine-structure operator closure of the canonical homogeneous vacuum | `PhaseCarrier.return_window`, `fast_gram`, `gen_moments` (`Unification/Chain/PhaseFast`); G&E row 363 (F) | P | The closed return and its window are derived on the cube atlas; the canonicity of that atlas is row 4862 (P) |  |
 | 5172 | Theorem 7.22: Dressed electromagnetic identification of the scalar return | `em_identification`, `action_renewal`, `rest_iff` (`Unification/Chain/StaticConstants`), `PhaseCarrier.dressed_stiffness` (`PhaseFast`); G&E rows 331, 334 (F) | F | Exact elimination of the positive complement and identification `α = α_ret` |  |
-| 5337 | Corollary 7.23: Dressed damping character of the scalar return | `dressed_damping` (`PaperIII/RecordsBorn`) | P | To be linked to the return of row 3233 on the chain |  |
+| 5337 | Corollary 7.23: Dressed damping character of the scalar return | `dressed_damping` (`PaperIII/RecordsBorn`); `survival_limit`, `survives_eq` (`Unification/Chain/PhaseHistory`); `PhaseCarrier.returned_sum` (`PhaseFast`, row 3233) | F | The dressed local update `I − δα_ret I` gives by the Chernoff product the semigroup `exp(−α_ret t)` (`survival_limit`, `dressed_damping`), decay per traversal `ζ_ret = α_ret`, with `α_ret` the return of row 3233 |  |
 | 5371 | Theorem 7.24: Rigidity of the scalar-return data | `incidence_multiplicities`, `trace_shear_split` (`PaperIII/ReturnBlock`) | P | Composite of rows 4080 (F), 4862 (P), 4260 (P) and the history and Cayley rows |  |
 | 5423 | Proposition 7.25: Discrete data of the return | `moment_normalization`, `second_depth_moment` (`Gravity`) | P | Composite; inherits rows 4260 and 4862 |  |
 | 5461 | Theorem 7.26: Unitary universality of the canonical homogeneous return | `resolvent_trace_unitary` (`PaperIII/ReturnBlock`) | P | Unitary invariance of traces is proved; inherits row 4821 |  |
@@ -297,3 +297,4 @@ Total: F 51, S 81, P 17, H 0, N 73, T 0 (222 statements). Main paper: F 51, S 81
 * 26/12/2026 (review): Section 6 approved; `QEG/Gravity` citations removed (neutral copies `storage_refinement_neutral`, `shell_norm_bound_neutral`); long II 6.10 = AFLB 823 (T).
 * 26/12/2026: Section 7 audited (chain `PhaseFast`, new `PaperIII/SectionSevenChain`). Count: F 51, P 17.
 * 26/12/2026 (review): Section 7 approved; `endpoint_form_neutral` replaces the older-layer `endpoint_form`; 7.14 cites `CubeSpectra.vertex_spectrum`.
+* 26/12/2026: 7.23 to F (Chernoff product on the return). Count: F 52, P 16.
