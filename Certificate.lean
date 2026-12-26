@@ -4710,3 +4710,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.cos_le_quartic
 #print axioms QEG.PaperIII.bubbleR_zero
 #print axioms QEG.PaperIII.alphaInv_sensitivity
+#print axioms QEG.PaperIII.binomial_vertex
+#print axioms QEG.PaperIII.trace_weight
+#print axioms QEG.PaperIII.unit_source_vertex
+#print axioms QEG.PaperIII.return_dimension_chain
