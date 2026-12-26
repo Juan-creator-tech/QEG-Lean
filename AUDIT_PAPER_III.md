@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56, P 33, N 0. Supplement: F 0, S 0, N 73.
+Total: F 61, S 56, P 32, H 0, N 73, T 0 (222 statements). Main paper: F 61, S 56, P 32, N 0. Supplement: F 0, S 0, N 73.
 
 
 ## Main paper
@@ -132,7 +132,7 @@ Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56
 | 5741 | Theorem 8.5: Unique volumetric torsional exponent | `volumetric_exponent` (`PaperIII/CubeCochain`) | P | Arithmetic `K_μ (det α⁻¹ I)⁻¹ = K_μ α³`; inherits rows 5615 (compliances) and 5874 (torsional modulus = permeability) |  |
 | 5776 | Lemma 8.6: Primitive angular period of the torsional character | `angular_period` (`PaperIII/CubeCochain`); Paper I `phase_faithful` (row 962, F) | F | Maurer–Cartan form of the faithful character and its period |  |
 | 5812 | Theorem 8.7: Azimuthal torsional normalization | `Kmu_chain` (`PaperIII/SectionEightChain`), `torsional_normalization` (`PaperIII/ClosureAssembly`) | P | `K_μ = π` from the chain: quarter-turn response `π/2` (`quarter_response`, postulate) times the ordinary trace over `P_T` (Gauss reduction, AFLB 1184); `μ⁽⁰⁾ = π α³` inherits row 5741 |  |
-| 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `torsional_dual_charts` (`PaperIII/GravityExchange`) | P | Algebra of the dual charts; the identification of the torsional energy with the Maxwell magnetic energy is to be derived (AFLB S142/S1.1 `magnetic_stiffness_pos`, `covariant_density` are candidates) |  |
+| 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `torsional_maxwell` (`PaperIII/SectionEightChain`), `torsional_dual_charts` (`PaperIII/GravityExchange`); G&E row 90 (F, one modulus per block) | F | `A_T` is defined by `∇×A_T = H = μ⁻¹B`; the torsional energy and the Maxwell magnetic energy are one quadratic form on the one static transverse block (one block, one Hessian, one modulus: G&E row 90), so `κ_T = μ` (`torsional_maxwell`) |  |
 | 5953 | Theorem 8.11: Derived electromagnetic master representation | `schur_scaling`, `completed_core_ratios`, `torsional_normalization` | P | Inherits rows 5741, 6574, 6956 |  |
 | 6008 | Theorem 8.12: Exact electromagnetic rank-two pullback and storage coordinate | `pullback_identities` (`PaperIII/CubeCochain`) | P | Algebra from the two masters; inherits row 5953 |  |
 | 6078 | Lemma 8.13: Polarity of the static Schur responses | `diagonal_resolvent_trace`, `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | Polarity of the static Schur responses rests on the Supplement's constitutive polarity (N) |  |
@@ -299,3 +299,4 @@ Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56
 * 26/12/2026 (review): Section 7 approved; `endpoint_form_neutral` replaces the older-layer `endpoint_form`; 7.14 cites `CubeSpectra.vertex_spectrum`.
 * 26/12/2026: 7.23 to F (Chernoff product on the return). Count: F 52, P 16.
 * 26/12/2026: Section 8 audited; mathematical rows F; `Kmu_chain` (`PaperIII/SectionEightChain`) for `K_μ = π`; identification rows P (torsional–Maxwell identification, constitutive polarity, coupling vector). Count: F 60, P 33.
+* 26/12/2026: 8.9 to F (`torsional_maxwell`). Count: F 61, P 32.

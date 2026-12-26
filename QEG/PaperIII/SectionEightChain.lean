@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.Chain.PhaseHistory
 public import QEG.PaperIII.ClosureAssembly
+public import QEG.PaperIII.GravityExchange
 
 @[expose] public section
 
@@ -24,5 +25,17 @@ theorem Kmu_chain {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {g : ℝ} (L : P
     (L.quarter.response • (1 - vecMulVec k k : Matrix (Fin 3) (Fin 3) ℝ)).trace = Real.pi := by
   rw [quarter_response h𝒲 L]
   exact (torsional_normalization k hk 1).1
+
+/-- **The torsional stiffness is the permeability** (Proposition 8.9): the torsional potential `A_T` is
+defined by `∇ × A_T = H = μ⁻¹ B`; the torsional energy `½ κ_T |H|²` and the Maxwell magnetic energy
+`½ μ⁻¹ |B|²` are one quadratic form on the one static transverse block (one block, one Hessian, one
+modulus: Paper I Lemma 5.24, G&E row 90 `calibration`). Then `κ_T = μ`. -/
+theorem torsional_maxwell (μ κT : ℝ) (hμ : 0 < μ)
+    (hone : ∀ H : Fin 3 → ℝ, 1 / 2 * κT * (H ⬝ᵥ H) = 1 / 2 * μ⁻¹ * ((μ • H) ⬝ᵥ (μ • H))) :
+    κT = μ := by
+  have h := (torsional_dual_charts μ hμ)
+  apply h 0 |>.2.2.2
+  intro H
+  rw [hone H, (torsional_dual_charts μ hμ H).1]
 
 end QEG.PaperIII
