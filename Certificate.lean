@@ -4589,3 +4589,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.WardTower.lieMetric_add_smul
 #print axioms QEG.PaperII.WardTower.natural_metric
 #print axioms QEG.PaperII.WardTower.ward_tower_metric
+#print axioms QEG.PaperII.einstein_seed_paperI_ray
+#print axioms QEG.PaperII.ConnectionExpansion.inverse_expansion
+#print axioms QEG.PaperII.ConnectionExpansion.christoffel_expansion
+#print axioms QEG.PaperII.ConnectionExpansion.densitized_expansion
+#print axioms QEG.PaperII.ConnectionExpansion.collect
+#print axioms QEG.PaperII.ConnectionExpansion.s3_s4_coefficients
+#print axioms QEG.PaperII.ConnectionExpansion.s3_s4_nonvacuous

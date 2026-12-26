@@ -76,4 +76,15 @@ theorem einstein_quadratic_gauge (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (k ξ : 
   have := fp_invariant_general hM (1/2) k ξ H hH
   convert this using 2 <;> norm_num
 
+/-- **Lemma 6.6: the Einstein second variation lies on the Paper I seed ray.** The coefficients
+`(−½, 1, −1, ½)` are half of the ray `(−1, 2, −2, 1)` of Paper I's one-pole seed
+(`tensor_pole_master`, `fp_coefficient_eq_U0`). -/
+theorem einstein_seed_paperI_ray (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (k : ι → ℝ)
+    (H : Matrix ι ι ℝ) (hH : Hᵀ = H) :
+    einsteinQuad M k H = (1 / 2) * Lgen (M := M) ![-1, 2, -2, 1] k H := by
+  rw [einstein_quadratic_eq_fp M hM k H hH]
+  simp only [Lgen, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+  ring
+
 end QEG.PaperII
