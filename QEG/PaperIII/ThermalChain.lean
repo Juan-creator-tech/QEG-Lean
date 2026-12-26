@@ -3,6 +3,7 @@ module
 public import QEG.PaperIII.ThermalTrace
 public import QEG.PaperI.NormalizationComposite
 public import QEG.PaperII.ScalarBridge
+public import QEG.PaperIII.TraceShear
 
 /-!
 # Paper III, Section 9 and Supplement S10: the thermal trace chain
@@ -237,5 +238,38 @@ theorem gibbs_unique [Nonempty N] (β : ℝ) (p : N → ℝ) (hp : ∀ a, 0 ≤ 
     simp only [t] at hta; linarith
 
 end Gibbs
+
+end QEG.PaperIII
+
+namespace QEG.PaperIII
+
+/-- Lemma 9.7 (i): with `μ_G = √det G`, `δ log μ_G = ½ tr(G⁻¹ δh) = D_Θ δh` (`jacobi_log_det`). -/
+theorem record_entropy_variation {n : Type*} [Fintype n] [DecidableEq n] (G h : Matrix n n ℝ)
+    (hG : G.det ≠ 0) :
+    HasDerivAt (fun t : ℝ => 1 / 2 * Real.log (G + t • h).det) (1 / 2 * (G⁻¹ * h).trace) 0 :=
+  (jacobi_log_det G h hG).const_mul (1 / 2)
+
+/-- Lemma 9.7, energy covector: `δE = k_tr Θ D_Θ δh` and `δs_R = D_Θ δh` give `δE = (k_tr Θ) δs_R`. -/
+theorem trace_energy_covector (k Θ Dh : ℝ) : k * Θ * Dh = (k * Θ) * Dh := rfl
+
+/-- Thm 9.8, contact equilibrium: if `x₀` maximizes the total entropy `f(x) + g(E − x)` of two systems
+exchanging energy, their entropy slopes agree. -/
+theorem contact_equilibrium (f g : ℝ → ℝ) (E x₀ f' g' : ℝ) (hf : HasDerivAt f f' x₀)
+    (hg : HasDerivAt g g' (E - x₀)) (hmax : IsLocalMax (fun x => f x + g (E - x)) x₀) : f' = g' := by
+  have hg' : HasDerivAt (fun x => g (E - x)) (g' * (-1)) x₀ := by
+    have := hg.comp x₀ ((hasDerivAt_id x₀).const_sub E)
+    exact this.congr_deriv (by simp)
+  have h := hmax.hasDerivAt_eq_zero (hf.add hg')
+  linarith
+
+/-- Thm 9.8: with `ds_rec/dE = β_E` (Thm 9.6) and `ds_R/dE = (k_tr Θ)⁻¹` (Lemma 9.7), contact
+equilibrium gives `β_E = (k_tr Θ)⁻¹`, so `ϑ_E = β_E⁻¹ = k_tr Θ`. -/
+theorem kms_temperature (β k Θ : ℝ) (h : β = (k * Θ)⁻¹) : β⁻¹ = k * Θ := by
+  rw [h, inv_inv]
+
+/-- Thm 9.8, no rescaling: a temperature coordinate `λΘ` carries the source–record pairing `λ⁻¹`, which
+is `1` (Lemma 7.4) only for `λ = 1`. -/
+theorem temperature_unit (lam : ℝ) (h : lam⁻¹ = 1) : lam = 1 := by
+  rwa [inv_eq_one] at h
 
 end QEG.PaperIII
