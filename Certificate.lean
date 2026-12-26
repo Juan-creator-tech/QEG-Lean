@@ -4679,3 +4679,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.legendre_dual
 #print axioms QEG.PaperIII.constitutive_polarity
 #print axioms QEG.PaperIII.schur_compression_pos
+#print axioms QEG.PaperIII.push_through
+#print axioms QEG.PaperIII.root_coupling
+#print axioms QEG.PaperIII.modulus_schur

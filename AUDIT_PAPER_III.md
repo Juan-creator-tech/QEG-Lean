@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 83, S 56, P 28, H 0, N 55, T 0 (222 statements). Main paper: F 66, S 56, P 27. Supplement: F 17, P 1, N 55, T 0.
+Total: F 84, S 56, P 27, H 0, N 55, T 0 (222 statements). Main paper: F 67, S 56, P 26. Supplement: F 17, P 1, N 55, T 0.
 
 
 ## Main paper
@@ -135,13 +135,13 @@ Total: F 83, S 56, P 28, H 0, N 55, T 0 (222 statements). Main paper: F 66, S 56
 | 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `permeability_chain` (`PaperIII/SectionEightChain`); `calibration` (`Unification/Chain/Calibration`, G&E rows 90, 209); `TorsionalPort.K_eq` (row 1172) | F | Maxwell side: the magnetic coefficient of the joint action, the stiffness of the G&E transverse phase block in the chart of its static ports (datum prepared by its bare source, the prescribed current, and read), `μ |k|²|ℓa|² = μ|∇×A_T|²` with `A_T = ℓa`, so `½μ|H|² = ½μ⁻¹|B|²` with `B = μH`; torsional side `T.κ` from row 1172; one static transverse datum, two determinations, read as one quantity (`factorWorld`) ⇒ `T.κ = μ`; phase data exist (`Nonempty`), not vacuous |  |
 | 5953 | Theorem 8.11: Derived electromagnetic master representation | `schur_scaling`, `completed_core_ratios`, `torsional_normalization` | P | Inherits rows 5741, 6574, 6956 |  |
 | 6008 | Theorem 8.12: Exact electromagnetic rank-two pullback and storage coordinate | `pullback_identities` (`PaperIII/CubeCochain`) | P | Algebra from the two masters; inherits row 5953 |  |
-| 6078 | Lemma 8.13: Polarity of the static Schur responses | `diagonal_resolvent_trace`, `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | Polarity of the static Schur responses rests on the Supplement's constitutive polarity (N) |  |
+| 6078 | Lemma 8.13: Polarity of the static Schur responses | `push_through`, `root_coupling`, `modulus_schur` (`PaperIII/SchurPolarity`); `diagonal_resolvent_trace`, `torsional_modulus_factor` (`PaperIII/DualResponse`); row S 4718 (constitutive polarity); Paper I row 2054 (`source_pairing`) | F | Modulus case: Schur complement `K_R − αVᵀ(I+αA)⁻¹V` (`modulus_schur`); direct case: push-through `Dᵀ(I+αDDᵀ)⁻¹D = DᵀD(I+αDᵀD)⁻¹` (`push_through`) and the root coupling `A^{1/2}(I+αA)⁻¹A^{1/2} = A(I+αA)⁻¹` (`root_coupling`); which block structure applies is where the source cotangent vector lies (canonical source pairing, Paper I row 2054); polarity from row S 4718 |  |
 | 6173 | Lemma 8.14: Directed labels of the source and returned contractions | `directed_labels`, `transverse_cayley_product` (`PaperIII/DualResponse`) | P | Mathematical part proved; the boundary plane and involution come from the Cayley boundary pair (row 3471, F) but the labels of the source and returned contractions are not linked |  |
 | 6272 | Lemma 8.16: Torsional coupling vector | `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | The coupling vector `V_μ = w₁₁₁ ⊗ (e_dir ⊗ P + e_ret ⊗ P²)` is not constructed; inherits row 6173 |  |
 | 6322 | Lemma 8.17: Trace-complete transverse coupling norm | `transverse_projector` (`PaperIII/CubeCochain`) | F | `P² = P`, `tr P = 2`, Gram norm `4`; mathematical content |  |
 | 6401 | Proposition 8.18: Exact cube spectra and source census | `cochain_complex`, `vertex_spectrum`, `face_spectrum`, `coexact_spectrum` (`PaperIII/CubeSpectra`) | F | Spectra of the oriented cube complex; mathematical content |  |
 | 6471 | Theorem 8.19: Single elimination of the returned phase invariant | `single_elimination` (`PaperIV/ThermalChannel`), `stationary_hessian_invariant` (`PaperIII/GravityExchange`) | P | Schur identity proved; the statement that the downstream responses use the same eliminated complement is not linked |  |
-| 6532 | Corollary 8.20: First-Haar Schur block of the cochain responses | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` | P | Normalized fast block `I + αA` uses row 4669 (F) and the cochain realization (Definition), and the polarity of row 6078 (P) |  |
+| 6532 | Corollary 8.20: First-Haar Schur block of the cochain responses | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` | P | Normalized fast block `I + αA` uses row 4669 (F), the cochain realization (Definition) and the polarity of row 6078 (F); missing: the completed first-Haar self-energy `αA` from the no-double-elimination theorem (Supp. S9.6, N) |  |
 | 6574 | Theorem 8.21: Exact cube--cochain core closure on the primitive cube | `core_closure`, `direct_electric_factor`, `direct_magnetic_factor`, `torsional_modulus_factor` (`PaperIII/CubeCochain`, `DualResponse`) | P | The rational functions are proved from the spectra (row 6401); the inputs `V_μ` (row 6272) and the block of row 6532 are P |  |
 | 6717 | Corollary 8.22: Second-order coefficients of the cube--cochain core | `core_expansions`, `impedance_square_expansion` (`PaperIII/CubeCochain`) | F | Taylor coefficients of the rational functions; mathematical content |  |
 | 6769 | Theorem 8.23: Unitary and subdivision universality | `resolvent_trace_orthogonal`, `iso_dot`, `intertwiner_invariance` (`PaperIII/DualResponse`) | F | Unitary invariance of the traces; mathematical content |  |
@@ -310,7 +310,7 @@ Total: F 83, S 56, P 28, H 0, N 55, T 0 (222 statements). Main paper: F 66, S 56
 
 * 26/12/2026 (review of 938827b): supplement first pass: S1.3 F (cited), S5.14, S5.15, S5.19, S5.20 F, S5.17, S5.22, S5.24 F conditional; S5.16, S5.21, S5.23, S5.25, S5.26, S5.27, S5.28, S5.4 P. Two faults of the history chain found (subcell leak with `δ` by hand; load defined with the formula of the survival): G&E rows 306 (survival part) and 359 reopened.
 * 27/12/2026: repair of the history chain: subcell leak derived from the subcell determination (`ramp`, `subcellDet_eq`), load from the profile of `P.retain` (`profile_eq`); S5.21, S5.23, S5.25, S5.26 to F; S5.16 uniqueness (`closure_unique`), S5.27 (`schur_homogeneous`) to F; `dyadic_law`. Approved by the reviewer.
-* 27/12/2026: S5.4 (`WalshTensor`), S11.1 and S11.3 (`Polarity`) to F, pending review.
+* 27/12/2026: S5.4 (`WalshTensor`), S11.1 and S11.3 (`Polarity`), 8.13 (`SchurPolarity`) to F, pending review.
 
 ## Declared exclusions used by the F rows
 

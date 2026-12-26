@@ -219,6 +219,7 @@ public import QEG.PaperIII.RelationBlocking
 public import QEG.PaperIII.ChannelTrace
 public import QEG.PaperIII.WalshTensor
 public import QEG.PaperIII.Polarity
+public import QEG.PaperIII.SchurPolarity
 public import QEG.PaperIII.CubeSpectra
 public import QEG.PaperIII.DegreeLedger
 public import QEG.PaperIII.DualResponse
