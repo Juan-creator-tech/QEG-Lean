@@ -3,6 +3,8 @@ module
 public import QEG.Unification.Chain.PhaseHistory
 public import QEG.PaperIII.CubeCochain
 public import QEG.PaperIII.GravityExchange
+public import QEG.PaperIII.TorsionalChain
+public import QEG.Unification.Chain.Calibration
 
 @[expose] public section
 
@@ -36,5 +38,23 @@ theorem torsional_maxwell (μ κT : ℝ) (hμ : 0 < μ)
   apply h 0 |>.2.2.2
   intro H
   rw [hone H, (torsional_dual_charts μ hμ H).1]
+
+/-- **The torsional stiffness is the permeability, on the chain** (Proposition 8.9). The torsional
+energy of the static transverse datum is `½ κ |H|²` with `κ` the carrier modulus of the torsional
+port (`TorsionalPort.K_eq`); its Maxwell magnetic energy is `½ μ⁻¹ |B|²` with `B = μ H` (definition of
+the torsional potential, `∇ × A_T = H = μ⁻¹ B`). The two are two determinations of the energy of one
+static datum, read as one quantity (`factorWorld`, the `oneScalar` pattern), and the postulate makes
+them equal. Declared exclusion: the reciprocal chart `B = μ⁻¹ H` (coefficient `μ⁻¹` for `A_T`) would
+make `μ` a compliance, contrary to the prescribed-flux reading of the Coulomb coefficient (G&E row
+290). Then `μ = κ`. -/
+theorem torsional_maxwell_chain {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (T : TorsionalPort) (μ : ℝ)
+    (hμ : 0 < μ)
+    (hread : ∀ H : Fin 3 → ℝ, (factorWorld 𝒲.B fun b : Bool =>
+      if b then 1 / 2 * T.κ * (H ⬝ᵥ H) else 1 / 2 * μ⁻¹ * ((μ • H) ⬝ᵥ (μ • H))).Part 𝒲) :
+    T.κ = μ := by
+  apply torsional_maxwell μ T.κ hμ
+  intro H
+  have := one_factor ((hread H).single h𝒲) true false
+  simpa using this
 
 end QEG.PaperIII
