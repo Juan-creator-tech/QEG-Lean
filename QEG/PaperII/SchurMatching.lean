@@ -18,7 +18,12 @@ with `K_QQ(0)` invertible (the block is gapped). Then, as in the proof:
   (the inverse of an analytic family invertible at `0` is analytic there);
 * `schur_matching`: hence it has a Taylor expansion `K⁽⁰⁾ + t K⁽²⁾ + O(t²)`, i.e. `O(k⁴)` after
   the zero- and two-derivative coefficients are matched;
-* `schur_no_pole`: it is continuous at `t = 0`, so no pole at `k² = 0` is added.
+* `schur_no_pole`: it is continuous at `t = 0`, so no pole at `k² = 0` is added;
+* `schur_tt_zero`, `schur_zero_of_blocks`: its zero-derivative TT part, a volume term whose
+  coefficient vanishes on the unmarked state (row 1502), is zero, so the TT zero stays on the cone.
+
+The blocks depend on `k` only through `k² = t` by the naturality of the carrier-derived
+projection (Result «projprov»); this is the structure of the statement.
 
 The vanishing `K⁽⁰⁾|_TT = 0` on the unmarked stationary state is row 1502 (Corollary 6.4) and the
 matching of `K⁽²⁾` into `ζ` is Theorem 6.3 (row 1455). The scale `Λ_*` only sets the radius of
@@ -86,6 +91,33 @@ theorem schur_no_pole {KPP : ℝ → P →L[ℝ] P} {KPQ : ℝ → Q →L[ℝ] P
     (hQP : AnalyticAt ℝ KQP 0) (hQQ : AnalyticAt ℝ KQQ 0) (hgap : IsUnit (KQQ 0)) :
     ContinuousAt (schur KPP KPQ KQP KQQ) 0 :=
   (schur_analytic hPP hPQ hQP hQQ hgap).continuousAt
+
+/-- **The TT zero stays on the cone** (Proposition S2.9, zero-derivative step), block form: if the
+zero-momentum blocks `K_PP(0)` and `K_QP(0)` vanish on `v`, so does `K_eff(0)`. -/
+theorem schur_zero_of_blocks (KPP : ℝ → P →L[ℝ] P) (KPQ : ℝ → Q →L[ℝ] P) (KQP : ℝ → P →L[ℝ] Q)
+    (KQQ : ℝ → Q →L[ℝ] Q) (v : P) (hPP : KPP 0 v = 0) (hQP : KQP 0 v = 0) :
+    schur KPP KPQ KQP KQQ 0 v = 0 := by
+  simp [schur, hPP, hQP]
+
+/-- **The TT zero stays on the cone**, volume form: the zero-derivative TT part of `K_eff` is a
+volume term `c • v` on the TT subspace `S` (a natural zero-derivative term), and its coefficient
+is the cosmological one, which vanishes on the unmarked stationary state (row 1502, Paper I
+`no_cosmological_term_flat`); then `K_eff(0)` annihilates `S`, and on `S` the Schur complement is
+`O(k²)`, so the existing TT zero at `k² = 0` is kept. -/
+theorem schur_tt_zero {KPP : ℝ → P →L[ℝ] P} {KPQ : ℝ → Q →L[ℝ] P} {KQP : ℝ → P →L[ℝ] Q}
+    {KQQ : ℝ → Q →L[ℝ] Q} (hPP : AnalyticAt ℝ KPP 0) (hPQ : AnalyticAt ℝ KPQ 0)
+    (hQP : AnalyticAt ℝ KQP 0) (hQQ : AnalyticAt ℝ KQQ 0) (hgap : IsUnit (KQQ 0))
+    (S : Submodule ℝ P) (c : ℝ) (hvol : ∀ v ∈ S, schur KPP KPQ KQP KQQ 0 v = c • v) (hc : c = 0) :
+    (∀ v ∈ S, schur KPP KPQ KQP KQQ 0 v = 0) ∧
+      (fun t => schur KPP KPQ KQP KQQ t - schur KPP KPQ KQP KQQ 0) =O[𝓝 0] fun t => ‖t‖ := by
+  refine ⟨fun v hv => by rw [hvol v hv, hc, zero_smul], ?_⟩
+  obtain ⟨p, hp⟩ := schur_analytic hPP hPQ hQP hQQ hgap
+  have h := hp.isBigO_sub_partialSum_pow 1
+  simp only [pow_one] at h
+  refine h.congr_left (fun t => ?_)
+  simp only [zero_add, FormalMultilinearSeries.partialSum, Finset.sum_range_succ,
+    Finset.sum_range_zero]
+  rw [hp.coeff_zero]
 
 /-- non-vacuity: `P = Q = ℝ`, `K_PP = t`, `K_PQ = K_QP = 1`, `K_QQ = 1 + t` (gap at `t = 0`). -/
 theorem schur_nonvacuous :

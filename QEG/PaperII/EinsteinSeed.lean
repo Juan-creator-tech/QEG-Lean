@@ -113,7 +113,8 @@ set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 20000 in
 /-- **Linear ADM constraints** (Proposition 6.1): the lapse (`h₀₀`) and shift (`h₀ᵢ`) equations of
 the Einstein–Fierz–Pauli action (ray `(−1, 2, −2, 1)`, row 1455) contain no `ω²`, i.e. no second
-time derivative: the polar form is at most linear in `ω` for every symmetric perturbation. -/
+time derivative. The polar form is the symbol of a two-derivative operator, hence a polynomial
+`a + bω + cω²` in `ω` by construction; `B(ω) + B(−ω) = 2B(0)` for all `ω` is exactly `c = 0`. -/
 theorem lapse_shift_constraints (i : Fin 4) (ω k₁ k₂ k₃ a b c d e f g h p q : ℝ) :
     efpPolar ω k₁ k₂ k₃ (symH a b c d e f g h p q) (slot0 i) +
       efpPolar (-ω) k₁ k₂ k₃ (symH a b c d e f g h p q) (slot0 i) =

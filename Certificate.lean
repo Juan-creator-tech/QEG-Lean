@@ -4621,3 +4621,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.SchurMatching.schur_nonvacuous
 #print axioms QEG.PaperII.lapse_shift_constraints
 #print axioms QEG.PaperII.spatial_equation_dynamical
+#print axioms QEG.PaperII.SchurMatching.schur_tt_zero
+#print axioms QEG.PaperII.SchurMatching.schur_zero_of_blocks
