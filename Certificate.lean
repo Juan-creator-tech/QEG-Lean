@@ -4659,3 +4659,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.torsional_maxwell
 #print axioms QEG.PaperIII.torsional_maxwell_chain
 #print axioms QEG.PaperIII.permeability_chain
+#print axioms QEG.PaperIII.Cube.cubic_classification
+#print axioms QEG.PaperIII.Cube.primitive_locality
+#print axioms QEG.PaperIII.relation_blocking
+#print axioms QEG.PaperIII.endpoint_characters
