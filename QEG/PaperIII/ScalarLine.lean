@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import QEG.PaperIII.SecondDepth
 
 /-!
 # Paper III, Supplement Proposition S6.1 and Corollary S5.8
@@ -36,7 +36,41 @@ theorem invariant_line {G X : Type*} [Group G] [MulAction G X] [MulAction.IsPret
   · rintro ⟨c, rfl⟩ g x
     rfl
 
-theorem scalar_line_count : (1 : ℕ) * 1 = 1 := rfl
+open QEG.PaperIII.Cube in
+private theorem orth_mem (R : Matrix (Fin 3) (Fin 3) ℝ) (h : R * Rᵀ = 1) :
+    R ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+  rw [Matrix.mem_orthogonalGroup_iff]; exact h
+
+open QEG.PaperIII.Cube in
+/-- S6.1 (iii): an unmarked scalar source on the refined carrier, a `G_ref`-invariant field
+`v : X → Sym²(ℝ³)` whose values are `O(3)`-invariant, is `c · (1_X ⊗ I₃)`: the invariant scalar
+lines of `ℝ^X ⊗ Sym²(ℝ³)` form exactly one dimension. -/
+theorem scalar_source_line {G X : Type*} [Group G] [MulAction G X] [MulAction.IsPretransitive G X]
+    (x₀ : X) (v : X → Matrix (Fin 3) (Fin 3) ℝ) (hv : ∀ (g : G) x, v (g • x) = v x)
+    (hO : ∀ x, ∀ R ∈ Matrix.orthogonalGroup (Fin 3) ℝ, R * v x * Rᵀ = v x) :
+    ∃ c : ℝ, ∀ x, v x = c • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+  have hRx : Rx * Rxᵀ = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Rx, Matrix.mul_apply, Fin.sum_univ_three]
+  have hRz : Rz * Rzᵀ = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Rz, Matrix.mul_apply, Fin.sum_univ_three]
+  have comm : ∀ R : Matrix (Fin 3) (Fin 3) ℝ, R * Rᵀ = 1 → R * v x₀ * Rᵀ = v x₀ →
+      v x₀ * R = R * v x₀ := by
+    intro R hR h
+    have hR' : Rᵀ * R = 1 := mul_eq_one_comm.1 hR
+    calc v x₀ * R = R * v x₀ * Rᵀ * R := by rw [h]
+      _ = R * v x₀ := by rw [Matrix.mul_assoc, hR', Matrix.mul_one]
+  have hM := cube_commutant (v x₀) (comm Rx hRx (hO x₀ Rx (orth_mem Rx hRx)))
+    (comm Rz hRz (hO x₀ Rz (orth_mem Rz hRz)))
+  refine ⟨v x₀ 0 0, fun x => ?_⟩
+  have hx : v x = v x₀ := by
+    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G x₀ x
+    rw [← hg, hv]
+  rw [hx]; exact hM
+
+/-- S5.8: the mixed trace--shear vertex `¼u_τS τ_c²|S_c|²` at `τ_c = τ₀/√n` is `(u_τS/(4n)) τ₀²|S_c|²`,
+with no binomial factor. -/
+theorem mixed_shear_vertex (u τ0 n : ℝ) (hn : 0 < n) : u / 4 * (τ0 / Real.sqrt n) ^ 2 = u / (4 * n) * τ0 ^ 2 := by
+  rw [div_pow, Real.sq_sqrt hn.le]; field_simp
 
 noncomputable def bubbleJ {ι : Type*} [Fintype ι] (n : ℝ) (ω : ι → ℝ) (ε : ℝ) : ℝ :=
   1 / (4 * n ^ 2) * ∑ σ, 1 / (ω σ ^ 2 * (2 * ω σ - ε))

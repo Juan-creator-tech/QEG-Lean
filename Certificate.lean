@@ -4741,3 +4741,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.shell_resolvent
 #print axioms QEG.PaperIII.masters_pullback
 #print axioms QEG.PaperIII.return_ratio_zero
+#print axioms QEG.PaperIII.scalar_source_line
+#print axioms QEG.PaperIII.mixed_shear_vertex
+#print axioms QEG.PaperIII.AE_exact

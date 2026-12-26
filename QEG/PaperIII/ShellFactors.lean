@@ -22,6 +22,12 @@ namespace QEG.PaperIII
 
 open Matrix QEG.PaperIII.Cube
 
+/-- The edge operator `A_E` annihilates the exact subspace `Ran d₀` (`cochain_complex`), so the trace over
+the twelve edges of any `A_E f(A_E)` equals the coexact trace. -/
+theorem AE_exact : AE * toR d0 = 0 := by
+  rw [AE, Matrix.smul_mul, Matrix.mul_assoc, ← toR_mul, cochain_complex]
+  simp [toR]
+
 theorem AE_sandwich : AE = sandwich (1 / 4) (1 / 24) := by
   rw [AE_shells, Pdip_sandwich, Pq, sandwich_smul, sandwich_smul, sandwich_add]; norm_num
 
