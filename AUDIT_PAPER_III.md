@@ -190,7 +190,7 @@ Total: F 114, S 56, P 9, H 0, N 43, T 0 (222 statements). Main paper: F 85, S 56
 | 9954 | Lemma 10.33: Exact stationary-graph Hessian | `stationary_hessian_invariant`, `schur_phase_elimination` (`PaperIII/ExchangeGram`, `PaperIII/ReturnBlock`) | S |  |  |
 | 9985 | Lemma 10.34: Record contribution of the returned datum to the comparison | `quarter_turn_variation`, `record_gram` (`PaperIII/GravityExchange`) | S |  |  |
 | 10159 | Corollary 10.35: Comparison contacts are Hessian contacts | `comparison_contact` (`PaperIII/GravityExchange`) | S |  |  |
-| 10180 | Lemma 10.36: Unit mixed vertex in the strain chart | `mixed_shear_vertex`, `clock_expansion` (`PaperIII/MetricContact`, `PaperIII/ReturnClock`) | S |  |  |
+| 10180 | Lemma 10.36: Unit mixed vertex in the strain chart | `mixed_vertex`, `clock_expansion` (`PaperIII/MetricContact`, `PaperIII/ReturnClock`) | S |  |  |
 | 10210 | Theorem 10.37: Second metric contact: normalized scalar/TT dressing quotient | `contact_quotient`, `tt_projector`, `clock_expansion`, `isotropic_exchange`, `stationary_hessian_invariant`, `schur_phase_elimination` (`PaperIII/ConstitutiveClosure`, `PaperIII/MetricContact`, `PaperIII/ReturnClock`, `PaperIII/ExchangeGram`, `PaperIII/ReturnBlock`) | S |  |  |
 | 10340 | Proposition 10.38: Global tensor action character and rigidity of the TT comparison | `squeeze_rigidity` (`PaperIII/GravityExchange`) | S |  |  |
 | 10397 | Lemma 10.39: Primitive metric coefficient | `primitive_metric_coefficient` (`PaperIII/GravityExchange`) | S |  |  |
