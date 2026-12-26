@@ -77,6 +77,80 @@ theorem meanP_near (f : C(unitInterval, ℝ)) {η : ℝ} (h : ∀ s t, |f s - f 
   have := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1) (f := fun t => f (Set.projIcc 0 1 zero_le_one t) - f 0) (C := η) fun t _ => h _ _
   simpa using this
 
+/-! ### the determination of a subcell -/
+
+/-- the profile `1` on `[0, δ]`, `0` beyond `δ + 1/(n+1)` and linear between: continuous profiles that decrease
+to the indicator of the subcell `[0, δ]` -/
+noncomputable def ramp (δ : ℝ) (n : ℕ) : C(unitInterval, ℝ) :=
+  ⟨fun t => max 0 (min 1 (1 + ((n : ℝ) + 1) * (δ - (t : ℝ)))), by fun_prop⟩
+
+/-- the ramp on the real line -/
+noncomputable def rampR (δ : ℝ) (n : ℕ) (t : ℝ) : ℝ := max 0 (min 1 (1 + ((n : ℝ) + 1) * (δ - t)))
+
+theorem meanP_ramp {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) (n : ℕ) :
+    δ ≤ meanP (ramp δ n) ∧ meanP (ramp δ n) ≤ δ + 1 / ((n : ℝ) + 1) := by
+  have hc : Continuous (rampR δ n) := by unfold rampR; fun_prop
+  have he : meanP (ramp δ n) = ∫ t in (0 : ℝ)..1, rampR δ n t := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [Set.uIcc_of_le zero_le_one] at ht
+    show max 0 (min 1 (1 + ((n : ℝ) + 1) * (δ - ((Set.projIcc 0 1 zero_le_one t : unitInterval) : ℝ)))) = _
+    rw [Set.projIcc_of_mem zero_le_one ht]; rfl
+  have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  have hnn : ∀ t, 0 ≤ rampR δ n t := fun t => le_max_left _ _
+  have hle1 : ∀ t, rampR δ n t ≤ 1 := fun t => max_le zero_le_one (min_le_left _ _)
+  have hI : ∀ a b, IntervalIntegrable (rampR δ n) MeasureTheory.volume a b := fun a b => hc.intervalIntegrable a b
+  rw [he]
+  constructor
+  · rw [← intervalIntegral.integral_add_adjacent_intervals (hI 0 δ) (hI δ 1)]
+    have e1 : ∫ t in (0 : ℝ)..δ, rampR δ n t = δ := by
+      rw [intervalIntegral.integral_congr (g := fun _ => (1 : ℝ)) fun t ht => ?_]
+      · simp
+      · rw [Set.uIcc_of_le h0] at ht
+        have : 1 ≤ 1 + ((n : ℝ) + 1) * (δ - t) := by nlinarith [ht.2]
+        simp [rampR, min_eq_left this]
+    have e2 : 0 ≤ ∫ t in δ..1, rampR δ n t := intervalIntegral.integral_nonneg h1 fun t _ => hnn t
+    linarith
+  · set c := min 1 (δ + 1 / ((n : ℝ) + 1)) with hcdef
+    have hc0 : 0 ≤ c := le_min zero_le_one (by positivity)
+    have hc1 : c ≤ 1 := min_le_left _ _
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hI 0 c) (hI c 1)]
+    have e1 : ∫ t in (0 : ℝ)..c, rampR δ n t ≤ c := by
+      have := intervalIntegral.integral_mono_on hc0 (hI 0 c) (intervalIntegrable_const (c := (1 : ℝ)))
+        fun t _ => hle1 t
+      simpa using this
+    have e2 : ∫ t in c..1, rampR δ n t ≤ 0 := by
+      rcases eq_or_lt_of_le hc1 with h | h
+      · rw [h]; simp
+      · have hcv : c = δ + 1 / ((n : ℝ) + 1) := by
+          rw [hcdef] at h ⊢; exact min_eq_right (by
+            by_contra hh; push_neg at hh; rw [min_eq_left hh.le] at h; exact lt_irrefl _ h)
+        have := intervalIntegral.integral_mono_on hc1 (hI c 1) (intervalIntegrable_const (c := (0 : ℝ)))
+          fun t ht => by
+            have hge : δ + 1 / ((n : ℝ) + 1) ≤ t := hcv ▸ ht.1
+            have : 1 + ((n : ℝ) + 1) * (δ - t) ≤ 0 := by
+              have h3 : ((n : ℝ) + 1) * (1 / ((n : ℝ) + 1)) = 1 := by field_simp
+              nlinarith
+            simp [rampR, max_eq_left (min_le_of_right_le this)]
+        simpa using this
+    have : c ≤ δ + 1 / ((n : ℝ) + 1) := min_le_right _ _
+    linarith
+
+theorem tendsto_meanP_ramp {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :
+    Filter.Tendsto (fun n : ℕ => meanP (ramp δ n)) Filter.atTop (nhds δ) := by
+  have hu : Filter.Tendsto (fun n : ℕ => δ + 1 / ((n : ℝ) + 1)) Filter.atTop (nhds δ) := by
+    simpa using (tendsto_const_nhds (x := δ)).add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu
+    (fun n => (meanP_ramp h0 h1 n).1) fun n => (meanP_ramp h0 h1 n).2
+
+/-- **The determination of a subcell** `[0, δ]`: the limit of the determinations of the continuous profiles that
+decrease to its indicator. -/
+noncomputable def subcellDet (Pm : C(unitInterval, ℝ) →L[ℝ] ℝ) (δ : ℝ) : ℝ :=
+  Filter.limUnder Filter.atTop fun n : ℕ => Pm (ramp δ n)
+
+theorem subcellDet_of_meanP {Pm : C(unitInterval, ℝ) →L[ℝ] ℝ} (hPm : ∀ f, Pm f = meanP f) {δ : ℝ} (h0 : 0 ≤ δ)
+    (h1 : δ ≤ 1) : subcellDet Pm δ = δ := by
+  unfold subcellDet; simp_rw [hPm]; exact (tendsto_meanP_ramp h0 h1).limUnder_eq
+
 /-- **The history determination is the Lebesgue integral**, from the postulate. -/
 theorem history_unique {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) (f : C(unitInterval, ℝ)) : H.P f = meanP f := by
   have hs : ∀ b, H.share b = 1 / 2 := by
@@ -129,6 +203,23 @@ theorem history_unique {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : Histor
     have := h0 (η / (‖H.P‖ + 1)) (by positivity)
     rwa [mul_div_cancel₀ _ hC.ne', ← zero_add η] at this
   exact sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm this (abs_nonneg _)))
+
+/-- **The subdivision law** (Paper III, Supplementary Proposition «Subdivision law from homogeneous gluing»): the two
+congruent halves carry the share `1/2` each, from the postulate, so `𝔓[f] = ½𝔓[f(t/2)] + ½𝔓[f((1+t)/2)]`. -/
+theorem dyadic_law {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) (f : C(unitInterval, ℝ)) :
+    H.P f = 1 / 2 * H.P (f.comp (halfMap false)) + 1 / 2 * H.P (f.comp (halfMap true)) := by
+  have hs : ∀ b, H.share b = 1 / 2 := by
+    have h1 := one_factor (H.shares.single h𝒲) false true
+    have h2 := H.glue 1
+    have h3 : ∀ b, (1 : C(unitInterval, ℝ)).comp (halfMap b) = 1 := fun b => rfl
+    rw [h3, h3, H.one, h1] at h2
+    intro b; cases b <;> linarith
+  rw [H.glue f, hs, hs]
+
+/-- **The determination of a subcell of the world is its depth**, from the postulate (`history_unique`). -/
+theorem subcellDet_eq {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (H : HistoryReading 𝒲) {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :
+    subcellDet H.P δ = δ :=
+  subcellDet_of_meanP (history_unique h𝒲 H) h0 h1
 
 /-! ### the survival of the retained amplitude -/
 

@@ -4325,7 +4325,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.PhaseCarrier.z_product
 #print axioms QEG.Unification.Chain.retain_eq
 #print axioms QEG.Unification.Chain.PhaseCarrier.survival_retained
-#print axioms QEG.Unification.Chain.subcellLeak_eq
+#print axioms QEG.Unification.Chain.subcellLeak_of_meanP
 #print axioms QEG.Unification.Chain.subcellLeak_subcell
 #print axioms QEG.Unification.Chain.phase_half_angle
 #print axioms QEG.Unification.Chain.odd_transport
@@ -4666,3 +4666,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.network_blocking
 #print axioms QEG.PaperIII.Cube.incidence_orbit_form
 #print axioms QEG.PaperIII.closed_channel_trace
+#print axioms QEG.Unification.Chain.subcellDet_eq
+#print axioms QEG.Unification.Chain.dyadic_law
+#print axioms QEG.Unification.Chain.transfer_density
+#print axioms QEG.Unification.Chain.rate_unique
+#print axioms QEG.Unification.Chain.PhaseCarrier.profile_eq
+#print axioms QEG.Unification.Chain.PhaseCarrier.load_eq
+#print axioms QEG.PaperIII.closure_unique
+#print axioms QEG.PaperIII.schur_homogeneous

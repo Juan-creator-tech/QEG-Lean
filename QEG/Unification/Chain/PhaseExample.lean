@@ -123,7 +123,7 @@ theorem read_single {B : Type} (hB : ∃ b : B, ∀ a, a = b) (k : PhaseKey) : (
         rw [smul_mulVec, one_mulVec, dotProduct_smul, v.2, smul_eq_mul, mul_one]
     exact factor_single hB fun v w => by rw [h, h]
   | scalar g => exact factor_single hB fun v w => by cases v <;> cases w <;> rfl
-  | leak z => exact leak_single hB z (by show meanP 1 = 1; simp [meanP])
+  | leak z => exact leak_single hB z (fun f => rfl)
   | endpoint =>
     refine factor_single hB fun v w => ?_
     change quarterEx.responseAt v.1 = quarterEx.responseAt w.1
