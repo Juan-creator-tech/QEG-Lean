@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import QEG.PaperIII.Polarity
 
 /-!
 # Paper III, Lemma 8.13: polarity of the static Schur responses
@@ -64,5 +64,78 @@ theorem schur_pullback {a q x : Type*} [Fintype a] [Fintype q] [Fintype x] [Deci
     (Kaa : Matrix a a ℝ) (Kqa : Matrix q a ℝ) (Kqq : Matrix q q ℝ) (J : Matrix a x ℝ) :
     Jᵀ * (Kaa - Kqaᵀ * Kqq⁻¹ * Kqa) * J = Jᵀ * Kaa * J - (Kqa * J)ᵀ * Kqq⁻¹ * (Kqa * J) := by
   simp only [Matrix.mul_sub, Matrix.sub_mul, transpose_mul, Matrix.mul_assoc]
+
+/-- **The direct response** (Lemma 8.13, Equation `F_dir`): with the Hessian `½x² + ½⟨y,(I+αA)y⟩` (no retained–fast
+cross term) and the source `J` on `x` and `J √α s` on the fast block, the dual energy is `½J²(1 + α⟨s,(I+αA)⁻¹s⟩)`;
+the fast block is a parallel channel. -/
+theorem direct_response {n : Type*} [Fintype n] [DecidableEq n] {α : ℝ} (hα : 0 ≤ α) (A : Matrix n n ℝ)
+    (hA : A.PosSemidef) (s : n → ℝ) (J : ℝ) :
+    IsGreatest (Set.range fun p : ℝ × (n → ℝ) =>
+        J * p.1 + (J * Real.sqrt α) • s ⬝ᵥ p.2 - 1 / 2 * (p.1 * p.1 + p.2 ⬝ᵥ ((1 + α • A) *ᵥ p.2)))
+      (1 / 2 * J ^ 2 * (1 + α * (s ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ s)))) := by
+  have hM : (1 + α • A).PosDef := PosDef.one.add_posSemidef (hA.smul hα)
+  obtain ⟨⟨y0, hy0⟩, hub⟩ := legendre_dual (1 + α • A) hM ((J * Real.sqrt α) • s)
+  have hval : 1 / 2 * ((J * Real.sqrt α) • s ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ (J * Real.sqrt α) • s)) =
+      1 / 2 * J ^ 2 * (α * (s ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ s))) := by
+    rw [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+    linear_combination (1 / 2 * J ^ 2 * (s ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ s))) * Real.mul_self_sqrt hα
+  refine ⟨⟨(J, y0), ?_⟩, ?_⟩
+  · simp only at hy0 ⊢
+    rw [show 1 / 2 * J ^ 2 * (1 + α * (s ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ s))) =
+        1 / 2 * J ^ 2 + 1 / 2 * J ^ 2 * (α * (s ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ s))) by ring, ← hval, ← hy0]
+    ring
+  · rintro _ ⟨⟨x, y⟩, rfl⟩
+    have h1 := hub ⟨y, rfl⟩
+    simp only at h1 ⊢
+    rw [hval] at h1
+    nlinarith [sq_nonneg (x - J)]
+
+/-- **The modulus response** (Lemma 8.13, Equation `F_mod`): with the Hessian
+`½(x² + 2√α x ⟨v,y⟩ + ⟨y,(I+αA)y⟩)` (retained–fast cross term) and the source `J` on the retained coordinate only,
+the dual energy is `½J²/(1 − α⟨v,(I+αA)⁻¹v⟩)`, the inverse of the softened retained kernel; `c > 0` is the positivity
+of the block operator. -/
+theorem modulus_response {n : Type*} [Fintype n] [DecidableEq n] {α : ℝ} (hα : 0 ≤ α) (A : Matrix n n ℝ)
+    (hA : A.PosSemidef) (v : n → ℝ) (J : ℝ) (hc : 0 < 1 - α * (v ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ v))) :
+    IsGreatest (Set.range fun p : ℝ × (n → ℝ) =>
+        J * p.1 - 1 / 2 * (p.1 * p.1 + 2 * Real.sqrt α * p.1 * (v ⬝ᵥ p.2) + p.2 ⬝ᵥ ((1 + α • A) *ᵥ p.2)))
+      (1 / 2 * J ^ 2 / (1 - α * (v ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ v)))) := by
+  have hM : (1 + α • A).PosDef := PosDef.one.add_posSemidef (hA.smul hα)
+  set w := v ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ v)
+  set c := 1 - α * w
+  have hsq := Real.mul_self_sqrt hα
+  have inner : ∀ x : ℝ, IsGreatest (Set.range fun y : n → ℝ =>
+      (-(Real.sqrt α * x)) • v ⬝ᵥ y - 1 / 2 * (y ⬝ᵥ ((1 + α • A) *ᵥ y))) (1 / 2 * (α * x ^ 2 * w)) := fun x => by
+    have h := legendre_dual (1 + α • A) hM ((-(Real.sqrt α * x)) • v)
+    have e : 1 / 2 * ((-(Real.sqrt α * x)) • v ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ (-(Real.sqrt α * x)) • v)) =
+        1 / 2 * (α * x ^ 2 * w) := by
+      rw [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+      simp only [w]; linear_combination (1 / 2 * x ^ 2 * (v ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ v))) * hsq
+    rwa [e] at h
+  have form : ∀ x y, J * x - 1 / 2 * (x * x + 2 * Real.sqrt α * x * (v ⬝ᵥ y) + y ⬝ᵥ ((1 + α • A) *ᵥ y)) =
+      J * x - 1 / 2 * (x * x) + ((-(Real.sqrt α * x)) • v ⬝ᵥ y - 1 / 2 * (y ⬝ᵥ ((1 + α • A) *ᵥ y))) := by
+    intro x y; rw [smul_dotProduct, smul_eq_mul]; ring
+  refine ⟨?_, ?_⟩
+  · obtain ⟨⟨y0, hy0⟩, -⟩ := inner (J / c)
+    refine ⟨(J / c, y0), ?_⟩
+    simp only at hy0 ⊢
+    rw [form, hy0]
+    field_simp
+    ring
+  · rintro _ ⟨⟨x, y⟩, rfl⟩
+    have h1 := (inner x).2 ⟨y, rfl⟩
+    simp only at h1 ⊢
+    rw [form]
+    have key : J * x - 1 / 2 * (x * x) + 1 / 2 * (α * x ^ 2 * w) ≤ 1 / 2 * J ^ 2 / c := by
+      rw [le_div_iff₀ hc]
+      nlinarith [sq_nonneg (c * x - J)]
+    linarith
+
+/-- **`F_dir = 1 + α τ[A(I+αA)⁻¹]`**: with the direct coupling `s = A^{1/2} τ` (`root_coupling`), the fast term of
+`direct_response` is `τ[A(I+αA)⁻¹]`. -/
+theorem direct_root_term {n : Type*} [Fintype n] [DecidableEq n] {α : ℝ} (hα : 0 ≤ α) (A S : Matrix n n ℝ)
+    (hA : A.PosSemidef) (hS : Sᵀ = S) (hSS : Sᵀ * S = A) (hcomm : S * A = A * S) (τ : n → ℝ) :
+    (S *ᵥ τ) ⬝ᵥ ((1 + α • A)⁻¹ *ᵥ (S *ᵥ τ)) = τ ⬝ᵥ ((A * (1 + α • A)⁻¹) *ᵥ τ) := by
+  rw [← root_coupling hα A S hA hS hSS hcomm, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec τ Sᵀ,
+    vecMul_transpose]
 
 end QEG.PaperIII

@@ -18,7 +18,10 @@ open Matrix Finset QEG.PaperI QEG.Gravity.Alpha QEG.Unification.Chain
 
 namespace QEG.PaperIII
 
-/-- the incidence operator of the cell tensored with a carrier stiffness `𝖠` -/
+/-- the incidence operator of the cell tensored with a carrier stiffness `𝖠`: the edge term of the relational carrier
+Hamiltonian (S5.4); the edge weight `κ₀𝖠` here plays the role of the text's `𝖠` with its normalization, so the
+eigenvalue `2κ|σ|` on `𝖠v` is the text's `½|σ|` in its units. The global bound `K_f ⪰ λ_min I₇₀` combines the
+character bounds by Walsh orthogonality (`walsh_parseval`). -/
 noncomputable def tensorOp {𝒲 : World} (I : Incidence 𝒲) {m : Type*} [Fintype m] (A : Matrix m m ℝ)
     (X : (Fin 3 → Bool) → m → ℝ) (c : Fin 3 → Bool) : m → ℝ :=
   ∑ i, I.κ i • (A *ᵥ (X c - X (flipAt c i)))

@@ -4683,3 +4683,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.root_coupling
 #print axioms QEG.PaperIII.modulus_schur
 #print axioms QEG.PaperIII.schur_pullback
+#print axioms QEG.PaperIII.direct_response
+#print axioms QEG.PaperIII.modulus_response
+#print axioms QEG.PaperIII.direct_root_term

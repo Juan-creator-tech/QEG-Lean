@@ -48,7 +48,8 @@ theorem constitutive_polarity {n : Type*} [Fintype n] [DecidableEq n] (K : Matri
     (hg : 0 < g) (u J : n → ℝ) :
     1 / 2 * (u ⬝ᵥ ((g • K) *ᵥ u)) = g * (1 / 2 * (u ⬝ᵥ (K *ᵥ u))) ∧
       1 / 2 * (J ⬝ᵥ ((g • K)⁻¹ *ᵥ J)) = g⁻¹ * (1 / 2 * (J ⬝ᵥ (K⁻¹ *ᵥ J))) ∧
-      Real.sqrt g * Real.sqrt g⁻¹ = 1 := by
+      (∀ E Es : ℝ, 0 ≤ E → 0 ≤ Es → Real.sqrt (g * E) = Real.sqrt g * Real.sqrt E ∧
+        Real.sqrt (g⁻¹ * Es) = (Real.sqrt g)⁻¹ * Real.sqrt Es) := by
   have hdet : IsUnit K.det := (Matrix.isUnit_iff_isUnit_det K).1 hK.isUnit
   have hinv : (g • K)⁻¹ = g⁻¹ • K⁻¹ := by
     refine Matrix.inv_eq_left_inv ?_
@@ -56,15 +57,16 @@ theorem constitutive_polarity {n : Type*} [Fintype n] [DecidableEq n] (K : Matri
   refine ⟨?_, ?_, ?_⟩
   · rw [smul_mulVec, dotProduct_smul, smul_eq_mul]; ring
   · rw [hinv, smul_mulVec, dotProduct_smul, smul_eq_mul]; ring
-  · rw [← Real.sqrt_mul hg.le, mul_inv_cancel₀ hg.ne', Real.sqrt_one]
+  · intro E Es _ _
+    exact ⟨Real.sqrt_mul hg.le E, by rw [Real.sqrt_mul (inv_nonneg.2 hg.le), Real.sqrt_inv]⟩
 
 /-- **The compressed scalar is positive** (S11.1): for a positive closure `C` and a unit vector `v`, `⟨v, C v⟩ > 0`;
 that the compression to an absolutely irreducible block is the scalar `⟨v, C v⟩` is Schur's lemma over `ℝ` (cited;
 for the shear block, `QEG.Std.commutant_sym_traceless`). -/
 theorem schur_compression_pos {n : Type*} [Fintype n] [DecidableEq n] (C : Matrix n n ℝ) (hC : C.PosDef)
-    (v : n → ℝ) (hv : v ≠ 0) (D : ℝ) (hD : C *ᵥ v = D • v) (h1 : v ⬝ᵥ v = 1) : 0 < D := by
+    (v : n → ℝ) (hv : v ≠ 0) (D : ℝ) (hD : v ⬝ᵥ (C *ᵥ v) = D) : 0 < D := by
   have := hC.dotProduct_mulVec_pos hv
-  simp only [star_trivial, hD, dotProduct_smul, smul_eq_mul, h1, mul_one] at this
-  exact this
+  simp only [star_trivial] at this
+  rwa [hD] at this
 
 end QEG.PaperIII
