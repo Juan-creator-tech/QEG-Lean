@@ -4693,3 +4693,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.Cube.edge_haar
 #print axioms QEG.PaperIII.Cube.vertex_haar
 #print axioms QEG.PaperIII.Cube.reflection_compatible
+#print axioms QEG.PaperIII.adjoint_composite
+#print axioms QEG.PaperIII.TorsionalCoupling.coupling_vector_norm
+#print axioms QEG.PaperIII.TorsionalCoupling.torsional_factor
+#print axioms QEG.PaperIII.torsional_coupling_nonvacuous
