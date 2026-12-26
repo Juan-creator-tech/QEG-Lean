@@ -4698,3 +4698,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.TorsionalCoupling.torsional_factor
 #print axioms QEG.PaperIII.torsional_coupling_nonvacuous
 #print axioms QEG.PaperIII.Cube.upper_character
+#print axioms QEG.PaperIII.edge_polarization
+#print axioms QEG.PaperIII.unit_rate
+#print axioms QEG.PaperIII.zero_character_massless
+#print axioms QEG.PaperIII.gapped_complement
+#print axioms QEG.PaperIII.quartic_hessian_zero
+#print axioms QEG.PaperIII.rotor_second_variation
+#print axioms QEG.PaperIII.rotor_hessian_bound

@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 90, S 56, P 22, H 0, N 54, T 0 (222 statements). Main paper: F 72, S 56, P 21. Supplement: F 18, P 1, N 54, T 0.
+Total: F 96, S 56, P 22, H 0, N 48, T 0 (222 statements). Main paper: F 72, S 56, P 21. Supplement: F 24, P 1, N 48, T 0.
 
 
 ## Main paper
@@ -220,9 +220,9 @@ Total: F 90, S 56, P 22, H 0, N 54, T 0 (222 statements). Main paper: F 72, S 56
 | S 784 | Proposition S3.3: Vacuum action-cell relations | — | N |  |  |
 | S 867 | Lemma S3.4: Boost temperature of the vacuum wedge | — | N |  |  |
 | S 913 | Lemma S4.1: Invariant Hermitian forms on the boundary pair | — | N |  |  |
-| S 1123 | Lemma S5.3: Primitive provenance of the unit edge weight | — | N |  |  |
+| S 1123 | Lemma S5.3: Primitive provenance of the unit edge weight | `edge_polarization`, `unit_rate` (`PaperIII/EdgeWeight`); Paper I rows 1212, 3414 (quadratic comparison, self-calibration) | F | Polarization: a symmetric edge weight agreeing with the primitive comparison on every relative increment is `I` (`edge_polarization`); scale `λI`: the relative-mode rate `√λ` read against the unit carrier rate as one quantity (`unit_rate`, Paper I Cor. 3.6) gives `λ = 1`; tensor form `K ⊗ I₁₀` (`tensorOp`) |  |
 | S 1203 | Theorem S5.4: Walsh diagonalization and quadratic character gap | `walsh_tensor`, `tensor_gap`, `tensorOp` (`PaperIII/WalshTensor`); `atlas_spectrum`, `freq_eq`, `freq_pos` (`PhaseFast`) | F | The incidence operator of the world's cell tensored with the carrier stiffness `𝖠` has `w_σ ⊗ v` as eigenvectors with eigenvalue `2κ|σ|` on `𝖠v` (`walsh_tensor`, from `atlas_spectrum`); on nonzero characters `|σ|𝖠 ⪰ λ_min(𝖠)` (`tensor_gap`); normalized chart `𝖠 = I`: frequencies `√|σ|`, gap `1` (`freq_eq`, `freq_pos`); multiplicities row 4862; global `K_f ⪰ λ_min I₇₀` by Walsh orthogonality (`walsh_parseval`); `𝖠 = I` in the rows below rests on S5.3 (row S 1123); pending: move `wt`, `walsh` from `QEG.Gravity.AlphaStructure` to a neutral module |  |
-| S 1296 | Corollary S5.5: Gap without homogeneous shear mass | — | N |  |  |
+| S 1296 | Corollary S5.5: Gap without homogeneous shear mass | `zero_character_massless`, `gapped_complement`, `quartic_hessian_zero` (`PaperIII/EdgeWeight`); `walsh_tensor`, `tensor_gap` (row S 1203) | F | The edge term vanishes on the zero character (no algebraic Hessian added there); on the complement `H ≥ E₀ + Δ` gives `H − z` positive definite for `z < E₀ + Δ` (admissibility); the generated quartic has vanishing Hessian at the origin |  |
 | S 1413 | Theorem S5.7: Complete second-depth scalar contraction | — | N |  |  |
 | S 1493 | Corollary S5.8: Block and basis invariance of the pair coefficients | — | N |  |  |
 | S 1543 | Lemma S5.9: Canonical unit-source trace vertex and direct-sum shear norm | — | N |  |  |
@@ -257,10 +257,10 @@ Total: F 90, S 56, P 22, H 0, N 54, T 0 (222 statements). Main paper: F 72, S 56
 | S 3680 | Lemma S9.3: Line-of-sight readout of an oriented record | — | N |  |  |
 | S 3718 | Corollary S9.4: Forced octant coefficient of the oriented fine-structure readout | — | N |  |  |
 | S 3803 | Lemma S9.6: Schur restriction of downstream cochains and exact no-double-elimination | `schur_pullback` (`PaperIII/SchurPolarity`); `feshbach_nested` (`PaperV/SupplementIV`); row S 210 | F | Pullback `Jᵀ(K_aa − K_qaᵀK_qq⁻¹K_qa)J = JᵀK_aaJ − (K_qaJ)ᵀK_qq⁻¹(K_qaJ)` for any determination `J` (`schur_pullback`), so every raw cochain–complement coupling stays in the single Schur term and `q` is not in the domain; nested Feshbach transitivity (`feshbach_nested`, row S 210); the torsional clause is the same identity with `J = J_μ` |  |
-| S 3930 | Theorem S10.1: Exact vacuum Hessian of the compact Wilson rotor | — | N |  |  |
-| S 4001 | Lemma S10.2: Gaussian Wilson-rotor second-depth operator | — | N |  |  |
-| S 4076 | Lemma S10.3: Explicit adjoint endpoint Green Gram | — | N |  |  |
-| S 4152 | Theorem S10.4: Exhaustive second-depth operator census on the primitive electromagnetic block | — | N |  |  |
+| S 3930 | Theorem S10.1: Exact vacuum Hessian of the compact Wilson rotor | `rotor_second_variation`, `rotor_hessian_bound` (`PaperIII/RotorHessian`) | F | Second variation of `g⁻²Σ(1 − cos θ_p)` along `v`: `g⁻²Σ cos θ_p (d₁v)_p²`, i.e. `g⁻²d₁ᵀ diag(cos θ)d₁`, at `a = 0` `g⁻²d₁ᵀd₁`; relative deviation `≤ δ²/2` for `|θ_p| ≤ δ` |  |
+| S 4001 | Lemma S10.2: Gaussian Wilson-rotor second-depth operator | `covariance_inverse_sqrt`, `plaquette_variance`, `quartic_second_derivative`, `rotor_hessian_shift`, `rotor_coefficient` (`PaperIII/SecondDepth`) | F | `Σ = ½K^{-1/2}` on the coexact block, plaquette variance `(3+√6)/6`, Gaussian contraction of the quartic Wilson term `δK = −(g²c/2)K`, with `g² = 4πα` `β_rot = −π(3+√6)/3` |  |
+| S 4076 | Lemma S10.3: Explicit adjoint endpoint Green Gram | `Uf_isometry`, `Udip_isometry`, `Pdip_projector`, `endpoint_green`, `quadrupole_kernel`, `endpoint_unique` (`PaperIII/SecondDepth`); row 2496 (`N_Δ = (4π)⁻¹`) | F | `d₁d₁ᵀU_F = 4U_F`, `U_dip` isometry onto the dipole shell, `J_∂ᵀG_ΔJ_∂ = Π_dip`, `J_∂ᵀJ_∂ = 4πΠ_dip`, `ker J_∂ ⊇ Ran Π_q`, uniqueness among positive cube-equivariant Green-normalized determinations |  |
+| S 4152 | Theorem S10.4: Exhaustive second-depth operator census on the primitive electromagnetic block | `second_depth_census`, `second_depth_bookkeeping`, `cube_commutant`, `quarter_defect`, `AE_shells` (`PaperIII/SecondDepth`); rows S 3803, S 4001, S 4076; Paper I row 743 | F | Bookkeeping: a first correction `B` enters at `α²`, a second-order one at `α³` (`second_depth_bookkeeping`); `B = b_dΠ_dip + b_qΠ_q` by cubic symmetry (`cube_commutant`); the two mechanisms: rotor (row S 4001) and endpoint (row S 4076), sum and readout `−d_Z` (`second_depth_census`); the fine-structure complement is already eliminated (row S 3803); any further action term, port, kernel or marked source is recorded data (declared exclusion, Paper I row 743 `extension_recorded`); torsional: every conservative completion has aggregate Gram `15/16` (`quarter_defect`) |  |
 | S 4367 | Proposition S10.5: Isotypic typing of Legendre duality | — | N |  |  |
 | S 4412 | Lemma S10.6: Admissible prepared trace exchange | — | N |  |  |
 | S 4465 | Lemma S10.7: Common-carrier evaluation of the undressed trace energy Hessian | — | N |  |  |
@@ -312,6 +312,7 @@ Total: F 90, S 56, P 22, H 0, N 54, T 0 (222 statements). Main paper: F 72, S 56
 * 27/12/2026: repair of the history chain: subcell leak derived from the subcell determination (`ramp`, `subcellDet_eq`), load from the profile of `P.retain` (`profile_eq`); S5.21, S5.23, S5.25, S5.26 to F; S5.16 uniqueness (`closure_unique`), S5.27 (`schur_homogeneous`) to F; `dyadic_law`. Approved by the reviewer.
 * 27/12/2026: S5.4 (`WalshTensor`), S11.1 and S11.3 (`Polarity`), 8.13 (`SchurPolarity`), S9.6 (`schur_pullback`), 8.19, 8.20 to F; review of db29be6: S5.4, S11.1, S11.3 F; 8.13 completed with the derived responses `direct_response`, `modulus_response`.
 * 27/12/2026 (review of d0b4042, 4bb5782): 6078, S9.6, 6471 F; 6532 completed with the edge reflections (`EdgeHaar`); 8.14 (`LabelsChain`), 8.16 (`CouplingVector`), 8.21 to F; review of 29592ff: 6532 F; 8.14 completed with `adjoint_composite`, 8.16 with the structure `TorsionalCoupling` and `coupling_vector_norm`, 8.21 with `torsional_factor`; review of c0943c3: 6173, 6272, 6574 F; `upper_character` for the eigenvalue `3`.
+* 27/12/2026: S5.3, S5.5 (`EdgeWeight`), S10.1 (`RotorHessian`), S10.2, S10.3, S10.4 (linked to `SecondDepth`) to F, pending review.
 
 ## Declared exclusions used by the F rows
 

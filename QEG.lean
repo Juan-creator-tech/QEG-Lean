@@ -218,6 +218,8 @@ public import QEG.PaperIII.CubeOrbitsChain
 public import QEG.PaperIII.RelationBlocking
 public import QEG.PaperIII.ChannelTrace
 public import QEG.PaperIII.WalshTensor
+public import QEG.PaperIII.EdgeWeight
+public import QEG.PaperIII.RotorHessian
 public import QEG.PaperIII.Polarity
 public import QEG.PaperIII.SchurPolarity
 public import QEG.PaperIII.LabelsChain
