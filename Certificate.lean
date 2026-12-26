@@ -4723,3 +4723,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.delta2_chain
 #print axioms QEG.PaperIII.delta2_value
 #print axioms QEG.PaperIII.chainT_pos
+#print axioms QEG.PaperIII.cayley_retained
+#print axioms QEG.PaperIII.cayley_deformation
+#print axioms QEG.PaperIII.slot_equation_generic

@@ -179,6 +179,47 @@ theorem delta2_value {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidenc
   field_simp
   ring
 
+/-- **The Cayley expansion of the retained return** (Theorem 7.5 (ii), Lemma S5.10): for the Cayley transfer of the
+enlarged generator `v` with `⟨b, v⟩ = 1`, the retained element is `1 − 2z/(1 + zμ₂)`, `μ₂ = ⟨v, v⟩`, which is
+`1 − 2z + 2μ₂z² − 2μ₂²z³/(1 + zμ₂)`: its second-depth coefficient is `2μ₂`, a deformation `2(μ₂ − 1)` of the rank-one
+value. -/
+theorem cayley_retained {z : ℝ} (hz : 0 ≤ z) (v : RetSp) (hb : inner ℝ v retained = (1 : ℝ)) :
+    inner ℝ retained (cayley z v retained) = 1 - 2 * z / (1 + z * inner ℝ v v) ∧
+      1 - 2 * z / (1 + z * inner ℝ v v) =
+        1 - 2 * z + 2 * inner ℝ v v * z ^ 2 - 2 * (inner ℝ v v) ^ 2 * z ^ 3 / (1 + z * inner ℝ v v) := by
+  have hvv : 0 ≤ inner ℝ v v := real_inner_self_nonneg
+  have hpos : 0 < 1 + z * inner ℝ v v := by positivity
+  refine ⟨?_, ?_⟩
+  · have hb' : inner ℝ retained v = (1 : ℝ) := by rw [real_inner_comm]; exact hb
+    rw [cayley_eq hz, inner_sub_right, inner_smul_right, hb, hb']
+    have : inner ℝ retained retained = (1 : ℝ) := by simp [retained]
+    rw [this]; ring
+  · field_simp; ring
+
+/-- **The second-depth deformation of the chain's return is `2‖w‖²`**: on the generator `v = b + w` of the carrier
+(`gen_moments`: `⟨b, Σb⟩ = 1`, `⟨b, Σ²b⟩ = 1 + ‖w‖²`), `μ₂ = 1 + ‖w‖²`, so `2(μ₂ − 1) = 2‖w‖²`. -/
+theorem cayley_deformation {𝒲 : World} (P : PhaseCarrier 𝒲) :
+    2 * (inner ℝ retained (rankOne P.gen (rankOne P.gen retained)) - 1) =
+      2 * inner ℝ (fastImage P.incidence P.sites P.load) (fastImage P.incidence P.sites P.load) := by
+  rw [P.gen_moments.2]; ring
+
+/-- **The slot equation in any dimension**: for any positive trace part `T` and nonnegative shear part `Sh` of the
+second Feshbach term (the bubble sums of the `2^d − 1` characters enter both sides), the direct contraction per unit
+carrier vertex `2(T + Sh)/(T/3²)` equals the Cayley deformation `2(T + Sh)/(T/ρ²)` for the slot `ρ > 0` iff
+`ρ = 3`. -/
+theorem slot_equation_generic (T Sh ρ : ℝ) (hT : 0 < T) (hSh : 0 ≤ Sh) (hρ : 0 < ρ) :
+    2 * (T + Sh) / (T / ((Nat.choose 4 2 : ℝ) / 2) ^ 2) = 2 * ((T + Sh) / (T / ρ ^ 2)) ↔ ρ = 3 := by
+  rw [show (Nat.choose 4 2 : ℝ) / 2 = 3 by norm_num [Nat.choose]]
+  have hpos : 0 < T + Sh := by linarith
+  constructor
+  · intro h
+    field_simp at h
+    have h9 : ρ ^ 2 = 9 := by
+      have h' : (T + Sh) * 9 = (T + Sh) * ρ ^ 2 := by nlinarith [h]
+      have := mul_left_cancel₀ hpos.ne' h'; linarith
+    nlinarith [sq_nonneg (ρ - 3), sq_nonneg (ρ + 3)]
+  · rintro rfl; ring
+
 end Chain
 
 end QEG.PaperIII
