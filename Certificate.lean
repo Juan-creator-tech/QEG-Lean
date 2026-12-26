@@ -4648,3 +4648,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.TorsionalPort.response_norm
 #print axioms QEG.PaperIII.TorsionalPort.action_period
 #print axioms QEG.PaperIII.mode_independent
+#print axioms QEG.PaperIII.TorsionalPort.κ_universal

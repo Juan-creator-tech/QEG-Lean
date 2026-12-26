@@ -11,8 +11,9 @@ public import QEG.PaperII.SameDatum
 `PreparedRecord`: a scalar weight on the resolved projectors of a prepared ray `ψ` (positive,
 finitely additive, normalized, certain on the ray: the definition of an outcome weight of a
 preparation, Lemma 5.4), and the reading that the presentations related by a unitary fixing the
-prepared ray carry one description of the record (Proposition 5.2: `Ad_U` preserves every resolved
-datum, and no record distinguishes `P` from `UPU*` on the prepared ray). The postulate of the chain
+prepared ray carry one description of the record: `U` acts as a relabelling of the record frame
+that fixes the prepared datum (Proposition 5.2, transitive stabilizer: `Ad_U` preserves every resolved
+datum, and no record distinguishes `P` from `UPU*` on the prepared ray; selector clause). The postulate of the chain
 (`World.SingleSubstrate`, through `pair_eq`) gives the stabilizer naturality, and
 `born_from_isotropy` the Born rule (`born_chain`).
 -/

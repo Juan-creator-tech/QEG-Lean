@@ -58,6 +58,19 @@ theorem K_eq : T.hT = T.κ • (1 : Matrix (Fin 2) (Fin 2) ℝ) :=
   self_calibration_from_bareness T.R T.ρ T.ρinj T.fresh T.dat T.Φ T.D T.prep T.read T.hT 1 T.κ
     T.hTu T.prepared
 
+/-- **Universality** (Proposition 4.6): if the block Hessian is the pullback of the carrier Hessian
+`κ_c K` through the block inclusion `ι` (one modulus inherited by blocks, Paper I row 3414,
+`pullback_modulus`) and the block comparison `ιᵀ K ι` is the identity of the orthonormal chart, then
+the torsional coefficient is the carrier modulus, `κ_tor = κ_c`. -/
+theorem κ_universal {m : Type*} [Fintype m] (κc : ℝ) (K : Matrix m m ℝ) (ι : Matrix m (Fin 2) ℝ)
+    (hpull : T.hT = ιᵀ * (κc • K) * ι) (hcomp : ιᵀ * K * ι = 1) : T.κ = κc := by
+  have h1 : T.hT = κc • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    rw [hpull, Matrix.mul_smul, Matrix.smul_mul, hcomp]
+  have h2 := T.K_eq
+  rw [h1] at h2
+  have := congrFun (congrFun h2 0) 0
+  simpa using this.symm
+
 /-- the aperture `ℓ_ap = κ_tor⁻¹` -/
 noncomputable def ell : ℝ := T.κ⁻¹
 
