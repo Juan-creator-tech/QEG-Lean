@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 41, S 103, P 5, H 0, N 73, T 0 (222 statements). Main paper: F 41, S 103, P 5, N 0. Supplement: F 0, S 0, N 73.
+Total: F 51, S 81, P 17, H 0, N 73, T 0 (222 statements). Main paper: F 51, S 81, P 17, N 0. Supplement: F 0, S 0, N 73.
 
 
 ## Main paper
@@ -104,28 +104,28 @@ Total: F 41, S 103, P 5, H 0, N 73, T 0 (222 statements). Main paper: F 41, S 10
 | 3644 | Theorem 6.29: Cayley--Feshbach closure of the primitive return | `PhaseCarrier.first_cayley`, `fast_gram`, `gen_moments` (`Unification/Chain/PhaseFast`) | F | Cayley–Feshbach closure: first return `⟨b, C b⟩` with the Gram moment of the fast image |  |
 | 3734 | Corollary 6.30: Primitive fine-structure return | `PhaseCarrier.return_window` (`Unification/Chain/PhaseFast`); G&E row 363 (F) | F | `137.035998 ≤ α_ret⁻¹ ≤ 137.036` |  |
 | 3789 | Proposition 6.32: Primitive residue identities | `residue_identities` (`PaperIII/ResidueChain`); rows 2712, 2781 | F | Arithmetic on the derived residues |  |
-| 3857 | Theorem 7.1: Trace channel from the natural carrier volume | `det_one_add_smul_deriv`, `jacobi_log_det` (`PaperIII/TraceShear`) | S |  |  |
-| 3895 | Lemma 7.2: Frame record of the homogeneous trace | `trace_line_weight`, `trace_contact` (`PaperIII/TraceShear`) | S |  |  |
-| 3964 | Corollary 7.3: Typing of the thermal record | `dewitt_trace` (`PaperIII/TraceShear`) | S |  |  |
-| 4005 | Lemma 7.4: Hessian trace source--record contact | `trace_contact` (`PaperIII/TraceShear`) | S |  |  |
-| 4080 | Theorem 7.5: Trace--shear source record | `trace_shear_split`, `trace_shear_norm`, `source_family_norm`, `coupling_slot` (`PaperIII/TraceShear`) | S |  |  |
-| 4260 | Corollary 7.6: Spatial dimension of the closed return | `return_dimension` (`PaperIII/TraceShear`) | S |  |  |
-| 4312 | Proposition 7.7: Generated trace--shear Riesz storage and the $(9,6,1)$ ray | `source_ray`, `second_depth_moment` (`Gravity/AlphaStructure`) | S |  |  |
-| 4432 | Lemma 7.10: One primitive relation per direction | `series_elimination`, `chain_elimination`, `parallel_relations` (`PaperIII/TraceShear`) | S |  |  |
-| 4531 | Theorem 7.12: Exact two-endpoint Schur reduction and endpoint algebra | `endpoint_form` (`Gravity/AtlasDerivation`) | S |  |  |
-| 4618 | Theorem 7.13: Primitive additivity of the Haar-compressed incidence Hessian | `atlas_generator` (`Gravity/AtlasDerivation`) | S |  |  |
-| 4669 | Theorem 7.14: Exact normalization of the first-Haar insertion | `walsh_eigen` (`Gravity/AlphaStructure`) | S |  |  |
-| 4735 | Lemma 7.15: Cubic orbit classification | `orbit_eigenvalues` (`PaperIII/TraceShear`) | S |  |  |
-| 4793 | Theorem 7.16: Generation of the primitive homogeneous extension | `min_storage`, `unmarked_section`, `same_datum_forces_id`, `exact_quartic_closure`, `homogeneous_coefficient` (`PaperII/Quartic`, `PaperIII/RecordsBorn`, `PaperII/Quartic`) | S |  |  |
-| 4821 | Theorem 7.17: Canonical homogeneous scale-free finite representative of the derived primitive extension | `incidence_multiplicities`, `orbit_eigenvalues` (`PaperIII/ReturnBlock`) | S |  |  |
-| 4862 | Theorem 7.18: Canonical three-direction incidence atlas | `atlas_multiplicities`, `flips_reach`, `walsh_orthogonal` (`Gravity/AlphaStructure`, `Gravity/AtlasDerivation`) | S |  |  |
-| 4924 | Theorem 7.19: Restriction of the unreduced carrier to the alpha fast block | `diagonal_commutes_projector` (`PaperIII/ReturnBlock`) | S |  |  |
-| 4987 | Theorem 7.20: Fine-structure operator closure of the canonical homogeneous vacuum | `bubble_ratio`, `alpha_from_atlas` (`Gravity/AlphaStructure`) | S |  |  |
-| 5172 | Theorem 7.22: Dressed electromagnetic identification of the scalar return | `schur_phase_elimination` (`PaperIII/ReturnBlock`) | S |  |  |
-| 5337 | Corollary 7.23: Dressed damping character of the scalar return | `dressed_damping` (`PaperIII/RecordsBorn`) | S |  |  |
-| 5371 | Theorem 7.24: Rigidity of the scalar-return data | `incidence_multiplicities`, `trace_shear_split` (`PaperIII/ReturnBlock`) | S |  |  |
-| 5423 | Proposition 7.25: Discrete data of the return | `moment_normalization`, `second_depth_moment` (`Gravity/AlphaReturn`, `Gravity/AlphaStructure`) | S |  |  |
-| 5461 | Theorem 7.26: Unitary universality of the canonical homogeneous return | `resolvent_trace_unitary` (`PaperIII/ReturnBlock`) | S |  |  |
+| 3857 | Theorem 7.1: Trace channel from the natural carrier volume | `det_one_add_smul_deriv`, `jacobi_log_det` (`PaperIII/TraceShear`); Paper I `density_of_natural` (row 1590, F), `invariant_contra_scalar` (F) | F | `δ log μ_G = ½ tr(G⁻¹h)` (`jacobi_log_det`); the natural density is Paper I row 1590; a frame-natural linear scalar of `h` from `G` alone is a multiple of `tr(G⁻¹h)` (`invariant_contra_scalar`) |  |
+| 3895 | Lemma 7.2: Frame record of the homogeneous trace | `trace_line_weight` (`PaperIII/TraceShear`) | F | `δΓ = h` for a fixed frame and the Hilbert–Schmidt comparison of the record block are definitions; the trace line has weight `d` |  |
+| 3964 | Corollary 7.3: Typing of the thermal record | `dewitt_trace` (`PaperIII/TraceShear`) | P | Arithmetic only (`−3/2`); the exclusions by contradiction (null record, scalar record, cross weight) rest on Supp lemma «thermal baseline Hessian», `thm:traceschur` and `prop:tracefactor` (Section 8), not yet audited |  |
+| 4005 | Lemma 7.4: Hessian trace source--record contact | `trace_contact` (`PaperIII/TraceShear`); `trace_source` (`Unification/Chain/PhaseFast`) | F | `g_Θ = D_Θ*1 = (√3/2) b_Θ` and the source–record pairing; mathematical content with the definitions of `B_Θ`, `D_Θ` |  |
+| 4080 | Theorem 7.5: Trace--shear source record | `trace_source`, `recordQ_eq`, `comp_shear`, `CellStorage.oneShear` (`Unification/Chain/PhaseFast`); `trace_shear_split`, `source_family_norm` (`PaperIII/TraceShear`) | F | (i) by Schur's lemma (cited) an equivariant record is `ρ τ² + w |S|²`; the trace slot is the differential of the coupling, `tr E = √3 τ`, so `ρ = 3` (`trace_source`, `recordQ_eq`); the shear weight `w = 1` is the declared exclusion `oneShear` (Riesz map of the comparison on `𝟓`) |  |
+| 4260 | Corollary 7.6: Spatial dimension of the closed return | `return_dimension` (`PaperIII/TraceShear`) | P | `return_dimension` takes `ρ = d` and `2ρ² = 18` as hypotheses: the first is the trace-slot coupling in `d` dimensions (generalization of `trace_source`), the second the second-depth coefficient; both must be derived |  |
+| 4312 | Proposition 7.7: Generated trace--shear Riesz storage and the $(9,6,1)$ ray | `stored_quartic`, `CellStorage.coeff`, `leastE_eq`, `least_storage` (`Unification/Chain/PhaseFast`); `source_ray` (`PaperIV/Carrier`); row 4080 | F | Same-datum least storage of `Q₂ = 3τ² + |S|²` gives `c₄ Q₂²`, the ray `(9, 6, 1)` |  |
+| 4432 | Lemma 7.10: One primitive relation per direction | `series_elimination`, `chain_elimination`, `parallel_relations` (`PaperIII/TraceShear`) | P | (i) rep-theoretic count not formalized; (ii) only series chains and parallel relations are eliminated, not a general finite network with interior cells |  |
+| 4531 | Theorem 7.12: Exact two-endpoint Schur reduction and endpoint algebra | `endpoint_form` (`Gravity/AtlasDerivation`); Paper I row on the Newton–Hooke normal form (F) | F | Exchange-symmetric endpoint form vanishing on constants is `K_∂ = κ(I − T)`; mathematical content |  |
+| 4618 | Theorem 7.13: Primitive additivity of the Haar-compressed incidence Hessian | `atlas_spectrum` (`Unification/Chain/PhaseFast`) | F | From the reading `Incidence.directions` and the postulate the three relation coefficients are equal and the generator is `2κ|σ|` on Walsh characters |  |
+| 4669 | Theorem 7.14: Exact normalization of the first-Haar insertion | `walsh_eigen` (`Gravity/AlphaStructure`), `atlas_spectrum`; row 2781 (`z = α_prim`) | F | `A = Σ P_{−,i}` has eigenvalue `|σ|`; the excursion through the phase line is `N_g N_Δ N_C^{−1/2} = α_prim` |  |
+| 4735 | Lemma 7.15: Cubic orbit classification | `orbit_eigenvalues` (`PaperIII/TraceShear`) | P | Eigenvalues of the orbit Laplacians only; the classification (every invariant operator is `Σ a_r A_r`) is not formalized |  |
+| 4793 | Theorem 7.16: Generation of the primitive homogeneous extension | `homogeneous_chain` (`PaperIII/SectionSevenChain`); `SameDatumPort.storage`, `PrimitiveExtension.exact_quartic` (`PaperII/SameDatum`, AFLB rows 2540, 2636 = long II 13.3, 13.5); `exact_quartic_closure` (`PaperII/Quartic`) | F | Bare storage `c₄Q²` from the same-datum chain; homogeneity: a position-dependent coefficient read where no origin is recorded is one number (`originWorld`, postulate) |  |
+| 4821 | Theorem 7.17: Canonical homogeneous scale-free finite representative of the derived primitive extension | `incidence_multiplicities`, `orbit_eigenvalues` (`PaperIII/ReturnBlock`) | P | The canonical block (one even and one odd coordinate per incidence, tensor composition) depends on rows 4432 and 4735 |  |
+| 4862 | Theorem 7.18: Canonical three-direction incidence atlas | `incidence_multiplicities` (`PaperIII/ReturnBlock`), `freq_eq` (`Unification/Chain/PhaseFast`) | P | Counting and frequencies `√|σ|` are proved; unitary equivalence of every canonical representative to `{0,1}³` depends on row 4821 |  |
+| 4924 | Theorem 7.19: Restriction of the unreduced carrier to the alpha fast block | `diagonal_commutes_projector` (`PaperIII/ReturnBlock`); `pair_state`, `freq_eq` (`PhaseFast`) | P | The restriction `⊕[−½Δ_σ + (|σ|/2)|X_σ|²]` is not stated; depends on the relational carrier of the Supplement (N) |  |
+| 4987 | Theorem 7.20: Fine-structure operator closure of the canonical homogeneous vacuum | `PhaseCarrier.return_window`, `fast_gram`, `gen_moments` (`Unification/Chain/PhaseFast`); G&E row 363 (F) | P | The closed return and its window are derived on the cube atlas; the canonicity of that atlas is row 4862 (P) |  |
+| 5172 | Theorem 7.22: Dressed electromagnetic identification of the scalar return | `em_identification`, `action_renewal`, `rest_iff` (`Unification/Chain/StaticConstants`), `PhaseCarrier.dressed_stiffness` (`PhaseFast`); G&E rows 331, 334 (F) | F | Exact elimination of the positive complement and identification `α = α_ret` |  |
+| 5337 | Corollary 7.23: Dressed damping character of the scalar return | `dressed_damping` (`PaperIII/RecordsBorn`) | P | To be linked to the return of row 3233 on the chain |  |
+| 5371 | Theorem 7.24: Rigidity of the scalar-return data | `incidence_multiplicities`, `trace_shear_split` (`PaperIII/ReturnBlock`) | P | Composite of rows 4080 (F), 4862 (P), 4260 (P) and the history and Cayley rows |  |
+| 5423 | Proposition 7.25: Discrete data of the return | `moment_normalization`, `second_depth_moment` (`Gravity`) | P | Composite; inherits rows 4260 and 4862 |  |
+| 5461 | Theorem 7.26: Unitary universality of the canonical homogeneous return | `resolvent_trace_unitary` (`PaperIII/ReturnBlock`) | P | Unitary invariance of traces is proved; inherits row 4821 |  |
 | 5542 | Proposition 8.1: Order-zero Maxwell impedance identities | `maxwell_impedance` (`PaperIII/CubeCochain`) | S |  |  |
 | 5615 | Theorem 8.3: Directional dual response of the returned scalar character | `directional_dual_response`, `isotropic_compliance` (`PaperIII/DualResponse`) | S |  |  |
 | 5683 | Lemma 8.4: Natural-volume factorization of the spatial compliance | `volume_pullback`, `bulk_compliance` (`PaperIII/CubeCochain`) | S |  |  |
@@ -295,3 +295,4 @@ Total: F 41, S 103, P 5, H 0, N 73, T 0 (222 statements). Main paper: F 41, S 10
 * 26/12/2026 (review): 4.6–4.11, 5.5, 5.6 approved; universality link `κ_universal` added (Paper I row 3414).
 * 26/12/2026: Section 6 audited against the phase chain of G&E (`PhaseSeed`, `PhaseFast`, `PhaseHistory`, all from the postulate) and `PaperIII/SectionSixChain` (`cross_term_chain`, `ultralocal_chain`). Count: F 41, P 5.
 * 26/12/2026 (review): Section 6 approved; `QEG/Gravity` citations removed (neutral copies `storage_refinement_neutral`, `shell_norm_bound_neutral`); long II 6.10 = AFLB 823 (T).
+* 26/12/2026: Section 7 audited (chain `PhaseFast`, new `PaperIII/SectionSevenChain`). Count: F 51, P 17.

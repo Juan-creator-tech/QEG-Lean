@@ -206,6 +206,7 @@ public import QEG.PaperIII.LabQuotient
 public import QEG.PaperIII.BornChain
 public import QEG.PaperIII.TorsionalChain
 public import QEG.PaperIII.SectionSixChain
+public import QEG.PaperIII.SectionSevenChain
 public import QEG.PaperIII.BornIsotropy
 public import QEG.PaperIII.ClosureAssembly
 public import QEG.PaperIII.ConstitutiveClosure
