@@ -4623,3 +4623,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.spatial_equation_dynamical
 #print axioms QEG.PaperII.SchurMatching.schur_tt_zero
 #print axioms QEG.PaperII.SchurMatching.schur_zero_of_blocks
+#print axioms QEG.PaperII.ZeroMomentum.zero_momentum_hessian
+#print axioms QEG.PaperII.ZeroMomentum.schur_tt_zero_carrier
+#print axioms QEG.PaperII.Nonminimal.no_primitive_tensor_mass
+#print axioms QEG.PaperII.Nonminimal.no_primitive_extra_symbol
+#print axioms QEG.PaperII.Nonminimal.reflection_aut
+#print axioms QEG.PaperII.Nonminimal.parity_odd_excluded

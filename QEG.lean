@@ -84,6 +84,8 @@ public import QEG.PaperII.MaxwellReduction
 public import QEG.PaperII.PhaseRealization
 public import QEG.PaperII.Complements
 public import QEG.PaperII.SchurMatching
+public import QEG.PaperII.ZeroMomentum
+public import QEG.PaperII.NonminimalPlacement
 public import QEG.PaperII.ScalarChannel
 public import QEG.PaperII.ScalarConditions
 public import QEG.PaperII.ScalingGluing
