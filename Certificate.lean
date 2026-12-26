@@ -4630,3 +4630,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.Nonminimal.reflection_aut
 #print axioms QEG.PaperII.Nonminimal.parity_odd_excluded
 #print axioms QEG.PaperII.Nonminimal.reflection_odd_excluded
+#print axioms QEG.PaperII.CTPLimit.ctp_stationary
+#print axioms QEG.PaperII.CTPLimit.loop_factor
+#print axioms QEG.PaperII.CTPLimit.loop_bound
+#print axioms QEG.PaperII.CTPLimit.coherent_cumulant
