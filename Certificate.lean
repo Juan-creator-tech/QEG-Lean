@@ -4614,3 +4614,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.Complements.source_vertex_unit
 #print axioms QEG.PaperII.Complements.green_residue
 #print axioms QEG.PaperII.Complements.symplectic_current_change
+#print axioms QEG.PaperII.Complements.tensor_mass_breaks_relabelling

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.BilinearMap
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Data.Matrix.Mul
 
 @[expose] public section
 
@@ -70,5 +72,25 @@ theorem symplectic_current_change {Vf F : Type*} [AddCommGroup F] [Module ℝ F]
     (δ u (θ' v) - δ v (θ' u)) - (δ u (θ v) - δ v (θ u)) = d (δ u (Y v) - δ v (Y u)) := by
   rw [hθ v, hθ u, δlin, δlin, δlin, δlin, δd, δd, hcomm u v, map_sub]
   abel
+
+end QEG.PaperII.Complements
+
+namespace QEG.PaperII.Complements
+
+open Matrix
+
+/-- the Fierz–Pauli mass term `h_{μν}h^{μν} − h²` with the carrier metric `η` -/
+noncomputable def massTerm (η H : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=
+  trace (η * H * η * H) - trace (η * H) ^ 2
+
+/-- **A tensor mass breaks the relabelling redundancy** (Proposition S2.7): the mass term does not
+vanish on the pure relabelling `δh = k ⊗ ξ + ξ ⊗ k` with `k = e₀`, `ξ = e₁`, whereas every
+relabelling-invariant quadratic form vanishes on it (it is zero at `h = 0`). -/
+theorem tensor_mass_breaks_relabelling :
+    massTerm (diagonal ![1, -1, -1, -1])
+      (vecMulVec (Pi.single 0 1) (Pi.single 1 1) + vecMulVec (Pi.single 1 1) (Pi.single 0 1)) = -2 := by
+  simp [massTerm, trace, Matrix.mul_apply, Fin.sum_univ_four, vecMulVec_apply, Pi.single_apply,
+    diagonal_apply]
+  norm_num
 
 end QEG.PaperII.Complements
