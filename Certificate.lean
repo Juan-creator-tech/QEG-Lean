@@ -4665,3 +4665,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.endpoint_characters
 #print axioms QEG.PaperIII.network_blocking
 #print axioms QEG.PaperIII.Cube.incidence_orbit_form
+#print axioms QEG.PaperIII.closed_channel_trace

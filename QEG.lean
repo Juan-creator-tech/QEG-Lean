@@ -216,6 +216,7 @@ public import QEG.PaperIII.CubeWalsh
 public import QEG.PaperIII.CubeOrbits
 public import QEG.PaperIII.CubeOrbitsChain
 public import QEG.PaperIII.RelationBlocking
+public import QEG.PaperIII.ChannelTrace
 public import QEG.PaperIII.CubeSpectra
 public import QEG.PaperIII.DegreeLedger
 public import QEG.PaperIII.DualResponse
