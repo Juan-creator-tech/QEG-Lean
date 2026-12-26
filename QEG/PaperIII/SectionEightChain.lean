@@ -70,7 +70,11 @@ abbrev PhaseData {W : World} (R : HistoryRealization hODE M n) (e : Idx n ≃ Fi
 The Maxwell side is the magnetic coefficient of the joint action: the stiffness of the transverse
 phase block of G&E, in the chart fixed by its static ports (the datum prepared by its bare source,
 the prescribed current, and read; `StaticPorts`), is `μ` times the comparison `|k|²|ℓ a|²`, i.e.
-`½ μ |∇ × A_T|²` with `A_T = ℓ a` (`calibration`, G&E rows 90, 209). The torsional side is the carrier
+`½ μ |∇ × A_T|²` with `A_T = ℓ a` (`calibration`, G&E rows 90, 209). The chart is not a convention: the bare source of the
+phase block is a current, and a prescribed current fixes `H` independently of the medium
+(`∇ × H = J`), so comparing on the datum prepared by its source is comparing in the `H` chart,
+`∇ × A_T = H`, with energy `½ μ |H|² = ½ μ⁻¹ |B|²`; this is the prescribed-flux reading of G&E row 290
+and it excludes the reciprocal `κ_T = μ⁻¹`. The torsional side is the carrier
 modulus `T.κ` of the torsional port (`TorsionalPort.K_eq`). The two are two determinations of the
 modulus of one static transverse datum, read as one quantity (`factorWorld`); the postulate gives
 `T.κ = μ`. Phase data exist, so the conclusion is not vacuous. -/
