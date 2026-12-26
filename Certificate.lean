@@ -4663,3 +4663,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.Cube.primitive_locality
 #print axioms QEG.PaperIII.relation_blocking
 #print axioms QEG.PaperIII.endpoint_characters
+#print axioms QEG.PaperIII.network_blocking
+#print axioms QEG.PaperIII.Cube.incidence_orbit_form

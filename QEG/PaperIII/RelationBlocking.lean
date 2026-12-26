@@ -68,4 +68,104 @@ theorem relation_blocking {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix
   ext i j
   fin_cases i <;> fin_cases j <;> simp [endpointT] <;> linarith
 
+/-! ### A finite network of relations -/
+
+section Network
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- the incidence vector of a relation joining two cells -/
+def edgeVec (p : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι)) : (Fin 2 ⊕ ι) → ℝ := Pi.single p.1 1 - Pi.single p.2 1
+
+/-- the quadratic incidence form of a network of relations `E` with coefficients `κ`:
+`Σ_e κ_e (u_a − u_b)²` -/
+noncomputable def netL (E : Finset ((Fin 2 ⊕ ι) × (Fin 2 ⊕ ι))) (κ : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι) → ℝ) :
+    Matrix (Fin 2 ⊕ ι) (Fin 2 ⊕ ι) ℝ :=
+  ∑ e ∈ E, κ e • vecMulVec (edgeVec e) (edgeVec e)
+
+theorem edgeVec_dot (e : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι)) (x : (Fin 2 ⊕ ι) → ℝ) :
+    edgeVec e ⬝ᵥ x = x e.1 - x e.2 := by
+  rw [edgeVec, sub_dotProduct, single_dotProduct, single_dotProduct, one_mul, one_mul]
+
+theorem netL_quad (E : Finset ((Fin 2 ⊕ ι) × (Fin 2 ⊕ ι))) (κ : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι) → ℝ)
+    (x : (Fin 2 ⊕ ι) → ℝ) : x ⬝ᵥ (netL E κ *ᵥ x) = ∑ e ∈ E, κ e * (x e.1 - x e.2) ^ 2 := by
+  simp only [netL, Matrix.sum_mulVec, smul_mulVec, dotProduct_sum, dotProduct_smul, smul_eq_mul]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, smul_eq_mul, dotProduct_comm x, edgeVec_dot]
+  ring
+
+theorem netL_symm (E : Finset ((Fin 2 ⊕ ι) × (Fin 2 ⊕ ι))) (κ : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι) → ℝ) :
+    (netL E κ)ᵀ = netL E κ := by
+  simp [netL, transpose_sum, transpose_smul, transpose_vecMulVec]
+
+theorem netL_const (E : Finset ((Fin 2 ⊕ ι) × (Fin 2 ⊕ ι))) (κ : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι) → ℝ) :
+    netL E κ *ᵥ (fun _ => 1) = 0 := by
+  simp only [netL, Matrix.sum_mulVec, smul_mulVec, vecMulVec_mulVec]
+  refine Finset.sum_eq_zero fun e _ => ?_
+  have : edgeVec e ⬝ᵥ (fun _ => (1 : ℝ)) = 0 := by rw [edgeVec_dot]; ring
+  simp [this]
+
+theorem netL_psd (E : Finset ((Fin 2 ⊕ ι) × (Fin 2 ⊕ ι))) (κ : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι) → ℝ)
+    (hκ : ∀ e ∈ E, 0 < κ e) : (netL E κ).PosSemidef := by
+  refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
+  · ext i j
+    simpa using congrFun (congrFun (netL_symm E κ) i) j
+  · simp only [star_trivial]
+    rw [netL_quad]
+    exact Finset.sum_nonneg fun e he => mul_nonneg (hκ e he).le (sq_nonneg _)
+
+/-- **Lemma 7.10(ii) for a network of relations**: two cells joined, possibly through interior
+cells, by a finite connected network of relations of positive coefficient. With the interior block
+definite (a zero interior mode would be a further zero of the reduced static Hessian, carrying an
+independent history datum: declared exclusion, Paper I rows 2141, 2176), the exact boundary
+response is `κ_eff (I − T)` with `κ_eff > 0`. -/
+theorem network_blocking (E : Finset ((Fin 2 ⊕ ι) × (Fin 2 ⊕ ι))) (κ : (Fin 2 ⊕ ι) × (Fin 2 ⊕ ι) → ℝ)
+    (hκ : ∀ e ∈ E, 0 < κ e) (hD : (netL E κ).toBlocks₂₂.PosDef)
+    (hconn : Relation.ReflTransGen (fun a b => (a, b) ∈ E ∨ (b, a) ∈ E) (Sum.inl 0) (Sum.inl 1)) :
+    ∃ κeff : ℝ, 0 < κeff ∧ (netL E κ).toBlocks₁₁ - (netL E κ).toBlocks₁₂ * (netL E κ).toBlocks₂₂⁻¹ *
+      ((netL E κ).toBlocks₁₂)ᴴ = κeff • (1 - endpointT) := by
+  set L := netL E κ with hLdef
+  have hs := netL_symm E κ
+  have h21 : L.toBlocks₂₁ = (L.toBlocks₁₂)ᴴ := by
+    ext i j
+    have := congrFun (congrFun hs (Sum.inl j)) (Sum.inr i)
+    simp only [transpose_apply] at this
+    simp only [toBlocks₂₁, toBlocks₁₂, conjTranspose_apply, star_trivial, of_apply]
+    exact this
+  have hF : fromBlocks L.toBlocks₁₁ L.toBlocks₁₂ (L.toBlocks₁₂)ᴴ L.toBlocks₂₂ = L := by
+    rw [← h21, fromBlocks_toBlocks]
+  obtain ⟨κeff, hk0, hK⟩ := relation_blocking L.toBlocks₁₁ L.toBlocks₁₂ L.toBlocks₂₂ hD
+    (by rw [hF]; exact netL_psd E κ hκ) (by rw [hF]; exact netL_const E κ)
+  refine ⟨κeff, lt_of_le_of_ne hk0 fun h0 => ?_, hK⟩
+  -- κ_eff = 0: the boundary vector (1, 0) extends with zero energy, against connectivity
+  haveI : Invertible L.toBlocks₂₂ := hD.isUnit.invertible
+  set xB : Fin 2 → ℝ := Pi.single 0 1
+  set y : ι → ℝ := -((L.toBlocks₂₂⁻¹ * (L.toBlocks₁₂)ᴴ) *ᵥ xB)
+  have hid := schur_complement_eq₂₂ L.toBlocks₁₁ L.toBlocks₁₂ xB y hD.1
+  rw [hF, hK, ← h0, zero_smul] at hid
+  have hy0 : (L.toBlocks₂₂⁻¹ * (L.toBlocks₁₂)ᴴ) *ᵥ xB + y = 0 := by simp [y]
+  rw [hy0] at hid
+  simp only [star_trivial, zero_vecMul, zero_dotProduct, add_zero, vecMul_zero] at hid
+  set x : (Fin 2 ⊕ ι) → ℝ := Sum.elim xB y
+  have hE : ∑ e ∈ E, κ e * (x e.1 - x e.2) ^ 2 = 0 := by
+    rw [← netL_quad, ← hLdef, dotProduct_mulVec]
+    simpa [x] using hid
+  have hterm : ∀ e ∈ E, x e.1 = x e.2 := fun e he => by
+    have h := (Finset.sum_eq_zero_iff_of_nonneg fun e he => mul_nonneg (hκ e he).le (sq_nonneg _)).1 hE e he
+    have := (mul_eq_zero.1 h).resolve_left (hκ e he).ne'
+    have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this
+    linarith
+  have hgen : ∀ b, Relation.ReflTransGen (fun a b => (a, b) ∈ E ∨ (b, a) ∈ E) (Sum.inl 0) b →
+      x (Sum.inl 0) = x b := fun b hb => by
+    induction hb with
+    | refl => rfl
+    | tail _ hab ih =>
+      rcases hab with h | h
+      · rw [ih, hterm _ h]
+      · rw [ih, hterm _ h]
+  have hpath : x (Sum.inl 0) = x (Sum.inl 1) := hgen _ hconn
+  simp [x, xB] at hpath
+
+end Network
+
 end QEG.PaperIII
