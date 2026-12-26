@@ -8,7 +8,50 @@ Text: `III_v20261217_born_isotropia/QEG_Paper_III.tex` and `QEG_Paper_III_Supple
 
 Results from a previous manuscript (environment `previous`) are rows: they are F once the row they cite is F and the wording matches.
 
-Total: F 14, S 131, P 4, H 0, N 73, T 0 (222 statements). Main paper: F 14, S 131, P 4, N 0. Supplement: F 0, S 0, N 73.
+## Citations of the long Paper II
+
+By the author's decision (26/12/2026), `[QEGtwo, …]` in Paper III refers to the long Paper II
+(`00_VIGENTE_alineado_20261031/II/QEG_Paper_II.tex`, numbering of that file). Its results are taken
+from the AFLB audit (`AUDIT_PAPER_II.md`) when the content is the same; otherwise a module is
+needed.
+
+| Long II | Title | Audited counterpart |
+|---|---|---|
+| 6.4 | Natural return bundle over characteristic data | AFLB S309 (F) |
+| 6.7 | Spacetime phase-frame torsor from carrier descent | AFLB 765 (F) |
+| 6.8 | Transition cocycle and integral character lattice | AFLB 795 (F) |
+| 6.10 | First-order regional phase comparisons are connections | to locate (AFLB 876/S407 are T) |
+| 6.13 | Reference connections are affine coordinates | AFLB 876 (T) |
+| 6.14 | Independent tangent of the regional phase descendant | AFLB 906 (F) |
+| 6.15 | Stagewise phase provenance | AFLB 971 (F) |
+| 6.18 | Minimal phase-response closure | AFLB 1080 (F) |
+| 6.21 | Maxwell seed from minimal physical closure | AFLB 1106 (F) |
+| 6.22 | Integer character source and conserved current | AFLB 1137 (F) |
+| 6.23 | The phase stiffness is measured in the action unit | AFLB 1160 (F) |
+| 6.24 | Maxwell infrared classification | AFLB 1184 (F) |
+| 6.25 | Common-cone electromagnetic constitutive reduction | AFLB S142 (F) |
+| 6.26 | Static phase-response Green law | AFLB S189 (F) |
+| 7.2 | The Maxwell infrared seed has one coefficient | AFLB S436 (F) |
+| 8.2 | Derived tensor projection and its universal infrared residue | AFLB 1383 (F) |
+| 8.3 | Einstein–Hilbert kinetic action from minimal physical closure | AFLB 1455 (F) |
+| 8.4 | Generated vacuum-density extension | AFLB 1502 (F) |
+| 8.6 | Einstein second variation reproduces the Fierz–Pauli seed | AFLB 1580 (F) |
+| 8.11 | One carrier, one total Hilbert source | AFLB 1622 (F) |
+| 8.12 | Reference-source normal form | AFLB S1201 (F) |
+| 8.13 | Quadratic phase-energy–Hilbert naturality | AFLB 1654 (F) |
+| 9.4 | Coefficient-level closure of the Einstein recursion | AFLB S1095 (F) |
+| 10.3 | Restriction of the unique carrier action character | AFLB 2044 (F) |
+| 10.4 | Gravitational Weyl representation of the same carrier | AFLB 2076 (F) |
+| 10.5 | QEG quantum–Einstein bridge | AFLB 2184 (F) |
+| 13.2 | Static same-datum primitive return from reflexivity | AFLB 2498 (F) |
+| 13.3 | Exact datum-covariant Riesz storage law | AFLB 2540 (F) |
+| 13.5 | Exact quartic closure of the primitive single extension | AFLB 2636 (F) |
+| 15.2 | The isotropic shear block is massless | none: module needed |
+| 15.3 | Carrier-response provenance of downstream coefficients | none: module needed |
+| 15.7 | Representation hierarchy for carrier descendants | none: module needed |
+| Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
+
+Total: F 41, S 103, P 5, H 0, N 73, T 0 (222 statements). Main paper: F 41, S 103, P 5, N 0. Supplement: F 0, S 0, N 73.
 
 
 ## Main paper
@@ -33,34 +76,34 @@ Total: F 14, S 131, P 4, H 0, N 73, T 0 (222 statements). Main paper: F 14, S 13
 | 1770 | Theorem 5.5: Unique positive scalarization: the Born rule | `born_chain`, `PreparedRecord.stabilizer_natural` (`PaperIII/BornChain`); `born_from_isotropy` (`PaperIII/BornIsotropy`) | F | Outcome weight of a preparation (definition, Lemma 5.4) and the reading that presentations related by a unitary fixing the prepared ray carry one description of the record (Prop 5.2); the postulate of the chain (`pair_eq`) gives the stabilizer naturality and `born_from_isotropy` the rule, on a three-dimensional resolved sector as in the statement. No use of `QEG/Principle` |  |
 | 1909 | Corollary 5.6: Density-operator representation of prepared mixtures | `trace_mul_rankOne`, `prepared_mixture` (`PaperIII/BornIsotropy`); row 1770 | F |  |  |
 | 1960 | Corollary 5.7: Local irreversibility of an exported record | `exported_record`, `local_commutes` (`PaperIII/RecordsBorn`) | F | An operator localized in `c` commutes with `P_E` (`local_commutes`), whence the vanishing matrix element |  |
-| 2036 | Lemma 6.1: Ordered-index Maxwell coefficient and Euler--Lagrange operator | `ordered_index_coefficient`, `action_variation`, `stationary_iff` (`PaperIII/ResidueChain`) | S |  |  |
-| 2097 | Corollary 6.2: Location of the carrier-to-phase factor | `stationary_iff` (`PaperIII/ResidueChain`) | S |  |  |
-| 2120 | Theorem 6.3: Closed-cell boundary-pair Hilbert structure | `cross_term_vanishes` (`PaperIII/ResidueChain`) | S |  |  |
-| 2174 | Lemma 6.4: Exact gluing induces the Haar conditional expectation | `gluingMap`, `gluingMap_invariant`, `gluingMap_fix`, `gluingMap_idem`, `gluingMap_quarter`, `tracePairing_injective`, `tracePairing_surjective`, `gluing_unique`, `gluing_positive`, `gluing_bimodular` (`PaperIII/GluingMap`, `PaperIII/PartialCompletions`) | S |  |  |
-| 2332 | Corollary 6.5: Complex-line and phase-generator projectors | `complex_line_projector`, `gluing_complex_line` (`PaperIII/ResidueChain`) | S |  |  |
-| 2373 | Theorem 6.6: Carrier-to-phase quarter response; identity $\mathsf G_{1/4}$ | `carrier_quarter` (`PaperIII/PhaseCell`) | S |  |  |
-| 2403 | Lemma 6.7: Coherent-frame contraction of the compact phase cell | `frame_contraction`, `fubiniStudy`, `fubiniStudy_mass`, `fubiniStudy_sphere`, `fubiniStudy_unitary`, `fubiniStudy_frame` (`PaperIII/PhaseCell`, `PaperIII/FubiniStudy`) | S |  |  |
-| 2496 | Proposition 6.9: Unit-flux residue | `fundamental_solution`, `static_potential_solves` () | S |  |  |
-| 2535 | Proposition 6.10: One-boundary character of the primitive localized storage channel | `no_scale_free_weight` (`PaperIII/ResidueChain`) | S |  |  |
-| 2577 | Lemma 6.11: Isotropy fixes the primitive storage domain | `rotation_transitive`, `storage_domain_ball` (`PaperIII/ReturnBlock`) | S |  |  |
-| 2600 | Lemma 6.12: Classification of the unmarked order-zero storage functional | `ultralocal_storage`, `storage_refinement` (`Gravity/StorageDomain`) | S |  |  |
-| 2627 | Lemma 6.13: Unique homogeneous order-zero storage profile | `uniform_minimizer`, `uniform_profile_unique` (`Gravity/AlphaStructure`, `Gravity/StorageDomain`) | S |  |  |
-| 2650 | Corollary 6.14: Bulk domain of the primitive storage residue | `shell_norm_bound` (`Gravity/AlphaStructure`) | S |  |  |
-| 2712 | Proposition 6.15: Spherical capacitance residue | `shell_assembly` (`Gravity/AlphaStructure`) | S |  |  |
-| 2781 | Theorem 6.16: Complete residue factorization of the primitive one-pass phase response | `seed_factorization` (`Gravity/AlphaStructure`) | S |  |  |
-| 2878 | Theorem 6.17: Derived conservative and amplitude-level invariants | `conservative_capacity`, `amplitude_square` (`PaperIII/ResidueChain`) | S |  |  |
-| 2951 | Theorem 6.18: Primitive intrinsic charge-lattice generator | `faithful_character_iff` (`PaperIII/ResidueChain`) | S |  |  |
-| 3001 | Corollary 6.19: Normalization invariance of the fine-structure seed | `residue_chain_invariant` (`PaperIII/ActionResponse`) | S |  |  |
-| 3020 | Theorem 6.20: Primitive transverse phase-response coefficient | `seed_factorization`, `seed_residue` (`Gravity/AlphaStructure`, `Gravity/AlphaReturn`) | S |  |  |
-| 3073 | Corollary 6.21: Primitive return clock | `return_clock` (`PaperIII/ResidueChain`) | S |  |  |
-| 3233 | Theorem 6.23: Operator first-return identity and scalar renewal | `renewal_sum`, `return_inverse` (`Gravity/AlphaReturn`) | S |  |  |
-| 3363 | Lemma 6.24: Gram-normalized rank-one spectral residue | `gram_normalized_isometry` (`PaperIII/ResidueChain`) | S |  |  |
-| 3389 | Lemma 6.25: The Schur excursion is the one-pass chain | `schur_excursion`, `schur_excursion_nonneg` (`PaperIII/ResidueChain`) | S |  |  |
-| 3471 | Proposition 6.26: Primitive Cayley transfer forced by the carrier boundary pair | `cayley_transfer`, `cayley_readout` (`Gravity/CayleyReturn`) | S |  |  |
-| 3593 | Theorem 6.27: Uniqueness of the primitive passive reciprocal return | `cayley_return_properties` (`PaperIII/ResidueChain`) | S |  |  |
-| 3644 | Theorem 6.29: Cayley--Feshbach closure of the primitive return | `alpha_from_cayley` (`Gravity/CayleyReturn`) | S |  |  |
-| 3734 | Corollary 6.30: Primitive fine-structure return | `alpha_window` (`Gravity/AlphaReturn`) | S |  |  |
-| 3789 | Proposition 6.32: Primitive residue identities | `residue_identities` (`PaperIII/ResidueChain`) | S |  |  |
+| 2036 | Lemma 6.1: Ordered-index Maxwell coefficient and Euler--Lagrange operator | `ordered_index_coefficient`, `action_variation`, `stationary_iff` (`PaperIII/ResidueChain`) | F | Mathematical content: ordered-index sum and Euler–Lagrange operator of `−(c/2)‖F a‖² + ⟨j,a⟩` |  |
+| 2097 | Corollary 6.2: Location of the carrier-to-phase factor | `stationary_iff` (`PaperIII/ResidueChain`) | F | The factor `c` enters only as `c⁻¹ j` |  |
+| 2120 | Theorem 6.3: Closed-cell boundary-pair Hilbert structure | `cross_term_chain` (`PaperIII/SectionSixChain`), `cross_term_vanishes` | F | The cross term read on every phase presentation of the leg pair is one number by the postulate (reading: nothing recorded fixes the relative phase), so it vanishes |  |
+| 2174 | Lemma 6.4: Exact gluing induces the Haar conditional expectation | `gluingMap`, `gluingMap_invariant`, `gluingMap_fix`, `gluingMap_idem`, `gluingMap_quarter` (`PaperIII/PhaseCell`); `gluing_number`, `cellWorld`, `unmarkedWorld` (`Unification/Chain/PhaseSeed`); G&E row 306 (F) | F | Invariance of the gluing map under `U(2)` and identity on what carries no presentation come from the readings `cellWorld`, `unmarkedWorld` and the postulate (`gluing_number`); the Haar average is then forced |  |
+| 2332 | Corollary 6.5: Complex-line and phase-generator projectors | `complex_line_projector`, `gluing_complex_line` (`PaperIII/ResidueChain`) | F | Mathematical content |  |
+| 2373 | Theorem 6.6: Carrier-to-phase quarter response; identity $\mathsf G_{1/4}$ | `gluing_number` (`Unification/Chain/PhaseSeed`), `carrier_quarter` (`PaperIII/PhaseCell`); G&E row 306 (F) | F | `G_{1/4}`: matrix element `1/4` of a phase generator, from the postulate |  |
+| 2403 | Lemma 6.7: Coherent-frame contraction of the compact phase cell | `frame_contraction`, `fubiniStudy*` (`PaperIII/FubiniStudy`) | F | Haar (unitarily invariant) measure on the frame sphere with the Fubini–Study mass `π` (definition of the measure) |  |
+| 2496 | Proposition 6.9: Unit-flux residue | `green_number` (`Unification/Chain/PhaseSeed`); `fundamental_solution`; G&E row 306 (F) | F | `N_Δ = 1/(4π)` from the unit-flux field |  |
+| 2535 | Proposition 6.10: One-boundary character of the primitive localized storage channel | `no_scale_free_weight` (`PaperIII/ResidueChain`) | F | A scale-free radial weight is not integrable; the localized channel carries one boundary |  |
+| 2577 | Lemma 6.11: Isotropy fixes the primitive storage domain | `storage_ball` (`Unification/Chain/PhaseSeed`), `storage_domain_ball`, `rotation_transitive` (`PaperIII/ReturnBlock`) | F | Support is a ball, from the readings `supportWorld` and the postulate |  |
+| 2600 | Lemma 6.12: Classification of the unmarked order-zero storage functional | `ultralocal_chain` (`PaperIII/SectionSixChain`); `storage_refinement` (`Gravity/StorageDomain`) | F | Order zero: no coupling of distinct cells (definition); one coefficient by the postulate on the reading of the self-storage coefficients (`factorWorld`); refinement invariance `storage_refinement`. `ultralocal_storage` of the older layer is not used |  |
+| 2627 | Lemma 6.13: Unique homogeneous order-zero storage profile | `storage_profile` (`Unification/Chain/PhaseSeed`), `uniform_minimizer` | F | Uniform profile of least storage |  |
+| 2650 | Corollary 6.14: Bulk domain of the primitive storage residue | `shell_norm_bound` (`Gravity/AlphaStructure`) | F | Mathematical bound of the surface shell |  |
+| 2712 | Proposition 6.15: Spherical capacitance residue | `storage_enclosed`, `storage_number` (`Unification/Chain/PhaseSeed`); G&E row 306 (F) | F | `N_C = 12π/5`, `σ_C = 3/5`, from the postulate |  |
+| 2781 | Theorem 6.16: Complete residue factorization of the primitive one-pass phase response | `PhaseCarrier.z_product`, `z_eq` (`Unification/Chain/PhaseFast`), `seed_value`; G&E row 306 (F) | F | `z = N_g N_Δ N_C^{-1/2} = (1/16π)√(5/12π)` |  |
+| 2878 | Theorem 6.17: Derived conservative and amplitude-level invariants | `conservative_capacity`, `amplitude_square` (`PaperIII/ResidueChain`); row 2781 | F | Arithmetic on the derived residues |  |
+| 2951 | Theorem 6.18: Primitive intrinsic charge-lattice generator | `faithful_character_iff` (`PaperIII/ResidueChain`); Paper I `phase_descends`, `character_integer` (F) | F | Unit winding of the faithful character |  |
+| 3001 | Corollary 6.19: Normalization invariance of the fine-structure seed | `residue_chain_invariant` (`PaperIII/ActionResponse`) | F | Contragredient rescaling along the chain |  |
+| 3020 | Theorem 6.20: Primitive transverse phase-response coefficient | `PhaseCarrier.bare_stiffness`, `pass_flux` (`Unification/Chain/PhaseFast`); G&E row 330 (F) | F | `4πZ⁽⁰⁾/ħ = 1/z` |  |
+| 3073 | Corollary 6.21: Primitive return clock | `return_clock` (`PaperIII/ResidueChain`) | P | `ω = c/ℓ_ap` is arithmetic; it must be stated on the torsional port (`TorsionalChain`, `ℓ_ap = κ_tor⁻¹`) with the orbit speed equal to the cone slope (declared exclusion `oneCone` of CJP's `ActionCell`), once `ActionCell.κ` is tied to `TorsionalPort.κ` |  |
+| 3233 | Theorem 6.23: Operator first-return identity and scalar renewal | `PhaseCarrier.returned_sum`, `dressed_stiffness` (`Unification/Chain/PhaseFast`), `renewal_sum`, `return_inverse`; G&E row 331 (F) | F | Renewal `α_ret = z/(1 − z u)` and `1/α_ret = 1/z − u` |  |
+| 3363 | Lemma 6.24: Gram-normalized rank-one spectral residue | `gram_normalized_isometry` (`PaperIII/ResidueChain`) | F | Mathematical content |  |
+| 3389 | Lemma 6.25: The Schur excursion is the one-pass chain | `schur_excursion`, `schur_excursion_nonneg` (`PaperIII/ResidueChain`) | F | Mathematical content (self-adjoint blocks are the supposition) |  |
+| 3471 | Proposition 6.26: Primitive Cayley transfer forced by the carrier boundary pair | `transfer_cayley`, `incoming_eq`, `transfer_directed` (`Unification/Chain/PhaseFast`); `cayley_transfer`, `cayley_readout` (`Gravity/CayleyReturn`) | F | The boundary pair forces the Cayley transfer, from the reading `BoundaryTransfer` and the postulate |  |
+| 3593 | Theorem 6.27: Uniqueness of the primitive passive reciprocal return | `DirectedAmplitude.scalar`, `transfer_directed`, `transfer_cayley` (`Unification/Chain/PhaseFast`); `cayley_return_properties` | F | Uniqueness: a directed linear amplitude is scalar and the reciprocal passive one is the Cayley transfer |  |
+| 3644 | Theorem 6.29: Cayley--Feshbach closure of the primitive return | `PhaseCarrier.first_cayley`, `fast_gram`, `gen_moments` (`Unification/Chain/PhaseFast`); `alpha_from_cayley` | F | Cayley–Feshbach closure: first return `⟨b, C b⟩` with the Gram moment of the fast image |  |
+| 3734 | Corollary 6.30: Primitive fine-structure return | `PhaseCarrier.return_window` (`Unification/Chain/PhaseFast`); G&E row 363 (F) | F | `137.035998 ≤ α_ret⁻¹ ≤ 137.036` |  |
+| 3789 | Proposition 6.32: Primitive residue identities | `residue_identities` (`PaperIII/ResidueChain`); rows 2712, 2781 | F | Arithmetic on the derived residues |  |
 | 3857 | Theorem 7.1: Trace channel from the natural carrier volume | `det_one_add_smul_deriv`, `jacobi_log_det` (`PaperIII/TraceShear`) | S |  |  |
 | 3895 | Lemma 7.2: Frame record of the homogeneous trace | `trace_line_weight`, `trace_contact` (`PaperIII/TraceShear`) | S |  |  |
 | 3964 | Corollary 7.3: Typing of the thermal record | `dewitt_trace` (`PaperIII/TraceShear`) | S |  |  |
@@ -250,3 +293,4 @@ Total: F 14, S 131, P 4, H 0, N 73, T 0 (222 statements). Main paper: F 14, S 13
 * 26/12/2026 (review): 4.6, 4.8–4.11, 5.5, 5.6 back to P (torsional response not instantiated on the carrier; Born naturality from the older `QEG/Principle` layer). 4.1, 4.2: `PaperIII/LabQuotient` (`lab_quotient`, `degree_table`), still P on the thermal determinant. Count: F 8, P 10.
 * 26/12/2026: `PaperIII/TorsionalChain` (torsional port with self-calibration, response circle, action period, mode independence) and `PaperIII/BornChain` (Born rule from the postulate of the chain, without `QEG/Principle`): 4.6, 4.8, 4.10, 4.11, 5.5, 5.6 to F. Pending elsewhere: CJP's `ActionCell.κ` should be tied to `TorsionalPort.κ`. Count: F 14, P 4.
 * 26/12/2026 (review): 4.6–4.11, 5.5, 5.6 approved; universality link `κ_universal` added (Paper I row 3414).
+* 26/12/2026: Section 6 audited against the phase chain of G&E (`PhaseSeed`, `PhaseFast`, `PhaseHistory`, all from the postulate) and `PaperIII/SectionSixChain` (`cross_term_chain`, `ultralocal_chain`). Count: F 41, P 5.
