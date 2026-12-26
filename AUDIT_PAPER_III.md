@@ -315,7 +315,7 @@ Total: F 103, S 56, P 18, H 0, N 45, T 0 (222 statements). Main paper: F 76, S 5
 * 27/12/2026: S5.3, S5.5 (`EdgeWeight`), S10.1 (`RotorHessian`), S10.2, S10.3, S10.4 (linked to `SecondDepth`) to F; review of f613f85: S5.5, S10.2–S10.4 F; S5.3 with the bare `EdgePort` and the declared exclusion `oneScale`; S10.1 with the potential bound.
 * 27/12/2026 (review of 3172dbc): S5.3, S10.1 F; 7.17 (composite of F rows), 7.18, 7.20 to F; review of 3b4e2bf: approved with citations (`trace_shear_split`, `walsh_orthogonal`, `phase_return`) and two exact statements (`ReturnSensitivity`); decimals of 7.20 declared as numerical evaluation.
 * 27/12/2026: S5.9 (`UnitVertex`) F; 7.6 and S5.10 P (need `δ₂` of S5.7); review of 8d95851: 7.17, 7.18, 7.20 F.
-* 27/12/2026: S5.7, S5.10, 7.6: arithmetic in `SecondDepthContraction`; review of a0a3227: P; then on the chain objects: `delta2_value`, `gram_form`, `slot_equation`, `delta2_chain`; review of 30524f2: S5.7, S5.10 F; 7.6 with the Cayley bridge and `second_determination` at the physical load (common `ε`), pending review.
+* 27/12/2026: S5.7, S5.10, 7.6: arithmetic in `SecondDepthContraction`; review of a0a3227: P; then on the chain objects: `delta2_value`, `gram_form`, `slot_equation`, `delta2_chain`; review of 30524f2: S5.7, S5.10 F; 7.6 with the Cayley bridge and `second_determination` at the physical load; review of 6277ee6: 7.6 F.
 
 ## Declared exclusions used by the F rows
 

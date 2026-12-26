@@ -279,7 +279,6 @@ theorem second_determination {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : 
   have hl : P.load < 2 := by linarith [(P.z_bounds h𝒲).2.2]
   obtain ⟨hg, hX⟩ := gram_at h𝒲 P.incidence P.sites hl
   have hT := (chainT_pos h𝒲 P.incidence P.sites).1
-  have key := slot_equation_generic (chainT P.incidence P.sites) 0 ρ hT le_rfl hρ
   have hgen : ∀ ρ' : ℝ, 0 < ρ' → (delta2At P.incidence P.sites P.load = 2 * gramAt P.incidence P.sites P.load ρ' ↔
       ρ' = 3) := fun ρ' hρ' => by
     unfold delta2At gramAt
