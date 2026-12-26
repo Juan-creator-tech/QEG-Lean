@@ -273,3 +273,40 @@ theorem temperature_unit (lam : ℝ) (h : lam⁻¹ = 1) : lam = 1 := by
   rwa [inv_eq_one] at h
 
 end QEG.PaperIII
+
+namespace QEG.PaperIII
+
+/-- Lemma 9.9 (i), uniqueness of the logarithmic chart: a continuous chart additive along the commuting
+line `G_s = e^{sL}` is linear in `s`, so with differential `L` at `s = 0` it takes the value `L` at
+`s = 1`. -/
+theorem additive_chart {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (ψ : ℝ →+ E)
+    (hcont : Continuous ψ) (L : E) (hd : HasDerivAt ψ L 0) : ψ 1 = L := by
+  have hlin : ∀ s : ℝ, ψ s = s • ψ 1 := fun s => by
+    have := map_real_smul ψ hcont s 1
+    simpa using this
+  have h2 : HasDerivAt (fun s : ℝ => s • ψ 1) (ψ 1) 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).smul_const (ψ 1)
+  have h3 : HasDerivAt (⇑ψ) (ψ 1) 0 := h2.congr_of_eventuallyEq (Filter.Eventually.of_forall hlin)
+  exact h3.unique hd
+
+/-- Lemma 9.10: along any differentiable path, `dE = k_tr Θ ds_R` with fixed `k_tr Θ` integrates to
+`E(1) − E(0) = k_tr Θ (s_R(1) − s_R(0))`, independently of the path. -/
+theorem exchange_energy (E s E' s' : ℝ → ℝ) (kΘ : ℝ) (hE : ∀ t, HasDerivAt E (E' t) t)
+    (hs : ∀ t, HasDerivAt s (s' t) t) (hpair : ∀ t, E' t = kΘ * s' t) :
+    E 1 - E 0 = kΘ * (s 1 - s 0) := by
+  have hc : ∀ t, HasDerivAt (fun t => E t - kΘ * s t) 0 t := fun t => by
+    have := (hE t).sub ((hs t).const_mul kΘ)
+    rwa [hpair, sub_self] at this
+  have hconst := is_const_of_deriv_eq_zero (fun t => (hc t).differentiableAt)
+    (fun t => (hc t).deriv) 1 0
+  linarith
+
+/-- Thm 9.11: the elementary record `L = t b_Θ` has unit weight `t² = 1` and nonnegative entropy
+`(√3/2) t ≥ 0`, so `t = 1`. -/
+theorem unit_record_orientation (t : ℝ) (hw : t ^ 2 = 1) (hs : 0 ≤ Real.sqrt 3 / 2 * t) : t = 1 := by
+  have h3 : 0 < Real.sqrt 3 / 2 := by positivity
+  have ht : 0 ≤ t := by
+    by_contra h; push Not at h; nlinarith
+  nlinarith
+
+end QEG.PaperIII
