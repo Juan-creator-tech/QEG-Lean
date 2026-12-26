@@ -4744,3 +4744,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.scalar_source_line
 #print axioms QEG.PaperIII.mixed_shear_vertex
 #print axioms QEG.PaperIII.AE_exact
+#print axioms QEG.PaperIII.cone_kinetic
+#print axioms QEG.PaperIII.trace_baseline
+#print axioms QEG.PaperIII.thermal_trace_factor
+#print axioms QEG.PaperIII.storage_forms
+#print axioms QEG.PaperIII.schur_line_expansion
+#print axioms QEG.PaperIII.schur_first_derivative
