@@ -220,6 +220,83 @@ theorem slot_equation_generic (T Sh ρ : ℝ) (hT : 0 < T) (hSh : 0 ≤ Sh) (hρ
     nlinarith [sq_nonneg (ρ - 3), sq_nonneg (ρ + 3)]
   · rintro rfl; ring
 
+/-! ### At a load `ε` below the pair threshold -/
+
+/-- the contraction (trace and shear parts) at the load `ε` -/
+noncomputable def chainX {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) (ε : ℝ) : ℝ :=
+  ∑ σ : Fast, ∑ o : Option (Fin 5), S.vertex σ o ^ 2 * pairWeight (I.freq σ.1) ε
+
+/-- `δ₂(ε)`: the contraction at `ε` per unit carrier vertex at zero load (bubble unit) -/
+noncomputable def delta2At {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) (ε : ℝ) : ℝ :=
+  2 * chainX I S ε / (chainT I S / ((Nat.choose 4 2 : ℝ) / 2) ^ 2)
+
+/-- `‖w_ε‖²_ρ`: the Gram norm at `ε` with the source normalization `N₀(ρ)` at zero load -/
+noncomputable def gramAt {𝒲 : World} (I : Incidence 𝒲) (S : CellStorage 𝒲) (ε ρ : ℝ) : ℝ :=
+  chainX I S ε / (chainT I S / ρ ^ 2)
+
+theorem gram_at {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) {ε : ℝ} (hε : ε < 2) :
+    inner ℝ (fastImage I S ε) (fastImage I S ε) = gramAt I S ε (trace traceB ^ 2) ∧ 0 < chainX I S ε := by
+  have hP : ∀ σ : Fast, ∀ e < 2, 0 < pairWeight (I.freq σ.1) e := fun σ e he => by
+    rw [freq_eq h𝒲 I]
+    have h1 := freq_pos σ
+    rw [pairWeight_eq (by linarith)]
+    have : 0 < 2 * √(wt σ.1 : ℝ) - e := by linarith
+    positivity
+  have hN := (gram_form h𝒲 I S).1
+  have hT := (chainT_pos h𝒲 I S).1
+  have hN0 : 0 < sourceNorm I S := by rw [hN, trace_traceB]; positivity
+  have hc : 0 < 1 / (2 * ‖S.d fun _ => false‖ ^ 2) := by
+    have := norm_pos_iff.2 (S.ne fun _ => false); positivity
+  have hne : (Finset.univ : Finset Fast).Nonempty := ⟨⟨fun _ => true, by decide⟩, Finset.mem_univ _⟩
+  refine ⟨?_, ?_⟩
+  · rw [PiLp.inner_apply, Fintype.sum_option, Fintype.sum_prod_type]
+    simp only [fastImage, Option.elim_none, Option.elim_some, inner_zero_left, zero_add]
+    have e : ∀ σ : Fast, ∀ o, inner ℝ (S.vertex σ o * √(pairWeight (I.freq σ.1) ε) / √(sourceNorm I S))
+        (S.vertex σ o * √(pairWeight (I.freq σ.1) ε) / √(sourceNorm I S)) =
+        S.vertex σ o ^ 2 * pairWeight (I.freq σ.1) ε / sourceNorm I S := fun σ o => by
+      rw [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs, div_pow, mul_pow, Real.sq_sqrt (hP σ ε hε).le,
+        Real.sq_sqrt hN0.le]
+    simp_rw [e]
+    unfold gramAt chainX
+    rw [← hN, Finset.sum_div]
+    exact Finset.sum_congr rfl fun σ _ => by rw [Finset.sum_div]
+  · refine Finset.sum_pos (fun σ _ => ?_) hne
+    rw [Fintype.sum_option]
+    refine add_pos_of_pos_of_nonneg ?_ (Finset.sum_nonneg fun a _ => mul_nonneg (sq_nonneg _) (hP σ ε hε).le)
+    rw [vertex_eq h𝒲 S σ none]
+    simp only [vertexVal]
+    exact mul_pos (pow_pos (mul_pos hc (by norm_num)) 2) (hP σ ε hε)
+
+/-- **The second determination of the trace slot on the carrier** (Corollary 7.6, Theorem 7.5 (ii)): at the physical
+load `ε = P.load`, the direct second Feshbach term in the bubble unit, `δ₂(ε)` (its definition in S5.7: the
+second-depth coefficient of the return, `q = 1 + ½δ₂`), equals the Cayley deformation `2(μ₂ − 1)` of the return of the
+carrier's generator (`cayley_retained`, `cayley_deformation`), computed with the source slot `ρ`, iff `ρ = 3`; the
+coupling slot `(tr b)² = 3` satisfies it. -/
+theorem second_determination {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCarrier 𝒲) (ρ : ℝ) (hρ : 0 < ρ) :
+    (delta2At P.incidence P.sites P.load = 2 * gramAt P.incidence P.sites P.load ρ ↔ ρ = 3) ∧
+      delta2At P.incidence P.sites P.load =
+        2 * (inner ℝ retained (rankOne P.gen (rankOne P.gen retained)) - 1) := by
+  have hl : P.load < 2 := by linarith [(P.z_bounds h𝒲).2.2]
+  obtain ⟨hg, hX⟩ := gram_at h𝒲 P.incidence P.sites hl
+  have hT := (chainT_pos h𝒲 P.incidence P.sites).1
+  have key := slot_equation_generic (chainT P.incidence P.sites) 0 ρ hT le_rfl hρ
+  have hgen : ∀ ρ' : ℝ, 0 < ρ' → (delta2At P.incidence P.sites P.load = 2 * gramAt P.incidence P.sites P.load ρ' ↔
+      ρ' = 3) := fun ρ' hρ' => by
+    unfold delta2At gramAt
+    rw [show (Nat.choose 4 2 : ℝ) / 2 = 3 by norm_num [Nat.choose]]
+    constructor
+    · intro h
+      field_simp at h
+      have h9 : ρ' ^ 2 = 9 := by
+        have h' : chainX P.incidence P.sites P.load * 9 = chainX P.incidence P.sites P.load * ρ' ^ 2 := by
+          nlinarith [h]
+        have := mul_left_cancel₀ hX.ne' h'; linarith
+      nlinarith [sq_nonneg (ρ' - 3), sq_nonneg (ρ' + 3)]
+    · rintro rfl; ring
+  refine ⟨hgen ρ hρ, ?_⟩
+  rw [cayley_deformation P, hg, trace_traceB]
+  exact (hgen 3 (by norm_num)).2 rfl
+
 end Chain
 
 end QEG.PaperIII

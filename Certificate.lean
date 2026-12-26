@@ -4726,3 +4726,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.cayley_retained
 #print axioms QEG.PaperIII.cayley_deformation
 #print axioms QEG.PaperIII.slot_equation_generic
+#print axioms QEG.PaperIII.second_determination
+#print axioms QEG.PaperIII.gram_at
