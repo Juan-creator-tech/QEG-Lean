@@ -12,7 +12,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 Rows not yet worked on keep the candidates found in the first inventory (25/12/2026).
 
-Total: F 67, S 5, P 3, H 0, N 6, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 12, S 2, P 2, H 0, N 5, T 2.
+Total: F 70, S 5, P 3, H 0, N 3, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 15, S 2, P 2, H 0, N 2, T 2.
 
 ## Main paper
 
@@ -95,7 +95,7 @@ Total: F 67, S 5, P 3, H 0, N 6, T 8 (89 statements). Main paper: F 55, S 3, P 1
 | S 269 | Corollary S1.4: metrological embedding of the unit-character charge | `si_embedding` (`PaperII/PhaseRealization`); `stiffness` (row 1160, F) | F | Substitution `f = (e/ħ)F` gives `c_V = Z e²/ħ²`; with `α = ħ/(4πZ)` (row 1160) `α = e²/(4πħc_V)`; with the standard SI normalization `c_V = ε₀c` (`CITED.md`) `α = e²/(4πε₀ħc)` and `e² = 4πε₀ħcα` |  |
 | S 309 | Proposition S1.6: natural return bundle over characteristic data | `Unification/RayCircle` | S | the smooth rank-two bundle over `N⁺_reg` to be located |  |
 | S 346 | Corollary S1.8: downstream position of quartic and higher phase responses | `grade_two`, `joint_form` (`Unification/Chain`); G&E row 178 (F) | F | the grades above two are excluded at the primitive stage |  |
-| S 364 | Proposition S1.9: finite-resolution consistency realization | `plaquette_gauge_invariant`, `plaquette_positive`, `plaquette_germ` (`PaperII/PhaseRealization`) | F | Realization check, as in the proof: the plaquette holonomy is invariant under the local phase freedom, the compact response `1 − cos θ` is positive, and its small-holonomy germ is `θ²/2 + O(θ⁴)`; the plaquette angle as `a² f + O(a³)` and the continuum limit are Wilson's standard construction (`CITED.md`); the carrier cone and positive residue at matched parameter are rows 1184, 1383 (F) |  |
+| S 364 | Proposition S1.9: finite-resolution consistency realization | `plaquette_gauge_invariant`, `plaquette_positive`, `plaquette_germ` (`PaperII/PhaseRealization`) | F | Realization check, as in the proof: the link variables are `U(1)` because the return group is `U(1)` (`return_circle`, `phase_descends`, F rows); the plaquette holonomy is invariant under the local phase freedom, the compact response `1 − cos θ` is positive, and its small-holonomy germ is `θ²/2 + O(θ⁴)`; the plaquette angle as `a² f + O(a³)` and the continuum limit are Wilson's standard construction (`CITED.md`); the carrier cone and positive residue at matched parameter are rows 1184, 1383 (F); the realization parameter is the realizer's own choice, as the text says |  |
 | S 380 | Proposition S1.10: tensorial comparison channel and its constrained status | Paper I `euler_rank` | S | to be checked |  |
 | S 407 | Corollary S1.11: connections are first jets of the phase torsor | standard, `CITED.md` (as 823–876) | T | standard; functoriality under isomorphisms of the descended data is that of `J¹` |  |
 | S 436 | Proposition S1.12: the Maxwell seed has one coefficient | `no_DF`, `flat_form` (`Unification/Chain/Invariants`); G&E row 180 (F) | F | same content |  |
@@ -107,10 +107,10 @@ Total: F 67, S 5, P 3, H 0, N 6, T 8 (89 statements). Main paper: F 55, S 3, P 1
 | S 1095 | Proposition S2.6: coefficient-level closure of the Einstein recursion | `ward_tower`, `self_stress`, `vertices_unique` (`PaperII/WardTower`) | F | The tower holds for the coefficients of the action, whatever their explicit representatives; the explicit forms of `S₂`, `S₃`, `S₄` are rows S986 and S1041 (N); the source of the first member is the Hilbert stress of the seed (`self_stress`, exact for the covariant seed) |  |
 | S 1134 | Proposition S2.7: placement of nonminimal gravitational terms | `curvature_squared_of_carrier` (`Unification/Chain/CurvatureSquared`) | P | tensor mass and extra poles to be located |  |
 | S 1163 | Proposition S2.9: low-momentum matching of gapped metric complements (Schur–Feshbach) | — | N | Feshbach is in other chains; to be linked |  |
-| S 1201 | Corollary S2.10: reference-source normal form | — | N |  |  |
+| S 1201 | Corollary S2.10: reference-source normal form | `source_vertex_unit` (`PaperII/Complements`); Hilbert source of row 1622 (F) | F | Substituting `δG = κ δh` in the Hilbert variation gives `−(κ/2c)⟨h, T⟩`; comparing with the same coupling written with `z_J` for every `h` (nontrivial source) gives `z_J = 1`, as in the proof; the kinetic coefficient is not fixed |  |
 | S 1247 | Theorem S2.11: curvature-grade closure orders generated data | `grades_high` (`Unification/DerivativeGrading`) | P |  |  |
-| S 1389 | Proposition S4.1: Green-residue covariance | — | N |  |  |
-| S 1439 | Proposition S5.1: representative-independence of the restricted symplectic current | — | N |  |  |
+| S 1389 | Proposition S4.1: Green-residue covariance | `green_residue` (`PaperII/Complements`) | F | Hessian `M z`, Green response `(Mz)⁻¹ = z⁻¹M⁻¹`, residue `M⁻¹ = ω_k/g_J` with `g_J = Mω_k` (Result «retplane», Paper I), in the mode basis where `g₀` is the identity |  |
+| S 1439 | Proposition S5.1: representative-independence of the restricted symplectic current | `symplectic_current_change` (`PaperII/Complements`) | F | As in the proof: commuting second variations kill the `δB` term and the change is `d(δ₁Y(δ₂) − δ₂Y(δ₁))`; the ambiguity formula of `θ` and the vanishing of the integral of an exact current on closed Cauchy surfaces or compact support are standard (`CITED.md`) |  |
 | S 1502 | Proposition S5.3: closed-time-path coherent limit | — | N |  |  |
 
 ## Log
@@ -130,3 +130,4 @@ Total: F 67, S 5, P 3, H 0, N 6, T 8 (89 statements). Main paper: F 55, S 3, P 1
 * 26/12/2026: review of the expansion batch: the existential remainder of `s3_s4_coefficients` made the statement vacuous; replaced by the explicit remainder `colRem` with explicit `R₃`, `R₄` (S986, S1041 stay F). Proposition 5.18 formalized (`PaperII/MaxwellReduction`): 1280 → F. Count: F 64, S 5, P 3, N 9, T 8.
 * 26/12/2026: review of 74aaf24 approved (docstring notes on `σ₃` and `c = 1` applied). Proposition S1.1 formalized: S142 → F. Count: F 65, S 5, P 3, N 8, T 8.
 * 26/12/2026: Corollary S1.4 and Proposition S1.9 formalized (`PaperII/PhaseRealization`): S269, S364 → F. Count: F 67, S 5, P 3, N 6, T 8.
+* 26/12/2026: review of S1.1/S1.4/S1.9 approved (notes applied). Corollary S2.10, Propositions S4.1 and S5.1 formalized (`PaperII/Complements`): S1201, S1389, S1439 → F. Count: F 70, S 5, P 3, N 3, T 8.

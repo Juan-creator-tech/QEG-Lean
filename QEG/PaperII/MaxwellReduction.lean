@@ -130,8 +130,8 @@ theorem common_cone_scale (ZE ZB c u : ℝ) (hu : u ≠ 0)
 /-- **The magnetic stiffness is positive** (sign step of Proposition S1.1). The static magnetic
 block has its bare source/determination port (Paper I, Proposition 3.3, static clause), so its
 Hessian is `κ g_V` (`self_calibration_from_bareness`, Paper I row 3414) with `κ > 0` once the action
-orientation is fixed, and its comparison `g_V(f, f) = |B|²` is the identity on the three magnetic
-components; hence `Z_B = κ > 0`. -/
+orientation is fixed, and its comparison `g_V(f, f) = |B|²` is, in the homogeneous orthonormal chart,
+the identity on the three magnetic components (in a general chart `g^{ik}g^{jl}f_{ij}f_{kl}`); hence `Z_B = κ > 0`. -/
 theorem magnetic_stiffness_pos {Dst Hs : Type*} (R : Set Dst) (ρ : (Fin 3 → ℝ) → Dst)
     (hρ : Function.Injective ρ) (hfresh : ∀ w, ρ w ∉ R) (dat : Hs → Set Dst)
     (Φ : (Fin 3 → ℝ) → Hs) (D : Hs → (Fin 3 → ℝ)) (hprep : ∀ v, dat (Φ v) = insert (ρ v) R)
