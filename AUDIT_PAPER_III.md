@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56, P 33, N 0. Supplement: F 0, S 0, N 73.
+Total: F 64, S 56, P 29, H 0, N 73, T 0 (222 statements). Main paper: F 64, S 56, P 29, N 0. Supplement: F 0, S 0, N 73.
 
 
 ## Main paper
@@ -127,12 +127,12 @@ Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56
 | 5423 | Proposition 7.25: Discrete data of the return | `moment_normalization`, `second_depth_moment` (`Gravity`) | P | Composite; inherits rows 4260 and 4862 |  |
 | 5461 | Theorem 7.26: Unitary universality of the canonical homogeneous return | `resolvent_trace_unitary` (`PaperIII/ReturnBlock`) | P | Unitary invariance of traces is proved; inherits row 4821 |  |
 | 5542 | Proposition 8.1: Order-zero Maxwell impedance identities | `maxwell_impedance` (`PaperIII/CubeCochain`); long II 6.25 = AFLB S142 (F, common-cone constitutive reduction) | F | Response identities of one quadratic phase Hessian with common cone; algebra |  |
-| 5615 | Theorem 8.3: Directional dual response of the returned scalar character | `directional_dual_response`, `isotropic_compliance` (`PaperIII/DualResponse`); rows 4669, 5874 | P | Inherits P from row 5874 (8.9); the rest (`directional_dual_response`, row 4669) is correct |  |
+| 5615 | Theorem 8.3: Directional dual response of the returned scalar character | `directional_dual_response`, `isotropic_compliance` (`PaperIII/DualResponse`); rows 4669, 5874 | F | `D_i K_i J_i = α_prim` (row 4669); the constitutive map exchanges the charts and inverts the coefficient (row 5874); `C_i = α⁻¹ I_{L_i}`, `C_sp = α⁻¹ I₃` (`isotropic_compliance`) |  |
 | 5683 | Lemma 8.4: Natural-volume factorization of the spatial compliance | `volume_pullback`, `bulk_compliance` (`PaperIII/CubeCochain`) | F | Determinant of the pullback of the natural volume; mathematical content |  |
-| 5741 | Theorem 8.5: Unique volumetric torsional exponent | `volumetric_exponent`, `bulk_compliance` (`PaperIII/CubeCochain`); rows 5615, 5683, 5874 | P | Inherits P from row 5874 (8.9); `volumetric_exponent` and row 5683 are correct |  |
+| 5741 | Theorem 8.5: Unique volumetric torsional exponent | `volumetric_exponent`, `bulk_compliance` (`PaperIII/CubeCochain`); rows 5615, 5683, 5874 | F | `C_bulk = det C_sp = α⁻³` (rows 5615, 5683); torsional modulus = permeability (row 5874); normalization `K_μ` (row 5812): `μ⁽⁰⁾ = K_μ α³` |  |
 | 5776 | Lemma 8.6: Primitive angular period of the torsional character | `angular_period` (`PaperIII/CubeCochain`); Paper I `phase_faithful` (row 962, F) | F | Maurer–Cartan form of the faithful character and its period |  |
-| 5812 | Theorem 8.7: Azimuthal torsional normalization | `Kmu_chain` (`PaperIII/SectionEightChain`); `quarter_response` (`Unification/Chain/PhaseHistory`); `transverse_projector`; row 5741 | P | Inherits P from row 5874 (8.9); `Kmu_chain` is correct |  |
-| 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `torsional_maxwell_chain`, `torsional_maxwell` (`PaperIII/SectionEightChain`); `TorsionalPort.K_eq` (row 1172); `torsional_dual_charts` | P | Review: the Maxwell side must be the magnetic coefficient of the joint action (Z_B, AFLB S142 `magnetic_stiffness_pos`), in the chart fixed by the prescribed-flux reading (`StaticPorts`, G&E 290); with a free `μ` the `factorWorld` reading only defines `μ := κ`. Pending: link Z_B, fix the chart, check in Lean that the result is `κ_T = μ` |  |
+| 5812 | Theorem 8.7: Azimuthal torsional normalization | `Kmu_chain` (`PaperIII/SectionEightChain`); `quarter_response` (`Unification/Chain/PhaseHistory`); `transverse_projector`; row 5741 | F | `K_μ = tr((π/2)P_T) = π` (`Kmu_chain`, quarter-turn response, AFLB 1184); with row 5741, `μ⁽⁰⁾ = πα³` |  |
+| 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `permeability_chain` (`PaperIII/SectionEightChain`); `calibration` (`Unification/Chain/Calibration`, G&E rows 90, 209); `TorsionalPort.K_eq` (row 1172) | F | Maxwell side: the magnetic coefficient of the joint action, the stiffness of the G&E transverse phase block in the chart of its static ports (datum prepared by its bare source, the prescribed current, and read), `μ |k|²|ℓa|² = μ|∇×A_T|²` with `A_T = ℓa`, so `½μ|H|² = ½μ⁻¹|B|²` with `B = μH`; torsional side `T.κ` from row 1172; one static transverse datum, two determinations, read as one quantity (`factorWorld`) ⇒ `T.κ = μ`; phase data exist (`Nonempty`), not vacuous |  |
 | 5953 | Theorem 8.11: Derived electromagnetic master representation | `schur_scaling`, `completed_core_ratios`, `torsional_normalization` | P | Inherits rows 5741, 6574, 6956 |  |
 | 6008 | Theorem 8.12: Exact electromagnetic rank-two pullback and storage coordinate | `pullback_identities` (`PaperIII/CubeCochain`) | P | Algebra from the two masters; inherits row 5953 |  |
 | 6078 | Lemma 8.13: Polarity of the static Schur responses | `diagonal_resolvent_trace`, `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | Polarity of the static Schur responses rests on the Supplement's constitutive polarity (N) |  |
@@ -303,3 +303,4 @@ Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56
 * 26/12/2026 (review): 8.9 back to P; `CubeCochain` no longer imports `QEG.Gravity` (Walsh lemmas moved to `PaperIII/CubeWalsh`), so the mathematical F rows of Section 8 carry no `QEG.Gravity` dependency. Count: F 60, P 33.
 * 26/12/2026: 8.9 on the chain (`torsional_maxwell_chain`), then 8.3, 8.5, 8.7 to F. Count: F 64, P 29.
 * 26/12/2026 (review of 6aa885e): 8.9 needs Z_B (S142) in the prescribed-flux chart; 8.9, 8.3, 8.5, 8.7 back to P. Count: F 60, P 33.
+* 26/12/2026: 8.9 linked to the G&E chain (`permeability_chain` uses `calibration`: the phase-block coefficient in the static-port chart); 8.9, 8.3, 8.5, 8.7 to F, pending review. Count: F 64, P 29.
