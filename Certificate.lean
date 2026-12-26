@@ -4697,3 +4697,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.TorsionalCoupling.coupling_vector_norm
 #print axioms QEG.PaperIII.TorsionalCoupling.torsional_factor
 #print axioms QEG.PaperIII.torsional_coupling_nonvacuous
+#print axioms QEG.PaperIII.Cube.upper_character

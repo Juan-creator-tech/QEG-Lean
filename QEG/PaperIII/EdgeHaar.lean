@@ -104,4 +104,8 @@ theorem edge_haar : ∀ k : Fin 6, ((1 - Te0) + (1 - Te1) + (1 - Te2)) *ᵥ (d1�
 /-- **`Σ_i (I − R_i)/2 = ½ d₀ᵀd₀` on vertex functions** (twice). -/
 theorem vertex_haar : (1 - Rv0) + (1 - Rv1) + (1 - Rv2) = d0ᵀ * d0 := by decide
 
+/-- **The upper character carries `A_μ = 3`**: `d₀ᵀd₀ w₁₁₁ = 6 w₁₁₁` (`walshVec 7` is `w₁₁₁`), so `½ d₀ᵀd₀` has the
+eigenvalue `3` on it (the `3` of `torsional_modulus_factor`). -/
+theorem upper_character : (d0ᵀ * d0) *ᵥ walshVec 7 = (2 * 3 : ℤ) • walshVec 7 := by decide
+
 end QEG.PaperIII.Cube
