@@ -88,3 +88,52 @@ theorem einstein_seed_paperI_ray (M : Matrix ι ι ℝ) (hM : Mᵀ = M) (k : ι 
   ring
 
 end QEG.PaperII
+
+namespace QEG.PaperII
+
+open Matrix QEG.FPGeneral
+
+/-- the general symmetric metric perturbation on `ℝ × ℝ³` -/
+def symH (a b c d e f g h i j : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![a, b, c, d; b, e, f, g; c, f, h, i; d, g, i, j]
+
+/-- the symmetric unit perturbation in the `(0, i)` slot -/
+def slot0 (i : Fin 4) : Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.of fun μ ν => (if μ = 0 ∧ ν = i then 1 else 0) + (if μ = i ∧ ν = 0 then 1 else 0)
+
+/-- the polar (field-equation) form of the Einstein–Fierz–Pauli quadratic action at
+`k = (ω, k₁, k₂, k₃)`, in the direction `D` -/
+noncomputable def efpPolar (ω k₁ k₂ k₃ : ℝ) (H D : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=
+  let M : Matrix (Fin 4) (Fin 4) ℝ := diagonal ![1, -1, -1, -1]
+  let k : Fin 4 → ℝ := ![ω, k₁, k₂, k₃]
+  Lgen (M := M) ![-1, 2, -2, 1] k (H + D) - Lgen (M := M) ![-1, 2, -2, 1] k H -
+    Lgen (M := M) ![-1, 2, -2, 1] k D
+
+set_option maxHeartbeats 8000000 in
+set_option maxRecDepth 20000 in
+/-- **Linear ADM constraints** (Proposition 6.1): the lapse (`h₀₀`) and shift (`h₀ᵢ`) equations of
+the Einstein–Fierz–Pauli action (ray `(−1, 2, −2, 1)`, row 1455) contain no `ω²`, i.e. no second
+time derivative: the polar form is at most linear in `ω` for every symmetric perturbation. -/
+theorem lapse_shift_constraints (i : Fin 4) (ω k₁ k₂ k₃ a b c d e f g h p q : ℝ) :
+    efpPolar ω k₁ k₂ k₃ (symH a b c d e f g h p q) (slot0 i) +
+      efpPolar (-ω) k₁ k₂ k₃ (symH a b c d e f g h p q) (slot0 i) =
+      2 * efpPolar 0 k₁ k₂ k₃ (symH a b c d e f g h p q) (slot0 i) := by
+  fin_cases i <;>
+  · simp only [efpPolar, Lgen, I1, I2, I3, I4, k2, trace, diag, Matrix.mul_apply, Matrix.mulVec,
+      dotProduct, Fin.sum_univ_four, Matrix.add_apply]
+    simp only [symH, slot0, diagonal_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.empty_val',
+      Matrix.cons_val_fin_one, Fin.isValue]
+    simp
+    ring
+
+/-- the spatial `(1, 1)` equation does contain `ω²` (non-vacuity of the statement) -/
+theorem spatial_equation_dynamical :
+    efpPolar 1 0 0 0 (diagonal ![0, 0, 1, 0]) (diagonal ![0, 1, 0, 0]) +
+      efpPolar (-1) 0 0 0 (diagonal ![0, 0, 1, 0]) (diagonal ![0, 1, 0, 0]) ≠
+      2 * efpPolar 0 0 0 0 (diagonal ![0, 0, 1, 0]) (diagonal ![0, 1, 0, 0]) := by
+  simp [efpPolar, Lgen, I1, I2, I3, I4, k2, trace, Matrix.mul_apply, Matrix.mulVec,
+    dotProduct, Fin.sum_univ_four, diagonal_apply]
+  norm_num
+
+end QEG.PaperII

@@ -4615,3 +4615,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.Complements.green_residue
 #print axioms QEG.PaperII.Complements.symplectic_current_change
 #print axioms QEG.PaperII.Complements.tensor_mass_breaks_relabelling
+#print axioms QEG.PaperII.SchurMatching.schur_analytic
+#print axioms QEG.PaperII.SchurMatching.schur_matching
+#print axioms QEG.PaperII.SchurMatching.schur_no_pole
+#print axioms QEG.PaperII.SchurMatching.schur_nonvacuous
+#print axioms QEG.PaperII.lapse_shift_constraints
+#print axioms QEG.PaperII.spatial_equation_dynamical
