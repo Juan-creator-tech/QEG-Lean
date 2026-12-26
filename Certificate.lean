@@ -4708,3 +4708,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.edge_port_nonvacuous
 #print axioms QEG.PaperIII.rotor_potential_bound
 #print axioms QEG.PaperIII.cos_le_quartic
+#print axioms QEG.PaperIII.bubbleR_zero
+#print axioms QEG.PaperIII.alphaInv_sensitivity
