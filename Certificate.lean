@@ -4639,3 +4639,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.torsional_mode_independent
 #print axioms QEG.PaperIII.primitive_source_unique
 #print axioms QEG.PaperIII.torsional_nonvacuous
+#print axioms QEG.PaperIII.Lab.lab_quotient
+#print axioms QEG.PaperIII.Lab.degree_table
+#print axioms QEG.PaperIII.Lab.lab_nonvacuous
