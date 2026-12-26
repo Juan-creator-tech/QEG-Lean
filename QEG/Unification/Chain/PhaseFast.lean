@@ -31,6 +31,9 @@ local notation "wt" => QEG.Gravity.Alpha.wt
 /-- **The incidence operator of the cell of the world `𝒲`**: one relation for each spatial direction, with its coefficient. -/
 structure Incidence (𝒲 : World) where
   κ : Fin 3 → ℝ
+  /-- declared exclusion, not a datum: `κ_i = 0` would be a relation with a zero-energy odd mode carrying no recorded
+  datum (a further zero of the reduced static Hessian, Paper I rows 2141, 2176), and `κ_i < 0` contradicts the
+  positivity of the static response in the orientation of the action (`constants_positive`) -/
   positive : ∀ i, 0 < κ i
   /-- no recorded datum distinguishes the three directions -/
   directions : (factorWorld 𝒲.B κ).Part 𝒲
