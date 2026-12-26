@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 80, S 56, P 29, H 0, N 57, T 0 (222 statements). Main paper: F 66, S 56, P 27. Supplement: F 14, P 2, N 57, T 0.
+Total: F 83, S 56, P 28, H 0, N 55, T 0 (222 statements). Main paper: F 66, S 56, P 27. Supplement: F 17, P 1, N 55, T 0.
 
 
 ## Main paper
@@ -221,7 +221,7 @@ Total: F 80, S 56, P 29, H 0, N 57, T 0 (222 statements). Main paper: F 66, S 56
 | S 867 | Lemma S3.4: Boost temperature of the vacuum wedge | — | N |  |  |
 | S 913 | Lemma S4.1: Invariant Hermitian forms on the boundary pair | — | N |  |  |
 | S 1123 | Lemma S5.3: Primitive provenance of the unit edge weight | — | N |  |  |
-| S 1203 | Theorem S5.4: Walsh diagonalization and quadratic character gap | `atlas_spectrum`, `freq_eq`, `walsh_parseval` (`PhaseFast`); `QGFastBlock`, `QGGap` | P | Scalar Walsh spectrum and frequencies `√|σ|` are on the chain; the tensor version with the `10 × 10` stiffness `𝖠` and the gap `K_f ⪰ λ_min(𝖠) I₇₀` is not stated |  |
+| S 1203 | Theorem S5.4: Walsh diagonalization and quadratic character gap | `walsh_tensor`, `tensor_gap`, `tensorOp` (`PaperIII/WalshTensor`); `atlas_spectrum`, `freq_eq`, `freq_pos` (`PhaseFast`) | F | The incidence operator of the world's cell tensored with the carrier stiffness `𝖠` has `w_σ ⊗ v` as eigenvectors with eigenvalue `2κ|σ|` on `𝖠v` (`walsh_tensor`, from `atlas_spectrum`); on nonzero characters `|σ|𝖠 ⪰ λ_min(𝖠)` (`tensor_gap`); normalized chart `𝖠 = I`: frequencies `√|σ|`, gap `1` (`freq_eq`, `freq_pos`); multiplicities row 4862 |  |
 | S 1296 | Corollary S5.5: Gap without homogeneous shear mass | — | N |  |  |
 | S 1413 | Theorem S5.7: Complete second-depth scalar contraction | — | N |  |  |
 | S 1493 | Corollary S5.8: Block and basis invariance of the pair coefficients | — | N |  |  |
@@ -266,9 +266,9 @@ Total: F 80, S 56, P 29, H 0, N 57, T 0 (222 statements). Main paper: F 66, S 56
 | S 4465 | Lemma S10.7: Common-carrier evaluation of the undressed trace energy Hessian | — | N |  |  |
 | S 4527 | Lemma S10.8: First derivative of the decoupled trace Schur line | — | N |  |  |
 | S 4560 | Lemma S10.9: Order of the remaining local thermal terms | — | N |  |  |
-| S 4659 | Lemma S11.1: Residual-symmetry Schur reduction | — | N |  |  |
+| S 4659 | Lemma S11.1: Residual-symmetry Schur reduction | `schur_compression_pos` (`PaperIII/Polarity`); `QEG.Std.commutant_sym_traceless`; Schur's lemma over `ℝ` cited (`CITED.md`) | F | Haar average commutes with `G` and is positive; the compression to an absolutely irreducible block is scalar (Schur's lemma over `ℝ`, cited; proved for `Sym²₀`); `D_λ = ⟨v, C v⟩ > 0` |  |
 | S 4701 | Proposition S11.2: Positive character form | — | N |  |  |
-| S 4718 | Proposition S11.3: Constitutive polarity | — | N |  |  |
+| S 4718 | Proposition S11.3: Constitutive polarity | `legendre_dual`, `constitutive_polarity` (`PaperIII/Polarity`) | F | Legendre transform of a positive quadratic form inverts its kernel (attained at `u = K⁻¹J`); `K ↦ gK` gives `g` on storage, `g⁻¹` on the dual functional, `g^{±1/2}` at amplitude level |  |
 | S 4743 | Proposition S11.4: Roles of the measure | — | N |  |  |
 | S 4866 | Corollary S11.7: Single-carrier normalization closure | — | N |  |  |
 | S 4901 | Lemma S11.8: Propagation of a strict $O(\alpha^3)$ remainder | — | N |  |  |
@@ -310,6 +310,7 @@ Total: F 80, S 56, P 29, H 0, N 57, T 0 (222 statements). Main paper: F 66, S 56
 
 * 26/12/2026 (review of 938827b): supplement first pass: S1.3 F (cited), S5.14, S5.15, S5.19, S5.20 F, S5.17, S5.22, S5.24 F conditional; S5.16, S5.21, S5.23, S5.25, S5.26, S5.27, S5.28, S5.4 P. Two faults of the history chain found (subcell leak with `δ` by hand; load defined with the formula of the survival): G&E rows 306 (survival part) and 359 reopened.
 * 27/12/2026: repair of the history chain: subcell leak derived from the subcell determination (`ramp`, `subcellDet_eq`), load from the profile of `P.retain` (`profile_eq`); S5.21, S5.23, S5.25, S5.26 to F; S5.16 uniqueness (`closure_unique`), S5.27 (`schur_homogeneous`) to F; `dyadic_law`. Approved by the reviewer.
+* 27/12/2026: S5.4 (`WalshTensor`), S11.1 and S11.3 (`Polarity`) to F, pending review.
 
 ## Declared exclusions used by the F rows
 

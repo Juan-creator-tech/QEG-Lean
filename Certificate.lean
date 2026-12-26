@@ -4674,3 +4674,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.PhaseCarrier.load_eq
 #print axioms QEG.PaperIII.closure_unique
 #print axioms QEG.PaperIII.schur_homogeneous
+#print axioms QEG.PaperIII.walsh_tensor
+#print axioms QEG.PaperIII.tensor_gap
+#print axioms QEG.PaperIII.legendre_dual
+#print axioms QEG.PaperIII.constitutive_polarity
+#print axioms QEG.PaperIII.schur_compression_pos
