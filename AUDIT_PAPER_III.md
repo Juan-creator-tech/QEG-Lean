@@ -20,7 +20,7 @@ needed.
 | 6.4 | Natural return bundle over characteristic data | AFLB S309 (F) |
 | 6.7 | Spacetime phase-frame torsor from carrier descent | AFLB 765 (F) |
 | 6.8 | Transition cocycle and integral character lattice | AFLB 795 (F) |
-| 6.10 | First-order regional phase comparisons are connections | to locate (AFLB 876/S407 are T) |
+| 6.10 | First-order regional phase comparisons are connections | AFLB 823 (T) |
 | 6.13 | Reference connections are affine coordinates | AFLB 876 (T) |
 | 6.14 | Independent tangent of the regional phase descendant | AFLB 906 (F) |
 | 6.15 | Stagewise phase provenance | AFLB 971 (F) |
@@ -86,22 +86,22 @@ Total: F 41, S 103, P 5, H 0, N 73, T 0 (222 statements). Main paper: F 41, S 10
 | 2496 | Proposition 6.9: Unit-flux residue | `green_number` (`Unification/Chain/PhaseSeed`); `fundamental_solution`; G&E row 306 (F) | F | `N_Δ = 1/(4π)` from the unit-flux field |  |
 | 2535 | Proposition 6.10: One-boundary character of the primitive localized storage channel | `no_scale_free_weight` (`PaperIII/ResidueChain`) | F | A scale-free radial weight is not integrable; the localized channel carries one boundary |  |
 | 2577 | Lemma 6.11: Isotropy fixes the primitive storage domain | `storage_ball` (`Unification/Chain/PhaseSeed`), `storage_domain_ball`, `rotation_transitive` (`PaperIII/ReturnBlock`) | F | Support is a ball, from the readings `supportWorld` and the postulate |  |
-| 2600 | Lemma 6.12: Classification of the unmarked order-zero storage functional | `ultralocal_chain` (`PaperIII/SectionSixChain`); `storage_refinement` (`Gravity/StorageDomain`) | F | Order zero: no coupling of distinct cells (definition); one coefficient by the postulate on the reading of the self-storage coefficients (`factorWorld`); refinement invariance `storage_refinement`. `ultralocal_storage` of the older layer is not used |  |
+| 2600 | Lemma 6.12: Classification of the unmarked order-zero storage functional | `ultralocal_chain`, `storage_refinement_neutral` (`PaperIII/SectionSixChain`) | F | Order zero: no coupling of distinct cells (definition); one coefficient by the postulate on the reading of the self-storage coefficients (`factorWorld`); refinement invariance `storage_refinement_neutral`. Nothing from `QEG/Gravity` or the older layer is used |  |
 | 2627 | Lemma 6.13: Unique homogeneous order-zero storage profile | `storage_profile` (`Unification/Chain/PhaseSeed`), `uniform_minimizer` | F | Uniform profile of least storage |  |
-| 2650 | Corollary 6.14: Bulk domain of the primitive storage residue | `shell_norm_bound` (`Gravity/AlphaStructure`) | F | Mathematical bound of the surface shell |  |
+| 2650 | Corollary 6.14: Bulk domain of the primitive storage residue | `shell_norm_bound_neutral` (`PaperIII/SectionSixChain`) | F | Mathematical bound of the surface shell |  |
 | 2712 | Proposition 6.15: Spherical capacitance residue | `storage_enclosed`, `storage_number` (`Unification/Chain/PhaseSeed`); G&E row 306 (F) | F | `N_C = 12π/5`, `σ_C = 3/5`, from the postulate |  |
-| 2781 | Theorem 6.16: Complete residue factorization of the primitive one-pass phase response | `PhaseCarrier.z_product`, `z_eq` (`Unification/Chain/PhaseFast`), `seed_value`; G&E row 306 (F) | F | `z = N_g N_Δ N_C^{-1/2} = (1/16π)√(5/12π)` |  |
+| 2781 | Theorem 6.16: Complete residue factorization of the primitive one-pass phase response | `PhaseCarrier.z_product`, `z_eq` (`Unification/Chain/PhaseFast`), `seed_value` (`PhaseSeed`); G&E row 306 (F) | F | `z = N_g N_Δ N_C^{-1/2} = (1/16π)√(5/12π)` |  |
 | 2878 | Theorem 6.17: Derived conservative and amplitude-level invariants | `conservative_capacity`, `amplitude_square` (`PaperIII/ResidueChain`); row 2781 | F | Arithmetic on the derived residues |  |
 | 2951 | Theorem 6.18: Primitive intrinsic charge-lattice generator | `faithful_character_iff` (`PaperIII/ResidueChain`); Paper I `phase_descends`, `character_integer` (F) | F | Unit winding of the faithful character |  |
 | 3001 | Corollary 6.19: Normalization invariance of the fine-structure seed | `residue_chain_invariant` (`PaperIII/ActionResponse`) | F | Contragredient rescaling along the chain |  |
 | 3020 | Theorem 6.20: Primitive transverse phase-response coefficient | `PhaseCarrier.bare_stiffness`, `pass_flux` (`Unification/Chain/PhaseFast`); G&E row 330 (F) | F | `4πZ⁽⁰⁾/ħ = 1/z` |  |
 | 3073 | Corollary 6.21: Primitive return clock | `return_clock` (`PaperIII/ResidueChain`) | P | `ω = c/ℓ_ap` is arithmetic; it must be stated on the torsional port (`TorsionalChain`, `ℓ_ap = κ_tor⁻¹`) with the orbit speed equal to the cone slope (declared exclusion `oneCone` of CJP's `ActionCell`), once `ActionCell.κ` is tied to `TorsionalPort.κ` |  |
-| 3233 | Theorem 6.23: Operator first-return identity and scalar renewal | `PhaseCarrier.returned_sum`, `dressed_stiffness` (`Unification/Chain/PhaseFast`), `renewal_sum`, `return_inverse`; G&E row 331 (F) | F | Renewal `α_ret = z/(1 − z u)` and `1/α_ret = 1/z − u` |  |
+| 3233 | Theorem 6.23: Operator first-return identity and scalar renewal | `PhaseCarrier.returned_sum`, `dressed_stiffness` (`Unification/Chain/PhaseFast`); G&E row 331 (F) | F | Renewal `α_ret = z/(1 − z u)` and `1/α_ret = 1/z − u` |  |
 | 3363 | Lemma 6.24: Gram-normalized rank-one spectral residue | `gram_normalized_isometry` (`PaperIII/ResidueChain`) | F | Mathematical content |  |
 | 3389 | Lemma 6.25: The Schur excursion is the one-pass chain | `schur_excursion`, `schur_excursion_nonneg` (`PaperIII/ResidueChain`) | F | Mathematical content (self-adjoint blocks are the supposition) |  |
-| 3471 | Proposition 6.26: Primitive Cayley transfer forced by the carrier boundary pair | `transfer_cayley`, `incoming_eq`, `transfer_directed` (`Unification/Chain/PhaseFast`); `cayley_transfer`, `cayley_readout` (`Gravity/CayleyReturn`) | F | The boundary pair forces the Cayley transfer, from the reading `BoundaryTransfer` and the postulate |  |
+| 3471 | Proposition 6.26: Primitive Cayley transfer forced by the carrier boundary pair | `transfer_cayley`, `incoming_eq`, `transfer_directed`, `cayley_eq` (`Unification/Chain/PhaseFast`) | F | The boundary pair forces the Cayley transfer, from the reading `BoundaryTransfer` and the postulate |  |
 | 3593 | Theorem 6.27: Uniqueness of the primitive passive reciprocal return | `DirectedAmplitude.scalar`, `transfer_directed`, `transfer_cayley` (`Unification/Chain/PhaseFast`); `cayley_return_properties` | F | Uniqueness: a directed linear amplitude is scalar and the reciprocal passive one is the Cayley transfer |  |
-| 3644 | Theorem 6.29: Cayley--Feshbach closure of the primitive return | `PhaseCarrier.first_cayley`, `fast_gram`, `gen_moments` (`Unification/Chain/PhaseFast`); `alpha_from_cayley` | F | Cayley–Feshbach closure: first return `⟨b, C b⟩` with the Gram moment of the fast image |  |
+| 3644 | Theorem 6.29: Cayley--Feshbach closure of the primitive return | `PhaseCarrier.first_cayley`, `fast_gram`, `gen_moments` (`Unification/Chain/PhaseFast`) | F | Cayley–Feshbach closure: first return `⟨b, C b⟩` with the Gram moment of the fast image |  |
 | 3734 | Corollary 6.30: Primitive fine-structure return | `PhaseCarrier.return_window` (`Unification/Chain/PhaseFast`); G&E row 363 (F) | F | `137.035998 ≤ α_ret⁻¹ ≤ 137.036` |  |
 | 3789 | Proposition 6.32: Primitive residue identities | `residue_identities` (`PaperIII/ResidueChain`); rows 2712, 2781 | F | Arithmetic on the derived residues |  |
 | 3857 | Theorem 7.1: Trace channel from the natural carrier volume | `det_one_add_smul_deriv`, `jacobi_log_det` (`PaperIII/TraceShear`) | S |  |  |
@@ -294,3 +294,4 @@ Total: F 41, S 103, P 5, H 0, N 73, T 0 (222 statements). Main paper: F 41, S 10
 * 26/12/2026: `PaperIII/TorsionalChain` (torsional port with self-calibration, response circle, action period, mode independence) and `PaperIII/BornChain` (Born rule from the postulate of the chain, without `QEG/Principle`): 4.6, 4.8, 4.10, 4.11, 5.5, 5.6 to F. Pending elsewhere: CJP's `ActionCell.κ` should be tied to `TorsionalPort.κ`. Count: F 14, P 4.
 * 26/12/2026 (review): 4.6–4.11, 5.5, 5.6 approved; universality link `κ_universal` added (Paper I row 3414).
 * 26/12/2026: Section 6 audited against the phase chain of G&E (`PhaseSeed`, `PhaseFast`, `PhaseHistory`, all from the postulate) and `PaperIII/SectionSixChain` (`cross_term_chain`, `ultralocal_chain`). Count: F 41, P 5.
+* 26/12/2026 (review): Section 6 approved; `QEG/Gravity` citations removed (neutral copies `storage_refinement_neutral`, `shell_norm_bound_neutral`); long II 6.10 = AFLB 823 (T).

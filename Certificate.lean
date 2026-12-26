@@ -4651,3 +4651,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.TorsionalPort.κ_universal
 #print axioms QEG.PaperIII.cross_term_chain
 #print axioms QEG.PaperIII.ultralocal_chain
+#print axioms QEG.PaperIII.storage_refinement_neutral
+#print axioms QEG.PaperIII.shell_norm_bound_neutral
