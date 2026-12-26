@@ -166,7 +166,9 @@ def Pair : Matrix ι ι ℝ →ₗ[ℝ] (ι → ι → ℝ) →ₗ[ℝ] ℝ :=
 (`S₃`) and `κ⁴: J·Q(C, C) + H·(Q(C, D) + Q(D, C)) + η·(Q(D, D) + Q(C, E) + Q(E, C))` (`S₄`), with
 `C`, `D`, `H` of Definition S2.3 and `J`, `E` of Proposition S2.5, and the explicit remainder
 `κ⁵ colRem(…, R₃, R₄)` with `R₃`, `R₄` the exact third-order terms of the densitized inverse and the
-connection. The text's `S_n` is `ζ_QEG = 2/κ²` times the `κⁿ` coefficient, integrated. -/
+connection. The left side is `√−G G^{μν} Q_{μν}(Γ, Γ)` when `σ₃` is the exact remainder of the cited
+determinant series; the coefficients of `κ²`, `κ³`, `κ⁴` do not depend on `σ₃`, which enters only the
+remainder. The text's `S_n` is `ζ_QEG = 2/κ²` times the `κⁿ` coefficient, integrated. -/
 theorem s3_s4_coefficients (η h Ginv : Matrix ι ι ℝ) (T : ι → ι → ι → ℝ) (κ σ₃ : ℝ)
     (hη : η * η = 1) (hinv : Ginv * (η + κ • h) = 1) :
     let hh := trace (η * h)

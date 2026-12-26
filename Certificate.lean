@@ -4602,3 +4602,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.MaxwellReduction.radiative_hessian
 #print axioms QEG.PaperII.MaxwellReduction.transverse_projector_id
 #print axioms QEG.PaperII.MaxwellReduction.transverse_dim
+#print axioms QEG.PaperII.MaxwellReduction.covariant_density
+#print axioms QEG.PaperII.MaxwellReduction.common_cone_ratio
+#print axioms QEG.PaperII.MaxwellReduction.common_cone_scale
+#print axioms QEG.PaperII.MaxwellReduction.magnetic_stiffness_pos
+#print axioms QEG.PaperII.MaxwellReduction.constitutive_signs

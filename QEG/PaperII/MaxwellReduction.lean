@@ -1,13 +1,15 @@
 module
 
 public import QEG.PaperII.PhaseClosure
+public import QEG.PaperI.NormalizationComposite
 
 @[expose] public section
 
 /-!
 # Paper II, Proposition 5.18: canonical reduction of the phase connection
 
-In momentum space, with `k = (ω, k₁, k₂, k₃)` (units `c = 1`), the carrier pairing `etaPair` and the
+In momentum space, with `k = (ω, k₁, k₂, k₃)` (units `c = 1`, the homogeneous orthonormal chart
+in which the text displays the Hessian; its `ω²/c²` is `ω²` here), the carrier pairing `etaPair` and the
 Maxwell operator `maxwellOp k a = η(k,k) a − k η(k,a)` (the field equation `∂^μ f_{μν}` of the
 Maxwell seed, `PaperII/PhaseClosure`):
 
@@ -84,5 +86,65 @@ theorem transverse_dim (k : Fin 4 → ℝ) (hk : ksq k ≠ 0) : finrank ℝ (Lin
   rw [hsurj] at h
   simp only [finrank_top, finrank_self, finrank_fin_fun] at h
   omega
+
+/-! ### Proposition S1.1: common-cone electromagnetic constitutive reduction -/
+
+/-- the curvature in the history chart from `E` and `B` -/
+noncomputable def fEB (c : ℝ) (E B : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![0, E 0 / c, E 1 / c, E 2 / c; -(E 0 / c), 0, B 2, -B 1; -(E 1 / c), -B 2, 0, B 0;
+    -(E 2 / c), B 1, -B 0, 0]
+
+/-- **The covariant density in the history chart.** With `x⁰ = ct`, `f_{0i} = E_i/c` and the
+magnetic components `f_{23} = B₁`, `f_{31} = B₂`, `f_{12} = B₃`, the density
+`−(Z/4) f_{μν} f^{μν}` is `½ (Z/c²) |E|² − ½ Z |B|²`: `Z_E = Z/c²`, `Z_B = Z`. -/
+theorem covariant_density (Z c : ℝ) (hc : c ≠ 0) (E B : Fin 3 → ℝ) :
+    -(Z / 4) * ∑ μ, ∑ ν, fEB c E B μ ν * (eta * fEB c E B * eta) μ ν =
+      (1 / 2) * (Z / c ^ 2) * (E 0 ^ 2 + E 1 ^ 2 + E 2 ^ 2) - (1 / 2) * Z * (B 0 ^ 2 + B 1 ^ 2 + B 2 ^ 2) := by
+  simp only [fEB, eta, Fin.sum_univ_four, Matrix.mul_apply, Matrix.diagonal_apply,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.empty_val', Matrix.cons_val_fin_one]
+  simp
+  field_simp
+  ring
+
+/-- **The common cone fixes the constitutive ratio** (Proposition S1.1). If the transverse dispersion
+`Z_E ω² − Z_B |k|² = 0` has the carrier null cone `ω² = c²|k|²` as its characteristic set, then
+`Z_B = c² Z_E`; a common positive factor leaves the cone unchanged. -/
+theorem common_cone_ratio (ZE ZB c : ℝ)
+    (cone : ∀ ω k : ℝ, ZE * ω ^ 2 - ZB * k ^ 2 = 0 ↔ ω ^ 2 = c ^ 2 * k ^ 2) : ZB = c ^ 2 * ZE := by
+  have := (cone c 1).2 (by ring)
+  linarith
+
+theorem common_cone_scale (ZE ZB c u : ℝ) (hu : u ≠ 0)
+    (cone : ∀ ω k : ℝ, ZE * ω ^ 2 - ZB * k ^ 2 = 0 ↔ ω ^ 2 = c ^ 2 * k ^ 2) :
+    ∀ ω k : ℝ, (u * ZE) * ω ^ 2 - (u * ZB) * k ^ 2 = 0 ↔ ω ^ 2 = c ^ 2 * k ^ 2 := by
+  intro ω k
+  rw [← cone ω k]
+  constructor
+  · intro h
+    have : u * (ZE * ω ^ 2 - ZB * k ^ 2) = 0 := by linarith
+    exact (mul_eq_zero.1 this).resolve_left hu
+  · intro h; rw [show u * ZE * ω ^ 2 - u * ZB * k ^ 2 = u * (ZE * ω ^ 2 - ZB * k ^ 2) by ring, h,
+      mul_zero]
+
+/-- **The magnetic stiffness is positive** (sign step of Proposition S1.1). The static magnetic
+block has its bare source/determination port (Paper I, Proposition 3.3, static clause), so its
+Hessian is `κ g_V` (`self_calibration_from_bareness`, Paper I row 3414) with `κ > 0` once the action
+orientation is fixed, and its comparison `g_V(f, f) = |B|²` is the identity on the three magnetic
+components; hence `Z_B = κ > 0`. -/
+theorem magnetic_stiffness_pos {Dst Hs : Type*} (R : Set Dst) (ρ : (Fin 3 → ℝ) → Dst)
+    (hρ : Function.Injective ρ) (hfresh : ∀ w, ρ w ∉ R) (dat : Hs → Set Dst)
+    (Φ : (Fin 3 → ℝ) → Hs) (D : Hs → (Fin 3 → ℝ)) (hprep : ∀ v, dat (Φ v) = insert (ρ v) R)
+    (hread : ∀ x, ρ (D x) ∈ dat x) (hV : Matrix (Fin 3) (Fin 3) ℝ) (κ : ℝ) (hκ : 0 < κ)
+    (hu : IsUnit hV.det) (hprepared : ∀ v, D (Φ v) = (hV⁻¹ * (κ • (1 : Matrix (Fin 3) (Fin 3) ℝ))) *ᵥ v) :
+    hV = κ • 1 ∧ 0 < hV 0 0 := by
+  have h := QEG.PaperI.self_calibration_from_bareness R ρ hρ hfresh dat Φ D hprep hread hV 1 κ hu hprepared
+  refine ⟨h, ?_⟩
+  rw [h]; simpa using hκ
+
+/-- **Signs** (Proposition S1.1): with `Z_B = Z > 0` (the magnetic block is `κ g_V`, `κ > 0`,
+`g_V(f, f) = |B|²` positive; Paper I self-calibration) and `Z_E = Z_B/c²`, both are positive. -/
+theorem constitutive_signs (Z c : ℝ) (hZ : 0 < Z) (hc : c ≠ 0) : 0 < Z / c ^ 2 ∧ 0 < Z :=
+  ⟨div_pos hZ (by positivity), hZ⟩
 
 end QEG.PaperII.MaxwellReduction

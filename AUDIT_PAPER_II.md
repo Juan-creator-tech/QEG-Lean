@@ -12,7 +12,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 Rows not yet worked on keep the candidates found in the first inventory (25/12/2026).
 
-Total: F 64, S 5, P 3, H 0, N 9, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 9, S 2, P 2, H 0, N 8, T 2.
+Total: F 65, S 5, P 3, H 0, N 8, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 10, S 2, P 2, H 0, N 7, T 2.
 
 ## Main paper
 
@@ -89,7 +89,7 @@ Total: F 64, S 5, P 3, H 0, N 9, T 8 (89 statements). Main paper: F 55, S 3, P 1
 
 | l. | Statement | Lean | Verdict | Missing, or to check | Nonvacuity |
 |---|---|---|---|---|---|
-| S 142 | Proposition S1.1: common-cone constitutive reduction `Z_E = Z_B` | — | N |  |  |
+| S 142 | Proposition S1.1: common-cone constitutive reduction `Z_E = Z_B` | `magnetic_stiffness_pos`, `covariant_density`, `common_cone_ratio`, `common_cone_scale`, `constitutive_signs` (`PaperII/MaxwellReduction`) | F | As in the proof: the magnetic block is `κ g_V` by Paper I self-calibration (row 3414) with `g_V(f, f) = |B|²`, so `Z_B = κ > 0`; the covariant density in the history chart gives `Z_E = Z/c²`, `Z_B = Z`; the common cone gives `Z_B/Z_E = c²` and a common positive factor leaves it unchanged |  |
 | S 189 | Proposition S1.2: static phase-response Green law (Coulomb kernel) | `static_equation`, `static_response`, `unit_source` (`Unification/Chain/StaticField`); G&E row 338 (F) | F | same content |  |
 | S 238 | Corollary S1.3: derived Einstein antecedent | Paper I `tensor_pole_master` (row 2486, F), `positive_residue` (row 1383 here, F); `static_tt_pair` (row S902, F) | F | Composition of F rows: one carrier, the Fierz–Pauli seed of Paper I Theorem 5.10, the positive TT residue and `H_phys ≃ H_TT`, as in the proof |  |
 | S 269 | Corollary S1.4: metrological embedding of the unit-character charge | — | N |  |  |
@@ -128,3 +128,4 @@ Total: F 64, S 5, P 3, H 0, N 9, T 8 (89 statements). Main paper: F 55, S 3, P 1
 * 26/12/2026: explicit cubic and quartic coefficients (`PaperII/ConnectionExpansion`) and Lemma 6.6 linked to Paper I's seed ray: 1580 (S→F), S986 and S1041 (N→F). Count: F 61, S 7, P 3, N 10, T 8.
 * 26/12/2026: S238 and S881 → F (compositions of F rows). Count: F 63, S 5, P 3, N 10, T 8.
 * 26/12/2026: review of the expansion batch: the existential remainder of `s3_s4_coefficients` made the statement vacuous; replaced by the explicit remainder `colRem` with explicit `R₃`, `R₄` (S986, S1041 stay F). Proposition 5.18 formalized (`PaperII/MaxwellReduction`): 1280 → F. Count: F 64, S 5, P 3, N 9, T 8.
+* 26/12/2026: review of 74aaf24 approved (docstring notes on `σ₃` and `c = 1` applied). Proposition S1.1 formalized: S142 → F. Count: F 65, S 5, P 3, N 8, T 8.
