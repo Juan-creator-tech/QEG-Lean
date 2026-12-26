@@ -228,6 +228,7 @@ public import QEG.PaperIII.ScalarLine
 public import QEG.PaperIII.ShellFactors
 public import QEG.PaperIII.MastersPullback
 public import QEG.PaperIII.ThermalChain
+public import QEG.PaperIII.ExactRefinement
 public import QEG.PaperIII.Polarity
 public import QEG.PaperIII.SchurPolarity
 public import QEG.PaperIII.LabelsChain

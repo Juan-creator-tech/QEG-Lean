@@ -4750,3 +4750,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.storage_forms
 #print axioms QEG.PaperIII.schur_line_expansion
 #print axioms QEG.PaperIII.schur_first_derivative
+#print axioms QEG.PaperIII.refinement_invariance
