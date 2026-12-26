@@ -4577,3 +4577,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.TubeConservation.TubeSource.of_relabelling
 #print axioms QEG.PaperII.TubeConservation.geodesic_free_fall_derived
 #print axioms QEG.PaperII.TubeConservation.tubeSource_nonvacuous
+#print axioms QEG.PaperII.WardTower.tangent_split
+#print axioms QEG.PaperII.WardTower.ward_tower
+#print axioms QEG.PaperII.WardTower.vertices_unique
+#print axioms QEG.PaperII.WardTower.self_stress
+#print axioms QEG.PaperII.WardTower.ward_nonvacuous
+#print axioms QEG.PaperII.WardTower.self_stress_nonvacuous

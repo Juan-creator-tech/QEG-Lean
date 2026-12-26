@@ -12,7 +12,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 Rows not yet worked on keep the candidates found in the first inventory (25/12/2026).
 
-Total: F 52, S 9, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 48, S 5, P 1, H 0, N 6, T 6. Supplement: F 4, S 4, P 2, H 0, N 11, T 2.
+Total: F 58, S 8, P 3, H 0, N 12, T 8 (89 statements). Main paper: F 53, S 4, P 1, H 0, N 2, T 6. Supplement: F 5, S 4, P 2, H 0, N 10, T 2.
 
 ## Main paper
 
@@ -56,14 +56,14 @@ Total: F 52, S 9, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 48, S 5, P 
 | 1383 | Theorem 6.2: derived tensor projection and universal infrared residue | Paper I l. 3193 (F): `positive_residue`; `static_tt_pair` (`Unification/Chain/StaticNewton`); G&E rows 82, 221a (F) | F | same content |  |
 | 1455 | Theorem 6.3: Einstein–Hilbert kinetic action from minimal physical closure | `grade_two`, `weyl_rank_four`, `joint_form`, `one_functional`, `einstein_maxwell` (`Unification/Chain`); G&E rows 178–188 (F) | F | same content as G&E Theorem 5.1 |  |
 | 1502 | Corollary 6.4: generated vacuum-density extension (Λ = 0 unmarked) | `joint_form` (`Unification/Chain/JointForm`), Paper I `no_cosmological_term_flat` (G&E row 180, F); `vacuum_channel`, `rotation_invariant_scalar` (`Gravity/Consequences`), `only_scalar_channel` (`QGModes`), `einstein_iff` with the source `−ρ_vac g` (CJP rows 536a, 536b, F) | F | `Λ = 0` on the unmarked closure (G&E row 180); a nonzero `Λ` is fed only by a generated scalar (trace) datum and enters as `ζ∫(R − 2Λ)` (CJP rows 536a, 536b) |  |
-| 1563 | Lemma 6.5: linearized carrier naturality | `einstein_quadratic_gauge` (`PaperII/EinsteinSeed`) | S |  |  |
+| 1563 | Lemma 6.5: linearized carrier naturality | `tangent_split` (`PaperII/WardTower`); `einstein_quadratic_gauge` (`PaperII/EinsteinSeed`) | F | The tangent action of `G ↦ Φ*G` with generator `κξ` on `ḡ + κh` is `κ(L_ξ ḡ + κ L_ξ h)` by linearity, as in the proof; the Lie derivative and `L_ξ ḡ = 2∇̄_(μξ_ν)` are standard (`CITED.md`) |  |
 | 1580 | Lemma 6.6: Einstein second variation is Fierz–Pauli | `einstein_quadratic_eq_fp` (`PaperII/EinsteinSeed`) | S |  |  |
 | 1622 | Proposition 6.7: one carrier, one total Hilbert source | `one_coupling` (`Unification/Chain/SourceQuantum`); G&E row 245 (F) | F | same content as G&E Theorem 6.1 (i) |  |
 | 1654 | Theorem 6.8: quadratic phase energy and Hilbert naturality | `phase_source`, `lorentz_force` (`Unification/Chain/FieldEquations`); `phase_stress_trace`, `phase_energy`, `phase_metric_variation`, `phase_stress_conservation` (`PaperII`); G&E row 246 (F) | F | same content as G&E Theorem 6.1 (ii) |  |
-| 1735 | Proposition 6.9: first nonlinear Ward identity | — | N |  |  |
-| 1753 | Proposition 6.10: universal self-stress coupling | — | N |  |  |
-| 1786 | Proposition 6.11: Ward–Deser tower | — | N |  |  |
-| 1811 | Corollary 6.12: coefficient-level Einstein closure | — | N | follows from 6.11 |  |
+| 1735 | Proposition 6.9: first nonlinear Ward identity | `ward_tower` (first conjunct) (`PaperII/WardTower`) | F | Exact naturality of the action in infinitesimal form, `DS(G)[L_ξ G] = 0`, and its analytic expansion are standard (`CITED.md`); the vertices are the coefficients of the first variation along `ḡ + κh` (definition); `δ₀S₂ = 0` uses the vacuum background, `DS(ḡ) = 0`, implicit in the expansion starting at `n = 2`. Equating powers of `κ`, as in the proof | `ward_nonvacuous` (`S = (‖z‖² − 1)²` on `ℂ`, rotation generator, variations `4κ³`, `−4κ²`) |
+| 1753 | Proposition 6.10: universal self-stress coupling | `self_stress` (`PaperII/WardTower`) | F | The seed on a background `g` is `½ D²S(g)[h, h]`, its Hilbert self-stress is its background variation (the text's definition of `t_FP`), and `S₃` is the cubic Taylor coefficient; `S₃(h) = ⅓ τ_h(h)` and `DS₃(h) = τ_h` follow from the symmetry of the third derivative (Schwarz, `CITED.md`), as in the two expansions of the proof; one `κ_g` normalizes both because both are coefficients of one expansion | `self_stress_nonvacuous` |
+| 1786 | Proposition 6.11: Ward–Deser tower | `ward_tower` (second conjunct) (`PaperII/WardTower`) | F | `δ₀S_{n+1} + δ₁S_n = 0` for `n ≥ 2` from the same coefficient comparison; the action is the one of Theorem 6.3 (row 1455, F) | `ward_nonvacuous` |
+| 1811 | Corollary 6.12: coefficient-level Einstein closure | `vertices_unique`, `ward_tower` (`PaperII/WardTower`) | F | The vertices are coefficients of one action: two expansions of the same variation coincide (uniqueness of power-series coefficients) |  |
 | 1824 | Theorem 6.13: Einstein equations of the primitive closure | `palatini`, `hilbert_variation`, `einstein_iff` (`Unification/Chain`); G&E row 200 (F) | F | same content as G&E Theorem 5.1 |  |
 | 1851 | Corollary 6.14: geodesic free fall of a small source | `TubeSource.of_relabelling`, `geodesic_free_fall_derived`, `tube_conservation`, `christoffel_form`, `part_conservation` (`PaperII/TubeConservation`); `geodesic_free_fall`, `monopole_law`, `dipole_law` (`PaperII/TubeMoments`), `geodesic_of_moments` (`PaperII/Geodesic`) | F | Conservation derived as in the text: relabelling invariance of the populated action (Paper I `hinv_of_relabelling`, row 3348 F, with `Cited.RelabellingFlow`) gives `covariant_conservation`, turned into `∂_μ J^{μν} = −Γ^ν_{αβ} J^{αβ}` for a `C¹` symmetric invertible metric; the tube part agrees with the total source near the tube and vanishes off it (disjointness, supposition of (ii)); the connection at the centre (`hlead`), the centre and the vanishing dipole are the leading-order supposition of the statement. Part (i) is Paper I l. 3348 (F) | `tubeSource_nonvacuous` (static bump, nonzero monopole, flat connection) |
 | 1966 | Proposition 7.1: carrier–Einstein symplectic identity | `carrier_form` (`Unification/Chain/CarrierFlux`) | S | the restriction to the TT block to be checked |  |
@@ -104,7 +104,7 @@ Total: F 52, S 9, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 48, S 5, P 
 | S 955 | Definition S2.3: connection-bilinear notation | — | T |  |  |
 | S 986 | Proposition S2.4: explicit cubic coefficient of the metric action | — | N |  |  |
 | S 1041 | Proposition S2.5: explicit quartic representative and Ward-complete contact term | — | N |  |  |
-| S 1095 | Proposition S2.6: coefficient-level closure of the Einstein recursion | — | N |  |  |
+| S 1095 | Proposition S2.6: coefficient-level closure of the Einstein recursion | `ward_tower`, `self_stress`, `vertices_unique` (`PaperII/WardTower`) | F | The tower holds for the coefficients of the action, whatever their explicit representatives; the explicit forms of `S₂`, `S₃`, `S₄` are rows S986 and S1041 (N); the source of the first member is the Hilbert stress of the seed (`self_stress`, exact for the covariant seed) |  |
 | S 1134 | Proposition S2.7: placement of nonminimal gravitational terms | `curvature_squared_of_carrier` (`Unification/Chain/CurvatureSquared`) | P | tensor mass and extra poles to be located |  |
 | S 1163 | Proposition S2.9: low-momentum matching of gapped metric complements (Schur–Feshbach) | — | N | Feshbach is in other chains; to be linked |  |
 | S 1201 | Corollary S2.10: reference-source normal form | — | N |  |  |
@@ -122,3 +122,4 @@ Total: F 52, S 9, P 3, H 0, N 17, T 8 (89 statements). Main paper: F 48, S 5, P 
 * 26/12/2026: Section 8 and Corollary 6.14 formalized (`PaperII/ScalarBridge`, `PaperII/TubeConservation`): 1851, 2290, 2383, 2441 → F; 2269 and 2307 stay P with one missing piece (the return of the marked scalar channel, 8.3 (b)). Count: F 50, S 9, P 5, N 17, T 8.
 * 26/12/2026: independent review of the Section 8 / Cor. 6.14 batch: all status changes approved; notes added (scalar mark in `natural`, stability as supposition of 8.8, higher orders of the tube outside 6.14).
 * 26/12/2026: Paper II text of 26/12/2026 (`II_v20261226_estabilidad`, approved by Juan): Definition 8.2 gains clause (iii) and Proposition 8.3 (b) becomes «(iii) iff `H_S ≥ 0`». 2269 and 2307 → F (`noExpGrowth_iff`, `state_iff`). Count: F 52, S 9, P 3, N 17, T 8.
+* 26/12/2026: Ward–Deser tower (`PaperII/WardTower`): 1563 (S→F), 1735, 1753, 1786, 1811 and S1095 (N→F). Count: F 58, S 8, P 3, N 12, T 8.
