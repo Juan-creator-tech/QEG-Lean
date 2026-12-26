@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperIII.StoragePort
+public import QEG.PaperIII.NeutralMath
 public import QEG.Gravity.SchurSandwich
 
 /-!
@@ -384,8 +385,6 @@ theorem dressing_series :
 
 /-! ## Thm. 8.7: the azimuthal torsional normalization -/
 
-/-- The quarter-orbit Jacobi factor `Υ(x) = x/sin x` at the quarter turn is `π/2`, and the Wallis
-product `∏ 4n²/(4n² - 1)` converges to the same value. -/
 theorem quarter_orbit_jacobi :
     (Real.pi / 2) / Real.sin (Real.pi / 2) = Real.pi / 2 ∧
       Tendsto (fun k => ∏ i ∈ range k, 4 * ((i : ℝ) + 1) ^ 2 / (4 * ((i : ℝ) + 1) ^ 2 - 1))

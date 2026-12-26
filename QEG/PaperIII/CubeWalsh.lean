@@ -1,6 +1,6 @@
 module
 
-public import QEG.Gravity.AlphaStructure
+public import QEG.PaperIII.NeutralMath
 
 @[expose] public section
 

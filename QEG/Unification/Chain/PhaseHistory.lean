@@ -1,7 +1,7 @@
 module
 
 public import QEG.Unification.Chain.PhaseSeed
-public import QEG.PaperIII.ClosureAssembly
+public import QEG.PaperIII.NeutralMath
 
 /-!
 # The load of the phase loop over one history interval (Paper III, supplement, the finite-history load)

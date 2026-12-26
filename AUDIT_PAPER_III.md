@@ -324,6 +324,7 @@ Total: F 127, S 51, P 6, H 0, N 38, T 0 (222 statements). Main paper: F 93, S 51
 * 27/12/2026: reviewer on batch 3: 7232, S 4412, S 4527 F; S 4465 P (the torsional cone slope is not yet tied to the master `c`), hence 7272, 7393, 824, 865, 950 P. `line_endomorphism`, `dressed_coefficient` added for 7272. 9.5 (Haar–Weil uniqueness cited) and 9.6 (`gibbs_unique`, partition derivatives) to F; pending review.
 * 27/12/2026: S 4465 repaired: the torsional cone slope is tied to the master `c` through the one carrier form (`torsional_kinetic_chain`); with it 7272, 7393, 824, 865, 950 to F, pending review.
 * 27/12/2026: reviewer on batch 4: all F (S 4465 cites Paper I Cor. 5.14, row 2734); old-layer debt noted: `RecordsBorn` and `PhaseHistory` import `ClosureAssembly` (→ `QEG.Gravity.SchurSandwich`), `CubeWalsh` imports `QEG.Gravity.AlphaStructure`; the lemmas used are pure mathematics, to be moved to neutral modules.
+* 27/12/2026: old-layer debt paid: `wt`, `walsh`, `flipAt`, `walsh_eigen`, `quarter_orbit_jacobi`, `invariant_counting_form`, `record_entropy` moved to the neutral `PaperIII/NeutralMath` (Mathlib only); `CubeWalsh` and `PhaseHistory` now import it instead of `QEG.Gravity.AlphaStructure` and `ClosureAssembly`; the old modules import it back, names unchanged.
 
 ## Declared exclusions used by the F rows
 

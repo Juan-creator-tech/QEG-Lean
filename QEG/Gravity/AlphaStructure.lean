@@ -1,6 +1,7 @@
 module
 
 public import QEG.Gravity.AlphaReturn
+public import QEG.PaperIII.NeutralMath
 
 /-!
 # Quantum gravity, tanda 22: structural data of the fine-structure return (Paper III)
@@ -98,8 +99,6 @@ theorem seed_factorization :
   field_simp
   ring
 
-/-- Weight of a binary string of `{0,1}³`. -/
-def wt (σ : Fin 3 → Bool) : ℕ := ∑ i, if σ i then 1 else 0
 
 /-- **Canonical atlas.** The characters of `{0,1}³` of weight `k = 1, 2, 3` number
 `(3, 3, 1) = (C(3,1), C(3,2), C(3,3))`. -/
@@ -109,20 +108,7 @@ theorem atlas_multiplicities :
     (univ.filter (fun σ : Fin 3 → Bool => wt σ = 3)).card = Nat.choose 3 3 := by
   decide
 
-/-- Walsh character `w_σ(c) = ∏ᵢ (-1)^{σᵢ cᵢ}` (unnormalized). -/
-def walsh (σ c : Fin 3 → Bool) : ℝ := ∏ i, if σ i && c i then -1 else 1
 
-/-- Flip of the `i`-th endpoint. -/
-def flipAt (c : Fin 3 → Bool) (i : Fin 3) : Fin 3 → Bool := Function.update c i (!c i)
-
-/-- **Primitive spectrum.** The three odd projectors `(P_{-,i} f)(c) = (f(c) - f(cⁱ))/2` add up
-to `|σ|` on the character `w_σ`. -/
-theorem walsh_eigen (σ c : Fin 3 → Bool) :
-    ∑ i, (walsh σ c - walsh σ (flipAt c i)) / 2 = (wt σ : ℝ) * walsh σ c := by
-  simp only [walsh, flipAt, wt, Fin.sum_univ_three, Fin.prod_univ_three, Function.update_apply]
-  simp
-  generalize σ 0 = a0, σ 1 = a1, σ 2 = a2, c 0 = b0, c 1 = b1, c 2 = b2
-  cases a0 <;> cases a1 <;> cases a2 <;> cases b0 <;> cases b1 <;> cases b2 <;> norm_num
 
 /-- **Source ray.** `Q₂ = 3τ² + |S|²` gives `Q₂² = 9τ⁴ + 6τ²|S|² + |S|⁴`, with
 `u_{τS}/u_{ττ} = 2/3`. -/

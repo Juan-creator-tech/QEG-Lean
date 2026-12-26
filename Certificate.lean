@@ -4760,3 +4760,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.torsional_cone_slope
 #print axioms QEG.PaperIII.kinetic_from_maxwell
 #print axioms QEG.PaperIII.torsional_kinetic_chain
+#print axioms QEG.PaperIII.record_entropy_variation
+#print axioms QEG.PaperIII.contact_equilibrium
+#print axioms QEG.PaperIII.kms_temperature
+#print axioms QEG.PaperIII.temperature_unit
