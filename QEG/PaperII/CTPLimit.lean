@@ -95,4 +95,18 @@ theorem coherent_cumulant {R : Type*} [Ring R] [Algebra ℂ R] (a ad : R) (hcomm
   simp only [add_mul, mul_add, map_add, haa, hda, hdd, hadd, ha, had]
   ring
 
+/-- **Relative fluctuation `O(N^{-1/2})`**: for a coherent amplitude `α = √N` the fluctuation of
+`q = a + a†` stays `1` while its mean is `2√N`, so (variance)/(mean)² = `1/(4N)`. -/
+theorem coherent_relative {R : Type*} [Ring R] [Algebra ℂ R] (a ad : R) (hcomm : a * ad - ad * a = 1)
+    (φ : R →ₗ[ℂ] ℂ) (N : ℝ) (hN : 0 < N) (h1 : φ 1 = 1)
+    (hr : ∀ X, φ (X * a) = (Real.sqrt N : ℂ) * φ X)
+    (hl : ∀ X, φ (ad * X) = (starRingEnd ℂ) (Real.sqrt N : ℂ) * φ X) :
+    (φ ((a + ad) * (a + ad)) - φ (a + ad) ^ 2) / φ (a + ad) ^ 2 = 1 / (4 * N) := by
+  obtain ⟨hm, hv⟩ := coherent_cumulant a ad hcomm φ _ h1 hr hl
+  rw [hv, hm, Complex.conj_ofReal]
+  have hs : (Real.sqrt N : ℂ) ^ 2 = (N : ℂ) := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt hN.le]
+  have hN' : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  rw [show ((Real.sqrt N : ℂ) + (Real.sqrt N : ℂ)) ^ 2 = 4 * (Real.sqrt N : ℂ) ^ 2 by ring, hs]
+
 end QEG.PaperII.CTPLimit
