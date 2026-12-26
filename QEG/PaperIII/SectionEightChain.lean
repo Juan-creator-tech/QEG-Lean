@@ -1,7 +1,7 @@
 module
 
 public import QEG.Unification.Chain.PhaseHistory
-public import QEG.PaperIII.ClosureAssembly
+public import QEG.PaperIII.CubeCochain
 public import QEG.PaperIII.GravityExchange
 
 @[expose] public section
@@ -23,8 +23,7 @@ open QEG.Unification.Chain QEG.PaperI Matrix
 theorem Kmu_chain {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {g : ℝ} (L : PhaseLoop 𝒲 g) (k : Fin 3 → ℝ)
     (hk : k ⬝ᵥ k = 1) :
     (L.quarter.response • (1 - vecMulVec k k : Matrix (Fin 3) (Fin 3) ℝ)).trace = Real.pi := by
-  rw [quarter_response h𝒲 L]
-  exact (torsional_normalization k hk 1).1
+  rw [quarter_response h𝒲 L, trace_smul, (transverse_projector k hk).2.1, smul_eq_mul]; ring
 
 /-- **The torsional stiffness is the permeability** (Proposition 8.9): the torsional potential `A_T` is
 defined by `∇ × A_T = H = μ⁻¹ B`; the torsional energy `½ κ_T |H|²` and the Maxwell magnetic energy

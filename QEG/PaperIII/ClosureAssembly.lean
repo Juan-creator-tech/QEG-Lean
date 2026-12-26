@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperIII.StoragePort
+public import QEG.Gravity.SchurSandwich
 
 /-!
 # Paper III, §8, §10 and §11: assembly of the closure

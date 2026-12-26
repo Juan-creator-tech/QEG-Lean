@@ -4,6 +4,7 @@ public import Mathlib
 public import QEG.Gravity.QuarticBeta
 public import QEG.Gravity.ShellFactors
 public import QEG.PaperIII.CubeCochain
+public import QEG.PaperIII.CubeWalsh
 public import QEG.PaperV.RGClosure
 public import QEG.Gravity.LadderChain
 

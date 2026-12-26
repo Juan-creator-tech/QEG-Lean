@@ -212,6 +212,7 @@ public import QEG.PaperIII.BornIsotropy
 public import QEG.PaperIII.ClosureAssembly
 public import QEG.PaperIII.ConstitutiveClosure
 public import QEG.PaperIII.CubeCochain
+public import QEG.PaperIII.CubeWalsh
 public import QEG.PaperIII.CubeSpectra
 public import QEG.PaperIII.DegreeLedger
 public import QEG.PaperIII.DualResponse

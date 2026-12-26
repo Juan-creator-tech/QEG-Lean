@@ -3,6 +3,7 @@ module
 public import QEG.Generation
 public import QEG.Gravity.AlphaStructure
 public import QEG.PaperIII.CubeCochain
+public import QEG.PaperIII.CubeWalsh
 
 /-!
 # Quantum gravity, tanda 31: the tensor-product atlas of the primitive incidences (Paper III)
