@@ -4629,3 +4629,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.Nonminimal.no_primitive_extra_symbol
 #print axioms QEG.PaperII.Nonminimal.reflection_aut
 #print axioms QEG.PaperII.Nonminimal.parity_odd_excluded
+#print axioms QEG.PaperII.Nonminimal.reflection_odd_excluded

@@ -102,4 +102,21 @@ theorem parity_odd_excluded {M : CarrierModel} (g : M.G) (hg : g ∈ M.Aut M.n)
   have : c * Rodd G₀ h₀ = 0 := by linarith
   exact (mul_eq_zero.mp this).resolve_right hne
 
+/-- **A term odd under the spatial reflection has zero primitive coefficient** (Proposition S2.7,
+parity-odd terms): the reflection of the `i`-th chart axis is an automorphism `g` of the stage
+acting on chart fields by pullback (`reflection_aut`), and every response term odd under that
+`relab g` has coefficient zero (`parity_odd_excluded`). -/
+theorem reflection_odd_excluded {M : CarrierModel} (R : FlatRealization M n) (i : Idx n) :
+    ∃ g ∈ M.Aut M.n,
+      (∀ h ∈ ChartField n,
+        M.relab g (R.emb h) = R.emb (pull (Pt (diagonal fun j => if j = i then -1 else 1))
+          (diagonal fun j => if j = i then -1 else 1) (fun x => h (x + 0)))) ∧
+      ∀ (Reven Rodd : M.Cfg → M.Cfg →L[ℝ] ℝ) (c : ℝ), (∀ G, M.resp G = Reven G + c • Rodd G) →
+        (∀ G h, Reven (M.relab g G) (M.relab g h) = Reven G h) →
+        (∀ G h, Rodd (M.relab g G) (M.relab g h) = -Rodd G h) →
+        ∀ G₀ h₀, Rodd G₀ h₀ ≠ 0 → c = 0 := by
+  obtain ⟨g, hg, hpull⟩ := reflection_aut R i
+  exact ⟨g, hg, hpull, fun Reven Rodd c hdec he ho G₀ h₀ hne =>
+    parity_odd_excluded g hg Reven Rodd c hdec he ho G₀ h₀ hne⟩
+
 end QEG.PaperII.Nonminimal
