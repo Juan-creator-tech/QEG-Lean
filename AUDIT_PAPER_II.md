@@ -12,7 +12,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 Rows not yet worked on keep the candidates found in the first inventory (25/12/2026).
 
-Total: F 65, S 5, P 3, H 0, N 8, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 10, S 2, P 2, H 0, N 7, T 2.
+Total: F 67, S 5, P 3, H 0, N 6, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 12, S 2, P 2, H 0, N 5, T 2.
 
 ## Main paper
 
@@ -92,10 +92,10 @@ Total: F 65, S 5, P 3, H 0, N 8, T 8 (89 statements). Main paper: F 55, S 3, P 1
 | S 142 | Proposition S1.1: common-cone constitutive reduction `Z_E = Z_B` | `magnetic_stiffness_pos`, `covariant_density`, `common_cone_ratio`, `common_cone_scale`, `constitutive_signs` (`PaperII/MaxwellReduction`) | F | As in the proof: the magnetic block is `κ g_V` by Paper I self-calibration (row 3414) with `g_V(f, f) = |B|²`, so `Z_B = κ > 0`; the covariant density in the history chart gives `Z_E = Z/c²`, `Z_B = Z`; the common cone gives `Z_B/Z_E = c²` and a common positive factor leaves it unchanged |  |
 | S 189 | Proposition S1.2: static phase-response Green law (Coulomb kernel) | `static_equation`, `static_response`, `unit_source` (`Unification/Chain/StaticField`); G&E row 338 (F) | F | same content |  |
 | S 238 | Corollary S1.3: derived Einstein antecedent | Paper I `tensor_pole_master` (row 2486, F), `positive_residue` (row 1383 here, F); `static_tt_pair` (row S902, F) | F | Composition of F rows: one carrier, the Fierz–Pauli seed of Paper I Theorem 5.10, the positive TT residue and `H_phys ≃ H_TT`, as in the proof |  |
-| S 269 | Corollary S1.4: metrological embedding of the unit-character charge | — | N |  |  |
+| S 269 | Corollary S1.4: metrological embedding of the unit-character charge | `si_embedding` (`PaperII/PhaseRealization`); `stiffness` (row 1160, F) | F | Substitution `f = (e/ħ)F` gives `c_V = Z e²/ħ²`; with `α = ħ/(4πZ)` (row 1160) `α = e²/(4πħc_V)`; with the standard SI normalization `c_V = ε₀c` (`CITED.md`) `α = e²/(4πε₀ħc)` and `e² = 4πε₀ħcα` |  |
 | S 309 | Proposition S1.6: natural return bundle over characteristic data | `Unification/RayCircle` | S | the smooth rank-two bundle over `N⁺_reg` to be located |  |
 | S 346 | Corollary S1.8: downstream position of quartic and higher phase responses | `grade_two`, `joint_form` (`Unification/Chain`); G&E row 178 (F) | F | the grades above two are excluded at the primitive stage |  |
-| S 364 | Proposition S1.9: finite-resolution consistency realization | — | N |  |  |
+| S 364 | Proposition S1.9: finite-resolution consistency realization | `plaquette_gauge_invariant`, `plaquette_positive`, `plaquette_germ` (`PaperII/PhaseRealization`) | F | Realization check, as in the proof: the plaquette holonomy is invariant under the local phase freedom, the compact response `1 − cos θ` is positive, and its small-holonomy germ is `θ²/2 + O(θ⁴)`; the plaquette angle as `a² f + O(a³)` and the continuum limit are Wilson's standard construction (`CITED.md`); the carrier cone and positive residue at matched parameter are rows 1184, 1383 (F) |  |
 | S 380 | Proposition S1.10: tensorial comparison channel and its constrained status | Paper I `euler_rank` | S | to be checked |  |
 | S 407 | Corollary S1.11: connections are first jets of the phase torsor | standard, `CITED.md` (as 823–876) | T | standard; functoriality under isomorphisms of the descended data is that of `J¹` |  |
 | S 436 | Proposition S1.12: the Maxwell seed has one coefficient | `no_DF`, `flat_form` (`Unification/Chain/Invariants`); G&E row 180 (F) | F | same content |  |
@@ -129,3 +129,4 @@ Total: F 65, S 5, P 3, H 0, N 8, T 8 (89 statements). Main paper: F 55, S 3, P 1
 * 26/12/2026: S238 and S881 → F (compositions of F rows). Count: F 63, S 5, P 3, N 10, T 8.
 * 26/12/2026: review of the expansion batch: the existential remainder of `s3_s4_coefficients` made the statement vacuous; replaced by the explicit remainder `colRem` with explicit `R₃`, `R₄` (S986, S1041 stay F). Proposition 5.18 formalized (`PaperII/MaxwellReduction`): 1280 → F. Count: F 64, S 5, P 3, N 9, T 8.
 * 26/12/2026: review of 74aaf24 approved (docstring notes on `σ₃` and `c = 1` applied). Proposition S1.1 formalized: S142 → F. Count: F 65, S 5, P 3, N 8, T 8.
+* 26/12/2026: Corollary S1.4 and Proposition S1.9 formalized (`PaperII/PhaseRealization`): S269, S364 → F. Count: F 67, S 5, P 3, N 6, T 8.

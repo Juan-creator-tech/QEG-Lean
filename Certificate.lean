@@ -4607,3 +4607,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.MaxwellReduction.common_cone_scale
 #print axioms QEG.PaperII.MaxwellReduction.magnetic_stiffness_pos
 #print axioms QEG.PaperII.MaxwellReduction.constitutive_signs
+#print axioms QEG.PaperII.PhaseRealization.si_embedding
+#print axioms QEG.PaperII.PhaseRealization.plaquette_gauge_invariant
+#print axioms QEG.PaperII.PhaseRealization.plaquette_positive
+#print axioms QEG.PaperII.PhaseRealization.plaquette_germ
