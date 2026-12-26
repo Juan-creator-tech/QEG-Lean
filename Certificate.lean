@@ -4583,3 +4583,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.WardTower.self_stress
 #print axioms QEG.PaperII.WardTower.ward_nonvacuous
 #print axioms QEG.PaperII.WardTower.self_stress_nonvacuous
+#print axioms QEG.PaperII.WardTower.natural_of_flow
+#print axioms QEG.PaperII.WardTower.ward_tower_of_flow

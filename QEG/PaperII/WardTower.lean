@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Analytic.Uniqueness
 public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -103,6 +105,34 @@ theorem ward_tower (S : E → ℝ) (L : E →ₗ[ℝ] E) (gbar h : E)
     rw [show m + 1 + 1 - 1 = m + 1 by omega, show m + 1 - 1 = m by omega, hcoeff m]
     ring
 
+/-- **Exact naturality gives its infinitesimal form** (the step of `coupling_annihilates_relabellings`,
+Paper I): if `S` is differentiable at `G` and constant along a curve `γ` through `G` with velocity
+`L G` (the flow `Φ_t*G` of the relabelling, whose velocity is the Lie derivative), then
+`DS(G)[L G] = 0`. -/
+theorem natural_of_flow (S : E → ℝ) (G v : E) (hS : DifferentiableAt ℝ S G) (γ : ℝ → E)
+    (hγ0 : γ 0 = G) (hγ : HasDerivAt γ v 0) (hinv : ∀ t, S (γ t) = S G) : fderiv ℝ S G v = 0 := by
+  have h1 : HasDerivAt (fun t => S (γ t)) (fderiv ℝ S G v) 0 := by
+    rw [← hγ0] at hS ⊢; exact hS.hasFDerivAt.comp_hasDerivAt 0 hγ
+  have h2 : HasDerivAt (fun t => S (γ t)) 0 0 := by
+    rw [show (fun t => S (γ t)) = fun _ => S G from funext hinv]; exact hasDerivAt_const 0 _
+  exact h1.unique h2
+
+/-- **Propositions 6.9 and 6.11 from the exact carrier identity.** The text's starting point,
+`S_G[Φ*G] = S_G[G]`, enters as invariance of `S` along the relabelling flow through each
+`G = ḡ + κh` near the background, with velocity `L G`. -/
+theorem ward_tower_of_flow (S : E → ℝ) (L : E →ₗ[ℝ] E) (gbar h : E)
+    (hdiff : ∀ᶠ κ in nhds (0 : ℝ), DifferentiableAt ℝ S (gbar + κ • h))
+    (flow : ∀ᶠ κ in nhds (0 : ℝ), ∃ γ : ℝ → E, γ 0 = gbar + κ • h ∧
+      HasDerivAt γ (L (gbar + κ • h)) 0 ∧ ∀ t, S (γ t) = S (gbar + κ • h))
+    (vacuum : fderiv ℝ S gbar = 0)
+    (pA pB : FormalMultilinearSeries ℝ ℝ ℝ)
+    (hA : HasFPowerSeriesAt (variation S gbar h (L gbar)) pA 0)
+    (hB : HasFPowerSeriesAt (variation S gbar h (L h)) pB 0) :
+    dS pA 2 = 0 ∧ ∀ n, 2 ≤ n → dS pA (n + 1) + dS pB n = 0 := by
+  refine ward_tower S L gbar h ?_ vacuum pA pB hA hB
+  filter_upwards [hdiff, flow] with κ hd ⟨γ, h0, hv, hi⟩
+  exact natural_of_flow S _ _ hd γ h0 hv hi
+
 /-- **Corollary 6.12 (coefficient-level closure).** The vertices are the coefficients of one
 action: two expansions of the same first variation coincide coefficient by coefficient, so no
 vertex is an independent order-by-order coupling. -/
@@ -117,12 +147,13 @@ theorem vertices_unique (S : E → ℝ) (gbar h w : E) (p q : FormalMultilinearS
 noncomputable def seed (D2 : E → E →L[ℝ] E →L[ℝ] ℝ) (g h : E) : ℝ := (1 / 2) * D2 g h h
 
 /-- **Proposition 6.10 (universal self-stress coupling).** `D2` is the second derivative of the
-action and `T` its derivative at `ḡ` (the third derivative), symmetric by Schwarz's theorem
+action `S` (`hD2`) and `T` its derivative at `ḡ` (the third derivative), symmetric by Schwarz's theorem
 (`CITED.md`). The Hilbert self-stress of the seed is its background variation
 `τ_h = D_g S₂^g[h]` (the text's `−(1/2c) ∫ t_FP δg`), and the cubic vertex is the cubic Taylor
 coefficient `S₃(h) = (1/6) D³S(ḡ)[h, h, h]`. Then `S₃(h) = (1/3) τ_h(h)` (the text's
 `−(1/6c) ∫ h t_FP`) and `DS₃(h) = τ_h` (the text's `δS₃/δh = −(1/2c) t_FP`). -/
-theorem self_stress (D2 : E → E →L[ℝ] E →L[ℝ] ℝ) (gbar : E)
+theorem self_stress (S : E → ℝ) (D2 : E → E →L[ℝ] E →L[ℝ] ℝ)
+    (hD2 : ∀ g, HasFDerivAt (fderiv ℝ S) (D2 g) g) (gbar : E)
     (T : E →L[ℝ] E →L[ℝ] E →L[ℝ] ℝ) (hT : HasFDerivAt D2 T gbar)
     (hs1 : ∀ a b c, T a b c = T b a c) (hs2 : ∀ a b c, T a b c = T a c b) (h : E) :
     (1 / 6) * T h h h = (1 / 3) * fderiv ℝ (fun g => seed D2 g h) gbar h ∧
@@ -193,15 +224,26 @@ theorem ward_nonvacuous :
     rw [variation, wS_fderiv, hn, wL_apply]
     simp [Complex.inner, Complex.mul_re]
 
-/-- **The hypotheses of `self_stress` are not vacuous**: for `S(x) = x³` on `ℝ`, `D²S(g) = 6g · mul`
-and its derivative `T(a, b, c) = 6abc` is symmetric and nonzero. -/
+/-- **The hypotheses of `self_stress` are not vacuous**: for `S(x) = x³` on `ℝ`, the second
+derivative is `D²S(g)[h, k] = 6ghk` and its derivative `T(a, b, c) = 6abc` is symmetric and
+nonzero. -/
 theorem self_stress_nonvacuous :
-    ∃ (D2 : ℝ → ℝ →L[ℝ] ℝ →L[ℝ] ℝ) (T : ℝ →L[ℝ] ℝ →L[ℝ] ℝ →L[ℝ] ℝ),
-      HasFDerivAt D2 T 0 ∧ (∀ a b c, T a b c = T b a c) ∧ (∀ a b c, T a b c = T a c b) ∧
-      T 1 1 1 ≠ 0 := by
+    ∃ (S : ℝ → ℝ) (D2 : ℝ → ℝ →L[ℝ] ℝ →L[ℝ] ℝ) (T : ℝ →L[ℝ] ℝ →L[ℝ] ℝ →L[ℝ] ℝ),
+      (∀ g, HasFDerivAt (fderiv ℝ S) (D2 g) g) ∧ HasFDerivAt D2 T 0 ∧
+      (∀ a b c, T a b c = T b a c) ∧ (∀ a b c, T a b c = T a c b) ∧ T 1 1 1 ≠ 0 := by
   let M : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := (6 : ℝ) • ContinuousLinearMap.mul ℝ ℝ
-  refine ⟨fun g => g • M, (ContinuousLinearMap.id ℝ ℝ).smulRight M,
-    (hasFDerivAt_id (0 : ℝ)).smul_const M, fun a b c => ?_, fun a b c => ?_, ?_⟩
+  have hS1 : fderiv ℝ (fun x : ℝ => x ^ 3) = fun x => (3 * x ^ 2) • ContinuousLinearMap.id ℝ ℝ := by
+    funext x
+    rw [(hasDerivAt_pow 3 x).hasFDerivAt.fderiv]
+    ext; simp
+  refine ⟨fun x => x ^ 3, fun g => g • M, (ContinuousLinearMap.id ℝ ℝ).smulRight M,
+    fun g => ?_, (hasFDerivAt_id (0 : ℝ)).smul_const M, fun a b c => ?_, fun a b c => ?_, ?_⟩
+  · rw [hS1]
+    have h := HasFDerivAt.smul_const (HasDerivAt.hasFDerivAt (HasDerivAt.const_mul (3 : ℝ) (hasDerivAt_pow 2 g))) (ContinuousLinearMap.id ℝ ℝ)
+    refine h.congr_fderiv ?_
+    ext a
+    simp [M]
+    ring
   · simp only [M, ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply,
       ContinuousLinearMap.smul_apply, ContinuousLinearMap.mul_apply', smul_eq_mul]; ring
   · simp only [M, ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply,
