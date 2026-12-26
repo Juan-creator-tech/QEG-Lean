@@ -4635,3 +4635,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.CTPLimit.loop_bound
 #print axioms QEG.PaperII.CTPLimit.coherent_cumulant
 #print axioms QEG.PaperII.CTPLimit.coherent_relative
+#print axioms QEG.PaperIII.torsional_riesz_scalar
+#print axioms QEG.PaperIII.torsional_mode_independent
+#print axioms QEG.PaperIII.primitive_source_unique
+#print axioms QEG.PaperIII.torsional_nonvacuous
