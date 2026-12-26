@@ -4730,3 +4730,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.gram_at
 #print axioms QEG.PaperIII.completed_ratios
 #print axioms QEG.PaperIII.rank_one_multiplet
+#print axioms QEG.PaperIII.invariant_constant
+#print axioms QEG.PaperIII.invariant_line
+#print axioms QEG.PaperIII.pair_trace
+#print axioms QEG.PaperIII.pair_shear
+#print axioms QEG.PaperIII.bubble_ratio
+#print axioms QEG.PaperIII.orthogonal_contraction
+#print axioms QEG.PaperIII.electric_factor
+#print axioms QEG.PaperIII.magnetic_factor
+#print axioms QEG.PaperIII.shell_resolvent
+#print axioms QEG.PaperIII.masters_pullback
+#print axioms QEG.PaperIII.return_ratio_zero
