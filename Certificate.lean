@@ -4655,3 +4655,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.shell_norm_bound_neutral
 #print axioms QEG.PaperIII.homogeneous_chain
 #print axioms QEG.PaperIII.endpoint_form_neutral
+#print axioms QEG.PaperIII.Kmu_chain

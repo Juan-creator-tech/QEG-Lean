@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 52, S 81, P 16, H 0, N 73, T 0 (222 statements). Main paper: F 52, S 81, P 16, N 0. Supplement: F 0, S 0, N 73.
+Total: F 60, S 56, P 33, H 0, N 73, T 0 (222 statements). Main paper: F 60, S 56, P 33, N 0. Supplement: F 0, S 0, N 73.
 
 
 ## Main paper
@@ -126,31 +126,31 @@ Total: F 52, S 81, P 16, H 0, N 73, T 0 (222 statements). Main paper: F 52, S 81
 | 5371 | Theorem 7.24: Rigidity of the scalar-return data | `incidence_multiplicities`, `trace_shear_split` (`PaperIII/ReturnBlock`) | P | Composite of rows 4080 (F), 4862 (P), 4260 (P) and the history and Cayley rows |  |
 | 5423 | Proposition 7.25: Discrete data of the return | `moment_normalization`, `second_depth_moment` (`Gravity`) | P | Composite; inherits rows 4260 and 4862 |  |
 | 5461 | Theorem 7.26: Unitary universality of the canonical homogeneous return | `resolvent_trace_unitary` (`PaperIII/ReturnBlock`) | P | Unitary invariance of traces is proved; inherits row 4821 |  |
-| 5542 | Proposition 8.1: Order-zero Maxwell impedance identities | `maxwell_impedance` (`PaperIII/CubeCochain`) | S |  |  |
-| 5615 | Theorem 8.3: Directional dual response of the returned scalar character | `directional_dual_response`, `isotropic_compliance` (`PaperIII/DualResponse`) | S |  |  |
-| 5683 | Lemma 8.4: Natural-volume factorization of the spatial compliance | `volume_pullback`, `bulk_compliance` (`PaperIII/CubeCochain`) | S |  |  |
-| 5741 | Theorem 8.5: Unique volumetric torsional exponent | `volumetric_exponent` (`PaperIII/CubeCochain`) | S |  |  |
-| 5776 | Lemma 8.6: Primitive angular period of the torsional character | `angular_period` (`PaperIII/CubeCochain`) | S |  |  |
-| 5812 | Theorem 8.7: Azimuthal torsional normalization | `quarter_orbit_jacobi`, `torsional_normalization` (`PaperIII/ClosureAssembly`) | S |  |  |
-| 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `torsional_dual_charts` (`PaperIII/GravityExchange`) | S |  |  |
-| 5953 | Theorem 8.11: Derived electromagnetic master representation | `schur_scaling`, `completed_core_ratios`, `torsional_normalization` (`PaperIII/RecordsBorn`) | S |  |  |
-| 6008 | Theorem 8.12: Exact electromagnetic rank-two pullback and storage coordinate | `pullback_identities` (`PaperIII/CubeCochain`) | S |  |  |
-| 6078 | Lemma 8.13: Polarity of the static Schur responses | `diagonal_resolvent_trace`, `torsional_modulus_factor` (`PaperIII/DualResponse`) | S |  |  |
-| 6173 | Lemma 8.14: Directed labels of the source and returned contractions | `directed_labels`, `transverse_cayley_product` (`PaperIII/DualResponse`) | S |  |  |
-| 6272 | Lemma 8.16: Torsional coupling vector | `torsional_modulus_factor` (`PaperIII/DualResponse`) | S |  |  |
-| 6322 | Lemma 8.17: Trace-complete transverse coupling norm | `transverse_projector` (`PaperIII/CubeCochain`) | S |  |  |
-| 6401 | Proposition 8.18: Exact cube spectra and source census | `cochain_complex`, `vertex_spectrum`, `face_spectrum`, `coexact_spectrum`, `electric_generator`, `rank_d0`, `rank_d1`, `cube_vertex_spectrum`, `walsh_orthogonal` (`PaperIII/CubeSpectra`, `PaperIII/CubeCochain`) | S |  |  |
-| 6471 | Theorem 8.19: Single elimination of the returned phase invariant | `single_elimination`, `stationary_hessian_invariant` (`PaperIII/GravityExchange`) | S |  |  |
-| 6532 | Corollary 8.20: First-Haar Schur block of the cochain responses | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` (`PaperIII/DualResponse`) | S |  |  |
-| 6574 | Theorem 8.21: Exact cube--cochain core closure on the primitive cube | `core_closure`, `direct_electric_factor`, `direct_magnetic_factor`, `torsional_modulus_factor` (`PaperIII/CubeCochain`, `PaperIII/DualResponse`) | S |  |  |
-| 6717 | Corollary 8.22: Second-order coefficients of the cube--cochain core | `core_expansions`, `impedance_square_expansion` (`PaperIII/CubeCochain`) | S |  |  |
-| 6769 | Theorem 8.23: Unitary and subdivision universality | `resolvent_trace_orthogonal`, `iso_dot`, `intertwiner_invariance` (`PaperIII/DualResponse`, `PaperIII/PartialCompletions`) | S |  |  |
-| 6798 | Proposition 8.25: First-order constitutive slopes | `first_order_slopes` (`PaperIII/CubeCochain`) | S |  |  |
-| 6897 | Proposition 8.27: Exact retained-core cubic identity | `storage_core_identity` (`PaperIII/CubeCochain`) | S |  |  |
-| 6956 | Theorem 8.28: Second-order electromagnetic constitutive closure | `completed_masters`, `Uf_isometry`, `Udip_isometry`, `Pdip_projector`, `endpoint_green`, `quadrupole_kernel`, `endpoint_unique`, `sandwich_mul`, `K_sandwich`, `AE_shells`, `shell_traces`, `covariance_inverse_sqrt`, `plaquette_variance`, `quartic_second_derivative`, `rotor_hessian_shift`, `rotor_coefficient`, `second_depth_census`, `quarter_defect`, `second_depth_bookkeeping` (`PaperIII/StoragePort`, `PaperIII/SecondDepth`) | S |  |  |
-| 7078 | Corollary 8.29: Passive response length | `pullback_identities` (`PaperIII/CubeCochain`) | S |  |  |
-| 7122 | Corollary 8.30: Rank-one constitutive dependence of the Maxwell multiplet | `rank_one_constitutive` (`PaperIII/ClosureAssembly`) | S |  |  |
-| 7134 | Corollary 8.31: Exact permeability--permittivity square law | `pullback_identities` (`PaperIII/CubeCochain`) | S |  |  |
+| 5542 | Proposition 8.1: Order-zero Maxwell impedance identities | `maxwell_impedance` (`PaperIII/CubeCochain`); long II 6.25 = AFLB S142 (F, common-cone constitutive reduction) | F | Response identities of one quadratic phase Hessian with common cone; algebra |  |
+| 5615 | Theorem 8.3: Directional dual response of the returned scalar character | `directional_dual_response`, `isotropic_compliance` (`PaperIII/DualResponse`); row 4669 (F) | P | `Σ_{1,i} = α_prim P_{−,i}` is row 4669; the compliance-type reading of `K_i` and its inversion in the `A_T` chart rest on the Legendre duality of row 5874 (P) and the Supplement's constitutive polarity (N) |  |
+| 5683 | Lemma 8.4: Natural-volume factorization of the spatial compliance | `volume_pullback`, `bulk_compliance` (`PaperIII/CubeCochain`) | F | Determinant of the pullback of the natural volume; mathematical content |  |
+| 5741 | Theorem 8.5: Unique volumetric torsional exponent | `volumetric_exponent` (`PaperIII/CubeCochain`) | P | Arithmetic `K_μ (det α⁻¹ I)⁻¹ = K_μ α³`; inherits rows 5615 (compliances) and 5874 (torsional modulus = permeability) |  |
+| 5776 | Lemma 8.6: Primitive angular period of the torsional character | `angular_period` (`PaperIII/CubeCochain`); Paper I `phase_faithful` (row 962, F) | F | Maurer–Cartan form of the faithful character and its period |  |
+| 5812 | Theorem 8.7: Azimuthal torsional normalization | `Kmu_chain` (`PaperIII/SectionEightChain`), `torsional_normalization` (`PaperIII/ClosureAssembly`) | P | `K_μ = π` from the chain: quarter-turn response `π/2` (`quarter_response`, postulate) times the ordinary trace over `P_T` (Gauss reduction, AFLB 1184); `μ⁽⁰⁾ = π α³` inherits row 5741 |  |
+| 5874 | Proposition 8.9: Torsional potential and Maxwell magnetic energy | `torsional_dual_charts` (`PaperIII/GravityExchange`) | P | Algebra of the dual charts; the identification of the torsional energy with the Maxwell magnetic energy is to be derived (AFLB S142/S1.1 `magnetic_stiffness_pos`, `covariant_density` are candidates) |  |
+| 5953 | Theorem 8.11: Derived electromagnetic master representation | `schur_scaling`, `completed_core_ratios`, `torsional_normalization` | P | Inherits rows 5741, 6574, 6956 |  |
+| 6008 | Theorem 8.12: Exact electromagnetic rank-two pullback and storage coordinate | `pullback_identities` (`PaperIII/CubeCochain`) | P | Algebra from the two masters; inherits row 5953 |  |
+| 6078 | Lemma 8.13: Polarity of the static Schur responses | `diagonal_resolvent_trace`, `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | Polarity of the static Schur responses rests on the Supplement's constitutive polarity (N) |  |
+| 6173 | Lemma 8.14: Directed labels of the source and returned contractions | `directed_labels`, `transverse_cayley_product` (`PaperIII/DualResponse`) | P | Mathematical part proved; the boundary plane and involution come from the Cayley boundary pair (row 3471, F) but the labels of the source and returned contractions are not linked |  |
+| 6272 | Lemma 8.16: Torsional coupling vector | `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | The coupling vector `V_μ = w₁₁₁ ⊗ (e_dir ⊗ P + e_ret ⊗ P²)` is not constructed; inherits row 6173 |  |
+| 6322 | Lemma 8.17: Trace-complete transverse coupling norm | `transverse_projector` (`PaperIII/CubeCochain`) | F | `P² = P`, `tr P = 2`, Gram norm `4`; mathematical content |  |
+| 6401 | Proposition 8.18: Exact cube spectra and source census | `cochain_complex`, `vertex_spectrum`, `face_spectrum`, `coexact_spectrum` (`PaperIII/CubeSpectra`) | F | Spectra of the oriented cube complex; mathematical content |  |
+| 6471 | Theorem 8.19: Single elimination of the returned phase invariant | `single_elimination` (`PaperIV/ThermalChannel`), `stationary_hessian_invariant` (`PaperIII/GravityExchange`) | P | Schur identity proved; the statement that the downstream responses use the same eliminated complement is not linked |  |
+| 6532 | Corollary 8.20: First-Haar Schur block of the cochain responses | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` | P | Normalized fast block `I + αA` uses row 4669 (F) and the cochain realization (Definition), and the polarity of row 6078 (P) |  |
+| 6574 | Theorem 8.21: Exact cube--cochain core closure on the primitive cube | `core_closure`, `direct_electric_factor`, `direct_magnetic_factor`, `torsional_modulus_factor` (`PaperIII/CubeCochain`, `DualResponse`) | P | The rational functions are proved from the spectra (row 6401); the inputs `V_μ` (row 6272) and the block of row 6532 are P |  |
+| 6717 | Corollary 8.22: Second-order coefficients of the cube--cochain core | `core_expansions`, `impedance_square_expansion` (`PaperIII/CubeCochain`) | F | Taylor coefficients of the rational functions; mathematical content |  |
+| 6769 | Theorem 8.23: Unitary and subdivision universality | `resolvent_trace_orthogonal`, `iso_dot`, `intertwiner_invariance` (`PaperIII/DualResponse`) | F | Unitary invariance of the traces; mathematical content |  |
+| 6798 | Proposition 8.25: First-order constitutive slopes | `first_order_slopes` (`PaperIII/CubeCochain`) | P | Algebra; inherits rows 6574 and 6008 |  |
+| 6897 | Proposition 8.27: Exact retained-core cubic identity | `storage_core_identity` (`PaperIII/CubeCochain`) | F | Rational identity and its expansion; mathematical content |  |
+| 6956 | Theorem 8.28: Second-order electromagnetic constitutive closure | `completed_masters`, `Uf_isometry`, `Udip_isometry`, `Pdip_projector`, `endpoint_green` | P | The second-depth completion inherits rows 6574 and Section 7 (P rows) |  |
+| 7078 | Corollary 8.29: Passive response length | `pullback_identities` (`PaperIII/CubeCochain`) | P | Inherits row 6008 |  |
+| 7122 | Corollary 8.30: Rank-one constitutive dependence of the Maxwell multiplet | `rank_one_constitutive` (`PaperIII/ClosureAssembly`) | P | Inherits rows 5953, 6008 |  |
+| 7134 | Corollary 8.31: Exact permeability--permittivity square law | `pullback_identities` (`PaperIII/CubeCochain`) | P | Inherits row 6008 |  |
 | 7232 | Lemma 9.1: Exact scalarization of the trace compliance | `schur_scalarization` (`PaperIII/ThermalTrace`) | S |  |  |
 | 7272 | Theorem 9.2: Absolute thermal trace response | `thermal_trace_ratio` (`PaperIII/ThermalTrace`) | S |  |  |
 | 7326 | Theorem 9.3: Prepared trace contact and thermal trace factor | `prepared_trace_contact` (`PaperIII/ThermalTrace`) | S |  |  |
@@ -298,3 +298,4 @@ Total: F 52, S 81, P 16, H 0, N 73, T 0 (222 statements). Main paper: F 52, S 81
 * 26/12/2026: Section 7 audited (chain `PhaseFast`, new `PaperIII/SectionSevenChain`). Count: F 51, P 17.
 * 26/12/2026 (review): Section 7 approved; `endpoint_form_neutral` replaces the older-layer `endpoint_form`; 7.14 cites `CubeSpectra.vertex_spectrum`.
 * 26/12/2026: 7.23 to F (Chernoff product on the return). Count: F 52, P 16.
+* 26/12/2026: Section 8 audited; mathematical rows F; `Kmu_chain` (`PaperIII/SectionEightChain`) for `K_μ = π`; identification rows P (torsional–Maxwell identification, constitutive polarity, coupling vector). Count: F 60, P 33.
