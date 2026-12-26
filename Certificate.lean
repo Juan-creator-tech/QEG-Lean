@@ -4682,3 +4682,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.push_through
 #print axioms QEG.PaperIII.root_coupling
 #print axioms QEG.PaperIII.modulus_schur
+#print axioms QEG.PaperIII.schur_pullback

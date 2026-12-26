@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 84, S 56, P 27, H 0, N 55, T 0 (222 statements). Main paper: F 67, S 56, P 26. Supplement: F 17, P 1, N 55, T 0.
+Total: F 87, S 56, P 25, H 0, N 54, T 0 (222 statements). Main paper: F 69, S 56, P 24. Supplement: F 18, P 1, N 54, T 0.
 
 
 ## Main paper
@@ -140,8 +140,8 @@ Total: F 84, S 56, P 27, H 0, N 55, T 0 (222 statements). Main paper: F 67, S 56
 | 6272 | Lemma 8.16: Torsional coupling vector | `torsional_modulus_factor` (`PaperIII/DualResponse`) | P | The coupling vector `V_μ = w₁₁₁ ⊗ (e_dir ⊗ P + e_ret ⊗ P²)` is not constructed; inherits row 6173 |  |
 | 6322 | Lemma 8.17: Trace-complete transverse coupling norm | `transverse_projector` (`PaperIII/CubeCochain`) | F | `P² = P`, `tr P = 2`, Gram norm `4`; mathematical content |  |
 | 6401 | Proposition 8.18: Exact cube spectra and source census | `cochain_complex`, `vertex_spectrum`, `face_spectrum`, `coexact_spectrum` (`PaperIII/CubeSpectra`) | F | Spectra of the oriented cube complex; mathematical content |  |
-| 6471 | Theorem 8.19: Single elimination of the returned phase invariant | `single_elimination` (`PaperIV/ThermalChannel`), `stationary_hessian_invariant` (`PaperIII/GravityExchange`) | P | Schur identity proved; the statement that the downstream responses use the same eliminated complement is not linked |  |
-| 6532 | Corollary 8.20: First-Haar Schur block of the cochain responses | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` | P | Normalized fast block `I + αA` uses row 4669 (F), the cochain realization (Definition) and the polarity of row 6078 (F); missing: the completed first-Haar self-energy `αA` from the single-elimination theorem (row 6471, 8.19, P) |  |
+| 6471 | Theorem 8.19: Single elimination of the returned phase invariant | `schur_pullback` (`PaperIII/SchurPolarity`); rows S 3803, 5172 (7.22), 4669 (7.14) | F | The downstream `E, B, μ` blocks are pullbacks of the reduced phase Hessian (row S 3803), so the returned invariant is eliminated once; its scalar character is `α` (row 5172) and the first-Haar self-energy is that scalar times `P_{−,i}` (row 4669) |  |
+| 6532 | Corollary 8.20: First-Haar Schur block of the cochain responses | `diagonal_resolvent_trace`, `direct_electric_factor`, `direct_magnetic_factor` | F | `I + αA`: `A` is `½d₀*d₀` / `A_E` on the cochain channels (`vertex_spectrum`, row 4669), the completed self-energy `αA` from row 6471, polarity from row 6078; invertibility by positivity |  |
 | 6574 | Theorem 8.21: Exact cube--cochain core closure on the primitive cube | `core_closure`, `direct_electric_factor`, `direct_magnetic_factor`, `torsional_modulus_factor` (`PaperIII/CubeCochain`, `DualResponse`) | P | The rational functions are proved from the spectra (row 6401); the inputs `V_μ` (row 6272) and the block of row 6532 are P |  |
 | 6717 | Corollary 8.22: Second-order coefficients of the cube--cochain core | `core_expansions`, `impedance_square_expansion` (`PaperIII/CubeCochain`) | F | Taylor coefficients of the rational functions; mathematical content |  |
 | 6769 | Theorem 8.23: Unitary and subdivision universality | `resolvent_trace_orthogonal`, `iso_dot`, `intertwiner_invariance` (`PaperIII/DualResponse`) | F | Unitary invariance of the traces; mathematical content |  |
@@ -256,7 +256,7 @@ Total: F 84, S 56, P 27, H 0, N 55, T 0 (222 statements). Main paper: F 67, S 56
 | S 3540 | Lemma S9.2: Physical states carry an oriented readout | — | N |  |  |
 | S 3680 | Lemma S9.3: Line-of-sight readout of an oriented record | — | N |  |  |
 | S 3718 | Corollary S9.4: Forced octant coefficient of the oriented fine-structure readout | — | N |  |  |
-| S 3803 | Lemma S9.6: Schur restriction of downstream cochains and exact no-double-elimination | — | N |  |  |
+| S 3803 | Lemma S9.6: Schur restriction of downstream cochains and exact no-double-elimination | `schur_pullback` (`PaperIII/SchurPolarity`); `feshbach_nested` (`PaperV/SupplementIV`); row S 210 | F | Pullback `Jᵀ(K_aa − K_qaᵀK_qq⁻¹K_qa)J = JᵀK_aaJ − (K_qaJ)ᵀK_qq⁻¹(K_qaJ)` for any determination `J` (`schur_pullback`), so every raw cochain–complement coupling stays in the single Schur term and `q` is not in the domain; nested Feshbach transitivity (`feshbach_nested`, row S 210); the torsional clause is the same identity with `J = J_μ` |  |
 | S 3930 | Theorem S10.1: Exact vacuum Hessian of the compact Wilson rotor | — | N |  |  |
 | S 4001 | Lemma S10.2: Gaussian Wilson-rotor second-depth operator | — | N |  |  |
 | S 4076 | Lemma S10.3: Explicit adjoint endpoint Green Gram | — | N |  |  |
@@ -310,7 +310,7 @@ Total: F 84, S 56, P 27, H 0, N 55, T 0 (222 statements). Main paper: F 67, S 56
 
 * 26/12/2026 (review of 938827b): supplement first pass: S1.3 F (cited), S5.14, S5.15, S5.19, S5.20 F, S5.17, S5.22, S5.24 F conditional; S5.16, S5.21, S5.23, S5.25, S5.26, S5.27, S5.28, S5.4 P. Two faults of the history chain found (subcell leak with `δ` by hand; load defined with the formula of the survival): G&E rows 306 (survival part) and 359 reopened.
 * 27/12/2026: repair of the history chain: subcell leak derived from the subcell determination (`ramp`, `subcellDet_eq`), load from the profile of `P.retain` (`profile_eq`); S5.21, S5.23, S5.25, S5.26 to F; S5.16 uniqueness (`closure_unique`), S5.27 (`schur_homogeneous`) to F; `dyadic_law`. Approved by the reviewer.
-* 27/12/2026: S5.4 (`WalshTensor`), S11.1 and S11.3 (`Polarity`), 8.13 (`SchurPolarity`) to F, pending review.
+* 27/12/2026: S5.4 (`WalshTensor`), S11.1 and S11.3 (`Polarity`), 8.13 (`SchurPolarity`), S9.6 (`schur_pullback`), 8.19, 8.20 to F, pending review.
 
 ## Declared exclusions used by the F rows
 

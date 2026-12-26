@@ -57,4 +57,12 @@ theorem modulus_schur {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n] (α 
     KR - (Real.sqrt α • Vᵀ) * (1 + α • A)⁻¹ * (Real.sqrt α • V) = KR - α • (Vᵀ * (1 + α • A)⁻¹ * V) := by
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, Real.mul_self_sqrt hα]
 
+/-- **Schur restriction of downstream cochains** (Supp. Lemma S9.6, Theorem 8.19): pulling the reduced phase Hessian
+`K_aa − K_aq K_qq⁻¹ K_qa` back by a cochain determination `J` keeps every raw cochain–complement coupling `K_qa J` in the
+single Schur term; the eliminated variable `q` is not in the domain of the pullback. -/
+theorem schur_pullback {a q x : Type*} [Fintype a] [Fintype q] [Fintype x] [DecidableEq q]
+    (Kaa : Matrix a a ℝ) (Kqa : Matrix q a ℝ) (Kqq : Matrix q q ℝ) (J : Matrix a x ℝ) :
+    Jᵀ * (Kaa - Kqaᵀ * Kqq⁻¹ * Kqa) * J = Jᵀ * Kaa * J - (Kqa * J)ᵀ * Kqq⁻¹ * (Kqa * J) := by
+  simp only [Matrix.mul_sub, Matrix.sub_mul, transpose_mul, Matrix.mul_assoc]
+
 end QEG.PaperIII
