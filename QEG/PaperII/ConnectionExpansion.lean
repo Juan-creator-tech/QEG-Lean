@@ -23,7 +23,7 @@ and collect the powers of `κ`.
 * `collect`: for any bilinear `Q` and pairing `P`, the density `P(𝔤, Q(Γ, Γ))` has the coefficients
   `κ²: P(η, Q(C,C))`, `κ³: P(H, Q(C,C)) + P(η, Q(C,D) + Q(D,C))`,
   `κ⁴: P(J, Q(C,C)) + P(H, Q(C,D) + Q(D,C)) + P(η, Q(D,D) + Q(C,E) + Q(E,C))`, with an explicit
-  remainder of order `κ⁵`.
+  remainder `colRem` of order `κ⁵`.
 * `s3_s4_coefficients`: Propositions S2.4 and S2.5 on the density.
 -/
 
@@ -114,21 +114,26 @@ theorem densitized_expansion (η h Ginv : Matrix ι ι ℝ) (κ s₁ s₂ σ₃ 
 variable {V W M : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
   [AddCommGroup M] [Module ℝ M]
 
-/-- **Collection of the powers of `κ`** in `P(𝔤, Q(Γ, Γ))`. -/
+/-- the terms of order `κ⁵` and higher in `P(𝔤, Q(Γ, Γ))`, divided by `κ⁵` -/
+def colRem (Q : V →ₗ[ℝ] V →ₗ[ℝ] M) (P : W →ₗ[ℝ] M →ₗ[ℝ] ℝ) (η H J R3 : W) (C D E R4 : V)
+    (κ : ℝ) : ℝ :=
+    κ ^ 0 * (P η (Q C R4) + P η (Q D E) + P η (Q E D) + P η (Q R4 C) + P H (Q C E) + P H (Q D D) + P H (Q E C) + P J (Q C D) + P J (Q D C) + P R3 (Q C C)) +
+    κ ^ 1 * (P η (Q D R4) + P η (Q E E) + P η (Q R4 D) + P H (Q C R4) + P H (Q D E) + P H (Q E D) + P H (Q R4 C) + P J (Q C E) + P J (Q D D) + P J (Q E C) + P R3 (Q C D) + P R3 (Q D C)) +
+    κ ^ 2 * (P η (Q E R4) + P η (Q R4 E) + P H (Q D R4) + P H (Q E E) + P H (Q R4 D) + P J (Q C R4) + P J (Q D E) + P J (Q E D) + P J (Q R4 C) + P R3 (Q C E) + P R3 (Q D D) + P R3 (Q E C)) +
+    κ ^ 3 * (P η (Q R4 R4) + P H (Q E R4) + P H (Q R4 E) + P J (Q D R4) + P J (Q E E) + P J (Q R4 D) + P R3 (Q C R4) + P R3 (Q D E) + P R3 (Q E D) + P R3 (Q R4 C)) +
+    κ ^ 4 * (P H (Q R4 R4) + P J (Q E R4) + P J (Q R4 E) + P R3 (Q D R4) + P R3 (Q E E) + P R3 (Q R4 D)) +
+    κ ^ 5 * (P J (Q R4 R4) + P R3 (Q E R4) + P R3 (Q R4 E)) +
+    κ ^ 6 * (P R3 (Q R4 R4))
+
+/-- **Collection of the powers of `κ`** in `P(𝔤, Q(Γ, Γ))`, with the explicit remainder `colRem`. -/
 theorem collect (Q : V →ₗ[ℝ] V →ₗ[ℝ] M) (P : W →ₗ[ℝ] M →ₗ[ℝ] ℝ) (η H J R3 : W) (C D E R4 : V)
     (κ : ℝ) :
     P (η + κ • H + κ ^ 2 • J + κ ^ 3 • R3)
         (Q (κ • C + κ ^ 2 • D + κ ^ 3 • E + κ ^ 4 • R4) (κ • C + κ ^ 2 • D + κ ^ 3 • E + κ ^ 4 • R4)) =
       κ ^ 2 * P η (Q C C) + κ ^ 3 * (P H (Q C C) + P η (Q C D + Q D C)) +
       κ ^ 4 * (P J (Q C C) + P H (Q C D + Q D C) + P η (Q D D + Q C E + Q E C)) +
-      κ ^ 5 * (κ ^ 0 * (P η (Q C R4) + P η (Q D E) + P η (Q E D) + P η (Q R4 C) + P H (Q C E) + P H (Q D D) + P H (Q E C) + P J (Q C D) + P J (Q D C) + P R3 (Q C C)) +
-        κ ^ 1 * (P η (Q D R4) + P η (Q E E) + P η (Q R4 D) + P H (Q C R4) + P H (Q D E) + P H (Q E D) + P H (Q R4 C) + P J (Q C E) + P J (Q D D) + P J (Q E C) + P R3 (Q C D) + P R3 (Q D C)) +
-        κ ^ 2 * (P η (Q E R4) + P η (Q R4 E) + P H (Q D R4) + P H (Q E E) + P H (Q R4 D) + P J (Q C R4) + P J (Q D E) + P J (Q E D) + P J (Q R4 C) + P R3 (Q C E) + P R3 (Q D D) + P R3 (Q E C)) +
-        κ ^ 3 * (P η (Q R4 R4) + P H (Q E R4) + P H (Q R4 E) + P J (Q D R4) + P J (Q E E) + P J (Q R4 D) + P R3 (Q C R4) + P R3 (Q D E) + P R3 (Q E D) + P R3 (Q R4 C)) +
-        κ ^ 4 * (P H (Q R4 R4) + P J (Q E R4) + P J (Q R4 E) + P R3 (Q D R4) + P R3 (Q E E) + P R3 (Q R4 D)) +
-        κ ^ 5 * (P J (Q R4 R4) + P R3 (Q E R4) + P R3 (Q R4 E)) +
-        κ ^ 6 * (P R3 (Q R4 R4))) := by
-  simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+      κ ^ 5 * colRem Q P η H J R3 C D E R4 κ := by
+  simp only [colRem, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
   ring
 
 /-! ### Propositions S2.4 and S2.5 on the density -/
@@ -159,7 +164,9 @@ def Pair : Matrix ι ι ℝ →ₗ[ℝ] (ι → ι → ℝ) →ₗ[ℝ] ℝ :=
 (standard, quoted in the text), the boundary-stripped density
 `√−G G^{μν} Q_{μν}(Γ, Γ)` has the coefficients `κ²: η·Q(C, C)` (`S₂`), `κ³: H·Q(C, C) + η·(Q(C, D) + Q(D, C))`
 (`S₃`) and `κ⁴: J·Q(C, C) + H·(Q(C, D) + Q(D, C)) + η·(Q(D, D) + Q(C, E) + Q(E, C))` (`S₄`), with
-`C`, `D`, `H` of Definition S2.3 and `J`, `E` of Proposition S2.5, and a remainder of order `κ⁵`. -/
+`C`, `D`, `H` of Definition S2.3 and `J`, `E` of Proposition S2.5, and the explicit remainder
+`κ⁵ colRem(…, R₃, R₄)` with `R₃`, `R₄` the exact third-order terms of the densitized inverse and the
+connection. The text's `S_n` is `ζ_QEG = 2/κ²` times the `κⁿ` coefficient, integrated. -/
 theorem s3_s4_coefficients (η h Ginv : Matrix ι ι ℝ) (T : ι → ι → ι → ℝ) (κ σ₃ : ℝ)
     (hη : η * η = 1) (hinv : Ginv * (η + κ • h) = 1) :
     let hh := trace (η * h)
@@ -169,18 +176,25 @@ theorem s3_s4_coefficients (η h Ginv : Matrix ι ι ℝ) (T : ι → ι → ι 
     let E := contract (η * h * (η * h)) C
     let H := (hh / 2) • η - η * h * η
     let J := η * h * η * h * η - (hh / 2) • (η * h * η) + ((hh ^ 2 - 2 * hsq) / 8) • η
-    ∃ r : ℝ, Pair ((1 + κ * (hh / 2) + κ ^ 2 * ((hh ^ 2 - 2 * hsq) / 8) + κ ^ 3 * σ₃) • Ginv)
+    let X := Ginv * (h * η * (h * η) * (h * η))
+    let s₁ := hh / 2
+    let s₂ := (hh ^ 2 - 2 * hsq) / 8
+    let R3 := σ₃ • η - s₂ • (η * h * η) + s₁ • (η * h * η * h * η) - X +
+      κ • (-(σ₃ • (η * h * η)) + s₂ • (η * h * η * h * η) - s₁ • X) +
+      κ ^ 2 • (σ₃ • (η * h * η * h * η) - s₂ • X) - κ ^ 3 • (σ₃ • X)
+    let R4 := -(1 / 2 : ℝ) • contract X T
+    Pair ((1 + κ * (hh / 2) + κ ^ 2 * ((hh ^ 2 - 2 * hsq) / 8) + κ ^ 3 * σ₃) • Ginv)
         (Qbil (chr Ginv (κ • T)) (chr Ginv (κ • T))) =
       κ ^ 2 * Pair η (Qbil C C) + κ ^ 3 * (Pair H (Qbil C C) + Pair η (Qbil C D + Qbil D C)) +
       κ ^ 4 * (Pair J (Qbil C C) + Pair H (Qbil C D + Qbil D C) +
-        Pair η (Qbil D D + Qbil C E + Qbil E C)) + κ ^ 5 * r := by
-  intro hh hsq C D E H J
+        Pair η (Qbil D D + Qbil C E + Qbil E C)) +
+      κ ^ 5 * colRem Qbil Pair η H J R3 C D E R4 κ := by
+  intro hh hsq C D E H J X s₁ s₂ R3 R4
   rw [densitized_expansion η h Ginv κ (hh / 2) ((hh ^ 2 - 2 * hsq) / 8) σ₃ hη hinv,
     christoffel_expansion η h Ginv T κ hη hinv, collect]
   have hJ : ((hh ^ 2 - 2 * hsq) / 8) • η - (hh / 2) • (η * h * η) + η * h * η * h * η = J := by
     simp only [J]; abel
   rw [hJ]
-  exact ⟨_, rfl⟩
 
 /-- **Nonvacuity**: the hypotheses of `s3_s4_coefficients` hold with `η = 1`, `h = 1`, `κ = 1`,
 `Ginv = ½`. -/

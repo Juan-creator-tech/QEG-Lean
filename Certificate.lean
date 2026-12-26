@@ -4596,3 +4596,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperII.ConnectionExpansion.collect
 #print axioms QEG.PaperII.ConnectionExpansion.s3_s4_coefficients
 #print axioms QEG.PaperII.ConnectionExpansion.s3_s4_nonvacuous
+#print axioms QEG.PaperII.ConnectionExpansion.colRem
+#print axioms QEG.PaperII.MaxwellReduction.primary_constraint
+#print axioms QEG.PaperII.MaxwellReduction.gauss_no_second_time_derivative
+#print axioms QEG.PaperII.MaxwellReduction.radiative_hessian
+#print axioms QEG.PaperII.MaxwellReduction.transverse_projector_id
+#print axioms QEG.PaperII.MaxwellReduction.transverse_dim

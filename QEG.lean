@@ -80,6 +80,7 @@ public import QEG.PaperII.ScalarBridge
 public import QEG.PaperII.TubeConservation
 public import QEG.PaperII.WardTower
 public import QEG.PaperII.ConnectionExpansion
+public import QEG.PaperII.MaxwellReduction
 public import QEG.PaperII.ScalarChannel
 public import QEG.PaperII.ScalarConditions
 public import QEG.PaperII.ScalingGluing

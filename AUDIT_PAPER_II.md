@@ -12,7 +12,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 Rows not yet worked on keep the candidates found in the first inventory (25/12/2026).
 
-Total: F 61, S 7, P 3, H 0, N 10, T 8 (89 statements). Main paper: F 54, S 3, P 1, H 0, N 2, T 6. Supplement: F 7, S 4, P 2, H 0, N 8, T 2.
+Total: F 64, S 5, P 3, H 0, N 9, T 8 (89 statements). Main paper: F 55, S 3, P 1, H 0, N 1, T 6. Supplement: F 9, S 2, P 2, H 0, N 8, T 2.
 
 ## Main paper
 
@@ -50,7 +50,7 @@ Total: F 61, S 7, P 3, H 0, N 10, T 8 (89 statements). Main paper: F 54, S 3, P 
 | 1137 | Proposition 5.15: integer character source and conserved current | `phase_descends`, `character_integer` (Paper I), `current_conserved` (`Unification/Chain/FieldEquations`); G&E rows 121, 252 (F) | F | same content as G&E rows 121 and 252 |  |
 | 1160 | Proposition 5.16: the phase stiffness is measured in the action unit (α_ph of degree zero) | `joint_action_constants`, `stiffness`, `alpha_unit` (`Unification/Chain/Constants`); G&E row 215 (F) | F | same content as G&E row 215 |  |
 | 1184 | Theorem 5.17: Maxwell infrared classification | `one_functional`, `einstein_maxwell`, `maxwell_iff`, `maxwell_free` (`Unification/Chain`); G&E rows 188, 200, 230 (F) | F | same content as G&E Theorem 5.1 |  |
-| 1280 | Proposition 5.18: canonical reduction (π⁰ = 0, Gauss constraint, two degrees of freedom) | — | N |  |  |
+| 1280 | Proposition 5.18: canonical reduction (π⁰ = 0, Gauss constraint, two degrees of freedom) | `primary_constraint`, `gauss_no_second_time_derivative`, `radiative_hessian`, `transverse_projector_id`, `transverse_dim` (`PaperII/MaxwellReduction`); `radiative_modes_two` (`PaperII/PhaseClosure`); `phase_source` (row 1654, F) | F | In momentum space, as in the proof: `π⁰ = −Z f^{00} = 0` by antisymmetry; the `ν = 0` field equation has no second time derivative (the Gauss constraint, sourced by row 1654); on transverse potentials the Hessian is `Z(|k|² − ω²)` times the transverse projector; two polarizations off shell (`transverse_dim`) and on the null cone (`radiative_modes_two`). First-class status is the standard Dirac–Bergmann analysis (`CITED.md`) |  |
 | 1318 | Corollary 5.19: structural Maxwell closure | rows 795, 906, 1080, 1160, 1184 | F | composition of F rows |  |
 | 1330 | Proposition 6.1: Einstein completion reunifies the full metric carrier (linear constraints fix the scalar/vector potentials) | — | N |  |  |
 | 1383 | Theorem 6.2: derived tensor projection and universal infrared residue | Paper I l. 3193 (F): `positive_residue`; `static_tt_pair` (`Unification/Chain/StaticNewton`); G&E rows 82, 221a (F) | F | same content |  |
@@ -91,7 +91,7 @@ Total: F 61, S 7, P 3, H 0, N 10, T 8 (89 statements). Main paper: F 54, S 3, P 
 |---|---|---|---|---|---|
 | S 142 | Proposition S1.1: common-cone constitutive reduction `Z_E = Z_B` | — | N |  |  |
 | S 189 | Proposition S1.2: static phase-response Green law (Coulomb kernel) | `static_equation`, `static_response`, `unit_source` (`Unification/Chain/StaticField`); G&E row 338 (F) | F | same content |  |
-| S 238 | Corollary S1.3: derived Einstein antecedent | 6.2, 6.6 | S |  |  |
+| S 238 | Corollary S1.3: derived Einstein antecedent | Paper I `tensor_pole_master` (row 2486, F), `positive_residue` (row 1383 here, F); `static_tt_pair` (row S902, F) | F | Composition of F rows: one carrier, the Fierz–Pauli seed of Paper I Theorem 5.10, the positive TT residue and `H_phys ≃ H_TT`, as in the proof |  |
 | S 269 | Corollary S1.4: metrological embedding of the unit-character charge | — | N |  |  |
 | S 309 | Proposition S1.6: natural return bundle over characteristic data | `Unification/RayCircle` | S | the smooth rank-two bundle over `N⁺_reg` to be located |  |
 | S 346 | Corollary S1.8: downstream position of quartic and higher phase responses | `grade_two`, `joint_form` (`Unification/Chain`); G&E row 178 (F) | F | the grades above two are excluded at the primitive stage |  |
@@ -99,10 +99,10 @@ Total: F 61, S 7, P 3, H 0, N 10, T 8 (89 statements). Main paper: F 54, S 3, P 
 | S 380 | Proposition S1.10: tensorial comparison channel and its constrained status | Paper I `euler_rank` | S | to be checked |  |
 | S 407 | Corollary S1.11: connections are first jets of the phase torsor | standard, `CITED.md` (as 823–876) | T | standard; functoriality under isomorphisms of the descended data is that of `J¹` |  |
 | S 436 | Proposition S1.12: the Maxwell seed has one coefficient | `no_DF`, `flat_form` (`Unification/Chain/Invariants`); G&E row 180 (F) | F | same content |  |
-| S 881 | Corollary S2.1: forward tensor closure chain | 6.2, 6.3, 6.6 | S |  |  |
+| S 881 | Corollary S2.1: forward tensor closure chain | rows S238, 1455, 1580, S902 | F | Composition of F rows, as in the proof: first line S238, second Theorem 6.3 with Lemma 6.6, third the ADM reduction (S902) |  |
 | S 902 | Proposition S2.2: physical tensor quotient | `static_tt_pair` (`Unification/Chain/StaticNewton`), Paper I `positive_residue`; G&E row 221a (F) | F | same content |  |
 | S 955 | Definition S2.3: connection-bilinear notation | — | T |  |  |
-| S 986 | Proposition S2.4: explicit cubic coefficient of the metric action | `s3_s4_coefficients`, `inverse_expansion`, `christoffel_expansion`, `densitized_expansion`, `collect` (`PaperII/ConnectionExpansion`); row 1580 | F | As in the proof: the boundary decomposition of `√−G R` (`CITED.md`), the exact expansions of `G⁻¹` and `Γ` (derived) and of `√−G G^{μν}` (derived from the cited determinant series), and the collection of `κ²`, `κ³` with explicit remainder; `S₂` is Fierz–Pauli modulo a boundary term by row 1580 (F) |  |
+| S 986 | Proposition S2.4: explicit cubic coefficient of the metric action | `s3_s4_coefficients`, `inverse_expansion`, `christoffel_expansion`, `densitized_expansion`, `collect` (`PaperII/ConnectionExpansion`); row 1580 | F | As in the proof: the boundary decomposition of `√−G R` (`CITED.md`), the exact expansions of `G⁻¹` and `Γ` (derived) and of `√−G G^{μν}` (derived from the cited determinant series), and the collection of `κ²`, `κ³` with the explicit remainder `κ⁵ colRem(…, R₃, R₄)` (no existential); `S₂` is Fierz–Pauli modulo a boundary term by row 1580 (F) |  |
 | S 1041 | Proposition S2.5: explicit quartic representative and Ward-complete contact term | `s3_s4_coefficients` (`κ⁴`), `christoffel_expansion` (`E`), `densitized_expansion` (`J`); `ward_tower` | F | `J` and `E` are the second densitized-inverse and third connection coefficients, derived; the `κ⁴` coefficient is `S₄`; the contact/exchange statement is the order-`κ²` member of the tower, `δ₀S₄ + δ₁S₃ = 0` (row 1786, F) | `s3_s4_nonvacuous` |
 | S 1095 | Proposition S2.6: coefficient-level closure of the Einstein recursion | `ward_tower`, `self_stress`, `vertices_unique` (`PaperII/WardTower`) | F | The tower holds for the coefficients of the action, whatever their explicit representatives; the explicit forms of `S₂`, `S₃`, `S₄` are rows S986 and S1041 (N); the source of the first member is the Hilbert stress of the seed (`self_stress`, exact for the covariant seed) |  |
 | S 1134 | Proposition S2.7: placement of nonminimal gravitational terms | `curvature_squared_of_carrier` (`Unification/Chain/CurvatureSquared`) | P | tensor mass and extra poles to be located |  |
@@ -126,3 +126,5 @@ Total: F 61, S 7, P 3, H 0, N 10, T 8 (89 statements). Main paper: F 54, S 3, P 
 * 26/12/2026: independent review of the Ward–Deser batch: approved, with the binding of `D2` to the action (`hD2`), the exact identity entering through the flow (`ward_tower_of_flow`, `natural_of_flow`) and the notes on the vacuum and on `lieMetric`, all applied.
 * 26/12/2026: Ward–Deser tower instantiated on the metric fields of `ℝ × ℝ³` (`ward_tower_metric`): exact naturality derived from Paper I's relabelling flow and natural density, as recommended by the review.
 * 26/12/2026: explicit cubic and quartic coefficients (`PaperII/ConnectionExpansion`) and Lemma 6.6 linked to Paper I's seed ray: 1580 (S→F), S986 and S1041 (N→F). Count: F 61, S 7, P 3, N 10, T 8.
+* 26/12/2026: S238 and S881 → F (compositions of F rows). Count: F 63, S 5, P 3, N 10, T 8.
+* 26/12/2026: review of the expansion batch: the existential remainder of `s3_s4_coefficients` made the statement vacuous; replaced by the explicit remainder `colRem` with explicit `R₃`, `R₄` (S986, S1041 stay F). Proposition 5.18 formalized (`PaperII/MaxwellReduction`): 1280 → F. Count: F 64, S 5, P 3, N 9, T 8.
