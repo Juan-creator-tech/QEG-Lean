@@ -4751,3 +4751,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.schur_line_expansion
 #print axioms QEG.PaperIII.schur_first_derivative
 #print axioms QEG.PaperIII.refinement_invariance
+#print axioms QEG.PaperIII.line_endomorphism
+#print axioms QEG.PaperIII.dressed_coefficient
+#print axioms QEG.PaperIII.gibbs_unique
+#print axioms QEG.PaperIII.log_partition_derivative
+#print axioms QEG.PaperIII.mean_energy_derivative
+#print axioms QEG.PaperIII.entropy_slope

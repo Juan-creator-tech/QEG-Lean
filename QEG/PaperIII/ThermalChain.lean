@@ -89,3 +89,119 @@ theorem schur_first_derivative {k : Type*} [Fintype k] [DecidableEq k] (a0 a1 : 
   exact this
 
 end QEG.PaperIII
+
+namespace QEG.PaperIII
+
+open Matrix Filter
+
+/-- Thm 9.2, the rank-one dressing: every linear endomorphism of the trace line `𝓛_Θ ≅ ℝ` is multiplication
+by its value on the unit vector; the dressing with value `F_T` carries the kinetic coefficient `μ/c²`
+read through the same injection to `(μ/c²) F_T`. -/
+theorem line_endomorphism (T : ℝ →ₗ[ℝ] ℝ) (x : ℝ) : T x = x * T 1 := by
+  rw [← smul_eq_mul, ← T.map_smul, smul_eq_mul, mul_one]
+
+theorem dressed_coefficient (T : ℝ →ₗ[ℝ] ℝ) (FT μ c : ℝ) (hT : T 1 = FT) :
+    T (μ / c ^ 2) = μ / c ^ 2 * FT := by
+  rw [line_endomorphism, hT]
+
+section Gibbs
+
+variable {N : Type*} [Fintype N] (E : N → ℝ)
+
+noncomputable def partZ (β : ℝ) : ℝ := ∑ a, Real.exp (-β * E a)
+noncomputable def meanE (β : ℝ) : ℝ := (∑ a, E a * Real.exp (-β * E a)) / partZ E β
+noncomputable def secondE (β : ℝ) : ℝ := (∑ a, E a ^ 2 * Real.exp (-β * E a)) / partZ E β
+
+theorem partZ_pos [Nonempty N] (β : ℝ) : 0 < partZ E β :=
+  Finset.sum_pos (fun a _ => Real.exp_pos _) Finset.univ_nonempty
+
+theorem hasDerivAt_partZ (β : ℝ) :
+    HasDerivAt (partZ E) (-∑ a, E a * Real.exp (-β * E a)) β := by
+  unfold partZ
+  have : ∀ a, HasDerivAt (fun β => Real.exp (-β * E a)) (Real.exp (-β * E a) * (-E a)) β := fun a =>
+    ((hasDerivAt_id β).neg.mul_const (E a)).exp.congr_deriv (by simp)
+  convert HasDerivAt.fun_sum (u := Finset.univ) (fun a _ => this a) using 1
+  rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun a _ => by ring
+
+theorem hasDerivAt_num (β : ℝ) :
+    HasDerivAt (fun β => ∑ a, E a * Real.exp (-β * E a)) (-∑ a, E a ^ 2 * Real.exp (-β * E a)) β := by
+  have : ∀ a, HasDerivAt (fun β => E a * Real.exp (-β * E a)) (E a * (Real.exp (-β * E a) * (-E a))) β :=
+    fun a => (((hasDerivAt_id β).neg.mul_const (E a)).exp.congr_deriv (by simp)).const_mul (E a)
+  convert HasDerivAt.fun_sum (u := Finset.univ) (fun a _ => this a) using 1
+  rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun a _ => by ring
+
+/-- Thm 9.6: `d log Z/dβ = −E`. -/
+theorem log_partition_derivative [Nonempty N] (β : ℝ) :
+    HasDerivAt (fun β => Real.log (partZ E β)) (-meanE E β) β := by
+  have h := (hasDerivAt_partZ E β).log (partZ_pos E β).ne'
+  convert h using 1
+  unfold meanE; ring
+
+/-- Thm 9.6: `dE/dβ = −Var_q(H)`. -/
+theorem mean_energy_derivative [Nonempty N] (β : ℝ) :
+    HasDerivAt (meanE E) (-(secondE E β - meanE E β ^ 2)) β := by
+  have hZ := partZ_pos E β
+  have h := (hasDerivAt_num E β).div (hasDerivAt_partZ E β) hZ.ne'
+  unfold meanE secondE
+  convert h using 1
+  field_simp
+  simp only [show ∀ x, -(E x * β) = -(β * E x) from fun x => by ring]
+  ring
+
+/-- Thm 9.6: along the equilibrium curve `s_eq = βE + log Z`, `ds_eq/dβ = β dE/dβ`; hence
+`ds_eq/dE = β` where the variance is nonzero. -/
+theorem entropy_slope [Nonempty N] (β : ℝ) :
+    HasDerivAt (fun β => β * meanE E β + Real.log (partZ E β))
+      (β * (-(secondE E β - meanE E β ^ 2))) β := by
+  have h := ((hasDerivAt_id β).mul (mean_energy_derivative E β)).add (log_partition_derivative E β)
+  convert h using 1
+  · rfl
+  · simp only [id]; ring
+
+/-- Thm 9.6, uniqueness: a scalarization attaining the Gibbs bound is the Gibbs weights. -/
+theorem gibbs_unique [Nonempty N] (β : ℝ) (p : N → ℝ) (hp : ∀ a, 0 ≤ p a) (hsum : ∑ a, p a = 1)
+    (heq : (-∑ a, p a * Real.log (p a)) - β * ∑ a, p a * E a = Real.log (partZ E β)) :
+    ∀ a, p a = Real.exp (-β * E a) / partZ E β := by
+  set Z := partZ E β
+  have hZ : 0 < Z := partZ_pos E β
+  set q : N → ℝ := fun a => Real.exp (-β * E a) / Z
+  have hq : ∀ a, 0 < q a := fun a => div_pos (Real.exp_pos _) hZ
+  have hqsum : ∑ a, q a = 1 := by
+    simp only [q, ← Finset.sum_div]; exact div_self hZ.ne'
+  have hlogq : ∀ a, Real.log (q a) = -β * E a - Real.log Z := fun a => by
+    simp only [q]; rw [Real.log_div (Real.exp_pos _).ne' hZ.ne', Real.log_exp]
+  -- termwise defect `t a = p a (log q a − log p a) − (q a − p a) ≤ 0`
+  set t : N → ℝ := fun a => p a * (Real.log (q a) - Real.log (p a)) - (q a - p a)
+  have ht : ∀ a, t a ≤ 0 := fun a => by
+    rcases (hp a).eq_or_lt with h0 | hpos
+    · simp only [t, ← h0]; simp; exact (hq a).le
+    · have := Real.log_le_sub_one_of_pos (div_pos (hq a) hpos)
+      rw [Real.log_div (hq a).ne' hpos.ne'] at this
+      have h2 : p a * (Real.log (q a) - Real.log (p a)) ≤ p a * (q a / p a - 1) :=
+        mul_le_mul_of_nonneg_left this hpos.le
+      simp only [t]; rw [show p a * (q a / p a - 1) = q a - p a by field_simp] at h2; linarith
+  have hsumt : ∑ a, t a = 0 := by
+    simp only [t, Finset.sum_sub_distrib, mul_sub, hlogq, hqsum, hsum]
+    have h1 : ∑ x, p x * (-β * E x) = -β * ∑ x, p x * E x := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by ring
+    rw [h1, ← Finset.sum_mul, hsum]; linarith
+  have hzero : ∀ a, t a = 0 := by
+    intro a
+    have := (Finset.sum_eq_zero_iff_of_nonpos (fun b _ => ht b)).1 hsumt a (Finset.mem_univ a)
+    exact this
+  intro a
+  have hta := hzero a
+  rcases (hp a).eq_or_lt with h0 | hpos
+  · exfalso; simp only [t, ← h0] at hta; simp at hta; exact (hq a).ne' (by linarith)
+  · by_contra hne
+    have hx : q a / p a ≠ 1 := fun h => hne (by field_simp at h; linarith)
+    have := Real.log_lt_sub_one_of_pos (div_pos (hq a) hpos) hx
+    rw [Real.log_div (hq a).ne' hpos.ne'] at this
+    have h2 : p a * (Real.log (q a) - Real.log (p a)) < p a * (q a / p a - 1) :=
+      mul_lt_mul_of_pos_left this hpos
+    rw [show p a * (q a / p a - 1) = q a - p a by field_simp] at h2
+    simp only [t] at hta; linarith
+
+end Gibbs
+
+end QEG.PaperIII
