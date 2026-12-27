@@ -849,7 +849,7 @@ theorem wchar_sq (i : Fin 3) (b : Fin 3 → ZMod 2) : wchar i b * wchar i b = 1 
 
 /-- **Lemma S9.3 (dipole readout, instantiated)**: on `ℤ₂³` with the weight-one characters
 `χ_{f_i}` (`wchar`), the field `x = x⁽¹⁾ Σ_i k_i χ_{f_i}` read by the cell readout
-`X(x) = Σ_b χ_{f₁}(b) x(b)` (Lemma S9.1) gives `X = 8 x⁽¹⁾ k₁`: orthogonality `Σχ_{f₁}² = 8` is
+`X(x) = Σ_b χ_{f₁}(b) x(b)` (Lemma S9.1) gives `X = 8 x⁽¹⁾ k₁` (the code indexes `f₁` as `i = 0`): orthogonality `Σχ_{f₁}² = 8` is
 `octant_factor` and `Σχ_{f₁}χ_{f_i} = 0` (`i ≠ 1`) is `character_sums` for the nontrivial
 character `χ_{f₁}χ_{f_i}` at `e₁`. -/
 theorem dipole_readout (x1 : ℝ) (k : Fin 3 → ℝ) :

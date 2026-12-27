@@ -353,8 +353,8 @@ Total: F 207, S 0, P 2, H 0, N 13, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: S18.1 (S 5650) N→F (`lapse_exchange`, `ball_potential_mean`; CITED weak-field constraints and mean-value property); confirmed by the reviewer; nits applied (`ball_profile`, ADM remark cited).
 * 27/12/2026: S11.4 (S 4743), S16.5 (S 5469), S18.2 (S 5742) N→F (`measure_roles`, `modal_accumulation`, `clock_pole`; CITED Remizov); confirmed by the reviewer; nits applied (ADM remark cited, Remizov bibliography).
 * 27/12/2026: S9.1 (S 3485) N→F (`cell_reconstruction`, `character_sums`); S9.3 waits on S9.2 (N), whose weight-one decomposition it uses; S 3485 completed as asked (`octant_factor` on `ℤ₂³`, existence `cell_reconstruction_exists`); confirmed by the reviewer.
-* 27/12/2026: S9.2 (S 3540), S9.3 (S 3680), S9.4 (S 3718) N→F (`joint_eigen`, `reflection_vanishing`, `dipole_readout` from `character_sums`/`octant_factor`); pending review.
-* 27/12/2026: review of batch 29: S 3540 F (λ_j step declared as reading); S 3680 and S 3718 re-done with the instantiated characters `wchar` (orthogonality derived, no hypotheses): `dipole_readout`, `cell_amplitude`; pending review.
+* 27/12/2026: S9.2 (S 3540), S9.3 (S 3680), S9.4 (S 3718) N→F (`joint_eigen`, `reflection_vanishing`, `dipole_readout` from `character_sums`/`octant_factor`).
+* 27/12/2026: review of batch 29: S 3540 F (λ_j step declared as reading); S 3680 and S 3718 re-done with the instantiated characters `wchar` (orthogonality derived, no hypotheses): `dipole_readout`, `cell_amplitude`; approved by the reviewer (S 3540, S 3680, S 3718 F).
 
 ## Declared exclusions used by the F rows
 
