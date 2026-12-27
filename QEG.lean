@@ -336,6 +336,7 @@ public import QEG.PaperIV.NeutralDescendant
 public import QEG.PaperIV.NucleonCavity
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
+public import QEG.PaperIV.ShearProvenance
 public import QEG.PaperIV.NormShell
 public import QEG.PaperIV.ChargedJet
 public import QEG.PaperIV.TripletClasses

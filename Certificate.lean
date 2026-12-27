@@ -4905,3 +4905,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.quadratic_coeff_law
 #print axioms QEG.PaperIII.completed_haar
 #print axioms QEG.PaperIII.phase_closure_history
+#print axioms QEG.PaperIV.LogStrain.strain_reversal
+#print axioms QEG.PaperIV.LogStrain.strain_conj
+#print axioms QEG.PaperIV.LogStrain.Qsrc_conj_invariant
+#print axioms QEG.PaperIV.trace_sq_pos
+#print axioms QEG.PaperIV.shear_massless
+#print axioms QEG.PaperIV.tt_element

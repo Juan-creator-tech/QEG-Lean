@@ -170,3 +170,87 @@ theorem quartic_line (c₄ : ℝ) (X : Matrix (Fin 3) (Fin 3) ℝ) (hX : X.IsHer
   rw [record_line X hX t]; ring
 
 end QEG.PaperIV.LogStrain
+
+namespace QEG.PaperIV.LogStrain
+open scoped Matrix.Norms.L2Operator MatrixOrder
+open Matrix NormedSpace
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- **Theorem 3.2 (reversal)**: with the polar decomposition `G^{1/2}Ḡ^{-1/2} = O A^{1/2}`
+(`O` orthogonal, `B = A^{1/2}` symmetric), `MMᵀ = OAOᵀ` and `E(Ḡ|G) = log((MMᵀ)⁻¹) = −O E(G|Ḡ) Oᵀ`. -/
+theorem strain_reversal (A O B : Matrix n n ℝ) (hA : A.PosDef) (hO : Oᵀ * O = 1)
+    (hB : B * B = A) (hBt : Bᵀ = B) :
+    O * B * (O * B)ᵀ = O * A * Oᵀ ∧
+      strain ((O * B * (O * B)ᵀ)⁻¹) = -(O * strain A * Oᵀ) := by
+  have hO' : O * Oᵀ = 1 := mul_eq_one_comm.mp hO
+  have h1 : O * B * (O * B)ᵀ = O * A * Oᵀ := by
+    rw [transpose_mul, hBt, ← hB]; simp only [Matrix.mul_assoc]
+  refine ⟨h1, ?_⟩
+  rw [h1]
+  set E := strain A with hEdef
+  have hE : E.IsHermitian := strain_symm A
+  have hAexp : exp E = A := strain_exp hA
+  have hinvA : A⁻¹ = exp (-E) := by
+    rw [← hAexp]
+    refine inv_eq_left_inv ?_
+    rw [← Matrix.exp_add_of_commute _ _ (Commute.neg_left (Commute.refl E)), neg_add_cancel,
+      NormedSpace.exp_zero]
+  have hinv : (O * A * Oᵀ)⁻¹ = O * A⁻¹ * Oᵀ := by
+    refine inv_eq_left_inv ?_
+    have hAi : A⁻¹ * A = 1 := nonsing_inv_mul A (hA.isUnit.map Matrix.detMonoidHom |> fun _ => (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit)
+    calc O * A⁻¹ * Oᵀ * (O * A * Oᵀ) = O * A⁻¹ * (Oᵀ * O) * A * Oᵀ := by simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [hO, Matrix.mul_one, Matrix.mul_assoc O, hAi, Matrix.mul_one, hO']
+  have hOinv : O⁻¹ = Oᵀ := inv_eq_left_inv hO
+  have hconj : O * exp (-E) * Oᵀ = exp (O * (-E) * Oᵀ) := by
+    have : Invertible O := ⟨Oᵀ, hO, hO'⟩
+    have := Matrix.exp_conj O (-E) (by rw [Matrix.isUnit_iff_isUnit_det]; exact (isUnit_of_invertible O).map Matrix.detMonoidHom)
+    rw [hOinv] at this; exact this.symm
+  have hherm : (O * (-E) * Oᵀ).IsHermitian := by
+    unfold Matrix.IsHermitian
+    rw [conjTranspose_eq_transpose_of_trivial, transpose_mul, transpose_mul, transpose_transpose,
+      transpose_neg, show Eᵀ = E from by
+        have := hE; unfold Matrix.IsHermitian at this; rwa [conjTranspose_eq_transpose_of_trivial] at this]
+    simp only [Matrix.mul_assoc]
+  rw [hinv, hinvA, hconj, strain_of_exp hherm]
+  simp
+
+
+/-- **Theorem 3.2 (presentation change)**: a common change of presentation acts on the whitened
+relative operator by orthogonal conjugation, and on the strain by the same conjugation. -/
+theorem strain_conj (A O : Matrix n n ℝ) (hA : A.PosDef) (hO : Oᵀ * O = 1) :
+    strain (O * A * Oᵀ) = O * strain A * Oᵀ := by
+  have hO' : O * Oᵀ = 1 := mul_eq_one_comm.mp hO
+  set E := strain A
+  have hE : E.IsHermitian := strain_symm A
+  have hOinv : O⁻¹ = Oᵀ := inv_eq_left_inv hO
+  have hconj : O * exp E * Oᵀ = exp (O * E * Oᵀ) := by
+    have : Invertible O := ⟨Oᵀ, hO, hO'⟩
+    have := Matrix.exp_conj O E (by
+      rw [Matrix.isUnit_iff_isUnit_det]; exact (isUnit_of_invertible O).map Matrix.detMonoidHom)
+    rw [hOinv] at this; exact this.symm
+  have hherm : (O * E * Oᵀ).IsHermitian := by
+    unfold Matrix.IsHermitian
+    rw [conjTranspose_eq_transpose_of_trivial, transpose_mul, transpose_mul, transpose_transpose,
+      show Eᵀ = E from by
+        have := hE; unfold Matrix.IsHermitian at this; rwa [conjTranspose_eq_transpose_of_trivial] at this]
+    simp only [Matrix.mul_assoc]
+  rw [← strain_exp hA, hconj, strain_of_exp hherm]
+
+/-- **Theorem 3.5 (invariance)**: `Q_src = I₁² + I₂` is unchanged by orthogonal conjugation of the
+strain. -/
+theorem Qsrc_conj_invariant (E O : Matrix (Fin 3) (Fin 3) ℝ) (hO : Oᵀ * O = 1) :
+    Qsrc (O * E * Oᵀ) = Qsrc E := by
+  have hO' : O * Oᵀ = 1 := mul_eq_one_comm.mp hO
+  have hc : ∀ M : Matrix (Fin 3) (Fin 3) ℝ, (O * M * Oᵀ).trace = M.trace := by
+    intro M; rw [Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, hO, Matrix.mul_one]
+  have h1 : O * E * Oᵀ - ((O * E * Oᵀ).trace / 3) • (1 : Matrix (Fin 3) (Fin 3) ℝ) =
+      O * (E - (E.trace / 3) • 1) * Oᵀ := by
+    rw [hc, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hO']
+  have h2 : ∀ X : Matrix (Fin 3) (Fin 3) ℝ, (O * X * Oᵀ) * (O * X * Oᵀ) = O * (X * X) * Oᵀ := by
+    intro X
+    calc (O * X * Oᵀ) * (O * X * Oᵀ) = O * X * (Oᵀ * O) * X * Oᵀ := by simp only [Matrix.mul_assoc]
+      _ = O * (X * X) * Oᵀ := by rw [hO, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  unfold Qsrc
+  rw [h1, h2, hc, hc]
+
+end QEG.PaperIV.LogStrain
