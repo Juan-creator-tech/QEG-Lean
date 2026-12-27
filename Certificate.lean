@@ -4861,3 +4861,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.inductive_degree
 #print axioms QEG.PaperIII.residue_quotients
 #print axioms QEG.PaperIII.rho_phi_energy
+#print axioms QEG.PaperIII.haar_expectation
+#print axioms QEG.PaperIII.haar_contraction
+#print axioms QEG.PaperIII.orbit_mean
+#print axioms QEG.PaperIII.orbit_invariants
+#print axioms QEG.PaperIII.mean_nonneg

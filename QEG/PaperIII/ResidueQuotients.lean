@@ -14,6 +14,12 @@ public import Mathlib
   `E_self R/(q²/κ)` and `N_C = E_self R/(κ C_Δ²)` are invariant.
 * `rho_phi_energy` (Cor. S2.2, method independence): the energy integral `½∫ρΦ dV` of the
   homogeneous ball gives the same shape moment `3/5` as the shell assembly.
+* `haar_expectation`, `haar_contraction`, `orbit_mean`, `orbit_invariants`, `mean_nonneg`
+  (Lemma S3.2): the normalized Haar average over the phase circle is invariant, fixes the
+  invariant elements, is the unique invariant continuous projection onto them, contracts the norm
+  for an isometric action and preserves positivity; on the orbit space the average of the
+  translates of a density with one-orbit integral `E_*` is the constant `E_*/(2π)`, and the
+  invariant functions are the constants.
 -/
 
 @[expose] public section
@@ -93,5 +99,79 @@ theorem rho_phi_energy (q R κ : ℝ) (hR : 0 < R) (hκ : 0 < κ) :
   · simp only [integral_pow]; field_simp; ring
   · exact (continuous_const.mul (continuous_pow 2)).intervalIntegrable _ _
   · exact (continuous_pow 4).intervalIntegrable _ _
+
+section Haar
+open MeasureTheory
+variable {T : ℝ} [hT : Fact (0 < T)] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  [CompleteSpace X]
+
+/-- The normalized Haar average `𝔼₀(A) = T⁻¹∫ τ_θ(A) dθ` over the phase circle `ℝ/Tℤ`. -/
+noncomputable def haarAvg (τ : AddCircle T → X →L[ℝ] X) (A : X) : X := T⁻¹ • ∫ θ, τ θ A
+
+/-- **Lemma S3.2 (conditional expectation)**: for a strongly continuous action `τ` of the phase
+circle, `𝔼₀` is invariant, fixes the invariant elements (so it is idempotent and unital), and any
+continuous linear map `Φ` that is invariant under the action and fixes the invariant elements
+equals `𝔼₀`. -/
+theorem haar_expectation (τ : AddCircle T → X →L[ℝ] X) (hadd : ∀ a b, τ (a + b) = (τ a).comp (τ b))
+    (hcont : ∀ A, Continuous fun θ => τ θ A) :
+    (∀ φ A, τ φ (haarAvg τ A) = haarAvg τ A) ∧
+    (∀ B, (∀ θ, τ θ B = B) → haarAvg τ B = B) ∧
+    (∀ Φ : X →L[ℝ] X, (∀ θ A, Φ (τ θ A) = Φ A) → (∀ B, (∀ θ, τ θ B = B) → Φ B = B) →
+      ∀ A, Φ A = haarAvg τ A) := by
+  have hint : ∀ A, Integrable (fun θ => τ θ A) (volume : Measure (AddCircle T)) := fun A =>
+    (hcont A).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hvol : (volume : Measure (AddCircle T)).real Set.univ = T := by
+    simp [Measure.real, AddCircle.measure_univ, hT.out.le]
+  have hinv : ∀ φ A, τ φ (haarAvg τ A) = haarAvg τ A := by
+    intro φ A
+    unfold haarAvg
+    rw [map_smul, ← (τ φ).integral_comp_comm (hint A)]
+    congr 1
+    simp_rw [← ContinuousLinearMap.comp_apply, ← hadd]
+    exact integral_add_left_eq_self (fun θ => τ θ A) φ
+  refine ⟨hinv, fun B hB => ?_, fun Φ hΦ hfix A => ?_⟩
+  · unfold haarAvg
+    simp_rw [hB]
+    rw [integral_const, smul_smul, hvol, inv_mul_cancel₀ hT.out.ne', one_smul]
+  · have h1 : Φ (haarAvg τ A) = Φ A := by
+      unfold haarAvg
+      rw [map_smul, ← Φ.integral_comp_comm (hint A)]
+      simp_rw [hΦ]
+      rw [integral_const, smul_smul, hvol, inv_mul_cancel₀ hT.out.ne', one_smul]
+    rw [← h1, hfix _ (fun θ => hinv θ A)]
+
+/-- **Lemma S3.2 (norm one)**: for an isometric (unitary-conjugation) action, `‖𝔼₀(A)‖ ≤ ‖A‖`. -/
+theorem haar_contraction (τ : AddCircle T → X →L[ℝ] X) (hiso : ∀ θ A, ‖τ θ A‖ ≤ ‖A‖) (A : X) :
+    ‖haarAvg τ A‖ ≤ ‖A‖ := by
+  have hvol : (volume : Measure (AddCircle T)).real Set.univ = T := by
+    simp [Measure.real, AddCircle.measure_univ, hT.out.le]
+  unfold haarAvg
+  rw [norm_smul, norm_inv, Real.norm_of_nonneg hT.out.le]
+  have := norm_integral_le_of_norm_le_const (μ := (volume : Measure (AddCircle T)))
+    (f := fun θ => τ θ A) (C := ‖A‖) (Filter.Eventually.of_forall (fun θ => hiso θ A))
+  rw [hvol] at this
+  calc T⁻¹ * ‖∫ θ, τ θ A‖ ≤ T⁻¹ * (‖A‖ * T) :=
+        mul_le_mul_of_nonneg_left this (inv_nonneg.2 hT.out.le)
+    _ = ‖A‖ := by field_simp [hT.out.ne']
+
+/-- **Lemma S3.2 (orbit space)**: conjugating the multiplication operator by the density `e` with
+translations multiplies by `e(ϑ − θ)`; its normalized Haar average at every `ϑ` is
+`T⁻¹∫e = E_*/T`, a constant (with `T = 2π`: `𝔼₀(H_*) = (E_*/2π)·I`). -/
+theorem orbit_mean (e : AddCircle T → ℝ) (Es : ℝ) (he : ∫ x, e x = Es) (v : AddCircle T) :
+    T⁻¹ * ∫ θ, e (v - θ) = Es / T := by
+  rw [integral_sub_left_eq_self (fun x => e x) (μ := volume) v, he]; ring
+
+omit hT in
+/-- **Lemma S3.2 (rank one)**: a function on the orbit space invariant under all translations is
+constant, so the invariant sector is the line of the constants. -/
+theorem orbit_invariants {Y : Type*} (f : AddCircle T → Y) (h : ∀ θ v, f (v - θ) = f v) :
+    ∀ v, f v = f 0 := by
+  intro v; have := h v v; rw [sub_self] at this; exact this.symm
+
+/-- **Lemma S3.2 (positivity)**: the Haar mean of a nonnegative density is nonnegative. -/
+theorem mean_nonneg (e : AddCircle T → ℝ) (h : ∀ x, 0 ≤ e x) : 0 ≤ T⁻¹ * ∫ θ, e θ :=
+  mul_nonneg (inv_nonneg.2 hT.out.le) (integral_nonneg h)
+
+end Haar
 
 end QEG.PaperIII
