@@ -282,3 +282,6 @@ If `0 < m ≤ g/h ≤ M` eventually, `∫^∞ g` and `∫^∞ h` converge togeth
 
 ## Utiyama: gauge-invariant local densities
 A local density invariant under a gauge group depends on the gauge potential only through covariant derivatives of the matter fields and the curvature (Utiyama, Phys. Rev. 101 (1956) 1597). Used in Paper IV MAIN row 3955.
+
+## Coulomb energy on weighted spaces (Paper IV Thm 4.7, Cor 4.10)
+For `u` bounded with compact support the weighted space `H_u` embeds continuously in `L¹ ∩ L²`, hence in `L^{6/5}` (Cauchy–Schwarz), so `ρ ↦ ∫ρ` is continuous; the Coulomb energy `(8πc_V)⁻¹∬ρ(x)ρ(y)|x−y|⁻¹` is continuous on `L^{6/5}` (Hardy–Littlewood–Sobolev, Lieb–Loss Thm 4.3), equals `(c_V/2)∫|∇φ_ρ|²` with `−c_VΔφ_ρ = ρ`, and is positive definite (Lieb–Loss Thm 9.8); the uniform surface measure of a sphere has constant potential inside and the point-charge potential outside (Newton, Lieb–Loss Thm 9.7); a function orthogonal in `L²` to every test function vanishes a.e. (fundamental lemma); Gauss' theorem for the asymptotic flux. Lieb–Loss, *Analysis*, 2nd ed. (2001). Used in Paper IV MAIN rows 3424, 3602.
