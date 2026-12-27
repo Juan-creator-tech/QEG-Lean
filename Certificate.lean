@@ -5024,3 +5024,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.FixedCharge.thomson_abstract
 #print axioms QEG.PaperIV.FixedCharge.shell_energy
 #print axioms QEG.PaperIV.FixedCharge.phase_chart_values
+#print axioms QEG.PaperIV.VortexRadial.magnetic_ibp_density
+#print axioms QEG.PaperIV.VortexRadial.beta_between
+#print axioms QEG.PaperIV.VortexRadial.vortex_coupling_negative
