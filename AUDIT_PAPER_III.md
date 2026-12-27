@@ -337,7 +337,7 @@ Total: F 161, S 18, P 6, H 0, N 37, T 0 (222 statements). Main paper: F 126, S 1
 * 27/12/2026: 10.19, 10.20, 10.22–10.25 and S17.2 to F (`IsotropicForms`: isotropic forms, transverse weight two, simple shear, trace rest energy, conformal chart); pending review.
 * 27/12/2026: review of batch 12: 9131, 9180, 9238, S 5593, 9429, 9476 confirmed F; 9326 held until 9577 is F (the zero-stiffness step); 9577 (10.26) audited to F (Paper I rows 2779, 2054, 3414), which completes 9326; both confirmed by the reviewer.
 * 27/12/2026: 10.28, 10.29, 10.30, 10.32, 10.33 to F (`ModalChain`: carrier polarity, modal readings, seed-tied primitive storage, stationary-graph envelope and Hessian; CITED point-source interaction integral); long II 15.3 mapped to Paper I rows 3414 and S 759; pending review.
-* 27/12/2026: review of batch 13: 9631, 9745, 9860, 9915 confirmed F; 9954 conditional, completed with `graph_hessian_full` (full second variation with `K_Gq = K_qGᵀ`); 10.34 (9985) and 10.35 (10159) to F; pending review.
+* 27/12/2026: review of batch 13: 9631, 9745, 9860, 9915 confirmed F; 9954 conditional, completed with `graph_hessian_full` (full second variation with `K_Gq = K_qGᵀ`); 10.34 (9985) and 10.35 (10159) to F; all three confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
