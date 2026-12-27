@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 183, S 4, P 2, H 0, N 33, T 0 (222 statements). Main paper: F 144, S 4, P 1. Supplement: F 39, P 1, N 33, T 0.
+Total: F 186, S 1, P 2, H 0, N 33, T 0 (222 statements). Main paper: F 147, S 1, P 1. Supplement: F 39, P 1, N 33, T 0.
 
 
 ## Main paper
@@ -204,9 +204,9 @@ Total: F 183, S 4, P 2, H 0, N 33, T 0 (222 statements). Main paper: F 144, S 4,
 | 10858 | Lemma 11.5: Scalar form of the unmarked compliance | `unmarked_projector_term` (`PaperIII/ReturnClockCell`); `scalar_compliance` (`PaperIII/ConstitutiveClosure`); `inverse_modulus` (`Unification/CommonModulus`); Paper I rows 950 (Cor 3.10), 3414, S 759 (F); rows 708, 3895 | F | Frame-record comparison `I₁₀` (row 3895); self-calibrated Hessian `κI₁₀` (Paper I row 3414) with compliance `κ⁻¹I₁₀` (`inverse_modulus`); `Ran Π`, `Ker Π` are retained blocks by a generated projector (Paper I row S 759) with restricted comparison; writing `κ⁻¹I = yI + bΠ` with `Π` a proper projector gives `b = 0`, `y = κ⁻¹` (`unmarked_projector_term`); any other ratio needs a marked block (row 708 (ii)); equivariance admits only `I` and `Π_tr` (Paper I row 950). The naming of `δ_a` from Cor 11.7 (row 10970) is not used |  |
 | 10905 | Theorem 11.6: Ten-incidence baseline on the unmarked carrier | `symmetric_fibre_dimension`, `ten_channel_determinant` (`PaperIII/ConstitutiveClosure`); `ten_incidence_value` (`PaperIII/ReturnClockCell`); Paper I rows 708, 729 (Prop 3.4, Cor 3.5), 2054 (Prop 4.14), 3414, S 745 (Cor S5.4) (F); rows 2781, 3895, 10858 | F | `E₁₀ = Sym²(ℝ^{1,3})`, dimension 10 (Paper I row S 745, `symmetric_fibre_dimension`); one modulus and Hessian = comparison `I₁₀` (Paper I row 3414, row 3895); no unrecorded weight (Paper I rows 708, 729); `bΠ` has `b = 0` (row 10858); value on a unit incidence line through the single canonical source pairing (Paper I row 2054) and the complete rank-one chain (row 2781): `y = N_gN_Δ/N_C = 5/(192π²) = Y₀⁽⁰⁾` (`ten_incidence_value`); `det = Y₀¹⁰` (`ten_channel_determinant`) |  |
 | 10970 | Corollary 11.7: Ten-channel comparison determinant dressing | `ten_channel_determinant` (`PaperIII/ConstitutiveClosure`); row 10905 | F | Diagonalizing the positive compliance, `det Y = Y₀¹⁰ ∏(1 + δ_a)` (`ten_channel_determinant`, second clause; orthogonal conjugation preserves the determinant). The closing remark on uniqueness of the determinant character (Lemma S13.1, row S 5132) is not used |  |
-| 10991 | Corollary 11.8: Comparison-chart determinant--energy diagnostic | `determinant_energy`, `determinant_energy_primitive` (`PaperIII/ClosureAssembly`) | S |  |  |
-| 11066 | Proposition 11.9: Exact electromagnetic--thermal--gravity ladder | `em_thermal_ladder`, `metric_thermal_rows`, `storage_readings` (`PaperIII/ConstitutiveClosure`) | S |  |  |
-| 11123 | Theorem 11.11: Complete linear universal-constant closure | `universal_closure`, `em_thermal_ladder`, `born_from_isotropy` (`PaperIII/ClosureAssembly`) | S |  |  |
+| 10991 | Corollary 11.8: Comparison-chart determinant--energy diagnostic | `determinant_energy`, `determinant_energy_primitive` (`PaperIII/ClosureAssembly`); `port_cell_syzygies` (`PaperIII/ReturnClockCell`); rows 1461, 3789, 10905, S 784 | F | Baseline `(Y₀⁽⁰⁾)¹⁰` from row 10905; bulk chart `ħ = L_cell²/c⁴` from row S 784 (`port_cell_syzygies`: `ħ = ℓ_ap²`, `L_cell = c²ℓ_ap`); `E₀ = ħc/(2L_cell) = L_cell/(2c³)`, `E_* = 2c²E₀`, `Ξ = (2c³Y₀¹⁰)⁻¹` (`determinant_energy`); with `c⁽⁰⁾ = (K_Z/π)α⁻⁴`, `α = K_ZY₀` (row 3789), `2c³Y₀¹⁰ = 512/(πK_Z⁵) ∈ (1.04403, 1.04405)` and `Ξ ∈ (0.9578, 0.9579)` (`determinant_energy_primitive`); passive covariance by row 1461. The name «determinant character» (Lemma S13.1, row S 5132) only labels `det Y` |  |
+| 11066 | Proposition 11.9: Exact electromagnetic--thermal--gravity ladder | `em_thermal_ladder`, `metric_thermal_rows` (`PaperIII/ConstitutiveClosure`); `storage_readings` (`PaperIII/ExchangeGram`); rows 5542, 7272, 7680, 8736, 9745, 10210, 10553 | F | `4πK_e = Z²/μ = μc²` with `Z = μc` (row 5542, `em_thermal_ladder`); `k_B = (μ/c²)F_T` (rows 7272, 7680); `𝒢 = 𝒟_G N_Cε` (rows 10553, 10210) with `N_Cε = (12π/5)/(4πK_e) = (3/5)K_e⁻¹` (`storage_readings`); storage relation from rows 9745, 8736 |  |
+| 11123 | Theorem 11.11: Complete linear universal-constant closure | `universal_closure`, `em_thermal_ladder` (`PaperIII/ClosureAssembly`, `PaperIII/ConstitutiveClosure`); `born_from_isotropy`; long II 8.13 = AFLB 1654 (F); rows 1370, 1770, 5542, 7272, 7680, 9745, 10340, 10397, 10553, S 4465 | F | `ħ = ℓ_ap²` (row 1370); Born rule without new constant (row 1770, `born_from_isotropy`); masters and exact pullbacks (row 5542); trace line `μ/c²` (row S 4465) times `F_T` gives `k_tr` (row 7272), `k_B = k_tr` (row 7680); tensor line: primitive TT coefficient (row 10397) through row 9745, unit Hilbert coefficient (long II 8.13), no residual multiplier (rows 10340, 10553), `𝒢 = 𝒟_G N_Cε = 𝒟_G(3/5)K_e⁻¹` and `ζ = μc⁵/(16πN_C𝒟_G)` (row 10553, `universal_closure`) |  |
 
 ## Supplement
 
@@ -344,6 +344,7 @@ Total: F 183, S 4, P 2, H 0, N 33, T 0 (222 statements). Main paper: F 144, S 4,
 * 27/12/2026: S3.3 (S 784), S10.9 (S 4560), 9.3 (7326) to F and 7.3 (3964) out of P (`port_cell_syzygies`, `local_thermal_order`, `thermal_typing`); confirmed by the reviewer; nits applied (row 6008 cited in S 4560, `trace_factor_series` for 9.3).
 * 27/12/2026: 10.42 (10553), 11.1 (10613), 11.2 (10639) and S11.8 (S 4901) to F (`o3_mul`, CITED analytic inversion); confirmed by the reviewer.
 * 27/12/2026: 11.3 (10719), 11.5 (10858), 11.6 (10905), 11.7 (10970) to F (`unmarked_projector_term`, `ten_incidence_value`); confirmed by the reviewer.
+* 27/12/2026: 11.8 (10991), 11.9 (11066), 11.11 (11123) to F; pending review.
 
 ## Declared exclusions used by the F rows
 
