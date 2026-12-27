@@ -4896,3 +4896,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.positive_character_form
 #print axioms QEG.PaperIII.si_rows_det
 #print axioms QEG.PaperIII.si_em
+#print axioms QEG.PaperIII.fast_block_restriction

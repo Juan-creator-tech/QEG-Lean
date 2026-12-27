@@ -3,6 +3,8 @@ module
 public import QEG.PaperIII.SecondDepthContraction
 public import QEG.PaperIII.ChannelTrace
 public import QEG.PaperV.SupplementIV
+public import QEG.PaperIII.EdgeWeight
+public import QEG.PaperIII.WalshTensor
 
 /-!
 # Paper III, Supplementary Theorem S5.28: nested Schur composition of phase and trace–shear returns
@@ -68,5 +70,59 @@ theorem phase_closure {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCa
   refine ⟨?_, P.load_eq h𝒲⟩
   rw [ptrace_identity_tensor, loop_trace h𝒲 P.loop, P.g_eq h𝒲]
   congr 1; ring
+
+section FastBlock
+
+/-- the coordinate embedding of `Sym²(ℝ³)` (six spatial coordinates) into the ten coordinates of
+`Sym²(ℝ^{1,3})` -/
+def spatialEmb (e : Fin 6 → Fin 10) : Matrix (Fin 10) (Fin 6) ℝ :=
+  Matrix.of fun i j => if i = e j then 1 else 0
+
+/-- **Theorem 7.19 (restriction of the unreduced carrier to the fast block)**: (i) on a nonzero Walsh
+character the carrier stiffness is `2κ|σ|` times the edge weight (`walsh_tensor`), and the physical
+edge weight is `𝖠 = I₁₀` (`EdgePort.A_eq`); (ii) restricted to the six spatial coordinates through
+the coordinate embedding (`BᵀB = I₆`), the potential `(|σ|/2)⟨BX, 𝖠BX⟩` is `(|σ|/2)|X|²`, so every
+nonzero character carries one trace and five shear coordinates; (iii) the frequency is `√|σ|`
+(`freq_eq`); (iv) there are seven nonzero characters, `7 × 6 = 42` coordinates; (v) a quartic vertex
+read on the spatial datum, `V(x) = c₄Q₂(Px)²`, is unchanged by non-spatial displacements, so these
+are free; (vi) the diagonal edge weight commutes with the spatial projector. -/
+theorem fast_block_restriction {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲)
+    (E : EdgePort 𝒲 10) (e : Fin 6 → Fin 10) (he : Function.Injective e) :
+    (∀ (σ : Fin 3 → Bool) (v : Fin 10 → ℝ) (c : Fin 3 → Bool),
+      tensorOp I E.A (fun c => walsh σ c • v) c =
+        (2 * I.κ 0 * (wt σ : ℝ) * walsh σ c) • v) ∧
+    (spatialEmb e)ᵀ * spatialEmb e = 1 ∧
+    (∀ (σ : Fin 3 → Bool) (X : Fin 6 → ℝ),
+      (wt σ : ℝ) / 2 * ((spatialEmb e *ᵥ X) ⬝ᵥ (E.A *ᵥ (spatialEmb e *ᵥ X))) =
+        (wt σ : ℝ) / 2 * (X ⬝ᵥ X)) ∧
+    (∀ σ : Fin 3 → Bool, I.freq σ = √(wt σ)) ∧
+    (Finset.univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0)).card = 7 ∧ 7 * 6 = 42 ∧
+    (∀ {k : Type} [AddCommGroup k] [Module ℝ k] (Pm : (Fin 10 → ℝ) →ₗ[ℝ] k) (Q₂ : k → ℝ) (c₄ : ℝ) (x y : Fin 10 → ℝ),
+      Pm y = 0 → c₄ * Q₂ (Pm (x + y)) ^ 2 = c₄ * Q₂ (Pm x) ^ 2) ∧
+    (∀ (w : Fin 10 → ℝ) (s : Set (Fin 10)) [DecidablePred (· ∈ s)],
+      diagonal w * diagonal (fun i => if i ∈ s then (1 : ℝ) else 0) =
+        diagonal (fun i => if i ∈ s then (1 : ℝ) else 0) * diagonal w) := by
+  have hA := E.A_eq h𝒲
+  have hBB : (spatialEmb e)ᵀ * spatialEmb e = 1 := by
+    refine Matrix.ext fun j k => ?_
+    rw [Matrix.mul_apply, Matrix.one_apply]
+    simp only [transpose_apply, spatialEmb, of_apply]
+    by_cases hjk : j = k
+    · subst hjk; simp
+    · rw [if_neg hjk]
+      refine Finset.sum_eq_zero (fun i _ => ?_)
+      by_cases h1 : i = e j
+      · have : e j ≠ e k := fun h2 => hjk (he h2)
+        simp [h1, this]
+      · simp [h1]
+  refine ⟨fun σ v c => ?_, hBB, fun σ X => ?_, fun σ => freq_eq h𝒲 I σ, by decide, by norm_num,
+    fun Pm Q₂ c₄ x y hy => by rw [map_add, hy, add_zero], fun w s _ => ?_⟩
+  · rw [walsh_tensor h𝒲 I E.A σ v c, hA, one_mulVec]
+  · congr 1
+    rw [hA, one_mulVec, dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hBB, one_mulVec,
+      dotProduct_comm]
+  · simp only [diagonal_mul_diagonal, mul_comm]
+
+end FastBlock
 
 end QEG.PaperIII
