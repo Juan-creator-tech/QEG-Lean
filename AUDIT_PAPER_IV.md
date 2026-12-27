@@ -321,6 +321,8 @@ Total: F 16, S 186, P 0, H 0, N 81, T 0 (283 statements). Main paper: F 16, S 11
 
 - **27/12/2026 (review of v86 rows)**: no H; 2120 F; 2037 and 2245 were P for the missing lemmas on the new potential, now in `LiteralVacuum` (`VlitVac`, `pure_trace_vac`, `ray_vac`, `hessian_origin_vac`, `hessian_traceless_vac`, `f_deriv`, `f_deriv2`, `scalar_port_properties`); note of 2037 cites row S 4465 for the common `c`.
 
+- **27/12/2026 (review of 8edc126)**: 2037 and 2245 confirmed F against v86. All 16 reviewed rows F; P 0, H 0.
+
 ## Declared exclusions used by the F rows
 
 * `unproduced` (inherited from the Paper II audit, row 2588 of the AFLB text): used by row 1814.
