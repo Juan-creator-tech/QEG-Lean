@@ -530,4 +530,67 @@ theorem damping_chart {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.Singl
   have hpz : 0 < P.z := by rw [alpha_prim_seed P h𝒲]; positivity
   refine ⟨hz, by rw [hz]; field_simp, ?_⟩
   rw [hz]; field_simp
+
+/-- **Prop. S16.2 (ii)–(iii)**: a composing depth transfer `f(m+n) = f(m)f(n)`, `f(0) = 1`, is
+`f(n) = f(1)ⁿ`; the forward kernel with `0 < g < 1` has row sums `Σ gⁿ = (1 − g)⁻¹`; on `ℤ`,
+`f(−n) = g⁻ⁿ`, and the two-sided column `Σ_{m∈ℤ} g^{2m}` is not summable. -/
+theorem depth_characters (f : ℕ → ℝ) (hf0 : f 0 = 1) (hf : ∀ m n, f (m + n) = f m * f n)
+    (g : ℝ) (hg0 : 0 < g) :
+    (∀ n, f n = f 1 ^ n) ∧ (g < 1 → HasSum (fun n : ℕ => g ^ n) (1 - g)⁻¹) ∧
+      (∀ F : ℤ → ℝ, F 0 = 1 → (∀ m n, F (m + n) = F m * F n) → F 1 = g → ∀ n : ℕ, F (-n) = g⁻¹ ^ n) ∧
+      ¬ Summable (fun m : ℤ => (g ^ 2) ^ m) := by
+  refine ⟨fun n => ?_, fun hg => hasSum_geometric_of_lt_one hg0.le hg, ?_, ?_⟩
+  · induction n with
+    | zero => simp [hf0]
+    | succ k ih => rw [hf, ih, pow_succ]
+  · intro F hF0 hF h1 n
+    have hpos : ∀ k : ℕ, F k = g ^ k := by
+      intro k; induction k with
+      | zero => simp [hF0]
+      | succ k ih => push_cast; rw [hF, ih, h1, pow_succ]
+    have : F (-n) * F n = 1 := by rw [← hF, neg_add_cancel, hF0]
+    rw [hpos] at this
+    have hgn : g ^ n ≠ 0 := pow_ne_zero _ hg0.ne'
+    rw [inv_pow]; field_simp; linarith
+  · intro hs
+    have hq : 0 < g ^ 2 := by positivity
+    rcases le_or_gt (g ^ 2) 1 with hle | hlt
+    · have h1 : Summable (fun n : ℕ => (g ^ 2) ^ (-(n : ℤ))) :=
+        hs.comp_injective (fun a b h => by simpa using h)
+      have ht := h1.tendsto_atTop_zero
+      have hge : ∀ n : ℕ, 1 ≤ (g ^ 2) ^ (-(n : ℤ)) := by
+        intro n; rw [zpow_neg, zpow_natCast]
+        exact one_le_inv_iff₀.2 ⟨pow_pos hq n, pow_le_one₀ hq.le hle⟩
+      have := ge_of_tendsto' ht hge
+      linarith
+    · have h1 : Summable (fun n : ℕ => (g ^ 2) ^ (n : ℤ)) :=
+        hs.comp_injective (fun a b h => by simpa using h)
+      have ht := h1.tendsto_atTop_zero
+      have hge : ∀ n : ℕ, 1 ≤ (g ^ 2) ^ (n : ℤ) := by
+        intro n; rw [zpow_natCast]; exact one_le_pow₀ hlt.le
+      have := ge_of_tendsto' ht hge
+      linarith
+
+/-- **Prop. S16.4**: a scalar channel weight on the source map factors through every bounded
+determination of the resolvent: `ℓ(R(g^Δ B̃ j)) = g^Δ ℓ(R(B̃ j))`. -/
+theorem modal_weight_factor {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W]
+    [Module ℝ W] (ℓ : W →ₗ[ℝ] ℝ) (R : W →ₗ[ℝ] W) (Bt : V →ₗ[ℝ] W) (w : ℝ) (j : V) :
+    ℓ (R ((w • Bt) j)) = w * ℓ (R (Bt j)) := by
+  simp [LinearMap.smul_apply, map_smul]
+
+open Matrix in
+/-- **Prop. S10.5**: an `SO(3)`-invariant bilinear pairing between a rotational scalar `s` and a
+vector `v`, `B(s, Rv) = B(s, v)`, vanishes: the rotation by `π` about each axis reverses the other
+two axes. -/
+theorem cross_isotypic_zero (b : Fin 3 → ℝ)
+    (hinv : ∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 → R.det = 1 → ∀ v, b ⬝ᵥ (R *ᵥ v) = b ⬝ᵥ v) :
+    b = 0 := by
+  have h1 := hinv (diagonal ![-1, -1, 1]) (by ext i j; fin_cases i <;> fin_cases j <;> simp)
+    (by simp [det_diagonal, Fin.prod_univ_three])
+  have h2 := hinv (diagonal ![1, -1, -1]) (by ext i j; fin_cases i <;> fin_cases j <;> simp)
+    (by simp [det_diagonal, Fin.prod_univ_three])
+  ext i; fin_cases i
+  · have := h1 ![1, 0, 0]; simp [dotProduct, Fin.sum_univ_three, mulVec, diagonal] at this; simp; linarith
+  · have := h1 ![0, 1, 0]; simp [dotProduct, Fin.sum_univ_three, mulVec, diagonal] at this; simp; linarith
+  · have := h2 ![0, 0, 1]; simp [dotProduct, Fin.sum_univ_three, mulVec, diagonal] at this; simp; linarith
 end QEG.PaperIII

@@ -4837,3 +4837,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.typed_force_laws
 #print axioms QEG.PaperIII.fock_sandwich
 #print axioms QEG.PaperIII.damping_chart
+#print axioms QEG.PaperIII.depth_characters
+#print axioms QEG.PaperIII.modal_weight_factor
+#print axioms QEG.PaperIII.cross_isotypic_zero
