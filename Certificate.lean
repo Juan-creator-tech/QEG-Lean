@@ -4842,3 +4842,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.cross_isotypic_zero
 #print axioms QEG.PaperIII.dissipative_character
 #print axioms QEG.PaperIII.lapse_exchange
+#print axioms QEG.PaperIII.ball_profile

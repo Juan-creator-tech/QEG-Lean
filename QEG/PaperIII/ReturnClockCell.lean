@@ -628,4 +628,24 @@ theorem lapse_exchange (ζ c ρ ΔΨ M₁ M₂ d M R : ℝ) (hζ : 0 < ζ) (hc :
   · field_simp at hlapse ⊢; linarith
   · field_simp; ring
   · field_simp; ring
+
+/-- **Prop. S18.1 (interior profile)**: `u(r) = M(3 − r²/R²)/(8πR)` satisfies the radial Gauss flux
+`−4πr²u′(r) = M(r/R)³` inside the ball, matches `M/(4πR)` at `r = R`, and the exterior `M/(4πr)` has
+`−4πr²u′ = M`. -/
+theorem ball_profile (M R r : ℝ) (hR : 0 < R) (hr : 0 < r) :
+    HasDerivAt (fun x => M * (3 - x ^ 2 / R ^ 2) / (8 * Real.pi * R)) (-(M * r / (4 * Real.pi * R ^ 3))) r ∧
+      -(4 * Real.pi * r ^ 2) * (-(M * r / (4 * Real.pi * R ^ 3))) = M * (r / R) ^ 3 ∧
+      M * (3 - R ^ 2 / R ^ 2) / (8 * Real.pi * R) = M / (4 * Real.pi * R) ∧
+      HasDerivAt (fun x => M / (4 * Real.pi * x)) (-(M / (4 * Real.pi * r ^ 2))) r ∧
+      -(4 * Real.pi * r ^ 2) * (-(M / (4 * Real.pi * r ^ 2))) = M := by
+  have hπ := Real.pi_pos
+  refine ⟨?_, by field_simp, by field_simp; ring, ?_, by field_simp⟩
+  · have h := ((((hasDerivAt_pow 2 r).div_const (R ^ 2)).const_sub 3).const_mul M).div_const
+      (8 * Real.pi * R)
+    convert h using 1; field_simp; ring
+  · have hne : (4 * Real.pi * id r) ≠ 0 := by simp; positivity
+    have h2 := ((hasDerivAt_id r).const_mul (4 * Real.pi)).inv hne
+    convert (h2.const_mul M) using 1
+    · funext x; simp [div_eq_mul_inv]
+    · simp; field_simp
 end QEG.PaperIII
