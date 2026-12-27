@@ -5,6 +5,12 @@ import QEG.PaperIV.MatrixFunctions
 import QEG.PaperIV.ShearProvenance
 import QEG.PaperIV.RecordBridge
 import QEG.PaperIV.LiteralPotential
+import QEG.PaperIV.YukawaGreen
+import QEG.PaperIV.GeneralizedMasses
+import QEG.PaperIV.OneEnergy
+import QEG.PaperIV.SourceRecord
+import QEG.PaperIV.FiniteEnergy
+import QEG.PaperIV.ReducedBlocks
 import QEG.PaperIV.Partials1
 import QEG.PaperIV.EnergyReduction
 import QEG.PaperIV.Volumetric

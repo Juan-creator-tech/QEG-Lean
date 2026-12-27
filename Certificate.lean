@@ -4945,3 +4945,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.LiteralVacuum.f_deriv
 #print axioms QEG.PaperIV.LiteralVacuum.f_deriv2
 #print axioms QEG.PaperIV.LiteralVacuum.scalar_port_properties
+#print axioms QEG.PaperIV.ReducedBlocks.pair_split
+#print axioms QEG.PaperIV.ReducedBlocks.antisym_null
+#print axioms QEG.PaperIV.ReducedBlocks.principal_isotropic
+#print axioms QEG.PaperIV.ReducedBlocks.mode_growth
+#print axioms QEG.PaperIV.ReducedBlocks.affine_pencil_coeffs
+#print axioms QEG.PaperIV.SourceRecord.record_radius
+#print axioms QEG.PaperIV.SourceRecord.tt_amplitude_orbit
+#print axioms QEG.PaperIV.FiniteEnergy.energy_infinite
+#print axioms QEG.PaperIV.FiniteEnergy.asymptotic_volume
+#print axioms QEG.PaperIV.FiniteEnergy.Qsrc_pos
+#print axioms QEG.PaperIV.FiniteEnergy.asymptotic_vacuum
+#print axioms QEG.PaperIV.FiniteEnergy.uvac_contract
+#print axioms QEG.PaperIV.FiniteEnergy.density_contracts_vac

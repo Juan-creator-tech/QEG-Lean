@@ -10,6 +10,12 @@ import QEG.PaperIV.Partials1
 import QEG.PaperIV.LiteralPotential
 import QEG.PaperIV.LiteralChain
 import QEG.PaperIV.LiteralVacuum
+import QEG.PaperIV.YukawaGreen
+import QEG.PaperIV.GeneralizedMasses
+import QEG.PaperIV.OneEnergy
+import QEG.PaperIV.SourceRecord
+import QEG.PaperIV.FiniteEnergy
+import QEG.PaperIV.ReducedBlocks
 open Lean Meta
 
 def usedOf (ci : ConstantInfo) : Array Name :=

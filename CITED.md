@@ -257,3 +257,9 @@ The principal matrix logarithm is real-analytic on positive definite matrices, s
 
 ## Logarithm of det(1+Y) and Taylor's formula
 For a real matrix `Y` with `‖Y‖ < 1` (similar to a symmetric one), `log det(1+Y) = tr log(1+Y) = Σ_{k≥1} (−1)^{k+1} tr Y^k / k`, so `log det(1+Y) = tr Y − ½tr Y² + ⅓tr Y³ + O(‖Y‖⁴)` (Higham, *Functions of Matrices*, SIAM 2008, Ch. 11; Horn–Johnson, *Topics in Matrix Analysis*, §6.4); the third-order Taylor formula of a `C⁴` function has remainder `O(|x|⁴)` (Dieudonné, *Foundations of Modern Analysis*, (8.14.3)). Used in Paper IV Prop. 3.10 (`marked_chart` collects the coefficients) and Thm. 3.11 (ii) (`quartic_feedback`, `slaved_tangent` give the reoptimization term).
+
+## Transport theorem for a moving surface
+For `Σ_t = χ_t(Σ)` with `χ̇₀ = V` and a smooth density `γ_t`, `d/dt|₀ ∫_{Σ_t} γ_t dA_t = ∫_Σ (γ̇ + γ div_Σ V) dA`, with `γ̇` the material derivative and `div_Σ V = tr_{TΣ}∇V = div_Σ V^∥ + ⟨V,n⟩ div_Σ n` (derivative of the surface Jacobian; Simon, *Lectures on Geometric Measure Theory*, §9 (first variation); Gurtin–Murdoch 1975). Used in Paper IV Thm 3.13 (surface transport); the algebraic eliminations are proved (`effort_matching`, `mixed_response`).
+
+## Euler–Lagrange equations of a diagonal quadratic action and the static Yukawa kernel
+Varying `½∫(∂φ_i∂φ_i − μ_i²φ_i²)` gives `(□ + μ_i²)φ_i = 0`; the Fourier transform of `(−Δ + μ²)⁻¹` on `ℝ³` is `e^{−μr}/(4πr)` (Reed–Simon II, IX.7). Used in Paper IV Thm 3.14; Lean proves the Green identity `green_lap_Ym` and the limits `tendsto_*_Ym` of `PaperIV/YukawaGreen`.
