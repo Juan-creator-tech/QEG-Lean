@@ -8,6 +8,7 @@ public import Mathlib
 * `magnetic_ibp_density`: with `δβ = rη`, `(δβ')²/r = rη'² + η²/r + (η²)'`, so with
   `η(0) = η(∞) = 0` the magnetic term is `⟨η, −Δ₁η⟩`;
 * `beta_between`: `β' > 0` on `(0, ∞)`, `β(0) = 0` and `β → 1` give `0 < β < 1` on `(0, ∞)`;
+* `beta_limit_from_flux`: `β → 1` from the flux `2π` of the unit vortex;
 * `vortex_coupling_negative`: then `W = −2f(1 − β)/r < 0` for `0 < f`.
 -/
 
@@ -47,5 +48,21 @@ theorem vortex_coupling_negative {f β r u : ℝ} (hf : 0 < f) (hβ : β < 1) (h
     (hu : u ≠ 0) : -(2 * f * (1 - β)) / r < 0 ∧ -(2 * f * (1 - β)) / r * u ≠ 0 := by
   have h : -(2 * f * (1 - β)) / r < 0 := div_neg_of_neg_of_pos (by nlinarith) hr
   exact ⟨h, mul_ne_zero h.ne hu⟩
+
+/-- **`β → 1` from the flux** (Prop S1.12(i)): with `B' = β'/r`, the flux of the unit vortex is
+`2π∫₀^∞ β' dr = 2π(β(∞) − β(0))`; flux `2π` and `β(0) = 0` give `β(∞) = 1`. -/
+theorem beta_limit_from_flux {β β' : ℝ → ℝ} (hd : ∀ r, HasDerivAt β (β' r) r)
+    (hint : ∀ R, IntervalIntegrable β' MeasureTheory.volume 0 R) (h0 : β 0 = 0)
+    (hflux : Tendsto (fun R => 2 * Real.pi * ∫ r in (0 : ℝ)..R, β' r) atTop (𝓝 (2 * Real.pi))) :
+    Tendsto β atTop (𝓝 1) := by
+  have e : ∀ R, ∫ r in (0 : ℝ)..R, β' r = β R := by
+    intro R
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => hd r) (hint R), h0, sub_zero]
+  have h := hflux.const_mul (1 / (2 * Real.pi))
+  have hpi : (2 * Real.pi) ≠ 0 := by positivity
+  simp only [e] at h
+  rw [show 1 / (2 * Real.pi) * (2 * Real.pi) = 1 by field_simp] at h
+  refine h.congr (fun R => ?_)
+  field_simp
 
 end QEG.PaperIV.VortexRadial

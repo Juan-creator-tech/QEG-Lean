@@ -5027,3 +5027,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.VortexRadial.magnetic_ibp_density
 #print axioms QEG.PaperIV.VortexRadial.beta_between
 #print axioms QEG.PaperIV.VortexRadial.vortex_coupling_negative
+#print axioms QEG.PaperIV.VortexRadial.beta_limit_from_flux
