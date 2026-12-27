@@ -4817,3 +4817,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.local_thermal_order
 #print axioms QEG.PaperIII.thermal_typing
 #print axioms QEG.PaperIII.trace_factor_series
+#print axioms QEG.PaperIII.o3_mul

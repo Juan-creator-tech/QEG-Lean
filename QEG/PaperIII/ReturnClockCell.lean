@@ -159,4 +159,12 @@ theorem trace_factor_series (α : ℝ) (hα : 0 ≤ α) :
   rw [eq_comm, ← sub_eq_zero]
   field_simp
   linear_combination (-(α ^ 2) - 3 * α ^ 4) * h3
+
+/-- **Lemma S11.8**: a strict `O(α³)` remainder, written `x³R(x)` with `R` continuous, propagates
+through products: `(a + x³R_a)(b + x³R_b) = ab + x³R` with `R` continuous. -/
+theorem o3_mul (a b Ra Rb : ℝ → ℝ) (ha : Continuous a) (hb : Continuous b) (hRa : Continuous Ra)
+    (hRb : Continuous Rb) :
+    ∃ R : ℝ → ℝ, Continuous R ∧ ∀ x, (a x + x ^ 3 * Ra x) * (b x + x ^ 3 * Rb x) =
+      a x * b x + x ^ 3 * R x := by
+  refine ⟨fun x => a x * Rb x + Ra x * b x + x ^ 3 * Ra x * Rb x, by fun_prop, fun x => by ring⟩
 end QEG.PaperIII
