@@ -1070,4 +1070,11 @@ def JaffeTaubesSubunit : Prop :=
     F.FluxQuantized n → ∀ x, F.q x < 1
 
 
+/-- **Zeros of a vortex** (cited: Jaffe–Taubes, *Vortices and Monopoles*, Ch. III, Thm. III.1.1 and
+Sect. III.6: a smooth finite-energy Bogomolny solution of flux `2πn` has exactly `n` zeros counted
+with multiplicity): a smooth finite-energy Bogomolny solution with nonzero flux has a zero. -/
+def JaffeTaubesZero : Prop :=
+  ∀ F : AHField, F.Smooth → F.FiniteEnergy → F.BogomolnyPlus → F.flux ≠ 0 → ∃ x, F.q x = 0
+
+
 end QEG.Cited

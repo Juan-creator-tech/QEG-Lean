@@ -35,8 +35,9 @@ theorem higgs_second {W : ℝ → ℝ} {v d2 : ℝ} (hW0 : W (v ^ 2) = 0)
   convert h1.mul h2 using 1
   simp [hW0]; ring
 
-theorem takes_values {q : EuclideanSpace ℝ (Fin 2) → ℝ} (hq : Continuous q) {x₀ : EuclideanSpace ℝ (Fin 2)}
-    (h0 : q x₀ = 0) {v2 : ℝ} (hlim : Tendsto q (cocompact _) (𝓝 v2)) {c : ℝ} (hc0 : 0 ≤ c) (hc : c < v2) :
+theorem takes_values {X : Type*} [TopologicalSpace X] [PreconnectedSpace X] {l : Filter X} [l.NeBot]
+    {q : X → ℝ} (hq : Continuous q) {x₀ : X} (h0 : q x₀ = 0) {v2 : ℝ} (hlim : Tendsto q l (𝓝 v2))
+    {c : ℝ} (hc0 : 0 ≤ c) (hc : c < v2) :
     ∃ x, q x = c := by
   obtain ⟨y, hy⟩ := (hlim.eventually (lt_mem_nhds hc)).exists
   have := isPreconnected_univ.intermediate_value (mem_univ x₀) (mem_univ y) hq.continuousOn

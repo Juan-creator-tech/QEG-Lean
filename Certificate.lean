@@ -5004,3 +5004,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.VortexSpectrum.second_variation_square
 #print axioms QEG.PaperIV.VortexSpectrum.mean_below
 #print axioms QEG.PaperIV.VortexSpectrum.vacuum_symbol
+#print axioms QEG.PaperIV.VortexValues.vortex_takes_values
