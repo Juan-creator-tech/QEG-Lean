@@ -249,4 +249,78 @@ theorem endpoint_monotone :
     · exact Real.sqrt_pos.2 (by positivity)
     · exact Real.sqrt_le_sqrt (div_le_div_of_nonneg_right h21 (by positivity))
 
+/-- the dressed return as a function of the seed, `𝒜_ret(z)` -/
+noncomputable def aRet (z : ℝ) : ℝ := 1 / (1 / z - 1 + 2 * z / (1 + z * qMom (4 * π ^ 2 * (1 - Real.exp (-z)))))
+
+/-- **Proposition S8.4 (bounds on the endpoint interval)**: `0 < z_form`, `z_ext < 0.008`, and for
+`0 ≤ z ≤ z_ext` the load `4π²(1 − e^{−z})` stays below `0.32 < 2`. -/
+theorem ext_bounds :
+    0 < endpointZ (3 / 5) ∧ endpointZ (1 / 2) < 0.008 ∧
+      ∀ z, 0 ≤ z → z ≤ endpointZ (1 / 2) → 4 * π ^ 2 * (1 - Real.exp (-z)) < 0.32 := by
+  have hπ : 0 < π := pi_pos
+  have hp2 : π < 3.1416 := Real.pi_lt_d4
+  have hp1 : 3.14 < π := Real.pi_gt_d2
+  have hze : endpointZ (1 / 2) < 0.008 := by
+    unfold endpointZ
+    have hs : (2.5 : ℝ) < √((1 / 2) / (1 / (4 * π))) := by
+      rw [show (1 / 2 : ℝ) / (1 / (4 * π)) = 2 * π by field_simp; ring]
+      exact Real.lt_sqrt_of_sq_lt (by nlinarith)
+    rw [div_lt_iff₀ (by linarith)]
+    have : 1 / 4 * (1 / (4 * π)) < 0.01991 := by
+      rw [show 1 / 4 * (1 / (4 * π)) = 1 / (16 * π) by ring, div_lt_iff₀ (by positivity)]
+      nlinarith
+    nlinarith
+  refine ⟨by unfold endpointZ; positivity, hze, fun z hz0 hz => ?_⟩
+  have hw : 1 - Real.exp (-z) ≤ z := by have := Real.add_one_le_exp (-z); linarith
+  have hw0 : 0 ≤ 1 - Real.exp (-z) := by
+    have := Real.exp_le_one_iff.2 (neg_nonpos.2 hz0); linarith
+  have : π ^ 2 < 9.87 := by nlinarith
+  nlinarith
+
+/-- **Proposition S8.4 (aligned endpoint family)**: for storage determinations
+`1/2 ≤ σ₂ ≤ σ₁ ≤ 3/5`, `𝒜_ret(z(σ₁)) ≤ 𝒜_ret(z(σ₂))`, and every member lies between the two endpoints,
+`𝒜_ret(z_form) ≤ 𝒜_ret(z(σ)) ≤ 𝒜_ret(z_ext)`. -/
+theorem endpoint_family :
+    (∀ σ₁ σ₂ : ℝ, 1 / 2 ≤ σ₂ → σ₂ ≤ σ₁ → σ₁ ≤ 3 / 5 → aRet (endpointZ σ₁) ≤ aRet (endpointZ σ₂)) ∧
+      ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 3 / 5 →
+        aRet (endpointZ (3 / 5)) ≤ aRet (endpointZ σ) ∧ aRet (endpointZ σ) ≤ aRet (endpointZ (1 / 2)) := by
+  obtain ⟨hq, hload, hB, hz⟩ := endpoint_monotone
+  obtain ⟨hf0, hze, hε⟩ := ext_bounds
+  have mono : ∀ σ₁ σ₂ : ℝ, 1 / 2 ≤ σ₂ → σ₂ ≤ σ₁ → σ₁ ≤ 3 / 5 →
+      aRet (endpointZ σ₁) ≤ aRet (endpointZ σ₂) := by
+    intro σ₁ σ₂ h2 h21 h1
+    set z₁ := endpointZ σ₁; set z₂ := endpointZ σ₂
+    have hz12 : z₁ ≤ z₂ := hz σ₁ σ₂ (by linarith) h21
+    have hz1 : endpointZ (3 / 5) ≤ z₁ := hz (3 / 5) σ₁ (by linarith) h1
+    have hz2 : z₂ ≤ endpointZ (1 / 2) := hz σ₂ (1 / 2) (by norm_num) h2
+    have p1 : 0 < z₁ := lt_of_lt_of_le hf0 hz1
+    have p2 : 0 < z₂ := lt_of_lt_of_le p1 hz12
+    set e₁ := 4 * π ^ 2 * (1 - Real.exp (-z₁)); set e₂ := 4 * π ^ 2 * (1 - Real.exp (-z₂))
+    have he0 : 0 ≤ e₁ := by
+      have := Real.exp_le_one_iff.2 (neg_nonpos.2 p1.le); have := sq_nonneg π; positivity
+    have he12 : e₁ ≤ e₂ := by
+      have := hload z₁ z₂ p1.le hz12; have := sq_nonneg π; nlinarith
+    have he2 : e₂ < 2 := by linarith [hε z₂ p2.le hz2]
+    obtain ⟨hq1, hq12⟩ := hq e₁ e₂ he0 he12 he2
+    rcases eq_or_lt_of_le hz12 with h | h
+    · rw [h]
+    · have hzz : z₁ * z₂ < 1 / 2 := by nlinarith
+      have hBd := hB z₁ z₂ _ _ p1 h hzz hq1 hq12
+      have hBpos : 0 < 1 / z₂ - 1 + 2 * z₂ / (1 + z₂ * qMom e₂) := by
+        have hq2 : 0 < qMom e₂ := lt_of_lt_of_le hq1 hq12
+        have : 1 < 1 / z₂ := by rw [lt_div_iff₀ p2]; linarith
+        have : 0 < 2 * z₂ / (1 + z₂ * qMom e₂) := by positivity
+        linarith
+      unfold aRet
+      exact one_div_le_one_div_of_le hBpos hBd.le
+  exact ⟨mono, fun σ h1 h2 => ⟨mono (3 / 5) σ h1 h2 le_rfl, mono σ (1 / 2) le_rfl h1 h2⟩⟩
+
+/-- **Corollary S8.3 (dressed versus rescaled)**: the rescaled value `𝒜_ret(z_form)⁻¹/√(6/5)` exceeds
+`125.08`, so it differs from the dressed exterior value, which is below `125.01136`. -/
+theorem rescaled_differs (a : ℝ) (ha : 137.035998 ≤ a) : 125.08 < a / √(6 / 5) := by
+  have hs : √(6 / 5) < 1.0955 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have hs0 : 0 < √(6 / 5) := Real.sqrt_pos.2 (by norm_num)
+  rw [lt_div_iff₀ hs0]; nlinarith
+
 end QEG.PaperIII

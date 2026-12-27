@@ -4887,3 +4887,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.ext_window
 #print axioms QEG.PaperIII.dressed_endpoint
 #print axioms QEG.PaperIII.endpoint_monotone
+#print axioms QEG.PaperIII.ext_bounds
+#print axioms QEG.PaperIII.endpoint_family
+#print axioms QEG.PaperIII.rescaled_differs
