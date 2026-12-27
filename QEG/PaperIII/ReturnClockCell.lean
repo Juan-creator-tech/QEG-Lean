@@ -421,4 +421,51 @@ theorem det_character_exists {n : Type*} [Fintype n] [DecidableEq n] :
   refine ⟨fun U hU M => ?_, fun l => det_diagonal⟩
   rw [det_mul, det_mul, mul_comm, ← mul_assoc, ← det_mul, (mem_unitaryGroup_iff'.1 hU), det_one,
     one_mul]
+
+open Matrix in
+/-- **Prop. S7.1 (exact Fock diagonalization)**: on `span{|0⟩,|1⟩,|2⟩}` with `a|n⟩ = √n|n−1⟩`,
+`a + a† = M` and `M²|0⟩ = |0⟩ + √2|2⟩`, so with `y = (a + a†)/√(2ω)`,
+`y²|0⟩ = (1/2ω)(|0⟩ + √2|2⟩)` and `Qy²|0⟩ = (√2/2ω)|2⟩`; with `Q(H − E₀ − ε)Q = diag(ω − ε, 2ω − ε)`
+on `{|1⟩,|2⟩}` the pair response is `(√2/2ω)²/(2ω − ε) = 1/(2ω²(2ω − ε))`. -/
+theorem fock_pair_response (ω ε : ℝ) (hω : 0 < ω) (hε : ε ≠ 2 * ω) :
+    let a : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 0, 0, Real.sqrt 2; 0, 0, 0]
+    let M : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 1, 0, Real.sqrt 2; 0, Real.sqrt 2, 0]
+    a + aᵀ = M ∧ M *ᵥ (M *ᵥ ![1, 0, 0]) = ![1, 0, Real.sqrt 2] ∧
+      ((Real.sqrt (2 * ω))⁻¹) ^ 2 = 1 / (2 * ω) ∧
+      (Real.sqrt 2 / (2 * ω)) ^ 2 / (2 * ω - ε) = 1 / (2 * ω ^ 2 * (2 * ω - ε)) := by
+  intro a M
+  have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hd : 2 * ω - ε ≠ 0 := fun h => hε (by linarith)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [a, M]
+  · ext i; fin_cases i <;> simp [M, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  · rw [inv_pow, Real.sq_sqrt (by positivity), one_div]
+  · field_simp; rw [h2]
+
+/-- **Prop. S14.1 (cell resonator)**: with `L₀ = μL`, `C₀ = εL`, `c² = 1/(με)`, `Z = μc`:
+`L₀C₀ = L²/c²`, `L₀/C₀ = Z²`, `ω₀L₀ = Z` for `ω₀ = c/L`; with `Q_osc⁻¹ = 2α` and `Z = K_Z/α`,
+`R = Z/Q_osc = 2αZ = 2K_Z`. -/
+theorem cell_resonator (μ c L α KZ : ℝ) (hμ : 0 < μ) (hc : 0 < c) (hL : 0 < L) (hα : 0 < α)
+    (hZ : μ * c = KZ / α) :
+    let ε := 1 / (μ * c ^ 2)
+    (μ * L) * (ε * L) = L ^ 2 / c ^ 2 ∧ (μ * L) / (ε * L) = (μ * c) ^ 2 ∧
+      c / L * (μ * L) = μ * c ∧ (μ * c) * (2 * α) = 2 * KZ := by
+  intro ε
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [ε]; field_simp
+  · simp only [ε]; field_simp
+  · field_simp
+  · rw [hZ]; field_simp
+
+/-- **Prop. S15.1 (typed force laws)**: from `4πK_eε = 1` and `μεc² = 1`, `K_e = 1/(4πε) = μc²/(4π)` and
+`K_e Q₁Q₂/r² = μ(Q₁c)(Q₂c)/(4πr²)`. -/
+theorem typed_force_laws (μ c Q₁ Q₂ r : ℝ) (hμ : 0 < μ) (hc : 0 < c) (hr : r ≠ 0) :
+    let ε := 1 / (μ * c ^ 2)
+    1 / (4 * Real.pi * ε) = μ * c ^ 2 / (4 * Real.pi) ∧
+      μ * c ^ 2 / (4 * Real.pi) * (Q₁ * Q₂) / r ^ 2 = μ * ((Q₁ * c) * (Q₂ * c)) / (4 * Real.pi * r ^ 2) := by
+  intro ε
+  have := Real.pi_pos
+  refine ⟨?_, ?_⟩
+  · simp only [ε]; field_simp
+  · field_simp
 end QEG.PaperIII

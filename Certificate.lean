@@ -4832,3 +4832,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.exchange_dimension
 #print axioms QEG.PaperIII.dirichlet_ratio
 #print axioms QEG.PaperIII.det_character_exists
+#print axioms QEG.PaperIII.fock_pair_response
+#print axioms QEG.PaperIII.cell_resonator
+#print axioms QEG.PaperIII.typed_force_laws
