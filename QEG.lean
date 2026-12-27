@@ -636,6 +636,9 @@ public import QEG.Unification.Chain.StaticField
 public import QEG.Unification.Chain.StaticConstants
 public import QEG.Unification.Chain.StaticConstantsBridge
 public import QEG.Unification.LorentzQuadratic
+public import QEG.Unification.LorentzBridge
+public import QEG.Unification.Rotations
+public import QEG.PaperIV.UnitSphere
 public import QEG.Unification.Chain.StaticReadings
 public import QEG.Unification.Chain.NewtonIdentification
 public import QEG.Unification.Chain.StaticNewton

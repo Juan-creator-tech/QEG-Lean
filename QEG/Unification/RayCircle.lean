@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import QEG.PaperIV.ChargedFactors
+public import QEG.PaperIV.UnitSphere
 public import QEG.Unification.RadiativeContent
 
 /-!
