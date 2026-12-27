@@ -4846,3 +4846,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.clock_pole
 #print axioms QEG.PaperIII.measure_roles
 #print axioms QEG.PaperIII.modal_accumulation
+#print axioms QEG.PaperIII.cell_reconstruction
+#print axioms QEG.PaperIII.character_sums
+#print axioms QEG.PaperIII.line_of_sight

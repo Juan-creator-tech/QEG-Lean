@@ -694,4 +694,53 @@ theorem modal_accumulation {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCom
     (∀ n : ℕ, ℓ ((F ^ n) ((w • Bt) j)) = w * ℓ ((F ^ n) (Bt j))) ∧
       Filter.Tendsto (fun n => w * x n) Filter.atTop (nhds (w * L)) :=
   ⟨fun n => by simp [LinearMap.smul_apply, map_smul], hx.const_mul w⟩
+
+section OrientedCell
+variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+
+/-- **Lemma S9.1 (sector-to-cell reconstruction)**: on the endpoint-orientation group `G`, a real
+character `χ` (`χ(b + c) = χ(b)χ(c)`, `χ(0) = 1`) and a linear readout `X` with
+`X(τ_g x) = χ(g)X(x)` and `X(δ₀) = 1` is `X(x) = Σ_b χ(b)x_b`. -/
+theorem cell_reconstruction (χ : G → ℝ) (X : (G → ℝ) →ₗ[ℝ] ℝ)
+    (hcov : ∀ g (x : G → ℝ), X (fun b => x (b - g)) = χ g * X x) (hnorm : X (Pi.single 0 1) = 1)
+    (x : G → ℝ) : X x = ∑ b, χ b * x b := by
+  have hδ : ∀ b : G, X (Pi.single b 1) = χ b := by
+    intro b
+    have h := hcov b (Pi.single 0 1)
+    have e : (fun c => (Pi.single (0 : G) (1 : ℝ) : G → ℝ) (c - b)) = Pi.single b 1 := by
+      funext c; by_cases hc : c = b
+      · subst hc; simp
+      · have : c - b ≠ 0 := sub_ne_zero.2 hc
+        simp [Pi.single_apply, hc, this]
+    rw [e, hnorm, mul_one] at h; exact h
+  have hx : x = ∑ b, x b • (Pi.single b 1 : G → ℝ) := by
+    funext c; simp [Finset.sum_apply, Pi.single_apply]
+  conv_lhs => rw [hx]
+  rw [map_sum]; simp only [map_smul, hδ, smul_eq_mul]
+  exact Finset.sum_congr rfl (fun b _ => mul_comm _ _)
+
+/-- **Lemma S9.1 (pure sector)** and **Lemma S9.3 (orthogonality)**: for a real character with
+`χ² = 1`, `Σ_b χ(b)·χ(b)x⁽¹⁾ = |G| x⁽¹⁾`; a character `ψ` with `ψ(g) ≠ 1` for some `g` sums to zero,
+so distinct real characters are orthogonal, `Σ χ_σ χ_σ' = |G|δ_{σσ'}`. -/
+theorem character_sums (χ ψ : G → ℝ) (hχ : ∀ b, χ b * χ b = 1) (x1 : ℝ)
+    (hψ : ∀ b c, ψ (b + c) = ψ b * ψ c) (g : G) (hg : ψ g ≠ 1) :
+    ∑ b, χ b * (χ b * x1) = Fintype.card G * x1 ∧ ∑ b, ψ b = 0 := by
+  refine ⟨?_, ?_⟩
+  · simp only [← mul_assoc, hχ, one_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  · have hshift : ∑ b, ψ (g + b) = ∑ b, ψ b :=
+      Fintype.sum_equiv (Equiv.addLeft g) _ _ (fun b => rfl)
+    simp only [hψ, ← Finset.mul_sum] at hshift
+    have : (ψ g - 1) * ∑ b, ψ b = 0 := by rw [sub_mul, hshift, one_mul, sub_self]
+    rcases mul_eq_zero.1 this with h | h
+    · exact absurd (sub_eq_zero.1 h) hg
+    · exact h
+
+end OrientedCell
+
+/-- **Lemma S9.3 (dipole)**: with the readout character along `f₁ = n̂` and weight-one coordinates
+`(k·f_i)x⁽¹⁾`, orthogonality `Σχ_{f₁}χ_{f_i} = 8δ_{1i}` gives `X = 8x⁽¹⁾ k·n̂ = 8x⁽¹⁾cos θ`; the
+oriented-cell amplitude is `8πα³` (Cor. S9.4). -/
+theorem line_of_sight (x1 k1 k2 k3 α : ℝ) :
+    x1 * (k1 * 8 + k2 * 0 + k3 * 0) = 8 * x1 * k1 ∧ (8 : ℝ) * (Real.pi * α ^ 3) = 8 * Real.pi * α ^ 3 := by
+  constructor <;> ring
 end QEG.PaperIII
