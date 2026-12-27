@@ -4857,3 +4857,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.wchar_mul
 #print axioms QEG.PaperIII.wchar_sq
 #print axioms QEG.PaperIII.cell_amplitude
+#print axioms QEG.PaperIII.kinetic_restriction
+#print axioms QEG.PaperIII.inductive_degree
+#print axioms QEG.PaperIII.residue_quotients
+#print axioms QEG.PaperIII.rho_phi_energy

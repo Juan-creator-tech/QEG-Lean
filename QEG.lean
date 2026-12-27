@@ -235,6 +235,7 @@ public import QEG.PaperIII.StorageChain
 public import QEG.PaperIII.IsotropicForms
 public import QEG.PaperIII.ModalChain
 public import QEG.PaperIII.ReturnClockCell
+public import QEG.PaperIII.ResidueQuotients
 public import QEG.PaperIII.Polarity
 public import QEG.PaperIII.SchurPolarity
 public import QEG.PaperIII.LabelsChain
