@@ -4785,3 +4785,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.null_mode_dyad
 #print axioms QEG.PaperIII.unit_dyad
 #print axioms QEG.PaperIII.alpha_prim_seed
+#print axioms QEG.PaperIII.isotropic_split
+#print axioms QEG.PaperIII.isotropic_posdef
+#print axioms QEG.PaperIII.angular_moduli
+#print axioms QEG.PaperIII.hs_ratio
+#print axioms QEG.PaperIII.dewitt_volume
+#print axioms QEG.PaperIII.tt_weight_two
+#print axioms QEG.PaperIII.simple_shear
+#print axioms QEG.PaperIII.trace_rest_energy
+#print axioms QEG.PaperIII.conformal_coupling
+#print axioms QEG.PaperIII.conformal_chart
