@@ -4938,3 +4938,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.LiteralVacuum.vacuum_trace_derivatives
 #print axioms QEG.PaperIV.LiteralVacuum.vacuum_no_shear
 #print axioms QEG.PaperIV.LiteralVacuum.trace_weight_newton
+#print axioms QEG.PaperIV.LiteralVacuum.pure_trace_vac
+#print axioms QEG.PaperIV.LiteralVacuum.ray_vac
+#print axioms QEG.PaperIV.LiteralVacuum.hessian_origin_vac
+#print axioms QEG.PaperIV.LiteralVacuum.hessian_traceless_vac
+#print axioms QEG.PaperIV.LiteralVacuum.f_deriv
+#print axioms QEG.PaperIV.LiteralVacuum.f_deriv2
+#print axioms QEG.PaperIV.LiteralVacuum.scalar_port_properties

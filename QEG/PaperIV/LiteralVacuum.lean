@@ -102,4 +102,120 @@ theorem trace_weight_newton {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : P
   · rw [hρv, hG]; field_simp; ring
   · rw [hΛv, hρv, hG]; field_simp; ring
 
+/-! ### The literal potential with the vacuum volume term (Prop. `cor:linearconsistency`, v86) -/
+
+/-- The on-site vacuum term: by definition the remainder of `ρe^{x/2}` after its value and its
+linear (volume) term, `U_vac(x) = ρ(e^{x/2} − 1 − x/2)`; `c₂ = ½U''(0)` does not depend on that
+split, since the linear term has no second derivative. -/
+noncomputable def Uvac (ρ x : ℝ) : ℝ := ρ * (exp (x / 2) - 1 - x / 2)
+
+/-- `V_lit = V₀ + U_vac(I₁) + c₄Q_src²`. -/
+noncomputable def VlitVac (V₀ ρ c₄ : ℝ) (E : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
+  V₀ + Uvac ρ (QEG.PaperIV.inv1 E) + c₄ * QEG.PaperIV.LogStrain.Qsrc E ^ 2
+
+/-- Pure trace: `f(I₁) = V₀ + U_vac(I₁) + c₄I₁⁴` (eq. `volumetricpotential`). -/
+theorem pure_trace_vac (V₀ ρ c₄ x : ℝ) :
+    VlitVac V₀ ρ c₄ ((x / 3) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = V₀ + Uvac ρ x + c₄ * x ^ 4 := by
+  have h1 : QEG.PaperIV.inv1 ((x / 3) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = x := by
+    simp [QEG.PaperIV.inv1, trace_smul, Matrix.trace_one]
+  have h2 : QEG.PaperIV.inv2 ((x / 3) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) = 0 := by
+    simp [QEG.PaperIV.inv2, QEG.PaperIV.tracefree, trace_smul, Matrix.trace_one]
+  simp only [VlitVac, QEG.PaperIV.LiteralPotential.Qsrc_eq_inv, h1, h2]; ring
+
+/-- Along a ray: `V_lit(th) = V₀ + U_vac(tI₁(h)) + c₄t⁴Q_src(h)²`. -/
+theorem ray_vac (V₀ ρ c₄ t : ℝ) (h : Matrix (Fin 3) (Fin 3) ℝ) :
+    VlitVac V₀ ρ c₄ (t • h) = V₀ + Uvac ρ (t * QEG.PaperIV.inv1 h) +
+      c₄ * QEG.PaperIV.LogStrain.Qsrc h ^ 2 * t ^ 4 := by
+  obtain ⟨h1, h2, _⟩ := QEG.PaperIV.invariants_scaling t h
+  simp only [VlitVac, QEG.PaperIV.LiteralPotential.Qsrc_eq_inv, h1, h2]; ring
+
+/-- **The Hessian at the homogeneous origin** (v86): along `h`, the second derivative of
+`V_lit(th)` at `t = 0` is `2c₂I₁(h)²` with `c₂ = ρ/8`; the quartic adds nothing there. -/
+theorem hessian_origin_vac (V₀ ρ c₄ : ℝ) (h : Matrix (Fin 3) (Fin 3) ℝ) :
+    HasDerivAt (fun t : ℝ => deriv (fun s : ℝ => VlitVac V₀ ρ c₄ (s • h)) t)
+      (2 * (ρ / 8) * QEG.PaperIV.inv1 h ^ 2) (0 : ℝ) := by
+  set a := QEG.PaperIV.inv1 h
+  set q := QEG.PaperIV.LogStrain.Qsrc h
+  have d1 : ∀ t : ℝ, HasDerivAt (fun s : ℝ => VlitVac V₀ ρ c₄ (s • h))
+      (ρ * (a / 2 * exp (t * a / 2) - a / 2) + 4 * c₄ * q ^ 2 * t ^ 3) t := fun t => by
+    simp_rw [ray_vac]
+    have e : HasDerivAt (fun s : ℝ => s * a / 2) (a / 2) t := by
+      simpa using ((hasDerivAt_id' t).mul_const a).div_const 2
+    have hU : HasDerivAt (fun s : ℝ => Uvac ρ (s * a))
+        (ρ * (a / 2 * exp (t * a / 2) - a / 2)) t := by
+      have := ((e.exp.sub_const 1).sub e).const_mul ρ
+      convert this using 1
+      · funext s; simp only [Uvac, Pi.sub_apply]
+      · ring
+    have := (hU.const_add V₀).add ((hasDerivAt_pow 4 t).const_mul (c₄ * q ^ 2))
+    convert this using 1
+    · push_cast; ring
+  have hd : (fun t : ℝ => deriv (fun s : ℝ => VlitVac V₀ ρ c₄ (s • h)) t) =
+      fun t => ρ * (a / 2 * exp (t * a / 2) - a / 2) + 4 * c₄ * q ^ 2 * t ^ 3 :=
+    funext fun t => (d1 t).deriv
+  rw [hd]
+  have e : HasDerivAt (fun s : ℝ => s * a / 2) (a / 2) 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const a).div_const 2
+  have := ((((e.exp).const_mul (a / 2)).sub_const (a / 2)).const_mul ρ).add
+    ((hasDerivAt_pow 3 (0 : ℝ)).const_mul (4 * c₄ * q ^ 2))
+  convert this using 1
+  simp; ring
+
+/-- The Hessian vanishes on every traceless direction, the TT planes included. -/
+theorem hessian_traceless_vac (V₀ ρ c₄ : ℝ) (h : Matrix (Fin 3) (Fin 3) ℝ) (hh : h.trace = 0) :
+    HasDerivAt (fun t : ℝ => deriv (fun s : ℝ => VlitVac V₀ ρ c₄ (s • h)) t) 0 (0 : ℝ) := by
+  have := hessian_origin_vac V₀ ρ c₄ h
+  rwa [show QEG.PaperIV.inv1 h = 0 from hh, sq, mul_zero, mul_zero] at this
+
+/-- `f'(x) = ½ρ(e^{x/2} − 1) + 4c₄x³` for `f = V₀ + U_vac + c₄x⁴`. -/
+theorem f_deriv (V₀ ρ c₄ x : ℝ) : HasDerivAt (fun x : ℝ => V₀ + Uvac ρ x + c₄ * x ^ 4)
+    (ρ / 2 * (exp (x / 2) - 1) + 4 * c₄ * x ^ 3) x := by
+  have h := ((((hasDerivAt_id' x).div_const 2).exp.sub_const 1).sub
+    ((hasDerivAt_id' x).div_const 2)).const_mul ρ
+  have h2 := (hasDerivAt_pow 4 x).const_mul c₄
+  convert (h.const_add V₀).add h2 using 1
+  · funext y; simp only [Uvac, Pi.add_apply, Pi.sub_apply]
+  · push_cast; ring
+
+/-- `f''(x) = ¼ρe^{x/2} + 12c₄x²`. -/
+theorem f_deriv2 (ρ c₄ x : ℝ) : HasDerivAt (fun x : ℝ => ρ / 2 * (exp (x / 2) - 1) + 4 * c₄ * x ^ 3)
+    (ρ / 4 * exp (x / 2) + 12 * c₄ * x ^ 2) x := by
+  have h := (((hasDerivAt_id' x).div_const 2).exp.sub_const 1).const_mul (ρ / 2)
+  have h2 := (hasDerivAt_pow 3 x).const_mul (4 * c₄)
+  convert h.add h2 using 1; push_cast; ring
+
+/-- **Properties of the scalar-port function** (Prop. `cor:linearconsistency`, v86): for `ρ > 0`,
+`c₄ ≥ 0`, `f = V₀ + U_vac + c₄x⁴` is strictly convex, `f(x) > f(0)` for `x ≠ 0`, and `f'(x)` has
+the sign of `x`; `f''(0) = ρ/4 = 2c₂`. -/
+theorem scalar_port_properties (V₀ ρ c₄ : ℝ) (hρ : 0 < ρ) (hc : 0 ≤ c₄) :
+    StrictConvexOn ℝ Set.univ (fun x : ℝ => V₀ + Uvac ρ x + c₄ * x ^ 4) ∧
+    (∀ x : ℝ, x ≠ 0 → V₀ + Uvac ρ 0 + c₄ * 0 ^ 4 < V₀ + Uvac ρ x + c₄ * x ^ 4) ∧
+    (∀ x : ℝ, 0 < x → 0 < ρ / 2 * (exp (x / 2) - 1) + 4 * c₄ * x ^ 3) ∧
+    (∀ x : ℝ, x < 0 → ρ / 2 * (exp (x / 2) - 1) + 4 * c₄ * x ^ 3 < 0) ∧
+    ρ / 4 * exp (0 / 2) + 12 * c₄ * 0 ^ 2 = 2 * (ρ / 8) := by
+  refine ⟨?_, ?_, ?_, ?_, by simp; ring⟩
+  · apply strictConvexOn_of_deriv2_pos convex_univ (by unfold Uvac; fun_prop)
+    intro x _
+    have e1 : deriv (fun x : ℝ => V₀ + Uvac ρ x + c₄ * x ^ 4) =
+        fun x => ρ / 2 * (exp (x / 2) - 1) + 4 * c₄ * x ^ 3 :=
+      funext fun x => (f_deriv V₀ ρ c₄ x).deriv
+    simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply,
+      Function.id_comp, e1]
+    rw [(f_deriv2 ρ c₄ x).deriv]
+    have := exp_pos (x / 2); positivity
+  · intro x hx
+    have h1 : x / 2 + 1 < exp (x / 2) := add_one_lt_exp (by intro h; apply hx; linarith)
+    have h4 : 0 ≤ c₄ * x ^ 4 := by positivity
+    simp only [Uvac]; norm_num; nlinarith
+  · intro x hx
+    have : 1 < exp (x / 2) := one_lt_exp_iff.2 (by linarith)
+    have : 0 ≤ 4 * c₄ * x ^ 3 := by positivity
+    nlinarith
+  · intro x hx
+    have : exp (x / 2) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+    have : 4 * c₄ * x ^ 3 ≤ 0 := by
+      have : x ^ 3 ≤ 0 := Odd.pow_nonpos (by decide) hx.le
+      nlinarith
+    nlinarith
+
 end QEG.PaperIV.LiteralVacuum
