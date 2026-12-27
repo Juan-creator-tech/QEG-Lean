@@ -4968,3 +4968,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ChargedPlaneChain.affine_expansion
 #print axioms QEG.PaperIV.ChargedPlaneChain.plane_trace_coordinate
 #print axioms QEG.PaperIV.ChargedPlaneChain.neutral_completion
+#print axioms QEG.PaperIV.ChargedPlaneChain.rotZ_orth
+#print axioms QEG.PaperIV.ChargedPlaneChain.affine_record_general

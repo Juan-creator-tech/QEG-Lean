@@ -81,6 +81,36 @@ theorem affine_record (s : ℝ) (hs : |s| < 1) :
         2 / 3 * (Real.log (1 + s) + Real.log (1 - s)) ^ 2 := by
   rw [(affine_strain s hs).2, Qsrc_diag]
 
+/-- `rotZ φ` is orthogonal. -/
+theorem rotZ_orth (φ : ℝ) : (rotZ φ)ᵀ * rotZ φ = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [rotZ, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;>
+    nlinarith [Real.sin_sq_add_cos_sq φ]
+
+/-- **The affine record for every `Y`** (Lemma `lem:chargedstorage`): for `Y = re^{2Iφ}`, `|r| < 2`,
+the record of `log(1 + S(Y))` equals that along the principal axes,
+`λ₊² + λ₋² + ⅔(λ₊ + λ₋)²` with `λ± = log(1 ± r/2)`. -/
+theorem affine_record_general (r φ : ℝ) (hr : |r| < 2) :
+    LogStrain.Qsrc (LogStrain.strain
+        ((1 : Matrix (Fin 3) (Fin 3) ℝ) + wS (Real.cos (2 * φ) * r) (Real.sin (2 * φ) * r))) =
+      Real.log (1 + r / 2) ^ 2 + Real.log (1 - r / 2) ^ 2 +
+        2 / 3 * (Real.log (1 + r / 2) + Real.log (1 - r / 2)) ^ 2 := by
+  have hs : |r / 2| < 1 := by rw [abs_div]; norm_num; linarith
+  have hconj : (1 : Matrix (Fin 3) (Fin 3) ℝ) + wS (Real.cos (2 * φ) * r) (Real.sin (2 * φ) * r) =
+      rotZ φ * (1 + wS (2 * (r / 2)) 0) * (rotZ φ)ᵀ := by
+    have h := (weight_two_plane r 0 φ).2.2
+    have ho : rotZ φ * (rotZ φ)ᵀ = 1 := mul_eq_one_comm.mp (rotZ_orth φ)
+    rw [show 2 * (r / 2) = r by ring, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, ho, h]
+    congr 1 <;> ring_nf
+  have hpos : ((1 : Matrix (Fin 3) (Fin 3) ℝ) + wS (2 * (r / 2)) 0).PosDef := by
+    rw [(affine_strain (r / 2) hs).1]
+    have hp : 0 < 1 + r / 2 := by linarith [neg_abs_le (r / 2)]
+    have hm : 0 < 1 - r / 2 := by linarith [le_abs_self (r / 2)]
+    refine Matrix.PosDef.diagonal ?_
+    intro i; fin_cases i <;> simp [hp, hm]
+  rw [hconj, LogStrain.strain_conj _ _ hpos (rotZ_orth φ), LogStrain.Qsrc_conj_invariant _ _ (rotZ_orth φ),
+    affine_record (r / 2) hs]
+
 /-- **The affine expansion** (Lemma `lem:chargedstorage`): with `log(1 ± s) = ±s − s²/2 ± s³/3 − s⁴/4
 + s⁵r±` (Mercator series, CITED), the record is `2s² + (5/2)s⁴ + s⁶P` and the storage
 `c₄q² = 4c₄s⁴ + 10c₄s⁶ + s⁸P'` with `P`, `P'` polynomial: with `|Y| = 2s`, `q = |Y|²/2 + (5/32)|Y|⁴ +
