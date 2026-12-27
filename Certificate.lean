@@ -4890,3 +4890,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.ext_bounds
 #print axioms QEG.PaperIII.endpoint_family
 #print axioms QEG.PaperIII.rescaled_differs
+#print axioms QEG.PaperIII.exp_character
+#print axioms QEG.PaperIII.power_character
+#print axioms QEG.PaperIII.character_product
+#print axioms QEG.PaperIII.positive_character_form
