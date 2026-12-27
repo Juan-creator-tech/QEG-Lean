@@ -352,7 +352,7 @@ Total: F 204, S 0, P 2, H 0, N 16, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: S10.5 (S 4367), S11.7 (S 4866), S16.2 (S 5325), S16.4 (S 5454) N→F (`cross_isotypic_zero`, `depth_characters`, `modal_weight_factor`; CITED continuous characters); S 4367, S 4866, S 5454 confirmed by the reviewer; S 5325 completed (CITED Schur test, `dissipative_character`); confirmed by the reviewer.
 * 27/12/2026: S18.1 (S 5650) N→F (`lapse_exchange`, `ball_potential_mean`; CITED weak-field constraints and mean-value property); confirmed by the reviewer; nits applied (`ball_profile`, ADM remark cited).
 * 27/12/2026: S11.4 (S 4743), S16.5 (S 5469), S18.2 (S 5742) N→F (`measure_roles`, `modal_accumulation`, `clock_pole`; CITED Remizov); confirmed by the reviewer; nits applied (ADM remark cited, Remizov bibliography).
-* 27/12/2026: S9.1 (S 3485) N→F (`cell_reconstruction`, `character_sums`); S9.3 waits on S9.2 (N), whose weight-one decomposition it uses; S 3485 completed as asked (`octant_factor` on `ℤ₂³`, existence `cell_reconstruction_exists`); pending review.
+* 27/12/2026: S9.1 (S 3485) N→F (`cell_reconstruction`, `character_sums`); S9.3 waits on S9.2 (N), whose weight-one decomposition it uses; S 3485 completed as asked (`octant_factor` on `ℤ₂³`, existence `cell_reconstruction_exists`); confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
