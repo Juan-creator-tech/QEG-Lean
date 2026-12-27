@@ -31,4 +31,40 @@ theorem critical_from_bare_port {C : QEG.PaperI.Carrier} {𝓗 : Type*}
   refine ⟨by rw [hcrit]; field_simp, fun D hD hcD => ?_⟩
   rw [hcD] at hcrit; field_simp at hcrit; linarith
 
+/-- Carrier of the witness: distinctions `Option ℝ`, trivial actions. -/
+abbrev witnessCarrier : QEG.PaperI.Carrier where
+  G := ℤˣ
+  Pres := Unit
+  actP := { smul := fun _ d => d, one_smul := fun _ => rfl, mul_smul := fun _ _ _ => rfl }
+  Dist := Option ℝ
+  actD := { smul := fun _ d => d, one_smul := fun _ => rfl, mul_smul := fun _ _ _ => rfl }
+  chg := fun _ => none
+
+/-- **Nonvacuity of the declared exclusion `bareMagnetic`**: at the critical coupling
+`8c₄K = κ²` the Riesz preparation on the magnetic block and the reading at the storage port form a
+bare port of Paper I. -/
+noncomputable def criticalWitness {K κ c₄ : ℝ} (hK : 0 < K) (hκ : 0 < κ) (hc : 0 < c₄)
+    (hcrit : 8 * c₄ * K = κ ^ 2) : QEG.PaperI.BarePort witnessCarrier ℝ ℝ where
+  dat x := {some (portRead c₄ κ x)}
+  before := ∅
+  ρ := some
+  ρ_inj := Option.some_injective _
+  fresh _ := by simp
+  Φ := rieszMag K κ
+  D := portRead c₄ κ
+  prep v := by
+    have : portRead c₄ κ (rieszMag K κ v) = v := by
+      simp only [portRead, rieszMag]
+      have h4 : (4 : ℝ) * c₄ ≠ 0 := by positivity
+      have h2 : (2 : ℝ) * K ≠ 0 := by positivity
+      field_simp
+      linear_combination (-v) * hcrit
+    simp [this]
+  read _ := by simp
+
+theorem criticalWitness_port {K κ c₄ : ℝ} (hK : 0 < K) (hκ : 0 < κ) (hc : 0 < c₄)
+    (hcrit : 8 * c₄ * K = κ ^ 2) (r : ℝ) :
+    (criticalWitness hK hκ hc hcrit).D ((criticalWitness hK hκ hc hcrit).Φ r) =
+      portRead c₄ κ (rieszMag K κ r) := rfl
+
 end QEG.PaperIV.CriticalBarePort
