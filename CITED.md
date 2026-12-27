@@ -254,3 +254,6 @@ The SI is defined by fixing the numerical values of `Δν_Cs`, `c`, `h`, `e`, `k
 
 ## Smoothness of the matrix logarithm
 The principal matrix logarithm is real-analytic on positive definite matrices, so its Fréchet differential exists and equals its directional derivative along every line (Higham, *Functions of Matrices*, SIAM 2008, Ch. 11; Bhatia, *Matrix Analysis*, Springer 1997, §X.4). Used in Paper IV Theorem 3.2 (first differential of the logarithmic strain); Lean gives the directional derivative along every homogeneous line (`strain_line`).
+
+## Logarithm of det(1+Y) and Taylor's formula
+For a real matrix `Y` with `‖Y‖ < 1` (similar to a symmetric one), `log det(1+Y) = tr log(1+Y) = Σ_{k≥1} (−1)^{k+1} tr Y^k / k`, so `log det(1+Y) = tr Y − ½tr Y² + ⅓tr Y³ + O(‖Y‖⁴)` (Higham, *Functions of Matrices*, SIAM 2008, Ch. 11; Horn–Johnson, *Topics in Matrix Analysis*, §6.4); the third-order Taylor formula of a `C⁴` function has remainder `O(|x|⁴)` (Dieudonné, *Foundations of Modern Analysis*, (8.14.3)). Used in Paper IV Prop. 3.10 (`marked_chart` collects the coefficients) and Thm. 3.11 (ii) (`quartic_feedback`, `slaved_tangent` give the reoptimization term).

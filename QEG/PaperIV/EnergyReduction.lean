@@ -1,8 +1,8 @@
 module
 
 public import Mathlib
-public import QEG.PaperIV.NeutralDescendant
-public import QEG.Gravity.Consequences
+public import QEG.PaperIV.RotationScalar
+
 
 /-!
 # Paper IV: reduction of the primitive energy, the moving port and the source record
@@ -131,6 +131,33 @@ theorem pencil_slope (B : Matrix m n ℝ) (S : Matrix n n ℝ) (Mxx : Matrix m m
   simp only [Matrix.mul_neg, Matrix.neg_mul, neg_neg, Matrix.mul_assoc]
   abel
 
+/-- **The slaved tangent** (Thm. `thm:qegIVv32reduction`(ii)): for `v_h = (h, -H_yy⁻¹H_yx h)` the
+`𝒴`-component of `Hv_h` vanishes, `H_yx h + H_yy(-H_yy⁻¹H_yx h) = 0`, so the cross term between `tv`
+and the quadratic correction of the complement drops out. -/
+theorem slaved_tangent (Hyx : Matrix n m ℝ) (Hyy S : Matrix n n ℝ) (hCS : Hyy * S = 1) (h : m → ℝ) :
+    Hyx *ᵥ h + Hyy *ᵥ (-(S *ᵥ (Hyx *ᵥ h))) = 0 := by
+  rw [mulVec_neg, mulVec_mulVec, hCS, one_mulVec, add_neg_cancel]
+
+omit [DecidableEq n] in
+/-- **Positivity of the kinetic pullback** (Thm. `thm:qegIVv32reduction`(iii)): with the block kinetic
+form `M = [[M_xx, M_xy], [M_xyᵀ, M_yy]] > 0` and `T x = (x, Kx)`, `xᵀ(TᵀMT)x > 0` for `x ≠ 0`, since
+`T` is injective. -/
+theorem kinetic_pullback_pos (Mxx : Matrix m m ℝ) (Mxy : Matrix m n ℝ) (Myy : Matrix n n ℝ)
+    (hM : (Matrix.fromBlocks Mxx Mxy Mxyᵀ Myy).PosDef) (K : Matrix n m ℝ) (x : m → ℝ) (hx : x ≠ 0) :
+    0 < x ⬝ᵥ ((Mxx + Mxy * K + Kᵀ * Mxyᵀ + Kᵀ * Myy * K) *ᵥ x) := by
+  have hne : (Sum.elim x (K *ᵥ x) : m ⊕ n → ℝ) ≠ 0 := by
+    intro h; apply hx; funext i; simpa using congrFun h (Sum.inl i)
+  have hpos := hM.dotProduct_mulVec_pos hne
+  simp only [star_trivial] at hpos
+  rw [Matrix.fromBlocks_mulVec] at hpos
+  simp only [Sum.elim_comp_inl, Sum.elim_comp_inr] at hpos
+  rw [sumElim_dotProduct_sumElim] at hpos
+  convert hpos using 1
+  simp only [add_mulVec, ← Matrix.mulVec_mulVec, dotProduct_add]
+  rw [dotProduct_mulVec x Kᵀ, vecMul_transpose, dotProduct_mulVec x Kᵀ, vecMul_transpose]
+  try simp only [mulVec_add, dotProduct_add]
+  ring
+
 end QEG.PaperIV.EnergyReduction
 
 namespace QEG.PaperIV.EnergyReduction
@@ -205,7 +232,7 @@ theorem mixed_response {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
 end QEG.PaperIV.EnergyReduction
 
 namespace QEG.PaperIV.EnergyReduction
-open Matrix QEG.PaperIV.NeutralDescendant
+open Matrix
 
 /-! ### Asymptotic values and contractibility (Cor. `cor:finiteenergy`) -/
 
@@ -240,9 +267,7 @@ theorem equal_record (T : Matrix (Fin 3) (Fin 3) ℝ) (hT : T.trace = 0) (hT2 : 
 traceless one is zero; an `SO(3)`-equivariant traceless assignment of the invariant `Q_src` vanishes. -/
 theorem invariant_scalar (F : Matrix (Fin 3) (Fin 3) ℝ)
     (hinv : ∀ R ∈ specialOrthogonalGroup (Fin 3) ℝ, R * F * Rᵀ = F) : F = F 0 0 • 1 := by
-  first
-  | exact QEG.Gravity.Consequences.rotation_invariant_scalar
-  | apply QEG.Gravity.Consequences.rotation_invariant_scalar <;> assumption
+  exact QEG.PaperIV.RotationScalar.rotation_invariant_scalar F hinv
 
 theorem no_tensorial_occupancy (F : Matrix (Fin 3) (Fin 3) ℝ)
     (hinv : ∀ R ∈ specialOrthogonalGroup (Fin 3) ℝ, R * F * Rᵀ = F) (htr : F.trace = 0) : F = 0 := by

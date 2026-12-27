@@ -3,6 +3,11 @@ import QEG.PaperIV.Carrier
 import QEG.PaperIV.MatrixFunctions
 import QEG.PaperIV.ShearProvenance
 import QEG.PaperIV.RecordBridge
+import QEG.PaperIV.LiteralPotential
+import QEG.PaperIV.Partials1
+import QEG.PaperIV.EnergyReduction
+import QEG.PaperIV.Volumetric
+import QEG.PaperIV.RotationScalar
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
