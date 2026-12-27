@@ -5005,3 +5005,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.VortexSpectrum.mean_below
 #print axioms QEG.PaperIV.VortexSpectrum.vacuum_symbol
 #print axioms QEG.PaperIV.VortexValues.vortex_takes_values
+#print axioms QEG.PaperIV.ChargeConjugation.classes_exchanged
+#print axioms QEG.PaperIV.ChargeConjugation.onto_class

@@ -13,6 +13,8 @@ import QEG.PaperIV.ChargedJetChain
 import QEG.PaperIV.BogomolnyCompletion
 import QEG.PaperIV.VortexSpectrum
 import QEG.PaperIV.VortexValues
+import QEG.PaperIV.ChargeConjugation
+import QEG.PaperIV.ShapeModeClass
 import QEG.PaperIV.CriticalVortex
 import QEG.PaperIV.VortexEnergy
 import QEG.PaperIV.LimitingFlux
