@@ -4871,3 +4871,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.third_moment
 #print axioms QEG.PaperIII.third_moment_value
 #print axioms QEG.PaperIII.rank_one_moments
+#print axioms QEG.PaperIII.moment_dictionary_general
+#print axioms QEG.PaperIII.third_moment_chain
+#print axioms QEG.PaperIII.phase_walsh_commute
+#print axioms QEG.PaperIII.ptrace_identity_tensor
+#print axioms QEG.PaperIII.constant_shift
+#print axioms QEG.PaperIII.phase_closure
+#print axioms QEG.PaperIII.feshbach_transport
+#print axioms QEG.PaperIII.chain_invariant
+#print axioms QEG.PaperIII.subdivision_invariants
+#print axioms QEG.PaperIII.parent_transport

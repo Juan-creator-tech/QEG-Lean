@@ -54,6 +54,33 @@ theorem delta2_ray (u n : ℝ) (hu : u ≠ 0) (hn : n ≠ 0) (ωτ ωS : ι → 
   field_simp
   ring
 
+/-- the second Feshbach contraction at a load `ε` -/
+noncomputable def contractionAt (u uS n : ℝ) (ωτ ωS : ι → ℝ) (ε : ℝ) : ℝ :=
+  4 * (-(∑ σ, (3 * u / (2 * n)) ^ 2 * pairWeight (ωτ σ) ε) - 5 * ∑ σ, (uS / (4 * n)) ^ 2 * pairWeight (ωS σ) ε)
+
+/-- the bubble at a load `ε`, `𝒥_a(ε)` -/
+noncomputable def bubbleAt (n : ℝ) (ω : ι → ℝ) (ε : ℝ) : ℝ := 1 / (2 * n ^ 2) * ∑ σ, pairWeight (ω σ) ε
+
+/-- **Corollary S5.11 (general `ν`)**: at a load `ε`, `δu(ε) = −18𝒥_τ(ε)u² − (5/2)𝒥_S(ε)u_S²`; with the
+definition `δ₂(ε) := −δu(ε)/(u²𝒥_τ(0))` and the ray `u_{τS} = (2/3)u` (row S 1413),
+`δ₂(ε) = 18𝒥_τ(ε)/𝒥_τ(0) + (10/9)𝒥_S(ε)/𝒥_τ(0)`. -/
+theorem moment_dictionary_general (u n : ℝ) (hu : u ≠ 0) (hn : n ≠ 0) (ωτ ωS : ι → ℝ) (ε : ℝ)
+    (hJ : bubbleAt n ωτ 0 ≠ 0) :
+    contractionAt u (2 / 3 * u) n ωτ ωS ε =
+        -18 * bubbleAt n ωτ ε * u ^ 2 - 5 / 2 * bubbleAt n ωS ε * (2 / 3 * u) ^ 2 ∧
+      -contractionAt u (2 / 3 * u) n ωτ ωS ε / (u ^ 2 * bubbleAt n ωτ 0) =
+        18 * (bubbleAt n ωτ ε / bubbleAt n ωτ 0) + 10 / 9 * (bubbleAt n ωS ε / bubbleAt n ωτ 0) := by
+  have hc : contractionAt u (2 / 3 * u) n ωτ ωS ε =
+      -18 * bubbleAt n ωτ ε * u ^ 2 - 5 / 2 * bubbleAt n ωS ε * (2 / 3 * u) ^ 2 := by
+    unfold contractionAt bubbleAt
+    rw [← Finset.mul_sum, ← Finset.mul_sum]
+    field_simp
+    ring
+  refine ⟨hc, ?_⟩
+  rw [hc]
+  field_simp
+  ring
+
 theorem slot_closure (ρ r : ℝ) (hρ : 0 < ρ) : 18 + 10 / 9 * r = 2 * (ρ ^ 2 + 5 / 9 * r) ↔ ρ = 3 := by
   constructor
   · intro h
@@ -312,7 +339,7 @@ theorem moment_dictionary {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Inc
       1 + inner ℝ (fastImage I S ε) (fastImage I S ε) = 1 + 1 / 2 * delta2At I S ε ∧
       (5 / 2 : ℝ) * (2 / 3) ^ 2 = 10 / 9 ∧ (1 / 2 : ℝ) * (18 + 10 / 9) = 86 / 9 ∧
       inner ℝ (fastImage I S ε) (fastImage I S ε) = 86 / 9 * (bubbleJ0 ε / bubbleJ0 0) ∧
-      1 + 86 / 9 * (bubbleJ0 0 / bubbleJ0 0) = (95 / 9 : ℝ) := by
+      1 + inner ℝ (fastImage I S 0) (fastImage I S 0) = (95 / 9 : ℝ) := by
   obtain ⟨hg, hX⟩ := gram_at h𝒲 I S hε
   have hT := (chainT_pos h𝒲 I S).1
   have hd : delta2At I S ε = 2 * inner ℝ (fastImage I S ε) (fastImage I S ε) := by
@@ -338,8 +365,24 @@ theorem moment_dictionary {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Inc
     have s3 : (0 : ℝ) < √3 := by positivity
     field_simp
     ring
-  refine ⟨hd, by rw [hd]; ring, by norm_num, by norm_num, ?_, by rw [div_self hJ0.ne']; norm_num⟩
-  rw [fast_gram h𝒲 I S hε, hR]
+  refine ⟨hd, by rw [hd]; ring, by norm_num, by norm_num, ?_, ?_⟩
+  · rw [fast_gram h𝒲 I S hε, hR]
+  · rw [fast_gram h𝒲 I S (by norm_num : (0 : ℝ) < 2)]
+    have hR0 : bubbleR 0 = 1 := by
+      have : (0 : ℝ) < 2 := by norm_num
+      unfold bubbleR
+      simp only [sub_zero]
+      have s2 : (0 : ℝ) < √2 := by positivity
+      have s3 : (0 : ℝ) < √3 := by positivity
+      field_simp
+      ring
+    rw [hR0]; norm_num
+
+/-- **Theorem S5.12 (value on the chain)**: with `q(0) = 1 + ‖w₀‖² = 95/9` (`moment_dictionary`),
+the bound `−2(q(0)² − 1)` is `−17888/81`. -/
+theorem third_moment_chain {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲) :
+    -2 * ((1 + inner ℝ (fastImage I S 0) (fastImage I S 0)) ^ 2 - 1) = -17888 / 81 := by
+  rw [(moment_dictionary h𝒲 I S (by norm_num : (0 : ℝ) < 2)).2.2.2.2.2]; norm_num
 
 end Chain
 
