@@ -4770,3 +4770,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.record_weight
 #print axioms QEG.Unification.lorentz_quadratic
 #print axioms QEG.Unification.lorentzInv2_iff
+#print axioms QEG.PaperIII.fp_projector_square
+#print axioms QEG.PaperIII.fp_kernel_inverse
+#print axioms QEG.PaperIII.stationary_source_action
+#print axioms QEG.PaperIII.exchange_coefficient
+#print axioms QEG.PaperIII.static_readout
