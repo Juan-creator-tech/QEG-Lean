@@ -4808,3 +4808,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.record_average
 #print axioms QEG.PaperIII.contact_certificate_average
 #print axioms QEG.PaperIII.primitive_metric_seed
+#print axioms QEG.PaperIII.quarterC_iso
+#print axioms QEG.PaperIII.quarterC_sq
+#print axioms QEG.PaperIII.primitive_return_clock
+#print axioms QEG.PaperIII.port_cell_length
