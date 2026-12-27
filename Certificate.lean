@@ -4800,3 +4800,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.primitive_storage_seed
 #print axioms QEG.PaperIII.graph_envelope
 #print axioms QEG.PaperIII.graph_hessian
+#print axioms QEG.PaperIII.graph_hessian_full
+#print axioms QEG.PaperIII.record_addition
+#print axioms QEG.PaperIII.weight_one_average
+#print axioms QEG.PaperIII.rotation_no_gram
+#print axioms QEG.PaperIII.tt_record_gram

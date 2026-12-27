@@ -103,4 +103,64 @@ theorem graph_hessian {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
   rw [hw', sub_mulVec, dotProduct_sub, mulVec_neg, dotProduct_neg, ← mulVec_mulVec, ← mulVec_mulVec]
   ring
 
+/-- Lemma 10.33 (second order, complete): the full second variation of `Γ_eff` along the graph is
+`v·K_GG v + 2 v·K_Gq w + w·K_qq w` (the term `D_qΓ·D²q` vanishes on the graph); with `K_Gq = K_qGᵀ` and
+`K_qG v + K_qq w = 0` it equals the Schur form. -/
+theorem graph_hessian_full {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (Kgg : Matrix m m ℝ) (Kqg : Matrix n m ℝ) (Kqq : Matrix n n ℝ)
+    (hK : IsUnit Kqq.det) (v : m → ℝ) (w : n → ℝ) (hw : Kqg *ᵥ v + Kqq *ᵥ w = 0) :
+    v ⬝ᵥ Kgg *ᵥ v + 2 * (v ⬝ᵥ Kqgᵀ *ᵥ w) + w ⬝ᵥ Kqq *ᵥ w =
+      v ⬝ᵥ (Kgg - Kqgᵀ * Kqq⁻¹ * Kqg) *ᵥ v := by
+  have hsym : v ⬝ᵥ Kqgᵀ *ᵥ w = w ⬝ᵥ Kqg *ᵥ v := by
+    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
+  have hz : w ⬝ᵥ Kqg *ᵥ v + w ⬝ᵥ Kqq *ᵥ w = 0 := by
+    rw [← dotProduct_add, hw, dotProduct_zero]
+  have h := (graph_hessian Kgg Kqgᵀ Kqg Kqq hK v w hw).2
+  rw [← h]; linarith [hsym, hz]
+
+/-- Lemma 10.34 (record embedding): adding the record `a t` of the returned datum to the configuration
+record `r₀` changes the Gram by the cross term `2a⟨r₀,t⟩` and the new Gram `a²‖t‖²`. -/
+theorem record_addition {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (r₀ t : V) (a : ℝ) :
+    ‖r₀ + a • t‖ ^ 2 - ‖r₀‖ ^ 2 = 2 * a * inner ℝ r₀ t + a ^ 2 * ‖t‖ ^ 2 := by
+  rw [norm_add_sq_real, inner_smul_right, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]; ring
+
+/-- Lemma 10.34 (b): a term of `U(1)` weight one, `cos θ · u + sin θ · v`, has zero invariant part
+(zero average over the return group). -/
+theorem weight_one_average (u v : ℝ) :
+    ∫ θ in (0 : ℝ)..(2 * Real.pi), (Real.cos θ * u + Real.sin θ * v) = 0 := by
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_mul_const,
+    intervalIntegral.integral_mul_const, integral_cos, integral_sin]
+  · simp
+  · exact (Real.continuous_cos.mul continuous_const).intervalIntegrable _ _
+  · exact (Real.continuous_sin.mul continuous_const).intervalIntegrable _ _
+
+/-- Lemma 10.34 (e): a return that rotates the configuration record, `U(a) = 1 + aA − ½a²AᵀA` with
+`Aᵀ = −A`, changes the Gram neither at order `a` nor at order `a²`: the weight-zero term cancels the
+Gram of the first variation. -/
+theorem rotation_no_gram {n : Type*} [Fintype n] (A : Matrix n n ℝ) (hA : Aᵀ = -A) (x : n → ℝ) :
+    x ⬝ᵥ (A *ᵥ x) = 0 ∧ (A *ᵥ x) ⬝ᵥ (A *ᵥ x) + 2 * (x ⬝ᵥ ((-(1 / 2 : ℝ)) • (Aᵀ * A) *ᵥ x)) = 0 := by
+  have hT : x ⬝ᵥ (A *ᵥ x) = (A *ᵥ x) ⬝ᵥ x := dotProduct_comm _ _
+  have h1 : (A *ᵥ x) ⬝ᵥ x = x ⬝ᵥ (Aᵀ *ᵥ x) := by
+    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
+  have h0 : x ⬝ᵥ (A *ᵥ x) = 0 := by
+    have h3 := h1
+    rw [hA, Matrix.neg_mulVec, dotProduct_neg] at h3
+    linarith [hT, h3]
+  refine ⟨h0, ?_⟩
+  have h2 : x ⬝ᵥ ((Aᵀ * A) *ᵥ x) = (A *ᵥ x) ⬝ᵥ (A *ᵥ x) := by
+    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
+  rw [dotProduct_smul, h2, smul_eq_mul]; ring
+
+/-- Lemma 10.34: on the TT block `L_P S = PS + SP = 2S`, so the record Gram is `α²‖L_P S‖² = 4α²‖S‖²`. -/
+theorem tt_record_gram {n : Type*} [Fintype n] (P S : Matrix n n ℝ) (hPS : P * S = S) (hSP : S * P = S)
+    (α : ℝ) :
+    P * S + S * P = 2 • S ∧
+      α ^ 2 * (∑ i, ∑ j, ((P * S + S * P) i j) ^ 2) = 4 * α ^ 2 * ∑ i, ∑ j, (S i j) ^ 2 := by
+  have h : P * S + S * P = 2 • S := by rw [hPS, hSP, two_smul]
+  refine ⟨h, ?_⟩
+  rw [h]
+  have e : ∀ i j, ((2 • S) i j) ^ 2 = 4 * (S i j) ^ 2 := by
+    intro i j; simp only [Matrix.smul_apply, smul_eq_mul]; ring
+  simp_rw [e, ← Finset.mul_sum]; ring
+
 end QEG.PaperIII
