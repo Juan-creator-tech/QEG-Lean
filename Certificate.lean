@@ -4816,3 +4816,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.port_cell_syzygies
 #print axioms QEG.PaperIII.local_thermal_order
 #print axioms QEG.PaperIII.thermal_typing
+#print axioms QEG.PaperIII.trace_factor_series

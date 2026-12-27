@@ -149,4 +149,14 @@ theorem thermal_typing (n : Fin 3 → ℝ) (hn : n ⬝ᵥ n = 1) :
   have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hp : 0 < Real.sqrt 3 := Real.sqrt_pos.2 (by norm_num)
   field_simp; linarith
+
+/-- **Thm 9.3, last step**: `F_T = k_T(0)/k_T(α) = 1/(1 + √3α) = 1 − √3α + 3α² − 3√3α³ + 9α⁴/(1 + √3α)`. -/
+theorem trace_factor_series (α : ℝ) (hα : 0 ≤ α) :
+    1 / (1 + Real.sqrt 3 * α) = 1 - Real.sqrt 3 * α + 3 * α ^ 2 - 3 * Real.sqrt 3 * α ^ 3 +
+      9 * α ^ 4 / (1 + Real.sqrt 3 * α) := by
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hp : 0 < 1 + Real.sqrt 3 * α := by positivity
+  rw [eq_comm, ← sub_eq_zero]
+  field_simp
+  linear_combination (-(α ^ 2) - 3 * α ^ 4) * h3
 end QEG.PaperIII
