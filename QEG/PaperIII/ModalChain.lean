@@ -163,4 +163,58 @@ theorem tt_record_gram {n : Type*} [Fintype n] (P S : Matrix n n ℝ) (hPS : P *
     intro i j; simp only [Matrix.smul_apply, smul_eq_mul]; ring
   simp_rw [e, ← Finset.mul_sum]; ring
 
+/-- Lemma 10.39: with `𝒢⁽⁰⁾ = 1/(16πc⁽⁰⁾)` from the seed (Cor 10.30), the Einstein–Hilbert readout
+`ζ = c³/(16π𝒢)` gives `ζ⁽⁰⁾ = (c⁽⁰⁾)⁴`. -/
+theorem primitive_metric_seed {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate) :
+    let KZ := Real.sqrt (12 * Real.pi / 5)
+    let α := P.z
+    let μ0 := Real.pi * α ^ 3
+    let Z0 := KZ / α
+    let c0 := Z0 / μ0
+    let G0 := KZ ^ 2 * (μ0 / Z0 ^ 2)
+    c0 ^ 3 / (16 * Real.pi * G0) = c0 ^ 4 := by
+  intro KZ α μ0 Z0 c0 G0
+  have hG : G0 = 1 / (16 * Real.pi * c0) := (primitive_storage_seed P h𝒲).1
+  have hα : α = 1 / (16 * Real.pi * KZ) := alpha_prim_seed P h𝒲
+  have hKZ : 0 < KZ := Real.sqrt_pos.2 (by positivity)
+  have hc : 0 < c0 := by
+    simp only [c0, Z0, μ0]; rw [hα]; positivity
+  rw [hG]; exact (primitive_metric_coefficient c0 hc).1
+
+section RecordAverage
+open MeasureTheory
+
+/-- Prop S18.3: the direction average of the record block, `⟨|Sn|²⟩ = |S|²/3`. -/
+theorem record_average {μ : Measure (Fin 3 → ℝ)} (hμ : IsotropicDirections μ)
+    (S : Matrix (Fin 3) (Fin 3) ℝ) :
+    ∫ n, ∑ i, (∑ j, S i j * n j) ^ 2 ∂μ = (∑ i, ∑ j, S i j ^ 2) / 3 := by
+  have hint : ∀ j k, Integrable (fun n : Fin 3 → ℝ => n j * n k) μ := by
+    intro j k
+    have := mono_integrable hμ (ind j + ind k)
+    convert this using 1; funext n; simp only [mono_add, mono_ind]
+  have hexp : (fun n : Fin 3 → ℝ => ∑ i, (∑ j, S i j * n j) ^ 2) =
+      fun n => ∑ i, ∑ j, ∑ k, S i j * S i k * (n j * n k) := by
+    funext n; apply Finset.sum_congr rfl; intro i _
+    rw [sq, Finset.sum_mul]; apply Finset.sum_congr rfl; intro j _
+    rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k _; ring
+  rw [hexp, integral_finsetSum _ (fun i _ => integrable_finsetSum _ (fun j _ =>
+    integrable_finsetSum _ (fun k _ => (hint j k).const_mul _)))]
+  have hi : ∀ i, ∫ n, ∑ j, ∑ k, S i j * S i k * (n j * n k) ∂μ = (∑ j, S i j ^ 2) / 3 := by
+    intro i
+    rw [integral_finsetSum _ (fun j _ => integrable_finsetSum _ (fun k _ => (hint j k).const_mul _))]
+    have hj : ∀ j, ∫ n, ∑ k, S i j * S i k * (n j * n k) ∂μ = S i j ^ 2 / 3 := by
+      intro j
+      rw [integral_finsetSum _ (fun k _ => (hint j k).const_mul _)]
+      simp only [integral_const_mul, second_moment_tensor hμ]
+      simp [Fin.sum_univ_three]; fin_cases j <;> simp <;> ring
+    rw [Finset.sum_congr rfl (fun j _ => hj j), ← Finset.sum_div]
+  rw [Finset.sum_congr rfl (fun i _ => hi i), ← Finset.sum_div]
+
+/-- Prop S18.3: the isotropic average of `4|PSn|² + 3σ²`, with `|PSn|² = |Sn|² − σ²`, is
+`(4/3)|S|² − ⟨S,𝒜S⟩`. -/
+theorem contact_certificate_average (R C N : ℝ) (hR : R = N / 3) :
+    4 * (R - C) + 3 * C = 4 / 3 * N - C := by rw [hR]; ring
+
+end RecordAverage
+
 end QEG.PaperIII

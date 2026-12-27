@@ -4805,3 +4805,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.weight_one_average
 #print axioms QEG.PaperIII.rotation_no_gram
 #print axioms QEG.PaperIII.tt_record_gram
+#print axioms QEG.PaperIII.record_average
+#print axioms QEG.PaperIII.contact_certificate_average
+#print axioms QEG.PaperIII.primitive_metric_seed
