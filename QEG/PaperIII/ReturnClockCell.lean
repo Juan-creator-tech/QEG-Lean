@@ -593,4 +593,19 @@ theorem cross_isotypic_zero (b : Fin 3 → ℝ)
   · have := h1 ![1, 0, 0]; simp [dotProduct, Fin.sum_univ_three, mulVec, diagonal] at this; simp; linarith
   · have := h1 ![0, 1, 0]; simp [dotProduct, Fin.sum_univ_three, mulVec, diagonal] at this; simp; linarith
   · have := h2 ![0, 0, 1]; simp [dotProduct, Fin.sum_univ_three, mulVec, diagonal] at this; simp; linarith
+
+/-- **Prop. S16.2 (dissipative character)**: for the seed `α = P.z ∈ (0,1)`, `γ_α = −log α > 0` and
+`αⁿ = e^{−nγ_α}`. -/
+theorem dissipative_character {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate) (n : ℕ) :
+    0 < -Real.log P.z ∧ P.z ^ n = Real.exp (-(n * -Real.log P.z)) := by
+  have hz : P.z = 1 / (16 * Real.pi * Real.sqrt (12 * Real.pi / 5)) := alpha_prim_seed P h𝒲
+  have hKZ : 1 < Real.sqrt (12 * Real.pi / 5) := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by nlinarith [Real.pi_gt_three])
+  have hpos : 0 < P.z := by rw [hz]; positivity
+  have hlt : P.z < 1 := by
+    rw [hz, div_lt_one (by positivity)]; nlinarith [Real.pi_gt_three]
+  refine ⟨neg_pos.2 (Real.log_neg hpos hlt), ?_⟩
+  rw [show -(↑n * -Real.log P.z) = (n : ℝ) * Real.log P.z by ring, ← Real.log_pow,
+    Real.exp_log (pow_pos hpos n)]
 end QEG.PaperIII
