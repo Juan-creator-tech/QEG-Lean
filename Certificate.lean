@@ -4820,3 +4820,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.o3_mul
 #print axioms QEG.PaperIII.unmarked_projector_term
 #print axioms QEG.PaperIII.ten_incidence_value
+#print axioms QEG.PaperIII.probe_dark
+#print axioms QEG.PaperIII.determinant_energy_seed

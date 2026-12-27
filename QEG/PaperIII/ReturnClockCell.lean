@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.Chain.QGCell
 public import QEG.PaperIII.TorsionalChain
+public import QEG.PaperIII.ModalChain
 
 @[expose] public section
 
@@ -211,4 +212,28 @@ theorem unmarked_projector_term {n : Type*} [Fintype n] [DecidableEq n] (κ y b 
 theorem ten_incidence_value :
     (1 / (16 * Real.pi)) * (5 / (12 * Real.pi)) = 5 / (192 * Real.pi ^ 2) := by
   have := Real.pi_pos; field_simp; ring
+
+open Matrix in
+/-- **Prop. S16.1 (probe-dark reducing block)**: on a subspace where the probe charge `Q` vanishes the
+linear probe current `⟨x, Qx⟩` is zero, while a positive quadratic energy form `E` need not vanish there
+(witness: `Q = 0`, `E = 1`). -/
+theorem probe_dark {n : Type*} [Fintype n] [DecidableEq n] (Q : Matrix n n ℝ) (x : n → ℝ)
+    (hQ : Q *ᵥ x = 0) :
+    x ⬝ᵥ Q *ᵥ x = 0 ∧ ∀ i : n, (0 : Matrix n n ℝ) *ᵥ Pi.single i 1 = 0 ∧
+      Pi.single i 1 ⬝ᵥ (1 : Matrix n n ℝ) *ᵥ Pi.single i (1 : ℝ) = 1 := by
+  refine ⟨by rw [hQ, dotProduct_zero], fun i => ⟨by simp, by simp⟩⟩
+
+/-- **Lemma 11.9 nit**: the primitive determinant chart with the seed `α = P.z`. -/
+theorem determinant_energy_seed {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate) :
+    let KZ := Real.sqrt (12 * Real.pi / 5)
+    let α := P.z
+    let c0 := KZ / (Real.pi * α ^ 4)
+    let Y0 := α / KZ
+    2 * c0 ^ 3 * Y0 ^ 10 = 512 / (Real.pi * KZ ^ 5) := by
+  intro KZ α c0 Y0
+  have hα : α = 1 / (16 * Real.pi * KZ) := alpha_prim_seed P h𝒲
+  have hKZ : 0 < KZ := Real.sqrt_pos.2 (by positivity)
+  have h := (determinant_energy_primitive KZ hKZ KZ_sq).1
+  change 2 * (KZ / (Real.pi * α ^ 4)) ^ 3 * (α / KZ) ^ 10 = 512 / (Real.pi * KZ ^ 5)
+  rw [hα]; exact h
 end QEG.PaperIII
