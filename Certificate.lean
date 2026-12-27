@@ -4882,3 +4882,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.subdivision_invariants
 #print axioms QEG.PaperIII.parent_transport
 #print axioms QEG.PaperIII.fixed_topology
+#print axioms QEG.PaperIII.dirichlet_split
+#print axioms QEG.PaperIII.endpoint_seed
+#print axioms QEG.PaperIII.ext_window
+#print axioms QEG.PaperIII.dressed_endpoint
+#print axioms QEG.PaperIII.endpoint_monotone
