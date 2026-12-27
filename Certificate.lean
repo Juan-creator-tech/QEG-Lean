@@ -4975,3 +4975,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ChargePhase.flux_charts
 #print axioms QEG.PaperIV.ChargePhase.positive_vacuum
 #print axioms QEG.PaperIV.ChargePhase.gauss_variational
+#print axioms QEG.PaperIV.Shell.shell_derivative
+#print axioms QEG.PaperIV.Shell.potential_second
+#print axioms QEG.PaperIV.Shell.kernel_rotation
+#print axioms QEG.PaperIV.Shell.norm_infinite_plane
+#print axioms QEG.PaperIV.Shell.ii_sq_div
+#print axioms QEG.PaperIV.Shell.unscreened_liminf
+#print axioms QEG.PaperIV.Shell.angular_covariant
+#print axioms QEG.PaperIV.Shell.comparable_tail

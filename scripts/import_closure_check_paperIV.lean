@@ -7,6 +7,7 @@ import QEG.PaperIV.RecordBridge
 import QEG.PaperIV.LiteralPotential
 import QEG.PaperIV.LineIdentification
 import QEG.PaperIV.ChargePhase
+import QEG.PaperIV.Shell
 import QEG.PaperIV.MixedMetric
 import QEG.PaperIV.ChargedVacuum
 import QEG.PaperIV.RotorUniqueness

@@ -17,6 +17,7 @@ import QEG.PaperIV.SourceRecord
 import QEG.PaperIV.FiniteEnergy
 import QEG.PaperIV.ChargedPlaneChain
 import QEG.PaperIV.ChargePhase
+import QEG.PaperIV.Shell
 import QEG.PaperIV.MixedMetric
 import QEG.PaperIV.ChargedVacuum
 import QEG.PaperIV.RotorUniqueness
