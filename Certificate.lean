@@ -4775,3 +4775,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.stationary_source_action
 #print axioms QEG.PaperIII.exchange_coefficient
 #print axioms QEG.PaperIII.static_readout
+#print axioms QEG.PaperIII.fixed_flux_stiffness
+#print axioms QEG.PaperIII.storage_compliance_gram
+#print axioms QEG.PaperIII.envelope_injection
+#print axioms QEG.PaperIII.boundary_determination
+#print axioms QEG.PaperIII.four_readings_chain
+#print axioms QEG.PaperIII.primitive_storage_chain
