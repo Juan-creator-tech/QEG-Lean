@@ -167,4 +167,48 @@ theorem o3_mul (a b Ra Rb : ℝ → ℝ) (ha : Continuous a) (hb : Continuous b)
     ∃ R : ℝ → ℝ, Continuous R ∧ ∀ x, (a x + x ^ 3 * Ra x) * (b x + x ^ 3 * Rb x) =
       a x * b x + x ^ 3 * R x := by
   refine ⟨fun x => a x * Rb x + Ra x * b x + x ^ 3 * Ra x * Rb x, by fun_prop, fun x => by ring⟩
+
+/-- **Lemma 11.5**: the unmarked compliance of the frame-record block is `κ⁻¹ I` (self-calibration
+and inverse modulus); if it is also written `y I + bΠ` with `Π` a proper projector (`Π² = Π`,
+`Π ≠ 0`, `Π ≠ 1`), then `b = 0` and `y = κ⁻¹`. -/
+theorem unmarked_projector_term {n : Type*} [Fintype n] [DecidableEq n] (κ y b : ℝ)
+    (Pr : Matrix n n ℝ) (hidem : Pr * Pr = Pr) (h0 : Pr ≠ 0) (h1 : Pr ≠ 1)
+    (hY : κ⁻¹ • (1 : Matrix n n ℝ) = y • 1 + b • Pr) : b = 0 ∧ y = κ⁻¹ := by
+  have hb : b = 0 := by
+    by_contra hb
+    have hP : Pr = (b⁻¹ * (κ⁻¹ - y)) • (1 : Matrix n n ℝ) := by
+      have : b • Pr = (κ⁻¹ - y) • (1 : Matrix n n ℝ) := by rw [sub_smul, hY]; abel
+      calc Pr = b⁻¹ • (b • Pr) := by rw [smul_smul, inv_mul_cancel₀ hb, one_smul]
+        _ = _ := by rw [this, smul_smul]
+    set t := b⁻¹ * (κ⁻¹ - y)
+    have ht : t * t = t := by
+      have := hidem; rw [hP, smul_mul_smul, Matrix.one_mul] at this
+      by_contra hne
+      have h := congrArg (fun M : Matrix n n ℝ => M) this
+      apply hne
+      by_cases hn : IsEmpty n
+      · exact absurd (Matrix.ext fun i => isEmptyElim i) h0
+      · obtain ⟨i⟩ := not_isEmpty_iff.1 hn
+        have := congrFun (congrFun h i) i
+        simpa using this
+    have : t = 0 ∨ t = 1 := by
+      have : t * (t - 1) = 0 := by rw [mul_sub, ht, mul_one, sub_self]
+      rcases mul_eq_zero.1 this with h | h
+      · exact Or.inl h
+      · exact Or.inr (sub_eq_zero.1 h)
+    rcases this with h | h
+    · exact h0 (by rw [hP, h, zero_smul])
+    · exact h1 (by rw [hP, h, one_smul])
+  refine ⟨hb, ?_⟩
+  rw [hb, zero_smul, add_zero] at hY
+  by_cases hn : IsEmpty n
+  · exact absurd (Matrix.ext fun i => isEmptyElim i) h0
+  · obtain ⟨i⟩ := not_isEmpty_iff.1 hn
+    have := congrFun (congrFun hY i) i
+    simpa using this.symm
+
+/-- **Thm 11.6, value**: `Y₀⁽⁰⁾ = N_gN_Δ/N_C = (1/16π)·(5/12π) = 5/(192π²)`. -/
+theorem ten_incidence_value :
+    (1 / (16 * Real.pi)) * (5 / (12 * Real.pi)) = 5 / (192 * Real.pi ^ 2) := by
+  have := Real.pi_pos; field_simp; ring
 end QEG.PaperIII
