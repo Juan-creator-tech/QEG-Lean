@@ -93,4 +93,26 @@ theorem no_sectoral_factor {Data : Type*} (F : Data → ℝ) (c : ℝ) (d : Data
   · linarith
   · exact absurd h hd
 
+open Matrix in
+/-- **Theorem S12.1 (full rank)**: the exponent rows of `Δν_Cs, c, h, e, k_B` in the basis
+`(L, T, M, Q, Θ)` have determinant `−1`, so the five defining rows determine the SI units. -/
+theorem si_rows_det :
+    !![(0 : ℤ), -1, 0, 0, 0; 1, -1, 0, 0, 0; 2, -1, 1, 0, 0; 0, 0, 0, 1, 0; 2, -2, 1, 0, -1].det = -1 := by
+  simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ]
+  decide
+/-- **Theorem S12.1 (electromagnetic values)**: from `α = e²/(2ε₀hc)` and the exact Maxwell identities
+`μ₀ε₀c² = 1`, `Z₀ = μ₀c`, `Y₀ = Z₀⁻¹`, `K_e = 1/(4πε₀)`, the SI values depend on `α` alone. -/
+theorem si_em (α h e c ε μ Z Y K : ℝ) (hh : h ≠ 0) (he : e ≠ 0) (hc : c ≠ 0) (hα : α ≠ 0)
+    (hαdef : α = e ^ 2 / (2 * ε * h * c)) (hμ : μ * ε * c ^ 2 = 1) (hZ : Z = μ * c) (hY : Y = Z⁻¹)
+    (hK : K = 1 / (4 * Real.pi * ε)) :
+    ε = e ^ 2 / (2 * α * h * c) ∧ μ = 2 * α * h / (e ^ 2 * c) ∧ Z = 2 * α * h / e ^ 2 ∧
+      Y = e ^ 2 / (2 * α * h) ∧ K = α * h * c / (2 * Real.pi * e ^ 2) ∧ h / e ^ 2 = Z / (2 * α) := by
+  have hε : ε ≠ 0 := by rintro rfl; simp at hμ
+  have hε' : ε = e ^ 2 / (2 * α * h * c) := by rw [hαdef]; field_simp
+  have hμ' : μ = 2 * α * h / (e ^ 2 * c) := by
+    rw [hε'] at hμ; field_simp at hμ ⊢; linarith
+  refine ⟨hε', hμ', by rw [hZ, hμ']; field_simp, by rw [hY, hZ, hμ']; field_simp, ?_, ?_⟩
+  · rw [hK, hε']; field_simp; ring
+  · rw [hZ, hμ']; field_simp
+
 end QEG.PaperIII

@@ -4894,3 +4894,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.power_character
 #print axioms QEG.PaperIII.character_product
 #print axioms QEG.PaperIII.positive_character_form
+#print axioms QEG.PaperIII.si_rows_det
+#print axioms QEG.PaperIII.si_em

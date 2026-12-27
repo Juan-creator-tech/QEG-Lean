@@ -248,3 +248,6 @@ For a strongly continuous unitary representation of a compact group on a Hilbert
 
 ## Smooth splitting of globally hyperbolic spacetimes
 A smooth time-oriented globally hyperbolic Lorentzian manifold is diffeomorphic to `ℝ × Σ` with smooth spacelike Cauchy hypersurfaces `{t} × Σ`, and all smooth Cauchy hypersurfaces are diffeomorphic (Bernal–Sánchez, Commun. Math. Phys. 243 (2003) 461–470; Geroch, J. Math. Phys. 11 (1970) 437). Used in Paper III Theorem S1.1; Lean: `fixed_topology` (contrapositive).
+
+## The modern SI defining constants
+The SI is defined by fixing the numerical values of `Δν_Cs`, `c`, `h`, `e`, `k_B`, `N_A`, `K_cd` (BIPM, *The International System of Units*, 9th ed., 2019, updated; cited as BIPM2026 in Paper III). Used in Paper III Theorem S12.1 as external defining numerals of the reporting chart; Lean: `si_rows_det`, `si_em`.
