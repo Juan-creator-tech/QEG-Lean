@@ -1,3 +1,4 @@
+-- LiteralChain is deliberately not listed: it imports PaperIII.ReturnClockCell (old layer in the import closure only; constants checked by old_layer_check_paperIV.lean).
 import QEG.PaperIV.LogStrain
 import QEG.PaperIV.Carrier
 import QEG.PaperIV.MatrixFunctions
