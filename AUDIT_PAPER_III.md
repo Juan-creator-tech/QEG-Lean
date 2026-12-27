@@ -349,7 +349,7 @@ Total: F 199, S 0, P 2, H 0, N 21, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: S3.4 (S 867) and S4.1 (S 913) N→F (`wedge_temperature`, boundary forms `bform_*`); S 913 confirmed by the reviewer; S 867 completed with `hyperbolic_orbit` (proper time and acceleration derived) as the reviewer asked, Brunetti–Guido–Longo added to CITED; both confirmed by the reviewer.
 * 27/12/2026: S13.1 (S 5132) and S17.1 (S 5532) N→F (`det_character`, `three_fifths_dimension`; CITED `O(d)`-invariant tensors); S 5132 confirmed by the reviewer (existence added, `det_character_exists`); S 5532 completed as asked (`exchange_dimension`, `dirichlet_ratio`, Gauss-law profiles in CITED); confirmed by the reviewer.
 * 27/12/2026: S7.1 (S 3207), S14.1 (S 5164), S15.1 (S 5231) N→F (`fock_pair_response`, `cell_resonator`, `typed_force_laws`); S 5231 confirmed by the reviewer; S 3207 and S 5164 completed as asked (`fock_sandwich`, `damping_chart`, CITED underdamped envelope); confirmed by the reviewer.
-* 27/12/2026: S10.5 (S 4367), S11.7 (S 4866), S16.2 (S 5325), S16.4 (S 5454) N→F (`cross_isotypic_zero`, `depth_characters`, `modal_weight_factor`; CITED continuous characters); S 4367, S 4866, S 5454 confirmed by the reviewer; S 5325 completed (CITED Schur test, `dissipative_character`); pending review.
+* 27/12/2026: S10.5 (S 4367), S11.7 (S 4866), S16.2 (S 5325), S16.4 (S 5454) N→F (`cross_isotypic_zero`, `depth_characters`, `modal_weight_factor`; CITED continuous characters); S 4367, S 4866, S 5454 confirmed by the reviewer; S 5325 completed (CITED Schur test, `dissipative_character`); confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
