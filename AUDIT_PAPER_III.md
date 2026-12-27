@@ -346,7 +346,7 @@ Total: F 190, S 0, P 2, H 0, N 30, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: 11.3 (10719), 11.5 (10858), 11.6 (10905), 11.7 (10970) to F (`unmarked_projector_term`, `ten_incidence_value`); confirmed by the reviewer.
 * 27/12/2026: 11.8 (10991), 11.9 (11066), 11.11 (11123) to F; confirmed by the reviewer (seed nit applied with `determinant_energy_seed`).
 * 27/12/2026: S16.1 (S 5308) N→F (`probe_dark`) and 11.4 (10768) to F; confirmed by the reviewer.
-* 27/12/2026: S3.4 (S 867) and S4.1 (S 913) N→F (`wedge_temperature`, boundary forms `bform_*`); S 913 confirmed by the reviewer; S 867 completed with `hyperbolic_orbit` (proper time and acceleration derived) as the reviewer asked, Brunetti–Guido–Longo added to CITED.
+* 27/12/2026: S3.4 (S 867) and S4.1 (S 913) N→F (`wedge_temperature`, boundary forms `bform_*`); S 913 confirmed by the reviewer; S 867 completed with `hyperbolic_orbit` (proper time and acceleration derived) as the reviewer asked, Brunetti–Guido–Longo added to CITED; both confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
