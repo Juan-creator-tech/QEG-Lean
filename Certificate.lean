@@ -4843,3 +4843,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.dissipative_character
 #print axioms QEG.PaperIII.lapse_exchange
 #print axioms QEG.PaperIII.ball_profile
+#print axioms QEG.PaperIII.clock_pole
+#print axioms QEG.PaperIII.measure_roles
+#print axioms QEG.PaperIII.modal_accumulation

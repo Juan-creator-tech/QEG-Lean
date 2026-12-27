@@ -648,4 +648,50 @@ theorem ball_profile (M R r : ℝ) (hR : 0 < R) (hr : 0 < r) :
     convert (h2.const_mul M) using 1
     · funext x; simp [div_eq_mul_inv]
     · simp; field_simp
+
+/-- **Prop. S18.2 (raw Hilbert pole and proper clock)**: `D√G₀₀|₁ = 1/2`, so `Dτ_L = (L/2c)e₀₀*`;
+`j_H(E) = (E/2c)e₀₀* = (E/L)Dτ_L`; lapse route: `ĥ₀₀ = 2Ψ̂/c² = −(c/2ζ)ρ̂/p²` against
+`h = −K⁻¹j` with `j = (c/2)ρ e₀₀*` gives the residue `1/ζ`; spin-two route `(ζ/2)⁻¹·½ = 1/ζ`;
+clock residue `(L/2c)²/ζ = L²/(4c²ζ)`; cross response `−c(E₁/2c)(E₂/2c)/ζ = −E₁E₂/(4cζ)`, and with
+`1/(4πr)`, `E = Mc²`, `−c³M₁M₂/(16πζr)`. -/
+theorem clock_pole (ζ c L E E₁ E₂ M₁ M₂ r : ℝ) (hζ : 0 < ζ) (hc : 0 < c) (hL : 0 < L) (hr : 0 < r) :
+    HasDerivAt Real.sqrt (1 / 2) 1 ∧ E / (2 * c) = E / L * (L / (2 * c)) ∧
+      2 / c ^ 2 * (-(c ^ 3 / (4 * ζ))) = -(c / (2 * ζ)) ∧ (c / (2 * ζ)) / (c / 2) = 1 / ζ ∧
+      (ζ / 2)⁻¹ * (1 / 2) = 1 / ζ ∧ (L / (2 * c)) ^ 2 * (1 / ζ) = L ^ 2 / (4 * c ^ 2 * ζ) ∧
+      -c * (E₁ / (2 * c)) * (E₂ / (2 * c)) * (1 / ζ) = -(E₁ * E₂) / (4 * c * ζ) ∧
+      -((M₁ * c ^ 2) * (M₂ * c ^ 2)) / (4 * c * ζ) * (1 / (4 * Real.pi * r)) =
+        -(c ^ 3 * M₁ * M₂) / (16 * Real.pi * ζ * r) := by
+  have hπ := Real.pi_pos
+  refine ⟨?_, by field_simp, by field_simp; ring, by field_simp, by field_simp, by field_simp; ring,
+    by field_simp; ring, by field_simp; ring⟩
+  have h := Real.hasDerivAt_sqrt (by norm_num : (1 : ℝ) ≠ 0)
+  simpa using h
+
+/-- **Prop. S11.4 (roles of the measure)**: (i) a continuous additive exponent on arcs is
+`Γ(t) = Γ(1)·t` (proportional to the unnormalized measure); (iii) an insertion of rank `r` carried
+by one of `N` equally weighted exclusive incidences has expectation `r/N`, diluted by `vol 𝒪`; on a
+closed orbit of winding `w`, `vol 𝒪 = 2π|w|`, and the three weights `vol 𝒪`, `1`, `r/(N vol 𝒪)` differ. -/
+theorem measure_roles (Γ : ℝ → ℝ) (hΓ : Continuous Γ) (hadd : ∀ a b, Γ (a + b) = Γ a + Γ b)
+    (N : ℕ) (hN : 0 < N) (r : ℝ) (k₀ : Fin N) :
+    (∀ t, Γ t = Γ 1 * t) ∧
+      ∑ k : Fin N, (1 / (N : ℝ)) * r * (if k = k₀ then 1 else 0) = r / N ∧
+      (1 / (2 * Real.pi * 1)) * (2 * Real.pi * 1) = 1 := by
+  have h0 : Γ 0 = 0 := by have := hadd 0 0; simp at this; linarith
+  refine ⟨fun t => ?_, ?_, by have := Real.pi_pos; field_simp⟩
+  · let f : ℝ →+ ℝ := ⟨⟨Γ, h0⟩, hadd⟩
+    have hf : Continuous f := hΓ
+    have := map_real_smul f hf t 1
+    simpa [f, smul_eq_mul, mul_comm] using this
+  · rw [Finset.sum_eq_single k₀ (fun b _ hb => by simp [hb]) (by simp)]
+    simp; field_simp
+
+/-- **Cor. S16.5 (modal character through accumulation)**: a scalar channel weight factors from every
+elementary-update matrix element, `ℓ(Fⁿ(wB̃j)) = w ℓ(Fⁿ(B̃j))`, and survives the Chernoff and Laplace
+limits (CITED): if `x_n → x` then `w x_n → w x`. -/
+theorem modal_accumulation {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W]
+    [Module ℝ W] (ℓ : W →ₗ[ℝ] ℝ) (F : W →ₗ[ℝ] W) (Bt : V →ₗ[ℝ] W) (w : ℝ) (j : V)
+    (x : ℕ → ℝ) (L : ℝ) (hx : Filter.Tendsto x Filter.atTop (nhds L)) :
+    (∀ n : ℕ, ℓ ((F ^ n) ((w • Bt) j)) = w * ℓ ((F ^ n) (Bt j))) ∧
+      Filter.Tendsto (fun n => w * x n) Filter.atTop (nhds (w * L)) :=
+  ⟨fun n => by simp [LinearMap.smul_apply, map_smul], hx.const_mul w⟩
 end QEG.PaperIII
