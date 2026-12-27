@@ -310,3 +310,26 @@ theorem unit_record_orientation (t : ℝ) (hw : t ^ 2 = 1) (hs : 0 ≤ Real.sqrt
   nlinarith
 
 end QEG.PaperIII
+
+namespace QEG.PaperIII
+
+open Matrix
+
+/-- Thm 9.11, weight of the elementary record: the record weight is the frame comparison of its
+projector, `tr P² = rank P`; for the rank-one trace projector `P_Θ = b bᵀ` it is `1`, and the comparison
+weight of `L = t b_Θ` is `t²`. -/
+theorem record_weight {n : Type*} [Fintype n] (b : n → ℝ) (hb : b ⬝ᵥ b = 1) (t : ℝ) :
+    (vecMulVec b b * vecMulVec b b).trace = 1 ∧ (t • b) ⬝ᵥ (t • b) = t ^ 2 := by
+  constructor
+  · have hP : vecMulVec b b * vecMulVec b b = vecMulVec b b := by
+      ext i j
+      simp only [mul_apply, vecMulVec_apply]
+      calc ∑ k, b i * b k * (b k * b j) = b i * b j * ∑ k, b k * b k := by
+            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+        _ = b i * b j := by rw [show ∑ k, b k * b k = b ⬝ᵥ b from rfl, hb, mul_one]
+    rw [hP, trace]
+    simp only [diag_apply, vecMulVec_apply]
+    exact hb
+  · rw [smul_dotProduct, dotProduct_smul, hb, smul_eq_mul, smul_eq_mul]; ring
+
+end QEG.PaperIII

@@ -1,5 +1,6 @@
 module
 
+public import QEG.Principle.AlphaChains
 public import QEG.Unification.Chain.PhaseFast
 public import QEG.Unification.Chain.StaticField
 public import QEG.Unification.StaticClosure

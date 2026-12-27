@@ -2,7 +2,6 @@ module
 
 public import QEG.PaperIII.StoragePort
 public import QEG.PaperIII.NeutralMath
-public import QEG.Gravity.SchurSandwich
 
 /-!
 # Paper III, §8, §10 and §11: assembly of the closure
@@ -96,13 +95,10 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 theorem symm_quad (L : Matrix n n ℝ) (hL : Lᵀ = L) (v w : n → ℝ) :
     v ⬝ᵥ L *ᵥ w = w ⬝ᵥ L *ᵥ v := by
-  first
-  | exact QEG.Gravity.Sandwich.pair_symm
-  | apply QEG.Gravity.Sandwich.pair_symm <;> assumption
+  rw [dotProduct_mulVec, ← mulVec_transpose, hL, dotProduct_comm]
 theorem posDef_symm {L : Matrix n n ℝ} (hL : L.PosDef) : Lᵀ = L := by
-  first
-  | exact QEG.Gravity.Sandwich.transpose_of_posDef
-  | apply QEG.Gravity.Sandwich.transpose_of_posDef <;> assumption
+  have := hL.isHermitian
+  rwa [IsHermitian, conjTranspose_eq_transpose_of_trivial] at this
 
 /-- Completing the square: `⟨w, Lw⟩ - 2⟨b, w⟩ ≥ -⟨b, L⁻¹b⟩`, with equality at `w = L⁻¹b`. -/
 theorem quad_min (L : Matrix n n ℝ) (hL : L.PosDef) (b : n → ℝ) :

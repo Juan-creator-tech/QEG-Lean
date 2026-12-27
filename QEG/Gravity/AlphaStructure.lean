@@ -34,22 +34,6 @@ namespace QEG.Gravity.Alpha
 
 open Real MeasureTheory Finset
 
-/-- **Homogeneous order-zero profile.** On a finite measure space of total volume `V > 0`, a
-square-integrable profile of total weight `Q` satisfies `∫ρ² = Q²/V + ∫(ρ - Q/V)²`. -/
-theorem uniform_minimizer {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
-    (ρ : X → ℝ) (hρ : Integrable ρ μ) (hρ2 : Integrable (fun x => ρ x ^ 2) μ)
-    (V Q : ℝ) (hV : V = μ.real Set.univ) (hV0 : 0 < V) (hQ : ∫ x, ρ x ∂μ = Q) :
-    ∫ x, ρ x ^ 2 ∂μ = Q ^ 2 / V + ∫ x, (ρ x - Q / V) ^ 2 ∂μ := by
-  have hexp : ∀ x, (ρ x - Q / V) ^ 2 = ρ x ^ 2 - 2 * (Q / V) * ρ x + (Q / V) ^ 2 :=
-    fun x => by ring
-  simp_rw [hexp]
-  have h1 : Integrable (fun x => ρ x ^ 2 - 2 * (Q / V) * ρ x) μ := hρ2.sub (hρ.const_mul _)
-  have h2 : Integrable (fun x => 2 * (Q / V) * ρ x) μ := hρ.const_mul _
-  rw [integral_add h1 (integrable_const _), integral_sub hρ2 h2, integral_const_mul, hQ,
-    integral_const, smul_eq_mul, ← hV]
-  field_simp
-  ring
-
 /-- **The surface shell is outside the storage domain.** A profile of weight `Q` carried by the
 annulus `R - ε < |x| < R` has storage `≥ Q²/vol(A_ε) ≥ Q²/(4π R² ε)` for `0 < ε ≤ R`. -/
 theorem shell_norm_bound (Q R ε S : ℝ) (hε : 0 < ε) (hεR : ε ≤ R)
@@ -70,23 +54,6 @@ theorem shell_norm_bound (Q R ε S : ℝ) (hε : 0 < ε) (hεR : ε ≤ R)
   calc Q ^ 2 / (4 * π * R ^ 2 * ε) ≤ Q ^ 2 / (4 * π / 3 * (R ^ 3 - (R - ε) ^ 3)) :=
         div_le_div_of_nonneg_left (sq_nonneg Q) hvol hle
     _ ≤ S := hS
-
-/-- **Spherical capacitance residue.** The shell-assembly work of the homogeneous ball,
-`∫₀ᴿ Q(r)/(4πκ r) dQ(r)` with `Q(r) = Q (r/R)³`, is `(3/5) Q²/(4πκR)`. -/
-theorem shell_assembly (Q R κ : ℝ) (hR : 0 < R) (hκ : 0 < κ) :
-    ∫ r in (0 : ℝ)..R, Q * (r / R) ^ 3 / (4 * π * κ * r) * (3 * Q * r ^ 2 / R ^ 3)
-      = 3 / 5 * (Q ^ 2 / (4 * π * κ * R)) := by
-  have hπ : 0 < π := pi_pos
-  have hpt : ∀ r : ℝ, Q * (r / R) ^ 3 / (4 * π * κ * r) * (3 * Q * r ^ 2 / R ^ 3)
-      = 3 * Q ^ 2 / (4 * π * κ * R ^ 6) * r ^ 4 := by
-    intro r
-    by_cases h : r = 0
-    · subst h; simp
-    · field_simp; try ring
-  simp_rw [hpt]
-  rw [intervalIntegral.integral_const_mul, integral_pow]
-  field_simp
-  ring
 
 /-- **Seed factorization.** `N_g N_Δ N_C^{-1/2} = (1/16π)√(5/(12π))` with `N_g = 1/4`,
 `N_Δ = 1/4π`, `N_C = σ_C/N_Δ`, `σ_C = 3/5`. -/
@@ -125,44 +92,6 @@ theorem second_depth_moment (u J : ℝ) (hu : u ≠ 0) (hJ : J ≠ 0) :
   refine ⟨?_, by norm_num⟩
   field_simp
   ring
-
-/-- **Bubble over the atlas.** Summing `f(|σ|)` over the seven eliminated characters gives
-`3 f(1) + 3 f(2) + f(3)`. -/
-theorem atlas_sum (f : ℕ → ℝ) :
-    ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0), f (wt σ) = 3 * f 1 + 3 * f 2 + f 3 := by
-  rw [Finset.sum_comp f wt]
-  have himg : (univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0)).image wt = {1, 2, 3} := by
-    decide
-  have c1 : ((univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0)).filter (fun σ => wt σ = 1)).card
-      = 3 := by decide
-  have c2 : ((univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0)).filter (fun σ => wt σ = 2)).card
-      = 3 := by decide
-  have c3 : ((univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0)).filter (fun σ => wt σ = 3)).card
-      = 1 := by decide
-  rw [himg, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
-    c1, c2, c3]
-  simp only [nsmul_eq_mul, Nat.cast_ofNat, Nat.cast_one]
-  ring
-
-/-- **Energy-dependent bubble ratio.** With frequencies `ω_σ = √|σ|`, the bubble
-`Σ_{σ≠0} 1/(ω_σ²(2ω_σ - ε))`, normalized by its zero-energy value, is the ratio `R(ε)` of
-`alpha_window`. -/
-theorem bubble_ratio (ε : ℝ) :
-    (∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0),
-        1 / ((wt σ : ℝ) * (2 * √(wt σ) - ε))) /
-      (∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ ≠ 0),
-        1 / ((wt σ : ℝ) * (2 * √(wt σ) - 0)))
-    = (3 / (2 - ε) + 3 / (2 * (2 * √2 - ε)) + 1 / (3 * (2 * √3 - ε))) /
-      (3 / 2 + 3 / (4 * √2) + 1 / (6 * √3)) := by
-  rw [atlas_sum (fun k => 1 / ((k : ℝ) * (2 * √(k : ℝ) - ε))),
-    atlas_sum (fun k => 1 / ((k : ℝ) * (2 * √(k : ℝ) - 0)))]
-  simp only [Nat.cast_one, Nat.cast_ofNat, Real.sqrt_one, sub_zero, one_mul]
-  congr 1
-  · ring
-  · have h2 : 0 < √2 := by positivity
-    have h3 : 0 < √3 := by positivity
-    field_simp
-    ring
 
 /-- **The fine-structure return from the structural data.** With the seed
 `z = N_g N_Δ N_C^{-1/2}`, the moment `q = 1 + δ₂/2 · R(ε)` with `δ₂ = 18 + (5/2)(2/3)²` and

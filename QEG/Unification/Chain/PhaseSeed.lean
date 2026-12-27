@@ -3,7 +3,7 @@ module
 public import QEG.Unification.Chain.Calibration
 public import QEG.PaperIII.PhaseCell
 public import QEG.PaperIII.ReturnBlock
-public import QEG.Gravity.AlphaStructure
+public import QEG.PaperIII.NeutralMath
 public import QEG.Green4
 
 /-!

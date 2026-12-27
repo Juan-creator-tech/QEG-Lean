@@ -1,10 +1,9 @@
 module
 
 public import QEG.Unification.Chain.PhaseHistory
-public import QEG.Gravity.AtlasDerivation
+public import QEG.PaperIII.CubeWalsh
 public import QEG.PaperIII.TraceShear
 public import QEG.Unification.DirectionalComparison
-public import QEG.Principle.AlphaChains
 
 /-!
 # The fast block and the return of the phase (Paper III, Sections 7 and 8)
@@ -265,7 +264,7 @@ theorem walsh_parseval (f : Fast → ℝ) : ∑ c, (∑ σ : Fast, walsh σ.1 c 
   rw [Finset.sum_comm, Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Finset.sum_comm]
-  simp_rw [← Finset.mul_sum, QEG.Gravity.Atlas.walsh_orthogonal]
+  simp_rw [← Finset.mul_sum, QEG.PaperIII.walsh_orthogonal]
   rw [Finset.sum_eq_single σ (fun τ _ h => by rw [ite_eq_right fun h' => h (Subtype.ext h'.symm), mul_zero]) (fun h => absurd (Finset.mem_univ _) h), ite_eq_left rfl]
   ring
 

@@ -31,51 +31,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "⟪" x ", " y "⟫" => @inner ℝ _ _ x y
 
-/-- **Cayley transfer of a rank-one positive generator.** With `Σ x = ⟨u, x⟩ u` and
-`C x = x - (2z/(1 + z⟨u,u⟩)) ⟨u, x⟩ u`, one has `C (x + z Σ x) = x - z Σ x`; and `x + z Σ x = 0`
-forces `x = 0` for `z ≥ 0`. -/
-theorem cayley_transfer (u x : E) (z : ℝ) (hz : 0 ≤ z) :
-    let s := 2 * z / (1 + z * ⟪u, u⟫)
-    let y := x + (z * ⟪u, x⟫) • u
-    (y - (s * ⟪u, y⟫) • u = x - (z * ⟪u, x⟫) • u) ∧ (y = 0 → x = 0) := by
-  intro s y
-  have huu : 0 ≤ ⟪u, u⟫ := real_inner_self_nonneg
-  have hd : 0 < 1 + z * ⟪u, u⟫ := by positivity
-  have hy : ⟪u, y⟫ = ⟪u, x⟫ * (1 + z * ⟪u, u⟫) := by
-    simp only [y, inner_add_right, inner_smul_right]; ring
-  constructor
-  · have hs : s * ⟪u, y⟫ = 2 * z * ⟪u, x⟫ := by
-      rw [hy]; simp only [s]; field_simp
-    rw [hs]
-    simp only [y]
-    rw [show (2 * z * ⟪u, x⟫) = z * ⟪u, x⟫ + z * ⟪u, x⟫ by ring, add_smul]
-    abel
-  · intro h0
-    have h1 : ⟪u, y⟫ = 0 := by rw [h0, inner_zero_right]
-    rw [hy] at h1
-    have ha : ⟪u, x⟫ = 0 := by
-      rcases mul_eq_zero.1 h1 with h | h
-      · exact h
-      · linarith
-    have : y = x := by simp only [y, ha, mul_zero, zero_smul, add_zero]
-    rw [← this]; exact h0
-
-/-- **Spectral return.** Read on the retained trace `b` (`⟨b,b⟩ = 1`), the Cayley transfer of the
-enlarged generator `u = b + w`, `w ⟂ b`, `q = ⟨u,u⟩`, is `1 - 2z/(1 + qz)`. -/
-theorem cayley_readout (b w : E) (z : ℝ) (hb : ⟪b, b⟫ = 1) (hbw : ⟪b, w⟫ = 0) :
-    let u := b + w
-    let q := ⟪u, u⟫
-    ⟪b, b - (2 * z / (1 + z * q) * ⟪u, b⟫) • u⟫ = 1 - 2 * z / (1 + q * z) ∧
-      q = 1 + ⟪w, w⟫ := by
-  intro u q
-  have hwb : ⟪w, b⟫ = 0 := by rw [real_inner_comm]; exact hbw
-  have hub : ⟪u, b⟫ = 1 := by simp only [u, inner_add_left, hb, hwb, add_zero]
-  have hbu : ⟪b, u⟫ = 1 := by simp only [u, inner_add_right, hb, hbw, add_zero]
-  have hq : q = 1 + ⟪w, w⟫ := by
-    simp only [q, u, inner_add_left, inner_add_right, hb, hbw, hwb]; ring
-  refine ⟨?_, hq⟩
-  rw [inner_sub_right, inner_smul_right, hb, hub, hbu, mul_one, mul_one, mul_comm z q]
-
 /-- **Primitive value.** With no fast image the readout is `(1 - z)/(1 + z)`. -/
 theorem cayley_primitive (z : ℝ) (hz : 0 ≤ z) : 1 - 2 * z / (1 + 1 * z) = (1 - z) / (1 + z) := by
   have : 0 < 1 + z := by linarith
