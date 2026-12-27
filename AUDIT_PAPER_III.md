@@ -345,7 +345,7 @@ Total: F 188, S 0, P 2, H 0, N 32, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: 10.42 (10553), 11.1 (10613), 11.2 (10639) and S11.8 (S 4901) to F (`o3_mul`, CITED analytic inversion); confirmed by the reviewer.
 * 27/12/2026: 11.3 (10719), 11.5 (10858), 11.6 (10905), 11.7 (10970) to F (`unmarked_projector_term`, `ten_incidence_value`); confirmed by the reviewer.
 * 27/12/2026: 11.8 (10991), 11.9 (11066), 11.11 (11123) to F; confirmed by the reviewer (seed nit applied with `determinant_energy_seed`).
-* 27/12/2026: S16.1 (S 5308) N→F (`probe_dark`) and 11.4 (10768) to F; pending review.
+* 27/12/2026: S16.1 (S 5308) N→F (`probe_dark`) and 11.4 (10768) to F; confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
