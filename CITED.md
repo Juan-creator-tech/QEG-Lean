@@ -279,3 +279,4 @@ Integration by parts on a bounded Lipschitz region (strong form of a weak Poisso
 If `0 < m ≤ g/h ≤ M` eventually, `∫^∞ g` and `∫^∞ h` converge together (standard). Used in Paper IV Prop 4.16 with `comparable_tail`.
 
 - **Intermediate value theorem** on a connected space (Paper IV Thm 4.24(iii), `takes_values`): Mathlib `IsPreconnected.intermediate_value`.
+| Utiyama: gauge-invariant local densities | A local density invariant under a gauge group depends on the gauge potential only through covariant derivatives of the matter fields and the curvature | Utiyama, Phys. Rev. 101 (1956) 1597 | Paper IV MAIN row 3955 |

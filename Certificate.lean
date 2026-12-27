@@ -5016,3 +5016,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.RecoveryBridge.tr_integrable
 #print axioms QEG.PaperIV.RecoveryBridge.vortex_compensator
 #print axioms QEG.PaperIV.RecoveryBridge.vortex_recovery_cost
+#print axioms QEG.PaperIV.CriticalBarePort.critical_from_bare_port
