@@ -308,4 +308,23 @@ theorem bform_phase (am ap : ℝ) (c w : ℂ) (hw : Complex.normSq w = 1) (hw1 :
     · exact absurd (sub_eq_zero.1 h0) hw1
   · rintro rfl um up
     simp [bform, Complex.normSq_mul, hw]
+
+/-- **Lemma S3.4 (hyperbolic orbit, derived)**: along `ct(η) = ρ sinh η`, `x¹(η) = ρ cosh η` the tangent
+has Minkowski square `(d ct/dη)² − (dx¹/dη)² = ρ²`, so `dτ/dη = ρ/c`; the four-velocity in proper time
+is `u = c(cosh η, sinh η)` (`(u⁰)² − (u¹)² = c²`), and its proper-time derivative
+`du/dτ = (dη/dτ)·c(sinh η, cosh η)` has Minkowski square `−(c²/ρ)²`, i.e. proper acceleration `c²/ρ`. -/
+theorem hyperbolic_orbit (c ρ η : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
+    HasDerivAt (fun e => ρ * Real.sinh e) (ρ * Real.cosh η) η ∧
+      HasDerivAt (fun e => ρ * Real.cosh e) (ρ * Real.sinh η) η ∧
+      (ρ * Real.cosh η) ^ 2 - (ρ * Real.sinh η) ^ 2 = (c * (ρ / c)) ^ 2 ∧
+      (ρ * Real.cosh η / (ρ / c)) ^ 2 - (ρ * Real.sinh η / (ρ / c)) ^ 2 = c ^ 2 ∧
+      HasDerivAt (fun e => c * Real.cosh e) (c * Real.sinh η) η ∧
+      HasDerivAt (fun e => c * Real.sinh e) (c * Real.cosh η) η ∧
+      (c * Real.sinh η * (c / ρ)) ^ 2 - (c * Real.cosh η * (c / ρ)) ^ 2 = -(c ^ 2 / ρ) ^ 2 := by
+  have h := Real.cosh_sq_sub_sinh_sq η
+  refine ⟨(Real.hasDerivAt_sinh η).const_mul ρ, (Real.hasDerivAt_cosh η).const_mul ρ, ?_, ?_,
+    (Real.hasDerivAt_cosh η).const_mul c, (Real.hasDerivAt_sinh η).const_mul c, ?_⟩
+  · field_simp; linear_combination h
+  · field_simp; linear_combination h
+  · field_simp; linear_combination (-1 : ℝ) * h
 end QEG.PaperIII
