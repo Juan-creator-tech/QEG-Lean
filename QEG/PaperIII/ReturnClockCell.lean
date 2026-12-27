@@ -370,4 +370,55 @@ theorem three_fifths_dimension (d R : ℝ) (hd : 2 < d) (hR : 0 < R) :
     rw [this]; field_simp; ring
   · field_simp; ring
   · field_simp
+
+open Matrix in
+/-- **Prop. S17.1 (exchange side, derived)**: for `𝒜S = c(tr S·I + 2S)` on `ℝ^{d×d}`, the trace line has
+eigenvalue `c(d+2)` and the traceless block `2c`; the contraction of the isotropic moment tensor
+`Σ_{ik}(δ_iiδ_kk + δ_ikδ_ik + δ_ikδ_ki) = d² + 2d` with normalization one gives `c = 1/(d(d+2))`; then
+`μ_𝒜 = λ_TF/2 = 1/(d(d+2))`, `K_𝒜 = λ_tr/d = 1/d²` and `μ_𝒜/K_𝒜 = d/(d+2)`. -/
+theorem exchange_dimension (d : ℕ) (hd : 0 < d) (c : ℝ) (S₀ : Matrix (Fin d) (Fin d) ℝ)
+    (h0 : S₀.trace = 0) :
+    let A : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ := fun S => c • (S.trace • 1 + (2 : ℝ) • S)
+    A 1 = (c * ((d : ℝ) + 2)) • 1 ∧ A S₀ = (2 * c) • S₀ ∧
+      (∑ i : Fin d, ∑ k : Fin d, ((if i = i then (1 : ℝ) else 0) * (if k = k then 1 else 0) +
+        (if i = k then 1 else 0) * (if i = k then 1 else 0) +
+        (if i = k then 1 else 0) * (if k = i then 1 else 0))) = (d : ℝ) ^ 2 + 2 * d ∧
+      (c * ((d : ℝ) ^ 2 + 2 * d) = 1 →
+        (2 * c) / 2 = 1 / (d * (d + 2)) ∧ (c * ((d : ℝ) + 2)) / d = 1 / d ^ 2 ∧
+          ((2 * c) / 2) / ((c * ((d : ℝ) + 2)) / d) = d / (d + 2)) := by
+  intro A
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [A, trace_one, Fintype.card_fin]
+    rw [← add_smul, smul_smul]
+  · simp only [A, h0, zero_smul, zero_add, smul_smul, mul_comm]
+  · simp only [ite_true]
+    have e : ∀ i k : Fin d, ((if i = k then (1 : ℝ) else 0) * (if i = k then 1 else 0) +
+        (if i = k then 1 else 0) * (if k = i then 1 else 0)) = 2 * (if i = k then 1 else 0) := by
+      intro i k; by_cases h : i = k <;> simp [h, eq_comm]; norm_num
+    simp only [mul_one, add_assoc, e]
+    rw [Finset.sum_comm]
+    simp [Finset.sum_add_distrib, Finset.mul_sum]
+    ring
+  · intro hc
+    have hc' : c = 1 / (d * (d + 2)) := by field_simp; linarith
+    refine ⟨?_, ?_, ?_⟩ <;> rw [hc'] <;> field_simp <;> ring
+
+/-- **Prop. S17.1 (storage side, link)**: the interior-to-exterior ratio of the Dirichlet integrals is
+`(R^{2−d}/(d+2))/(R^{2−d}/(d−2)) = (d−2)/(d+2)`. -/
+theorem dirichlet_ratio (d R : ℝ) (hd : 2 < d) (hR : 0 < R) :
+    (R ^ (2 - d) / (d + 2)) / (R ^ (2 - d) / (d - 2)) = (d - 2) / (d + 2) := by
+  have : 0 < R ^ (2 - d) := Real.rpow_pos_of_pos hR _
+  have h2 : d - 2 ≠ 0 := by linarith
+  field_simp
+
+open Matrix in
+/-- **Lemma S13.1 (existence)**: `det` is invariant under orthogonal conjugation and equals `∏ λ_a` on
+`diag(λ)`. -/
+theorem det_character_exists {n : Type*} [Fintype n] [DecidableEq n] :
+    (∀ U ∈ Matrix.unitaryGroup n ℝ, ∀ M : Matrix n n ℝ, (U * M * star U).det = M.det) ∧
+      ∀ l : n → ℝ, (diagonal l).det = ∏ a, l a := by
+  refine ⟨fun U hU M => ?_, fun l => det_diagonal⟩
+  rw [det_mul, det_mul, mul_comm, ← mul_assoc, ← det_mul, (mem_unitaryGroup_iff'.1 hU), det_one,
+    one_mul]
 end QEG.PaperIII
