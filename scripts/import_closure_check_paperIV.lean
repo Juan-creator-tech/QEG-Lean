@@ -8,6 +8,9 @@ import QEG.PaperIV.LiteralPotential
 import QEG.PaperIV.LineIdentification
 import QEG.PaperIV.ChargePhase
 import QEG.PaperIV.Shell
+import QEG.PaperIV.AHMasses
+import QEG.PaperIV.ChargedJetChain
+import QEG.PaperIV.ChargedJet
 import QEG.PaperIV.MixedMetric
 import QEG.PaperIV.ChargedVacuum
 import QEG.PaperIV.RotorUniqueness

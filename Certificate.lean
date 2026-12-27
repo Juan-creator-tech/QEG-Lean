@@ -4983,3 +4983,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Shell.unscreened_liminf
 #print axioms QEG.PaperIV.Shell.angular_covariant
 #print axioms QEG.PaperIV.Shell.comparable_tail
+#print axioms QEG.PaperIV.AHMasses.potential_quadratic
+#print axioms QEG.PaperIV.AHMasses.covariant_split
+#print axioms QEG.PaperIV.AHMasses.mass_charts
+#print axioms QEG.PaperIV.ChargedJetChain.invariant_form_plane
+#print axioms QEG.PaperIV.ChargedJetChain.storage_coefficient
