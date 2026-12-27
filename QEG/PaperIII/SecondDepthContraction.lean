@@ -296,6 +296,96 @@ theorem second_determination {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : 
   rw [cayley_deformation P, hg, trace_traceB]
   exact (hgen 3 (by norm_num)).2 rfl
 
+/-- The energy bubble of Eq. (S5.x) at the relational value `ν = 0` (`μ_τ = μ_S = 0`):
+`𝒥(ε) = (1/256) Σ_{k=1}^3 m_k/(k(2√k − ε))` with multiplicities `(3, 3, 1)`. -/
+noncomputable def bubbleJ0 (ε : ℝ) : ℝ :=
+  1 / 256 * (3 / (1 * (2 * √1 - ε)) + 3 / (2 * (2 * √2 - ε)) + 1 / (3 * (2 * √3 - ε)))
+
+/-- **Corollary S5.11 (second-depth–Cayley moment correspondence)**: below the pair threshold the
+normalized second-depth coefficient and the Gram of the fast image satisfy `δ₂(ε) = 2‖w_ε‖²`, so
+the Cayley generator moment is `q(ε) = 1 + ‖w_ε‖² = 1 + ½δ₂(ε)`; with the ray `u_{τS}/u_{ττ} = 2/3`
+the general-ratio coefficients are `18` and `(5/2)(4/9) = 10/9`; at `ν = 0` both bubbles are `𝒥`,
+`‖w_ε‖² = (86/9)𝒥(ε)/𝒥(0)`, `½(18 + 10/9) = 86/9`, and `q(0) = 95/9`. -/
+theorem moment_dictionary {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (I : Incidence 𝒲) (S : CellStorage 𝒲)
+    {ε : ℝ} (hε : ε < 2) :
+    delta2At I S ε = 2 * inner ℝ (fastImage I S ε) (fastImage I S ε) ∧
+      1 + inner ℝ (fastImage I S ε) (fastImage I S ε) = 1 + 1 / 2 * delta2At I S ε ∧
+      (5 / 2 : ℝ) * (2 / 3) ^ 2 = 10 / 9 ∧ (1 / 2 : ℝ) * (18 + 10 / 9) = 86 / 9 ∧
+      inner ℝ (fastImage I S ε) (fastImage I S ε) = 86 / 9 * (bubbleJ0 ε / bubbleJ0 0) ∧
+      1 + 86 / 9 * (bubbleJ0 0 / bubbleJ0 0) = (95 / 9 : ℝ) := by
+  obtain ⟨hg, hX⟩ := gram_at h𝒲 I S hε
+  have hT := (chainT_pos h𝒲 I S).1
+  have hd : delta2At I S ε = 2 * inner ℝ (fastImage I S ε) (fastImage I S ε) := by
+    rw [hg, trace_traceB]
+    unfold delta2At gramAt
+    rw [show (Nat.choose 4 2 : ℝ) / 2 = 3 by norm_num [Nat.choose]]
+    field_simp
+  have h2 : (2 : ℝ) < 2 * √2 := by
+    have : (1 : ℝ) < √2 := by rw [show (1 : ℝ) = √1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    linarith
+  have h3 : (2 : ℝ) < 2 * √3 := by
+    have : (1 : ℝ) < √3 := by rw [show (1 : ℝ) = √1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    linarith
+  have hJ0 : 0 < bubbleJ0 0 := by
+    unfold bubbleJ0; simp only [Real.sqrt_one, sub_zero]; positivity
+  have hR : bubbleR ε = bubbleJ0 ε / bubbleJ0 0 := by
+    unfold bubbleR bubbleJ0
+    simp only [Real.sqrt_one, mul_one, one_mul, sub_zero]
+    have a1 : (0 : ℝ) < 2 - ε := by linarith
+    have a2 : (0 : ℝ) < 2 * √2 - ε := by linarith
+    have a3 : (0 : ℝ) < 2 * √3 - ε := by linarith
+    have s2 : (0 : ℝ) < √2 := by positivity
+    have s3 : (0 : ℝ) < √3 := by positivity
+    field_simp
+    ring
+  refine ⟨hd, by rw [hd]; ring, by norm_num, by norm_num, ?_, by rw [div_self hJ0.ne']; norm_num⟩
+  rw [fast_gram h𝒲 I S hε, hR]
+
 end Chain
+
+section ThirdMoment
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- **Theorem S5.12 (positive third-moment bound)**: for a positive symmetric generator with
+`μ₁ = ⟨b, Σb⟩ = 1` and `μ₂ = q`, Cauchy–Schwarz for the positive form `⟨x, Σy⟩` at `x = b`,
+`y = Σb` gives `μ₃ ≥ q²`, hence `δ₃ = −2(μ₃ − 1) ≤ −2(q² − 1)`. -/
+theorem third_moment (S : E →ₗ[ℝ] E) (hsym : ∀ x y, inner ℝ (S x) y = inner ℝ x (S y))
+    (hpos : ∀ x, 0 ≤ inner ℝ x (S x)) (b : E) (h1 : inner ℝ b (S b) = 1) (q : ℝ)
+    (h2 : inner ℝ b (S (S b)) = q) :
+    q ^ 2 ≤ inner ℝ b (S (S (S b))) ∧ -2 * (inner ℝ b (S (S (S b))) - 1) ≤ -2 * (q ^ 2 - 1) := by
+  set m3 := inner ℝ b (S (S (S b)))
+  have key : ∀ t : ℝ, 0 ≤ m3 * (t * t) + 2 * q * t + 1 := by
+    intro t
+    have h := hpos (b + t • S b)
+    simp only [map_add, map_smul, inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
+      RCLike.conj_to_real] at h
+    have e1 : inner ℝ (S b) (S b) = q := by rw [hsym]; exact h2
+    have e2 : inner ℝ (S b) (S (S b)) = m3 := by rw [hsym]
+    rw [h1, h2, e1, e2] at h; nlinarith [h]
+  have hd := discrim_le_zero key
+  unfold discrim at hd
+  have : q ^ 2 ≤ m3 := by nlinarith [hd]
+  exact ⟨this, by linarith⟩
+
+/-- **Theorem S5.12 (value)**: at `q = q(0) = 95/9` (`moment_dictionary`), `−2(q² − 1) = −17888/81`. -/
+theorem third_moment_value : -2 * ((95 / 9 : ℝ) ^ 2 - 1) = -17888 / 81 := by norm_num
+
+/-- **Theorem S5.12 (equality for rank one)**: for `Σx = ⟨v, x⟩v` with `⟨v, b⟩ = 1`,
+`μ₂ = ‖v‖²` and `μ₃ = ‖v‖⁴ = μ₂²`. -/
+theorem rank_one_moments (v b : E) (hb : inner ℝ v b = 1) :
+    let S : E → E := fun x => inner ℝ v x • v
+    inner ℝ b (S (S b)) = ‖v‖ ^ 2 ∧ inner ℝ b (S (S (S b))) = (‖v‖ ^ 2) ^ 2 := by
+  intro S
+  have hSb : S b = v := by simp [S, hb]
+  have hSv : S v = ‖v‖ ^ 2 • v := by simp [S, real_inner_self_eq_norm_sq]
+  have hbv : inner ℝ b v = 1 := by rw [real_inner_comm]; exact hb
+  refine ⟨?_, ?_⟩
+  · rw [hSb, hSv, inner_smul_right, hbv, mul_one]
+  · rw [hSb, hSv]
+    have : S (‖v‖ ^ 2 • v) = (‖v‖ ^ 2) ^ 2 • v := by
+      simp only [S, inner_smul_right, real_inner_self_eq_norm_sq, smul_smul]; ring_nf
+    rw [this, inner_smul_right, hbv, mul_one]
+
+end ThirdMoment
 
 end QEG.PaperIII

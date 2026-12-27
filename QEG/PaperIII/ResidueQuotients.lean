@@ -19,7 +19,8 @@ public import Mathlib
   invariant elements, is the unique invariant continuous projection onto them, contracts the norm
   for an isometric action and preserves positivity; on the orbit space the average of the
   translates of a density with one-orbit integral `E_*` is the constant `E_*/(2π)`, and the
-  invariant functions are the constants.
+  invariant functions are the constants; `orbit_matrix_element` is the weak matrix element
+  `⟨g, 𝔼₀(H_*)f⟩ = (E_*/2π)⟨g, f⟩` by Fubini.
 -/
 
 @[expose] public section
@@ -171,6 +172,33 @@ theorem orbit_invariants {Y : Type*} (f : AddCircle T → Y) (h : ∀ θ v, f (v
 /-- **Lemma S3.2 (positivity)**: the Haar mean of a nonnegative density is nonnegative. -/
 theorem mean_nonneg (e : AddCircle T → ℝ) (h : ∀ x, 0 ≤ e x) : 0 ≤ T⁻¹ * ∫ θ, e θ :=
   mul_nonneg (inv_nonneg.2 hT.out.le) (integral_nonneg h)
+
+/-- **Lemma S3.2 (weak matrix element)**: for a bounded measurable density `e` with one-orbit
+integral `E_*` and `h = ḡf` integrable (`f, g ∈ L²`), the weak Haar integral of the matrix elements
+of the translated multiplication operators is, by Fubini, `T⁻¹∫_θ∫_ϑ h(ϑ)e(ϑ − θ) = (E_*/T)∫h`,
+i.e. `⟨g, 𝔼₀(H_*)f⟩ = (E_*/T)⟨g, f⟩`. -/
+theorem orbit_matrix_element (e : AddCircle T → ℝ) (he : Measurable e) (C : ℝ) (hC : ∀ x, |e x| ≤ C)
+    (Es : ℝ) (hE : ∫ x, e x = Es) (h : AddCircle T → ℂ) (hh : Integrable h) :
+    T⁻¹ * ∫ θ, ∫ v, h v * (e (v - θ) : ℂ) = (Es / T : ℂ) * ∫ v, h v := by
+  have hm : AEStronglyMeasurable (fun p : AddCircle T × AddCircle T => h p.2 * (e (p.2 - p.1) : ℂ))
+      (volume.prod volume) := by
+    refine (hh.aestronglyMeasurable.comp_snd).mul ?_
+    exact (Complex.measurable_ofReal.comp (he.comp (measurable_snd.sub measurable_fst))).aestronglyMeasurable
+  have hint : Integrable (fun p : AddCircle T × AddCircle T => h p.2 * (e (p.2 - p.1) : ℂ))
+      (volume.prod volume) := by
+    have hb : Integrable (fun p : AddCircle T × AddCircle T => C * ‖h p.2‖) (volume.prod volume) :=
+      (integrable_const C).mul_prod hh.norm
+    refine hb.mono' hm (Filter.Eventually.of_forall fun p => ?_)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)
+  rw [integral_integral_swap hint]
+  have hin : ∀ v, ∫ θ, h v * (e (v - θ) : ℂ) = h v * (Es : ℂ) := by
+    intro v
+    rw [integral_const_mul, integral_complex_ofReal,
+      integral_sub_left_eq_self (fun x => e x) (μ := volume) v, hE]
+  simp_rw [hin]
+  rw [integral_mul_const]
+  push_cast; field_simp
 
 end Haar
 

@@ -4866,3 +4866,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.orbit_mean
 #print axioms QEG.PaperIII.orbit_invariants
 #print axioms QEG.PaperIII.mean_nonneg
+#print axioms QEG.PaperIII.orbit_matrix_element
+#print axioms QEG.PaperIII.moment_dictionary
+#print axioms QEG.PaperIII.third_moment
+#print axioms QEG.PaperIII.third_moment_value
+#print axioms QEG.PaperIII.rank_one_moments
