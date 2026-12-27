@@ -252,7 +252,7 @@ Total: F 204, S 0, P 2, H 0, N 16, T 0 (222 statements). Main paper: F 148, S 0,
 | S 3297 | Theorem S8.2: Exact formation--exterior phase-seed endpoint | — | N |  |  |
 | S 3360 | Corollary S8.3: Dressed exterior phase endpoint | — | N |  |  |
 | S 3415 | Proposition S8.4: Monotonicity and absence of endpoint overshoot | — | N |  |  |
-| S 3485 | Lemma S9.1: Orientation-character sector-to-cell reconstruction | `cell_reconstruction`, `character_sums` (`PaperIII/ReturnClockCell`); Paper I rows 708, 729 (F); row 4618 | F | On the endpoint-orientation group `ℤ₂³` (row 4531), covariance `X(τ_g x) = χ(g)X(x)` gives `X(δ_b) = χ(b)X(δ₀)`, and linearity `X(x) = Σχ(b)x_b X(δ₀)`; the value `X(δ₀) = 1` is forced by primitive congruence (Paper I rows 708, 729) (`cell_reconstruction`); for a pure sector `Σχ(b)χ(b)x⁽¹⁾ = |ℤ₂³|x⁽¹⁾ = 8x⁽¹⁾` (`character_sums`) |  |
+| S 3485 | Lemma S9.1: Orientation-character sector-to-cell reconstruction | `cell_reconstruction`, `character_sums` (`PaperIII/ReturnClockCell`); Paper I rows 708, 729 (F); row 4531 | F | On the endpoint-orientation group `ℤ₂³` (row 4531), covariance `X(τ_g x) = χ(g)X(x)` gives `X(δ_b) = χ(b)X(δ₀)`, and linearity `X(x) = Σχ(b)x_b X(δ₀)`; the value `X(δ₀) = 1` is forced by primitive congruence (Paper I rows 708, 729) (`cell_reconstruction`); for a pure sector `Σχ(b)χ(b)x⁽¹⁾ = |ℤ₂³|x⁽¹⁾ = 8x⁽¹⁾` (`character_sums`) |  |
 | S 3540 | Lemma S9.2: Physical states carry an oriented readout | — | N |  |  |
 | S 3680 | Lemma S9.3: Line-of-sight readout of an oriented record | — | N |  |  |
 | S 3718 | Corollary S9.4: Forced octant coefficient of the oriented fine-structure readout | — | N |  |  |
