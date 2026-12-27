@@ -9,6 +9,7 @@ import QEG.PaperIV.EnergyReduction
 import QEG.PaperIV.Partials1
 import QEG.PaperIV.LiteralPotential
 import QEG.PaperIV.LiteralChain
+import QEG.PaperIV.LiteralVacuum
 open Lean Meta
 
 def usedOf (ci : ConstantInfo) : Array Name :=

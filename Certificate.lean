@@ -4934,3 +4934,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.LiteralChain.onsite_trace_weight
 #print axioms QEG.PaperIV.EnergyReduction.slaved_tangent
 #print axioms QEG.PaperIV.EnergyReduction.kinetic_pullback_pos
+#print axioms QEG.PaperIV.LiteralVacuum.vacuum_volume_factor
+#print axioms QEG.PaperIV.LiteralVacuum.vacuum_trace_derivatives
+#print axioms QEG.PaperIV.LiteralVacuum.vacuum_no_shear
+#print axioms QEG.PaperIV.LiteralVacuum.trace_weight_newton

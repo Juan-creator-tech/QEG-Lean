@@ -337,6 +337,7 @@ public import QEG.PaperIV.NucleonCavity
 public import QEG.PaperIV.RotationScalar
 public import QEG.PaperIV.LiteralPotential
 public import QEG.PaperIV.LiteralChain
+public import QEG.PaperIV.LiteralVacuum
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance

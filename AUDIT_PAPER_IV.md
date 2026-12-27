@@ -315,6 +315,8 @@ Total: F 13, S 186, P 2, H 1, N 81, T 0 (283 statements). Main paper: F 13, S 11
 
 - **27/12/2026 (review of batch 2, 6b58b7e)**: 2142, 2197, 2310 F; 2037 H (`hcell`, from Paper III Remark S5.6, not derived); 2120, 2245 P only by dependence on 2037. `LiteralChain` is not in the import-closure list (it imports `ReturnClockCell`); its constants are clean.
 
+- **27/12/2026 (row 2037, proposed revision)**: the vacuum enters through the natural volume, `ρ_vac√det e^E = ρ_vac e^{I₁/2}` (no shear term), on-site trace weight `c₂ = ρ_vac/8 = 𝒢⁽⁰⁾/L_cell²` (`LiteralVacuum`: `vacuum_volume_factor`, `vacuum_trace_derivatives`, `vacuum_no_shear`, `trace_weight_newton`, composing Paper III rows S 784 and 9860 with `vacuum_channel`). Text proposal `IV_v20261218_redondeo/PROPUESTA_c2_vacio_volumen_27dic.md` awaits the author; the row stays H against v85 until the text changes.
+
 ## Declared exclusions used by the F rows
 
 * `unproduced` (inherited from the Paper II audit, row 2588 of the AFLB text): used by row 1814.
