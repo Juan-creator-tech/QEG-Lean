@@ -347,7 +347,7 @@ Total: F 192, S 0, P 2, H 0, N 28, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: 11.8 (10991), 11.9 (11066), 11.11 (11123) to F; confirmed by the reviewer (seed nit applied with `determinant_energy_seed`).
 * 27/12/2026: S16.1 (S 5308) N→F (`probe_dark`) and 11.4 (10768) to F; confirmed by the reviewer.
 * 27/12/2026: S3.4 (S 867) and S4.1 (S 913) N→F (`wedge_temperature`, boundary forms `bform_*`); S 913 confirmed by the reviewer; S 867 completed with `hyperbolic_orbit` (proper time and acceleration derived) as the reviewer asked, Brunetti–Guido–Longo added to CITED; both confirmed by the reviewer.
-* 27/12/2026: S13.1 (S 5132) and S17.1 (S 5532) N→F (`det_character`, `three_fifths_dimension`; CITED `O(d)`-invariant tensors); S 5132 confirmed by the reviewer (existence added, `det_character_exists`); S 5532 completed as asked (`exchange_dimension`, `dirichlet_ratio`, Gauss-law profiles in CITED); pending review.
+* 27/12/2026: S13.1 (S 5132) and S17.1 (S 5532) N→F (`det_character`, `three_fifths_dimension`; CITED `O(d)`-invariant tensors); S 5132 confirmed by the reviewer (existence added, `det_character_exists`); S 5532 completed as asked (`exchange_dimension`, `dirichlet_ratio`, Gauss-law profiles in CITED); confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
