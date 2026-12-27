@@ -142,4 +142,22 @@ theorem density_contracts_vac (V₀ ρ c₄ t : ℝ) (hρ : 0 ≤ ρ) (hc : 0 �
     mul_le_of_le_one_right (by positivity) h4
   simp only [VlitVac]; linarith
 
+/-- **Star-shaped class for the scalar-port density** (part (iii)): along `E ↦ tE`,
+`U_vac(tI₁) + c₄(tI₁)⁴ ≤ U_vac(I₁) + c₄I₁⁴`. -/
+theorem port_density_contracts (ρ c₄ t I : ℝ) (hρ : 0 ≤ ρ) (hc : 0 ≤ c₄) (ht0 : 0 ≤ t)
+    (ht1 : t ≤ 1) : Uvac ρ (t * I) + c₄ * (t * I) ^ 4 ≤ Uvac ρ I + c₄ * I ^ 4 := by
+  have h1 := uvac_contract ρ I t hρ ht0 ht1
+  have h4 : t ^ 4 ≤ 1 := by
+    have : t ^ 2 ≤ 1 := by nlinarith
+    nlinarith
+  have : c₄ * (t * I) ^ 4 ≤ c₄ * I ^ 4 := by
+    rw [mul_pow]; exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (by positivity) h4) hc
+  linarith
+
+/-- The pointwise bound integrates: if the density does not increase pointwise, neither does the
+energy `∫⁻`. -/
+theorem energy_contracts (u v : E3 → ℝ) (h : ∀ x, u x ≤ v x) :
+    ∫⁻ x, ENNReal.ofReal (u x) ≤ ∫⁻ x, ENNReal.ofReal (v x) :=
+  lintegral_mono fun x => ENNReal.ofReal_le_ofReal (h x)
+
 end QEG.PaperIV.FiniteEnergy

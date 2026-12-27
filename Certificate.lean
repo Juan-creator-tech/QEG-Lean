@@ -4958,3 +4958,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.FiniteEnergy.asymptotic_vacuum
 #print axioms QEG.PaperIV.FiniteEnergy.uvac_contract
 #print axioms QEG.PaperIV.FiniteEnergy.density_contracts_vac
+#print axioms QEG.PaperIV.FiniteEnergy.port_density_contracts
+#print axioms QEG.PaperIV.FiniteEnergy.energy_contracts
