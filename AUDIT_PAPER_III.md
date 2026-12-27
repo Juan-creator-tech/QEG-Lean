@@ -252,7 +252,7 @@ Total: F 204, S 0, P 2, H 0, N 16, T 0 (222 statements). Main paper: F 148, S 0,
 | S 3297 | Theorem S8.2: Exact formation--exterior phase-seed endpoint | — | N |  |  |
 | S 3360 | Corollary S8.3: Dressed exterior phase endpoint | — | N |  |  |
 | S 3415 | Proposition S8.4: Monotonicity and absence of endpoint overshoot | — | N |  |  |
-| S 3485 | Lemma S9.1: Orientation-character sector-to-cell reconstruction | `cell_reconstruction`, `character_sums` (`PaperIII/ReturnClockCell`); Paper I rows 708, 729 (F); row 4531 | F | On the endpoint-orientation group `ℤ₂³` (row 4531), covariance `X(τ_g x) = χ(g)X(x)` gives `X(δ_b) = χ(b)X(δ₀)`, and linearity `X(x) = Σχ(b)x_b X(δ₀)`; the value `X(δ₀) = 1` is forced by primitive congruence (Paper I rows 708, 729) (`cell_reconstruction`); for a pure sector `Σχ(b)χ(b)x⁽¹⁾ = |ℤ₂³|x⁽¹⁾ = 8x⁽¹⁾` (`character_sums`) |  |
+| S 3485 | Lemma S9.1: Orientation-character sector-to-cell reconstruction | `cell_reconstruction`, `cell_reconstruction_exists`, `octant_factor` (`PaperIII/ReturnClockCell`); Paper I rows 708, 729 (F); row 4531 | F | On the endpoint-orientation group `ℤ₂³` (row 4531), covariance `X(τ_g x) = χ(g)X(x)` gives `X(δ_b) = χ(b)X(δ₀)`, and linearity `X(x) = Σχ(b)x_b X(δ₀)`; the value `X(δ₀) = 1` is forced by primitive congruence (Paper I rows 708, 729) (`cell_reconstruction`); the functional `Σχ(b)x_b` satisfies both conditions (`cell_reconstruction_exists`); for a pure sector `Σχ(b)χ(b)x⁽¹⁾ = |ℤ₂³|x⁽¹⁾ = 8x⁽¹⁾` (`octant_factor`) |  |
 | S 3540 | Lemma S9.2: Physical states carry an oriented readout | — | N |  |  |
 | S 3680 | Lemma S9.3: Line-of-sight readout of an oriented record | — | N |  |  |
 | S 3718 | Corollary S9.4: Forced octant coefficient of the oriented fine-structure readout | — | N |  |  |
@@ -352,7 +352,7 @@ Total: F 204, S 0, P 2, H 0, N 16, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: S10.5 (S 4367), S11.7 (S 4866), S16.2 (S 5325), S16.4 (S 5454) N→F (`cross_isotypic_zero`, `depth_characters`, `modal_weight_factor`; CITED continuous characters); S 4367, S 4866, S 5454 confirmed by the reviewer; S 5325 completed (CITED Schur test, `dissipative_character`); confirmed by the reviewer.
 * 27/12/2026: S18.1 (S 5650) N→F (`lapse_exchange`, `ball_potential_mean`; CITED weak-field constraints and mean-value property); confirmed by the reviewer; nits applied (`ball_profile`, ADM remark cited).
 * 27/12/2026: S11.4 (S 4743), S16.5 (S 5469), S18.2 (S 5742) N→F (`measure_roles`, `modal_accumulation`, `clock_pole`; CITED Remizov); confirmed by the reviewer; nits applied (ADM remark cited, Remizov bibliography).
-* 27/12/2026: S9.1 (S 3485) N→F (`cell_reconstruction`, `character_sums`); S9.3 waits on S9.2 (N), whose weight-one decomposition it uses; pending review.
+* 27/12/2026: S9.1 (S 3485) N→F (`cell_reconstruction`, `character_sums`); S9.3 waits on S9.2 (N), whose weight-one decomposition it uses; S 3485 completed as asked (`octant_factor` on `ℤ₂³`, existence `cell_reconstruction_exists`); pending review.
 
 ## Declared exclusions used by the F rows
 

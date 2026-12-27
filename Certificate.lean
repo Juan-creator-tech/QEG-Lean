@@ -4849,3 +4849,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.cell_reconstruction
 #print axioms QEG.PaperIII.character_sums
 #print axioms QEG.PaperIII.line_of_sight
+#print axioms QEG.PaperIII.octant_factor
+#print axioms QEG.PaperIII.cell_reconstruction_exists

@@ -743,4 +743,23 @@ oriented-cell amplitude is `8πα³` (Cor. S9.4). -/
 theorem line_of_sight (x1 k1 k2 k3 α : ℝ) :
     x1 * (k1 * 8 + k2 * 0 + k3 * 0) = 8 * x1 * k1 ∧ (8 : ℝ) * (Real.pi * α ^ 3) = 8 * Real.pi * α ^ 3 := by
   constructor <;> ring
+
+/-- **Lemma S9.1 (octant factor)**: on the endpoint group `ℤ₂³` (`|ℤ₂³| = 8`), a pure sector reads
+`Σχ(b)χ(b)x⁽¹⁾ = 8x⁽¹⁾`. -/
+theorem octant_factor (χ : (Fin 3 → ZMod 2) → ℝ) (hχ : ∀ b, χ b * χ b = 1) (x1 : ℝ) :
+    ∑ b, χ b * (χ b * x1) = 8 * x1 := by
+  have h : (Fintype.card (Fin 3 → ZMod 2) : ℝ) = 8 := by simp
+  simp only [← mul_assoc, hχ, one_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, h]
+
+/-- **Lemma S9.1 (existence)**: for a real character `χ` (`χ(b + g) = χ(b)χ(g)`, `χ(0) = 1`), the
+functional `x ↦ Σχ(b)x_b` is covariant, `X(τ_g x) = χ(g)X(x)`, and `X(δ₀) = 1`. -/
+theorem cell_reconstruction_exists {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    (χ : G → ℝ) (hmul : ∀ b g, χ (b + g) = χ b * χ g) (h0 : χ 0 = 1) :
+    (∀ g (x : G → ℝ), ∑ b, χ b * x (b - g) = χ g * ∑ b, χ b * x b) ∧
+      ∑ b, χ b * (Pi.single (0 : G) (1 : ℝ) : G → ℝ) b = 1 := by
+  refine ⟨fun g x => ?_, by simp [Pi.single_apply, h0]⟩
+  rw [Finset.mul_sum]
+  refine Fintype.sum_equiv (Equiv.subRight g) _ _ (fun b => ?_)
+  have : χ b = χ (b - g) * χ g := by rw [← hmul, sub_add_cancel]
+  simp only [Equiv.subRight_apply]; rw [this]; ring
 end QEG.PaperIII
