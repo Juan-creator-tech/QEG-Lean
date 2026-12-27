@@ -468,4 +468,66 @@ theorem typed_force_laws (μ c Q₁ Q₂ r : ℝ) (hμ : 0 < μ) (hc : 0 < c) (h
   refine ⟨?_, ?_⟩
   · simp only [ε]; field_simp
   · field_simp
+
+open Matrix in
+/-- **Prop. S7.1 (sandwich, derived)**: with `H = ω a†a = diag(0, ω, 2ω)` on the three-state truncation,
+`Q = diag(0,1,1)` and `R = diag(0, (ω−ε)⁻¹, (2ω−ε)⁻¹)` the inverse of `Q(H − ε)Q` on `Ran Q`, the
+pair response `⟨0|y²QRQy²|0⟩` with `y = (2ω)^{−1/2}(a + a†)` is `1/(2ω²(2ω − ε))`. -/
+theorem fock_sandwich (ω ε : ℝ) (hω : 0 < ω) (h1 : ε ≠ ω) (h2 : ε ≠ 2 * ω) :
+    let a : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 0, 0, Real.sqrt 2; 0, 0, 0]
+    let Q : Matrix (Fin 3) (Fin 3) ℝ := diagonal ![0, 1, 1]
+    let R : Matrix (Fin 3) (Fin 3) ℝ := diagonal ![0, (ω - ε)⁻¹, (2 * ω - ε)⁻¹]
+    let y : Matrix (Fin 3) (Fin 3) ℝ := (Real.sqrt (2 * ω))⁻¹ • (a + aᵀ)
+    let v : Fin 3 → ℝ := Q *ᵥ ((y * y) *ᵥ ![1, 0, 0])
+    aᵀ * a = diagonal ![0, 1, 2] ∧
+      R * (Q * (ω • (aᵀ * a) - ε • 1) * Q) = Q ∧ (Q * (ω • (aᵀ * a) - ε • 1) * Q) * R = Q ∧
+      v = ![0, 0, Real.sqrt 2 / (2 * ω)] ∧ v ⬝ᵥ (R *ᵥ v) = 1 / (2 * ω ^ 2 * (2 * ω - ε)) := by
+  intro a Q R y v
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs2' : Real.sqrt 2 * Real.sqrt 2 = 2 := by rw [← sq]; exact hs2
+  have hd1 : ω - ε ≠ 0 := sub_ne_zero.2 (Ne.symm h1)
+  have hd2 : 2 * ω - ε ≠ 0 := sub_ne_zero.2 (Ne.symm h2)
+  have haa : aᵀ * a = diagonal ![0, 1, 2] := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [a, Matrix.mul_apply, Fin.sum_univ_three, hs2']
+  have hK : Q * (ω • (aᵀ * a) - ε • 1) * Q = diagonal ![0, ω - ε, 2 * ω - ε] := by
+    rw [haa]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;> ring
+  have hy : (y * y) *ᵥ ![1, 0, 0] = ![1 / (2 * ω), 0, Real.sqrt 2 / (2 * ω)] := by
+    set M : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 1, 0, Real.sqrt 2; 0, Real.sqrt 2, 0] with hMdef
+    have hM : a + aᵀ = M := by ext i j; fin_cases i <;> fin_cases j <;> simp [a, M]
+    have hMM : M *ᵥ (M *ᵥ ![1, 0, 0]) = ![1, 0, Real.sqrt 2] := by
+      ext i; fin_cases i <;> simp [M, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    have hw : (Real.sqrt (2 * ω))⁻¹ * (Real.sqrt (2 * ω))⁻¹ = 1 / (2 * ω) := by
+      rw [← mul_inv, Real.mul_self_sqrt (by positivity), one_div]
+    have : (y * y) *ᵥ ![1, 0, 0] = (1 / (2 * ω)) • (M *ᵥ (M *ᵥ ![1, 0, 0])) := by
+      simp only [y, hM, smul_mul_smul, ← hw, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec]
+    rw [this, hMM]
+    ext i; fin_cases i <;> simp; ring
+  have hv : v = ![0, 0, Real.sqrt 2 / (2 * ω)] := by
+    simp only [v, hy]; ext i; fin_cases i <;> simp [Q, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  refine ⟨haa, ?_, ?_, hv, ?_⟩
+  · rw [hK]; simp only [R, Q, diagonal_mul_diagonal]; congr 1; ext i; fin_cases i <;> simp [hd1, hd2]
+  · rw [hK]; simp only [R, Q, diagonal_mul_diagonal]; congr 1; ext i; fin_cases i <;> simp [hd1, hd2]
+  · rw [hv]; simp [R, Matrix.mulVec, dotProduct, Fin.sum_univ_three, diagonal]
+    field_simp; rw [hs2]
+
+/-- **Prop. S14.1 (damping chart, derived)**: with `ω₀ = 1/τ_*`, equality of the underdamped envelope
+`e^{−ζω₀s}` with the history survival `e^{−zs/τ_*}` for all `s` gives `ζ = z`; with `Q_osc = 1/(2ζ)`,
+`Q_osc⁻¹ = 2z`, and `Q_osc = ω₀L₀/R` gives `R = ω₀L₀ · 2z`; with `z = P.z` and `ω₀L₀ = Z⁽⁰⁾ = K_Z/P.z`,
+`R = 2K_Z`. -/
+theorem damping_chart {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate)
+    (τ ζ : ℝ) (hτ : 0 < τ) (henv : ∀ s : ℝ, Real.exp (-(ζ * (1 / τ) * s)) = Real.exp (-(P.z * s / τ)))
+    (hζ : ζ ≠ 0) :
+    let KZ := Real.sqrt (12 * Real.pi / 5)
+    ζ = P.z ∧ (1 / (2 * ζ))⁻¹ = 2 * P.z ∧ (KZ / P.z) / (1 / (2 * ζ)) = 2 * KZ := by
+  intro KZ
+  have hz : ζ = P.z := by
+    have h := henv τ
+    rw [Real.exp_eq_exp] at h
+    field_simp at h; linarith
+  have hpz : 0 < P.z := by rw [alpha_prim_seed P h𝒲]; positivity
+  refine ⟨hz, by rw [hz]; field_simp, ?_⟩
+  rw [hz]; field_simp
 end QEG.PaperIII

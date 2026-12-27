@@ -4835,3 +4835,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.fock_pair_response
 #print axioms QEG.PaperIII.cell_resonator
 #print axioms QEG.PaperIII.typed_force_laws
+#print axioms QEG.PaperIII.fock_sandwich
+#print axioms QEG.PaperIII.damping_chart
