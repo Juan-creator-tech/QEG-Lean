@@ -4827,3 +4827,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.bform_adjunction
 #print axioms QEG.PaperIII.bform_phase
 #print axioms QEG.PaperIII.hyperbolic_orbit
+#print axioms QEG.PaperIII.det_character
+#print axioms QEG.PaperIII.three_fifths_dimension

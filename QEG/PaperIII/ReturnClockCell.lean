@@ -327,4 +327,47 @@ theorem hyperbolic_orbit (c ρ η : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
   · field_simp; linear_combination h
   · field_simp; linear_combination h
   · field_simp; linear_combination (-1 : ℝ) * h
+
+open Matrix in
+/-- **Lemma S13.1 (determinant character)**: a scalar functional of real symmetric compliances that is
+invariant under orthogonal conjugation and equals `∏ λ_a` on a direct sum of one-channel blocks
+`diag(λ)` (multiplicativity and one-channel normalization) is the determinant. -/
+theorem det_character {n : Type*} [Fintype n] [DecidableEq n] (Φ : Matrix n n ℝ → ℝ)
+    (hinv : ∀ U ∈ Matrix.unitaryGroup n ℝ, ∀ M, Φ (U * M * star U) = Φ M)
+    (hdiag : ∀ l : n → ℝ, Φ (diagonal l) = ∏ a, l a) (A : Matrix n n ℝ) (hA : A.IsHermitian) :
+    Φ A = A.det := by
+  have hs := hA.spectral_theorem
+  rw [Unitary.conjStarAlgAut_apply] at hs
+  conv_lhs => rw [hs]
+  rw [hinv _ (hA.eigenvectorUnitary).property, hdiag, hA.det_eq_prod_eigenvalues]
+  simp
+
+/-- **Prop. S17.1 (dimension dependence of `3/5`)**: in `d > 2` spatial dimensions the isotropic
+moment constant fixed by the contraction `c(d² + 2d) = 1` is `1/(d(d+2))`, so `μ_𝒜 = 1/(d(d+2))`,
+`K_𝒜 = 1/d²` and `μ_𝒜/K_𝒜 = d/(d+2)`; the Dirichlet integrals of the homogeneous ball are
+`∫₀^R (r/R^d)² r^{d−1} = R^{2−d}/(d+2)` and `∫_R^∞ (r^{1−d})² r^{d−1} = R^{2−d}/(d−2)`, so
+`U_ball/U_sphere = 1 + (d−2)/(d+2) = 2d/(d+2)` and `σ_C = d/(d+2)`. -/
+theorem three_fifths_dimension (d R : ℝ) (hd : 2 < d) (hR : 0 < R) :
+    (∀ c : ℝ, c * (d ^ 2 + 2 * d) = 1 → c = 1 / (d * (d + 2))) ∧
+      (1 / (d * (d + 2))) / ((1 / d) * (1 / d)) = d / (d + 2) ∧
+      ∫ r in (0 : ℝ)..R, r ^ (d + 1) / R ^ (2 * d) = R ^ (2 - d) / (d + 2) ∧
+      ∫ r in Set.Ioi R, r ^ (1 - d) = R ^ (2 - d) / (d - 2) ∧
+      1 + (d - 2) / (d + 2) = 2 * d / (d + 2) ∧ (2 * d / (d + 2)) / 2 = d / (d + 2) := by
+  have hd0 : 0 < d := by linarith
+  refine ⟨fun c hc => ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · field_simp; linarith [hc]
+  · field_simp
+  · rw [intervalIntegral.integral_div, integral_rpow (Or.inl (by linarith))]
+    rw [Real.zero_rpow (by linarith), sub_zero]
+    have h1 : R ^ (d + 1 + 1) = R ^ (2 - d) * R ^ (2 * d) := by
+      rw [← Real.rpow_add hR]; ring_nf
+    rw [h1]; have : 0 < R ^ (2 * d) := Real.rpow_pos_of_pos hR _
+    field_simp; ring
+  · rw [integral_Ioi_rpow_of_lt (by linarith) hR]
+    have : (1 - d + 1) = 2 - d := by ring
+    have h2 : (2 : ℝ) - d ≠ 0 := by linarith
+    have h3 : d - 2 ≠ 0 := by linarith
+    rw [this]; field_simp; ring
+  · field_simp; ring
+  · field_simp
 end QEG.PaperIII

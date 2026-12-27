@@ -51,7 +51,7 @@ needed.
 | 15.7 | Representation hierarchy for carrier descendants | none: module needed |
 | Eqs. (8.25), (12.6), Def. 15.4 | equations and definition | read at the citing row |
 
-Total: F 190, S 0, P 2, H 0, N 30, T 0 (222 statements). Main paper: F 148, S 0, P 1. Supplement: F 42, P 1, N 30, T 0.
+Total: F 192, S 0, P 2, H 0, N 28, T 0 (222 statements). Main paper: F 148, S 0, P 1. Supplement: F 44, P 1, N 28, T 0.
 
 
 ## Main paper
@@ -273,14 +273,14 @@ Total: F 190, S 0, P 2, H 0, N 30, T 0 (222 statements). Main paper: F 148, S 0,
 | S 4866 | Corollary S11.7: Single-carrier normalization closure | — | N |  |  |
 | S 4901 | Lemma S11.8: Propagation of a strict $O(\alpha^3)$ remainder | `o3_mul` (`PaperIII/ReturnClockCell`); CITED (analytic inversion) | F | Products keep a continuous `x³` remainder (`o3_mul`); integer powers and scalar Schur inverses with nonzero order-zero kernel are analytic compositions (CITED) |  |
 | S 4940 | Theorem S12.1: Coherent SI reporting chart from the modern-SI defining rows | — | N |  |  |
-| S 5132 | Lemma S13.1: Determinant character | — | N |  |  |
+| S 5132 | Lemma S13.1: Determinant character | `det_character` (`PaperIII/ReturnClockCell`); `ten_channel_determinant` (`PaperIII/ConstitutiveClosure`) | F | Spectral theorem `Y = O diag(λ) Oᵀ` (Mathlib); orthogonal invariance and the value `∏ λ_a` on a direct sum of one-channel blocks give `Φ(Y) = ∏ λ_a = det Y` (`det_character`) |  |
 | S 5164 | Proposition S14.1: Cell resonator and dissipative resistance | — | N |  |  |
 | S 5231 | Proposition S15.1: Typed form of the two static force laws | — | N |  |  |
 | S 5308 | Proposition S16.1: Probe-dark reducing block | `probe_dark` (`PaperIII/ReturnClockCell`) | F | On a reducing subspace with `Qx = 0` the linear current `⟨x,Qx⟩` vanishes; a positive quadratic form need not vanish there (witness `Q = 0`, `E = 1`) (`probe_dark`) |  |
 | S 5325 | Proposition S16.2: Characters of accumulated depth and Toeplitz modal kernels | — | N |  |  |
 | S 5454 | Proposition S16.4: Modal weights survive accumulated response | — | N |  |  |
 | S 5469 | Corollary S16.5: Modal character through Chernoff and resolvent accumulation | — | N |  |  |
-| S 5532 | Proposition S17.1: Dimension dependence of the two origins of $3/5$ | — | N |  |  |
+| S 5532 | Proposition S17.1: Dimension dependence of the two origins of $3/5$ | `three_fifths_dimension` (`PaperIII/ReturnClockCell`); `isotropic_exchange`, `uniform_moments` (`PaperIII/ExchangeGram`, `UniformDirections`); CITED (`O(d)`-invariant tensors); rows 2712, 8986, 9180 | F | Rotational invariance gives the isotropic fourth moment (CITED; `d = 3` proved in `uniform_moments`), the contraction `c(d² + 2d) = 1` fixes `c = 1/(d(d+2))`, hence `μ_𝒜 = 1/(d(d+2))`, `K_𝒜 = 1/d²`, ratio `d/(d+2)`; storage side (row 2712): interior and exterior Dirichlet integrals `R^{2−d}/(d+2)` and `R^{2−d}/(d−2)` (Mathlib `integral_rpow`, `integral_Ioi_rpow_of_lt`), `U_ball/U_sphere = 2d/(d+2)`, `σ_C = d/(d+2)` (`three_fifths_dimension`); `d = 3` gives `3/5` (rows 8986, 9180) |  |
 | S 5593 | Lemma S17.2: Classification of isotropic source comparisons | `isotropic_split`, `isotropic_posdef`, `angular_moduli` (`PaperIII/IsotropicForms`); `isotropic_exchange` (`PaperIII/ExchangeGram`); CITED (Schur's lemma over ℝ) | F | `Sym²(ℝ³) = ℝI ⊕ Sym²₀` into inequivalent irreducibles (`trace_shear_split`), one scalar on each by Schur's lemma (CITED), i.e. `B_{a,b}`; for `S = sI + S₀`, `B_{a,b}(S,S) = 3(3a+b)s² + b tr S₀²` (`isotropic_split`), positive definite iff `b > 0` and `3a + b > 0` (`isotropic_posdef`); the angular form is `(1/15, 2/15)` by the fourth moment (`isotropic_exchange`), `2μ = 2/15`, `K = 1/9` (`angular_moduli`) |  |
 | S 5650 | Proposition S18.1: Lapse-constraint derivation of the Newton exchange | — | N |  |  |
 | S 5742 | Proposition S18.2: Raw Hilbert pole and proper-clock differential | — | N |  |  |
@@ -347,6 +347,7 @@ Total: F 190, S 0, P 2, H 0, N 30, T 0 (222 statements). Main paper: F 148, S 0,
 * 27/12/2026: 11.8 (10991), 11.9 (11066), 11.11 (11123) to F; confirmed by the reviewer (seed nit applied with `determinant_energy_seed`).
 * 27/12/2026: S16.1 (S 5308) N→F (`probe_dark`) and 11.4 (10768) to F; confirmed by the reviewer.
 * 27/12/2026: S3.4 (S 867) and S4.1 (S 913) N→F (`wedge_temperature`, boundary forms `bform_*`); S 913 confirmed by the reviewer; S 867 completed with `hyperbolic_orbit` (proper time and acceleration derived) as the reviewer asked, Brunetti–Guido–Longo added to CITED; both confirmed by the reviewer.
+* 27/12/2026: S13.1 (S 5132) and S17.1 (S 5532) N→F (`det_character`, `three_fifths_dimension`; CITED `O(d)`-invariant tensors); pending review.
 
 ## Declared exclusions used by the F rows
 
