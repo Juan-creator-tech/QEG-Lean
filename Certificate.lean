@@ -4812,3 +4812,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.quarterC_sq
 #print axioms QEG.PaperIII.primitive_return_clock
 #print axioms QEG.PaperIII.port_cell_length
+#print axioms QEG.PaperIII.chart_length_port
+#print axioms QEG.PaperIII.port_cell_syzygies
+#print axioms QEG.PaperIII.local_thermal_order
+#print axioms QEG.PaperIII.thermal_typing

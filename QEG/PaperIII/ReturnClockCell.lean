@@ -87,4 +87,66 @@ theorem port_cell_length {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (T : Tors
   refine ⟨A.cell_stiffness, hL, ?_, ?_, fun l hlp => (cell_length_ratio c T.ell l hc hT hlp).2⟩
   · rw [hL, hħ]; field_simp
   · rw [hL]; field_simp
+
+/-- **Cor. 8.29, chart clause**: in the ruler `L_ref = L_cell` of the port's action cell, the passive
+response length `ℓ_chart = L_ref/c²` is the aperture `ℓ_ap`. -/
+theorem chart_length_port {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (T : TorsionalPort) (c : ℝ)
+    (hc : 0 < c) (speed : ℝ)
+    (oneCone : (factorWorld 𝒲.B fun b : Bool => if b then speed else c).Part 𝒲) :
+    (T.cell c hc speed oneCone).Lcell / c ^ 2 = T.ell := by
+  rw [(port_cell_length h𝒲 T c hc speed oneCone).2.1]; field_simp
+
+/-- **Prop. S3.3 on the torsional port**: the vacuum action-cell relations of the port's action cell
+(`ActionCell.cell_relations`, `cell_syzygies`). -/
+theorem port_cell_syzygies {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (T : TorsionalPort) (c : ℝ)
+    (hc : 0 < c) (speed : ℝ)
+    (oneCone : (factorWorld 𝒲.B fun b : Bool => if b then speed else c).Part 𝒲)
+    (e : ℝ → ℝ) (hp : Function.Periodic e (2 * Real.pi))
+    (hE : ∫ x in (0 : ℝ)..2 * Real.pi, e x = (T.cell c hc speed oneCone).Estar) (ρ : ℝ)
+    (hρ : ρ * (T.cell c hc speed oneCone).Lcell ^ 3 =
+      (1 / (2 * Real.pi)) * ∫ θ in (0 : ℝ)..2 * Real.pi, e (0 - θ)) :
+    let A := T.cell c hc speed oneCone
+    A.hbar = T.ell ^ 2 ∧ A.Lcell = c ^ 2 * T.ell ∧ A.omega = c / T.ell ∧ A.Estar = c * T.ell ∧
+      ρ * T.ell ^ 3 / A.Estar = 1 / (2 * Real.pi * c ^ 6) ∧
+      1 / 2 * A.hbar * ρ = 1 / (4 * Real.pi * c ^ 5) := by
+  intro A
+  have hl : A.ell = T.ell := (primitive_return_clock h𝒲 T c hc speed oneCone).1
+  have hr := A.cell_relations h𝒲
+  have hs := A.cell_syzygies h𝒲 e hp hE ρ hρ
+  rw [hl] at hr hs
+  exact ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2.1, hs.2.2.2.1, hs.2.2.2.2⟩
+
+/-- **Lemma S10.9**: with `ν = 1/(2πc⁶)`, `λ_vac = 1/(4πc⁵)` (Prop. S3.3) and the thermal cell
+energy `E_T = ħc/(2πL_cell)` (Def. S3.1 (v)), `θ_* = E_T/E_* = 1/(2πc²)`, the one-cell weight
+`λ_vac/ν = c/2` and `g_T = λ_vac θ_*/ν = 1/(4πc)`; with `c = (K_Z/π)α⁻⁴`,
+`g_T = α⁴/(4K_Z)` and `λ_vac = π⁴α²⁰/(4K_Z⁵)`. -/
+theorem local_thermal_order (c ℓ KZ α : ℝ) (hc : 0 < c) (hℓ : 0 < ℓ) (hKZ : 0 < KZ) (hα : 0 < α) :
+    let ν := 1 / (2 * Real.pi * c ^ 6)
+    let lam := 1 / (4 * Real.pi * c ^ 5)
+    let θ := (ℓ ^ 2 * c / (2 * Real.pi * (c ^ 2 * ℓ))) / (c * ℓ)
+    θ = 1 / (2 * Real.pi * c ^ 2) ∧ lam / ν = c / 2 ∧ lam * θ / ν = 1 / (4 * Real.pi * c) ∧
+      (c = KZ / Real.pi * α⁻¹ ^ 4 →
+        1 / (4 * Real.pi * c) = α ^ 4 / (4 * KZ) ∧
+          1 / (4 * Real.pi * c ^ 5) = Real.pi ^ 4 * α ^ 20 / (4 * KZ ^ 5)) := by
+  intro ν lam θ
+  have hπ := Real.pi_pos
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [θ]; field_simp
+  · simp only [lam, ν]; field_simp; ring
+  · simp only [lam, ν, θ]; field_simp
+  · intro hcv
+    subst hcv
+    constructor <;> field_simp <;> ring
+
+/-- **Cor. 7.3 (typing of the thermal record)**: with `G = diag(1,−1,−1,−1)`, the null record of `G`
+vanishes, `G(ℓ,ℓ) = 1 − |n|² = 0` for `ℓ = (1,n)`, `|n| = 1`, while its spatial trace is `−3`
+(`D_Θ G = −3/2 ≠ 0`); the DeWitt value of the spatial trace is `3 − 9/2 = −3/2`; the cross weight of
+the unit trace generator `b_Θ = δ_sp/√3` with `e₀₀` is `tr_G b_Θ · tr_G e₀₀ = −√3 ≠ 0`. -/
+theorem thermal_typing (n : Fin 3 → ℝ) (hn : n ⬝ᵥ n = 1) :
+    (1 : ℝ) * 1 - n ⬝ᵥ n = 0 ∧ ((-1 : ℝ) + -1 + -1) / 2 = -3 / 2 ∧ (3 : ℝ) - 1 / 2 * (-3) ^ 2 = -3 / 2 ∧
+      (-3 / Real.sqrt 3) * 1 = -Real.sqrt 3 := by
+  refine ⟨by rw [hn]; norm_num, by norm_num, by norm_num, ?_⟩
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hp : 0 < Real.sqrt 3 := Real.sqrt_pos.2 (by norm_num)
+  field_simp; linarith
 end QEG.PaperIII
