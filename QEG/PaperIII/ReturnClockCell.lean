@@ -3,6 +3,7 @@ module
 public import QEG.Unification.Chain.QGCell
 public import QEG.PaperIII.TorsionalChain
 public import QEG.PaperIII.ModalChain
+public import QEG.PaperV.Cosmology
 
 @[expose] public section
 
@@ -608,4 +609,23 @@ theorem dissipative_character {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : �
   refine ⟨neg_pos.2 (Real.log_neg hpos hlt), ?_⟩
   rw [show -(↑n * -Real.log P.z) = (n : ℝ) * Real.log P.z by ring, ← Real.log_pow,
     Real.exp_log (pow_pos hpos n)]
+
+/-- **Prop. S18.1 (lapse-constraint Newton exchange)**: `2ζG⁽¹⁾₀₀ = −T₀₀/c` with `G⁽¹⁾₀₀ = −2ΔΨ/c²`
+and `T₀₀ = ρc²` gives `ΔΨ = c³ρ/(4ζ)`; the two-cell interaction `−(c³/4ζ)∫ρ₁G_Δρ₂` with
+`∫ρ₁G_Δρ₂ = M₁M₂/(4πd)` (Gauss law and mean-value property, CITED) is `−(c³/16πζ)M₁M₂/d`; the
+self-formation energy `½∫ρu` of a homogeneous ball with `u = M(3 − r²/R²)/(8πR)` is
+`−(3/5)(c³/16πζ)M²/R`, the ball moment `σ_C = 3/5`. -/
+theorem lapse_exchange (ζ c ρ ΔΨ M₁ M₂ d M R : ℝ) (hζ : 0 < ζ) (hc : 0 < c) (hd : 0 < d)
+    (hR : 0 < R) (hlapse : 2 * ζ * (-2 * ΔΨ / c ^ 2) = -(ρ * c ^ 2) / c) :
+    ΔΨ = c ^ 3 / (4 * ζ) * ρ ∧
+      -(c ^ 3 / (4 * ζ)) * (M₁ * M₂ / (4 * Real.pi * d)) = -(c ^ 3 / (16 * Real.pi * ζ)) * (M₁ * M₂ / d) ∧
+      -(c ^ 3 / (4 * ζ)) * (1 / 2 * (M * (6 / 5 * (M / (4 * Real.pi * 1 * R))))) =
+        -(3 / 5) * (c ^ 3 / (16 * Real.pi * ζ)) * (M ^ 2 / R) ∧
+      (∫ r in (0 : ℝ)..R, M * (3 * R ^ 2 - r ^ 2) / (8 * Real.pi * 1 * R ^ 3) * (4 * Real.pi * r ^ 2)) /
+        (4 * Real.pi * R ^ 3 / 3) = 6 / 5 * (M / (4 * Real.pi * 1 * R)) := by
+  have hπ := Real.pi_pos
+  refine ⟨?_, ?_, ?_, (QEG.PaperV.ball_potential_mean M 1 R one_pos hR).1⟩
+  · field_simp at hlapse ⊢; linarith
+  · field_simp; ring
+  · field_simp; ring
 end QEG.PaperIII

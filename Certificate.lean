@@ -4841,3 +4841,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.modal_weight_factor
 #print axioms QEG.PaperIII.cross_isotypic_zero
 #print axioms QEG.PaperIII.dissipative_character
+#print axioms QEG.PaperIII.lapse_exchange
