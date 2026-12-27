@@ -4822,3 +4822,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.ten_incidence_value
 #print axioms QEG.PaperIII.probe_dark
 #print axioms QEG.PaperIII.determinant_energy_seed
+#print axioms QEG.PaperIII.wedge_temperature
+#print axioms QEG.PaperIII.bform_quarter
+#print axioms QEG.PaperIII.bform_adjunction
+#print axioms QEG.PaperIII.bform_phase

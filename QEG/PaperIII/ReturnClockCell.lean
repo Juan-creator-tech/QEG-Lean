@@ -236,4 +236,76 @@ theorem determinant_energy_seed {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 
   have h := (determinant_energy_primitive KZ hKZ KZ_sq).1
   change 2 * (KZ / (Real.pi * α ^ 4)) ^ 3 * (α / KZ) ^ 10 = 512 / (Real.pi * KZ ^ 5)
   rw [hα]; exact h
+
+/-- **Lemma S3.4 (kinematics)**: on the boost orbit `x¹ = ρ cosh η`, `ct = ρ sinh η` the proper time
+is `τ = ρη/c` and the proper acceleration `c²/ρ`; the rapidity period `2π` of the wedge KMS state
+(Bisognano–Wichmann, CITED) is the proper-time period `2πρ/c`, so `E_T = ħ/(2πρ/c) = ħc/(2πρ) = ħa/(2πc)`. -/
+theorem wedge_temperature (ħ c ρ : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
+    (∀ η : ℝ, (ρ * Real.cosh η) ^ 2 - (ρ * Real.sinh η) ^ 2 = ρ ^ 2) ∧
+      ρ * (2 * Real.pi) / c = 2 * Real.pi * ρ / c ∧
+      ħ / (2 * Real.pi * ρ / c) = ħ * c / (2 * Real.pi * ρ) ∧
+      ħ * c / (2 * Real.pi * ρ) = ħ * (c ^ 2 / ρ) / (2 * Real.pi * c) := by
+  have hπ := Real.pi_pos
+  refine ⟨fun η => ?_, by ring, by field_simp, by field_simp⟩
+  have := Real.cosh_sq_sub_sinh_sq η
+  calc (ρ * Real.cosh η) ^ 2 - (ρ * Real.sinh η) ^ 2 = ρ ^ 2 * (Real.cosh η ^ 2 - Real.sinh η ^ 2) := by
+        ring
+    _ = ρ ^ 2 := by rw [this, mul_one]
+
+/-- the boundary Hermitian form `h(u) = a₋|u₋|² + a₊|u₊|² + 2 Re(c ū₋ u₊)` -/
+noncomputable def bform (am ap : ℝ) (c um up : ℂ) : ℝ :=
+  am * Complex.normSq um + ap * Complex.normSq up + 2 * (c * (starRingEnd ℂ) um * up).re
+
+/-- **Lemma S4.1 (ii)**: invariance under the boundary quarter turn `J_b(u₋,u₊) = (u₊,−u₋)` holds iff
+`a₋ = a₊` and `Re c = 0`. -/
+theorem bform_quarter (am ap : ℝ) (c : ℂ) :
+    (∀ um up : ℂ, bform am ap c up (-um) = bform am ap c um up) ↔ am = ap ∧ c.re = 0 := by
+  constructor
+  · intro h
+    have h1 := h 1 0
+    have h2 := h 1 1
+    simp [bform, Complex.normSq] at h1 h2
+    constructor <;> nlinarith
+  · rintro ⟨rfl, hc⟩ um up
+    simp only [bform, Complex.normSq_neg, map_neg, Complex.mul_re, Complex.mul_im, Complex.conj_re,
+      Complex.conj_im, Complex.neg_re, Complex.neg_im, hc]
+    ring
+
+/-- **Lemma S4.1 (i)**: invariance under the adjunction `C_b(u₋,u₊) = (ū₊, ū₋)` holds iff `a₋ = a₊`. -/
+theorem bform_adjunction (am ap : ℝ) (c : ℂ) :
+    (∀ um up : ℂ, bform am ap c ((starRingEnd ℂ) up) ((starRingEnd ℂ) um) = bform am ap c um up) ↔
+      am = ap := by
+  constructor
+  · intro h
+    have h1 := h 1 0
+    simp [bform, Complex.normSq] at h1
+    linarith
+  · rintro rfl um up
+    simp only [bform, Complex.normSq_conj, Complex.conj_conj, Complex.mul_re, Complex.mul_im,
+      Complex.conj_re, Complex.conj_im]
+    ring
+
+/-- **Lemma S4.1 (iii)**: for a relative phase `V_θ(u₋,u₊) = (u₋, w u₊)` with `|w| = 1`, `w ≠ 1`,
+invariance holds iff `c = 0`. -/
+theorem bform_phase (am ap : ℝ) (c w : ℂ) (hw : Complex.normSq w = 1) (hw1 : w ≠ 1) :
+    (∀ um up : ℂ, bform am ap c um (w * up) = bform am ap c um up) ↔ c = 0 := by
+  constructor
+  · intro h
+    have h1 := h 1 1
+    have h2 := h 1 Complex.I
+    simp only [bform, Complex.normSq_mul, hw, one_mul, map_one, mul_one] at h1 h2
+    have e1 : (c * w).re = c.re := by linarith
+    have e2 : (c * (w * Complex.I)).re = (c * Complex.I).re := by linarith
+    have hcw : c * (w - 1) = 0 := by
+      apply Complex.ext
+      · simp only [mul_sub, mul_one, Complex.sub_re, Complex.zero_re]; linarith
+      · have := e2
+        simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im] at this ⊢
+        simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.zero_im]
+        nlinarith
+    rcases mul_eq_zero.1 hcw with h0 | h0
+    · exact h0
+    · exact absurd (sub_eq_zero.1 h0) hw1
+  · rintro rfl um up
+    simp [bform, Complex.normSq_mul, hw]
 end QEG.PaperIII
