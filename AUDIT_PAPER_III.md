@@ -343,7 +343,7 @@ Total: F 183, S 4, P 2, H 0, N 33, T 0 (222 statements). Main paper: F 144, S 4,
 * 27/12/2026: 8.29 (7078) out of P with `chart_length_port` (row 10467 now F); pending review.
 * 27/12/2026: S3.3 (S 784), S10.9 (S 4560), 9.3 (7326) to F and 7.3 (3964) out of P (`port_cell_syzygies`, `local_thermal_order`, `thermal_typing`); confirmed by the reviewer; nits applied (row 6008 cited in S 4560, `trace_factor_series` for 9.3).
 * 27/12/2026: 10.42 (10553), 11.1 (10613), 11.2 (10639) and S11.8 (S 4901) to F (`o3_mul`, CITED analytic inversion); confirmed by the reviewer.
-* 27/12/2026: 11.3 (10719), 11.5 (10858), 11.6 (10905), 11.7 (10970) to F (`unmarked_projector_term`, `ten_incidence_value`); pending review.
+* 27/12/2026: 11.3 (10719), 11.5 (10858), 11.6 (10905), 11.7 (10970) to F (`unmarked_projector_term`, `ten_incidence_value`); confirmed by the reviewer.
 
 ## Declared exclusions used by the F rows
 
