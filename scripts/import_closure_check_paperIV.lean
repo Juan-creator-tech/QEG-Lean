@@ -1,10 +1,12 @@
--- LiteralChain, LiteralVacuum and FiniteEnergy are deliberately not listed: they import PaperIII.ReturnClockCell (old layer in the import closure only; their constants are checked by old_layer_check_paperIV.lean).
+-- LiteralChain, LiteralVacuum, FiniteEnergy and ChargedPlaneChain are deliberately not listed: they import PaperIII.ReturnClockCell (old layer in the import closure only; their constants are checked by old_layer_check_paperIV.lean).
 import QEG.PaperIV.LogStrain
 import QEG.PaperIV.Carrier
 import QEG.PaperIV.MatrixFunctions
 import QEG.PaperIV.ShearProvenance
 import QEG.PaperIV.RecordBridge
 import QEG.PaperIV.LiteralPotential
+import QEG.PaperIV.LineIdentification
+import QEG.PaperIV.ChargedPlane
 import QEG.PaperIV.YukawaGreen
 import QEG.PaperIV.GeneralizedMasses
 import QEG.PaperIV.OneEnergy

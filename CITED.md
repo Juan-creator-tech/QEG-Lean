@@ -263,3 +263,9 @@ For `Σ_t = χ_t(Σ)` with `χ̇₀ = V` and a smooth density `γ_t`, `d/dt|₀ 
 
 ## Euler–Lagrange equations of a diagonal quadratic action and the static Yukawa kernel
 Varying `½∫(∂φ_i∂φ_i − μ_i²φ_i²)` gives `(□ + μ_i²)φ_i = 0`; the Fourier transform of `(−Δ + μ²)⁻¹` on `ℝ³` is `e^{−μr}/(4πr)` (Reed–Simon II, IX.7). Used in Paper IV Thm 3.14; Lean proves the Green identity `green_lap_Ym` and the limits `tendsto_*_Ym` of `PaperIV/YukawaGreen`.
+
+## Line bundles: classification by c₁, closed forms and holonomy
+Complex line bundles over a manifold are classified up to isomorphism by `c₁ ∈ H²(·; ℤ)` (Hatcher, *Vector Bundles and K-Theory*, Prop. 3.10); a closed one-form on a simply connected region is exact (Poincaré lemma), and the holonomy of a unitary connection on small contractible loops is the exponential of its curvature flux (Stokes). Used in Paper IV Thm 4.4 (i) and Lemma 4.5; Lean proves the gauge shift `∇^{Ξg} = ∇^Ξ + g⁻¹dg`, the trivializing gauge and the loop holonomy condition along curves (`PaperIV/LineIdentification`).
+
+## Mercator series of log(1 ± s)
+`log(1 + s) = s − s²/2 + s³/3 − s⁴/4 + O(s⁵)` for `|s| < 1`. Used in Paper IV Lemma 4.2 (affine chart); Lean does the algebra of the expansion with explicit remainders (`ChargedPlaneChain.affine_expansion`).

@@ -4960,3 +4960,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.FiniteEnergy.density_contracts_vac
 #print axioms QEG.PaperIV.FiniteEnergy.port_density_contracts
 #print axioms QEG.PaperIV.FiniteEnergy.energy_contracts
+#print axioms QEG.PaperIV.ChargedPlaneChain.wS_symm
+#print axioms QEG.PaperIV.ChargedPlaneChain.exp_chart
+#print axioms QEG.PaperIV.ChargedPlaneChain.Qsrc_diag
+#print axioms QEG.PaperIV.ChargedPlaneChain.affine_strain
+#print axioms QEG.PaperIV.ChargedPlaneChain.affine_record
+#print axioms QEG.PaperIV.ChargedPlaneChain.affine_expansion
+#print axioms QEG.PaperIV.ChargedPlaneChain.plane_trace_coordinate
+#print axioms QEG.PaperIV.ChargedPlaneChain.neutral_completion
