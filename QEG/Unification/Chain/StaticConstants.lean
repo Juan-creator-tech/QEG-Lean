@@ -1,6 +1,5 @@
 module
 
-public import QEG.Principle.AlphaChains
 public import QEG.Unification.Chain.PhaseFast
 public import QEG.Unification.Chain.StaticField
 public import QEG.Unification.StaticClosure
@@ -198,16 +197,5 @@ theorem unit_source {χ : ℝ → ℂ} {ħ q : ℝ} (h0 : ħ ≠ 0) (hχ : ∀ A
   rw [h2, Complex.exp_pi_mul_I, mul_neg, mul_one] at h1
   have h5 := Complex.exp_ne_zero (Complex.I * ((Real.pi / (q / ħ - 1) : ℝ) : ℂ))
   exact h5 (by linear_combination (-(1 / 2 : ℂ)) * h1)
-
-/-- the return of the phase line is the number `QEG.Principle.alphaQEG` of Papers III–V -/
-theorem returned_eq {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCarrier 𝒲) : P.returned = QEG.Principle.alphaQEG := by
-  have h1 := P.phase_return h𝒲
-  have hz : P.z = QEG.Principle.alphaPrim := (P.z_eq h𝒲).trans QEG.Principle.alphaPrim_eq.symm
-  have h2 : 1 / P.returned = QEG.PaperIV.alphaInvRet := by
-    rw [h1, hz]
-    unfold QEG.PaperIV.alphaInvRet
-    simp only [QEG.Principle.cayley_moment_eq, QEG.Gravity.Alpha.history_load]
-    rfl
-  rw [QEG.Principle.alphaQEG, ← h2, one_div_one_div]
 
 end QEG.Unification.Chain

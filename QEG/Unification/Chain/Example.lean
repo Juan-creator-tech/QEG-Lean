@@ -6,6 +6,7 @@ public import QEG.Unification.Chain.PhaseExample
 public import QEG.Unification.Chain.StaticExample
 public import QEG.Unification.Chain.QuantumExample
 public import QEG.PaperI.OnePostulateWitness
+public import QEG.Unification.Chain.StaticConstantsBridge
 
 /-!
 # The hypotheses of `gravity_electromagnetism` can be fulfilled together

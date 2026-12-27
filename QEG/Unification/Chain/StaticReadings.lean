@@ -3,7 +3,7 @@ module
 public import QEG.Unification.Chain.StaticConstants
 public import QEG.Unification.Chain.ReturnCircle
 public import QEG.PaperIII.TraceShear
-public import QEG.Gravity.AlphaStructure
+public import QEG.PaperIII.NeutralMath
 public import QEG.PaperIII.ExchangeGram
 public import QEG.PaperIII.StoragePort
 public import QEG.PaperIII.CubeSpectra
