@@ -350,6 +350,7 @@ public import QEG.PaperIV.BogomolnyCompletion
 public import QEG.PaperIV.VortexSpectrum
 public import QEG.PaperIV.VortexValues
 public import QEG.PaperIV.ChargeConjugation
+public import QEG.PaperIV.RecoveryBridge
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance

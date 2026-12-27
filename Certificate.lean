@@ -5007,3 +5007,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.VortexValues.vortex_takes_values
 #print axioms QEG.PaperIV.ChargeConjugation.classes_exchanged
 #print axioms QEG.PaperIV.ChargeConjugation.onto_class
+#print axioms QEG.PaperIV.RecoveryBridge.φ_mp
+#print axioms QEG.PaperIV.RecoveryBridge.norm_le_φ
+#print axioms QEG.PaperIV.RecoveryBridge.Ytr_normsq
+#print axioms QEG.PaperIV.RecoveryBridge.covD_tr
+#print axioms QEG.PaperIV.RecoveryBridge.tr_decay
+#print axioms QEG.PaperIV.RecoveryBridge.tr_integral
+#print axioms QEG.PaperIV.RecoveryBridge.tr_integrable
+#print axioms QEG.PaperIV.RecoveryBridge.vortex_compensator
+#print axioms QEG.PaperIV.RecoveryBridge.vortex_recovery_cost

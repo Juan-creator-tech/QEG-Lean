@@ -1077,4 +1077,9 @@ def JaffeTaubesZero : Prop :=
   ∀ F : AHField, F.Smooth → F.FiniteEnergy → F.BogomolnyPlus → F.flux ≠ 0 → ∃ x, F.q x = 0
 
 
+/-- **Zeros of a vortex are finitely many** (cited: Jaffe–Taubes, *Vortices and Monopoles*, Ch. III,
+Thm. III.1.1 and Sect. III.6: the zeros are isolated, with multiplicities summing to `n`). -/
+def JaffeTaubesZerosFinite : Prop :=
+  ∀ F : AHField, F.Smooth → F.FiniteEnergy → F.BogomolnyPlus → F.flux ≠ 0 → {x | F.q x = 0}.Finite
+
 end QEG.Cited
