@@ -5033,3 +5033,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.TopologyChain.power_equivariant
 #print axioms QEG.PaperIV.TopologyChain.Gm_equivariant
 #print axioms QEG.PaperIV.TopologyChain.spatial_negative
+#print axioms QEG.PaperIV.SpinChain.stereo_parity
+#print axioms QEG.PaperIV.SpinChain.quaternion_conj_pow
+#print axioms QEG.PaperIV.SpinChain.unit_mode
+#print axioms QEG.PaperIV.SpinChain.exp_mode

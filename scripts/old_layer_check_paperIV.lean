@@ -30,6 +30,12 @@ import QEG.PaperIV.CriticalBarePort
 import QEG.PaperIV.FixedCharge
 import QEG.PaperIV.VortexRadial
 import QEG.PaperIV.TopologyChain
+import QEG.PaperIV.SpinChain
+import QEG.PaperIV.Spin
+import QEG.PaperIV.Partials4
+import QEG.PaperIV.HypothesisClosure
+import QEG.PaperIV.FrameAndWorldsheet
+import QEG.PaperIV.Supplement
 import QEG.PaperIV.DirectorPlane
 import QEG.PaperIV.Topology
 import QEG.PaperIV.LatticeAndVortex
