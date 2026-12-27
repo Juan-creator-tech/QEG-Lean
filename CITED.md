@@ -275,3 +275,5 @@ Integration by parts on a bounded Lipschitz region (strong form of a weak Poisso
 
 ## Limit comparison of improper integrals
 If `0 < m ≤ g/h ≤ M` eventually, `∫^∞ g` and `∫^∞ h` converge together (standard). Used in Paper IV Prop 4.16 with `comparable_tail`.
+
+- **Intermediate value theorem** on a connected space (Paper IV Thm 4.24(iii), `takes_values`): Mathlib `IsPreconnected.intermediate_value`.

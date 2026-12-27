@@ -4988,3 +4988,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.AHMasses.mass_charts
 #print axioms QEG.PaperIV.ChargedJetChain.invariant_form_plane
 #print axioms QEG.PaperIV.ChargedJetChain.storage_coefficient
+#print axioms QEG.PaperIV.BogomolnyCompletion.higgs_second
+#print axioms QEG.PaperIV.BogomolnyCompletion.mass_gate
+#print axioms QEG.PaperIV.BogomolnyCompletion.bogomolny_full
+#print axioms QEG.PaperIV.BogomolnyCompletion.gradient_minus
+#print axioms QEG.PaperIV.BogomolnyCompletion.remainder_zero_iff
+#print axioms QEG.PaperIV.BogomolnyCompletion.takes_values
+#print axioms QEG.PaperIV.BogomolnyCompletion.second_from_left
+#print axioms QEG.PaperIV.BogomolnyCompletion.quartic_gate

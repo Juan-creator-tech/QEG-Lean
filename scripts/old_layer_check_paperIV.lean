@@ -20,6 +20,7 @@ import QEG.PaperIV.ChargePhase
 import QEG.PaperIV.Shell
 import QEG.PaperIV.AHMasses
 import QEG.PaperIV.ChargedJetChain
+import QEG.PaperIV.BogomolnyCompletion
 import QEG.PaperIV.ChargedJet
 import QEG.PaperIV.MixedMetric
 import QEG.PaperIV.ChargedVacuum
