@@ -5037,3 +5037,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SpinChain.quaternion_conj_pow
 #print axioms QEG.PaperIV.SpinChain.unit_mode
 #print axioms QEG.PaperIV.SpinChain.exp_mode
+#print axioms QEG.PaperIV.RotationLoop.rotation_loop_null
+#print axioms QEG.PaperIV.RotationLoop.clifford_even_dim
+#print axioms QEG.PaperIV.RotationLoop.pauli_clifford
+#print axioms QEG.PaperIV.RotationLoop.Gm_fixed
+#print axioms QEG.PaperIV.RotationLoop.qloop_unit
+#print axioms QEG.PaperIV.RotationLoop.rotation_loop_null_Gm
