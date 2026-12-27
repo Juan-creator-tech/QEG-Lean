@@ -342,6 +342,7 @@ public import QEG.PaperIV.ReducedBlocks
 public import QEG.PaperIV.SourceRecord
 public import QEG.PaperIV.FiniteEnergy
 public import QEG.PaperIV.ChargedPlaneChain
+public import QEG.PaperIV.ChargePhase
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance

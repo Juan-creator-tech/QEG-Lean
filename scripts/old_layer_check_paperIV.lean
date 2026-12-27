@@ -16,6 +16,11 @@ import QEG.PaperIV.OneEnergy
 import QEG.PaperIV.SourceRecord
 import QEG.PaperIV.FiniteEnergy
 import QEG.PaperIV.ChargedPlaneChain
+import QEG.PaperIV.ChargePhase
+import QEG.PaperIV.MixedMetric
+import QEG.PaperIV.ChargedVacuum
+import QEG.PaperIV.RotorUniqueness
+import QEG.PaperIV.LimitingFlux
 import QEG.PaperIV.LineIdentification
 import QEG.PaperIV.ChargedPlane
 import QEG.PaperIV.ReducedBlocks

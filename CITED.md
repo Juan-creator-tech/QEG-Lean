@@ -269,3 +269,6 @@ Complex line bundles over a manifold are classified up to isomorphism by `c₁ �
 
 ## Mercator series of log(1 ± s)
 `log(1 + s) = s − s²/2 + s³/3 − s⁴/4 + O(s⁵)` for `|s| < 1`. Used in Paper IV Lemma 4.2 (affine chart); Lean does the algebra of the expansion with explicit remainders (`ChargedPlaneChain.affine_expansion`).
+
+## Green's identities and covering theory (Paper IV Sect. 4.2–4.3)
+Integration by parts on a bounded Lipschitz region (strong form of a weak Poisson problem, jump condition across an interface, total flux) and the existence of a continuous angular lift of a map into `ℂ \ {0}` along a circle with increment `2π·winding` (Evans, *PDE*, App. C.2; Hatcher, *Algebraic Topology*, §1.1). Used in Paper IV Prop 4.8 (`gauss_variational` gives the weak form) and Prop 4.17 (`flux_finite`, `flux_limit`).
