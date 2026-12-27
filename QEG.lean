@@ -354,6 +354,7 @@ public import QEG.PaperIV.RecoveryBridge
 public import QEG.PaperIV.CriticalBarePort
 public import QEG.PaperIV.FixedCharge
 public import QEG.PaperIV.VortexRadial
+public import QEG.PaperIV.TopologyChain
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance

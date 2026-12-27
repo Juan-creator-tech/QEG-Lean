@@ -5028,3 +5028,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.VortexRadial.beta_between
 #print axioms QEG.PaperIV.VortexRadial.vortex_coupling_negative
 #print axioms QEG.PaperIV.VortexRadial.beta_limit_from_flux
+#print axioms QEG.PaperIV.TopologyChain.sym_rotation
+#print axioms QEG.PaperIV.TopologyChain.sym_reflection
+#print axioms QEG.PaperIV.TopologyChain.power_equivariant
+#print axioms QEG.PaperIV.TopologyChain.Gm_equivariant
+#print axioms QEG.PaperIV.TopologyChain.spatial_negative

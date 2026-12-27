@@ -19,6 +19,9 @@ import QEG.PaperIV.RecoveryBridge
 import QEG.PaperIV.CriticalBarePort
 import QEG.PaperIV.FixedCharge
 import QEG.PaperIV.VortexRadial
+import QEG.PaperIV.TopologyChain
+import QEG.PaperIV.DirectorPlane
+import QEG.PaperIV.Topology
 import QEG.PaperIV.LatticeAndVortex
 import QEG.PaperIV.ShapeModeClass
 import QEG.PaperIV.CriticalVortex
