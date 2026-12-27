@@ -27,6 +27,7 @@ import QEG.PaperIV.ChargeConjugation
 import QEG.PaperIV.Recovery
 import QEG.PaperIV.RecoveryBridge
 import QEG.PaperIV.CriticalBarePort
+import QEG.PaperIV.FixedCharge
 import QEG.PaperIV.ShapeModeClass
 import QEG.PaperIV.CriticalVortex
 import QEG.PaperIV.VortexEnergy

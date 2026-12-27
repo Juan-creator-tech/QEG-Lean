@@ -5019,3 +5019,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.CriticalBarePort.critical_from_bare_port
 #print axioms QEG.PaperIV.CriticalBarePort.criticalWitness
 #print axioms QEG.PaperIV.CriticalBarePort.criticalWitness_port
+#print axioms QEG.PaperIV.FixedCharge.fixed_charge_minimizer
+#print axioms QEG.PaperIV.FixedCharge.minimizer_invariant
+#print axioms QEG.PaperIV.FixedCharge.thomson_abstract
+#print axioms QEG.PaperIV.FixedCharge.shell_energy
+#print axioms QEG.PaperIV.FixedCharge.phase_chart_values
