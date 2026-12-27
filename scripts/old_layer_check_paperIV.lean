@@ -21,6 +21,10 @@ import QEG.PaperIV.Shell
 import QEG.PaperIV.AHMasses
 import QEG.PaperIV.ChargedJetChain
 import QEG.PaperIV.BogomolnyCompletion
+import QEG.PaperIV.VortexSpectrum
+import QEG.PaperIV.CriticalVortex
+import QEG.PaperIV.VortexEnergy
+import QEG.PaperIV.LimitingFlux
 import QEG.PaperIV.ChargedJet
 import QEG.PaperIV.MixedMetric
 import QEG.PaperIV.ChargedVacuum

@@ -4996,3 +4996,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.BogomolnyCompletion.takes_values
 #print axioms QEG.PaperIV.BogomolnyCompletion.second_from_left
 #print axioms QEG.PaperIV.BogomolnyCompletion.quartic_gate
+#print axioms QEG.PaperIV.VortexSpectrum.ansatz_plus
+#print axioms QEG.PaperIV.VortexSpectrum.profile_iff
+#print axioms QEG.PaperIV.VortexSpectrum.factor_nonneg
+#print axioms QEG.PaperIV.VortexSpectrum.intertwine
+#print axioms QEG.PaperIV.VortexSpectrum.intertwine_back
+#print axioms QEG.PaperIV.VortexSpectrum.second_variation_square
+#print axioms QEG.PaperIV.VortexSpectrum.mean_below
+#print axioms QEG.PaperIV.VortexSpectrum.vacuum_symbol

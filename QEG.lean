@@ -347,6 +347,7 @@ public import QEG.PaperIV.Shell
 public import QEG.PaperIV.AHMasses
 public import QEG.PaperIV.ChargedJetChain
 public import QEG.PaperIV.BogomolnyCompletion
+public import QEG.PaperIV.VortexSpectrum
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance
