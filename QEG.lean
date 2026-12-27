@@ -233,6 +233,7 @@ public import QEG.PaperIII.NeutralMath
 public import QEG.PaperIII.GravityChain
 public import QEG.PaperIII.StorageChain
 public import QEG.PaperIII.IsotropicForms
+public import QEG.PaperIII.ModalChain
 public import QEG.PaperIII.Polarity
 public import QEG.PaperIII.SchurPolarity
 public import QEG.PaperIII.LabelsChain

@@ -4795,3 +4795,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.trace_rest_energy
 #print axioms QEG.PaperIII.conformal_coupling
 #print axioms QEG.PaperIII.conformal_chart
+#print axioms QEG.PaperIII.carrier_polarity
+#print axioms QEG.PaperIII.modal_readings
+#print axioms QEG.PaperIII.primitive_storage_seed
+#print axioms QEG.PaperIII.graph_envelope
+#print axioms QEG.PaperIII.graph_hessian
