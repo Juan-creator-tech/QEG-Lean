@@ -1,0 +1,43 @@
+import QEG
+open Lean Meta
+
+def usedOf (ci : ConstantInfo) : Array Name :=
+  ci.type.getUsedConstants ++ ((ci.value?.map (·.getUsedConstants)).getD #[])
+
+partial def depClosure (env : Environment) (start : Array Name) : NameSet := Id.run do
+  let mut seen : NameSet := {}
+  let mut stack : List Name := start.toList
+  let mut fuel := 10000000
+  while fuel > 0 do
+    fuel := fuel - 1
+    match stack with
+    | [] => fuel := 0
+    | n :: rest =>
+      stack := rest
+      if !seen.contains n then
+        seen := seen.insert n
+        if let some ci := env.find? n then
+          for m in usedOf ci do
+            if !seen.contains m then stack := m :: stack
+  return seen
+
+#eval show MetaM Unit from do
+  let env ← getEnv
+  let mods := (env.header.moduleNames.filter fun m =>
+    m.toString.startsWith "QEG.PaperIII" || m.toString == "QEG.Unification.Chain.QGGap")
+  IO.println s!"checked {Array.size mods} modules"
+  for mn in mods do
+    let some idx := env.getModuleIdx? mn | IO.println s!"no module {mn}"
+    let starts : Array Name := env.constants.fold (init := #[]) fun acc n ci =>
+      if env.getModuleIdxFor? n == some idx && ci.isThm then acc.push n else acc
+    let cl := depClosure env starts
+    let bad : NameSet := cl.toList.foldl (init := {}) fun acc c =>
+      match env.getModuleIdxFor? c with
+      | some j =>
+        let m := env.header.moduleNames[j.toNat]!
+        let s := m.toString
+        if s.startsWith "QEG.Gravity" || (s.startsWith "QEG.Principle" &&
+            !(s.startsWith "QEG.Principle.Compositions") && !(s.startsWith "QEG.Principle.SingleSubstrate"))
+        then acc.insert m else acc
+      | none => acc
+    if !bad.isEmpty || mn.toString == "QEG.Unification.Chain.QGGap" then IO.println s!"{mn}: {starts.size} theorems; old-layer modules used: {bad.toList}"

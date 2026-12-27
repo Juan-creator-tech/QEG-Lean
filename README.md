@@ -345,6 +345,8 @@ the field now says that, the proofs were adapted and use only these fields, and 
   with its hypotheses.
 - `CORRESPONDENCE.md` — each statement of the manuscript and the Lean theorems that formalize it.
 - `AUDIT_PAPER_I.md` — Paper I and its Supplement, statement by statement: formalized, partial, resting on a hypothesis, or absent.
+- `AUDIT_PAPER_II.md`, `AUDIT_PAPER_III.md` — the same audit for Paper II (90 statements) and for Paper III and its Supplement (222 statements, all formalized).
+- `scripts/old_layer_check.lean` — walks the constant dependencies of every Paper III theorem and checks that none uses the older `QEG.Gravity` or `QEG.Principle` layers.
 - `Certificate.lean` — `#print axioms` for every theorem.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — the headline
   statements of Paper I in the format of the [Palomar](https://palomar-registry.org/)
