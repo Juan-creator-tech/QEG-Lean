@@ -4911,3 +4911,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.trace_sq_pos
 #print axioms QEG.PaperIV.shear_massless
 #print axioms QEG.PaperIV.tt_element
+#print axioms QEG.PaperIV.Qsrc_eq_recordQ
+#print axioms QEG.PaperIV.Qsrc_trace_shear

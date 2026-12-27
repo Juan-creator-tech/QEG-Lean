@@ -251,3 +251,6 @@ A smooth time-oriented globally hyperbolic Lorentzian manifold is diffeomorphic 
 
 ## The modern SI defining constants
 The SI is defined by fixing the numerical values of `Δν_Cs`, `c`, `h`, `e`, `k_B`, `N_A`, `K_cd` (BIPM, *The International System of Units*, 9th ed., 2019, updated; cited as BIPM2026 in Paper III). Used in Paper III Theorem S12.1 as external defining numerals of the reporting chart; Lean: `si_rows_det`, `si_em`.
+
+## Smoothness of the matrix logarithm
+The principal matrix logarithm is real-analytic on positive definite matrices, so its Fréchet differential exists and equals its directional derivative along every line (Higham, *Functions of Matrices*, SIAM 2008, Ch. 11; Bhatia, *Matrix Analysis*, Springer 1997, §X.4). Used in Paper IV Theorem 3.2 (first differential of the logarithmic strain); Lean gives the directional derivative along every homogeneous line (`strain_line`).
