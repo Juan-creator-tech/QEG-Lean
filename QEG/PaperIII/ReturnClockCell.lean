@@ -272,6 +272,27 @@ theorem bform_quarter (am ap : ℝ) (c : ℂ) :
       Complex.conj_im, Complex.neg_re, Complex.neg_im, hc]
     ring
 
+/-- **Lemma S4.1 (consequence)**: a positive form (`|c|² < a₋a₊`) invariant under `J_b` and `C_b`
+has `a₋ = a₊ = a`, `c = iγ` with `γ = Im c`, reads `a(|u₋|² + |u₊|²) − 2γ Im(ū₋u₊)`, and `|γ| < a`. -/
+theorem bform_invariant_forms (a : ℝ) (ha : 0 < a) (c : ℂ) (hc : c.re = 0)
+    (hpos : Complex.normSq c < a * a) :
+    c = (c.im : ℂ) * Complex.I ∧
+      (∀ um up : ℂ, bform a a c um up =
+        a * (Complex.normSq um + Complex.normSq up) - 2 * c.im * ((starRingEnd ℂ) um * up).im) ∧
+      |c.im| < a := by
+  have hci : c = (c.im : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [hc]
+  refine ⟨hci, fun um up => ?_, ?_⟩
+  · unfold bform
+    conv_lhs => rw [hci]
+    simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]
+    ring
+  · have h2 : c.im * c.im < a * a := by
+      have : Complex.normSq c = c.re * c.re + c.im * c.im := Complex.normSq_apply c
+      rw [this, hc] at hpos; linarith
+    rw [abs_lt]; constructor <;> nlinarith
+
 /-- **Lemma S4.1 (i)**: invariance under the adjunction `C_b(u₋,u₊) = (ū₊, ū₋)` holds iff `a₋ = a₊`. -/
 theorem bform_adjunction (am ap : ℝ) (c : ℂ) :
     (∀ um up : ℂ, bform am ap c ((starRingEnd ℂ) up) ((starRingEnd ℂ) um) = bform am ap c um up) ↔
@@ -610,6 +631,36 @@ theorem dissipative_character {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : �
   rw [show -(↑n * -Real.log P.z) = (n : ℝ) * Real.log P.z by ring, ← Real.log_pow,
     Real.exp_log (pow_pos hpos n)]
 
+
+/-- **Proposition S16.2 (i), discrete case in any commutative monoid**: a character of `ℕ₀`
+(`χ(0) = 1`, `χ(m + n) = χ(m)χ(n)`) with values in a commutative monoid, `ℂ` included, is
+`χ(n) = χ(1)ⁿ`. -/
+theorem monoid_depth_character {M : Type*} [CommMonoid M] (χ : ℕ → M) (h0 : χ 0 = 1)
+    (hm : ∀ m n, χ (m + n) = χ m * χ n) (n : ℕ) : χ n = χ 1 ^ n := by
+  induction n with
+  | zero => simp [h0]
+  | succ k ih => rw [hm, ih, pow_succ]
+
+/-- **Proposition S16.2 (ii), any kernel invariant in `(0,1)`**: `γ = −log α > 0` and
+`αⁿ = e^{−nγ}`. -/
+theorem dissipation_rate (α : ℝ) (h0 : 0 < α) (h1 : α < 1) (n : ℕ) :
+    0 < -Real.log α ∧ α ^ n = Real.exp (-(n * -Real.log α)) := by
+  refine ⟨neg_pos.2 (Real.log_neg h0 h1), ?_⟩
+  rw [show -(↑n * -Real.log α) = (n : ℝ) * Real.log α by ring, ← Real.log_pow,
+    Real.exp_log (pow_pos h0 n)]
+
+/-- **Proposition S16.2 (ii), returned invariant**: the Toeplitz kernel uses `g_d = α_ret`, which lies
+in `(0, 1)` by the return window (row 5172), so `γ_ret = −log α_ret > 0` and
+`α_retⁿ = e^{−nγ_ret}`. -/
+theorem returned_dissipation {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate) (n : ℕ) :
+    0 < -Real.log P.returned ∧
+      P.returned ^ n = Real.exp (-(n * -Real.log P.returned)) := by
+  obtain ⟨h1, -, h0⟩ := P.return_window h𝒲
+  have hlt : P.returned < 1 := by
+    have : 1 < 1 / P.returned := by linarith
+    rwa [lt_div_iff₀ h0, one_mul] at this
+  exact dissipation_rate P.returned h0 hlt n
+
 /-- **Prop. S18.1 (lapse-constraint Newton exchange)**: `2ζG⁽¹⁾₀₀ = −T₀₀/c` with `G⁽¹⁾₀₀ = −2ΔΨ/c²`
 and `T₀₀ = ρc²` gives `ΔΨ = c³ρ/(4ζ)`; the two-cell interaction `−(c³/4ζ)∫ρ₁G_Δρ₂` with
 `∫ρ₁G_Δρ₂ = M₁M₂/(4πd)` (Gauss law and mean-value property, CITED) is `−(c³/16πζ)M₁M₂/d`; the
@@ -674,10 +725,9 @@ closed orbit of winding `w`, `vol 𝒪 = 2π|w|`, and the three weights `vol �
 theorem measure_roles (Γ : ℝ → ℝ) (hΓ : Continuous Γ) (hadd : ∀ a b, Γ (a + b) = Γ a + Γ b)
     (N : ℕ) (hN : 0 < N) (r : ℝ) (k₀ : Fin N) :
     (∀ t, Γ t = Γ 1 * t) ∧
-      ∑ k : Fin N, (1 / (N : ℝ)) * r * (if k = k₀ then 1 else 0) = r / N ∧
-      (1 / (2 * Real.pi * 1)) * (2 * Real.pi * 1) = 1 := by
+      ∑ k : Fin N, (1 / (N : ℝ)) * r * (if k = k₀ then 1 else 0) = r / N := by
   have h0 : Γ 0 = 0 := by have := hadd 0 0; simp at this; linarith
-  refine ⟨fun t => ?_, ?_, by have := Real.pi_pos; field_simp⟩
+  refine ⟨fun t => ?_, ?_⟩
   · let f : ℝ →+ ℝ := ⟨⟨Γ, h0⟩, hadd⟩
     have hf : Continuous f := hΓ
     have := map_real_smul f hf t 1

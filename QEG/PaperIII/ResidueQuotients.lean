@@ -101,6 +101,17 @@ theorem rho_phi_energy (q R κ : ℝ) (hR : 0 < R) (hκ : 0 < κ) :
   · exact (continuous_const.mul (continuous_pow 2)).intervalIntegrable _ _
   · exact (continuous_pow 4).intervalIntegrable _ _
 
+/-- **Lemma S2.1 (positivity)**: `Z_A = M_A/κ > 0` for the positive block coefficient of Paper I
+Thm 5.15 and a positive reference coefficient. -/
+theorem block_ratio_pos (MA κ : ℝ) (hM : 0 < MA) (hκ : 0 < κ) : 0 < MA / κ := div_pos hM hκ
+
+/-- **Corollary S2.2 (coefficient law)**: if the action term `C A²` obeys `S'(aA) = σS(A)` for every
+field value `A`, then `C' = σa⁻²C`; applied to `c_A` and to `C_g`. -/
+theorem quadratic_coeff_law (a σ C C' : ℝ) (ha : a ≠ 0)
+    (h : ∀ A : ℝ, C' * (a * A) ^ 2 = σ * (C * A ^ 2)) : C' = σ * a⁻¹ ^ 2 * C := by
+  have h1 := h 1
+  field_simp at h1 ⊢; linarith
+
 section Haar
 open MeasureTheory
 variable {T : ℝ} [hT : Fact (0 < T)] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]

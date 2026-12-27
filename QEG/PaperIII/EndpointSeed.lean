@@ -49,9 +49,12 @@ theorem dirichlet_split (Q κ R : ℝ) (hκ : 0 < κ) (hR : 0 < R) :
     have : R ^ ((-2 : ℝ) + 1) = R⁻¹ := by norm_num [Real.rpow_neg_one]
     rw [this]; field_simp; ring
 
-/-- the endpoint seed of a storage determination `σ`, `z_σ = N_gN_Δ(σ/N_Δ)^{−1/2}` with
-`N_g = 1/4`, `N_Δ = 1/(4π)` -/
-noncomputable def endpointZ (σ : ℝ) : ℝ := 1 / 4 * (1 / (4 * π)) / √(σ / (1 / (4 * π)))
+/-- the endpoint seed `z_σ = N_gN_Δ(σ/N_Δ)^{−1/2}` for residues `N_g`, `N_Δ` (Def. S8.1) -/
+noncomputable def endpointZG (Ng NΔ σ : ℝ) : ℝ := Ng * NΔ / √(σ / NΔ)
+
+/-- the endpoint seed at the derived residues `N_g = 1/4` (row 2373, `gluing_number`) and
+`N_Δ = 1/(4π)` (row 2496, `green_number`) -/
+noncomputable def endpointZ (σ : ℝ) : ℝ := endpointZG (1 / 4) (1 / (4 * π)) σ
 
 /-- **Theorem S8.2 (exact formation–exterior endpoint)**: `N_C^{[form]} = (3/5)4π`,
 `N_C^{[ext]} = 2π`; the formation seed is the seed of the chain, `z_form = P.z`, and
@@ -62,11 +65,11 @@ theorem endpoint_seed {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCa
       endpointZ (1 / 2) / endpointZ (3 / 5) = √(6 / 5) := by
   have hπ : 0 < π := pi_pos
   have hf : endpointZ (3 / 5) = 1 / (16 * π) * √(5 / (12 * π)) := by
-    unfold endpointZ
+    unfold endpointZ endpointZG
     rw [show (3 / 5 : ℝ) / (1 / (4 * π)) = (5 / (12 * π))⁻¹ by field_simp; ring, Real.sqrt_inv]
     field_simp; norm_num
   have he : endpointZ (1 / 2) = 1 / (16 * π) * √(1 / (2 * π)) := by
-    unfold endpointZ
+    unfold endpointZ endpointZG
     rw [show (1 / 2 : ℝ) / (1 / (4 * π)) = (1 / (2 * π))⁻¹ by field_simp; ring, Real.sqrt_inv]
     field_simp; norm_num
   refine ⟨by field_simp, by field_simp; ring, by rw [hf, P.z_eq h𝒲], he, ?_⟩
@@ -244,7 +247,7 @@ theorem endpoint_monotone :
     have s4 : 2 * (z₂ - z₁) < (z₂ - z₁) / (z₁ * z₂) := by
       rw [lt_div_iff₀ (by positivity)]; nlinarith
     linarith
-  · unfold endpointZ
+  · unfold endpointZ endpointZG
     apply div_le_div_of_nonneg_left (by positivity)
     · exact Real.sqrt_pos.2 (by positivity)
     · exact Real.sqrt_le_sqrt (div_le_div_of_nonneg_right h21 (by positivity))
@@ -261,7 +264,7 @@ theorem ext_bounds :
   have hp2 : π < 3.1416 := Real.pi_lt_d4
   have hp1 : 3.14 < π := Real.pi_gt_d2
   have hze : endpointZ (1 / 2) < 0.008 := by
-    unfold endpointZ
+    unfold endpointZ endpointZG
     have hs : (2.5 : ℝ) < √((1 / 2) / (1 / (4 * π))) := by
       rw [show (1 / 2 : ℝ) / (1 / (4 * π)) = 2 * π by field_simp; ring]
       exact Real.lt_sqrt_of_sq_lt (by nlinarith)
@@ -270,7 +273,7 @@ theorem ext_bounds :
       rw [show 1 / 4 * (1 / (4 * π)) = 1 / (16 * π) by ring, div_lt_iff₀ (by positivity)]
       nlinarith
     nlinarith
-  refine ⟨by unfold endpointZ; positivity, hze, fun z hz0 hz => ?_⟩
+  refine ⟨by unfold endpointZ endpointZG; positivity, hze, fun z hz0 hz => ?_⟩
   have hw : 1 - Real.exp (-z) ≤ z := by have := Real.add_one_le_exp (-z); linarith
   have hw0 : 0 ≤ 1 - Real.exp (-z) := by
     have := Real.exp_le_one_iff.2 (neg_nonpos.2 hz0); linarith

@@ -71,6 +71,19 @@ theorem phase_closure {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCa
   rw [ptrace_identity_tensor, loop_trace h𝒲 P.loop, P.g_eq h𝒲]
   congr 1; ring
 
+/-- **Theorem 8.19 (completed first-Haar self-energy)**: if each odd endpoint carries the scalar
+`α` times its projector, `Σ_{1,i} = αP_{−,i}`, then `Σ₁ = Σ_iΣ_{1,i} = α A` with `A = Σ_iP_{−,i}`
+(row 4669). -/
+theorem completed_haar {ι n : Type*} [Fintype ι] (P : ι → Matrix n n ℝ) (α : ℝ) :
+    ∑ i, α • P i = α • ∑ i, P i := (Finset.smul_sum).symm
+
+/-- **Theorem S5.28 (history determination of the closure)**: for any phase operator `M_hist` on the
+fibre whose trace is the history determination `P.load`, the closure is `P.load·I_{Q_f}`. -/
+theorem phase_closure_history {𝒲 : World} (P : PhaseCarrier 𝒲) (m : Type*) [Fintype m]
+    [DecidableEq m] (M : Matrix (Fin 2) (Fin 2) ℝ) (hM : trace M = P.load) :
+    ptrace ((1 : Matrix m m ℝ) ⊗ₖ M) = P.load • (1 : Matrix m m ℝ) := by
+  rw [ptrace_identity_tensor, hM]
+
 section FastBlock
 
 /-- the coordinate embedding of `Sym²(ℝ³)` (six spatial coordinates) into the ten coordinates of

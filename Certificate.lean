@@ -4897,3 +4897,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.si_rows_det
 #print axioms QEG.PaperIII.si_em
 #print axioms QEG.PaperIII.fast_block_restriction
+#print axioms QEG.PaperIII.bform_invariant_forms
+#print axioms QEG.PaperIII.monoid_depth_character
+#print axioms QEG.PaperIII.dissipation_rate
+#print axioms QEG.PaperIII.returned_dissipation
+#print axioms QEG.PaperIII.block_ratio_pos
+#print axioms QEG.PaperIII.quadratic_coeff_law
+#print axioms QEG.PaperIII.completed_haar
+#print axioms QEG.PaperIII.phase_closure_history
