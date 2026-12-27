@@ -4854,3 +4854,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.joint_eigen
 #print axioms QEG.PaperIII.reflection_vanishing
 #print axioms QEG.PaperIII.dipole_readout
+#print axioms QEG.PaperIII.wchar_mul
+#print axioms QEG.PaperIII.wchar_sq
+#print axioms QEG.PaperIII.cell_amplitude

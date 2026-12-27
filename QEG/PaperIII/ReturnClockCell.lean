@@ -831,12 +831,58 @@ theorem reflection_vanishing (c : (Fin 3 → ℝ) →ₗ[ℝ] ℝ) (s : Fin 3 �
   ext j
   simpa using hb j
 
-/-- **Lemma S9.3 (dipole, from orthogonality)** and **Cor. S9.4**: with the orthogonality
-`Σ χ_{f₁}χ_{f_i} = 8δ_{1i}` (`character_sums`, `octant_factor`) the readout along `f₁ = n̂` of
-`x⁽¹⁾Σ(k·f_i)χ_{f_i}` is `8x⁽¹⁾ k·n̂`; the oriented-cell amplitude is `8πα³`. -/
-theorem dipole_readout (x1 k1 k2 k3 o11 o12 o13 α : ℝ) (h11 : o11 = 8) (h12 : o12 = 0)
-    (h13 : o13 = 0) :
-    x1 * (k1 * o11 + k2 * o12 + k3 * o13) = 8 * x1 * k1 ∧
-      (8 : ℝ) * (Real.pi * α ^ 3) = 8 * Real.pi * α ^ 3 := by
-  subst h11 h12 h13; constructor <;> ring
+/-- The weight-one character `χ_{f_i}` on the endpoint group `ℤ₂³`: `+1` when the `i`-th endpoint
+bit is clear, `−1` when it is set. -/
+def wchar (i : Fin 3) (b : Fin 3 → ZMod 2) : ℝ := if b i = 0 then 1 else -1
+
+theorem wchar_mul (i : Fin 3) (b c : Fin 3 → ZMod 2) :
+    wchar i (b + c) = wchar i b * wchar i c := by
+  unfold wchar
+  rw [Pi.add_apply]
+  generalize b i = u; generalize c i = v
+  have two : ∀ w : ZMod 2, w = 0 ∨ w = 1 := by decide
+  rcases two u with rfl | rfl <;> rcases two v with rfl | rfl <;>
+    simp [show (1 : ZMod 2) + 1 = 0 from rfl, show (1 : ZMod 2) ≠ 0 from by decide]
+
+theorem wchar_sq (i : Fin 3) (b : Fin 3 → ZMod 2) : wchar i b * wchar i b = 1 := by
+  unfold wchar; split_ifs <;> norm_num
+
+/-- **Lemma S9.3 (dipole readout, instantiated)**: on `ℤ₂³` with the weight-one characters
+`χ_{f_i}` (`wchar`), the field `x = x⁽¹⁾ Σ_i k_i χ_{f_i}` read by the cell readout
+`X(x) = Σ_b χ_{f₁}(b) x(b)` (Lemma S9.1) gives `X = 8 x⁽¹⁾ k₁`: orthogonality `Σχ_{f₁}² = 8` is
+`octant_factor` and `Σχ_{f₁}χ_{f_i} = 0` (`i ≠ 1`) is `character_sums` for the nontrivial
+character `χ_{f₁}χ_{f_i}` at `e₁`. -/
+theorem dipole_readout (x1 : ℝ) (k : Fin 3 → ℝ) :
+    ∑ b, wchar 0 b * (x1 * ∑ i, k i * wchar i b) = 8 * x1 * k 0 := by
+  have e0 : wchar 0 (Pi.single 0 1) = -1 := by simp [wchar]
+  have e1 : wchar 1 (Pi.single 0 1) = 1 := by simp [wchar]
+  have e2 : wchar 2 (Pi.single 0 1) = 1 := by simp [wchar]
+  have orth : ∀ j : Fin 3, wchar j (Pi.single 0 1) = 1 →
+      ∑ b, wchar 0 b * wchar j b = 0 := by
+    intro j hj
+    have hψ : ∀ b c : Fin 3 → ZMod 2, (fun b => wchar 0 b * wchar j b) (b + c) =
+        (fun b => wchar 0 b * wchar j b) b * (fun b => wchar 0 b * wchar j b) c := by
+      intro b c; simp only [wchar_mul]; ring
+    have hg : (fun b => wchar 0 b * wchar j b) (Pi.single 0 1) ≠ 1 := by
+      simp only [e0, hj]; norm_num
+    exact (character_sums (wchar 0) _ (wchar_sq 0) 1 hψ _ hg).2
+  have S00 : ∑ b, wchar 0 b * wchar 0 b = 8 := by
+    have := octant_factor (wchar 0) (wchar_sq 0) 1
+    simpa using this
+  have S01 := orth 1 e1
+  have S02 := orth 2 e2
+  have hsum : ∑ b, wchar 0 b * (x1 * ∑ i, k i * wchar i b) =
+      x1 * k 0 * ∑ b, wchar 0 b * wchar 0 b + x1 * k 1 * ∑ b, wchar 0 b * wchar 1 b +
+        x1 * k 2 * ∑ b, wchar 0 b * wchar 2 b := by
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun b _ => ?_)
+    rw [Fin.sum_univ_three]; ring
+  rw [hsum, S00, S01, S02]; ring
+
+/-- **Cor. S9.4 (oriented-cell amplitude)**: the dipole of `dipole_readout` at the unit-winding
+coefficient `μ⁽⁰⁾ = πα³` (row 5812) is `8πα³`. -/
+theorem cell_amplitude (α : ℝ) (k : Fin 3 → ℝ) :
+    ∑ b, wchar 0 b * ((Real.pi * α ^ 3) * ∑ i, k i * wchar i b) = 8 * Real.pi * α ^ 3 * k 0 := by
+  rw [dipole_readout]; ring
 end QEG.PaperIII
