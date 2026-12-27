@@ -381,24 +381,6 @@ theorem dressing_series :
 
 /-! ## Thm. 8.7: the azimuthal torsional normalization -/
 
-theorem quarter_orbit_jacobi :
-    (Real.pi / 2) / Real.sin (Real.pi / 2) = Real.pi / 2 ∧
-      Tendsto (fun k => ∏ i ∈ range k, 4 * ((i : ℝ) + 1) ^ 2 / (4 * ((i : ℝ) + 1) ^ 2 - 1))
-        atTop (𝓝 ((Real.pi / 2) / Real.sin (Real.pi / 2))) := by
-  have hs : (Real.pi / 2) / Real.sin (Real.pi / 2) = Real.pi / 2 := by
-    rw [Real.sin_pi_div_two, div_one]
-  refine ⟨hs, ?_⟩
-  rw [hs]
-  convert Real.tendsto_prod_pi_div_two using 1
-  funext k
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : (0 : ℝ) < 2 * i + 1 := by positivity
-  have h2 : (0 : ℝ) < 2 * i + 3 := by positivity
-  have h3 : (4 * ((i : ℝ) + 1) ^ 2 - 1) = (2 * i + 1) * (2 * i + 3) := by ring
-  rw [h3]
-  field_simp
-  ring
-
 /-- Thm. 8.7: on the rank-two transverse fibre `P_T = I - kkᵀ`, the ordinary trace of the
 per-direction quarter-turn factor gives `K_μ = tr((π/2) P_T) = π`, while the normalized trace
 would give `π/2`; with the volumetric factor `α³` this is `μ⁽⁰⁾ = π α³`. -/

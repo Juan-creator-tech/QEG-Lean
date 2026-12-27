@@ -4768,3 +4768,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.exchange_energy
 #print axioms QEG.PaperIII.unit_record_orientation
 #print axioms QEG.PaperIII.record_weight
+#print axioms QEG.Unification.lorentz_quadratic

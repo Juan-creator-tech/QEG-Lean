@@ -319,4 +319,22 @@ theorem record_entropy (Ω Ω₁ Ω₂ k m₁ mR a : ℝ) (hΩ : 1 ≤ Ω) (hΩ�
     have hl : 0 < Real.log Ω := Real.log_pos h
     exact ha (by nlinarith [mul_right_cancel₀ hl.ne' (this.trans (one_mul _).symm)])
 
+theorem quarter_orbit_jacobi :
+    (Real.pi / 2) / Real.sin (Real.pi / 2) = Real.pi / 2 ∧
+      Tendsto (fun k => ∏ i ∈ range k, 4 * ((i : ℝ) + 1) ^ 2 / (4 * ((i : ℝ) + 1) ^ 2 - 1))
+        atTop (𝓝 ((Real.pi / 2) / Real.sin (Real.pi / 2))) := by
+  have hs : (Real.pi / 2) / Real.sin (Real.pi / 2) = Real.pi / 2 := by
+    rw [Real.sin_pi_div_two, div_one]
+  refine ⟨hs, ?_⟩
+  rw [hs]
+  convert Real.tendsto_prod_pi_div_two using 1
+  funext k
+  refine Finset.prod_congr rfl fun i _ => ?_
+  have h1 : (0 : ℝ) < 2 * i + 1 := by positivity
+  have h2 : (0 : ℝ) < 2 * i + 3 := by positivity
+  have h3 : (4 * ((i : ℝ) + 1) ^ 2 - 1) = (2 * i + 1) * (2 * i + 3) := by ring
+  rw [h3]
+  field_simp
+  ring
+
 end QEG.PaperIII

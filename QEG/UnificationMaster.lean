@@ -294,7 +294,7 @@ theorem unification_master :
         QEG.Principle.LorentzStageInv n (fun t : QEG.Principle.TensorN 4 => L t.T) →
         ∃ c : ℝ, ∀ R : T4, AlgCurv R → L (QEG.Principle.toN R) = c * scal R) ∧
       (∀ q : Matrix (Fin 6) (Fin 6) ℝ, (∀ a b, q a b = q b a) →
-        QEG.Principle.LorentzStageInv2 n (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
+        QEG.Unification.LorentzInv2 (fun A => quad q (coords A)) →
         ∀ f : Matrix (Fin 4) (Fin 4) ℝ, fᵀ = -f →
           quad q (coords f) = q 3 3 * (f 2 3 ^ 2 + f 3 1 ^ 2 + f 1 2 ^ 2 - f 0 1 ^ 2 - f 0 2 ^ 2
             - f 0 3 ^ 2) + 2 * q 0 3 * (f 0 1 * f 2 3 + f 0 2 * f 3 1 + f 0 3 * f 1 2))) ∧
@@ -323,8 +323,7 @@ theorem unification_master :
       (∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (Joint.wedge k₀ v))) →
       ∀ (G : Joint.SymT) (q : Matrix (Fin 6) (Fin 6) ℝ),
       (∀ a b, q a b = q b a) →
-      QEG.Principle.LorentzStageInv2 n
-        (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
+      QEG.Unification.LorentzInv2 (fun A => quad q (coords A)) →
       (∀ v, S₂ G v = quad q (coords (Joint.wedge k₀ v))) →
       ∀ (κ : ℝ), κ ≠ 0 → ∀ (Kph : (Fin 4 → ℝ) → ℝ), (∃ v, Kph v ≠ 0) →
       (∀ v, S₂ G v = κ * Kph v) → ∀ c₀ : ℝ,
@@ -343,8 +342,7 @@ theorem unification_master :
     -- of modulus `Z = -2 q₃₃` plus a Levi-Civita term; that term, and any constant term
     -- antisymmetric in the derivative slots on any metric, leaves Maxwell's equations unchanged
     (∀ {n : ℕ}, 1 ≤ n → ∀ (q : Matrix (Fin 6) (Fin 6) ℝ), (∀ a b, q a b = q b a) →
-      QEG.Principle.LorentzStageInv2 n
-        (fun t : QEG.Principle.Tensor2 => quad q (coords t.A)) →
+      QEG.Unification.LorentzInv2 (fun A => quad q (coords A)) →
       (∀ (J a : Fin 4 → (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ),
         quad q (coords (fieldAt a x)) - ∑ ν, J ν x * a ν x =
           vDens (addC (curvedC (fun _ => -2 * q 3 3) etaW)
@@ -408,7 +406,7 @@ theorem unification_master :
    fun _ hn => ⟨fun L hinv f hf => QEG.Principle.lorentz_no_linear_invariant hn L hinv f hf,
      fun L hinv => QEG.Principle.lorentz_no_linear_invariant_rank3 hn L hinv,
      fun hW L hinv => QEG.Principle.frame_linear_curvature hW L hinv,
-     fun q hs hinv f hf => QEG.Principle.lorentz_phase_quadratic hn q hs hinv f hf⟩,
+     fun q hs hinv f hf => QEG.Unification.lorentz_quadratic q hs hinv f hf⟩,
    fun v l hl => RayCircle.dirOf_smul v hl,
    RayCircle.circle_identified_indep,
    RayCircle.one_circle_rays,

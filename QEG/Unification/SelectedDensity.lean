@@ -1,7 +1,7 @@
 module
 
 public import QEG.Unification.MixedBlocks
-public import QEG.Principle.UnificationChains
+public import QEG.Unification.LorentzQuadratic
 
 /-!
 # From the selected phase shape to the Maxwell density
@@ -9,7 +9,7 @@ public import QEG.Principle.UnificationChains
 The selection by minimal closure (`Principle.primitive_einstein_maxwell`) keeps, among the phase
 monomials, the shape of two undifferentiated field strengths: a quadratic form `q` in the six
 components of `f`, invariant under the Lorentz automorphisms of the stage. By
-`Principle.lorentz_phase_quadratic` such a form is `q₃₃ (|B|² - |E|²) + 2 q₀₃ E·B`.
+`Unification.lorentz_quadratic` such a form is `q₃₃ (|B|² - |E|²) + 2 q₀₃ E·B`.
 
 This module turns that statement into the concrete density used by the field equations.
 
@@ -26,7 +26,7 @@ This module turns that statement into the concrete density used by the field equ
 
 namespace QEG.Unification.Joint
 
-open Module Matrix QEG.Unification QEG.PaperII QEG.TT QEG.Principle
+open Module Matrix QEG.Unification QEG.PaperII QEG.TT
 
 /-- `f_{μν} f^{μν}` in signature `(+,-,-,-)`, in terms of the six components of an antisymmetric
 `f`: twice `|B|² - |E|²`. -/
@@ -42,10 +42,10 @@ under the Lorentz automorphisms of the stage, is the Maxwell density `-(Z/4) f_{
 `Z = -2 q₃₃` plus a multiple of `E·B`. -/
 theorem selected_phase_density {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
     (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hinv : QEG.Unification.LorentzInv2 (fun A => quad q (coords A)))
     (f : Matrix (Fin 4) (Fin 4) ℝ) (hf : fᵀ = -f) :
     quad q (coords f) = -((-2 * q 3 3) / 4) * ffEta f + 2 * q 0 3 * eDotB f := by
-  rw [lorentz_phase_quadratic hn q hs hinv f hf]
+  rw [QEG.Unification.lorentz_quadratic q hs hinv f hf]
   simp only [ffEta, eDotB]
   ring
 
@@ -67,7 +67,7 @@ theorem ffEta_wedge (k a : Fin 4 → ℝ) :
 /-- **The selected form on a plane wave is the Maxwell density.** -/
 theorem selected_plane_wave {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
     (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A))) (k a : Fin 4 → ℝ) :
+    (hinv : QEG.Unification.LorentzInv2 (fun A => quad q (coords A))) (k a : Fin 4 → ℝ) :
     quad q (coords (wedge k a)) = maxL (-2 * q 3 3) k 0 a := by
   rw [selected_phase_density hn q hs hinv _ (wedge_antisymm k a), eDotB_wedge, ffEta_wedge]
   simp only [maxL, map_zero]
@@ -92,7 +92,7 @@ theorem radiative_joint_selected {n : ℕ} (hn : 1 ≤ n)
     (S₀ : (Idx 2 → Idx 2 → ℝ) → ℝ) (S₂ : (Idx 2 → Idx 2 → ℝ) → (Fin 4 → ℝ) → ℝ)
     (hquad : ∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (wedge k₀ v)))
     (G : Idx 2 → Idx 2 → ℝ) (q : Matrix (Fin 6) (Fin 6) ℝ) (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hinv : QEG.Unification.LorentzInv2 (fun A => quad q (coords A)))
     (hG : ∀ v, S₂ G v = quad q (coords (wedge k₀ v))) (hq : q 3 3 ≠ 0)
     (h₀ : ∀ u, DifferentiableAt ℝ (fun s : ℝ => S₀ (G + s • u)) 0)
     (h₂ : ∀ u v, DifferentiableAt ℝ (fun s : ℝ => S₂ (G + s • u) v) 0)
@@ -116,7 +116,7 @@ theorem radiative_joint_selected {n : ℕ} (hn : 1 ≤ n)
 on the plane waves of momentum `k₀`: otherwise the form would be `maxL 0`, identically zero. -/
 theorem q33_ne_zero {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
     (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hinv : QEG.Unification.LorentzInv2 (fun A => quad q (coords A)))
     (k : Fin 4 → ℝ) (hne : ∃ v, quad q (coords (wedge k v)) ≠ 0) : q 3 3 ≠ 0 := by
   intro h0
   obtain ⟨v, hv⟩ := hne
@@ -148,7 +148,7 @@ theorem radiative_joint_carrier {n : ℕ} (hn : 1 ≤ n)
     (S₀ : (Idx 2 → Idx 2 → ℝ) → ℝ) (S₂ : (Idx 2 → Idx 2 → ℝ) → (Fin 4 → ℝ) → ℝ)
     (hquad : ∀ G', ∃ q' : Matrix (Fin 6) (Fin 6) ℝ, ∀ v, S₂ G' v = quad q' (coords (wedge k₀ v)))
     (G : Idx 2 → Idx 2 → ℝ) (q : Matrix (Fin 6) (Fin 6) ℝ) (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hinv : QEG.Unification.LorentzInv2 (fun A => quad q (coords A)))
     (hG : ∀ v, S₂ G v = quad q (coords (wedge k₀ v)))
     (κ : ℝ) (hκ : κ ≠ 0) (Kph : (Fin 4 → ℝ) → ℝ) (hK : ∃ v, Kph v ≠ 0)
     (hblock : ∀ v, S₂ G v = κ * Kph v)

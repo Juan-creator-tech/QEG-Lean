@@ -4,6 +4,7 @@ public import Mathlib
 public import QEG.Principle.FrameSectors
 public import QEG.Principle.PaperIForced
 public import QEG.Unification.DerivativeGrading
+public import QEG.Unification.LorentzQuadratic
 
 /-!
 # Theorem 5.1 of the unification paper from the principle
@@ -142,28 +143,6 @@ theorem frame_linear_curvature {n : ℕ} (hW : WeylFFT4 n) (L : TN 4 →ₗ[ℝ]
   exact ⟨x₂ - x₃, fun R hR => by rw [hx, linear_curvature_invariant R hR]⟩
 
 /-! ### The Maxwell invariant -/
-
-/-- `f_{μν} f^{μν}` for the phase two-form relabelled as `A ↦ g A gᵀ`. -/
-noncomputable def phaseInv (A : M4) : ℝ := trace (Aᵀ * gmat * A * gmat)
-
-theorem gmat_lorentz_transpose (L : M4) (h : L * gmat * Lᵀ = gmat) : Lᵀ * gmat * L = gmat := by
-  have h1 : L * (gmat * Lᵀ * gmat) = 1 := by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, h, gmat_sq]
-  have h2 : (gmat * Lᵀ * gmat) * L = 1 := mul_eq_one_comm.mp h1
-  calc Lᵀ * gmat * L = gmat * (gmat * Lᵀ * gmat * L) := by
-        simp only [← Matrix.mul_assoc, gmat_sq, Matrix.one_mul]
-    _ = gmat := by rw [h2, Matrix.mul_one]
-
-theorem phaseInv_invariant (L : M4) (h : L * gmat * Lᵀ = gmat) (A : M4) :
-    phaseInv (L * A * Lᵀ) = phaseInv A := by
-  have hT := gmat_lorentz_transpose L h
-  unfold phaseInv
-  rw [transpose_mul, transpose_mul, transpose_transpose]
-  calc trace (L * (Aᵀ * Lᵀ) * gmat * (L * A * Lᵀ) * gmat)
-      = trace (L * (Aᵀ * (Lᵀ * gmat * L) * A * Lᵀ * gmat)) := by simp only [Matrix.mul_assoc]
-    _ = trace ((Aᵀ * (Lᵀ * gmat * L) * A * Lᵀ * gmat) * L) := trace_mul_comm _ _
-    _ = trace (Aᵀ * gmat * A * gmat) := by
-        rw [hT]; simp only [Matrix.mul_assoc, hT]
 
 theorem phaseInv_lorentz (n : ℕ) : LorentzStageInv n (fun t : Tensor2 => phaseInv t.A) := by
   intro g _ hg _ _ t

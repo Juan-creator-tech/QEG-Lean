@@ -2,6 +2,7 @@ module
 
 public import QEG.Unification.CurvedMaxwell
 public import QEG.Unification.SelectedDensity
+public import QEG.PaperII.PhaseDivergence
 
 /-!
 # The pseudoscalar term of the selected density carries no field equations
@@ -159,7 +160,7 @@ set_option maxHeartbeats 4000000 in
 /-- **The selected density on the flat carrier in coordinates.** -/
 theorem selected_flat_density {n : ℕ} (hn : 1 ≤ n) (q : Matrix (Fin 6) (Fin 6) ℝ)
     (hs : ∀ a b, q a b = q b a)
-    (hinv : LorentzStageInv2 n (fun t : Tensor2 => quad q (coords t.A)))
+    (hinv : QEG.Unification.LorentzInv2 (fun A => quad q (coords A)))
     (J a : Fin 4 → X → ℝ) (x : X) :
     quad q (coords (fieldAt a x)) - ∑ ν, J ν x * a ν x =
       vDens (addC (curvedC (fun _ => -2 * q 3 3) etaW) (topC fun i j k l => 2 * q 0 3 * lc i j k l))
@@ -232,9 +233,9 @@ theorem frame_density_coordinates (Z sqrtG : ℝ) (e f : Matrix (Fin 4) (Fin 4) 
 
 /-- **The hypothesis of the selected density is satisfiable with `q₃₃ ≠ 0`**: the Maxwell form
 `|B|² - |E|²` is invariant under the Lorentz automorphisms on the field strengths. -/
-theorem maxwell_form_inv2 (n : ℕ) :
-    LorentzStageInv2 n (fun t : Tensor2 =>
-      quad (Matrix.diagonal ![-1, -1, -1, 1, 1, 1]) (coords t.A)) := by
+theorem maxwell_form_inv2 :
+    QEG.Unification.LorentzInv2 (fun A =>
+      quad (Matrix.diagonal ![-1, -1, -1, 1, 1, 1]) (coords A)) := by
   have key : ∀ A : Matrix (Fin 4) (Fin 4) ℝ, Aᵀ = -A →
       quad (Matrix.diagonal ![-1, -1, -1, 1, 1, 1]) (coords A) = (1 / 2) * phaseInv A := by
     intro A hA
@@ -246,12 +247,12 @@ theorem maxwell_form_inv2 (n : ℕ) :
       Fin.sum_univ_four]
     simp [d, e 0 1, e 0 2, e 0 3, e 1 2, e 1 3, e 2 3]
     ring
-  intro g _ hg _ _ t ht
-  have hgt : (g • t).Aᵀ = -(g • t).A := by
-    rw [tensor_smul_A, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, ht]
+  intro g hg _ _ t ht
+  have hgt : (g * t * gᵀ)ᵀ = -(g * t * gᵀ) := by
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, ht]
     noncomm_ring
   simp only
-  rw [key _ hgt, key _ ht, tensor_smul_A, phaseInv_invariant _ hg]
+  rw [key _ hgt, key _ ht, phaseInv_invariant _ hg]
 
 end Transport
 
