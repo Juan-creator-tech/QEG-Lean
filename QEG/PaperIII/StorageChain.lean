@@ -1,6 +1,7 @@
 module
 
 public import QEG.Unification.Chain.PhaseSeed
+public import QEG.Unification.Chain.PhaseFast
 
 /-!
 # Paper III, Theorem 10.11 (i): the fixed-flux storage port has stiffness `ε⁻¹`
@@ -37,12 +38,17 @@ theorem storage_compliance_gram {n : Type*} [Fintype n] (ℓ b : n → ℝ) (NC 
   rw [h1, h1, dotProduct_smul, dotProduct_smul, hℓb, hℓℓ, smul_eq_mul, smul_eq_mul]
   constructor <;> ring
 
-/-- Lemma 10.13, source injection: for a stationary complement `q*(x)` (`D_q S = 0`), the reduced action
-`S_eff(J) = S[x, q*; J]` with `S = S^car − ⟨J, x⟩` has `D_J S_eff = −x`: elimination renormalizes the
-response but not the source injection. -/
-theorem envelope_injection (Scar : ℝ → ℝ) (x : ℝ) (J : ℝ) :
-    HasDerivAt (fun J : ℝ => Scar x - J * x) (-x) J := by
-  simpa using ((hasDerivAt_id J).mul_const x).const_sub (Scar x)
+/-- Lemma 10.13, source injection (envelope theorem): for `S(q, J) = S^car(x, q) − J x` at fixed `x`, a
+stationary complement `q*(J)` (`D_q S^car = 0` at `q*(J)`) differentiable in `J` gives
+`d/dJ S(q*(J), J) = −x`: elimination renormalizes the response but not the source injection. -/
+theorem envelope_injection {Q : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q] (Scar : Q → ℝ)
+    (qs : ℝ → Q) (x J : ℝ) (qs' : Q) (hq : HasDerivAt qs qs' J)
+    (hS : HasFDerivAt Scar (0 : Q →L[ℝ] ℝ) (qs J)) :
+    HasDerivAt (fun J : ℝ => Scar (qs J) - J * x) (-x) J := by
+  have h2 := (hS.comp_hasDerivAt J hq).sub ((hasDerivAt_id J).mul_const x)
+  have hz : ((0 : Q →L[ℝ] ℝ) qs' - 1 * x) = -x := by simp
+  rw [hz] at h2
+  exact h2
 
 /-- Lemma 10.13: on the one-dimensional retained line the zero-frequency Schur complement of the
 completed channel is the product of the effort ratio `Y/Y⁽⁰⁾` and the propagation `χ̂_N(0) = 1/c`. -/
@@ -51,5 +57,14 @@ theorem boundary_determination (Y Y0 c : ℝ) (T : ℝ →ₗ[ℝ] ℝ) (hT : T 
   have := T.map_smul (Y / Y0) 1
   rw [smul_eq_mul, mul_one, smul_eq_mul, hT] at this
   exact this
+
+/-- Thm 10.15: the primitive coupling `α_prim = 1/(16πK_Z)` is the seed of the postulate,
+`z = 1/(16π√(12π/5))` (`PhaseCarrier.z_eq`). -/
+theorem alpha_prim_seed {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate) :
+    P.z = 1 / (16 * π * Real.sqrt (12 * π / 5)) := by
+  rw [P.z_eq h𝒲]
+  have hs : Real.sqrt (5 / (12 * π)) = (Real.sqrt (12 * π / 5))⁻¹ := by
+    rw [← Real.sqrt_inv, inv_div]
+  rw [hs]; field_simp
 
 end QEG.PaperIII

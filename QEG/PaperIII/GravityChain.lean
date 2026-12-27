@@ -67,3 +67,31 @@ theorem static_readout {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] (H0
   rw [this, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
 
 end QEG.PaperIII
+
+namespace QEG.PaperIII
+
+open Matrix
+
+/-- Lemma 10.18, null phase mode: for `f = k ∧ ε` with Minkowski pairing `⟨·,·⟩_η`,
+`f_{μρ} f_ν{}^ρ = ⟨ε,ε⟩ k_μ k_ν − ⟨ε,k⟩ k_μ ε_ν − ⟨k,ε⟩ ε_μ k_ν + ⟨k,k⟩ ε_μ ε_ν`; for a null `k` with
+`⟨k,ε⟩ = 0` it is `⟨ε,ε⟩ k_μ k_ν`. -/
+theorem null_mode_stress (η : Matrix (Fin 4) (Fin 4) ℝ) (k e : Fin 4 → ℝ) (μ ν : Fin 4) :
+    ∑ ρ, ∑ σ, (k μ * e ρ - e μ * k ρ) * η ρ σ * (k ν * e σ - e ν * k σ) =
+      (e ⬝ᵥ (η *ᵥ e)) * k μ * k ν - (e ⬝ᵥ (η *ᵥ k)) * (k μ * e ν) - (k ⬝ᵥ (η *ᵥ e)) * (e μ * k ν)
+        + (k ⬝ᵥ (η *ᵥ k)) * e μ * e ν := by
+  simp only [dotProduct, mulVec, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun σ _ => by ring
+
+theorem null_mode_dyad (η : Matrix (Fin 4) (Fin 4) ℝ) (k e : Fin 4 → ℝ)
+    (hkk : k ⬝ᵥ (η *ᵥ k) = 0) (hke : k ⬝ᵥ (η *ᵥ e) = 0) (hek : e ⬝ᵥ (η *ᵥ k) = 0) (μ ν : Fin 4) :
+    ∑ ρ, ∑ σ, (k μ * e ρ - e μ * k ρ) * η ρ σ * (k ν * e σ - e ν * k σ) =
+      (e ⬝ᵥ (η *ᵥ e)) * k μ * k ν := by
+  rw [null_mode_stress, hkk, hke, hek]; ring
+
+/-- Lemma 10.18: with `k = k⁰(1, n)` the rank-one stress `T_{ij}/T_{00} = k_ik_j/k_0² = n_in_j`. -/
+theorem unit_dyad (k0 : ℝ) (hk : k0 ≠ 0) (n : Fin 3 → ℝ) (i j : Fin 3) :
+    (k0 * n i) * (k0 * n j) / (k0 * k0) = n i * n j := by
+  field_simp
+
+end QEG.PaperIII

@@ -4781,3 +4781,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.boundary_determination
 #print axioms QEG.PaperIII.four_readings_chain
 #print axioms QEG.PaperIII.primitive_storage_chain
+#print axioms QEG.PaperIII.null_mode_stress
+#print axioms QEG.PaperIII.null_mode_dyad
+#print axioms QEG.PaperIII.unit_dyad
+#print axioms QEG.PaperIII.alpha_prim_seed
