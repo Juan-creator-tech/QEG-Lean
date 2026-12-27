@@ -245,3 +245,6 @@ Normalized Haar measure on the compact group ℝ/Tℤ is translation invariant w
 
 ## Haar averages of compact-group actions on B(H); Fubini–Tonelli
 For a strongly continuous unitary representation of a compact group on a Hilbert space, the normalized Haar average `A ↦ ∫ U(g)AU(g)* dg` (weak integral) is a normal, unital, positive conditional expectation of norm one onto the fixed-point algebra, with the bimodule property over it, and it is the only invariant normal conditional expectation onto that algebra (Bratteli–Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, 2nd ed., §4.3; Takesaki, *Theory of Operator Algebras II*, Ch. IX). Fubini–Tonelli for an integrable function on a product of σ-finite spaces (Folland, *Real Analysis*, 2nd ed., Thm 2.37). Used in Paper III Lemma S3.2; Lean: `haar_expectation` (norm-continuous case), `orbit_matrix_element` (Mathlib `integral_integral_swap`).
+
+## Smooth splitting of globally hyperbolic spacetimes
+A smooth time-oriented globally hyperbolic Lorentzian manifold is diffeomorphic to `ℝ × Σ` with smooth spacelike Cauchy hypersurfaces `{t} × Σ`, and all smooth Cauchy hypersurfaces are diffeomorphic (Bernal–Sánchez, Commun. Math. Phys. 243 (2003) 461–470; Geroch, J. Math. Phys. 11 (1970) 437). Used in Paper III Theorem S1.1; Lean: `fixed_topology` (contrapositive).

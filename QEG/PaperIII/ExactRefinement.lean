@@ -125,4 +125,13 @@ theorem parent_transport {n : Type*} [Fintype n] [DecidableEq n] (chain : List (
     (C : Matrix n n ℝ) (h : chain.prod = C) {W : Type*} (word : Matrix n n ℝ → W) :
     word chain.prod = word C := by rw [h]
 
+/-- **Theorem S1.1 (logical form)**: given the smooth splitting theorem (every regular globally
+hyperbolic component `c` has all Cauchy hypersurfaces diffeomorphic to one `Σ_c`; Bernal–Sánchez,
+CITED), an evolution whose Cauchy hypersurfaces are not all diffeomorphic does not stay in one such
+component (contrapositive). -/
+theorem fixed_topology {Comp Surf : Type*} (inComp : Surf → Comp → Prop) (diffeo : Surf → Surf → Prop)
+    (split : ∀ c S₁ S₂, inComp S₁ c → inComp S₂ c → diffeo S₁ S₂) (S₁ S₂ : Surf)
+    (hchange : ¬ diffeo S₁ S₂) : ¬ ∃ c, inComp S₁ c ∧ inComp S₂ c := by
+  rintro ⟨c, h₁, h₂⟩; exact hchange (split c S₁ S₂ h₁ h₂)
+
 end QEG.PaperIII
