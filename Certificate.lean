@@ -4851,3 +4851,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.line_of_sight
 #print axioms QEG.PaperIII.octant_factor
 #print axioms QEG.PaperIII.cell_reconstruction_exists
+#print axioms QEG.PaperIII.joint_eigen
+#print axioms QEG.PaperIII.reflection_vanishing
+#print axioms QEG.PaperIII.dipole_readout

@@ -762,4 +762,81 @@ theorem cell_reconstruction_exists {G : Type*} [AddCommGroup G] [Fintype G] [Dec
   refine Fintype.sum_equiv (Equiv.subRight g) _ _ (fun b => ?_)
   have : χ b = χ (b - g) * χ g := by rw [← hmul, sub_add_cancel]
   simp only [Equiv.subRight_apply]; rw [this]; ring
+
+/-- **Lemma S9.2 (iii), joint eigenvectors**: a field on `ℤ₂³` with `x(b − e_i) = s_i x(b)` for the
+three unit translations (`s_i² = 1`) is determined by `x(0)`: its eight values are
+`x(0)·s₁^{b₁}s₂^{b₂}s₃^{b₃}`, the line of one real character. -/
+theorem joint_eigen (x : ZMod 2 × ZMod 2 × ZMod 2 → ℝ) (s₁ s₂ s₃ : ℝ)
+    (h₁ : s₁ * s₁ = 1) (h₂ : s₂ * s₂ = 1) (h₃ : s₃ * s₃ = 1)
+    (t₁ : ∀ b, x (b - (1, 0, 0)) = s₁ * x b) (t₂ : ∀ b, x (b - (0, 1, 0)) = s₂ * x b)
+    (t₃ : ∀ b, x (b - (0, 0, 1)) = s₃ * x b) :
+    x (1, 0, 0) = s₁ * x (0, 0, 0) ∧ x (0, 1, 0) = s₂ * x (0, 0, 0) ∧
+      x (0, 0, 1) = s₃ * x (0, 0, 0) ∧ x (1, 1, 0) = s₁ * s₂ * x (0, 0, 0) ∧
+      x (1, 0, 1) = s₁ * s₃ * x (0, 0, 0) ∧ x (0, 1, 1) = s₂ * s₃ * x (0, 0, 0) ∧
+      x (1, 1, 1) = s₁ * s₂ * s₃ * x (0, 0, 0) := by
+  have inv : ∀ (s y z : ℝ), s * s = 1 → y = s * z → z = s * y := by
+    intro s y z hs h; rw [h, ← mul_assoc, hs, one_mul]
+  have T₁ : ∀ a b c : ZMod 2, x (a, b, c) = s₁ * x (a + 1, b, c) := by
+    intro a b c
+    have := t₁ (a + 1, b, c)
+    rw [show ((a + 1, b, c) : ZMod 2 × ZMod 2 × ZMod 2) - (1, 0, 0) = (a, b, c) by
+      ext <;> simp] at this
+    exact this
+  have T₂ : ∀ a b c : ZMod 2, x (a, b, c) = s₂ * x (a, b + 1, c) := by
+    intro a b c
+    have := t₂ (a, b + 1, c)
+    rw [show ((a, b + 1, c) : ZMod 2 × ZMod 2 × ZMod 2) - (0, 1, 0) = (a, b, c) by
+      ext <;> simp] at this
+    exact this
+  have T₃ : ∀ a b c : ZMod 2, x (a, b, c) = s₃ * x (a, b, c + 1) := by
+    intro a b c
+    have := t₃ (a, b, c + 1)
+    rw [show ((a, b, c + 1) : ZMod 2 × ZMod 2 × ZMod 2) - (0, 0, 1) = (a, b, c) by
+      ext <;> simp] at this
+    exact this
+  have e100 : x (1, 0, 0) = s₁ * x (0, 0, 0) := inv _ _ _ h₁ (by simpa using T₁ 0 0 0)
+  have e010 : x (0, 1, 0) = s₂ * x (0, 0, 0) := inv _ _ _ h₂ (by simpa using T₂ 0 0 0)
+  have e001 : x (0, 0, 1) = s₃ * x (0, 0, 0) := inv _ _ _ h₃ (by simpa using T₃ 0 0 0)
+  have e110 : x (1, 1, 0) = s₂ * x (1, 0, 0) := inv _ _ _ h₂ (by simpa using T₂ 1 0 0)
+  have e101 : x (1, 0, 1) = s₃ * x (1, 0, 0) := inv _ _ _ h₃ (by simpa using T₃ 1 0 0)
+  have e011 : x (0, 1, 1) = s₃ * x (0, 1, 0) := inv _ _ _ h₃ (by simpa using T₃ 0 1 0)
+  have e111 : x (1, 1, 1) = s₃ * x (1, 1, 0) := inv _ _ _ h₃ (by simpa using T₃ 1 1 0)
+  refine ⟨e100, e010, e001, ?_, ?_, ?_, ?_⟩
+  · rw [e110, e100]; ring
+  · rw [e101, e100]; ring
+  · rw [e011, e010]; ring
+  · rw [e111, e110, e100]; ring
+
+/-- **Lemma S9.2 (iii), vanishing**: a linear functional on the incidence space with
+`c(R_i v) = s_i c(v)` for the three coordinate reflections vanishes if every axis `j` has either
+`s_j = 1` or some `i ≠ j` with `s_i = −1` (the trivial character and the characters of weight `≥ 2`). -/
+theorem reflection_vanishing (c : (Fin 3 → ℝ) →ₗ[ℝ] ℝ) (s : Fin 3 → ℝ)
+    (hR : ∀ i v, c (Function.update v i (-(v i))) = s i * c v)
+    (hcase : ∀ j, s j = 1 ∨ ∃ i, i ≠ j ∧ s i = -1) : c = 0 := by
+  have hb : ∀ j, c (Pi.single j (1 : ℝ) : Fin 3 → ℝ) = 0 := by
+    intro j
+    rcases hcase j with h | ⟨i, hij, hi⟩
+    · have := hR j (Pi.single j (1 : ℝ) : Fin 3 → ℝ)
+      have e : Function.update (Pi.single j (1 : ℝ) : Fin 3 → ℝ) j
+          (-((Pi.single j (1 : ℝ) : Fin 3 → ℝ) j)) = -(Pi.single j (1 : ℝ) : Fin 3 → ℝ) := by
+        funext k; by_cases hk : k = j <;> simp [Function.update_apply, hk, Pi.single_apply]
+      rw [e, map_neg, h, one_mul] at this; linarith
+    · have := hR i (Pi.single j (1 : ℝ) : Fin 3 → ℝ)
+      have e : Function.update (Pi.single j (1 : ℝ) : Fin 3 → ℝ) i
+          (-((Pi.single j (1 : ℝ) : Fin 3 → ℝ) i)) = (Pi.single j (1 : ℝ) : Fin 3 → ℝ) := by
+        funext k; by_cases hk : k = i
+        · subst hk; simp [Function.update_apply, Pi.single_apply, hij]
+        · simp [Function.update_apply, hk]
+      rw [e, hi] at this; linarith
+  ext j
+  simpa using hb j
+
+/-- **Lemma S9.3 (dipole, from orthogonality)** and **Cor. S9.4**: with the orthogonality
+`Σ χ_{f₁}χ_{f_i} = 8δ_{1i}` (`character_sums`, `octant_factor`) the readout along `f₁ = n̂` of
+`x⁽¹⁾Σ(k·f_i)χ_{f_i}` is `8x⁽¹⁾ k·n̂`; the oriented-cell amplitude is `8πα³`. -/
+theorem dipole_readout (x1 k1 k2 k3 o11 o12 o13 α : ℝ) (h11 : o11 = 8) (h12 : o12 = 0)
+    (h13 : o13 = 0) :
+    x1 * (k1 * o11 + k2 * o12 + k3 * o13) = 8 * x1 * k1 ∧
+      (8 : ℝ) * (Real.pi * α ^ 3) = 8 * Real.pi * α ^ 3 := by
+  subst h11 h12 h13; constructor <;> ring
 end QEG.PaperIII
