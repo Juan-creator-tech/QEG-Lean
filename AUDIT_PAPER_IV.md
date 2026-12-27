@@ -309,7 +309,7 @@ Total: F 10, S 190, P 0, H 0, N 83, T 0 (283 statements). Main paper: F 10, S 12
 ## Log
 
 * 27/12/2026: inventory (283 statements: 195 main, 88 Supplement); existing Lean matched from `CORRESPONDENCE.md` as S; old-layer census of the Paper IV modules.
-* 27/12/2026: batch 1 (Section 3, rows 1638–1987): ten rows N/S→F; new lemmas `strain_reversal`, `strain_conj`, `Qsrc_conj_invariant` (`PaperIV/LogStrain`), `PaperIV/ShearProvenance` (long II 15.2); reviewer: 8 rows F, 1891 and 1931 P (record not tied to the chain), fixed with `Qsrc_eq_recordQ`, `Qsrc_trace_shear` (`PaperIV/RecordBridge`); nits applied (Higham cited, diagonalization in 1774, rows 708, 729 in 1891); reviewer: RecordBridge must not import QGStorage (old layer in the import closure); it now imports only PhaseFast and repeats the `cell_record` computation; `scripts/import_closure_check_paperIV.lean` shows no old-layer module in the import closure of the batch-1 modules; pending review of 1891, 1931.
+* 27/12/2026: batch 1 (Section 3, rows 1638–1987): ten rows N/S→F; new lemmas `strain_reversal`, `strain_conj`, `Qsrc_conj_invariant` (`PaperIV/LogStrain`), `PaperIV/ShearProvenance` (long II 15.2); reviewer: 8 rows F, 1891 and 1931 P (record not tied to the chain), fixed with `Qsrc_eq_recordQ`, `Qsrc_trace_shear` (`PaperIV/RecordBridge`); nits applied (Higham cited, diagonalization in 1774, rows 708, 729 in 1891); reviewer: RecordBridge must not import QGStorage (old layer in the import closure); it now imports only PhaseFast and repeats the `cell_record` computation; `scripts/import_closure_check_paperIV.lean` shows no old-layer module in the import closure of the batch-1 modules; 1891 and 1931 approved: batch 1 closed (F 10).
 
 ## Declared exclusions used by the F rows
 
