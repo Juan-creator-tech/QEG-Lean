@@ -329,6 +329,8 @@ Total: F 34, S 177, P 0, H 0, N 72, T 0 (283 statements). Main paper: F 34, S 10
 
 - **27/12/2026 (batch 4a)**: rows 2945, 2993 (prev), 3080 (Lemma 4.1), 3104 (Lemma 4.2), 3143 (neutral completion, v86), 3173 (Prop 4.3), 3199 (Thm 4.4), 3243 (Lemma 4.5), 3290 (prev) proposed F; new module `ChargedPlaneChain` (imports `FiniteEnergy`, so it is excluded from the import-closure list; constants clean).
 
+- **27/12/2026 (review of batch 4a)**: all nine rows F; the nit on 3104 was already applied (`affine_record_general`, 2a7303a). Paper IV: F 34, P 0, H 0.
+
 ## Declared exclusions used by the F rows
 
 * `unproduced` (inherited from the Paper II audit, row 2588 of the AFLB text): used by row 1814.
