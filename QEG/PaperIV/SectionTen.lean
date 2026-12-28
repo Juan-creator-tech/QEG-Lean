@@ -74,4 +74,14 @@ theorem cayley_ratio {q z : ℝ} (hq : q ≠ 0) (hz : |z| < 1) :
   rw [show q - z * q = (1 - z) * q by ring, show q + z * q = (1 + z) * q by ring,
     mul_div_mul_right _ _ hq]
 
+
+/-- **Proposition 14.1 (single elimination)**: substituting `a = J u` in the Schur form gives the
+reduced block `Jᵀ(K_aa − K_aq K_qq⁻¹ K_qa)J` on `u`. -/
+theorem single_elimination {m k l : Type*} [Fintype m] [Fintype k] [Fintype l]
+    (Kaa : Matrix m m ℝ) (Kaq : Matrix m k ℝ) (S : Matrix k k ℝ) (J : Matrix m l ℝ) (u : l → ℝ) :
+    (J *ᵥ u) ⬝ᵥ ((Kaa - Kaq * S * Kaqᵀ) *ᵥ (J *ᵥ u))
+      = u ⬝ᵥ ((Jᵀ * (Kaa - Kaq * S * Kaqᵀ) * J) *ᵥ u) := by
+  rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, mulVec_mulVec]
+  rw [dotProduct_comm]
+
 end QEG.PaperIV.SectionTen
