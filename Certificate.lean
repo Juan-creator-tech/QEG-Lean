@@ -5242,3 +5242,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.TraceShearN.yukawa_independent
 #print axioms QEG.PaperIV.TraceShearN.tube_strictConvex
 #print axioms QEG.PaperIV.SuppOneN.spectral_moments
+#print axioms QEG.PaperIV.SuppOneN.w_charges

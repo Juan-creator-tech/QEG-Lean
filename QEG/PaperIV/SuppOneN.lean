@@ -229,4 +229,16 @@ theorem spectral_moments {n : Type*} [Fintype n] [DecidableEq n] (U : Matrix n n
   simp only [RCLike.star_def]
   ring
 
+/-- **Charges of `W±`** (Cor 14.6): with `T₃ = diag(½, −½)` and hypercharge `0` on the adjoint of
+`SU(2)`, `Q = T₃` acts on the raising and lowering generators by `[Q, τ₊] = τ₊`,
+`[Q, τ₋] = −τ₋`; `W∓ ∝ W¹ ± iW²` couple through `τ±`, so `W±` carry `Q = ±1`. -/
+theorem w_charges :
+    let T3 : Matrix (Fin 2) (Fin 2) ℂ := !![1 / 2, 0; 0, -1 / 2]
+    let tp : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
+    let tm : Matrix (Fin 2) (Fin 2) ℂ := !![0, 0; 1, 0]
+    T3 * tp - tp * T3 = tp ∧ T3 * tm - tm * T3 = -tm := by
+  intro T3 tp tm
+  constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [T3, tp, tm, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+
 end QEG.PaperIV.SuppOneN
