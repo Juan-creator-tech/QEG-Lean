@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import QEG.PaperVN.PoleRunningN
 public import QEG.PaperVN.RemGenN
+public import QEG.PaperVN.WindowDigitsN
 
 /-!
 # Paper V v67, Supp. Prop. S1.30 with the remainders realized at the running quartic
@@ -70,5 +71,44 @@ theorem pole_running_Q {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N,
   · obtain ⟨a, b⟩ := finite_uniqueR FW hγ0 g2 hr F (fwd F') (by rw [hτN, hτ']) (by rw [hSN, hS'])
     exact ⟨a.symm, b.symm⟩
 
+
+omit FW in
+/-- **The quartic data of a step from its factors** in the fine window `7/9 − 10⁻²⁴ ≤ a, b, c ≤ 1 + 10⁻²⁴`:
+the factors divided by `M = 1 + 10⁻²⁴` lie in `[m, 1]`, `m = (7/9 − 10⁻²⁴)/M`, with `1/m ≤ 1.3` and
+`B² ≤ 3AC`; the scale is `γM`. -/
+noncomputable def stepData (a b c γ : ℝ) (ha : 7 / 9 - 1e-24 ≤ a) (ha1 : a ≤ 1 + 1e-24)
+    (hb : 7 / 9 - 1e-24 ≤ b) (hb1 : b ≤ 1 + 1e-24) (hc : 7 / 9 - 1e-24 ≤ c) (hc1 : c ≤ 1 + 1e-24)
+    (hγ : 0 < γ) : QuarticData (γ * (1 + 1e-24)) :=
+  running (a / (1 + 1e-24)) (b / (1 + 1e-24)) (c / (1 + 1e-24)) 1 (γ * (1 + 1e-24))
+    ((7 / 9 - 1e-24) / (1 + 1e-24)) (by norm_num)
+    (div_le_div_of_nonneg_right ha (by norm_num)) (div_le_div_of_nonneg_right hb (by norm_num))
+    (div_le_div_of_nonneg_right hc (by norm_num))
+    (by rw [div_le_one (by norm_num)]; exact ha1) (by rw [div_le_one (by norm_num)]; exact hb1)
+    (by rw [div_le_one (by norm_num)]; exact hc1)
+    (by
+      have b1 : b / (1 + 1e-24) ≤ 1 := by rw [div_le_one (by norm_num)]; exact hb1
+      have b0 : 0 ≤ b / (1 + 1e-24) := div_nonneg (by linarith) (by norm_num)
+      have a0 : (7 / 9 - 1e-24) / (1 + 1e-24) ≤ a / (1 + 1e-24) := div_le_div_of_nonneg_right ha (by norm_num)
+      have c0 : (7 / 9 - 1e-24) / (1 + 1e-24) ≤ c / (1 + 1e-24) := div_le_div_of_nonneg_right hc (by norm_num)
+      have m0 : (0.7 : ℝ) ≤ (7 / 9 - 1e-24) / (1 + 1e-24) := by rw [le_div_iff₀ (by norm_num)]; norm_num
+      nlinarith [mul_le_mul (m0.trans a0) (m0.trans c0) (by norm_num) (by linarith)])
+    (by rw [div_div_eq_mul_div, div_le_iff₀ (by norm_num)]; norm_num) (by norm_num) (by norm_num)
+    (by positivity)
+
+omit FW in
+/-- The quartic of `stepData` is the running quartic of the step with factors `(a, b, c)` at scale `γ`. -/
+theorem stepData_V (a b c γ : ℝ) (ha : 7 / 9 - 1e-24 ≤ a) (ha1 : a ≤ 1 + 1e-24)
+    (hb : 7 / 9 - 1e-24 ≤ b) (hb1 : b ≤ 1 + 1e-24) (hc : 7 / 9 - 1e-24 ≤ c) (hc1 : c ≤ 1 + 1e-24)
+    (hγ : 0 < γ) :
+    (stepData a b c γ ha ha1 hb hb1 hc hc1 hγ).V = QEG.PaperVN.RunningQuartic.V0r a b c 1 γ := by
+  funext y
+  exact (QEG.PaperVN.RunningQuartic.V0r_scale a b c 1 γ (1 + 1e-24) (by norm_num) y).symm
+
+omit FW in
+/-- **The scale of a step stays below `5.228·10⁻⁹⁶`** at the derived `γ₄`. -/
+theorem stepData_scale : 0 < QEG.N.Principle.gammaQEG * (1 + 1e-24) ∧
+    QEG.N.Principle.gammaQEG * (1 + 1e-24) ≤ 5.228e-96 := by
+  obtain ⟨g1, g2⟩ := QEG.PaperVN.WindowDigits.gamma_fine
+  constructor <;> nlinarith
 
 end QEG.PaperVN.PoleRunning
