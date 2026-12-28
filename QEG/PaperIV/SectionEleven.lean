@@ -372,4 +372,28 @@ theorem no_mixed_vertex {Sp T : Type*} [AddCommGroup Sp] [Module ℝ Sp] [AddCom
     rw [two_smul]; nth_rewrite 1 [← hinv]; rw [hneg]; exact neg_add_cancel B
   exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
 
+/-! ## Lemma: finite matching as a displacement of the matching scale -/
+
+/-- One-loop five-flavour evolution `1/α(μ) = 1/α(μ') + (23/6π) ln(μ/μ')`: the coupling equal to `α*`
+at `μ*e^s` has `α(μ*) = α*/(1 − (23/6π)sα*)`, whose expansion is `α*[1 + (23/6)s α*/π + O(α*²)]`:
+the exact remainder is `α*·((23/6π)sα*)²/(1 − (23/6π)sα*)`. -/
+theorem matching_shift (a s : ℝ) (h : 1 - 23 / (6 * Real.pi) * s * a ≠ 0) :
+    a / (1 - 23 / (6 * Real.pi) * s * a) =
+      a * (1 + 23 / 6 * s * (a / Real.pi)) + a * (23 / (6 * Real.pi) * s * a) ^ 2 /
+        (1 - 23 / (6 * Real.pi) * s * a) := by
+  have hx : 23 / 6 * s * (a / Real.pi) = 23 / (6 * Real.pi) * s * a := by
+    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+    field_simp
+  rw [hx]
+  generalize 23 / (6 * Real.pi) * s * a = x at h ⊢
+  field_simp; ring
+
+/-- The inverse-coupling relation at the two scales. -/
+theorem inverse_running (a s : ℝ) (ha : a ≠ 0) (_h : 1 - 23 / (6 * Real.pi) * s * a ≠ 0) :
+    1 / (a / (1 - 23 / (6 * Real.pi) * s * a)) = 1 / a - 23 / (6 * Real.pi) * s := by
+  field_simp
+
+/-- Converse: a coefficient `c₁` is the displacement `s = 6c₁/23`. -/
+theorem matching_converse (c1 : ℝ) : 23 / 6 * (6 * c1 / 23) = c1 := by ring
+
 end QEG.PaperIV.SectionEleven

@@ -336,3 +336,6 @@ Quotients of `SU(3)×SU(2)×U(1)` by subgroups of the common central `ℤ₆` ar
 
 ## Topological angles, chiral rephasing and positivity (Paper IV §11, pure-gauge angle and Thm 11.18; rows 9319, 9348)
 A topological term weights a sector of charge `n` by `e^{iθn}`; a chiral rephasing `q_L ↦ U_Lq_L`, `q_R ↦ U_Rq_R` shifts `θ` by `arg det U_L − arg det U_R` and `arg det M_q` oppositely ('t Hooft, Phys. Rev. Lett. 37 (1976) 8; Fujikawa, Phys. Rev. Lett. 42 (1979) 1195); the heat kernel of a compact connected Lie group is strictly positive, and with a bounded potential the Trotter product formula makes `e^{−tH}` positivity improving (Reed–Simon IV, §XIII.12); Jacobi's formula `δ log det M = Tr(M⁻¹δM)`; Vafa–Witten, Phys. Rev. Lett. 53 (1984) 535 (vacuum energy minimal at `θ̄ = 0`, quoted as a remark).
+
+## One-loop running of the strong coupling (Paper IV §11, matching lemma; row 8807)
+`dα_s/d ln μ = −2β₀α_s²/π` with `β₀ = 11 − 2n_f/3` over 4, i.e. `β₀ = 23/12` for `n_f = 5` (Gross–Wilczek, Phys. Rev. Lett. 30 (1973) 1343; Politzer, ibid. 1346; PDG, *Quantum Chromodynamics* review).
