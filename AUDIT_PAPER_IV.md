@@ -511,6 +511,8 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (v99, approved; batch 20i)**: the proton core is the cavity occupied by the unit charge (same orbit and volume; uniform profile by Paper III Lemma 6.13, Prop 6.15 and (P2)); «Numerical comparison» corrected. Rows S 5159 and S 5208 P → F.
 
+- **28/12/2026 (review of v99, 20i–20j)**: S 5159, S 5208, S 5278, S 4799, S 4822, 11288 F confirmed; row 10936 does not depend on the P part of 10884 (which concerns the full masses, not the core values).
+
 - **28/12/2026 (batch 20j)**: rows S 5278 (Prop S11.28 (iii) from (N3)) P → F, S 4799 (Cor S11.17) N → F, S 4822 (Cor S11.19) S → F, 11288 (main proposition) N → F.
 
 ## Declared exclusions used by the F rows
