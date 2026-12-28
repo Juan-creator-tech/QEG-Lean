@@ -304,4 +304,17 @@ theorem compactReturn_onto (R O : Matrix (Fin 3) (Fin 3) ℝ) (hO : O * Oᵀ = 1
   unfold compactReturn
   rw [matLog_exp _ hS, tf3_traceless _ htr, exp_diag_conj O hO]
 
+/-- `exp S` is positive definite for real symmetric `S`, so `(R, exp S)` is a genuine polar pair. -/
+theorem exp_posDef (S : Matrix (Fin 3) (Fin 3) ℝ) (hS : Sᵀ = S) : (cfc Real.exp S).PosDef := by
+  have hsa : IsSelfAdjoint S := by
+    rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, hS]
+  have hP : IsSelfAdjoint (cfc Real.exp S) := IsSelfAdjoint.cfc
+  have hH : (cfc Real.exp S).IsHermitian := hP
+  rw [hH.posDef_iff_eigenvalues_pos]
+  intro i
+  have hmem := hH.eigenvalues_mem_spectrum_real i
+  rw [cfc_map_spectrum Real.exp S] at hmem
+  obtain ⟨x, -, hx⟩ := hmem
+  rw [← hx]; exact Real.exp_pos x
+
 end QEG.PaperIV.ColourReturn

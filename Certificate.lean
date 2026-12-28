@@ -5165,3 +5165,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourDescent.horizontal_eq_range
 #print axioms QEG.PaperIV.ColourDescent.dual_injective
 #print axioms QEG.PaperIV.ColourDescent.theta_shift
+#print axioms QEG.PaperIV.ColourReturn.exp_posDef

@@ -9,7 +9,7 @@ public import QEG.PaperIV.ColourDescent
 
 Given `U ∈ SU(3)` and the cited simultaneous orthogonal diagonalization of the commuting real
 symmetric parts of `W = UᵀU` (`ColourDescent.sym_unitary_parts`), i.e. `UᵀU = O diag(e^{iθ}) Oᵀ`
-with `O` real orthogonal, there is a real `R` with `RRᵀ = 1`, `det R = 1` and a positive `P` with
+with `O` real orthogonal, there is a real `R` with `RRᵀ = 1`, `det R = 1` and a positive definite `P` (`exp_posDef`), so a genuine polar pair, with
 `Φ_c(R, P) = U`.
 -/
 
@@ -25,7 +25,7 @@ theorem compactReturn_surjective (U : Matrix (Fin 3) (Fin 3) ℂ) (hU : star U *
     (hdet : U.det = 1) (O : Matrix (Fin 3) (Fin 3) ℝ) (hO : O * Oᵀ = 1) (θ₀ : Fin 3 → ℝ)
     (hW : Uᵀ * U = O.map Complex.ofReal * diagonal (fun j => Complex.exp (θ₀ j * Complex.I)) *
       (O.map Complex.ofReal)ᵀ) :
-    ∃ R P : Matrix (Fin 3) (Fin 3) ℝ, R * Rᵀ = 1 ∧ R.det = 1 ∧ compactReturn R P = U := by
+    ∃ R P : Matrix (Fin 3) (Fin 3) ℝ, R * Rᵀ = 1 ∧ R.det = 1 ∧ P.PosDef ∧ compactReturn R P = U := by
   have hO' : Oᵀ * O = 1 := mul_eq_one_comm.mp hO
   have hm : ∀ A B : Matrix (Fin 3) (Fin 3) ℝ, (A * B).map Complex.ofReal =
       A.map Complex.ofReal * B.map Complex.ofReal := by
@@ -62,7 +62,10 @@ theorem compactReturn_surjective (U : Matrix (Fin 3) (Fin 3) ℂ) (hU : star U *
       rw [hm, Matrix.transpose_map, ← hRc]; exact h1
     ext i j; have := congrFun₂ this i j; simp [Matrix.one_apply] at this ⊢
     split_ifs at this ⊢ <;> exact_mod_cast this
-  refine ⟨R, cfc Real.exp (O * diagonal (fun j => θ j / 2) * Oᵀ), mul_eq_one_comm.mpr hRR, ?_, ?_⟩
+  have hS : (O * diagonal (fun j => θ j / 2) * Oᵀ)ᵀ = O * diagonal (fun j => θ j / 2) * Oᵀ := by
+    simp [transpose_mul, Matrix.mul_assoc]
+  refine ⟨R, cfc Real.exp (O * diagonal (fun j => θ j / 2) * Oᵀ), mul_eq_one_comm.mpr hRR, ?_,
+    exp_posDef _ hS, ?_⟩
   · have hdE : E.det = 1 := det_half _ hOc θ hθ
     have : (R.det : ℂ) = 1 := by
       have hd := RingHom.map_det Complex.ofRealHom R; rw [RingHom.mapMatrix_apply] at hd
