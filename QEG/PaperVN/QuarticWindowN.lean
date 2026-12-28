@@ -75,7 +75,7 @@ theorem shell_const_le {ε : ℝ} (h0 : 0 ≤ ε) (hε : ε ≤ 1e-90) :
 `J = 7/(512 √(1−ε)³)`). -/
 theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ) (η ε : ℝ) (N : ℕ) (hε1 : ε < 1)
     (hu0 : ∀ i, 0 < u i 0) (hm : ∀ n < N, -ε ≤ μτ n ∧ -ε ≤ μS n)
-    (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
+    (hρ : ∀ n < N, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
     (hstep : ∀ n < N,
       u 0 (n + 1) = u 0 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 0 0 / 6 +
         ρ 0 n ∧
@@ -120,7 +120,7 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     (hpos 0) (hpos 1) (hpos 2) (hU 0) (hU 1) (hU 2) (hR 0) (hR 1) (hR 2) hR1 j1 j2 j3 k1 k2 k3
   have hs := beta_signs (u 0 n) (u 1 n) (u 2 n) _ _ _ (hpos 0).le (hpos 1).le (hpos 2).le j1 j2 j3
   obtain ⟨s0, s1, s2⟩ := hstep n hn
-  have hρi := hρ n hw i
+  have hρi := hρ n hn hw i
   rw [abs_le] at hρi
   fin_cases i
   · simp only [Fin.zero_eta, Fin.isValue] at hρi ⊢
@@ -207,7 +207,7 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
     (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     (h0 : u 0 0 = 9 * γ ∧ u 1 0 = 6 * γ ∧ u 2 0 = γ)
     (hm : ∀ n < nstar γ, -(5 * γ) ≤ μτ n ∧ -(5 * γ) ≤ μS n)
-    (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
+    (hρ : ∀ n < nstar γ, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
     (hstep : ∀ n < nstar γ,
       u 0 (n + 1) = u 0 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 0 0 / 6 +
         ρ 0 n ∧
