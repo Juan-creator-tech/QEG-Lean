@@ -56,4 +56,17 @@ theorem pencil_no_quadratic (h₀ v : ℝ) : iteratedDeriv 2 (fun α : ℝ => h�
     funext α; simp
   rw [this]; funext α; simp
 
+/-- **Spin ½ of the spinor module** (Suppl. Cor. «Spin of the nucleonic cavity»): with the Pauli
+generators `Sᵢ = σᵢ/2` of the two-component spin lift, `S₁² + S₂² + S₃² = j(j+1)·1` with `j = 1/2`;
+the spin lift is the spin-½ representation, its lowest (and only) weight `j = ½`. -/
+theorem spinor_casimir :
+    let s1 : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
+    let s2 : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
+    let s3 : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
+    ((1/2 : ℂ) • s1) * ((1/2 : ℂ) • s1) + ((1/2 : ℂ) • s2) * ((1/2 : ℂ) • s2) +
+      ((1/2 : ℂ) • s3) * ((1/2 : ℂ) • s3) = ((1/2 : ℂ) * (1/2 + 1)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  intro s1 s2 s3
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [s1, s2, s3, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+
 end QEG.PaperIV.CavityN

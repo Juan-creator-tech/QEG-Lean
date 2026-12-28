@@ -5255,3 +5255,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.CavityN.canonical_source
 #print axioms QEG.PaperIV.CavityN.exterior_energy
 #print axioms QEG.PaperIV.CavityN.pencil_no_quadratic
+#print axioms QEG.PaperIV.CavityN.spinor_casimir
