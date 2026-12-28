@@ -390,6 +390,8 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (batch 14b)**: rows S 3071, S 3084, 11205 (Prop 14.13) F after independent review (11205 with the uncertified digits beyond the derived window and the band estimate declared under the total); new module `ValuesFourteen` (neutral copies of the certified values of `ShadowRange`, composed with the derived window of `α`; `charged_order_substrate` for Thm 10.14).
 
+- **28/12/2026 (v91, approved)**: the proof of Prop 14.12 cites Supplemental Prop S11.29 (row S 5348) for the edge direction of the axis, in place of Identification S11.31 (folder `IV_v20261228d_cita_arista`).
+
 ## Declared exclusions used by the F rows
 
 * `unproduced` (inherited from the Paper II audit, row 2588 of the AFLB text): used by row 1814.
