@@ -5073,3 +5073,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SectionTen.frame_residue_trace
 #print axioms QEG.PaperIV.SectionTen.cayley_ratio
 #print axioms QEG.PaperIV.SectionTen.frame_eq_projector
+#print axioms QEG.PaperIV.ChargedFamily.primitive_iff
+#print axioms QEG.PaperIV.ChargedFamily.primitive_card
+#print axioms QEG.PaperIV.ChargedFamily.character_sq
+#print axioms QEG.PaperIV.ChargedFamily.charged_order

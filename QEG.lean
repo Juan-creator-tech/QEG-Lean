@@ -362,6 +362,7 @@ public import QEG.PaperIV.TubeNeutral
 public import QEG.PaperIV.ScalarPort
 public import QEG.PaperIV.ScalarNine
 public import QEG.PaperIV.SectionTen
+public import QEG.PaperIV.ChargedFamily
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance
