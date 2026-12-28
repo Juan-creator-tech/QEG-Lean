@@ -379,6 +379,7 @@ public import QEG.PaperIV.SuppOneN
 public import QEG.PaperIV.TraceShearN
 public import QEG.PaperIV.PackDepthN
 public import QEG.PaperIV.CavityN
+public import QEG.PaperIV.NeutralDescendantN
 public import QEG.PaperIV.RegularCoreN
 public import QEG.PaperIV.ShadowRangeN
 public import QEG.PaperIV.PhotonSeriesN

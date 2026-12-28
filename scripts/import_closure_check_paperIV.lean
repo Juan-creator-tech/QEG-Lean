@@ -55,6 +55,7 @@ import QEG.PaperIV.SuppOneN
 import QEG.PaperIV.TraceShearN
 import QEG.PaperIV.PackDepthN
 import QEG.PaperIV.CavityN
+import QEG.PaperIV.NeutralDescendantN
 import QEG.PaperIV.ScalarSector
 import QEG.PaperIV.WallAndSectors
 import QEG.PaperIV.Supplement

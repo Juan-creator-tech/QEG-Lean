@@ -5256,3 +5256,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.CavityN.exterior_energy
 #print axioms QEG.PaperIV.CavityN.pencil_no_quadratic
 #print axioms QEG.PaperIV.CavityN.spinor_casimir
+#print axioms QEG.PaperIV.NeutralDescendantN.invariant_projector
+#print axioms QEG.PaperIV.NeutralDescendantN.neutrino_mass
+#print axioms QEG.PaperIV.NeutralDescendantN.neutral_alternatives
+#print axioms QEG.PaperIV.NeutralDescendantN.further_insertion_lighter
