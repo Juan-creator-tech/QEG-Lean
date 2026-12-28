@@ -214,7 +214,8 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
         ρ 1 n ∧
       u 2 (n + 1) = u 2 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 1 1 1 1 / 6 +
         ρ 2 n) :
-    ∀ n ≤ nstar γ, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0 := by
+    ∀ n ≤ nstar γ, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0 ∧
+      u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) := by
   obtain ⟨e0, e1, e2⟩ := h0
   have hγl := hγ
   replace hγ : 0 < γ := by linarith
@@ -234,7 +235,7 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
   have hdd : 27 * (4 * (9 * γ) / γ) * (2 * (9 * γ)) * J = 17496 * γ * J := by
     field_simp; ring
   have hN := nstar_le γ hγ
-  have hNd : (nstar γ : ℝ) * d ≤ 1 / 2 := by
+  have hNdf : (nstar γ : ℝ) * d ≤ 2 / 9 + 1e-24 := by
     rw [hd, hdd]
     have hN0 : (0 : ℝ) ≤ nstar γ := Nat.cast_nonneg _
     have k : (nstar γ : ℝ) * γ ≤ 1 / (108 * 81 * 9 * (7 / 512)) := by
@@ -249,6 +250,7 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
       have := mul_le_mul k hJ1 hJ0 (by positivity)
       nlinarith
     nlinarith
+  have hNd : (nstar γ : ℝ) * d ≤ 1 / 2 := by linarith
   have hNη : (nstar γ : ℝ) * η ≤ 1 / 2 := by
     have : (nstar γ : ℝ) * η ≤ (nstar γ : ℝ) * d := by
       apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
@@ -260,6 +262,27 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
       obtain ⟨a, b⟩ := S n hn (by simpa [e0, e1, e2] using hw) i
       exact ⟨by simpa [e0, e1, e2, hd] using a, b⟩)
   intro n hn i
-  exact ⟨(W n hn i).2.2.1, (W n hn i).2.2.2⟩
+  obtain ⟨L, U, w1, w2⟩ := W n hn i
+  have hn' : (n : ℝ) ≤ nstar γ := by exact_mod_cast hn
+  have hd0 : 0 ≤ d := by rw [hd]; positivity
+  have hx0 := hu0 i
+  have nd : (n : ℝ) * d ≤ 2 / 9 + 1e-24 := le_trans (mul_le_mul_of_nonneg_right hn' hd0) hNdf
+  have nη : (n : ℝ) * η ≤ 1e-25 := by
+    have : (nstar γ : ℝ) * η ≤ 1e-25 := by
+      have hN0 : (0 : ℝ) ≤ nstar γ := Nat.cast_nonneg _
+      have hN := nstar_le γ hγ
+      have : (nstar γ : ℝ) * 5.227e-96 ≤ (nstar γ : ℝ) * γ := mul_le_mul_of_nonneg_left hγl hN0
+      have : (nstar γ : ℝ) ≤ 1e95 := by nlinarith
+      nlinarith
+    exact le_trans (mul_le_mul_of_nonneg_right hn' hη) this
+  have ex : Real.exp ((n : ℝ) * η) ≤ 1 + 1e-24 := by
+    have hnη0 : 0 ≤ (n : ℝ) * η := mul_nonneg (Nat.cast_nonneg _) hη
+    have := Real.exp_bound_div_one_sub_of_interval hnη0 (by linarith)
+    refine this.trans ?_
+    rw [div_le_iff₀ (by linarith)]; nlinarith
+  refine ⟨w1, w2, ?_, ?_⟩
+  · nlinarith
+  · calc u i n ≤ u i 0 * Real.exp (n * η) := U
+      _ ≤ u i 0 * (1 + 1e-24) := mul_le_mul_of_nonneg_left ex hx0.le
 
 end QEG.PaperVN.QuarticWindow
