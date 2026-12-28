@@ -306,3 +306,6 @@ The Čech class of the sign cocycle `ζ_{jkl}` of an `SU(2)` lift of an `SO(3)` 
 
 ## Anomaly traces and the global SU(2) anomaly (Paper IV Thm 11.16, row 9194)
 Gauge and mixed gravitational anomalies of a chiral module are the traces `Σ ± Y`, `Σ ± Y³`, `Σ ± T(R)Y` over left- and right-handed fields (Delbourgo–Salam 1972; Alvarez-Gaumé–Witten 1984; Bouchiat–Iliopoulos–Meyer 1972); the global `SU(2)` anomaly vanishes iff the number of left-handed doublets is even (Witten 1982).
+
+## Renormalizable truncation and the singular-value decomposition (Paper IV Prop 11.17, row 9286)
+In four dimensions a Lorentz-invariant local term of mass dimension at most four that changes chirality is a bilinear `ψ̄_Lψ_R` (dimension three) times a gauge-covariant scalar of dimension at most one (Weinberg, *The Quantum Theory of Fields* II, §§21.3, 22.1); every complex square matrix has a biunitary decomposition `M = U_L diag(m) U_R†` with `m ≥ 0` (Horn–Johnson, *Matrix Analysis*, Thm 7.3.5).

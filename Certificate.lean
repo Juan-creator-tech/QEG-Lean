@@ -5136,3 +5136,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SectionEleven.phase_cocycle
 #print axioms QEG.PaperIV.SectionEleven.adjoint_scalar
 #print axioms QEG.PaperIV.SectionEleven.sign_lift
+#print axioms QEG.PaperIV.SectionEleven.pairing_square
+#print axioms QEG.PaperIV.SectionEleven.census_unique

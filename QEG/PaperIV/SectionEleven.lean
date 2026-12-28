@@ -227,4 +227,30 @@ theorem square_phase (e : ℂ) (he : e = 1 ∨ e = -1) (φ : ℝ) :
   rw [mul_pow, ← Complex.exp_natCast_mul]
   rcases he with h | h <;> subst h <;> push_cast <;> ring_nf
 
+/-! ## Proposition 11.15: primitive one-generation census (neutral) -/
+
+/-- A pairing of full rank in both directions is square. -/
+theorem pairing_square {a b : ℕ} (M : Matrix (Fin a) (Fin b) ℝ)
+    (hr : Function.Injective M.mulVec) (hl : Function.Injective M.vecMul) : a = b := by
+  have h1 : b ≤ a := by
+    have := LinearMap.finrank_le_finrank_of_injective (f := Matrix.mulVecLin M) hr
+    simpa using this
+  have h2 : a ≤ b := by
+    have := LinearMap.finrank_le_finrank_of_injective (f := Matrix.vecMulLinear M) hl
+    simpa using this
+  omega
+
+/-- Among modules with `n_Q, n_L ≥ 1` and an even number `3n_Q + n_L` of left-handed doublets, the
+total charged rank `w_Q n_Q + w_L n_L` (positive weights) is minimal exactly at `n_Q = n_L = 1`. -/
+theorem census_unique (wQ wL q l : ℕ) (hwQ : 1 ≤ wQ) (hwL : 1 ≤ wL) (hq : 1 ≤ q) (hl : 1 ≤ l)
+    (heven : Even (3 * q + l)) (hmin : ∀ q' l', 1 ≤ q' → 1 ≤ l' → Even (3 * q' + l') →
+      wQ * q + wL * l ≤ wQ * q' + wL * l') : q = 1 ∧ l = 1 := by
+  have h := hmin 1 1 le_rfl le_rfl ⟨2, by norm_num⟩
+  have hq1 : q = 1 := by nlinarith
+  have hl1 : l = 1 := by nlinarith
+  exact ⟨hq1, hl1⟩
+
+/-- `(1,1)` is admissible, with four doublets. -/
+theorem census_admissible : Even (3 * 1 + 1) := ⟨2, by norm_num⟩
+
 end QEG.PaperIV.SectionEleven
