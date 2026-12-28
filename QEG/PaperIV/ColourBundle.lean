@@ -108,4 +108,18 @@ theorem perp_preserved {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGro
 theorem frame_map_equivariant {n : Type*} [Fintype n] (A p r : Matrix n n ℝ) :
     A * (p * r) = (A * p) * r := (Matrix.mul_assoc A p r).symm
 
+/-- For a right action (`act p 1 = p`, `act (act p r) s = act p (r * s)`), `Rel` is an equivalence
+relation, so the quotient `𝒫_c` of the text is well formed. -/
+theorem rel_equivalence (h1 : ∀ p, act p 1 = p) (hm : ∀ p r s, act (act p r) s = act p (r * s)) :
+    Equivalence (Rel act ι) := by
+  refine ⟨fun x => ⟨1, (h1 x.1).symm, by simp⟩, ?_, ?_⟩
+  · rintro x y ⟨r, h₁, h₂⟩
+    refine ⟨r⁻¹, ?_, ?_⟩
+    · rw [h₁, hm, mul_inv_cancel, h1]
+    · rw [h₂, map_inv]; group
+  · rintro x y z ⟨r, h₁, h₂⟩ ⟨s, h₃, h₄⟩
+    refine ⟨s * r, ?_, ?_⟩
+    · rw [h₁, h₃, hm]
+    · rw [h₄, h₂, map_mul]; group
+
 end QEG.PaperIV.ColourBundle

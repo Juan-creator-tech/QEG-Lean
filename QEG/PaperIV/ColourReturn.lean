@@ -188,4 +188,14 @@ theorem compactReturn_equivariant (R R₁ R₂ P : Matrix (Fin 3) (Fin 3) ℝ) (
   · calc (R₁ᵀ * R * R₂) * (R₂ᵀ * P * R₂) = R₁ᵀ * R * (R₂ * R₂ᵀ) * P * R₂ := by noncomm_ring
       _ = _ := by rw [h₂', Matrix.mul_one]; noncomm_ring
 
+/-- The conjugated positive factor `R₂ᵀPR₂` is positive definite, so by the cited uniqueness the
+polar pair of `R₁ᵀ(RP)R₂` is `(R₁ᵀRR₂, R₂ᵀPR₂)`. -/
+theorem conj_posDef (R₂ P : Matrix (Fin 3) (Fin 3) ℝ) (hP : P.PosDef) (h₂ : R₂ᵀ * R₂ = 1) :
+    (R₂ᵀ * P * R₂).PosDef := by
+  have hdet : IsUnit R₂ := by
+    have : IsUnit (R₂ᵀ * R₂) := by rw [h₂]; exact isUnit_one
+    exact isUnit_of_mul_isUnit_right this
+  have := hP.conjTranspose_mul_mul_same (Matrix.mulVec_injective_iff_isUnit.mpr hdet)
+  simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using this
+
 end QEG.PaperIV.ColourReturn

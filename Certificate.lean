@@ -5155,3 +5155,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourBundle.kronecker_commute
 #print axioms QEG.PaperIV.ColourReturn.compactReturn_equivariant
 #print axioms QEG.PaperIV.ColourReturn.matLog_conj
+#print axioms QEG.PaperIV.ColourBundle.rel_equivalence
+#print axioms QEG.PaperIV.ColourReturn.conj_posDef
