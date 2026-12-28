@@ -819,5 +819,18 @@ public import QEG.PaperVN.SchurExtraction
 public import QEG.PaperVN.ShellDerivation
 public import QEG.PaperVN.WindowMargin
 public import QEG.PaperV.CellChainN
+public import QEG.N.Gravity.FastGapBL
+public import QEG.PaperVN.FastDomination
+public import QEG.UnifN.QGGap
+public import QEG.UnifN.QGMoments
+public import QEG.UnifN.QGPoleCells
+public import QEG.UnifN.QGPoleOrbit
+public import QEG.UnifN.QGPoleExist
+public import QEG.UnifN.QGPoleExistW
+public import QEG.UnifN.QGRemainderCells
+public import QEG.UnifN.QGRemainderDressed
+public import QEG.UnifN.QGRemainderMass
+public import QEG.UnifN.QGRemainderSources
+public import QEG.PaperVN.PoleCellsN
 
 @[expose] public section

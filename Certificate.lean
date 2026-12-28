@@ -5305,3 +5305,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.CellChainN.si_hbar_loc
 #print axioms QEG.PaperV.CellChainN.vsp_lower
 #print axioms QEG.PaperV.CellChainN.rho_vac_SI
+#print axioms QEG.PaperVN.PoleCells.cell_digits
+#print axioms QEG.PaperVN.PoleCells.free_shear_limit
+#print axioms QEG.PaperVN.PoleCells.pole_orbit_running
