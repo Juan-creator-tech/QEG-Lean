@@ -98,4 +98,17 @@ theorem compactReturn_in_U3 (R P : Matrix (Fin 3) (Fin 3) ℝ) (hR : R * Rᵀ = 
       (Complex.I • (tf3 (matLog P)).map Complex.ofReal).trace = 0 :=
   ⟨compactReturn_unitary R P hR (tf3_matLog_symm P), exponent_traceless _⟩
 
+/-- Lemma 11.6: `det C_f > 0` for oriented frames and an orientation-preserving `Θ_f`. -/
+theorem face_det_pos (Ft Θ Fs : Matrix (Fin 3) (Fin 3) ℝ) (ht : 0 < Ft.det) (hΘ : 0 < Θ.det)
+    (hs : 0 < Fs.det) : 0 < (Ft⁻¹ * Θ * Fs).det := by
+  rw [det_mul, det_mul, det_nonsing_inv, Ring.inverse_eq_inv']
+  have := inv_pos.mpr ht
+  positivity
+
+/-- Lemma 11.4: `aC = R(aP)` with `aP` positive definite, so by the cited uniqueness of the polar
+decomposition the polar factors of `aC` are `R` and `aP`. -/
+theorem polar_scale (R P : Matrix (Fin 3) (Fin 3) ℝ) (hP : P.PosDef) {a : ℝ} (ha : 0 < a) :
+    a • (R * P) = R * (a • P) ∧ (a • P).PosDef :=
+  ⟨(Matrix.mul_smul R a P).symm, hP.smul ha⟩
+
 end QEG.PaperIV.ColourReturn

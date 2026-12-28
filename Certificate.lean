@@ -5141,3 +5141,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourReturn.bracket_closure
 #print axioms QEG.PaperIV.ColourReturn.exp_symm_unitary
 #print axioms QEG.PaperIV.ColourReturn.compactReturn_in_U3
+#print axioms QEG.PaperIV.ColourReturn.polar_scale
+#print axioms QEG.PaperIV.ColourReturn.face_det_pos
