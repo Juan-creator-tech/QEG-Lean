@@ -5308,3 +5308,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PoleCells.cell_digits
 #print axioms QEG.PaperVN.PoleCells.free_shear_limit
 #print axioms QEG.PaperVN.PoleCells.pole_orbit_running
+#print axioms QEG.PaperVN.WindowDigits.benchmarks
+#print axioms QEG.PaperVN.WindowDigits.nu_primitive
+#print axioms QEG.PaperVN.WindowDigits.trial_energy
+#print axioms QEG.PaperVN.WindowDigits.sqrt_three_nu

@@ -832,5 +832,6 @@ public import QEG.UnifN.QGRemainderDressed
 public import QEG.UnifN.QGRemainderMass
 public import QEG.UnifN.QGRemainderSources
 public import QEG.PaperVN.PoleCellsN
+public import QEG.PaperVN.WindowDigitsN
 
 @[expose] public section
