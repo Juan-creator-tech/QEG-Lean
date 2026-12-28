@@ -834,5 +834,6 @@ public import QEG.UnifN.QGRemainderSources
 public import QEG.PaperVN.PoleCellsN
 public import QEG.PaperVN.WindowDigitsN
 public import QEG.PaperVN.PoleFiniteN
+public import QEG.PaperVN.QuarticWindowN
 
 @[expose] public section

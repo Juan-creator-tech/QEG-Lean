@@ -5317,3 +5317,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PoleFinite.cell_digits_N
 #print axioms QEG.PaperVN.PoleFinite.free_shear_N
 #print axioms QEG.PaperVN.PoleFinite.finite_window
+#print axioms QEG.PaperVN.QuarticWindow.shell_le_neg
+#print axioms QEG.PaperVN.QuarticWindow.quartic_step_neg
+#print axioms QEG.PaperVN.QuarticWindow.window_accumulate
+#print axioms QEG.PaperVN.QuarticWindow.carrier_window_nstar
