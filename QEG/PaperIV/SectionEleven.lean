@@ -356,4 +356,20 @@ theorem mixing_compatible {n : Type*} [Fintype n] [DecidableEq n] (V : Matrix n 
     (md : n → ℝ) : (V * diagonal (fun i => (md i : ℂ))).det = ((∏ i, md i : ℝ) : ℂ) := by
   rw [det_mul, hV, one_mul, det_diagonal]; push_cast; rfl
 
+/-! ## Lemma 11.19: spinorial block of the lepton charge -/
+
+/-- Static response of the defining module `2` with unit weight per component: `κ tr 1₂ = 2κ`. -/
+theorem lepton_block (κ : ℝ) : κ * (1 : Matrix (Fin 2) (Fin 2) ℝ).trace = 2 * κ := by
+  simp [Matrix.trace_one]; ring
+
+/-- No mixed vertex: a bilinear `B` between a spinorial block, on which the `2π` rotation acts by
+`−1`, and a strain block, on which it acts by `+1`, is odd; invariance (`B ∘ (−id) = B`) forces
+`B = 0`. -/
+theorem no_mixed_vertex {Sp T : Type*} [AddCommGroup Sp] [Module ℝ Sp] [AddCommGroup T]
+    [Module ℝ T] (B : Sp →ₗ[ℝ] T →ₗ[ℝ] ℝ) (hinv : B.comp (-LinearMap.id) = B) : B = 0 := by
+  have hneg : B.comp (-LinearMap.id) = -B := by ext s t; simp
+  have h2 : (2 : ℝ) • B = 0 := by
+    rw [two_smul]; nth_rewrite 1 [← hinv]; rw [hneg]; exact neg_add_cancel B
+  exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
+
 end QEG.PaperIV.SectionEleven
