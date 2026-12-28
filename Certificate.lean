@@ -5356,3 +5356,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PoleRunning.cell_digits_R
 #print axioms QEG.PaperVN.PoleRunning.free_shear_R
 #print axioms QEG.PaperVN.PoleRunning.factorWin_of_window
+#print axioms QEG.PaperVN.QuarticData.rankOne
+#print axioms QEG.PaperVN.QuarticData.running
+#print axioms QEG.PaperVN.QuarticData.V0r_abs
+#print axioms QEG.PaperVN.QuarticData.H2r_abs
