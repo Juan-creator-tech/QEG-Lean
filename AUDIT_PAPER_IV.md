@@ -369,7 +369,7 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (batch 8a)**: row 4555 (Thm 4.28, cited vortex theory) and Section 8 rows 6503–6820 F after independent review; new module `TubeNeutral` (neutral copies of the tube bounds).
 
-- **28/12/2026 (batch 9a)**: Section 9 (rows 6872–7287) and Supplement rows S 2531, S 2559, S 2770, S 2808 proposed F, with the v86 scalar-port function `f(I₁) = V₀ + ρ_vac(e^{I₁/2} − 1 − I₁/2) + c₄I₁⁴`; new modules `ScalarPort` (neutral copies of the affine-family series; coefficient for any `f` with `f'(I) − 2c₂I = O(I²)`) and `ScalarNine` (Lemma 9.1 along `G + th` with polarization, the trace channel at general `Ḡ`, Cor S5.2, root completeness, reducing lines, gauge covariance, single-kernel criterion).
+- **28/12/2026 (batch 9a)**: Section 9 (rows 6872–7287) and Supplement rows S 2531, S 2559, S 2770, S 2808 F after independent review (reviewed: diagonal second derivative plus cited polarization accepted for the bilinear `D²`; whitening reduction accepted for the invariant trace line), with the v86 scalar-port function `f(I₁) = V₀ + ρ_vac(e^{I₁/2} − 1 − I₁/2) + c₄I₁⁴`; new modules `ScalarPort` (neutral copies of the affine-family series; coefficient for any `f` with `f'(I) − 2c₂I = O(I²)`) and `ScalarNine` (Lemma 9.1 along `G + th` with polarization, the trace channel at general `Ḡ`, Cor S5.2, root completeness, reducing lines, gauge covariance, single-kernel criterion).
 
 ## Declared exclusions used by the F rows
 
