@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import QEG.Unification.Chain.PhaseFast
+public import QEG.PaperIV.MuonCubic
 
 /-!
 # Paper IV, Propositions 14.12 and 14.13: values of the charged-family ratios
@@ -245,5 +246,13 @@ theorem charged_order_substrate {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P
   have e : 1 / (1 / P.returned) = P.returned := by field_simp
   simp only [e] at hm ht
   exact ⟨by linarith [hm.1], by linarith [hm.2, ht.1]⟩
+
+
+open QEG.Unification.Chain QEG.PaperI in
+/-- **Proposition 14.12, fourth-order sensitivity** on the derived window: `(3/2)α³`. -/
+theorem c4_shift_substrate {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) (P : PhaseCarrier 𝒲) :
+    5.828e-7 < 3 / 2 * (1 / (1 / P.returned)) ^ 3 ∧ 3 / 2 * (1 / (1 / P.returned)) ^ 3 < 5.830e-7 := by
+  obtain ⟨w1, w2, -⟩ := P.return_window h𝒲
+  exact MuonCubic.c4_shift w1 w2
 
 end QEG.PaperIV.ValuesFourteen

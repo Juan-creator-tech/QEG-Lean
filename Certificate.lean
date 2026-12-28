@@ -5114,3 +5114,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ValuesFourteen.muon_values_substrate
 #print axioms QEG.PaperIV.ValuesFourteen.tau_value_substrate
 #print axioms QEG.PaperIV.ValuesFourteen.charged_order_substrate
+#print axioms QEG.PaperIV.CubeCharacters.coexact_characters
+#print axioms QEG.PaperIV.CubeCharacters.projectors
+#print axioms QEG.PaperIV.CubeCharacters.actions_from_rotations
+#print axioms QEG.PaperIV.DirectorShell.upper_iff
+#print axioms QEG.PaperIV.DirectorShell.lower_iff
+#print axioms QEG.PaperIV.DirectorShell.subtracted_resolvent
+#print axioms QEG.PaperIV.DirectorShell.primitive_weight
+#print axioms QEG.PaperIV.AxialStabilizer.edge_stabilizer
+#print axioms QEG.PaperIV.AxialStabilizer.diagonal_stabilizer
+#print axioms QEG.PaperIV.AxialStabilizer.class_sizes
+#print axioms QEG.PaperIV.MuonCubic.muon_bracket_cubic
+#print axioms QEG.PaperIV.MuonCubic.fixed_action_square
+#print axioms QEG.PaperIV.ValuesFourteen.c4_shift_substrate

@@ -54,6 +54,10 @@ import QEG.PaperIV.ElectronTen
 import QEG.PaperIV.ElectronTwo
 import QEG.PaperIV.ChargedTen
 import QEG.PaperIV.ValuesFourteen
+import QEG.PaperIV.CubeCharacters
+import QEG.PaperIV.DirectorShell
+import QEG.PaperIV.AxialStabilizer
+import QEG.PaperIV.MuonCubic
 import QEG.PaperIV.YukawaSelf
 import QEG.PaperIV.Yukawa3D
 import QEG.PaperIV.Shear
