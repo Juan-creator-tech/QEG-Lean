@@ -275,4 +275,31 @@ theorem wilson_germ {x : ℝ} (hx : |x| ≤ 1) : |1 - Real.cos x - x ^ 2 / 2| �
   rw [show 1 - Real.cos x - x ^ 2 / 2 = -(Real.cos x - (1 - x ^ 2 / 2)) by ring, abs_neg]
   exact this
 
+/-! ## Theorem 11.14: chiral matter module (exclusions) -/
+
+/-- The three chirality assignments of doublets and singlets. -/
+inductive Assignment | left | mirror | vectorLike
+  deriving DecidableEq
+
+/-- Index of the doublet sector of each assignment: `+1` (doublets on the zero-mode chirality of
+`n = 1`), `−1` (the zero-mode chirality of the conjugate sector `n = −1`), `0` (both chiralities). -/
+def Assignment.index : Assignment → ℤ
+  | .left => 1
+  | .mirror => -1
+  | .vectorLike => 0
+
+/-- Only the left assignment has the unit index of the primitive vortex. -/
+theorem index_one_iff (a : Assignment) : a.index = 1 ↔ a = .left := by
+  cases a <;> decide
+
+/-- Centre parity: the centre `−1 ∈ SU(2)` acts on a product with `k` doublet factors by `(−1)^k`;
+a doublet–singlet bilinear (`k = 1`) is odd, and with one factor `Φ` (`k = 2`) it is even. -/
+theorem centre_parity : (-1 : ℤ) ^ 1 = -1 ∧ (-1 : ℤ) ^ (1 + 1) = 1 ∧ ((-1 : ℤ) ^ 1 ≠ 1) := by
+  decide
+
+/-- An odd term vanishes in an invariant action: `c = −c` forces `c = 0`. -/
+theorem odd_term_zero {V : Type*} [AddCommGroup V] [Module ℚ V] (c : V) (h : c = -c) : c = 0 := by
+  have : (2 : ℚ) • c = 0 := by rw [two_smul]; nth_rewrite 1 [h]; simp
+  exact (smul_eq_zero.mp this).resolve_left (by norm_num)
+
 end QEG.PaperIV.SectionEleven

@@ -318,3 +318,6 @@ The Kogut–Susskind Hamiltonian of a lattice `U(1)` gauge theory: temporal gaug
 
 ## Associated bundles and momentum maps (Paper IV Supplemental Thm S7.5, row S 3325)
 Extension of structure group `P ×_ι G` along a homomorphism `ι`, its principal right action, vertical automorphisms as equivariant maps `h : P → G`, lifts of equivariant bundle maps (Kobayashi–Nomizu I, §I.5); a proper orthochronous isometry preserving `u` restricts to an oriented isometry of `u^⊥`; equivariant momentum maps intertwine brackets with the Lie-algebra bracket of the semidirect product (Marsden–Ratiu, *Introduction to Mechanics and Symmetry*, Ch. 11–12).
+
+## Irreducible modules of SU(2) and SU(3) (Paper IV Thm 11.14, row 9112)
+Every irreducible finite-dimensional representation of `SU(2)` or `SU(3)` occurs in a tensor power of the defining representation (and its dual, which for `SU(3)` is `Λ²` of the defining one) (Fulton–Harris, *Representation Theory*, §§11.1, 15.3).
