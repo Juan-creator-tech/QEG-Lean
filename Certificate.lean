@@ -5270,3 +5270,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourN.win
 #print axioms QEG.PaperIV.ColourN.coupling_five
 #print axioms QEG.PaperIV.ColourN.coupling_colour
+#print axioms QEG.PaperIV.HeavyQuarkN.families_three
+#print axioms QEG.PaperIV.HeavyQuarkN.fenchel_boundary
+#print axioms QEG.PaperIV.HeavyQuarkN.alternatives_ne_one
+#print axioms QEG.PaperIV.HeavyQuarkN.interface_ratio
+#print axioms QEG.PaperIV.HeavyQuarkN.traversal_character
+#print axioms QEG.PaperIV.HeavyQuarkN.terminal_ratio
+#print axioms QEG.PaperIV.HeavyQuarkN.top_ratio
+#print axioms QEG.PaperIV.HeavyQuarkN.bottom_below
+#print axioms QEG.PaperIV.HeavyQuarkN.closures_ordered
+#print axioms QEG.PaperIV.HeavyQuarkN.cell_above
+#print axioms QEG.PaperIV.HeavyQuarkN.top_above
+#print axioms QEG.PaperIV.HeavyQuarkN.active_count
