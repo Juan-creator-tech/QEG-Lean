@@ -5313,3 +5313,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.WindowDigits.trial_energy
 #print axioms QEG.PaperVN.WindowDigits.sqrt_three_nu
 #print axioms QEG.PaperVN.WindowDigits.K_carrier
+#print axioms QEG.PaperVN.PoleFinite.pole_finite
+#print axioms QEG.PaperVN.PoleFinite.cell_digits_N
+#print axioms QEG.PaperVN.PoleFinite.free_shear_N
+#print axioms QEG.PaperVN.PoleFinite.finite_window
