@@ -58,6 +58,12 @@ import QEG.PaperIV.WienN
 import QEG.PaperIV.ThermalMemory
 import QEG.PaperIV.ThermalDissipation
 import QEG.PaperIV.HorizonThermo
+import QEG.PaperIV.CompactN
+import QEG.PaperIV.Compact
+import QEG.PaperIV.RegularCoreN
+import QEG.PaperIV.ShadowRangeN
+import QEG.PaperIV.PhotonSeriesN
+import QEG.PaperIV.PhotonRootN
 import QEG.PaperIV.ThermalChannel
 import QEG.PaperIV.Thermo
 import QEG.PaperIV.Isotropy

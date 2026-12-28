@@ -5204,3 +5204,14 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.HorizonThermo.clausius_coefficient
 #print axioms QEG.PaperIV.HorizonThermo.entropy_density_coupling
 #print axioms QEG.PaperIV.HorizonThermo.surface_gravity
+#print axioms QEG.PaperIV.CompactN.yield_substitution
+#print axioms QEG.PaperIV.CompactN.profile_total_mass
+#print axioms QEG.PaperIV.CompactN.regular_centre_asymptotics
+#print axioms QEG.PaperIV.CompactN.extremal_approach
+#print axioms QEG.PaperIV.CompactN.eta_ext_fine
+#print axioms QEG.PaperIV.CompactN.shadow_endpoint_fine
+#print axioms QEG.PaperIV.CompactN.photon_no_root_above
+#print axioms QEG.PaperIV.CompactN.horizon_ratios
+#print axioms QEG.PaperIV.ShadowN.shadow_range
+#print axioms QEG.PaperIV.ShadowN.photon_branch_analytic
+#print axioms QEG.PaperIV.RegularCoreN.regular_stresses
