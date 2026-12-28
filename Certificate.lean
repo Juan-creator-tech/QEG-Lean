@@ -5186,3 +5186,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SectionEleven.no_mixed_vertex
 #print axioms QEG.PaperIV.SectionEleven.matching_shift
 #print axioms QEG.PaperIV.WienN.wien_constant
+#print axioms QEG.PaperIV.ThermalMemory.memory_spectral_form
+#print axioms QEG.PaperIV.ThermalMemory.boundary_selfadjoint
