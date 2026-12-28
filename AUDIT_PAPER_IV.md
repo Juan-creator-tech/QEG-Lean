@@ -13,7 +13,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 Total: F 156, S 89, P 2, H 0, N 36, T 0 (283 statements). Main paper: F 134, S 38, P 2, H 0, N 21. Supplement: F 22, S 51, N 15.
 
-Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728` and the count of exactly one radial eigenvalue below the threshold (Supp. Prop S1.12 (ii), row S 1729; used by row 4454 (iii)).
+Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728` and the count of exactly one radial eigenvalue below the threshold (Supp. Prop S1.12 (ii), row S 1729; used by row 4454 (iii)); the digits of the charged-family values beyond the certified window of the derived `α` (`137.035998 ≤ α⁻¹ ≤ 137.036`, Paper III row 4987): `𝓡_{τ/e} = 3477.315335…` beyond `(3477.3153, 3477.3154)` (row 11205); and the band estimate `α³/(18π)³` for the size of the first omitted term of `D_e`, whose cubic coefficient row S 4042 does not derive (row 11205).
 
 ## Main paper
 
@@ -211,7 +211,7 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 | 10996 | Theorem 14.10: Scalar-to-$Z$ character ratio | `higgs_character`, `higgs_ratio`; `higgs_value`, `electroweak_from_substrate` | S |  |
 | 11035 | Theorem 14.11: Electroweak couplings from the core masses | `ewFwd`, `ewInv`, `ew_matching_left`, `ew_matching_right`; `electroweak_values`, `couplings_from_substrate` | S |  |
 | 11089 | Proposition 14.12: Values of the muon ratio | `muon_ratio_value`, `exp_cubic`, `rho_half_cubic`, `muon_bracket_cubic`, `muon_closed_value` | S |  |
-| 11205 | Proposition 14.13: Value of the tau ratio | `tau_value_substrate`, `tau_ratio_value` (`PaperIV/ValuesFourteen`, neutral copy of `ShadowRange`); `PhaseCarrier.return_window` (Paper III row 4987); rows 8087, S 4042 | F | The formula is row 8087; with `α = P.returned` in the derived window `137.035998 ≤ α⁻¹ ≤ 137.036` (Paper III row 4987) and `D_e` through second order (row S 4042), the value lies in `(3477.3153, 3477.3154)` (`tau_value_substrate`). The PDG comparison and the band sentence (`α³/(18π)³`, the size of the first omitted `D_e` term) are a contrast with data and an estimate, not derived claims of the proposition. |
+| 11205 | Proposition 14.13: Value of the tau ratio | `tau_value_substrate`, `tau_ratio_value` (`PaperIV/ValuesFourteen`, neutral copy of `ShadowRange`); `PhaseCarrier.return_window` (Paper III row 4987); rows 8087, S 4042 | F | The formula is row 8087; with `α = P.returned` in the derived window `137.035998 ≤ α⁻¹ ≤ 137.036` (Paper III row 4987) and `D_e` through second order (row S 4042), the value lies in `(3477.3153, 3477.3154)` (`tau_value_substrate`); the further digits `…335` and the band estimate `α³/(18π)³` are declared uncertified evaluations (list under the total). The PDG comparison and `m_τ = 1776.9045` MeV (arithmetic with the CODATA `m_e`) are contrast with data. Reviewed F (28/12) with these declarations.
 | 11238 | Proposition 14.14: Horizon and shadow ranges of the regular metric | `photon_outer_root`, `photon_endpoint`; `eta_ext_value`, `shadow_range`, `shadow_anti` | S |  |
 | 11288 | Proposition : Electron--action relation and nucleonic cavity scale | — | N |  |
 
@@ -388,7 +388,7 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (v90, approved)**: the author approved the sources of (C2) and (C5) of Prop 10.11 and the erratum (Thm 7.19 → 7.20) (folder `IV_v20261228c_fuentes_C2_C5`); rows 7788, 8040, 8087, 8115 F after independent review (notes rewritten for v90; `node_impedance_shared` composes the (P2) reading).
 
-- **28/12/2026 (batch 14b)**: rows S 3071, S 3084, 11205 (Prop 14.13) proposed F; new module `ValuesFourteen` (neutral copies of the certified values of `ShadowRange`, composed with the derived window of `α`; `charged_order_substrate` for Thm 10.14).
+- **28/12/2026 (batch 14b)**: rows S 3071, S 3084, 11205 (Prop 14.13) F after independent review (11205 with the uncertified digits beyond the derived window and the band estimate declared under the total); new module `ValuesFourteen` (neutral copies of the certified values of `ShadowRange`, composed with the derived window of `α`; `charged_order_substrate` for Thm 10.14).
 
 ## Declared exclusions used by the F rows
 
