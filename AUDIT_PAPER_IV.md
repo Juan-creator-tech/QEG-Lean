@@ -367,7 +367,7 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (batch 7a)**: Section 7 (rows 6007–6446) and Supplement row S 2487 F after independent review; new module `TripletNeutral` (neutral copies of `schur_equivariant`, `triplet_commutant`, `projected_curvature`, whose original modules reach the old layer); row 6403 no longer cites `IncidenceAndFrames`/`ChargedFactors`.
 
-- **28/12/2026 (batch 8a)**: row 4555 (Thm 4.28, cited vortex theory) and Section 8 rows 6503–6820 proposed F; new module `TubeNeutral` (neutral copies of the tube bounds).
+- **28/12/2026 (batch 8a)**: row 4555 (Thm 4.28, cited vortex theory) and Section 8 rows 6503–6820 F after independent review; new module `TubeNeutral` (neutral copies of the tube bounds).
 
 ## Declared exclusions used by the F rows
 
