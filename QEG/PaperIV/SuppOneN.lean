@@ -179,4 +179,25 @@ theorem logDe_coefficient : 1 / (162 * Real.pi ^ 2) - (1 / 2) * (1 / (18 * Real.
     (3 / 2) / (18 * Real.pi) ^ 2 := by
   have := Real.pi_pos; field_simp; ring
 
+/-! ## Overlap index (Supp. Prop. `prop:recoveredoverlap`) -/
+
+/-- **Integrality of the spectral index**: for an involution `ε` (`ε² = 1`) on a balanced module of
+dimension `2n`, `ν = −½ tr ε = rank((1 − ε)/2) − n` is an integer. -/
+theorem overlap_index_integer (n : ℕ) (ε : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ)
+    (hε : ε * ε = 1) : ∃ k : ℤ, -(1 / 2 : ℂ) * ε.trace = k := by
+  set P : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ := (1 / 2 : ℂ) • (1 - ε)
+  have hP : P * P = P := by
+    simp only [P, smul_mul_smul_comm, sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one, hε]
+    ext i j; simp [Matrix.sub_apply, Matrix.smul_apply]; ring
+  have hidem : IsIdempotentElem (Matrix.toLin' P) := by
+    show Matrix.toLin' P * Matrix.toLin' P = Matrix.toLin' P
+    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hP]
+  have htr := ((LinearMap.isProj_range_iff_isIdempotentElem (Matrix.toLin' P)).mpr hidem).trace
+  rw [Matrix.trace_toLin'_eq] at htr
+  have hPtr : P.trace = (1 / 2 : ℂ) * ((2 * n : ℕ) : ℂ) - (1 / 2 : ℂ) * ε.trace := by
+    simp [P, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, mul_sub]
+  refine ⟨(Module.finrank ℂ (LinearMap.range (Matrix.toLin' P)) : ℤ) - n, ?_⟩
+  have : -(1 / 2 : ℂ) * ε.trace = P.trace - (n : ℂ) := by rw [hPtr]; push_cast; ring
+  rw [this, htr]; push_cast; ring
+
 end QEG.PaperIV.SuppOneN

@@ -354,3 +354,6 @@ A massless test scalar `Φ = r⁻¹ψ(r)Y_{ℓm}e^{−iωt}` on `ds² = fc²dt²
 
 ## Green's theorem for the action of a closed orbit (Paper IV Supplement Thm S1.2; row S 1293)
 For a simple closed `C¹` curve `γ` in the `(q, p)` plane traversed positively, `∮_γ p dq` equals the area it encloses (Green's theorem), so the action `J = (1/2π)∮p dq` of the energy ellipse is its area over `2π`.
+
+## Traces across an interface, multipoles, gapped spectral flow (Paper IV Supplement §S3–S4; rows S 2439, S 2598, S 2737)
+A function in `H¹_loc` across a Lipschitz interface `Γ` has equal one-sided traces on `Γ`; for a piecewise `H¹` function the distributional gradient contains `(Y₊ − Y₋)ν 𝓗¹⌊Γ`, which is not in `L²_loc` when the jump is nonzero on a set of positive arclength; a locally Lipschitz function is in `H¹_loc` (Evans–Gariepy, *Measure Theory and Fine Properties of Functions*, §4.2–4.3, §5.4). Multipole expansion: for `|x|` beyond the support of `J`, `|x − y|⁻¹ = |x|⁻¹ + x·y|x|⁻³ + O(|y|²|x|⁻³)` (Jackson, *Classical Electrodynamics*, §4.1). Gapped families: along a continuous path of Hermitian matrices whose spectrum stays away from `0`, no eigenvalue changes sign, so `sgn(H)` and its trace are constant (Kato, Thm II.5.1); the overlap identities are Neuberger's (Phys. Lett. B 417 (1998) 141).
