@@ -5095,3 +5095,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ElectronTwo.coreR_analyticAt
 #print axioms QEG.PaperIV.ElectronTwo.second_order_envelope
 #print axioms QEG.PaperIV.ElectronTwo.critical_value_order
+#print axioms QEG.PaperIV.ChargedTen.localization_weight
+#print axioms QEG.PaperIV.ChargedTen.closed_return
+#print axioms QEG.PaperIV.ChargedTen.terminal_return
+#print axioms QEG.PaperIV.ChargedTen.muon_from_factors
+#print axioms QEG.PaperIV.ChargedTen.tau_from_factors
+#print axioms QEG.PaperIV.ChargedTen.FZinv_deriv
+#print axioms QEG.PaperIV.ChargedTen.node_impedance_from_core
+#print axioms QEG.PaperIV.ChargedTen.first_order_of_bigO
