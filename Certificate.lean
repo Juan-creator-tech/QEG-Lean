@@ -5243,3 +5243,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.TraceShearN.tube_strictConvex
 #print axioms QEG.PaperIV.SuppOneN.spectral_moments
 #print axioms QEG.PaperIV.SuppOneN.w_charges
+#print axioms QEG.PaperIV.PackDepthN.caliper_ratio_shell
+#print axioms QEG.PaperIV.PackDepthN.shell_depth
+#print axioms QEG.PaperIV.PackDepthN.contour_bounds
+#print axioms QEG.PaperIV.PackDepthN.contour_least
+#print axioms QEG.PaperIV.PackDepthN.contour_largest
+#print axioms QEG.PaperIV.PackDepthN.log_one_add_sqrt5
+#print axioms QEG.PaperIV.PackDepthN.sret_window
+#print axioms QEG.PaperIV.PackDepthN.sret_substrate

@@ -377,6 +377,7 @@ public import QEG.PaperIV.Ringdown
 public import QEG.PaperIV.EWValuesN
 public import QEG.PaperIV.SuppOneN
 public import QEG.PaperIV.TraceShearN
+public import QEG.PaperIV.PackDepthN
 public import QEG.PaperIV.RegularCoreN
 public import QEG.PaperIV.ShadowRangeN
 public import QEG.PaperIV.PhotonSeriesN
