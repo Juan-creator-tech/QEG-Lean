@@ -329,12 +329,12 @@ theorem frequency_series {u x : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1 / 100)
         rw [div_le_iff₀ (by norm_num)]; nlinarith
 
 /-- **Endpoint shifts** at `u = 4/27`: the oscillation frequency rises by
-`b_Schw/b − 1 ∈ (0.0567870, 0.0567871)` (`+5.67870%`) and the damping rate changes by
+`b_Schw/b − 1 ∈ (0.0567870, 0.05678705)` (`+5.67870%`) and the damping rate changes by
 `√L/(2/(3√3)) − 1 ∈ (−0.15347480, −0.15347475)` (`−15.34748%`). -/
 theorem ringdown_endpoint {x : ℝ}
     (hx : 25 / 24 < x ∧ 2 * (x ^ 3 + 4 / 27) ^ 2 = 3 * x ^ 5 ∧ x ≤ 3 / 2) :
     (0.0567870 < (3 * √3 / 2) / (x / √(1 - x ^ 2 / (x ^ 3 + 4 / 27))) - 1 ∧
-      (3 * √3 / 2) / (x / √(1 - x ^ 2 / (x ^ 3 + 4 / 27))) - 1 < 0.0567871) ∧
+      (3 * √3 / 2) / (x / √(1 - x ^ 2 / (x ^ 3 + 4 / 27))) - 1 < 0.05678705) ∧
     (-0.15347480 < √(2 * (x ^ 3 + 4 / 27 - x ^ 2) * (x ^ 3 - 5 * (4 / 27)) / (3 * x ^ 7)) /
         (2 / (3 * √3)) - 1 ∧
       √(2 * (x ^ 3 + 4 / 27 - x ^ 2) * (x ^ 3 - 5 * (4 / 27)) / (3 * x ^ 7)) / (2 / (3 * √3)) - 1 <
