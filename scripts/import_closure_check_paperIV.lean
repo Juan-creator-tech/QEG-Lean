@@ -34,6 +34,7 @@ import QEG.PaperIV.StoragePort
 import QEG.PaperIV.Isotropy
 import QEG.PaperIV.Generations
 import QEG.PaperIV.SectionTen
+import QEG.PaperIII.CubeCochain
 import QEG.PaperIV.ChargedFamily
 import QEG.PaperIV.ReadingTen
 import QEG.PaperIV.Supplement2

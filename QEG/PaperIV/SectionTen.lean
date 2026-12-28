@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+public import QEG.PaperIII.CubeCochain
+public import QEG.PaperIV.Series
 
 /-!
 # Paper IV, Section 10: incidence traces and the boundary Cayley ratio
@@ -83,5 +85,20 @@ theorem single_elimination {m k l : Type*} [Fintype m] [Fintype k] [Fintype l]
       = u ⬝ᵥ ((Jᵀ * (Kaa - Kaq * S * Kaqᵀ) * J) *ᵥ u) := by
   rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, mulVec_mulVec]
   rw [dotProduct_comm]
+
+
+/-- **Bridge to the characters of Paper III Thm 8.21** (row 7344): `F_E/F_B = r` and
+`F_μ = (1+3α)/(1−α)` for the definitions `QEG.PaperIII.FE`, `FB`, `Fmu`. -/
+theorem core_bridge {a : ℝ} (ha : 0 < a) :
+    QEG.PaperIII.FE a / QEG.PaperIII.FB a = QEG.PaperIV.coreR a ∧
+    QEG.PaperIII.Fmu a = (1 + 3 * a) / (1 - a) := by
+  refine ⟨?_, rfl⟩
+  unfold QEG.PaperIII.FE QEG.PaperIII.FB QEG.PaperIV.coreR
+  have h1 : (0:ℝ) < 1 + 2 * a := by linarith
+  have h2 : (0:ℝ) < 1 + 3 * a := by linarith
+  have h3 : (0:ℝ) < 1 + 4 * a := by linarith
+  have h4 : (0:ℝ) < 1 + 5 * a + 6 * a ^ 2 := by positivity
+  field_simp
+  ring
 
 end QEG.PaperIV.SectionTen
