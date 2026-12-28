@@ -5086,3 +5086,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ElectronTen.uniform_mean
 #print axioms QEG.PaperIV.ElectronTen.orbit_haar
 #print axioms QEG.PaperIV.ElectronTen.stationary_schur_hilbert
+#print axioms QEG.PaperIV.ElectronTen.polar_trivial_commute
+#print axioms QEG.PaperIV.ElectronTen.one_add_rank_one_posDef
+#print axioms QEG.PaperIV.ElectronTen.products_span
+#print axioms QEG.PaperIV.ElectronTen.uniform_from_isometry
