@@ -5,10 +5,11 @@ public import Mathlib
 /-!
 # Paper IV v88, Theorems 10.13 and 10.14: the primitive charged constructions and their order
 
-* `ladderDegree`, `primitive_iff`, `primitive_card`, `character_sq` (Theorem 10.13): a construction of
-  the sector `|n| = 1` is an occupation `k` of the unique radial mode and a value of the order-two
-  projective character; its ladder degree is the number of primitive events, and the primitive
-  constructions (degree `≤ 1`, Proposition 10.8 (P3)) are exactly three.
+* `factor_decomposition`, `projective_lift`, `primitive_iff`, `primitive_card` (Theorem 10.13): a
+  construction of the sector `|n| = 1` is an occupation `k` of the unique radial mode and a value
+  `ε ∈ ℤ₂` of the order-two projective character; its factor `r^k s^ε` is the product of
+  `k + ε.val` primitive characters (multigraded (P3)), and the primitive constructions are exactly
+  three.
 * `charged_order` (Theorem 10.14): for `0 < α < 1/100`, any closed-return factor `c ∈ [1,2]` and any
   self-return factor `D ∈ [1,2]`,
   `1 < (3/(2α)) e^α f(α/5)^{1/2} c < (8π/α) e^{4α/3}/D`.
@@ -20,25 +21,43 @@ open Real
 
 namespace QEG.PaperIV.ChargedFamily
 
-/-- A construction of the primitive charged sector: occupation `k` of the radial shape mode and
-whether the projective character takes its nontrivial value (`true`). -/
-abbrev Construction := ℕ × Bool
+/-- **Factor decomposition (Proposition 10.8 (P3), multigraded form)**: the character of the
+construction `(k, ε)` is `r^k · s^{ε}`, with `r` the primitive radial character and `s` the primitive
+projective character (`s² = 1`), `ε` taken at its minimal lift `ε.val ∈ {0,1}`; it is the product of
+`k + ε.val` primitive characters. -/
+theorem factor_decomposition (r s : ℝ) (k : ℕ) (ε : ZMod 2) :
+    r ^ k * s ^ ε.val = (List.replicate k r ++ List.replicate ε.val s).prod ∧
+    (List.replicate k r ++ List.replicate ε.val s).length = k + ε.val := by
+  simp [List.prod_append, List.prod_replicate]
 
-/-- The number of primitive events: `k` radial events and one terminal event if `χ ≠ 0`. -/
-def ladderDegree (x : Construction) : ℕ := x.1 + if x.2 then 1 else 0
+/-- The minimal lift is well defined on `ℤ₂`: `s² = 1` makes `s^{ε.val}` the character of `ε`
+for every integer representative. -/
+theorem projective_lift {s : ℝ} (hs : s * s = 1) (q : ℤ) (hq : s ≠ 0) :
+    s ^ q = s ^ ((q : ZMod 2).val) := by
+  have hs2 : s ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hs
+  have hq' : q = 2 * (q / 2) + q % 2 := by omega
+  have hmod : ((q : ZMod 2).val : ℤ) = q % 2 := by
+    rw [ZMod.val_intCast]; rfl
+  rw [show s ^ ((q : ZMod 2).val) = s ^ (((q : ZMod 2).val : ℕ) : ℤ) by rw [zpow_natCast], hmod]
+  conv_lhs => rw [hq', zpow_add₀ hq, zpow_mul, hs2, one_zpow, one_mul]
 
-/-- The projective character has order two. -/
-theorem character_sq (χ : ZMod 2) : χ + χ = 0 := by fin_cases χ <;> decide
+/-- The number of primitive characters in the factor of `(k, ε)`. -/
+def primitiveCount (x : ℕ × ZMod 2) : ℕ := x.1 + x.2.val
 
-/-- **Theorem 10.13**: the primitive constructions (ladder degree `≤ 1`) are the ground closure
-`(0,false)`, the radial-interface construction `(1,false)` and the terminal construction `(0,true)`. -/
-theorem primitive_iff (x : Construction) :
-    ladderDegree x ≤ 1 ↔ x = (0, false) ∨ x = (1, false) ∨ x = (0, true) := by
-  obtain ⟨k, χ⟩ := x
-  cases χ <;> simp [ladderDegree, Prod.ext_iff] <;> omega
+/-- **Theorem 10.13**: the constructions whose factor is a single primitive character or none
+(`primitiveCount ≤ 1`) are the ground closure `(0,0)`, the radial-interface construction `(1,0)`
+and the terminal construction `(0,1)`. -/
+theorem primitive_iff (x : ℕ × ZMod 2) :
+    primitiveCount x ≤ 1 ↔ x = (0, 0) ∨ x = (1, 0) ∨ x = (0, 1) := by
+  obtain ⟨k, ε⟩ := x
+  have hv : ε = 0 ∨ ε = 1 := (by decide : ∀ e : ZMod 2, e = 0 ∨ e = 1) ε
+  rcases hv with rfl | rfl
+  · simp [primitiveCount, Prod.ext_iff]; omega
+  · have : (1 : ZMod 2).val = 1 := rfl
+    simp [primitiveCount, Prod.ext_iff, this]
 
 theorem primitive_card :
-    ({(0, false), (1, false), (0, true)} : Finset Construction).card = 3 := by decide
+    ({(0, 0), (1, 0), (0, 1)} : Finset (ℕ × ZMod 2)).card = 3 := by decide
 
 /-- **Theorem 10.14 (order)**. -/
 theorem charged_order {α c D : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 100) (hc1 : 1 ≤ c) (hc2 : c ≤ 2)

@@ -5075,9 +5075,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SectionTen.frame_eq_projector
 #print axioms QEG.PaperIV.ChargedFamily.primitive_iff
 #print axioms QEG.PaperIV.ChargedFamily.primitive_card
-#print axioms QEG.PaperIV.ChargedFamily.character_sq
 #print axioms QEG.PaperIV.ChargedFamily.charged_order
 #print axioms QEG.PaperIV.ReadingTen.reflection_swaps
 #print axioms QEG.PaperIV.ReadingTen.invariant_weight_const
 #print axioms QEG.PaperIV.ReadingTen.proj_norm_eq_iff
 #print axioms QEG.PaperIV.ReadingTen.second_order_product
+#print axioms QEG.PaperIV.ChargedFamily.factor_decomposition
+#print axioms QEG.PaperIV.ChargedFamily.projective_lift
