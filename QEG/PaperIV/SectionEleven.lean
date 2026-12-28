@@ -316,4 +316,44 @@ iff `n_R = 2n_Q`: two right-handed triplets (`u_R`, `d_R`) per `Q_L`. -/
 theorem colour_anomaly_count (nQ nR : ℕ) : ((2 * nQ : ℕ) : ℤ) - nR = 0 ↔ nR = 2 * nQ := by
   constructor <;> intro h <;> omega
 
+/-! ## Pure-gauge angle and vacuum angle (§11) -/
+
+/-- Reflection and positivity fix the angle: if `e^{iθ} = e^{−iθ}` (orientation reversal `n ↦ −n`
+at `n = 1`) and the weight `e^{iθ}` is a positive real, then `e^{iθ} = 1`. -/
+theorem theta_from_reflection (θ : ℝ)
+    (hrefl : Complex.exp (θ * Complex.I) = Complex.exp (-(θ * Complex.I)))
+    (hpos : 0 < (Complex.exp (θ * Complex.I)).re ∧ (Complex.exp (θ * Complex.I)).im = 0) :
+    Complex.exp (θ * Complex.I) = 1 := by
+  have hsq : Complex.exp (θ * Complex.I) * Complex.exp (θ * Complex.I) = 1 := by
+    nth_rewrite 2 [hrefl]; rw [← Complex.exp_add]; simp
+  set z := Complex.exp (θ * Complex.I)
+  have hz : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hpos.2]
+  rw [hz] at hsq ⊢
+  have : z.re * z.re = 1 := by exact_mod_cast hsq
+  have : z.re = 1 := by nlinarith [hpos.1]
+  rw [this]; simp
+
+/-- Frame-change contribution to `δ arg det M`: `Tr(M⁻¹(−X_L M + M X_R)) = Tr X_R − Tr X_L`. -/
+theorem frame_change_trace {n : Type*} [Fintype n] [DecidableEq n] (M XL XR : Matrix n n ℂ)
+    (hM : IsUnit M.det) : (M⁻¹ * (-XL * M + M * XR)).trace = XR.trace - XL.trace := by
+  have h1 : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hM
+  rw [Matrix.mul_add, Matrix.neg_mul, Matrix.mul_neg, trace_add, trace_neg, ← Matrix.mul_assoc M⁻¹ M,
+    h1, Matrix.one_mul, ← Matrix.mul_assoc, trace_mul_cycle, Matrix.mul_nonsing_inv M hM,
+    Matrix.one_mul]; ring
+
+/-- Hypercharge rotation: `n_g β (2Y_Q − Y_u − Y_d) = 0` for the hypercharges of Thm 11.16. -/
+theorem hypercharge_axial_zero (ng β : ℝ) : ng * β * (2 * (1 / 6) - 2 / 3 - (-1 / 3)) = 0 := by ring
+
+/-- Rest-energy changes contribute a real number: `Im Σ δm_k/m_k = 0` for real `m_k ≠ 0`, `δm_k`. -/
+theorem rest_energy_real {ι : Type*} (s : Finset ι) (m dm : ι → ℝ) :
+    (∑ k ∈ s, ((dm k : ℂ) / (m k : ℂ))).im = 0 := by
+  rw [Complex.im_sum]; apply Finset.sum_eq_zero; intro k _
+  rw [← Complex.ofReal_div]; simp
+
+/-- Mixing: for `det V = 1` and positive masses, `det(V diag(m_d)) = Π m_d > 0`, so `arg det M_q = 0`
+is compatible with every CKM matrix. -/
+theorem mixing_compatible {n : Type*} [Fintype n] [DecidableEq n] (V : Matrix n n ℂ) (hV : V.det = 1)
+    (md : n → ℝ) : (V * diagonal (fun i => (md i : ℂ))).det = ((∏ i, md i : ℝ) : ℂ) := by
+  rw [det_mul, hV, one_mul, det_diagonal]; push_cast; rfl
+
 end QEG.PaperIV.SectionEleven

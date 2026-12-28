@@ -209,4 +209,19 @@ theorem centre_trivial (k : ℤ) (hk : 6 ∣ k) : Complex.exp (Real.pi * Complex
   rw [show (Real.pi : ℂ) * Complex.I * ((6 * m : ℤ) : ℂ) / 3 = m * (2 * Real.pi * Complex.I) by push_cast; ring,
     Complex.exp_int_mul_two_pi_mul_I]
 
+/-- Order six: `e^{πik/3} = 1` iff `6 ∣ k`, so the generator generates `ℤ₆`, with subgroups
+`ℤ₃`, `ℤ₂`, `{1}`. -/
+theorem centre_order_six (k : ℤ) : Complex.exp (Real.pi * Complex.I * k / 3) = 1 ↔ 6 ∣ k := by
+  refine ⟨fun h => ?_, centre_trivial k⟩
+  obtain ⟨m, hm⟩ := Complex.exp_eq_one_iff.mp h
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have : (k : ℂ) = 6 * m := by
+    have h2 : (Real.pi : ℂ) * Complex.I * (k - 6 * m) = 0 := by linear_combination 3 * hm
+    rcases mul_eq_zero.mp h2 with h | h
+    · rcases mul_eq_zero.mp h with h | h
+      · exact absurd h hpi
+      · exact absurd h Complex.I_ne_zero
+    · linear_combination h
+  exact ⟨m, by exact_mod_cast this⟩
+
 end QEG.PaperIV.ColourHessian

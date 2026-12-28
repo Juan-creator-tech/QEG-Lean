@@ -5179,3 +5179,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourHessian.central_phase
 #print axioms QEG.PaperIV.ColourHessian.centre_labels
 #print axioms QEG.PaperIV.ColourHessian.centre_trivial
+#print axioms QEG.PaperIV.SectionEleven.theta_from_reflection
+#print axioms QEG.PaperIV.SectionEleven.frame_change_trace
+#print axioms QEG.PaperIV.SectionEleven.mixing_compatible
+#print axioms QEG.PaperIV.ColourHessian.centre_order_six

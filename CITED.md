@@ -333,3 +333,6 @@ Peter–Weyl theorem and the action of the Laplace–Beltrami operator of a bi-i
 
 ## Global forms and line operators (Paper IV Supplemental Prop S7.6, row S 3460)
 Quotients of `SU(3)×SU(2)×U(1)` by subgroups of the common central `ℤ₆` are distinguished by their line operators (Tong, *Line operators in the Standard Model*, JHEP 07 (2017) 104; Aharony–Seiberg–Tachikawa, JHEP 08 (2013) 115).
+
+## Topological angles, chiral rephasing and positivity (Paper IV §11, pure-gauge angle and Thm 11.18; rows 9319, 9348)
+A topological term weights a sector of charge `n` by `e^{iθn}`; a chiral rephasing `q_L ↦ U_Lq_L`, `q_R ↦ U_Rq_R` shifts `θ` by `arg det U_L − arg det U_R` and `arg det M_q` oppositely ('t Hooft, Phys. Rev. Lett. 37 (1976) 8; Fujikawa, Phys. Rev. Lett. 42 (1979) 1195); the heat kernel of a compact connected Lie group is strictly positive, and with a bounded potential the Trotter product formula makes `e^{−tH}` positivity improving (Reed–Simon IV, §XIII.12); Jacobi's formula `δ log det M = Tr(M⁻¹δM)`; Vafa–Witten, Phys. Rev. Lett. 53 (1984) 535 (vacuum energy minimal at `θ̄ = 0`, quoted as a remark).
