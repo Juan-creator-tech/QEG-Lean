@@ -198,4 +198,68 @@ theorem conj_posDef (R₂ P : Matrix (Fin 3) (Fin 3) ℝ) (hP : P.PosDef) (h₂ 
   have := hP.conjTranspose_mul_mul_same (Matrix.mulVec_injective_iff_isUnit.mpr hdet)
   simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using this
 
+/-- `log(P⁻¹) = −log P` for positive definite `P`. -/
+theorem matLog_inv (P : Matrix (Fin 3) (Fin 3) ℝ) (hP : P.PosDef) : matLog P⁻¹ = -matLog P := by
+  have hsa : IsSelfAdjoint P := hP.isHermitian.isSelfAdjoint
+  have hfin := (Matrix.finite_real_spectrum (A := P))
+  have hU : IsUnit P := hP.isUnit
+  have hinv : cfc (fun x : ℝ => x⁻¹) P = P⁻¹ := by
+    rw [cfc_ringInverse_id (a := P) hU hsa]; exact (Matrix.nonsing_inv_eq_ringInverse P).symm
+  unfold matLog
+  rw [← hinv, ← cfc_comp' Real.log (fun x : ℝ => x⁻¹) P ((hfin.image _).continuousOn _)
+    ((hfin.continuousOn _)) hsa]
+  rw [← cfc_neg]
+  exact cfc_congr (fun x hx => by simp [Real.log_inv])
+
+theorem tf3_neg (X : Matrix (Fin 3) (Fin 3) ℝ) : tf3 (-X) = -tf3 X := by
+  unfold tf3; rw [trace_neg]; simp [neg_div, neg_smul]; abel
+
+/-- **Inverse** (Thm 11.5): the polar pair of `C⁻¹ = (RP)⁻¹` is `(Rᵀ, RP⁻¹Rᵀ)`, and
+`Φ_c(R,P) · Φ_c(Rᵀ, RP⁻¹Rᵀ) = 1`, i.e. `Φ_c(C⁻¹) = Φ_c(C)⁻¹`. -/
+theorem compactReturn_inv (R P : Matrix (Fin 3) (Fin 3) ℝ) (hR : Rᵀ * R = 1) (hP : P.PosDef) :
+    (R * P) * (Rᵀ * (R * P⁻¹ * Rᵀ)) = 1 ∧ (R * P⁻¹ * Rᵀ).PosDef ∧
+      compactReturn R P * compactReturn Rᵀ (R * P⁻¹ * Rᵀ) = 1 := by
+  have hR' : R * Rᵀ = 1 := mul_eq_one_comm.mp hR
+  have hU : IsUnit P.det := (Matrix.isUnit_iff_isUnit_det P).mp hP.isUnit
+  have hPinv : P⁻¹.PosDef := hP.inv
+  have hRT : Rᵀᵀ * Rᵀ = 1 := by rw [transpose_transpose]; exact hR'
+  have hsymm : (P⁻¹)ᵀ = P⁻¹ := by
+    have := hPinv.isHermitian; rwa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] at this
+  refine ⟨?_, ?_, ?_⟩
+  · calc (R * P) * (Rᵀ * (R * P⁻¹ * Rᵀ)) = R * P * (Rᵀ * R) * P⁻¹ * Rᵀ := by noncomm_ring
+      _ = 1 := by rw [hR, Matrix.mul_one, Matrix.mul_assoc R P, Matrix.mul_nonsing_inv _ hU,
+          Matrix.mul_one, hR']
+  · have := conj_posDef Rᵀ P⁻¹ hPinv hRT
+    simpa [transpose_transpose] using this
+  · have hlog : matLog (R * P⁻¹ * Rᵀ) = R * (-matLog P) * Rᵀ := by
+      have := matLog_conj Rᵀ P⁻¹ hRT hsymm
+      rw [transpose_transpose] at this
+      rw [this, matLog_inv P hP]
+    unfold compactReturn
+    have hm : ∀ A B : Matrix (Fin 3) (Fin 3) ℝ, (A * B).map Complex.ofReal =
+        A.map Complex.ofReal * B.map Complex.ofReal := by
+      intro A B; ext i j; simp [Matrix.mul_apply]
+    have hc := exp_conj_orth Rᵀ hRT (-tf3 (matLog P))
+    rw [transpose_transpose] at hc
+    rw [hlog, show R * -matLog P * Rᵀ = Rᵀᵀ * -matLog P * Rᵀ by rw [transpose_transpose],
+      tf3_conj Rᵀ _ hRT, transpose_transpose, tf3_neg, hc]
+    have hneg : NormedSpace.exp (Complex.I • (-tf3 (matLog P)).map Complex.ofReal) =
+        NormedSpace.exp (-(Complex.I • (tf3 (matLog P)).map Complex.ofReal)) := by
+      congr 1; ext i j; simp
+    have hRR : R.map Complex.ofReal * Rᵀ.map Complex.ofReal = 1 := by
+      rw [← hm, hR']; ext i j; simp [Matrix.one_apply]; split_ifs <;> simp
+    have hRR' : Rᵀ.map Complex.ofReal * R.map Complex.ofReal = 1 := by
+      rw [← hm, hR]; ext i j; simp [Matrix.one_apply]; split_ifs <;> simp
+    set X := Complex.I • (tf3 (matLog P)).map Complex.ofReal
+    have hXX : NormedSpace.exp X * NormedSpace.exp (-X) = 1 := by
+      rw [← Matrix.exp_add_of_commute _ _ (Commute.refl X).neg_right, add_neg_cancel,
+        NormedSpace.exp_zero]
+    rw [hneg]
+    calc R.map Complex.ofReal * NormedSpace.exp X *
+          (Rᵀ.map Complex.ofReal * (R.map Complex.ofReal * NormedSpace.exp (-X) * Rᵀ.map Complex.ofReal))
+        = R.map Complex.ofReal * NormedSpace.exp X * (Rᵀ.map Complex.ofReal * R.map Complex.ofReal) *
+          NormedSpace.exp (-X) * Rᵀ.map Complex.ofReal := by noncomm_ring
+      _ = 1 := by rw [hRR', Matrix.mul_one, Matrix.mul_assoc (R.map Complex.ofReal), hXX,
+          Matrix.mul_one, hRR]
+
 end QEG.PaperIV.ColourReturn

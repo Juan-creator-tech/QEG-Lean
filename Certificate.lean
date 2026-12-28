@@ -5158,3 +5158,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourBundle.rel_equivalence
 #print axioms QEG.PaperIV.ColourReturn.conj_posDef
 #print axioms QEG.PaperIV.SectionEleven.index_one_iff
+#print axioms QEG.PaperIV.ColourReturn.compactReturn_inv

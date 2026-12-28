@@ -281,16 +281,24 @@ theorem wilson_germ {x : ℝ} (hx : |x| ≤ 1) : |1 - Real.cos x - x ^ 2 / 2| �
 inductive Assignment | left | mirror | vectorLike
   deriving DecidableEq
 
-/-- Index of the doublet sector of each assignment: `+1` (doublets on the zero-mode chirality of
-`n = 1`), `−1` (the zero-mode chirality of the conjugate sector `n = −1`), `0` (both chiralities). -/
-def Assignment.index : Assignment → ℤ
-  | .left => 1
-  | .mirror => -1
-  | .vectorLike => 0
+/-- Index of the doublet sector of an assignment, from the index `ι₊ = dim ker 𝒟⁺ − dim ker 𝒟⁻` of the
+`n = 1` sector: the left assignment carries `ι₊`; the mirror one carries the chirality of the
+conjugate sector, `−ι₊` (rows 5904, 7750); the vector-like one carries both chiralities, so the
+sum `ι₊ + (−ι₊)`. -/
+def Assignment.index (ιplus : ℤ) : Assignment → ℤ
+  | .left => ιplus
+  | .mirror => -ιplus
+  | .vectorLike => ιplus + -ιplus
 
-/-- Only the left assignment has the unit index of the primitive vortex. -/
-theorem index_one_iff (a : Assignment) : a.index = 1 ↔ a = .left := by
-  cases a <;> decide
+/-- With the unit index of the primitive vortex (`ι₊ = 1`, row 5904), only the left assignment has
+index `1`. -/
+theorem index_one_iff (ιplus : ℤ) (h : ιplus = 1) (a : Assignment) :
+    a.index ιplus = 1 ↔ a = .left := by
+  subst h; cases a <;> decide
+
+/-- The index from the kernels: `dim ker 𝒟⁺ = 1`, `dim ker 𝒟⁻ = 0` (row 5904) give `ι₊ = 1`. -/
+theorem index_from_kernels (kp km : ℕ) (hp : kp = 1) (hm : km = 0) : (kp : ℤ) - km = 1 := by
+  subst hp hm; norm_num
 
 /-- Centre parity: the centre `−1 ∈ SU(2)` acts on a product with `k` doublet factors by `(−1)^k`;
 a doublet–singlet bilinear (`k = 1`) is odd, and with one factor `Φ` (`k = 2`) it is even. -/
