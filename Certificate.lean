@@ -5196,3 +5196,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ThermalDissipation.oscillates_iff
 #print axioms QEG.PaperIV.ThermalDissipation.telegrapher_branches
 #print axioms QEG.PaperIV.ThermalDissipation.resolvent_reduction
+#print axioms QEG.PaperIV.HorizonThermo.unruh_identities
+#print axioms QEG.PaperIV.HorizonThermo.cell_acceleration
+#print axioms QEG.PaperIV.HorizonThermo.wald_contraction
+#print axioms QEG.PaperIV.HorizonThermo.binormal_norm
+#print axioms QEG.PaperIV.HorizonThermo.wald_density
+#print axioms QEG.PaperIV.HorizonThermo.clausius_coefficient
+#print axioms QEG.PaperIV.HorizonThermo.entropy_density_coupling
+#print axioms QEG.PaperIV.HorizonThermo.surface_gravity

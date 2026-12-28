@@ -47,6 +47,7 @@ import QEG.PaperIV.ValuesFourteen
 import QEG.PaperIV.WienN
 import QEG.PaperIV.ThermalMemory
 import QEG.PaperIV.ThermalDissipation
+import QEG.PaperIV.HorizonThermo
 import QEG.PaperIV.ThermalChannel
 import QEG.PaperIV.Thermo
 import QEG.PaperIV.Isotropy
