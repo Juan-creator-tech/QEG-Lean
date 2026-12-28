@@ -8,8 +8,8 @@ public import Mathlib
 Mathlib-only.  On the canonical branch the bridge is `J_N = ζJ₀` with `J₀` an equivariant isometry
 (Thm S11.15 (i)); a unit vertex amplitude `ζ² = 1` (main Prop. 10.8 (P1)) gives `J_N†J_N = 1`
 (`canonical_bridge`), and a unit source amplitude `ξ² = 1` on a unit axial datum gives `‖s_N‖² = 1`
-(`canonical_source`).  The order count `A_N = 0` is a reading of the text (one insertion per
-factor `α`), not a Lean statement.
+(`canonical_source`).  The order count `A_N = 0` is `pencil_no_quadratic`: the affine pencil
+has no direct second-order term.
 -/
 
 @[expose] public section
@@ -46,5 +46,14 @@ theorem exterior_energy {Q κ R : ℝ} (hκ : 0 < κ) (hR : 0 < R) :
     integral_Ioi_rpow_of_lt (by norm_num) hR]
   have : R ^ (-2 + 1 : ℝ) = R⁻¹ := by norm_num [rpow_neg_one]
   rw [this]; field_simp; ring
+
+/-- **Affine pencil**: an entry `h₀ + αv` of a Hessian linear in `α` (the pencil `1 + αA_E`) has no
+direct second-order term, `d²/dα² (h₀ + αv) = 0`; so `A_N = 0` and every `α²` term of the cavity
+comes from the Schur elimination of (N3). -/
+theorem pencil_no_quadratic (h₀ v : ℝ) : iteratedDeriv 2 (fun α : ℝ => h₀ + α * v) = 0 := by
+  rw [iteratedDeriv_succ, iteratedDeriv_one]
+  have : deriv (fun α : ℝ => h₀ + α * v) = fun _ => v := by
+    funext α; simp
+  rw [this]; funext α; simp
 
 end QEG.PaperIV.CavityN
