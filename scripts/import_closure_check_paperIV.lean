@@ -26,6 +26,8 @@ import QEG.PaperIV.RotationLoop
 import QEG.PaperIV.TripletNeutral
 import QEG.PaperIV.TubeNeutral
 import QEG.PaperIV.Scalar
+import QEG.PaperIV.ScalarPort
+import QEG.PaperIV.ScalarNine
 import QEG.PaperIV.YukawaSelf
 import QEG.PaperIV.Yukawa3D
 import QEG.PaperIV.Shear
