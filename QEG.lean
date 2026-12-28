@@ -841,5 +841,6 @@ public import QEG.PaperVN.RunningConvexN
 public import QEG.PaperVN.RunningDomN
 public import QEG.PaperVN.PoleRunningN
 public import QEG.PaperVN.QuarticDataN
+public import QEG.PaperVN.RemGenN
 
 @[expose] public section

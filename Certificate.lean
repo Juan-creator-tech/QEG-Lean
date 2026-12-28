@@ -5360,3 +5360,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.QuarticData.running
 #print axioms QEG.PaperVN.QuarticData.V0r_abs
 #print axioms QEG.PaperVN.QuarticData.H2r_abs
+#print axioms QEG.PaperVN.RemGen.remainder_dressedQ
+#print axioms QEG.PaperVN.RemGen.mass_lip_pointQ
+#print axioms QEG.PaperVN.RemGen.FastPointDataQ.size
+#print axioms QEG.PaperVN.RemGen.FastPointDataQ.slope
+#print axioms QEG.PaperVN.RemGen.remaindersW_runningQ
