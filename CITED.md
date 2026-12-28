@@ -339,3 +339,6 @@ A topological term weights a sector of charge `n` by `e^{iθn}`; a chiral rephas
 
 ## One-loop running of the strong coupling (Paper IV §11, matching lemma; row 8807)
 `dα_s/d ln μ = −2β₀α_s²/π` with `β₀ = 11 − 2n_f/3` over 4, i.e. `β₀ = 23/12` for `n_f = 5` (Gross–Wilczek, Phys. Rev. Lett. 30 (1973) 1343; Politzer, ibid. 1346; PDG, *Quantum Chromodynamics* review).
+
+## Dirichlet energy identity, Lax–Milgram and elliptic regularity (Paper IV §12, Thm 12.6; row 9832)
+For `Θ ∈ H²(Ω) ∩ H¹₀(Ω)` on a bounded smooth `Ω`, `∫_Ω ∂_tΘ ΔΘ = −½ d/dt ∫_Ω|∇Θ|²` (Green's first identity; the boundary term vanishes by the homogeneous Dirichlet condition). For `λ > 0` the form `(λ² + λ/τ)⟨Θ,φ⟩ + c²⟨∇Θ,∇φ⟩ + c²μ²⟨Θ,φ⟩` is bounded and coercive on `H¹₀(Ω)`, so Lax–Milgram gives a unique weak solution, and elliptic regularity places it in `H²(Ω) ∩ H¹₀(Ω)` for `L²` data (Evans, *Partial Differential Equations*, §6.2–6.3). The contraction semigroup follows from Lumer–Phillips (Pazy 1983, §1.4), the entry above. The finite-dimensional algebra of the energy identity and of the resolvent equation is formalized (`energy_decay`, `resolvent_reduction`).

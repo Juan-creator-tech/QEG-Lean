@@ -370,6 +370,7 @@ public import QEG.PaperIV.ChargedTen
 public import QEG.PaperIV.ValuesFourteen
 public import QEG.PaperIV.WienN
 public import QEG.PaperIV.ThermalMemory
+public import QEG.PaperIV.ThermalDissipation
 public import QEG.PaperIV.ColourHessian
 public import QEG.PaperIV.ColourDescent
 public import QEG.PaperIV.ColourOnto

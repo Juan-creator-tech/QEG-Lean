@@ -5188,3 +5188,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.WienN.wien_constant
 #print axioms QEG.PaperIV.ThermalMemory.memory_spectral_form
 #print axioms QEG.PaperIV.ThermalMemory.boundary_selfadjoint
+#print axioms QEG.PaperIV.ThermalDissipation.passive_im_nonneg
+#print axioms QEG.PaperIV.ThermalDissipation.ohmic_iff
+#print axioms QEG.PaperIV.ThermalDissipation.rayleigh_friction
+#print axioms QEG.PaperIV.ThermalDissipation.reduced_operator
+#print axioms QEG.PaperIV.ThermalDissipation.plane_wave_dispersion
+#print axioms QEG.PaperIV.ThermalDissipation.oscillates_iff
+#print axioms QEG.PaperIV.ThermalDissipation.telegrapher_branches
+#print axioms QEG.PaperIV.ThermalDissipation.resolvent_reduction
