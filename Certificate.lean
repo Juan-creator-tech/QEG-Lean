@@ -5072,3 +5072,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SectionTen.frame_projector
 #print axioms QEG.PaperIV.SectionTen.frame_residue_trace
 #print axioms QEG.PaperIV.SectionTen.cayley_ratio
+#print axioms QEG.PaperIV.SectionTen.frame_eq_projector

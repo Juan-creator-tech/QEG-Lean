@@ -43,6 +43,30 @@ theorem frame_residue_trace {n r : ℕ} (e : Fin r → Fin n → ℝ)
     rw [trace_mul_vecMulVec, hK, dotProduct_smul, he, if_pos rfl, smul_eq_mul, mul_one]
   simp [this, Finset.sum_const, Finset.card_univ, mul_comm]
 
+/-- **`C_P = P`**: for a symmetric `P` fixing an orthonormal frame `eₐ` whose span contains the
+range of `P`, `P = Σₐ eₐ⊗eₐ`. -/
+theorem frame_eq_projector {n r : ℕ} (e : Fin r → Fin n → ℝ)
+    (he : ∀ a b, e a ⬝ᵥ e b = if a = b then 1 else 0) (P : Matrix (Fin n) (Fin n) ℝ)
+    (hP : Pᵀ = P) (hfix : ∀ a, P *ᵥ e a = e a)
+    (hspan : ∀ v, ∃ c : Fin r → ℝ, P *ᵥ v = ∑ a, c a • e a) :
+    P = ∑ a, vecMulVec (e a) (e a) := by
+  have hC : ∀ v, (∑ a, vecMulVec (e a) (e a)) *ᵥ v = ∑ a, (e a ⬝ᵥ v) • e a := by
+    intro v; rw [sum_mulVec]; refine Finset.sum_congr rfl fun a _ => ?_
+    ext i; simp [vecMulVec_apply, mulVec, dotProduct, Finset.mul_sum, mul_comm, mul_left_comm]
+  have hdot : ∀ a v, e a ⬝ᵥ (P *ᵥ v) = e a ⬝ᵥ v := by
+    intro a v
+    rw [dotProduct_mulVec, ← mulVec_transpose, hP, hfix]
+  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
+  simp only [Matrix.toLin'_apply]
+  rw [hC]
+  obtain ⟨c, hc⟩ := hspan v
+  have hcoef : ∀ a, e a ⬝ᵥ v = c a := by
+    intro a
+    rw [← hdot, hc, dotProduct_sum]
+    simp only [dotProduct_smul, he, smul_eq_mul, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [hcoef]; exact hc
+
 theorem cayley_ratio {q z : ℝ} (hq : q ≠ 0) (hz : |z| < 1) :
     (q - z * q) / (q + z * q) = (1 - z) / (1 + z) := by
   have h1 : 1 + z ≠ 0 := by
