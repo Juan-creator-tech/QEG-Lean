@@ -5334,3 +5334,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.RunningQuartic.V0r_sq_pt
 #print axioms QEG.PaperVN.RunningQuartic.H1r_sq_pt
 #print axioms QEG.PaperVN.RunningQuartic.H2r_sq_pt
+#print axioms QEG.PaperVN.RunningQuartic.design2
+#print axioms QEG.PaperVN.RunningQuartic.qcell2_decomp
+#print axioms QEG.PaperVN.RunningQuartic.qcell2_convex_nonneg
+#print axioms QEG.PaperVN.RunningQuartic.V0r_convex
+#print axioms QEG.PaperVN.RunningQuartic.H2r_nonneg
+#print axioms QEG.PaperVN.RunningQuartic.H2r_sq_convex
+#print axioms QEG.PaperVN.RunningQuartic.V0r_even
+#print axioms QEG.PaperVN.RunningQuartic.H2r_even
