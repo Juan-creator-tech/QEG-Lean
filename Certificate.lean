@@ -5260,3 +5260,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.NeutralDescendantN.neutrino_mass
 #print axioms QEG.PaperIV.NeutralDescendantN.neutral_alternatives
 #print axioms QEG.PaperIV.NeutralDescendantN.further_insertion_lighter
+#print axioms QEG.PaperIV.ColourN.step_time
+#print axioms QEG.PaperIV.ColourN.axis_fraction
+#print axioms QEG.PaperIV.ColourN.diagonal_fraction
+#print axioms QEG.PaperIV.ColourN.module_reading
+#print axioms QEG.PaperIV.ColourN.c1_formula
+#print axioms QEG.PaperIV.ColourN.return_series
+#print axioms QEG.PaperIV.ColourN.split
+#print axioms QEG.PaperIV.ColourN.win
+#print axioms QEG.PaperIV.ColourN.coupling_five
+#print axioms QEG.PaperIV.ColourN.coupling_colour
