@@ -5347,3 +5347,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.RunningQuartic.H2r_scale
 #print axioms QEG.PaperVN.RunningQuartic.qcell_lower
 #print axioms QEG.PaperVN.RunningQuartic.H1r_dom
+#print axioms QEG.PaperVN.PoleRunning.srcTr_one
+#print axioms QEG.PaperVN.PoleRunning.srcSr_one
+#print axioms QEG.PaperVN.PoleRunning.dev_sources
+#print axioms QEG.PaperVN.PoleRunning.finite_boundsR
+#print axioms QEG.PaperVN.PoleRunning.finite_existsR
+#print axioms QEG.PaperVN.PoleRunning.pole_running
+#print axioms QEG.PaperVN.PoleRunning.cell_digits_R
+#print axioms QEG.PaperVN.PoleRunning.free_shear_R
