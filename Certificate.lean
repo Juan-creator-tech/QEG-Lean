@@ -5043,3 +5043,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.RotationLoop.Gm_fixed
 #print axioms QEG.PaperIV.RotationLoop.qloop_unit
 #print axioms QEG.PaperIV.RotationLoop.rotation_loop_null_Gm
+#print axioms QEG.PaperIV.TripletNeutral.schur_equivariant
+#print axioms QEG.PaperIV.TripletNeutral.triplet_commutant
+#print axioms QEG.PaperIV.TripletNeutral.projected_curvature
