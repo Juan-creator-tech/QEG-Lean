@@ -5282,3 +5282,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.HeavyQuarkN.cell_above
 #print axioms QEG.PaperIV.HeavyQuarkN.top_above
 #print axioms QEG.PaperIV.HeavyQuarkN.active_count
+#print axioms QEG.PaperIV.HeavyQuarkN.spectral_intertwiner
+#print axioms QEG.PaperIV.HeavyQuarkN.cell_below_Z
+#print axioms QEG.PaperIV.HeavyQuarkN.Z_below_top

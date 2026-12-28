@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import QEG.PaperIV.PackDepthN
+public import QEG.PaperIV.EWValuesN
 
 /-!
 # Heavy quark closures and active modules (Paper IV v100, Suppl. Subsection S11.8)
@@ -16,6 +17,9 @@ public import QEG.PaperIV.PackDepthN
 * `bottom_below`, `cell_above`, `top_above`: the order of each scale in units of `m_N` on the
   derived return window; `active_count`: exactly five of six closures lie below the cell energy
   (Cor. S11.42).
+* `spectral_intertwiner` (Prop. 14.7, v101): `m²A = A·0` with `m² ≠ 0` forces `A = 0`.
+* `cell_below_Z`, `Z_below_top` (Cor. S11.42, v101): `μ_*/m_N < 2π² < m_Z/m_N = F_Z/(√2α)` and
+  `F_Z/√2 < 2S_pack`, with `F_Z = √(coreR α)` on the derived window (`EWN.coreR_bounds`).
 
 Mathlib plus `PackDepthN.log_one_add_sqrt5`; no dependence on the old layer.
 -/
@@ -134,5 +138,55 @@ theorem active_count (m : Fin 6 → ℝ) (μ : ℝ) (hlow : ∀ i : Fin 6, i ≠
     · intro h hi; subst hi; linarith
     · exact hlow i
   rw [this, Finset.card_erase_of_mem (Finset.mem_univ _)]; rfl
+
+/-- **Spectral obstruction** (Prop. 14.7, v101): an intertwiner `H_X A = A H_γ` with
+`H_X = m²·1`, `m² ≠ 0`, and a massless `H_γ = 0` vanishes. -/
+theorem spectral_intertwiner {n k : Type*} [Fintype n] [Fintype k] [DecidableEq n] [DecidableEq k]
+    {m2 : ℝ} (hm : m2 ≠ 0) (A : Matrix n k ℝ)
+    (h : (m2 • (1 : Matrix n n ℝ)) * A = A * (0 : Matrix k k ℝ)) : A = 0 := by
+  rw [Matrix.mul_zero, Matrix.smul_mul, Matrix.one_mul] at h
+  exact (smul_eq_zero.mp h).resolve_left hm
+
+/-- **Cell energy below the `Z`** (Cor. S11.42, v101): on the derived window,
+`μ_*/m_N = 2π²e^{−2πα}/(1−21α²) < F_Z/(√2 α) = m_Z/m_N`, with `F_Z = √(coreR α)`. -/
+theorem cell_below_Z {A : ℝ} (h1 : 137.035998 ≤ A) (h2 : A ≤ 137.036) :
+    2 * π ^ 2 / (Real.exp (2 * π * (1 / A)) * (1 - 21 * (1 / A) ^ 2)) <
+      Real.sqrt (QEG.PaperIV.coreR (1 / A)) / (√2 * (1 / A)) := by
+  obtain ⟨r1, _⟩ := EWN.coreR_bounds h1 h2
+  have hA : 0 < A := by linarith
+  have hx : 1 / A ≤ 1 / 137 := one_div_le_one_div_of_le (by norm_num) (by linarith)
+  have hx0 : 0 < 1 / A := by positivity
+  have hd0 : 0 < 1 - 21 * (1 / A) ^ 2 := by nlinarith
+  have hd1 : 0.99 < 1 - 21 * (1 / A) ^ 2 := by nlinarith
+  have he : 1 ≤ Real.exp (2 * π * (1 / A)) := Real.one_le_exp (by positivity)
+  have hpi := pi_lt_d2
+  have hF : 1 ≤ Real.sqrt (QEG.PaperIV.coreR (1 / A)) := by
+    rw [show (1:ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_le_sqrt (by linarith)
+  have h2 := sqrt2_lt
+  have hs2 : 0 < √2 := by positivity
+  have lhs : 2 * π ^ 2 / (Real.exp (2 * π * (1 / A)) * (1 - 21 * (1 / A) ^ 2)) < 21 := by
+    rw [div_lt_iff₀ (by positivity)]
+    have : 0.99 ≤ Real.exp (2 * π * (1 / A)) * (1 - 21 * (1 / A) ^ 2) := by nlinarith
+    have hp2 : π ^ 2 < 9.93 := by nlinarith [pi_pos]
+    linarith
+  have rhs : 21 < Real.sqrt (QEG.PaperIV.coreR (1 / A)) / (√2 * (1 / A)) := by
+    rw [lt_div_iff₀ (by positivity)]
+    have : √2 * (1 / A) ≤ 1.4143 / 137 := by
+      have := mul_le_mul h2.le hx hx0.le (by norm_num); linarith
+    nlinarith
+  linarith
+
+/-- **`Z` below the top** (Cor. S11.42, v101): `F_Z/√2 < 2 log(1+√5)` on the derived window. -/
+theorem Z_below_top {A : ℝ} (h1 : 137.035998 ≤ A) (h2 : A ≤ 137.036) :
+    Real.sqrt (QEG.PaperIV.coreR (1 / A)) / √2 < 2 * Real.log (1 + √5) := by
+  obtain ⟨_, r2⟩ := EWN.coreR_bounds h1 h2
+  obtain ⟨l1, _⟩ := PackDepthN.log_one_add_sqrt5
+  have hF : Real.sqrt (QEG.PaperIV.coreR (1 / A)) ≤ 2 := by
+    rw [show (2:ℝ) = Real.sqrt 4 by rw [show (4:ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+    exact Real.sqrt_le_sqrt (by linarith)
+  have h2' : 1 < √2 := by
+    rw [show (1 : ℝ) = √1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  rw [div_lt_iff₀ (by positivity)]
+  nlinarith
 
 end QEG.PaperIV.HeavyQuarkN
