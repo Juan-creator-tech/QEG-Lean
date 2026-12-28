@@ -254,4 +254,17 @@ theorem sqrt_three_nu : 2.564534725e-26 < √(3 * QEG.N.Principle.nuQEG) ∧
   · exact Real.lt_sqrt_of_sq_lt (by nlinarith)
   · rw [Real.sqrt_lt' (by norm_num)]; nlinarith
 
+/-- **The carrier prefactor from the shear bound.** With `0 ≤ x = νb₋ ≤ 5γ₄` and `s² = ω_min = √(1 − x)`,
+`K = 9/s⁶ = 9/(1 − x)^{3/2}` lies in `[9, 9.0000001]`. -/
+theorem K_carrier {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 5 * QEG.N.Principle.gammaQEG) :
+    9 ≤ 9 / (√(√(1 - x))) ^ 6 ∧ 9 / (√(√(1 - x))) ^ 6 ≤ 9.0000001 := by
+  obtain ⟨-, g2⟩ := gamma_fine
+  have hy : 1 - 1e-90 ≤ 1 - x := by linarith
+  have hy1 : 1 - x ≤ 1 := by linarith
+  have up : ∀ y : ℝ, 0 ≤ y → y ≤ 1 → y ≤ √y ∧ √y ≤ 1 := fun y h0 h1 =>
+    ⟨Real.le_sqrt_of_sq_le (by nlinarith), Real.sqrt_le_one.mpr h1⟩
+  obtain ⟨a1, a2⟩ := up (1 - x) (by linarith) hy1
+  obtain ⟨b1, b2⟩ := up (√(1 - x)) (Real.sqrt_nonneg _) a2
+  exact K_window (by linarith) b2
+
 end QEG.PaperVN.WindowDigits

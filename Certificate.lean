@@ -5312,3 +5312,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.WindowDigits.nu_primitive
 #print axioms QEG.PaperVN.WindowDigits.trial_energy
 #print axioms QEG.PaperVN.WindowDigits.sqrt_three_nu
+#print axioms QEG.PaperVN.WindowDigits.K_carrier
