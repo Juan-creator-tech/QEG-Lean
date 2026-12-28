@@ -360,3 +360,4 @@ A function in `H¹_loc` across a Lipschitz interface `Γ` has equal one-sided tr
 
 ## Unitary gauge of a broken doublet (Paper IV v94 Corollary 14.6; row 10867)
 For a doublet with stationary value `Φ₀ ≠ 0` breaking `SU(2) × U(1)` to `U(1)`, the three broken generators move `Φ₀` along a three-dimensional orbit; these directions are absorbed as the longitudinal components of the three massive vectors (unitary gauge), and the remaining real direction is the radial mode `|Φ|` (Weinberg, *The Quantum Theory of Fields* II, §21.1).
+| Gauss's law for a uniformly charged ball | the field of a charge `Q` stored uniformly in a ball of radius `R` of a medium with Coulomb kernel `(4πκ|x|)⁻¹` is `Q/(4πκr²)` outside and `Qr/(4πκR³)` inside | Jackson, *Classical Electrodynamics*, 3rd ed., §1.3 | Paper IV Suppl. Lemma «Exterior fraction of a spherical storage» (`exterior_fraction`, `exterior_energy`; row S 4926) |

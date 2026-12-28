@@ -29,4 +29,22 @@ theorem canonical_source {n : Type*} [Fintype n] (u : n → ℝ) (ξ : ℝ) (hu 
     (hξ : ξ ^ 2 = 1) : (ξ • u) ⬝ᵥ (ξ • u) = 1 := by
   rw [smul_dotProduct, dotProduct_smul, hu, smul_eq_mul, smul_eq_mul]; nlinarith
 
+/-- **Exterior field energy of a uniformly stored charge** (Suppl. Lemma «Exterior fraction of a
+spherical storage»): with the Gauss field `Q/(4πκr²)` outside the ball,
+`∫_R^∞ (κ/2)E² 4πr² dr = ½ Q²/(4πκR)`. -/
+theorem exterior_energy {Q κ R : ℝ} (hκ : 0 < κ) (hR : 0 < R) :
+    ∫ r in Set.Ioi R, κ / 2 * (Q / (4 * Real.pi * κ * r ^ 2)) ^ 2 * (4 * Real.pi * r ^ 2)
+      = 1 / 2 * Q ^ 2 / (4 * Real.pi * κ * R) := by
+  open Real MeasureTheory in
+  have hpi := pi_pos
+  have e : ∀ r ∈ Set.Ioi R, κ / 2 * (Q / (4 * π * κ * r ^ 2)) ^ 2 * (4 * π * r ^ 2)
+      = Q ^ 2 / (8 * π * κ) * r ^ (-2 : ℝ) := by
+    intro r hr
+    have hr0 : 0 < r := lt_trans hR hr
+    rw [rpow_neg hr0.le, rpow_two]; field_simp; ring
+  rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioi e, MeasureTheory.integral_const_mul,
+    integral_Ioi_rpow_of_lt (by norm_num) hR]
+  have : R ^ (-2 + 1 : ℝ) = R⁻¹ := by norm_num [rpow_neg_one]
+  rw [this]; field_simp; ring
+
 end QEG.PaperIV.CavityN
