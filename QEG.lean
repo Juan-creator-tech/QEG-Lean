@@ -375,6 +375,7 @@ public import QEG.PaperIV.HorizonThermo
 public import QEG.PaperIV.CompactN
 public import QEG.PaperIV.Ringdown
 public import QEG.PaperIV.EWValuesN
+public import QEG.PaperIV.SuppOneN
 public import QEG.PaperIV.RegularCoreN
 public import QEG.PaperIV.ShadowRangeN
 public import QEG.PaperIV.PhotonSeriesN

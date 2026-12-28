@@ -5227,3 +5227,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.EWN.electroweak_substrate
 #print axioms QEG.PaperIV.EWN.couplings_substrate
 #print axioms QEG.PaperIV.EWN.weight_window_substrate
+#print axioms QEG.PaperIV.SuppOneN.flow_charpoly
+#print axioms QEG.PaperIV.SuppOneN.canonical_invariance
+#print axioms QEG.PaperIV.SuppOneN.normalized_orbit
+#print axioms QEG.PaperIV.SuppOneN.energy_character
+#print axioms QEG.PaperIV.SuppOneN.riesz_hilbert
+#print axioms QEG.PaperIV.SuppOneN.riesz_trace
+#print axioms QEG.PaperIV.SuppOneN.pencil_lower
+#print axioms QEG.PaperIV.SuppOneN.second_order_eigen

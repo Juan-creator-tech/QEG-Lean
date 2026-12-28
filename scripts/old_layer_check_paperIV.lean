@@ -61,6 +61,9 @@ import QEG.PaperIV.HorizonThermo
 import QEG.PaperIV.CompactN
 import QEG.PaperIV.Ringdown
 import QEG.PaperIV.EWValuesN
+import QEG.PaperIV.SuppOneN
+import QEG.PaperIV.Supplement
+import QEG.PaperIV.Supplement2
 import QEG.PaperIV.MassiveBranch
 import QEG.PaperIV.Series
 import QEG.PaperIV.Compact
