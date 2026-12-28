@@ -309,3 +309,6 @@ Gauge and mixed gravitational anomalies of a chiral module are the traces `Σ ±
 
 ## Renormalizable truncation and the singular-value decomposition (Paper IV Prop 11.17, row 9286)
 In four dimensions a Lorentz-invariant local term of mass dimension at most four that changes chirality is a bilinear `ψ̄_Lψ_R` (dimension three) times a gauge-covariant scalar of dimension at most one (Weinberg, *The Quantum Theory of Fields* II, §§21.3, 22.1); every complex square matrix has a biunitary decomposition `M = U_L diag(m) U_R†` with `m ≥ 0` (Horn–Johnson, *Matrix Analysis*, Thm 7.3.5).
+
+## Compact duals, SU(3) and the matrix exponential (Paper IV Thm 11.3, Lemma 11.4; rows 8424, 8455)
+For a Cartan decomposition `𝔤 = 𝔨 ⊕ 𝔭`, `𝔨 ⊕ i𝔭` is the compact dual (Helgason, *Differential Geometry, Lie Groups, and Symmetric Spaces*, 1978, Ch. V §2, Ch. X §2); `SU(3)` is compact, connected and simply connected with Lie algebra `𝔰𝔲(3)`; Jacobi's formula `det e^X = e^{tr X}`; the polar decomposition `C = RP` of an invertible real matrix is unique, with `P = (CᵀC)^{1/2}` (Horn–Johnson, *Matrix Analysis*, Thm 7.3.1).
