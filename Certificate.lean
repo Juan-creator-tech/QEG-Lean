@@ -5292,3 +5292,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.KinematicsN.label_relabel
 #print axioms QEG.PaperV.KinematicsN.glue_acyclic
 #print axioms QEG.PaperV.PhenomenologyN.planck_nu
+#print axioms QEG.PaperV.SuppOneN.character_gap
+#print axioms QEG.PaperV.SuppOneN.walsh_shells
+#print axioms QEG.PaperV.SuppOneN.source_ray

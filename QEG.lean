@@ -497,6 +497,7 @@ public import QEG.PaperV.FiniteEvolution
 public import QEG.PaperV.HypothesisClosure
 public import QEG.PaperV.KinematicsN
 public import QEG.PaperV.PhenomenologyN
+public import QEG.PaperV.SuppOneN
 public import QEG.PaperI.Principle
 public import QEG.PaperI.HistoryReturn
 public import QEG.PaperI.StaticReturn
