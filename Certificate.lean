@@ -5365,3 +5365,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.RemGen.FastPointDataQ.size
 #print axioms QEG.PaperVN.RemGen.FastPointDataQ.slope
 #print axioms QEG.PaperVN.RemGen.remaindersW_runningQ
+#print axioms QEG.PaperVN.PoleRunning.pole_running_Q
