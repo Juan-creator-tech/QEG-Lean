@@ -73,10 +73,10 @@ theorem shell_const_le {ε : ℝ} (h0 : 0 ≤ ε) (hε : ε ≤ 1e-90) :
 
 /-- **The quartic drift per step with masses `≥ −ε`** (`quartic_step_derived` with the majorant
 `J = 7/(512 √(1−ε)³)`). -/
-theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ) (η ε : ℝ) (hε1 : ε < 1)
-    (hu0 : ∀ i, 0 < u i 0) (hm : ∀ n, -ε ≤ μτ n ∧ -ε ≤ μS n)
+theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ) (η ε : ℝ) (N : ℕ) (hε1 : ε < 1)
+    (hu0 : ∀ i, 0 < u i 0) (hm : ∀ n < N, -ε ≤ μτ n ∧ -ε ≤ μS n)
     (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
-    (hstep : ∀ n,
+    (hstep : ∀ n < N,
       u 0 (n + 1) = u 0 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 0 0 / 6 +
         ρ 0 n ∧
       u 1 (n + 1) = u 1 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 1 1 +
@@ -86,9 +86,9 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     let M := max (max (u 0 0) (u 1 0)) (u 2 0)
     let m := min (min (u 0 0) (u 1 0)) (u 2 0)
     let δ := 27 * (4 * M / m) * (2 * M) * (7 / (512 * Real.sqrt (1 - ε) ^ 3))
-    ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
+    ∀ n < N, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
       ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n * (1 + η) := by
-  intro M m δ n hw i
+  intro M m δ n hn hw i
   have hm0 : 0 < m := lt_min (lt_min (hu0 0) (hu0 1)) (hu0 2)
   have hmle : ∀ j, m ≤ u j 0 := fun j => by
     fin_cases j
@@ -109,7 +109,7 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     nlinarith
   have hR1 : 1 ≤ 4 * M / m := by
     rw [le_div_iff₀ hm0]; linarith [hmle 0, hMge 0]
-  obtain ⟨τ0, τ1⟩ := hm n
+  obtain ⟨τ0, τ1⟩ := hm n hn
   have j1 := shell_nonneg (μτ n) (μτ n); have j2 := shell_nonneg (μτ n) (μS n)
   have j3 := shell_nonneg (μS n) (μS n)
   have k1 := shell_le_neg hε1 τ0 τ0
@@ -119,7 +119,7 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     (7 / (512 * Real.sqrt (1 - ε) ^ 3))
     (hpos 0) (hpos 1) (hpos 2) (hU 0) (hU 1) (hU 2) (hR 0) (hR 1) (hR 2) hR1 j1 j2 j3 k1 k2 k3
   have hs := beta_signs (u 0 n) (u 1 n) (u 2 n) _ _ _ (hpos 0).le (hpos 1).le (hpos 2).le j1 j2 j3
-  obtain ⟨s0, s1, s2⟩ := hstep n
+  obtain ⟨s0, s1, s2⟩ := hstep n hn
   have hρi := hρ n hw i
   rw [abs_le] at hρi
   fin_cases i
@@ -138,7 +138,7 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
 window `[x₀/2, 2x₀]` through `N` steps, with `x₀(1 − n d) ≤ x_n ≤ x₀ e^{nη}`. -/
 theorem window_accumulate (x : Fin 3 → ℕ → ℝ) (d η : ℝ) (N : ℕ) (hd : 0 ≤ d) (hη : 0 ≤ η)
     (hx0 : ∀ i, 0 < x i 0) (hNd : (N : ℝ) * d ≤ 1 / 2) (hNη : (N : ℝ) * η ≤ 1 / 2)
-    (hstep : ∀ n, (∀ i, x i 0 / 2 ≤ x i n ∧ x i n ≤ 2 * x i 0) →
+    (hstep : ∀ n < N, (∀ i, x i 0 / 2 ≤ x i n ∧ x i n ≤ 2 * x i 0) →
       ∀ i, x i n * (1 - d) ≤ x i (n + 1) ∧ x i (n + 1) ≤ x i n * (1 + η)) :
     ∀ n ≤ N, ∀ i, x i 0 * (1 - n * d) ≤ x i n ∧ x i n ≤ x i 0 * Real.exp (n * η) ∧
       x i 0 / 2 ≤ x i n ∧ x i n ≤ 2 * x i 0 := by
@@ -156,7 +156,7 @@ theorem window_accumulate (x : Fin 3 → ℕ → ℝ) (d η : ℝ) (N : ℕ) (hd
     intro hn i
     have hw : ∀ j, x j 0 / 2 ≤ x j n ∧ x j n ≤ 2 * x j 0 := fun j =>
       ⟨(ih (by omega) j).2.2.1, (ih (by omega) j).2.2.2⟩
-    obtain ⟨a1, a2⟩ := hstep n hw i
+    obtain ⟨a1, a2⟩ := hstep n (by omega) hw i
     obtain ⟨b1, b2, -, -⟩ := ih (by omega) i
     have hn' : ((n + 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast hn
     have hxn : 0 < x i n := by linarith [(hw i).1, hx0 i]
@@ -205,9 +205,9 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
     (hη1 : η ≤ 1e-120)
     (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     (h0 : u 0 0 = 9 * γ ∧ u 1 0 = 6 * γ ∧ u 2 0 = γ)
-    (hm : ∀ n, -(5 * γ) ≤ μτ n ∧ -(5 * γ) ≤ μS n)
+    (hm : ∀ n < nstar γ, -(5 * γ) ≤ μτ n ∧ -(5 * γ) ≤ μS n)
     (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
-    (hstep : ∀ n,
+    (hstep : ∀ n < nstar γ,
       u 0 (n + 1) = u 0 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 0 0 / 6 +
         ρ 0 n ∧
       u 1 (n + 1) = u 1 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 0 0 1 1 +
@@ -220,7 +220,7 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
   replace hγ : 0 < γ := by linarith
   have hu0 : ∀ i, 0 < u i 0 := fun i => by fin_cases i <;> simp [e0, e1, e2] <;> linarith
   have hε1 : 5 * γ < 1 := by linarith
-  have S := quartic_step_neg u ρ μτ μS η (5 * γ) hε1 hu0 hm hρ hstep
+  have S := quartic_step_neg u ρ μτ μS η (5 * γ) (nstar γ) hε1 hu0 hm hρ hstep
   simp only [e0, e1, e2] at S
   have hM : max (max (9 * γ) (6 * γ)) γ = 9 * γ := by
     rw [max_eq_left (show 6 * γ ≤ 9 * γ by linarith), max_eq_left (show γ ≤ 9 * γ by linarith)]
@@ -256,8 +256,8 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
       linarith
     linarith
   have W := window_accumulate u d η (nstar γ) (by rw [hd]; positivity) hη hu0 hNd hNη
-    (fun n hw i => by
-      obtain ⟨a, b⟩ := S n (by simpa [e0, e1, e2] using hw) i
+    (fun n hn hw i => by
+      obtain ⟨a, b⟩ := S n hn (by simpa [e0, e1, e2] using hw) i
       exact ⟨by simpa [e0, e1, e2, hd] using a, b⟩)
   intro n hn i
   exact ⟨(W n hn i).2.2.1, (W n hn i).2.2.2⟩
