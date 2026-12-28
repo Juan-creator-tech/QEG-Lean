@@ -5300,3 +5300,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.N.Principle.returned_eq
 #print axioms QEG.N.Principle.gammaQEG_window
 #print axioms QEG.N.Principle.qeg_window_margin
+#print axioms QEG.PaperV.CellChainN.cell_chain
+#print axioms QEG.PaperV.CellChainN.lambda_loc_SI
+#print axioms QEG.PaperV.CellChainN.si_hbar_loc
+#print axioms QEG.PaperV.CellChainN.vsp_lower
+#print axioms QEG.PaperV.CellChainN.rho_vac_SI

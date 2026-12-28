@@ -818,5 +818,6 @@ public import QEG.PaperVN.RunningVertex
 public import QEG.PaperVN.SchurExtraction
 public import QEG.PaperVN.ShellDerivation
 public import QEG.PaperVN.WindowMargin
+public import QEG.PaperV.CellChainN
 
 @[expose] public section
