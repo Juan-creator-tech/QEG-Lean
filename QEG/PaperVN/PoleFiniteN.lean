@@ -633,17 +633,27 @@ theorem free_shear_N {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
       mul_le_mul l2 TS2 (by linarith) (by norm_num)
     nlinarith [show (2.38456241e-44 : ℝ) * (4 / 3 * (10 * 0.35616692) + 1e-25) < 1.1324035e-43 by norm_num]
 
-/-- **v66, Supp. Prop. S1.30 (i), (ii) on the scale range `n ≤ N`**: with the higher-order parts
-realized at the running quartic coefficient of each step (`q_n ∈ (0, 5.228·10⁻⁹⁶]`), there is a pole
-orbit with `μ_{S,N} = 0`, `μ_{τ,N} = 4ᴺ·3ν`; along it `0 ≤ μ_{τ,n} ≤ 4ⁿ·3ν` and
-`−5γ₄ < μ_{S,n} ≤ 0`; it is the only orbit with these end conditions; and every orbit staying in the
-flow domain with the trace end condition starts within `(1/4)·2⁻ᴺ` of it. -/
-theorem pole_finite (q : ℕ → ℝ) (hq : ∀ n, 0 < q n ∧ q n ≤ 5.228e-96) (rτ rS : ℕ → ℝ → ℝ → ℝ)
-    (lτa : ∀ n b, -(1 / 4) ≤ b → b ≤ 1 / 4 → LineSources (q n) (fun a => rτ n a b) (Set.Ici (-(1 / 4))))
-    (lτb : ∀ n a, -(1 / 4) ≤ a → LineSources (q n) (fun b => rτ n a b) (Set.Icc (-(1 / 4)) (1 / 4)))
-    (lSa : ∀ n b, -(1 / 4) ≤ b → b ≤ 1 / 4 → LineSources (q n) (fun a => rS n a b) (Set.Ici (-(1 / 4))))
-    (lSb : ∀ n a, -(1 / 4) ≤ a → LineSources (q n) (fun b => rS n a b) (Set.Icc (-(1 / 4)) (1 / 4)))
-    (N : ℕ) :
+/-- A finite-range orbit only sees the remainders of the steps `n < N`. -/
+theorem CellFlowN.congr {γ : ℝ} {N : ℕ} {μτ μS rτ rS rτ' rS' : ℕ → ℝ} (F : CellFlowN γ N μτ μS rτ rS)
+    (hτ : ∀ n < N, rτ n = rτ' n) (hS : ∀ n < N, rS n = rS' n) : CellFlowN γ N μτ μS rτ' rS' where
+  dom_τ := F.dom_τ
+  dom_S := F.dom_S
+  rem_τ n hn := hτ n hn ▸ F.rem_τ n hn
+  rem_S n hn := hS n hn ▸ F.rem_S n hn
+  flow_τ n hn := hτ n hn ▸ F.flow_τ n hn
+  flow_S n hn := hS n hn ▸ F.flow_S n hn
+
+/-- **v66, Supp. Prop. S1.30 (i), (ii) on the scale range `n ≤ N`**: with the higher-order parts of the
+steps `n < N` realized at the running quartic coefficient of each step (`q_n ∈ (0, 5.228·10⁻⁹⁶]`), there is a
+pole orbit with `μ_{S,N} = 0`, `μ_{τ,N} = 4ᴺ·3ν`; along it `0 ≤ μ_{τ,n} ≤ 4ⁿ·3ν` and `−5γ₄ < μ_{S,n} ≤ 0`; it
+is the only orbit with these end conditions; and every orbit staying in the flow domain with the trace end
+condition starts within `(1/4)·2⁻ᴺ` of it. Applied with `N = n_*`. -/
+theorem pole_finite {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N, 0 < q n ∧ q n ≤ 5.228e-96)
+    (rτ rS : ℕ → ℝ → ℝ → ℝ)
+    (lτa : ∀ n < N, ∀ b, -(1 / 4) ≤ b → b ≤ 1 / 4 → LineSources (q n) (fun a => rτ n a b) (Set.Ici (-(1 / 4))))
+    (lτb : ∀ n < N, ∀ a, -(1 / 4) ≤ a → LineSources (q n) (fun b => rτ n a b) (Set.Icc (-(1 / 4)) (1 / 4)))
+    (lSa : ∀ n < N, ∀ b, -(1 / 4) ≤ b → b ≤ 1 / 4 → LineSources (q n) (fun a => rS n a b) (Set.Ici (-(1 / 4))))
+    (lSb : ∀ n < N, ∀ a, -(1 / 4) ≤ a → LineSources (q n) (fun b => rS n a b) (Set.Icc (-(1 / 4)) (1 / 4))) :
     ∃ μτ μS : ℕ → ℝ,
       CellFlowN QEG.N.Principle.gammaQEG N μτ μS (fun n => rτ n (μτ n) (μS n)) (fun n => rS n (μτ n) (μS n)) ∧
       μτ N = 4 ^ N * (3 * QEG.N.Principle.nuQEG) ∧ μS N = 0 ∧
@@ -657,11 +667,27 @@ theorem pole_finite (q : ℕ → ℝ) (hq : ∀ n, 0 < q n ∧ q n ≤ 5.228e-96
   obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
   have hν : (2.19e-52 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
   have hγ0 : 0 < QEG.N.Principle.gammaQEG := by linarith
-  have hr := QEG.PaperVN.PoleCells.remaindersW_running q hq rτ rS lτa lτb lSa lSb
+  -- the steps beyond the range repeat the last step; they never enter a finite-range orbit
+  let m : ℕ → ℕ := fun n => min n (N - 1)
+  have hm : ∀ n, m n < N := fun n => by simp only [m]; omega
+  have hmn : ∀ n < N, m n = n := fun n hn => by simp only [m]; omega
+  have hr := QEG.PaperVN.PoleCells.remaindersW_running (fun n => q (m n)) (fun n => hq _ (hm n))
+    (fun n => rτ (m n)) (fun n => rS (m n)) (fun n => lτa _ (hm n)) (fun n => lτb _ (hm n))
+    (fun n => lSa _ (hm n)) (fun n => lSb _ (hm n))
   obtain ⟨μτ, μS, F, hτN, hSN⟩ := finite_exists hν hγ0 g2 hr N
-  refine ⟨μτ, μS, F, hτN, hSN, finite_bounds hν hγ0 g2 F hτN hSN, fun μτ' μS' F' hτ' => ⟨?_, fun hS' => ?_⟩⟩
-  · exact finite_sensitivity hγ0 g2 hr F F' (by rw [hτN, hτ']) hSN
-  · obtain ⟨a, b⟩ := finite_unique hγ0 g2 hr F F' (by rw [hτN, hτ']) (by rw [hSN, hS'])
+  have back : ∀ {x y : ℕ → ℝ}, CellFlowN QEG.N.Principle.gammaQEG N x y
+      (fun n => rτ (m n) (x n) (y n)) (fun n => rS (m n) (x n) (y n)) →
+      CellFlowN QEG.N.Principle.gammaQEG N x y (fun n => rτ n (x n) (y n)) (fun n => rS n (x n) (y n)) :=
+    fun F => F.congr (fun n hn => by simp only [hmn n hn]) (fun n hn => by simp only [hmn n hn])
+  have fwd : ∀ {x y : ℕ → ℝ}, CellFlowN QEG.N.Principle.gammaQEG N x y
+      (fun n => rτ n (x n) (y n)) (fun n => rS n (x n) (y n)) →
+      CellFlowN QEG.N.Principle.gammaQEG N x y
+        (fun n => rτ (m n) (x n) (y n)) (fun n => rS (m n) (x n) (y n)) :=
+    fun F => F.congr (fun n hn => by simp only [hmn n hn]) (fun n hn => by simp only [hmn n hn])
+  refine ⟨μτ, μS, back F, hτN, hSN, finite_bounds hν hγ0 g2 F hτN hSN,
+    fun μτ' μS' F' hτ' => ⟨?_, fun hS' => ?_⟩⟩
+  · exact finite_sensitivity hγ0 g2 hr F (fwd F') (by rw [hτN, hτ']) hSN
+  · obtain ⟨a, b⟩ := finite_unique hγ0 g2 hr F (fwd F') (by rw [hτN, hτ']) (by rw [hSN, hS'])
     exact ⟨a.symm, b.symm⟩
 
 end QEG.PaperVN.PoleFinite
