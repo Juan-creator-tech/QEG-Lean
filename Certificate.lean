@@ -5069,3 +5069,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ScalarNine.single_yukawa_iff
 #print axioms QEG.PaperIV.ScalarNine.fvac_deriv_sign
 #print axioms QEG.PaperIV.ScalarNine.fvac_deriv2_pos
+#print axioms QEG.PaperIV.SectionTen.frame_projector
+#print axioms QEG.PaperIV.SectionTen.frame_residue_trace
+#print axioms QEG.PaperIV.SectionTen.cayley_ratio

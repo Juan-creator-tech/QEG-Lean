@@ -38,6 +38,12 @@ import QEG.PaperIV.TubeNeutral
 import QEG.PaperIV.Scalar
 import QEG.PaperIV.ScalarPort
 import QEG.PaperIV.ScalarNine
+import QEG.PaperIII.Polarity
+import QEG.PaperIV.MarkedReading
+import QEG.PaperIV.StoragePort
+import QEG.PaperIV.Isotropy
+import QEG.PaperIV.Generations
+import QEG.PaperIV.SectionTen
 import QEG.PaperIV.YukawaSelf
 import QEG.PaperIV.Yukawa3D
 import QEG.PaperIV.Shear
