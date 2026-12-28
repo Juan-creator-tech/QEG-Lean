@@ -5224,3 +5224,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.Ringdown.damping_series
 #print axioms QEG.PaperIV.Ringdown.frequency_series
 #print axioms QEG.PaperIV.Ringdown.ringdown_endpoint
+#print axioms QEG.PaperIV.EWN.electroweak_substrate
+#print axioms QEG.PaperIV.EWN.couplings_substrate
+#print axioms QEG.PaperIV.EWN.weight_window_substrate

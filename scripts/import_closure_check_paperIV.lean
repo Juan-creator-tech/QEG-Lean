@@ -50,6 +50,9 @@ import QEG.PaperIV.ThermalDissipation
 import QEG.PaperIV.HorizonThermo
 import QEG.PaperIV.CompactN
 import QEG.PaperIV.Ringdown
+import QEG.PaperIV.EWValuesN
+import QEG.PaperIV.MassiveBranch
+import QEG.PaperIV.Series
 import QEG.PaperIV.Compact
 import QEG.PaperIV.RegularCoreN
 import QEG.PaperIV.ShadowRangeN
