@@ -5342,3 +5342,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.RunningQuartic.H2r_sq_convex
 #print axioms QEG.PaperVN.RunningQuartic.V0r_even
 #print axioms QEG.PaperVN.RunningQuartic.H2r_even
+#print axioms QEG.PaperVN.RunningQuartic.V0r_scale
+#print axioms QEG.PaperVN.RunningQuartic.H1r_scale
+#print axioms QEG.PaperVN.RunningQuartic.H2r_scale
+#print axioms QEG.PaperVN.RunningQuartic.qcell_lower
+#print axioms QEG.PaperVN.RunningQuartic.H1r_dom
