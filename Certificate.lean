@@ -5238,3 +5238,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SuppOneN.relative_curvature
 #print axioms QEG.PaperIV.SuppOneN.logDe_coefficient
 #print axioms QEG.PaperIV.SuppOneN.overlap_index_integer
+#print axioms QEG.PaperIV.TraceShearN.trace_shear_family
+#print axioms QEG.PaperIV.TraceShearN.yukawa_independent
+#print axioms QEG.PaperIV.TraceShearN.tube_strictConvex

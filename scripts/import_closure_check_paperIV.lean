@@ -52,6 +52,9 @@ import QEG.PaperIV.CompactN
 import QEG.PaperIV.Ringdown
 import QEG.PaperIV.EWValuesN
 import QEG.PaperIV.SuppOneN
+import QEG.PaperIV.TraceShearN
+import QEG.PaperIV.ScalarSector
+import QEG.PaperIV.WallAndSectors
 import QEG.PaperIV.Supplement
 import QEG.PaperIV.Supplement2
 import QEG.PaperIV.MassiveBranch
