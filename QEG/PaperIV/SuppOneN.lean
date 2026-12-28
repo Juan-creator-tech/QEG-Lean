@@ -200,4 +200,33 @@ theorem overlap_index_integer (n : ℕ) (ε : Matrix (Fin (2 * n)) (Fin (2 * n))
   have : -(1 / 2 : ℂ) * ε.trace = P.trace - (n : ℂ) := by rw [hPtr]; push_cast; ring
   rw [this, htr]; push_cast; ring
 
+/-- **Spectral measure of a retained memory direction** (Supp. Prop. `prop:recoveredspectralmeasure`),
+finite realization: for `H_Q = UΛUᴴ` with `UᴴU = 1`, the moments of the atomic measure
+`ρ_M = Σ_j |(Uᴴv_M)_j|² δ_{λ_j}` are `⟨v_M, H_Q^k v_M⟩`; `k = 0` gives the mass `‖v_M‖²`. -/
+theorem spectral_moments {n : Type*} [Fintype n] [DecidableEq n] (U : Matrix n n ℂ)
+    (hU : Uᴴ * U = 1) (lam : n → ℝ) (v : n → ℂ) (k : ℕ) :
+    star v ⬝ᵥ ((U * diagonal (fun j => (lam j : ℂ)) * Uᴴ) ^ k *ᵥ v) =
+      ∑ j, ((Complex.normSq ((Uᴴ *ᵥ v) j) * lam j ^ k : ℝ) : ℂ) := by
+  have hU' : U * Uᴴ = 1 := mul_eq_one_comm.mp hU
+  set D := diagonal (fun j => (lam j : ℂ))
+  have hpow : ∀ m : ℕ, (U * D * Uᴴ) ^ m = U * D ^ m * Uᴴ := by
+    intro m
+    induction m with
+    | zero => simp [hU']
+    | succ m ih =>
+      rw [pow_succ, ih, pow_succ]
+      calc U * D ^ m * Uᴴ * (U * D * Uᴴ) = U * D ^ m * (Uᴴ * U) * D * Uᴴ := by
+            simp only [Matrix.mul_assoc]
+        _ = U * (D ^ m * D) * Uᴴ := by rw [hU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  rw [hpow, diagonal_pow, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec]
+  have hs : star v ᵥ* U = star (Uᴴ *ᵥ v) := by
+    rw [star_mulVec, conjTranspose_conjTranspose]
+  rw [hs]
+  simp only [dotProduct, mulVec_diagonal, Pi.star_apply, Pi.pow_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  push_cast
+  rw [Complex.normSq_eq_conj_mul_self]
+  simp only [RCLike.star_def]
+  ring
+
 end QEG.PaperIV.SuppOneN
