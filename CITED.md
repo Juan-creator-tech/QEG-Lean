@@ -351,3 +351,6 @@ For `ds² = fc²dt² − f⁻¹dr² − r²dΩ²` with `f = 1 − 2Gm(r)/(c²r)`
 
 ## Quasinormal modes and the eikonal WKB limit (Paper IV §13, ringdown proposition; row 10564)
 A massless test scalar `Φ = r⁻¹ψ(r)Y_{ℓm}e^{−iωt}` on `ds² = fc²dt² − f⁻¹dr² − r²dΩ²` obeys `d²ψ/dr_*² + (ω²/c² − V)ψ = 0`, `dr_* = dr/f`, `V = f[ℓ(ℓ+1)/r² + f'/r]`; quasinormal modes are ingoing at the horizon and outgoing at infinity. The first-order WKB condition at the peak of `V` is `ω²/c² = V₀ − i(n + 1/2)√(−2 d²V/dr_*²|₀)` (Schutz–Will, Astrophys. J. 291 (1985) L33), whose eikonal limit gives `ω = (c/b)(ℓ + 1/2) − i(n + 1/2)λ_L + O(ℓ⁻¹)` with `λ_L` the Lyapunov rate of the circular null orbit (Cardoso et al., Phys. Rev. D 79 (2009) 064016). The algebra of the peak and the closed form, series and endpoint values for the regular metric are in `PaperIV/Ringdown`.
+
+## Green's theorem for the action of a closed orbit (Paper IV Supplement Thm S1.2; row S 1293)
+For a simple closed `C¹` curve `γ` in the `(q, p)` plane traversed positively, `∮_γ p dq` equals the area it encloses (Green's theorem), so the action `J = (1/2π)∮p dq` of the energy ellipse is its area over `2π`.
