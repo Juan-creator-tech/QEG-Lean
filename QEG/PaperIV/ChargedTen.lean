@@ -160,4 +160,15 @@ theorem muon_from_factors_gen (α c : ℝ) :
       3 / (2 * α) * Real.exp α * √((1 - α / 5) / (1 + α / 5)) * c := by
   unfold MarkedReading.cayley; ring
 
+
+/-- **(C2) composed**: if the first-order factor of the node and of the radial cochain channel are
+the same function `g` of their data (pair, gate) and the data coincide, the node amplitude has the
+first-order term of `F_Z⁻¹`, so `z_Σ = α/5`. -/
+theorem node_impedance_shared {C D : Type*} (data : C → D) (g : D → ℝ) {node chan : C}
+    (hdata : data node = data chan) {k : ℝ}
+    (hnode : HasDerivAt (fun a => √(MarkedReading.cayley (k * a))) ((g ∘ data) node) 0)
+    (hchan : (g ∘ data) chan = deriv (fun a : ℝ => √((coreR a)⁻¹)) 0) : k = 1 / 5 := by
+  apply node_impedance_from_core
+  rw [← hchan, ← shared_data_factor data g hdata]; exact hnode
+
 end QEG.PaperIV.ChargedTen

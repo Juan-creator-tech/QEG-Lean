@@ -5106,3 +5106,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ChargedTen.shared_data_factor
 #print axioms QEG.PaperIV.ChargedTen.first_common_return
 #print axioms QEG.PaperIV.ChargedTen.muon_from_factors_gen
+#print axioms QEG.PaperIV.ChargedTen.node_impedance_shared
