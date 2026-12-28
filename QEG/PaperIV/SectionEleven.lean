@@ -253,4 +253,26 @@ theorem census_unique (wQ wL q l : ℕ) (hwQ : 1 ≤ wQ) (hwL : 1 ≤ wL) (hq : 
 /-- `(1,1)` is admissible, with four doublets. -/
 theorem census_admissible : Even (3 * 1 + 1) := ⟨2, by norm_num⟩
 
+/-! ## Lemma 11.1: coefficients of the cube Hamiltonian -/
+
+/-- Discretized Maxwell Lagrangian `(KL/2c)ȧ² − (Kc/2L)x²`: momentum `p = (KL/c)ȧ = ħn` and the
+Hamiltonian `p²/(2KL/c) + (Kc/2L)x² = (ħc/L)[(e²/2)n² + x²/(2e²)]` with `e² = ħ/K`. -/
+theorem ks_coefficients {K L c ħ : ℝ} (hK : 0 < K) (hL : 0 < L) (hc : 0 < c) (hħ : 0 < ħ)
+    (n x : ℝ) :
+    (ħ * n) ^ 2 / (2 * (K * L / c)) + K * c / (2 * L) * x ^ 2 =
+      ħ * c / L * ((ħ / K) / 2 * n ^ 2 + 1 / (ħ / K) * (x ^ 2 / 2)) := by
+  field_simp
+
+/-- `e² = ħ/K = 4πα_ph` with `α_ph = ħ/(4πK)`. -/
+theorem coupling_value {K ħ : ℝ} (hK : 0 < K) : ħ / K = 4 * Real.pi * (ħ / (4 * Real.pi * K)) := by
+  have : Real.pi ≠ 0 := Real.pi_ne_zero
+  field_simp
+
+/-- The Wilson energy `1 − cos x` has the quadratic germ `x²/2`: for `|x| ≤ 1`,
+`|1 − cos x − x²/2| ≤ (5/96)|x|⁴`. -/
+theorem wilson_germ {x : ℝ} (hx : |x| ≤ 1) : |1 - Real.cos x - x ^ 2 / 2| ≤ |x| ^ 4 * (5 / 96) := by
+  have := Real.cos_bound hx
+  rw [show 1 - Real.cos x - x ^ 2 / 2 = -(Real.cos x - (1 - x ^ 2 / 2)) by ring, abs_neg]
+  exact this
+
 end QEG.PaperIV.SectionEleven

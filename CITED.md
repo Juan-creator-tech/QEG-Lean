@@ -312,3 +312,6 @@ In four dimensions a Lorentz-invariant local term of mass dimension at most four
 
 ## Compact duals, SU(3) and the matrix exponential (Paper IV Thm 11.3, Lemma 11.4; rows 8424, 8455)
 For a Cartan decomposition `𝔤 = 𝔨 ⊕ 𝔭`, `𝔨 ⊕ i𝔭` is the compact dual (Helgason, *Differential Geometry, Lie Groups, and Symmetric Spaces*, 1978, Ch. V §2, Ch. X §2); `SU(3)` is compact, connected and simply connected with Lie algebra `𝔰𝔲(3)`; Jacobi's formula `det e^X = e^{tr X}`; the polar decomposition `C = RP` of an invertible real matrix is unique, with `P = (CᵀC)^{1/2}` (Horn–Johnson, *Matrix Analysis*, Thm 7.3.1).
+
+## Lattice Hamiltonian of a compact U(1) action and positivity improvement (Paper IV Lemma 11.1, Thm 11.2; rows 8291, 8333)
+The Kogut–Susskind Hamiltonian of a lattice `U(1)` gauge theory: temporal gauge, link phases `a_e ∈ ℝ/2πℤ` with conjugate momenta `ħn̂_e`, `n̂_e = −i∂_{a_e}`, and the periodic Wilson plaquette energy `1 − cos` replacing `x²/2` (Kogut–Susskind, Phys. Rev. D 11 (1975) 395). On a connected torus `−Δ + V` with bounded `V` is self-adjoint with compact resolvent; its heat kernel is positivity improving (Trotter product formula), so its lowest eigenvalue is simple with a strictly positive eigenfunction (Reed–Simon IV, §XIII.12).

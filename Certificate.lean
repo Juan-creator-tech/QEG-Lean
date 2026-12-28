@@ -5143,3 +5143,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourReturn.compactReturn_in_U3
 #print axioms QEG.PaperIV.ColourReturn.polar_scale
 #print axioms QEG.PaperIV.ColourReturn.face_det_pos
+#print axioms QEG.PaperIV.CubeGaussN.sector_nonempty_iff
+#print axioms QEG.PaperIV.CubeGaussN.charged_bound
+#print axioms QEG.PaperIV.CubeGaussN.sector_gap
+#print axioms QEG.PaperIV.CubeL2N.cube_neutral_ground
+#print axioms QEG.PaperIV.SectionEleven.ks_coefficients
+#print axioms QEG.PaperIV.SectionEleven.wilson_germ

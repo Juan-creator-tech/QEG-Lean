@@ -368,6 +368,8 @@ public import QEG.PaperIV.ElectronTen
 public import QEG.PaperIV.ElectronTwo
 public import QEG.PaperIV.ChargedTen
 public import QEG.PaperIV.ValuesFourteen
+public import QEG.PaperIV.CubeGaussN
+public import QEG.PaperIV.CubeL2N
 public import QEG.PaperIV.ColourReturn
 public import QEG.PaperIV.SectionEleven
 public import QEG.PaperIV.CubeCharacters
