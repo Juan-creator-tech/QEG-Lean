@@ -9,7 +9,7 @@ two-mode pencil, second-order eigenvalue)
 
 @[expose] public section
 
-open Matrix
+open Matrix Filter Topology
 
 namespace QEG.PaperIV.SuppOneN
 
@@ -152,5 +152,31 @@ theorem second_order_eigen {n : ℕ} (K₀ V₁ V₂ : Matrix (Fin (n + 1)) (Fin
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [comp m (Finset.ne_of_mem_erase hm), sym V₁ hV₁ (e 0) (e m)]
   ring
+
+/-! ## Relative stationary envelope (Supp. Thm. `thm:qegIVv39relativeenvelope`) -/
+
+/-- **Curvature of the relative slope**: with `E_j' = ℰ_{j,α}` (envelope) and `E_j'' = A_j`
+(`stationary_second`), the relative slope `g_s = 1/α + E_s'/E_s − E_e'/E_e` has derivative
+`g_s' = −1/α² + A_s/E_s − (E_s'/E_s)² − A_e/E_e + (E_e'/E_e)²`. -/
+theorem relative_curvature {Es Ee Es' Ee' : ℝ → ℝ} {As Ae α : ℝ} (hα : α ≠ 0)
+    (hEs : HasDerivAt Es (Es' α) α) (hEe : HasDerivAt Ee (Ee' α) α)
+    (hEs' : HasDerivAt Es' As α) (hEe' : HasDerivAt Ee' Ae α) (hs : Es α ≠ 0) (he : Ee α ≠ 0) :
+    HasDerivAt (fun a => 1 / a + Es' a / Es a - Ee' a / Ee a)
+      (-1 / α ^ 2 + As / Es α - (Es' α / Es α) ^ 2 - Ae / Ee α + (Ee' α / Ee α) ^ 2) α := by
+  have h1 : HasDerivAt (fun a : ℝ => 1 / a) (-1 / α ^ 2) α := by
+    convert hasDerivAt_inv hα using 1
+    · funext a; simp [one_div]
+    · field_simp
+  have h2 := hEs'.div hEs hs
+  have h3 := hEe'.div hEe he
+  convert (h1.add h2).sub h3 using 1
+  field_simp; ring
+
+/-- **Second-order coefficient of `log D_e`** (Thm S2.3 (ii)): with
+`D_e = 1 + α/(18π) + α²/(162π²)`, the quadratic coefficient of `log D_e` is
+`1/(162π²) − ½(1/(18π))² = (3/2)/(18π)²`. -/
+theorem logDe_coefficient : 1 / (162 * Real.pi ^ 2) - (1 / 2) * (1 / (18 * Real.pi)) ^ 2 =
+    (3 / 2) / (18 * Real.pi) ^ 2 := by
+  have := Real.pi_pos; field_simp; ring
 
 end QEG.PaperIV.SuppOneN

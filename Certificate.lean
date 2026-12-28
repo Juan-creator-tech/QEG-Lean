@@ -5235,3 +5235,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SuppOneN.riesz_trace
 #print axioms QEG.PaperIV.SuppOneN.pencil_lower
 #print axioms QEG.PaperIV.SuppOneN.second_order_eigen
+#print axioms QEG.PaperIV.SuppOneN.relative_curvature
+#print axioms QEG.PaperIV.SuppOneN.logDe_coefficient
