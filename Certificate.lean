@@ -5107,3 +5107,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ChargedTen.first_common_return
 #print axioms QEG.PaperIV.ChargedTen.muon_from_factors_gen
 #print axioms QEG.PaperIV.ChargedTen.node_impedance_shared
+#print axioms QEG.PaperIV.ValuesFourteen.exp_enclosure
+#print axioms QEG.PaperIV.ValuesFourteen.muon_ratio_value
+#print axioms QEG.PaperIV.ValuesFourteen.tau_ratio_value
+#print axioms QEG.PaperIV.ValuesFourteen.muon_closed_value
+#print axioms QEG.PaperIV.ValuesFourteen.muon_values_substrate
+#print axioms QEG.PaperIV.ValuesFourteen.tau_value_substrate
+#print axioms QEG.PaperIV.ValuesFourteen.charged_order_substrate

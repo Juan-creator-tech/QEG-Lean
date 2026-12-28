@@ -11,7 +11,7 @@ Results from a previous manuscript (environment `previous`) are rows: they are F
 
 **Structural finding (inventory, 27/12/2026).** The existing Paper IV modules (69 under `QEG/PaperIV`) were written before the chain from `World.SingleSubstrate`. Most are neutral mathematics whose physical inputs enter as hypotheses; the α-dependent readings go through `QEG.Principle.later_papers_master` and the closed-form `alphaQEG` of the earlier principle (`QEG.Principle`), and four modules use the earlier layer directly (`ChargedFactors`, `LiteralCarrier`, `Numerics`, `CubeL2`). Every S row has therefore to be re-rooted: physical inputs derived from the chain (Papers I–III, G&E, CJP, all audited F), α from the derived return (`PhaseCarrier.returned`, Paper III row 5172), and no constant of `QEG.Gravity` or of `QEG.Principle` outside Compositions/SingleSubstrate (`scripts/old_layer_check.lean`).
 
-Total: F 153, S 90, P 2, H 0, N 38, T 0 (283 statements). Main paper: F 133, S 38, P 2, H 0, N 22. Supplement: F 20, S 52, N 16.
+Total: F 156, S 89, P 2, H 0, N 36, T 0 (283 statements). Main paper: F 134, S 38, P 2, H 0, N 21. Supplement: F 22, S 51, N 15.
 
 Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728` and the count of exactly one radial eigenvalue below the threshold (Supp. Prop S1.12 (ii), row S 1729; used by row 4454 (iii)).
 
@@ -211,7 +211,7 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 | 10996 | Theorem 14.10: Scalar-to-$Z$ character ratio | `higgs_character`, `higgs_ratio`; `higgs_value`, `electroweak_from_substrate` | S |  |
 | 11035 | Theorem 14.11: Electroweak couplings from the core masses | `ewFwd`, `ewInv`, `ew_matching_left`, `ew_matching_right`; `electroweak_values`, `couplings_from_substrate` | S |  |
 | 11089 | Proposition 14.12: Values of the muon ratio | `muon_ratio_value`, `exp_cubic`, `rho_half_cubic`, `muon_bracket_cubic`, `muon_closed_value` | S |  |
-| 11205 | Proposition 14.13: Value of the tau ratio | — | N |  |
+| 11205 | Proposition 14.13: Value of the tau ratio | `tau_value_substrate`, `tau_ratio_value` (`PaperIV/ValuesFourteen`, neutral copy of `ShadowRange`); `PhaseCarrier.return_window` (Paper III row 4987); rows 8087, S 4042 | F | The formula is row 8087; with `α = P.returned` in the derived window `137.035998 ≤ α⁻¹ ≤ 137.036` (Paper III row 4987) and `D_e` through second order (row S 4042), the value lies in `(3477.3153, 3477.3154)` (`tau_value_substrate`). The PDG comparison and the band sentence (`α³/(18π)³`, the size of the first omitted `D_e` term) are a contrast with data and an estimate, not derived claims of the proposition. |
 | 11238 | Proposition 14.14: Horizon and shadow ranges of the regular metric | `photon_outer_root`, `photon_endpoint`; `eta_ext_value`, `shadow_range`, `shadow_anti` | S |  |
 | 11288 | Proposition : Electron--action relation and nucleonic cavity scale | — | N |  |
 
@@ -259,8 +259,8 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 | S 3013 | Corollary S6.1: Primitive action and the action of a marked mode | `marked_action` | S |  |
 | S 3033 | Proposition S6.2: Stationary value and Hessian as separate data | `stationary_value_shift` | S |  |
 | S 3048 | Proposition S6.3: Stationary-state counts as global data | `stationary_counts` | S |  |
-| S 3071 | Previous: {cube spectra, \cite[Proposition~8.18 | — | N |  |
-| S 3084 | Proposition S6.4: Upper electric-shell trace | `upper_shell_trace`; `director_weight`, `director_resolvent` | S |  |
+| S 3071 | Previous: {cube spectra, \cite[Proposition~8.18 | Paper III row 6401 (Prop 8.18, F); row 7344 | F | The coexact spectrum `{2,2,2,3,3}` of `A_E = ½d₁*d₁` on the oriented primitive cube, from the octahedral face Laplacian `4·1 − Adj` with eigenvalues `4`, `6` on the linear and traceless even face functions: Paper III row 6401; the characters built on it are row 7344. Wording matches. |
+| S 3084 | Proposition S6.4: Upper electric-shell trace | `upper_shell_trace` (`PaperIV/Supplement`); `q3_expansion` (`PaperIV/NucleonCavity`); `core_bridge` (`PaperIV/SectionTen`); rows S 3071, 7344 | F | With `rank P₂ = 3`, `rank P₃ = 2` (row S 3071), `tr(P₂ + q₃P₃) = 3 + 2q₃`, `q₃ = f₃/f₂` with `f_j = (1+2jα)/(1+jα)`, and `(3 + 2q₃)/5 = r = F_E/F_B` (`upper_shell_trace`; `core_bridge` for the Paper III definitions of row 7344); `q₃ = 1 + α − 7α² + O(α³)` (`q3_expansion`). |
 | S 3117 | Proposition S6.5: Primitive director and the electric upper shell | `upper_shell_trace`; `director_weight`, `director_resolvent` | S |  |
 | S 3170 | Proposition S7.1: Curvature coefficient of a gapped triplet block | `WallAndSectors.wall_energy`, `wall_radius`, `jump_energy`, `sector_eigenvalues`, `Tgen`, `dynkin_vector`, `induced_coupling` (module `WallAndSectors`) | S |  |
 | S 3207 | Theorem S7.2: Self-adjoint compact-link Hamiltonian | `LatticeAndVortex.plaquette_nonneg`, `plaquette_gauge`, `radial_second_order`, `coupling_negative`, `gauss_projection`, `gauss_unique` (module `LatticeAndVortex`); Thm., unique fixed-charge Gauss projection (finite realization) | S |  |
@@ -387,6 +387,8 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 - **28/12/2026 (batch 10d)**: rows 7940 and S 2107 F after independent review; 7788 (Prop 10.11) P pending the sources of (C2) and (C5), proposed as text in the v90 draft, and with it 8040, 8087, 8115 P; new module `ChargedTen` (neutral copies of the `ChargedFactors` factor lemmas; `FZinv_deriv`, `node_impedance_from_core`, `first_order_of_bigO`).
 
 - **28/12/2026 (v90, approved)**: the author approved the sources of (C2) and (C5) of Prop 10.11 and the erratum (Thm 7.19 → 7.20) (folder `IV_v20261228c_fuentes_C2_C5`); rows 7788, 8040, 8087, 8115 F after independent review (notes rewritten for v90; `node_impedance_shared` composes the (P2) reading).
+
+- **28/12/2026 (batch 14b)**: rows S 3071, S 3084, 11205 (Prop 14.13) proposed F; new module `ValuesFourteen` (neutral copies of the certified values of `ShadowRange`, composed with the derived window of `α`; `charged_order_substrate` for Thm 10.14).
 
 ## Declared exclusions used by the F rows
 
