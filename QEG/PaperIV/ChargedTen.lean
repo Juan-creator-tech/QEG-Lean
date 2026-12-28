@@ -134,4 +134,30 @@ theorem node_impedance_from_core {k : ℝ}
   rw [FZinv_deriv.deriv] at hshare
   exact MarkedReading.node_impedance hshare
 
+
+/-- **(P2), positive form**: two factors that are the same function of the same data coincide. -/
+theorem shared_data_factor {C D : Type*} (data : C → D) (g : D → ℝ) {c₁ c₂ : C}
+    (h : data c₁ = data c₂) : (g ∘ data) c₁ = (g ∘ data) c₂ := by
+  simp [Function.comp, h]
+
+/-- **(C5), first common return**: a return that closes the projective director loop (period `π`)
+and the spinorial module (`U(2π) = −1`, `U(4π) = 1`, period `4π`) is a positive common multiple of
+`π` and `4π`; the least one is `4π`. -/
+theorem first_common_return {θ : ℝ} (hθ : 0 < θ) {m n : ℕ} (hm : θ = m * Real.pi)
+    (hn : θ = n * (4 * Real.pi)) : 4 * Real.pi ≤ θ := by
+  have hpi := Real.pi_pos
+  have hn1 : 1 ≤ n := by
+    rcases Nat.eq_zero_or_pos n with h | h
+    · rw [h] at hn; simp at hn; linarith
+    · exact h
+  rw [hn]
+  have : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  nlinarith
+
+/-- **Theorem 10.18 with a generic closed-return factor** `c(α) = 1 + α² + O(α³)`. -/
+theorem muon_from_factors_gen (α c : ℝ) :
+    (3 / (2 * α)) * Real.sqrt (MarkedReading.cayley (α / 5)) * Real.exp α * c =
+      3 / (2 * α) * Real.exp α * √((1 - α / 5) / (1 + α / 5)) * c := by
+  unfold MarkedReading.cayley; ring
+
 end QEG.PaperIV.ChargedTen
