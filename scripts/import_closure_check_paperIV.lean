@@ -49,6 +49,7 @@ import QEG.PaperIV.ThermalMemory
 import QEG.PaperIV.ThermalDissipation
 import QEG.PaperIV.HorizonThermo
 import QEG.PaperIV.CompactN
+import QEG.PaperIV.Ringdown
 import QEG.PaperIV.Compact
 import QEG.PaperIV.RegularCoreN
 import QEG.PaperIV.ShadowRangeN

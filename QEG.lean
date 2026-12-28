@@ -373,6 +373,7 @@ public import QEG.PaperIV.ThermalMemory
 public import QEG.PaperIV.ThermalDissipation
 public import QEG.PaperIV.HorizonThermo
 public import QEG.PaperIV.CompactN
+public import QEG.PaperIV.Ringdown
 public import QEG.PaperIV.RegularCoreN
 public import QEG.PaperIV.ShadowRangeN
 public import QEG.PaperIV.PhotonSeriesN

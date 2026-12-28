@@ -5215,3 +5215,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ShadowN.shadow_range
 #print axioms QEG.PaperIV.ShadowN.photon_branch_analytic
 #print axioms QEG.PaperIV.RegularCoreN.regular_stresses
+#print axioms QEG.PaperIV.Ringdown.scale_radial
+#print axioms QEG.PaperIV.Ringdown.fx_derivs
+#print axioms QEG.PaperIV.Ringdown.eikonal_peak
+#print axioms QEG.PaperIV.Ringdown.wkb_rate
+#print axioms QEG.PaperIV.Ringdown.lyapunov_closed
+#print axioms QEG.PaperIV.Ringdown.lyapunov_schwarzschild
+#print axioms QEG.PaperIV.Ringdown.damping_series
+#print axioms QEG.PaperIV.Ringdown.frequency_series
+#print axioms QEG.PaperIV.Ringdown.ringdown_endpoint
