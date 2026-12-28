@@ -5285,3 +5285,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.HeavyQuarkN.spectral_intertwiner
 #print axioms QEG.PaperIV.HeavyQuarkN.cell_below_Z
 #print axioms QEG.PaperIV.HeavyQuarkN.Z_below_top
+#print axioms QEG.PaperV.KinematicsN.transport_telescope
+#print axioms QEG.PaperV.KinematicsN.fiber_sum
+#print axioms QEG.PaperV.KinematicsN.acyclic_of_label
+#print axioms QEG.PaperV.KinematicsN.label_of_acyclic
+#print axioms QEG.PaperV.KinematicsN.label_relabel
+#print axioms QEG.PaperV.KinematicsN.glue_acyclic
+#print axioms QEG.PaperV.PhenomenologyN.planck_nu

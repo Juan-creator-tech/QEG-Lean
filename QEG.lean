@@ -495,6 +495,8 @@ public import QEG.PaperV.RecordAmplitude
 public import QEG.PaperV.Certified
 public import QEG.PaperV.FiniteEvolution
 public import QEG.PaperV.HypothesisClosure
+public import QEG.PaperV.KinematicsN
+public import QEG.PaperV.PhenomenologyN
 public import QEG.PaperI.Principle
 public import QEG.PaperI.HistoryReturn
 public import QEG.PaperI.StaticReturn
