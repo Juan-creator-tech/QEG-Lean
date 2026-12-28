@@ -5174,3 +5174,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourHessian.vertex_generator
 #print axioms QEG.PaperIV.ColourHessian.plaquette_bounds
 #print axioms QEG.PaperIV.ColourHessian.antiherm_traces
+#print axioms QEG.PaperIV.ColourHessian.hol_frame
+#print axioms QEG.PaperIV.ColourHessian.holonomy_unique
+#print axioms QEG.PaperIV.ColourHessian.central_phase
+#print axioms QEG.PaperIV.ColourHessian.centre_labels
+#print axioms QEG.PaperIV.ColourHessian.centre_trivial

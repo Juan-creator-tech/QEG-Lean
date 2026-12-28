@@ -142,4 +142,71 @@ theorem antiherm_traces {n : Type*} [Fintype n] (X : Matrix n n ℂ) (hX : Xᴴ 
   refine ⟨key X hX, key _ ?_⟩
   rw [conjTranspose_mul, conjTranspose_mul, hX]; noncomm_ring
 
+/-! ## Supplemental Lemma S7.3: groupoid holonomy (neutral copies) -/
+
+/-- Groupoid holonomy of returned edges and its frame law. -/
+def hol {G : Type*} [Group G] : List G → G
+  | [] => 1
+  | V :: Vs => hol Vs * V
+
+theorem hol_frame {G : Type*} [Group G] {ι : Type*} (W : ι → G) :
+    ∀ (x : List ι) (V : List G) (x₀ : ι), x.length = V.length →
+      hol (List.zipWith (fun (p : ι × ι) v => (W p.2)⁻¹ * v * W p.1)
+        (List.zip (x₀ :: x) x) V)
+        = (W ((x₀ :: x).getLast (by simp)))⁻¹ * hol V * W x₀ := by
+  intro x
+  induction x with
+  | nil => intro V x₀ h; cases V with
+    | nil => simp [hol]
+    | cons _ _ => simp at h
+  | cons y ys ih =>
+    intro V x₀ h
+    cases V with
+    | nil => simp at h
+    | cons v vs =>
+      simp only [List.length_cons, add_left_inj] at h
+      simp only [List.zip_cons_cons, List.zipWith_cons_cons, hol]
+      rw [ih vs y h]
+      simp only [List.getLast_cons_cons]
+      group
+
+/-- **Uniqueness of the holonomy functor**: a map from edge paths that sends the empty path to `1`,
+a single edge to its value and concatenation to the reversed product is `V_{f_m} ⋯ V_{f_1}`. -/
+theorem holonomy_unique {G Edge : Type*} [Monoid G] (V : Edge → G) (F : List Edge → G)
+    (h0 : F [] = 1) (h1 : ∀ f, F [f] = V f) (hc : ∀ p q, F (p ++ q) = F q * F p) (p : List Edge) :
+    F p = (p.map V).reverse.prod := by
+  induction p with
+  | nil => simp [h0]
+  | cons f p ih =>
+    have := hc [f] p
+    simp only [List.singleton_append] at this
+    rw [this, ih, h1]
+    simp [List.prod_append]
+
+/-! ## Supplemental Prop S7.6: common centre -/
+
+/-- The central element `(e^{2πi/3}1₃, −1₂, e^{πi/3})` acts on labels `(t, s, q)` by
+`e^{2πit/3}(−1)^s e^{πiq/3} = e^{πi(2t+3s+q)/3}`. -/
+theorem central_phase (t s q : ℤ) :
+    Complex.exp (2 * Real.pi * Complex.I * t / 3) * (-1 : ℂ) ^ s * Complex.exp (Real.pi * Complex.I * q / 3) =
+      Complex.exp (Real.pi * Complex.I * (2 * t + 3 * s + q) / 3) := by
+  have hs : (-1 : ℂ) ^ s = Complex.exp (Real.pi * Complex.I * s) := by
+    rw [show (Real.pi : ℂ) * Complex.I * s = s * (Real.pi * Complex.I) by ring,
+      Complex.exp_int_mul, Complex.exp_pi_mul_I]
+  rw [hs, ← Complex.exp_add, ← Complex.exp_add]; congr 1; ring
+
+/-- `q = 6Y` for the hypercharges of Thm 11.16 and `Y_Φ = 1/2`, and `2t + 3s + q ≡ 0 (mod 6)`. -/
+theorem centre_labels :
+    ((6 : ℚ) * (1 / 6), (6 : ℚ) * (2 / 3), (6 : ℚ) * (-1 / 3), (6 : ℚ) * (-1 / 2), (6 : ℚ) * (-1),
+      (6 : ℚ) * 0, (6 : ℚ) * (1 / 2)) = (1, 4, -2, -3, -6, 0, 3) ∧
+    (∀ x ∈ ([(1, 1, 1), (1, 0, 4), (1, 0, -2), (0, 1, -3), (0, 0, -6), (0, 0, 0), (0, 1, 3)] :
+      List (ℤ × ℤ × ℤ)), (2 * x.1 + 3 * x.2.1 + x.2.2) % 6 = 0) := by
+  refine ⟨by norm_num, by decide⟩
+
+/-- `e^{πik/3} = 1` when `6 ∣ k`; the generator has order six. -/
+theorem centre_trivial (k : ℤ) (hk : 6 ∣ k) : Complex.exp (Real.pi * Complex.I * k / 3) = 1 := by
+  obtain ⟨m, rfl⟩ := hk
+  rw [show (Real.pi : ℂ) * Complex.I * ((6 * m : ℤ) : ℂ) / 3 = m * (2 * Real.pi * Complex.I) by push_cast; ring,
+    Complex.exp_int_mul_two_pi_mul_I]
+
 end QEG.PaperIV.ColourHessian
