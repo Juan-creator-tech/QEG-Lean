@@ -836,5 +836,6 @@ public import QEG.PaperVN.WindowDigitsN
 public import QEG.PaperVN.PoleFiniteN
 public import QEG.PaperVN.QuarticWindowN
 public import QEG.PaperVN.RunningQuarticN
+public import QEG.PaperVN.RunningEnvelopesN
 
 @[expose] public section

@@ -5325,3 +5325,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.RunningQuartic.qcell_one
 #print axioms QEG.PaperVN.RunningQuartic.qcell_decomp
 #print axioms QEG.PaperVN.RunningQuartic.qcell_convex
+#print axioms QEG.PaperVN.RunningQuartic.qcell_expand
+#print axioms QEG.PaperVN.RunningQuartic.Xabs_sq
+#print axioms QEG.PaperVN.RunningQuartic.qcell_le
+#print axioms QEG.PaperVN.RunningQuartic.qcell1_le
+#print axioms QEG.PaperVN.RunningQuartic.qcell2_le
+#print axioms QEG.PaperVN.RunningQuartic.V0r_one
+#print axioms QEG.PaperVN.RunningQuartic.V0r_sq_pt
+#print axioms QEG.PaperVN.RunningQuartic.H1r_sq_pt
+#print axioms QEG.PaperVN.RunningQuartic.H2r_sq_pt
