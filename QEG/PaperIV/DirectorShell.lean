@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import QEG.PaperIV.CubeCharacters
 public import QEG.PaperIV.Supplement2
+public import QEG.PaperIV.AxialStabilizer
 
 /-!
 # Paper IV, Supplemental Proposition S6.5: equality cases and the upper-shell resolvent
@@ -95,5 +96,16 @@ entirely in `𝒟`. -/
 theorem primitive_weight (n : Fin 3 → ℝ) (hn : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1)
     (hp : incCount n = 1) : 3 / 2 * (n 0 ^ 4 + n 1 ^ 4 + n 2 ^ 4) - 1 / 2 = 1 := by
   rw [(upper_iff n hn).2 ((primitive_iff_edge n hn).1 hp)]; norm_num
+
+open AxialStabilizer in
+/-- The class representatives used for the coexact characters lie in the classes of
+`AxialStabilizer.class_sizes`: `C₃` (trace `0`), `C_{2z}` (trace `−1`, axis), `C_{4z}` (trace `1`),
+`C₂'` (trace `−1`, no coordinate axis). -/
+theorem representatives_in_classes :
+    (∃ x ∈ O.filter (fun x => (rot x).trace = 0), rot x = CubeCharacters.R3C3) ∧
+    (∃ x ∈ O.filter (fun x => (rot x).trace = -1 ∧ x.1 = 1), rot x = CubeCharacters.R3C2z) ∧
+    (∃ x ∈ O.filter (fun x => (rot x).trace = 1), rot x = CubeCharacters.R3C4z) ∧
+    (∃ x ∈ O.filter (fun x => (rot x).trace = -1 ∧ x.1 ≠ 1), rot x = CubeCharacters.R3C2d) := by
+  refine ⟨by decide, by decide, by decide, by decide⟩
 
 end QEG.PaperIV.DirectorShell

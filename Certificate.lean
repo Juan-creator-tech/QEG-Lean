@@ -5127,3 +5127,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.MuonCubic.muon_bracket_cubic
 #print axioms QEG.PaperIV.MuonCubic.fixed_action_square
 #print axioms QEG.PaperIV.ValuesFourteen.c4_shift_substrate
+#print axioms QEG.PaperIV.DirectorShell.representatives_in_classes
