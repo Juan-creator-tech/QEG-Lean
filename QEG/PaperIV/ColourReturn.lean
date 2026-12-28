@@ -262,4 +262,46 @@ theorem compactReturn_inv (R P : Matrix (Fin 3) (Fin 3) ℝ) (hR : Rᵀ * R = 1)
       _ = 1 := by rw [hRR', Matrix.mul_one, Matrix.mul_assoc (R.map Complex.ofReal), hXX,
           Matrix.mul_one, hRR]
 
+/-- `log(exp S) = S` for real symmetric `S`, by the functional calculus. -/
+theorem matLog_exp (S : Matrix (Fin 3) (Fin 3) ℝ) (hS : Sᵀ = S) : matLog (cfc Real.exp S) = S := by
+  have hsa : IsSelfAdjoint S := by
+    rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, hS]
+  unfold matLog
+  rw [← cfc_comp' Real.log Real.exp S (Real.continuousOn_log.mono (by
+      rintro _ ⟨x, -, rfl⟩; exact (Real.exp_pos x).ne')) Real.continuous_exp.continuousOn hsa]
+  rw [cfc_congr (g := id) (fun x _ => Real.log_exp x)]; exact cfc_id ℝ S
+
+/-- The traceless part of a traceless matrix is itself. -/
+theorem tf3_traceless (X : Matrix (Fin 3) (Fin 3) ℝ) (h : X.trace = 0) : tf3 X = X := by
+  unfold tf3; rw [h]; simp
+
+/-- `exp(i O diag(v) Oᵀ) = O diag(e^{iv}) Oᵀ` for real orthogonal `O`. -/
+theorem exp_diag_conj (O : Matrix (Fin 3) (Fin 3) ℝ) (hO : O * Oᵀ = 1) (v : Fin 3 → ℝ) :
+    NormedSpace.exp (Complex.I • (O * diagonal v * Oᵀ).map Complex.ofReal) =
+      O.map Complex.ofReal * diagonal (fun j => Complex.exp (Complex.I * v j)) * Oᵀ.map Complex.ofReal := by
+  have h := exp_conj_orth Oᵀ (by rw [transpose_transpose]; exact hO) (diagonal v)
+  rw [transpose_transpose] at h
+  rw [h]
+  congr 2
+  have : Complex.I • (diagonal v).map Complex.ofReal = diagonal (fun j => Complex.I * (v j : ℂ)) := by
+    ext i j; by_cases hij : i = j <;> simp [diagonal, hij]
+  rw [this, Matrix.exp_diagonal]
+  congr 1; funext j; simp [Complex.exp_eq_exp_ℂ]
+
+/-- **Surjectivity, compact-return form** (Thm 11.5): for `S = O diag(θ/2) Oᵀ` with `Σθ = 0` and
+`P = exp S`, `Φ_c(R, P) = R · O diag(e^{iθ/2}) Oᵀ`. -/
+theorem compactReturn_onto (R O : Matrix (Fin 3) (Fin 3) ℝ) (hO : O * Oᵀ = 1) (θ : Fin 3 → ℝ)
+    (hθ : ∑ j, θ j = 0) :
+    compactReturn R (cfc Real.exp (O * diagonal (fun j => θ j / 2) * Oᵀ)) =
+      R.map Complex.ofReal * (O.map Complex.ofReal *
+        diagonal (fun j => Complex.exp (Complex.I * (θ j / 2 : ℝ))) * Oᵀ.map Complex.ofReal) := by
+  have hO' : Oᵀ * O = 1 := mul_eq_one_comm.mp hO
+  have hS : (O * diagonal (fun j => θ j / 2) * Oᵀ)ᵀ = O * diagonal (fun j => θ j / 2) * Oᵀ := by
+    simp [transpose_mul, Matrix.mul_assoc]
+  have htr : (O * diagonal (fun j => θ j / 2) * Oᵀ).trace = 0 := by
+    rw [trace_mul_cycle, hO', Matrix.one_mul, trace_diagonal]
+    rw [← Finset.sum_div, hθ, zero_div]
+  unfold compactReturn
+  rw [matLog_exp _ hS, tf3_traceless _ htr, exp_diag_conj O hO]
+
 end QEG.PaperIV.ColourReturn

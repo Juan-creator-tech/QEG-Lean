@@ -5160,3 +5160,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.SectionEleven.index_one_iff
 #print axioms QEG.PaperIV.ColourReturn.compactReturn_inv
 #print axioms QEG.PaperIV.SectionEleven.colour_anomaly_count
+#print axioms QEG.PaperIV.ColourOnto.compactReturn_surjective
+#print axioms QEG.PaperIV.ColourDescent.sym_unitary_parts
+#print axioms QEG.PaperIV.ColourDescent.horizontal_eq_range
+#print axioms QEG.PaperIV.ColourDescent.dual_injective
+#print axioms QEG.PaperIV.ColourDescent.theta_shift

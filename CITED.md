@@ -324,3 +324,6 @@ Every irreducible finite-dimensional representation of `SU(2)` or `SU(3)` occurs
 
 ## Gauge anomalies and the quantum Gauss law (Paper IV Thm 11.14 v93 and Thm 11.16; rows 9112, 9194)
 A gauge anomaly makes the quantum Gauss-law generators fail to close and to annihilate the physical states; the `SU(3)³` anomaly of a chiral module is proportional to `Σ_L A(R) − Σ_R A(R)`, with `A(3) = 1`, `A(1) = 0` (Jackiw, in *Current Algebra and Anomalies*, 1985; Bertlmann, *Anomalies in Quantum Field Theory*, 1996, Ch. 6–7).
+
+## Polar decomposition, simultaneous diagonalization and cotangent reduction (Paper IV Thm 11.5, Supplemental Prop S7.4; rows 8479, S 3297)
+The polar factors of an invertible real matrix depend continuously on it, and the continuous functional calculus is continuous in the matrix (Higham, *Functions of Matrices*, 2008, Ch. 8; Bhatia, *Matrix Analysis*, §X.2); commuting real symmetric matrices are simultaneously diagonalizable by one real orthogonal matrix (Horn–Johnson, Thm 4.5.15); on the regular locus of a submersion, the exterior derivative of the pulled-back tautological one-form is the pulled-back canonical symplectic form (Abraham–Marsden, *Foundations of Mechanics*, §3.2).
