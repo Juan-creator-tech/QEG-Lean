@@ -44,6 +44,7 @@ import QEG.PaperIV.ElectronTen
 import QEG.PaperIV.ElectronTwo
 import QEG.PaperIV.ChargedTen
 import QEG.PaperIV.ValuesFourteen
+import QEG.PaperIV.ColourBundle
 import QEG.PaperIV.CubeGaussN
 import QEG.PaperIV.CubeL2N
 import QEG.PaperIV.ColourReturn

@@ -111,4 +111,81 @@ theorem polar_scale (R P : Matrix (Fin 3) (Fin 3) ℝ) (hP : P.PosDef) {a : ℝ}
     a • (R * P) = R * (a • P) ∧ (a • P).PosDef :=
   ⟨(Matrix.mul_smul R a P).symm, hP.smul ha⟩
 
+/-- `log` commutes with orthogonal conjugation: `log(QᵀPQ) = Qᵀ(log P)Q` for symmetric `P`. -/
+theorem matLog_conj (Q P : Matrix (Fin 3) (Fin 3) ℝ) (hQ : Qᵀ * Q = 1) (hP : Pᵀ = P) :
+    matLog (Qᵀ * P * Q) = Qᵀ * matLog P * Q := by
+  have hQ' : Q * Qᵀ = 1 := mul_eq_one_comm.mp hQ
+  have hu : Qᵀ ∈ unitary (Matrix (Fin 3) (Fin 3) ℝ) := by
+    rw [Unitary.mem_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial,
+      transpose_transpose]
+    exact ⟨hQ', hQ⟩
+  have hsa : IsSelfAdjoint P := by
+    rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, hP]
+  have hst : star Qᵀ = Q := by
+    rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, transpose_transpose]
+  have hc : Continuous (Unitary.conjStarAlgAut ℝ (Matrix (Fin 3) (Fin 3) ℝ) ⟨Qᵀ, hu⟩) := by
+    show Continuous fun x : Matrix (Fin 3) (Fin 3) ℝ => Qᵀ * x * star Qᵀ
+    exact (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
+  have hfin := (Matrix.finite_real_spectrum (A := P))
+  have h := StarAlgHomClass.map_cfc (Unitary.conjStarAlgAut ℝ (Matrix (Fin 3) (Fin 3) ℝ) ⟨Qᵀ, hu⟩)
+    Real.log P (hfin.continuousOn _) hc hsa (by
+      show IsSelfAdjoint (Qᵀ * P * star Qᵀ)
+      exact hsa.conjugate _)
+  simp only [Unitary.conjStarAlgAut_apply, hst] at h
+  unfold matLog; exact h.symm
+
+/-- The traceless part commutes with orthogonal conjugation. -/
+theorem tf3_conj (Q X : Matrix (Fin 3) (Fin 3) ℝ) (hQ : Qᵀ * Q = 1) :
+    tf3 (Qᵀ * X * Q) = Qᵀ * tf3 X * Q := by
+  have hQ' : Q * Qᵀ = 1 := mul_eq_one_comm.mp hQ
+  unfold tf3
+  rw [trace_mul_cycle, hQ', one_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.mul_one, hQ]
+
+/-- `exp` commutes with orthogonal conjugation. -/
+theorem exp_conj_orth (Q : Matrix (Fin 3) (Fin 3) ℝ) (hQ : Qᵀ * Q = 1)
+    (X : Matrix (Fin 3) (Fin 3) ℝ) :
+    NormedSpace.exp (Complex.I • (Qᵀ * X * Q).map Complex.ofReal) =
+      Qᵀ.map Complex.ofReal * NormedSpace.exp (Complex.I • X.map Complex.ofReal) * Q.map Complex.ofReal := by
+  have hQ' : Q * Qᵀ = 1 := mul_eq_one_comm.mp hQ
+  have hm : ∀ A B : Matrix (Fin 3) (Fin 3) ℝ, (A * B).map Complex.ofReal =
+      A.map Complex.ofReal * B.map Complex.ofReal := by
+    intro A B; ext i j; simp [Matrix.mul_apply]
+  have hinv : (Q.map Complex.ofReal) * (Qᵀ.map Complex.ofReal) = 1 := by
+    rw [← hm, hQ']; ext i j; simp [Matrix.one_apply]; split_ifs <;> simp
+  have hinv' : (Qᵀ.map Complex.ofReal) * (Q.map Complex.ofReal) = 1 := by
+    rw [← hm, hQ]; ext i j; simp [Matrix.one_apply]; split_ifs <;> simp
+  let U : (Matrix (Fin 3) (Fin 3) ℂ)ˣ := ⟨Qᵀ.map Complex.ofReal, Q.map Complex.ofReal, hinv', hinv⟩
+  have := Matrix.exp_units_conj U (Complex.I • X.map Complex.ofReal)
+  have e1 : ((U⁻¹ : (Matrix (Fin 3) (Fin 3) ℂ)ˣ) : Matrix (Fin 3) (Fin 3) ℂ) = Q.map Complex.ofReal := rfl
+  have e2 : ((U : (Matrix (Fin 3) (Fin 3) ℂ)ˣ) : Matrix (Fin 3) (Fin 3) ℂ) = Qᵀ.map Complex.ofReal := rfl
+  rw [e1, e2] at this
+  rw [← this, hm, hm, Matrix.mul_smul, Matrix.smul_mul]
+
+/-- **`SO(3)`-equivariance of the compact return** (Thm 11.5): for the polar pair `(R, P)` of `C`,
+the polar pair of `R₁ᵀCR₂` is `(R₁ᵀRR₂, R₂ᵀPR₂)`, and `Φ_c` transforms by `R₁ᵀ Φ_c R₂`. -/
+theorem compactReturn_equivariant (R R₁ R₂ P : Matrix (Fin 3) (Fin 3) ℝ) (h₁ : R₁ᵀ * R₁ = 1)
+    (h₂ : R₂ᵀ * R₂ = 1) (hP : Pᵀ = P) :
+    compactReturn (R₁ᵀ * R * R₂) (R₂ᵀ * P * R₂) =
+      R₁ᵀ.map Complex.ofReal * compactReturn R P * R₂.map Complex.ofReal ∧
+    (R₁ᵀ * R * R₂) * (R₂ᵀ * P * R₂) = R₁ᵀ * (R * P) * R₂ := by
+  have h₂' : R₂ * R₂ᵀ = 1 := mul_eq_one_comm.mp h₂
+  have hm : ∀ A B : Matrix (Fin 3) (Fin 3) ℝ, (A * B).map Complex.ofReal =
+      A.map Complex.ofReal * B.map Complex.ofReal := by
+    intro A B; ext i j; simp [Matrix.mul_apply]
+  have hinv : (R₂.map Complex.ofReal) * (R₂ᵀ.map Complex.ofReal) = 1 := by
+    rw [← hm, h₂']; ext i j; simp [Matrix.one_apply]; split_ifs <;> simp
+  refine ⟨?_, ?_⟩
+  · unfold compactReturn
+    rw [matLog_conj R₂ P h₂ hP, tf3_conj R₂ _ h₂, exp_conj_orth R₂ h₂, hm, hm]
+    calc R₁ᵀ.map Complex.ofReal * R.map Complex.ofReal * R₂.map Complex.ofReal *
+          (R₂ᵀ.map Complex.ofReal * NormedSpace.exp (Complex.I • (tf3 (matLog P)).map Complex.ofReal) *
+            R₂.map Complex.ofReal)
+        = R₁ᵀ.map Complex.ofReal * R.map Complex.ofReal * (R₂.map Complex.ofReal *
+          R₂ᵀ.map Complex.ofReal) * NormedSpace.exp (Complex.I • (tf3 (matLog P)).map Complex.ofReal) *
+            R₂.map Complex.ofReal := by noncomm_ring
+      _ = _ := by rw [hinv, Matrix.mul_one]; noncomm_ring
+  · calc (R₁ᵀ * R * R₂) * (R₂ᵀ * P * R₂) = R₁ᵀ * R * (R₂ * R₂ᵀ) * P * R₂ := by noncomm_ring
+      _ = _ := by rw [h₂', Matrix.mul_one]; noncomm_ring
+
 end QEG.PaperIV.ColourReturn

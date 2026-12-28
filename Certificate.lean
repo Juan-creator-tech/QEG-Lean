@@ -5149,3 +5149,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.CubeL2N.cube_neutral_ground
 #print axioms QEG.PaperIV.SectionEleven.ks_coefficients
 #print axioms QEG.PaperIV.SectionEleven.wilson_germ
+#print axioms QEG.PaperIV.ColourBundle.gauge_respects
+#print axioms QEG.PaperIV.ColourBundle.lift_respects
+#print axioms QEG.PaperIV.ColourBundle.real_special_unitary
+#print axioms QEG.PaperIV.ColourBundle.kronecker_commute
+#print axioms QEG.PaperIV.ColourReturn.compactReturn_equivariant
+#print axioms QEG.PaperIV.ColourReturn.matLog_conj
