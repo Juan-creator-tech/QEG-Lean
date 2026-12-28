@@ -505,6 +505,8 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (review of 20f–20g)**: S 4314, S 4373, S 4389, S 4860, S 4950, S 5098, S 5082 F confirmed; S 4530 as a conjunction of F rows plus nomenclature accepted (same criterion as row 7922).
 
+- **28/12/2026 (review of 20h)**: S 5144 F, S 5159 and S 5208 P confirmed; the conflict (proton core read as the neutral cavity) is real and not resolved elsewhere; the «Numerical comparison» paragraph is stale (the table already uses the derived `m_N`). Proposal v99 to the author.
+
 - **28/12/2026 (batch 20h)**: isostasy rows S 5144 (Lemma) N → F; S 5159 (Prop S11.26) N → P and S 5208 (Prop S11.27) S → P: the proton core is read as the nucleonic cavity with a uniformly filled charge, against Cor S11.14 (the cavity is the neutron); reported to the author. Also stale in the text: «Numerical comparison» still says the table uses `m_N` = CODATA neutron mass.
 
 ## Declared exclusions used by the F rows
