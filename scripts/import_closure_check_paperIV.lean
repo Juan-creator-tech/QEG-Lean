@@ -41,6 +41,7 @@ import QEG.PaperIV.Supplement2
 import QEG.PaperIV.LeptonTests
 import QEG.PaperIV.ElectronSector
 import QEG.PaperIV.ElectronTen
+import QEG.PaperIV.ElectronTwo
 import QEG.PaperIV.YukawaSelf
 import QEG.PaperIV.Yukawa3D
 import QEG.PaperIV.Shear

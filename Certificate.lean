@@ -5092,3 +5092,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ElectronTen.uniform_from_isometry
 #print axioms QEG.PaperIV.SectionTen.single_elimination
 #print axioms QEG.PaperIV.SectionTen.core_bridge
+#print axioms QEG.PaperIV.ElectronTwo.coreR_analyticAt
+#print axioms QEG.PaperIV.ElectronTwo.second_order_envelope
+#print axioms QEG.PaperIV.ElectronTwo.critical_value_order

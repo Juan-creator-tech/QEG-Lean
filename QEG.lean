@@ -365,6 +365,7 @@ public import QEG.PaperIV.SectionTen
 public import QEG.PaperIV.ChargedFamily
 public import QEG.PaperIV.ReadingTen
 public import QEG.PaperIV.ElectronTen
+public import QEG.PaperIV.ElectronTwo
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance
