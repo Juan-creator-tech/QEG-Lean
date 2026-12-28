@@ -5082,3 +5082,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ReadingTen.second_order_product
 #print axioms QEG.PaperIV.ChargedFamily.factor_decomposition
 #print axioms QEG.PaperIV.ChargedFamily.projective_lift
+#print axioms QEG.PaperIV.ElectronTen.incidence_dim
+#print axioms QEG.PaperIV.ElectronTen.uniform_mean
+#print axioms QEG.PaperIV.ElectronTen.orbit_haar
+#print axioms QEG.PaperIV.ElectronTen.stationary_schur_hilbert

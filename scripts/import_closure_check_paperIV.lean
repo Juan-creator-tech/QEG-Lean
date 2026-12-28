@@ -36,6 +36,10 @@ import QEG.PaperIV.Generations
 import QEG.PaperIV.SectionTen
 import QEG.PaperIV.ChargedFamily
 import QEG.PaperIV.ReadingTen
+import QEG.PaperIV.Supplement2
+import QEG.PaperIV.LeptonTests
+import QEG.PaperIV.ElectronSector
+import QEG.PaperIV.ElectronTen
 import QEG.PaperIV.YukawaSelf
 import QEG.PaperIV.Yukawa3D
 import QEG.PaperIV.Shear
