@@ -358,6 +358,7 @@ public import QEG.PaperIV.TopologyChain
 public import QEG.PaperIV.SpinChain
 public import QEG.PaperIV.RotationLoop
 public import QEG.PaperIV.TripletNeutral
+public import QEG.PaperIV.TubeNeutral
 public import QEG.PaperIV.EnergyReduction
 public import QEG.PaperIV.LogStrain
 public import QEG.PaperIV.ShearProvenance

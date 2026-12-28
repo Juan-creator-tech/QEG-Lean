@@ -5046,3 +5046,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.TripletNeutral.schur_equivariant
 #print axioms QEG.PaperIV.TripletNeutral.triplet_commutant
 #print axioms QEG.PaperIV.TripletNeutral.projected_curvature
+#print axioms QEG.PaperIV.TubeNeutral.tube_bounds
+#print axioms QEG.PaperIV.TubeNeutral.comparison_energy
+#print axioms QEG.PaperIV.TubeNeutral.tube_bounds_derived

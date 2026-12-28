@@ -34,6 +34,10 @@ import QEG.PaperIV.SpinChain
 import QEG.PaperIV.Spin
 import QEG.PaperIV.RotationLoop
 import QEG.PaperIV.TripletNeutral
+import QEG.PaperIV.TubeNeutral
+import QEG.PaperIV.Scalar
+import QEG.PaperIV.YukawaSelf
+import QEG.PaperIV.Yukawa3D
 import QEG.PaperIV.Shear
 import QEG.PaperIV.TripletClasses
 import QEG.PaperIV.FrameAndWorldsheet
