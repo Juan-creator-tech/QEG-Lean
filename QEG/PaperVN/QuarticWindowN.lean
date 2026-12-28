@@ -197,6 +197,7 @@ theorem nstar_le (γ : ℝ) (hγ : 0 < γ) : (nstar γ : ℝ) * (108 * 9 ^ 2 * (
   rw [le_div_iff₀ (by positivity)] at h
   exact h
 
+set_option maxHeartbeats 1000000 in
 /-- **Thm S1.43 (ii) on `n ≤ n_*` at the carrier point.** With the initial quartic ray
 `(9γ₄, 6γ₄, γ₄)`, masses `≥ −5γ₄` (the pole orbit of Prop. S1.30), higher-order quartic remainders
 bounded relatively by `η ≤ 10⁻¹²⁰`, and `γ₄ ≤ 5.228·10⁻⁹⁶`: every quartic stays within a factor two of
@@ -215,7 +216,8 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
       u 2 (n + 1) = u 2 n + dLam (Lam (u 0 n) (u 1 n) (u 2 n)) (shellJ (μτ n) (μS n)) 1 1 1 1 / 6 +
         ρ 2 n) :
     ∀ n ≤ nstar γ, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0 ∧
-      u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) := by
+      u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) ∧
+      u i 0 * (1 - n * 2e-93) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 2e-93) := by
   obtain ⟨e0, e1, e2⟩ := h0
   have hγl := hγ
   replace hγ : 0 < γ := by linarith
@@ -280,9 +282,27 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
     have := Real.exp_bound_div_one_sub_of_interval hnη0 (by linarith)
     refine this.trans ?_
     rw [div_le_iff₀ (by linarith)]; nlinarith
-  refine ⟨w1, w2, ?_, ?_⟩
+  have hdd2 : d ≤ 2e-93 := by
+    rw [hd, hdd]
+    have : 17496 * γ * J ≤ 17496 * 5.228e-96 * (7 / 512 * (1 + 1e-89)) := by
+      have := mul_le_mul_of_nonneg_left hJ1 (by positivity : (0 : ℝ) ≤ 17496 * γ)
+      nlinarith
+    nlinarith
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  have ex2 : Real.exp ((n : ℝ) * η) ≤ 1 + n * 2e-93 := by
+    have hnη0 : 0 ≤ (n : ℝ) * η := mul_nonneg hn0 hη
+    have := Real.exp_bound_div_one_sub_of_interval hnη0 (by linarith)
+    refine this.trans ?_
+    rw [div_le_iff₀ (by linarith)]
+    have : (n : ℝ) * η ≤ n * 1e-120 := mul_le_mul_of_nonneg_left hη1 hn0
+    nlinarith
+  refine ⟨w1, w2, ?_, ?_, ?_, ?_⟩
   · nlinarith
   · calc u i n ≤ u i 0 * Real.exp (n * η) := U
       _ ≤ u i 0 * (1 + 1e-24) := mul_le_mul_of_nonneg_left ex hx0.le
+  · have : (n : ℝ) * d ≤ n * 2e-93 := mul_le_mul_of_nonneg_left hdd2 hn0
+    nlinarith
+  · calc u i n ≤ u i 0 * Real.exp (n * η) := U
+      _ ≤ u i 0 * (1 + n * 2e-93) := mul_le_mul_of_nonneg_left ex2 hx0.le
 
 end QEG.PaperVN.QuarticWindow

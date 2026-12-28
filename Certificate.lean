@@ -5355,3 +5355,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PoleRunning.pole_running
 #print axioms QEG.PaperVN.PoleRunning.cell_digits_R
 #print axioms QEG.PaperVN.PoleRunning.free_shear_R
+#print axioms QEG.PaperVN.PoleRunning.factorWin_of_window

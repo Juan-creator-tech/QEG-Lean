@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import QEG.PaperVN.PoleFiniteN
+public import QEG.PaperVN.QuarticWindowN
 
 /-!
 # Paper V v67, Supp. Prop. S1.30 with the first-order parts at the running quartic
@@ -768,5 +769,26 @@ theorem pole_running {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N, 0
   · obtain ⟨a, b⟩ := finite_uniqueR FW hγ0 g2 hr F (fwd F') (by rw [hτN, hτ']) (by rw [hSN, hS'])
     exact ⟨a.symm, b.symm⟩
 
+
+omit FW in
+/-- **The factor window from the quartic window** (`carrier_window_nstar`): the normalized quartic
+coordinates `u_i(min(n, N))/u_i(0)` obey `FactorWin`. -/
+theorem factorWin_of_window (u : Fin 3 → ℕ → ℝ) (N : ℕ) (hu0 : ∀ i, 0 < u i 0)
+    (W : ∀ n ≤ N, ∀ i, u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) ∧
+      u i 0 * (1 - n * 2e-93) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 2e-93)) :
+    FactorWin (fun n => u 0 (min n N) / u 0 0) (fun n => u 1 (min n N) / u 1 0)
+      (fun n => u 2 (min n N) / u 2 0) := by
+  have one : ∀ i n, Wf (u i (min n N) / u i 0) ∧ |u i (min n N) / u i 0 - 1| ≤ n * 2e-93 := by
+    intro i n
+    obtain ⟨a, b, c, d⟩ := W (min n N) (min_le_right _ _) i
+    have h0 := hu0 i
+    have hm : ((min n N : ℕ) : ℝ) ≤ n := by exact_mod_cast min_le_left n N
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · rw [le_div_iff₀ h0]; nlinarith
+    · rw [div_le_iff₀ h0]; linarith
+    · rw [abs_le]; constructor
+      · rw [le_sub_iff_add_le, show -(↑n * 2e-93 : ℝ) + 1 = 1 - n * 2e-93 by ring, le_div_iff₀ h0]; nlinarith
+      · rw [sub_le_iff_le_add, div_le_iff₀ h0]; nlinarith
+  exact ⟨fun n => ⟨(one 0 n).1, (one 1 n).1, (one 2 n).1⟩, fun n => ⟨(one 0 n).2, (one 1 n).2, (one 2 n).2⟩⟩
 
 end QEG.PaperVN.PoleRunning
