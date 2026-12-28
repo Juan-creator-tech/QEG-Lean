@@ -495,6 +495,8 @@ Uncertified numerical evaluations (declared; not derived): `ω₁² = 0.7774728`
 
 - **28/12/2026 (v97, approved; batch 20d)**: (N2) of Prop S11.12 derived in the text (spin exact factor, superselected axis, Gaussian vacuum of the shape); rows S 4419 P → F, S 4584 P → F (Thm S11.15), S 4541 N → F (Cor S11.13, new `spinor_casimir`, declared exclusion `minimalSpinor` as row 5491).
 
+- **28/12/2026 (review of v98 and 20e)**: S 4126, S 4217, S 4727, S 5450 F confirmed; the band `7.2×10⁻⁶` is relative in `S_ret`, `m ∝ S_ret^{−1/2}` gives `3.6×10⁻⁶`; the band is an order estimate (geometric continuation), so "inside" is a contrast, declared uncertified.
+
 - **28/12/2026 (v98, approved; batch 20e)**: v98 rewrites the axis superselection of (N2) (Prop 3.2 (a), (b)) and states the neutron and `m_n/m_e` offsets inside the third-order remainder of the returned depth. Rows S 4126 (Prop S11.5) and S 4217 (Cor S11.7, electron–action relation) S → F; S 4727 (Cor S11.17) S → F; S 5450 (Cor S11.36) P → F.
 
 ## Declared exclusions used by the F rows
