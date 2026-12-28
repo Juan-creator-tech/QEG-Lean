@@ -5297,3 +5297,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.SuppOneN.source_ray
 #print axioms QEG.PaperII.LongN.form_factor_kernel
 #print axioms QEG.PaperII.LongN.form_factor_simple_pole
+#print axioms QEG.N.Principle.returned_eq
+#print axioms QEG.N.Principle.gammaQEG_window
+#print axioms QEG.N.Principle.qeg_window_margin
