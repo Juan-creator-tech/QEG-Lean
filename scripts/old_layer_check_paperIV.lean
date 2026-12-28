@@ -54,6 +54,7 @@ import QEG.PaperIV.ElectronTen
 import QEG.PaperIV.ElectronTwo
 import QEG.PaperIV.ChargedTen
 import QEG.PaperIV.ValuesFourteen
+import QEG.PaperIV.ColourHessian
 import QEG.PaperIV.ColourDescent
 import QEG.PaperIV.ColourOnto
 import QEG.PaperIV.ColourBundle

@@ -368,6 +368,7 @@ public import QEG.PaperIV.ElectronTen
 public import QEG.PaperIV.ElectronTwo
 public import QEG.PaperIV.ChargedTen
 public import QEG.PaperIV.ValuesFourteen
+public import QEG.PaperIV.ColourHessian
 public import QEG.PaperIV.ColourDescent
 public import QEG.PaperIV.ColourOnto
 public import QEG.PaperIV.ColourBundle

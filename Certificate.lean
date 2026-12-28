@@ -5166,3 +5166,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.ColourDescent.dual_injective
 #print axioms QEG.PaperIV.ColourDescent.theta_shift
 #print axioms QEG.PaperIV.ColourReturn.exp_posDef
+#print axioms QEG.PaperIV.ColourHessian.hessian_split
+#print axioms QEG.PaperIV.ColourHessian.trace_ad_invariant
+#print axioms QEG.PaperIV.ColourHessian.gellMann_orthonormal
+#print axioms QEG.PaperIV.ColourHessian.colour_coupling
+#print axioms QEG.PaperIV.ColourHessian.link_right_action
+#print axioms QEG.PaperIV.ColourHessian.vertex_generator
+#print axioms QEG.PaperIV.ColourHessian.plaquette_bounds
+#print axioms QEG.PaperIV.ColourHessian.antiherm_traces
