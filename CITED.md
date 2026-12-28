@@ -330,3 +330,6 @@ The polar factors of an invertible real matrix depend continuously on it, and th
 
 ## Compact-link Hamiltonians and invariant metrics on SU(3) (Paper IV Prop 11.7, Thm 11.8, Thm U of §11, Supplemental Thm S7.2; rows 8542, 8585, 8671, S 3207)
 Peter–Weyl theorem and the action of the Laplace–Beltrami operator of a bi-invariant metric on characters by the quadratic Casimir; essential self-adjointness on a core of eigenvectors and its stability under bounded perturbations (Reed–Simon I–II, §§VIII, X); Haar measure is the Riemannian measure of a bi-invariant metric; the first-order polar factors of `exp(εX)` are `exp(εA)`, `exp(εS)` (Higham, Ch. 8); the cotangent lift of a group action is Hamiltonian with moment map `⟨β, X_Q⟩`, and the moment map of an invariant Hamiltonian is conserved (Marsden–Ratiu, §§11.4, 12.1); for a smooth connection `log W_p = a²F + O(a³)` (Kogut–Susskind 1975; Creutz, *Quarks, Gluons and Lattices*, Ch. 5).
+
+## Global forms and line operators (Paper IV Supplemental Prop S7.6, row S 3460)
+Quotients of `SU(3)×SU(2)×U(1)` by subgroups of the common central `ℤ₆` are distinguished by their line operators (Tong, *Line operators in the Standard Model*, JHEP 07 (2017) 104; Aharony–Seiberg–Tachikawa, JHEP 08 (2013) 115).
