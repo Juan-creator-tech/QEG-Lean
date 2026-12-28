@@ -5321,3 +5321,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.QuarticWindow.quartic_step_neg
 #print axioms QEG.PaperVN.QuarticWindow.window_accumulate
 #print axioms QEG.PaperVN.QuarticWindow.carrier_window_nstar
+#print axioms QEG.PaperVN.RunningQuartic.design
+#print axioms QEG.PaperVN.RunningQuartic.qcell_one
+#print axioms QEG.PaperVN.RunningQuartic.qcell_decomp
+#print axioms QEG.PaperVN.RunningQuartic.qcell_convex
