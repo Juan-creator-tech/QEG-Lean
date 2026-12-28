@@ -300,3 +300,9 @@ Characters of finite-dimensional real representations of a finite group are clas
 
 ## Fourth moment on the unit sphere (Paper IV Prop S6.5, row S 3117)
 For the uniform probability measure on `S² ⊂ ℝ³`, `⟨nᵢ⁴⟩ = 1/5` (Archimedes: `nᵢ` is uniform on `[−1,1]`, so `⟨nᵢ⁴⟩ = ½∫₋₁¹ t⁴ dt`; Folland, *How to integrate a polynomial over a sphere*, Amer. Math. Monthly 108 (2001)).
+
+## Spin^c criterion and Čech classes (Paper IV Thm 11.11 and Prop 11.12, rows 8976, 9031)
+The Čech class of the sign cocycle `ζ_{jkl}` of an `SU(2)` lift of an `SO(3)` cocycle is `w₂`; the Chern class `c₁(L)` of a line bundle with transition functions `e^{2πiφ_{jk}}` is represented by `n_{jkl} = φ_{jk}+φ_{kl}+φ_{lj}`; the Bockstein sequence of `0 → ℤ → ℤ → ℤ₂ → 0` shows that `w₂` lifts to an integral class iff `βw₂ = 0`; `U(2) ≅ (SU(2)×U(1))/ℤ₂ ≅ Spin^c(3)` (Lawson–Michelsohn, *Spin Geometry*, 1989, Appendix D). A principal bundle over a contractible base is trivial, so the Hopf bundle `S³ → S²` pulled back over a contractible chart has a section (Husemoller, *Fibre Bundles*, Ch. 4, Cor. 10.3).
+
+## Anomaly traces and the global SU(2) anomaly (Paper IV Thm 11.16, row 9194)
+Gauge and mixed gravitational anomalies of a chiral module are the traces `Σ ± Y`, `Σ ± Y³`, `Σ ± T(R)Y` over left- and right-handed fields (Delbourgo–Salam 1972; Alvarez-Gaumé–Witten 1984; Bouchiat–Iliopoulos–Meyer 1972); the global `SU(2)` anomaly vanishes iff the number of left-handed doublets is even (Witten 1982).

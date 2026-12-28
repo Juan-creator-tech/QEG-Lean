@@ -5128,3 +5128,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.MuonCubic.fixed_action_square
 #print axioms QEG.PaperIV.ValuesFourteen.c4_shift_substrate
 #print axioms QEG.PaperIV.DirectorShell.representatives_in_classes
+#print axioms QEG.PaperIV.SectionEleven.connection_on_doublet
+#print axioms QEG.PaperIV.SectionEleven.bl_family
+#print axioms QEG.PaperIV.SectionEleven.weight_zero_of_trivial
+#print axioms QEG.PaperIV.SectionEleven.invariant_projector
+#print axioms QEG.PaperIV.SectionEleven.hopf_fibre
+#print axioms QEG.PaperIV.SectionEleven.phase_cocycle
+#print axioms QEG.PaperIV.SectionEleven.adjoint_scalar
+#print axioms QEG.PaperIV.SectionEleven.sign_lift

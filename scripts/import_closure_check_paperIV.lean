@@ -44,6 +44,7 @@ import QEG.PaperIV.ElectronTen
 import QEG.PaperIV.ElectronTwo
 import QEG.PaperIV.ChargedTen
 import QEG.PaperIV.ValuesFourteen
+import QEG.PaperIV.SectionEleven
 import QEG.PaperIV.CubeCharacters
 import QEG.PaperIV.DirectorShell
 import QEG.PaperIV.AxialStabilizer
