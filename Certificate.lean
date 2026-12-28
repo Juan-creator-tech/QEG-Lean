@@ -5251,3 +5251,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIV.PackDepthN.log_one_add_sqrt5
 #print axioms QEG.PaperIV.PackDepthN.sret_window
 #print axioms QEG.PaperIV.PackDepthN.sret_substrate
+#print axioms QEG.PaperIV.CavityN.canonical_bridge
+#print axioms QEG.PaperIV.CavityN.canonical_source
