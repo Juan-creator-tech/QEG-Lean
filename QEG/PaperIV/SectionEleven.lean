@@ -310,4 +310,10 @@ theorem odd_term_zero {V : Type*} [AddCommGroup V] [Module ℚ V] (c : V) (h : c
   have : (2 : ℚ) • c = 0 := by rw [two_smul]; nth_rewrite 1 [h]; simp
   exact (smul_eq_zero.mp this).resolve_left (by norm_num)
 
+/-- Colour anomaly count (Thm 11.14, v93): with `n_Q` left-handed quark doublets (two left-handed
+triplets each) and `n_R` right-handed colour triplets, the `SU(3)³` anomaly `∝ 2n_Q − n_R` vanishes
+iff `n_R = 2n_Q`: two right-handed triplets (`u_R`, `d_R`) per `Q_L`. -/
+theorem colour_anomaly_count (nQ nR : ℕ) : ((2 * nQ : ℕ) : ℤ) - nR = 0 ↔ nR = 2 * nQ := by
+  constructor <;> intro h <;> omega
+
 end QEG.PaperIV.SectionEleven

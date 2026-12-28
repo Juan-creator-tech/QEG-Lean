@@ -321,3 +321,6 @@ Extension of structure group `P ×_ι G` along a homomorphism `ι`, its principa
 
 ## Irreducible modules of SU(2) and SU(3) (Paper IV Thm 11.14, row 9112)
 Every irreducible finite-dimensional representation of `SU(2)` or `SU(3)` occurs in a tensor power of the defining representation (and its dual, which for `SU(3)` is `Λ²` of the defining one) (Fulton–Harris, *Representation Theory*, §§11.1, 15.3).
+
+## Gauge anomalies and the quantum Gauss law (Paper IV Thm 11.14 v93 and Thm 11.16; rows 9112, 9194)
+A gauge anomaly makes the quantum Gauss-law generators fail to close and to annihilate the physical states; the `SU(3)³` anomaly of a chiral module is proportional to `Σ_L A(R) − Σ_R A(R)`, with `A(3) = 1`, `A(1) = 0` (Jackiw, in *Current Algebra and Anomalies*, 1985; Bertlmann, *Anomalies in Quantum Field Theory*, 1996, Ch. 6–7).
