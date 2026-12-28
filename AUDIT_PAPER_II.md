@@ -114,6 +114,15 @@ Total: F 82, S 0, P 0, H 0, N 0, T 8 (90 statements, S2.11 split in two). Main p
 | S 1439 | Proposition S5.1: representative-independence of the restricted symplectic current | `symplectic_current_change` (`PaperII/Complements`) | F | As in the proof: commuting second variations (Schwarz, `CITED.md`) kill the `δB` term and the change is `d(δ₁Y(δ₂) − δ₂Y(δ₁))`; the ambiguity formula of `θ` and the vanishing of the integral of an exact current on closed Cauchy surfaces or compact support are standard (`CITED.md`) |  |
 | S 1502 | Proposition S5.3: closed-time-path coherent limit | `ctp_stationary`, `loop_factor`, `loop_bound`, `coherent_cumulant` (`PaperII/CTPLimit`); `schur_matching` (row S1163); rows 1455, 1622; Paper I/QG `expectation_classical` (`Gravity/CoherentModes`) | F | As in the proof. In-in principle and loop power counting cited (`CITED.md`). Tree term: the `g₊`-variation of `S(g₊) − S(g₋) + ΔΓ` at `g₊ = g₋ = g` is `DS(g) + ∂₊ΔΓ(g, g)` (`ctp_stationary`), `DS` being the Einstein operator with the single Hilbert source (rows 1455, 1622). Loops: one factor `ħk²/ζ = 16π χ_QG` per loop (`loop_factor`, with `ℓ_QG² = ħ/(16πζ)` of Eq. «quantumgravityparameters», CJP `qg_length`), so the loop functional is bounded by `32π C χ_QG ζ k²` for `16πχ_QG ≤ 1/2` (`loop_bound`). UV: the matched remainder is `O(k⁴/Λ_*²)`, relative size `k²/Λ_*² = χ_UV` with the same gap scale `Λ_*` that defines `χ_UV` in Eq. «quantumgravityparameters» (row S1163). Fluctuations: in a coherent state the connected cumulant of `a + a†` is `1` against `⟨a + a†⟩ = 2 Re α`, relative order `N^{-1/2}` (`coherent_cumulant`; for `α = √N` variance/mean² = `1/(4N)`, `coherent_relative`), and expectation values follow the classical mode equations (`expectation_classical`). Ward identity: cited covariance of the in-in equations under diffeomorphisms of both contours with the state equations |  |
 
+## Long version: results cited by later papers without a separate AFLB row
+
+Rows of `QEG_Paper_II.tex` (long version, line numbers of that file) cited by Papers IV–V whose content is audited here.
+
+| Line | Statement | Lean | Status | Notes |
+|---|---|---|---|---|
+| L 2714 | Long Proposition 7.1: Canonical reduction of the phase connection | `primary_constraint`, `gauss_no_second_time_derivative`, `radiative_hessian`, `transverse_projector_id`, `transverse_dim` (`PaperII/MaxwellReduction`) | F | Same statement as AFLB Proposition 5.18 (row 1280, F): `π⁰ = 0`, Gauss constraint, radiative Hessian on the transverse projector, two polarizations. The map file listed no counterpart; the match is by content. |
+| L 4839 | Long Corollary 14.2: Representation independence of the infrared field content | `form_factor_kernel`, `form_factor_simple_pole` (`PaperII/LongN`); Paper I Supplement row 588 (Chernoff composition) | F | A zero-free invertible form factor keeps the kernel (`form_factor_kernel`) and keeps a simple zero of the response simple with rescaled derivative (`form_factor_simple_pole`): the physical projector, the cone and the leading simple-pole inverse response agree. Chernoff-equivalent updates have the same tangent generator and semigroup (Paper I Supplement row 588, F; Chernoff cited). `LongN` imports Mathlib only. |
+
 ## Log
 
 * 25/12/2026: first inventory, 89 statements.
@@ -139,3 +148,4 @@ Total: F 82, S 0, P 0, H 0, N 0, T 8 (90 statements, S2.11 split in two). Main p
 * 26/12/2026 (review 2): S2.9 kept at P until `schur_tt_zero` is instantiated on the carrier (volume form and `c = 0` derived). Count: F 77, S 0, P 4, N 1, T 8 (90).
 * 26/12/2026: S2.9 (carrier instantiation, `PaperII/ZeroMomentum`), S2.7 and S2.11b (`PaperII/NonminimalPlacement`) to F. Count: F 80, S 0, P 1, N 1, T 8 (90).
 * 26/12/2026: S5.3 (`PaperII/CTPLimit`) N→F and Theorem 7.5 P→F; S2.7 composite `reflection_odd_excluded`. Count: F 82, S 0, P 0, N 0, T 8 (90).
+* 28/12/2026: long-version rows L 2714 (Prop 7.1 = AFLB 5.18, row 1280) and L 4839 (Cor 14.2, new module `PaperII/LongN`) added as F, for Paper V row S 1468.

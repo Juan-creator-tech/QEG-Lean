@@ -266,6 +266,7 @@ public import QEG.PaperIII.UniformDirections
 public import QEG.PaperIII.VonLaueDecay
 public import QEG.PaperIII.WeylCompleteness
 public import QEG.PaperIII.GluingInstance
+public import QEG.PaperII.LongN
 public import QEG.Principle.SingleSubstrate
 public import QEG.Principle.BornForced
 public import QEG.Principle.GluingForced

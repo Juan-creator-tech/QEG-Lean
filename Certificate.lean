@@ -5295,3 +5295,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperV.SuppOneN.character_gap
 #print axioms QEG.PaperV.SuppOneN.walsh_shells
 #print axioms QEG.PaperV.SuppOneN.source_ray
+#print axioms QEG.PaperII.LongN.form_factor_kernel
+#print axioms QEG.PaperII.LongN.form_factor_simple_pole
