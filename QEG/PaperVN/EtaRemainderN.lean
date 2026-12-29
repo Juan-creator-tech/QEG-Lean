@@ -5,6 +5,9 @@ public import QEG.PaperVN.QuarticWindowN
 public import QEG.PaperVN.QuarticStep
 public import QEG.PaperVN.CouplingMapDerivation
 public import QEG.PaperVN.RunningVertex
+public import QEG.UnifN.QGPoleCells
+public import QEG.UnifN.QGRemainderCells
+public import QEG.PaperVN.PoleCellsN
 
 /-!
 # Paper V (v68), Supplemental Lemma S1.44: the higher-order quartic remainder
@@ -526,14 +529,14 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
     (∀ e : Fin 3, ∀ z ∈ sphere (0 : ℂ) 1, ∃ (Hs : Type) (_ : NormedAddCommGroup Hs)
       (_ : InnerProductSpace ℂ Hs) (ψ φ χ : Hs) (R₀ RE G : Hs →L[ℂ] Hs) (E v0 : ℂ) (a b w : ℝ),
       r (z • cpx (![pt 1 0, pt 0 1, pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e)) =
-        inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) ∧ 0 ≤ w ∧ w ≤ 0.357 ∧
+        inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) ∧ w = QEG.N.Gravity.CanonicalStep.fastVar (min μτ μS) ∧
       0 ≤ a ∧ a ≤ 36 * γ * Real.sqrt (64 * (5760 * w ^ 4 + 24 * w ^ 2 + 1 / 16)) ∧
       0 ≤ b ∧ b ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * a ∧
       ‖ψ‖ ≤ a ∧ ‖φ‖ ≤ a ∧ ‖χ‖ ≤ b ∧ ‖v0‖ ≤ a ∧
       ‖E‖ ≤ 1 / 4 ∧ E = v0 - inner ℂ ψ (G φ) ∧
-      (∀ y, (0.86 - 7.6e5 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) ∧
-      (∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
-      (∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
+      (∀ y, (Real.sqrt (1 + min μτ μS) - 7.6e5 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) ∧
+      (∀ y, (Real.sqrt (1 + min μτ μS) - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
+      (∀ y, Real.sqrt (1 + min μτ μS) * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
       inner ℂ ψ (G φ) = inner ℂ ψ (RE φ) - inner ℂ χ (G φ) ∧ RE - R₀ = E • (RE.comp R₀)) ∧
     (∀ X, ContDiffAt ℂ 4 (fun s : ℂ => r (s • cpx X)) 0) ∧
     ∃ E0 Vexp S2 : (Fin 6 → ℂ) → ℂ,
@@ -585,7 +588,7 @@ noncomputable def rem (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Fin 3 → ℝ :=
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **Lemma S1.44 at one step.** The remainder of the step obeys `|R⁽³⁾_i| < 6.4·10¹⁷ γ³`. -/
 theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : Fin 3 → ℝ) (μτ μS : ℝ)
-    (h : StepRealization γ u v μτ μS) : ∀ i, |rem u v μτ μS i| ≤ 6.4e17 * γ ^ 3 := by
+    (hμ : -(1 / 10 ^ 80) ≤ min μτ μS) (h : StepRealization γ u v μτ μS) : ∀ i, |rem u v μτ μS i| ≤ 6.4e17 * γ ^ 3 := by
   obtain ⟨r, hpar, hf, hdat, hrX, E0, Vexp, S2, hr, hS2, hE0, ⟨Ω, _, P, _, Y, hsum, hW, hVe⟩, hS⟩ :=
     h.out
   have hV : ∀ X, ∃ p0 p2 : ℂ, ∀ s : ℂ, Vexp (s • cpx X) =
@@ -609,8 +612,17 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
       32 * c4 (f 1) := i2
   have sup : ∀ e, ∀ z ∈ sphere (0 : ℂ) 1, ‖f e z‖ ≤ 3.3e15 * γ ^ 3 := by
     intro e z hz
-    obtain ⟨Hs, _, _, ψ, φ, χ, R₀, RE, G, E, v0, a, b, w, hfz, hw0, hw, ha0, ha, hb0, hb, hψ, hφ,
-      hχ, hv0n, hE4, hfix, hGn, hREn, hR0n, hr2, hr1⟩ := hdat e z hz
+    obtain ⟨Hs, _, _, ψ, φ, χ, R₀, RE, G, E, v0, a, b, w, hfz, hwdef, ha0, ha, hb0, hb, hψ, hφ,
+      hχ, hv0n, hE4, hfix, hGn', hREn', hR0n', hr2, hr1⟩ := hdat e z hz
+    have hw0 : 0 ≤ w := by rw [hwdef]; exact QEG.PaperVN.PoleCells.fastVar_nonneg _
+    have hw : w ≤ 0.357 := by rw [hwdef]; linarith [QEG.UnifN.fastVar_le hμ]
+    have hom : 0.86 ≤ Real.sqrt (1 + min μτ μS) := QEG.UnifN.flow_gap (by linarith)
+    have hGn : ∀ y, (0.86 - 7.6e5 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re := fun y =>
+      le_trans (by nlinarith [sq_nonneg ‖G y‖]) (hGn' y)
+    have hREn : ∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re := fun y =>
+      le_trans (by nlinarith [sq_nonneg ‖RE y‖]) (hREn' y)
+    have hR0n : ∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re := fun y =>
+      le_trans (by nlinarith [sq_nonneg ‖R₀ y‖]) (hR0n' y)
     have hγs : 7.6e5 * γ ≤ 0.01 := by linarith
     have hG : ‖G‖ ≤ 1.67 := by
       have := resolvent_norm_le G _ (by linarith) hGn
@@ -667,7 +679,10 @@ theorem carrier_window_derived (γ : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
     with hρdef
   refine carrier_window_nstar γ 3.6e-173 hγ hγ1 (by norm_num) (by norm_num) u ρ μτ μS h0 hm ?_ ?_
   · intro n hn hw i
-    have hb := step_bound γ hγ0.le hγ1 _ _ _ _ (hreal n hn hw) i
+    have hmin : -(1 / 10 ^ 80) ≤ min (μτ n) (μS n) := by
+      obtain ⟨a1, a2⟩ := hm n hn
+      exact le_min (by nlinarith) (by nlinarith)
+    have hb := step_bound γ hγ0.le hγ1 _ _ _ _ hmin (hreal n hn hw) i
     have hlow : γ / 2 ≤ u i n := by
       have := (hw i).1
       obtain ⟨e0, e1, e2⟩ := h0
