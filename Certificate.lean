@@ -5395,3 +5395,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.Universality.contraction_factor
 #print axioms QEG.PaperVN.Universality.tt_exactly_two
 #print axioms QEG.Unification.Chain.remainder_composition
+#print axioms QEG.PaperVN.LatticeRange.cubic_finiteRange
+#print axioms QEG.PaperVN.LatticeRange.cubic_causal_locality

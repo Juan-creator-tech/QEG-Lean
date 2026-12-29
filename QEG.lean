@@ -861,5 +861,6 @@ public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
 public import QEG.PaperVN.UniversalityN
+public import QEG.PaperVN.LatticeRangeN
 
 @[expose] public section
