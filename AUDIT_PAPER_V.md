@@ -11,7 +11,7 @@ Results from a previous manuscript (environment `previous`) are not rows here; w
 
 **Structural finding (inventory, 28/12/2026).** 65 modules under `QEG/PaperV`. Twenty-four reach the old layer (`QEG.Gravity.*`, `QEG.Principle.*` other than `SingleSubstrate`, `Compositions`) through their imports: `CubeBlock`, `RelativeForm`, `ShellDerivation` (1 module each), `Partials3`, `Partials5`, `WindowMargin` (4), `HypothesisClosure` (5), `MoveStrength`, `PrincipalHamiltonian`, `UnitWeights` (6), `Certified` (24), `CouplingMapDerivation` (29), `RGClosure` (40), `BlockBeta` (41), `RGInputs` (43), and `FastDomination`, `FastSector`, `HigherOrder`, `LadderRemainder`, `OperatorInputs`, `QuarticStep`, `RelativeMixing`, `RunningVertex`, `SchurExtraction` (44). As for Paper IV, rows that rest on them need neutral copies (`…N` modules) before they can be F.
 
-Total: F 59, S 89, P 9, H 0, N 26, T 27 (210 statements). Main paper: F 44, S 43, P 1, H 0, N 17, T 8. Supplement: F 15, S 46, P 8, N 9, T 19.
+Total: F 60, S 89, P 10, H 0, N 24, T 27 (210 statements). Main paper: F 45, S 43, P 2, H 0, N 15, T 8. Supplement: F 15, S 46, P 8, N 9, T 19.
 
 **Printed digits declared as evaluations, not certified.** Row S 2899: the eleventh and twelfth printed digits of `ħ_ch = ħ_loc/(1−7α²)` (the derived `α` window, `δα/α ≈ 7·10⁻⁹`, moves `ħ_ch` by `≈ 5·10⁻¹²`); the closed form is derived (Paper IV row S 5430) and `ħ_loc`, `E_*` are certified to every printed digit.
 
@@ -102,8 +102,8 @@ Total: F 59, S 89, P 9, H 0, N 26, T 27 (210 statements). Main paper: F 44, S 43
 | 6156 | Corollary 14.8: Microscopic trace/phase closure | `haar_character`, `gap_vacuum` (`PaperV/UV`); rows 5910, 5932 | F | Restatement of Theorem 14.1 (row 5910, F): the normalized Haar average extracts the zero character and gives one phase cycle the factor `(2π)⁻¹` (`haar_character`), before any SI value; the gap–vacuum identity (row 5932, F; `gap_vacuum`) then uses only quantities fixed by the carrier and its Haar measure. |
 | 6167 | Corollary 14.9: Aperture-energy closure | rows S 1832 (Prop S1.19), 5932 (Prop 14.2), 6092 (Thm 14.6), 6025 (Prop 14.5); `cell_chain` (`PaperV/CellChainN`); `one_quantum_protected` (`PaperVN/ParityN`) | P | The combination of the proof: first-block eigenvalue `= E_*` (Prop S1.19, row S 1832), `E_* = L_ref/c` (`cell_chain`), gap–vacuum identity (row 5932, F), parity protection (row 6092, F), packing comparison (row 6025, F). **Missing:** row S 1832 is P (its carrier values `a₀, b₀` come from Prop S1.30, row S 2422, P). |
 | 6194 | Definition 14.10: Uniformly local QEG interaction | — | T | Definition: to be checked as a definition of the text (no content to prove). |
-| 6220 | Theorem 14.11: Uniform causal locality of the fixed-connectivity QEG dynamics | — | N | No Lean statement found. |
-| 6235 | Corollary 14.12: Regional mediation of the infinitesimal QEG response | — | N | No Lean statement found. |
+| 6220 | Theorem 14.11: Uniform causal locality of the fixed-connectivity QEG dynamics | `uniform_causal_locality`, `uniformlyQuasilocal_of_finiteRange`, `FiniteRange` (`PaperV/Quasilocality`); `QEG.Cited.LiebRobinson` (CITED) | P | The Lieb–Robinson bound with region-independent constants follows from the cited theorem once the window Hamiltonian is a finite-range interaction (`uniformlyQuasilocal_of_finiteRange`: `J_μ = NkMe^{μR}`; `uniform_causal_locality`). **Missing:** the `FiniteRange` data of the concrete window Hamiltonian (term diameter `R`, sites per term `k`, terms per site `N`, window bound `M`) enter as a hypothesis; they follow from the cell/edge/plaquette structure of Theorem S1.62 (row S 3804) and the window polynomial bounds, not yet formalized. |
+| 6235 | Corollary 14.12: Regional mediation of the infinitesimal QEG response | `finite_range_mediation` (`PaperVN/MediationN`); `RegionalMediation`, `mediation_germ_local`, `mediation_finite_order` (`PaperI/Reciprocity`; Paper I rows 2008, 2017) | F | Every term of the concrete Hamiltonian is a function of the data on its support (a cell, edge or plaquette), and every support meeting a site lies within the uniform term diameter (the form of the operator, Theorem S1.62, a definition of its terms); hence two configurations agreeing on the collar have the same infinitesimal response at the site (`finite_range_mediation`): regional mediation (Paper I Def. 4.11, row 2008). Paper I Thm 4.12 (row 2017, F) gives germ locality and the locally finite-order continuum representative. |
 | 6257 | Proposition 14.13: Thermodynamic real-time limit | `thermodynamic_real_time_limit` | S | Lean statement from `CORRESPONDENCE.md`; match with the text and starting point not yet checked. |
 | 6279 | Definition 14.14: Admissible QEG block projector | — | T | Definition: to be checked as a definition of the text (no content to prove). |
 | 6304 | Definition 14.15: Einstein-universality derivation | — | T | Definition: to be checked as a definition of the text (no content to prove). |
@@ -342,6 +342,8 @@ Total: F 59, S 89, P 9, H 0, N 26, T 27 (210 statements). Main paper: F 44, S 43
 - 29/12/2026: rows 6092 (Thm 14.6) and 6148 (Cor 14.7) P → F: `PaperVN/CubeSymN` derives the exchange invariance of the fixed Hamiltonian (S1.62(v)) and the evenness of the phase energies.
 
 - 29/12/2026: rows 6156 (Cor 14.8) N → F and 6167 (Cor 14.9) N → P (waits for S1.19 through S1.30).
+
+- 29/12/2026: rows 6220 (Thm 14.11) N → P (Lean statement mapped; FiniteRange of the window Hamiltonian pending) and 6235 (Cor 14.12) N → F (`PaperVN/MediationN`).
 
 ## Declared exclusions used by the F rows
 
