@@ -855,5 +855,6 @@ public import QEG.PaperVN.FastMultN
 public import QEG.PaperVN.FastPolyN
 public import QEG.PaperVN.FastBN
 public import QEG.PaperVN.FastREN
+public import QEG.PaperVN.FastGN
 
 @[expose] public section

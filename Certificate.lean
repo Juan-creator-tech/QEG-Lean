@@ -5386,3 +5386,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastB.vertex_on_four
 #print axioms QEG.PaperVN.FastRE.RE_sub
 #print axioms QEG.PaperVN.FastRE.chi_bound
+#print axioms QEG.PaperVN.FastG.re_form_lower
