@@ -5369,3 +5369,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PoleRunning.stepData
 #print axioms QEG.PaperVN.PoleRunning.stepData_V
 #print axioms QEG.PaperVN.PoleRunning.stepData_scale
+#print axioms QEG.PaperVN.EtaRemainder.step_bound
+#print axioms QEG.PaperVN.EtaRemainder.carrier_window_derived
