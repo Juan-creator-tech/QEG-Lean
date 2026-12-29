@@ -5373,3 +5373,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.EtaRemainder.carrier_window_derived
 #print axioms QEG.PaperVN.Coupled.factor_sensitivity
 #print axioms QEG.PaperVN.Coupled.coupled_fixed_point
+#print axioms QEG.PaperVN.CoupledOrbit.coupled_orbit

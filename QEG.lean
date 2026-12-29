@@ -845,5 +845,6 @@ public import QEG.PaperVN.RemGenN
 public import QEG.PaperVN.PoleRunningQN
 public import QEG.PaperVN.EtaRemainderN
 public import QEG.PaperVN.CoupledN
+public import QEG.PaperVN.CoupledOrbitN
 
 @[expose] public section
