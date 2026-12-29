@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import QEG.PaperVN.QuarticWindowN
 public import QEG.PaperVN.QuarticStep
+public import QEG.PaperVN.CouplingMapDerivation
 
 /-!
 # Paper V (v68), Supplemental Lemma S1.44: the higher-order quartic remainder
@@ -243,6 +244,27 @@ theorem resolvent_norm_le {Hs : Type*} [NormedAddCommGroup Hs] [InnerProductSpac
 /-- The quartic Taylor coefficient (real part) of a directional function. -/
 noncomputable def c4 (f : ℂ → ℂ) : ℝ := (iteratedDeriv 4 f 0 / 24).re
 
+theorem c4_add {f g : ℂ → ℂ} (hf : ContDiffAt ℂ 4 f 0) (hg : ContDiffAt ℂ 4 g 0) :
+    c4 (fun s => f s + g s) = c4 f + c4 g := by
+  unfold c4
+  rw [iteratedDeriv_fun_add hf hg, add_div, Complex.add_re]
+
+theorem c4_sub {f g : ℂ → ℂ} (hf : ContDiffAt ℂ 4 f 0) (hg : ContDiffAt ℂ 4 g 0) :
+    c4 (fun s => f s - g s) = c4 f - c4 g := by
+  unfold c4
+  rw [iteratedDeriv_fun_sub hf hg, sub_div, Complex.sub_re]
+
+/-- The quartic coefficient of an even quartic polynomial. -/
+theorem c4_even_quartic (a b c : ℂ) :
+    c4 (fun s => a + b * s ^ 2 + c * s ^ 4) = c.re := by
+  unfold c4
+  have h2 : ContDiffAt ℂ 4 (fun s : ℂ => c * s ^ 4) 0 := by fun_prop
+  have h0 : ContDiffAt ℂ 4 (fun s : ℂ => a + b * s ^ 2) 0 := by fun_prop
+  rw [iteratedDeriv_fun_add h0 h2, iteratedDeriv_const_add (by norm_num)]
+  rw [iteratedDeriv_const_mul_field b (fun s : ℂ => s ^ 2),
+    iteratedDeriv_const_mul_field c (fun s : ℂ => s ^ 4)]
+  simp
+
 open QEG.PaperVN.QuarticStep in
 /-- Even part of a symmetric quartic form at the unit mixed points `(1/√2)(1, ±1)`. -/
 theorem Qf_unit_mixed (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (hT : Sym4 T) :
@@ -361,9 +383,42 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
       (∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
       (∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
       inner ℂ ψ (G φ) = inner ℂ ψ (RE φ) - inner ℂ χ (G φ) ∧ RE - R₀ = E • (RE.comp R₀)) ∧
-    ∃ E4 : (Fin 6 → ℝ) → ℝ,
-      (∀ X, E4 X = 1 / 24 * Qf (Lam (v 0) (v 1) (v 2)) X) ∧
-      (∀ X, E4 X = 1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X + zp (u 0) (u 1) (u 2) μτ μS X + r4 r X)
+    (∀ X, ContDiffAt ℂ 4 (fun s : ℂ => r (s • cpx X)) 0) ∧
+    ∃ E0 Vexp S2 : (Fin 6 → ℂ) → ℂ,
+      (∀ z, r z = E0 z - Vexp z + S2 z) ∧
+      (∀ X, ContDiffAt ℂ 4 (fun s : ℂ => S2 (s • cpx X)) 0) ∧
+      (∀ X, 8 * c4 (fun s => E0 (s • cpx X)) = 1 / 24 * Qf (Lam (v 0) (v 1) (v 2)) X) ∧
+      (∀ X, ∃ p0 p2 : ℂ, ∀ s : ℂ, Vexp (s • cpx X) =
+        p0 + p2 * s ^ 2 + ((1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X / 8 : ℝ) : ℂ) * s ^ 4) ∧
+      (∀ X, 8 * c4 (fun s => S2 (s • cpx X)) = -zp (u 0) (u 1) (u 2) μτ μS X)
+
+open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- **The decomposition of the block step, derived from the pieces of the remainder.** With
+`r = E₀ - ⟨V⟩ + ⟨VQR₀QV⟩`, the quartic part of the ground energy along `X` is the tree term (the
+`s⁴` coefficient of the vacuum expectation, an even quartic polynomial in `s`), plus `zp` (minus the
+quartic part of the free second Feshbach term), plus `r₄`. -/
+theorem block_decomposition (u : Fin 3 → ℝ) (μτ μS : ℝ) (r E0 Vexp S2 : (Fin 6 → ℂ) → ℂ)
+    (hrX : ∀ X, ContDiffAt ℂ 4 (fun s : ℂ => r (s • cpx X)) 0)
+    (hr : ∀ z, r z = E0 z - Vexp z + S2 z)
+    (hS2 : ∀ X, ContDiffAt ℂ 4 (fun s : ℂ => S2 (s • cpx X)) 0)
+    (hV : ∀ X, ∃ p0 p2 : ℂ, ∀ s : ℂ, Vexp (s • cpx X) =
+      p0 + p2 * s ^ 2 + ((1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X / 8 : ℝ) : ℂ) * s ^ 4)
+    (hS : ∀ X, 8 * c4 (fun s => S2 (s • cpx X)) = -zp (u 0) (u 1) (u 2) μτ μS X) (X : Fin 6 → ℝ) :
+    8 * c4 (fun s => E0 (s • cpx X)) =
+      1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X + zp (u 0) (u 1) (u 2) μτ μS X + r4 r X := by
+  obtain ⟨p0, p2, hp⟩ := hV X
+  have hVf : (fun s : ℂ => Vexp (s • cpx X)) = fun s => p0 + p2 * s ^ 2 +
+      ((1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X / 8 : ℝ) : ℂ) * s ^ 4 := funext hp
+  have hVc : ContDiffAt ℂ 4 (fun s : ℂ => Vexp (s • cpx X)) 0 := by rw [hVf]; fun_prop
+  have hE : (fun s : ℂ => E0 (s • cpx X)) =
+      fun s => (r (s • cpx X) + Vexp (s • cpx X)) - S2 (s • cpx X) := by
+    funext s; rw [hr]; ring
+  have hrv : ContDiffAt ℂ 4 (fun s : ℂ => r (s • cpx X) + Vexp (s • cpx X)) 0 :=
+    (hrX X).add hVc
+  rw [hE, c4_sub hrv (hS2 X), c4_add (hrX X) hVc, hVf, c4_even_quartic, Complex.ofReal_re]
+  have := hS X
+  unfold r4
+  linarith
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta in
 /-- The chart remainder of one step: the new coordinates minus the old ones and the second-order
@@ -377,9 +432,10 @@ open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta in
 /-- **Lemma S1.44 at one step.** The remainder of the step obeys `|R⁽³⁾_i| < 6.4·10¹⁷ γ³`. -/
 theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : Fin 3 → ℝ) (μτ μS : ℝ)
     (h : StepRealization γ u v μτ μS) : ∀ i, |rem u v μτ μS i| ≤ 6.4e17 * γ ^ 3 := by
-  obtain ⟨r, hpar, hf, hdat, E4, hE, hdec⟩ := h.out
-  obtain ⟨i0, i1, i2⟩ := step_identification (u 0) (u 1) (u 2) (v 0) (v 1) (v 2) μτ μS r E4 hE
-    hdec hpar
+  obtain ⟨r, hpar, hf, hdat, hrX, E0, Vexp, S2, hr, hS2, hE0, hV, hS⟩ := h.out
+  obtain ⟨i0, i1, i2⟩ := step_identification (u 0) (u 1) (u 2) (v 0) (v 1) (v 2) μτ μS r
+    (fun X => 8 * c4 (fun s => E0 (s • cpx X))) hE0
+    (block_decomposition u μτ μS r E0 Vexp S2 hrX hr hS2 hV hS) hpar
   set f : Fin 3 → ℂ → ℂ := fun e s => r (s • cpx (![QuarticStep.pt 1 0, QuarticStep.pt 0 1,
     QuarticStep.pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e)) with hfdef
   have f0 : f 0 = fun s => r (s • cpx (QuarticStep.pt 1 0)) := rfl
@@ -463,5 +519,46 @@ theorem carrier_window_derived (γ : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
       _ ≤ 3.6e-173 * u i n := by gcongr
   · intro n _
     refine ⟨?_, ?_, ?_⟩ <;> simp [hρdef, rem]
+
+open QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- The chart potential of a quartic tensor: `(1/24) Q(Λ(a,b,c))(z) = ¼(a z₀⁴ + b z₀²|S|² + c|S|⁴)`. -/
+theorem Qf_Lam (a b c : ℝ) (z : Fin 6 → ℝ) :
+    1 / 24 * Qf (Lam a b c) z = 1 / 4 * (a * z 0 ^ 4 +
+      b * z 0 ^ 2 * (z 1 ^ 2 + z 2 ^ 2 + z 3 ^ 2 + z 4 ^ 2 + z 5 ^ 2) +
+      c * (z 1 ^ 2 + z 2 ^ 2 + z 3 ^ 2 + z 4 ^ 2 + z 5 ^ 2) ^ 2) := by
+  simp [Qf, Lam, ntr, S3, dl, Fin.sum_univ_succ]
+  ring
+
+open MeasureTheory Matrix QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep QEG.PaperVN.Blocking in
+/-- **The tree term at the source quartic, derived.** For eight cells with fast fields
+`Σ_c y_c = 0` carrying the Gaussian moments of a diagonal covariance (the free vacuum, Wick), the
+vacuum expectation of the source cell quartic `(γ₄/4) Σ_c (ξ_cᵀCξ_c)²`, `C = diag(3, I₅)`,
+`ξ_c = s X/√8 + y_c`, is an even quartic polynomial in `s` whose `s⁴` coefficient is the chart tree
+`(1/24) Q(Λ(9γ₄, 6γ₄, γ₄))(X) / 8` (frame `X⁴ = u⁴/8`) — the tree field of `StepRealization` at
+`n = 0`, on real `s` (`block_expectation`, `Qf_Lam`). -/
+theorem tree_source {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω}
+    [IsProbabilityMeasure P] (hι : Fintype.card ι = 8) (γ : ℝ) (k : Fin 6 → ℝ) (X : Fin 6 → ℝ)
+    (Y : Ω → ι → Fin 6 → ℝ) (hsum : ∀ ω, ∑ j, Y ω j = 0)
+    (hW : ∀ j, WickMoments P (fun ω => Y ω j) (diagonal k)) :
+    ∃ p0 p2 : ℝ, ∀ s : ℝ,
+      γ / 4 * ∫ ω, ∑ j, (((s / Real.sqrt 8) • X + Y ω j) ⬝ᵥ
+        (diagonal ![3, 1, 1, 1, 1, 1] *ᵥ ((s / Real.sqrt 8) • X + Y ω j))) ^ 2 ∂P =
+      p0 + p2 * s ^ 2 + (1 / 24 * Qf (Lam (9 * γ) (6 * γ) γ) X / 8) * s ^ 4 := by
+  set c : Fin 6 → ℝ := ![3, 1, 1, 1, 1, 1]
+  set A := 3 * X 0 ^ 2 + (X 1 ^ 2 + X 2 ^ 2 + X 3 ^ 2 + X 4 ^ 2 + X 5 ^ 2) with hAdef
+  refine ⟨γ / 4 * (8 * ((∑ i, c i * k i) ^ 2 + 2 * ∑ i, c i ^ 2 * k i ^ 2)),
+    γ / 4 * (2 * (1 / 8) * A * (8 * ∑ i, c i * k i) + 4 * (1 / 8) * (8 * ∑ i, (c i * X i) ^ 2 * k i)),
+    fun s => ?_⟩
+  rw [block_expectation c k X (s / Real.sqrt 8) Y hsum hW, hι]
+  have h8 : Real.sqrt 8 ^ 2 = 8 := Real.sq_sqrt (by norm_num)
+  have h2 : (s / Real.sqrt 8) ^ 2 = s ^ 2 / 8 := by rw [div_pow, h8]
+  have h4 : (s / Real.sqrt 8) ^ 4 = s ^ 4 / 64 := by
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2]; ring
+  have hA' : X ⬝ᵥ (diagonal c *ᵥ X) = A := by
+    simp [A, c, dotProduct, mulVec_diagonal, Fin.sum_univ_succ]; ring
+  rw [Qf_Lam, h2, h4, hA']
+  push_cast
+  rw [hAdef]
+  ring
 
 end QEG.PaperVN.EtaRemainder
