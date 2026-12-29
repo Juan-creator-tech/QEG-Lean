@@ -9,7 +9,7 @@ public import QEG.Gravity.SchurSandwich
 
 * `fastEmb`: the 42 fast mode amplitudes as cell coordinates, `y_{c,i} = 8^{-1/2} Σ_{σ ≠ 0} z_{σ,i} w_σ(c)` (the fast
   part of the block, orthogonal to the cell mean), and `fastEmb_N`: it is an isometry, `|y|² = |z|²` (orthogonality of
-  the Walsh vectors).
+  the Walsh vectors). In the N layer it is replaced by `QEG.PaperVN.FastCell.fastEmb`.
 * `stepStorage`: the storage of step `n` on the fast modes, `H₄(λ_n)` at the embedded coordinates, and
   `stepStorage_le`: on the scale window it is at most `(9κ_n⁺/4)|z|⁴` (`H4V_upper`).
 * `engJ`: the linearized blocking of the irrelevant couplings, diagonal with the engineering factors

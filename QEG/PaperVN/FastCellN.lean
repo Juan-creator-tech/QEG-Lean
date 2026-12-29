@@ -245,7 +245,8 @@ theorem vac_cell_moment {μτ μS : ℝ} (hμ : -(1 / 4) ≤ min μτ μS) (hχ 
 /-- **The vacuum vector of the step, on the concrete vacuum.** In the factor-two window, for `|s| ≤ 1`,
 `|v| ≤ 1/√8` and masses with `min μτ μS ≥ −1/4`, the vertex `V(s)` of the cell fields `fastEmb` is square integrable
 under the free vacuum of the step, with `∫|V(s)|² ≤ (18g)² · 64 · (5760𝔳⁴ + 24𝔳² + 1/16)`, `𝔳 = 𝔳(min μτ μS)`:
-the constant `a` of `StepRealization` (`vac_const_eq`), with every input derived but the chi-square moments. -/
+the constant `a` of `StepRealization` (`vac_const_eq`), with every input derived but the chi-square moments. In the
+scale window the masses obey `min μτ μS ≥ −5γ`, so `hμ` holds there. -/
 theorem vac_vector_step {μτ μS : ℝ} (hμ : -(1 / 4) ≤ min μτ μS) (hχ : ChiSq6) {utt uts uss g : ℝ} (hg : 0 ≤ g)
     (h0 : |utt| ≤ 9 * g) (h1 : |uts| ≤ 6 * g) (h2 : |uss| ≤ g) {v : Fin 6 → ℝ}
     (hv : QEG.PaperVN.FastVertex.nrm v ≤ 1 / Real.sqrt 8) {s : ℂ} (hs : ‖s‖ ≤ 1) :

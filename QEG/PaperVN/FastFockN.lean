@@ -8,8 +8,9 @@ public import QEG.PaperVN.EtaRemainderN
 
 The quadratic part of the fast block is a sum of `42` harmonic oscillators, one for each fast coordinate, with the
 frequencies `ω_j = (|σ_j| + m_j)^{1/2}` of `QEG.UnifN.fastFreq` (`|σ_j| ≥ 1` on the nonzero characters). In the
-occupation-number basis `e_k`, `k : Fin 42 → ℕ`, of the Fock space `ℓ²` (Hermite functions; the one-mode spectrum is
-`QEG.PaperI.OscillatorSpectrum.one_mode_spectrum`, applied mode by mode), the free block acts diagonally,
+occupation-number basis `e_k`, `k : Fin 42 → ℕ`, of the Fock space `ℓ²` (the one-mode spectrum is
+`QEG.PaperI.OscillatorSpectrum.one_mode_spectrum`, applied mode by mode; the unitary from `L²` of the free vacuum onto
+this space, by product Hermite functions, is the pending step that joins it with `FastCellN`), the free block acts diagonally,
 `h₀ e_k = (Σ_j ω_j k_j) e_k` after subtraction of the vacuum energy. This module constructs, on that space, the free
 part of the Feshbach map of Lemma S1.44:
 
