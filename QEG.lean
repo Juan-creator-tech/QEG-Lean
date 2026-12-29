@@ -844,5 +844,6 @@ public import QEG.PaperVN.QuarticDataN
 public import QEG.PaperVN.RemGenN
 public import QEG.PaperVN.PoleRunningQN
 public import QEG.PaperVN.EtaRemainderN
+public import QEG.PaperVN.CoupledN
 
 @[expose] public section

@@ -5371,3 +5371,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PoleRunning.stepData_scale
 #print axioms QEG.PaperVN.EtaRemainder.step_bound
 #print axioms QEG.PaperVN.EtaRemainder.carrier_window_derived
+#print axioms QEG.PaperVN.Coupled.factor_sensitivity
+#print axioms QEG.PaperVN.Coupled.coupled_fixed_point
