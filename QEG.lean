@@ -857,5 +857,6 @@ public import QEG.PaperVN.FastBN
 public import QEG.PaperVN.FastREN
 public import QEG.PaperVN.FastGN
 public import QEG.PaperVN.BlockPoleN
+public import QEG.PaperVN.ParityN
 
 @[expose] public section

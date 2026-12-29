@@ -5388,3 +5388,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastRE.chi_bound
 #print axioms QEG.PaperVN.FastG.re_form_lower
 #print axioms QEG.PaperVN.BlockPole.physical_pole_avg
+#print axioms QEG.PaperVN.Parity.one_quantum_protected
+#print axioms QEG.PaperVN.Parity.block_sum_invariant
