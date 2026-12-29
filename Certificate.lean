@@ -5381,3 +5381,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastCell.vac_vector_step
 #print axioms QEG.PaperVN.FastHermite.fock_vectors
 #print axioms QEG.PaperVN.FastLadder.xop2_norm
+#print axioms QEG.PaperVN.FastMult.mul_mode
