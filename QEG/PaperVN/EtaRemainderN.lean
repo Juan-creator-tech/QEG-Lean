@@ -4,6 +4,7 @@ public import Mathlib
 public import QEG.PaperVN.QuarticWindowN
 public import QEG.PaperVN.QuarticStep
 public import QEG.PaperVN.CouplingMapDerivation
+public import QEG.PaperVN.RunningVertex
 
 /-!
 # Paper V (v68), Supplemental Lemma S1.44: the higher-order quartic remainder
@@ -75,6 +76,50 @@ theorem cell_re_lower (γ x w qx qxw : ℝ) (hγ : 0 ≤ γ) (hx : 0 ≤ x) (hw 
   have hab := (abs_le.mp hshift).1
   nlinarith [mul_le_mul_of_nonneg_left mono (show 0 ≤ 9 / 2 * γ by positivity),
     mul_le_mul_of_nonneg_left P hγ]
+
+open QEG.N.Gravity.QuarticBeta QEG.PaperVN.FastSector in
+/-- **The complex-shift estimate, derived** (replaces the appeal to Banach's theorem). For the
+chart tensor with `|u_ττ| ≤ 9g`, `|u_τS| ≤ 6g`, `|u_SS| ≤ g` (`T4_Lam_le`: quadrilinear norm
+`≤ 54g`), the real part of the cell quartic at `x + i w`, minus its value at `x`, is
+`(-6 T₄(x,x,w,w) + T₄(w,w,w,w))/24`, bounded by `(9g/4)[(|x|+|w|)⁴ - |x|⁴]`. With the factor-two
+window `g = 2γ` this is the `(9/2)γ` shift bound of `cell_re_lower`. -/
+theorem re_shift_bound {utt uts uss g : ℝ} (hg : 0 ≤ g) (h0 : |utt| ≤ 9 * g) (h1 : |uts| ≤ 6 * g)
+    (h2 : |uss| ≤ g) (x w : Fin 6 → ℝ) :
+    |(-6 * T4 (Lam utt uts uss) x x w w + T4 (Lam utt uts uss) w w w w) / 24| ≤
+      9 / 4 * g * ((Real.sqrt (x ⬝ᵥ x) + Real.sqrt (w ⬝ᵥ w)) ^ 4 - Real.sqrt (x ⬝ᵥ x) ^ 4) := by
+  set X := Real.sqrt (x ⬝ᵥ x); set W := Real.sqrt (w ⬝ᵥ w)
+  have hX : 0 ≤ X := Real.sqrt_nonneg _
+  have hW : 0 ≤ W := Real.sqrt_nonneg _
+  have b1 := T4_Lam_le hg h0 h1 h2 x x w w
+  have b2 := T4_Lam_le hg h0 h1 h2 w w w w
+  have e : (X + W) ^ 4 - X ^ 4 = 4 * X ^ 3 * W + 6 * X ^ 2 * W ^ 2 + 4 * X * W ^ 3 + W ^ 4 := by ring
+  rw [e, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 24), div_le_iff₀ (by norm_num)]
+  calc |-6 * T4 (Lam utt uts uss) x x w w + T4 (Lam utt uts uss) w w w w|
+      ≤ 6 * |T4 (Lam utt uts uss) x x w w| + |T4 (Lam utt uts uss) w w w w| := by
+        refine le_trans (abs_add_le _ _) ?_; rw [abs_mul]; norm_num
+    _ ≤ 6 * (54 * g * ((X * X) * (W * W))) + 54 * g * ((W * W) * (W * W)) := by gcongr
+    _ ≤ 9 / 4 * g * (4 * X ^ 3 * W + 6 * X ^ 2 * W ^ 2 + 4 * X * W ^ 3 + W ^ 4) * 24 := by
+        nlinarith [mul_nonneg hg (mul_nonneg (pow_nonneg hX 3) hW),
+          mul_nonneg hg (mul_nonneg hX (pow_nonneg hW 3))]
+
+open QEG.N.Gravity.QuarticBeta QEG.PaperVN.FastSector QEG.PaperVN.QuarticStep in
+/-- **The lower bound of the window quartic, derived.** If every chart coordinate is at least half
+its source value (`9γ, 6γ, γ`), the cell quartic obeys `(1/24) Q(Λ(u))(x) ≥ (γ/8)|x|⁴`. -/
+theorem chart_lower {γ utt uts uss : ℝ} (hγ : 0 ≤ γ) (h0 : 9 * γ / 2 ≤ utt) (h1 : 6 * γ / 2 ≤ uts)
+    (h2 : γ / 2 ≤ uss) (x : Fin 6 → ℝ) :
+    γ / 8 * Real.sqrt (x ⬝ᵥ x) ^ 4 ≤ 1 / 24 * Qf (Lam utt uts uss) x := by
+  have hd : x ⬝ᵥ x = x 0 ^ 2 + sh x x := dot_split x
+  have hs : 0 ≤ sh x x := sh_self_nonneg x
+  have h4 : Real.sqrt (x ⬝ᵥ x) ^ 4 = (x 0 ^ 2 + sh x x) ^ 2 := by
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (dotProduct_self_star_nonneg x |>.trans_eq (by simp)), hd]
+  have hQ : 1 / 24 * Qf (Lam utt uts uss) x =
+      1 / 4 * (utt * x 0 ^ 4 + uts * x 0 ^ 2 * sh x x + uss * sh x x ^ 2) := by
+    rw [Qf_T4, T4_Lam]; simp only [Ppair, sh]; ring
+  rw [h4, hQ]
+  have a0 : 0 ≤ x 0 ^ 2 := sq_nonneg _
+  nlinarith [mul_le_mul_of_nonneg_right h0 (pow_nonneg a0 2), mul_le_mul_of_nonneg_right h1 (mul_nonneg a0 hs),
+    mul_le_mul_of_nonneg_right h2 (sq_nonneg (sh x x)), mul_nonneg hγ (mul_nonneg a0 hs),
+    mul_nonneg hγ (pow_nonneg a0 2)]
 
 /-- Eight cells: `Re V ≥ -7.6·10⁵ γ`. -/
 theorem re_V_lower (γ : ℝ) (q : Fin 8 → ℝ) (hq : ∀ c, -(95000 * γ) ≤ q c) :
@@ -354,190 +399,112 @@ theorem step_identification (u0 u1 u2 v0 v1 v2 μτ μS : ℝ) (r : (Fin 6 → �
   rw [a3, b3, c3, cv1, cv2, cv3, cu1, cu2, cu3] at ksum
   refine ⟨by linarith, by linarith, by linarith⟩
 
-open QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
-/-- The chart potential of a quartic tensor: `(1/24) Q(Λ(a,b,c))(z) = ¼(a z₀⁴ + b z₀²|S|² + c|S|⁴)`. -/
-theorem Qf_Lam (a b c : ℝ) (z : Fin 6 → ℝ) :
-    1 / 24 * Qf (Lam a b c) z = 1 / 4 * (a * z 0 ^ 4 +
-      b * z 0 ^ 2 * (z 1 ^ 2 + z 2 ^ 2 + z 3 ^ 2 + z 4 ^ 2 + z 5 ^ 2) +
-      c * (z 1 ^ 2 + z 2 ^ 2 + z 3 ^ 2 + z 4 ^ 2 + z 5 ^ 2) ^ 2) := by
-  simp [Qf, Lam, ntr, S3, dl, Fin.sum_univ_succ]
-  ring
+open MeasureTheory QEG.PaperVN.Blocking QEG.PaperVN.FastSector
 
-open MeasureTheory Matrix QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep QEG.PaperVN.Blocking in
-/-- **The tree term at the source quartic, derived.** For eight cells with fast fields
-`Σ_c y_c = 0` carrying the Gaussian moments of a diagonal covariance (the free vacuum, Wick), the
-vacuum expectation of the source cell quartic `(γ₄/4) Σ_c (ξ_cᵀCξ_c)²`, `C = diag(3, I₅)`,
-`ξ_c = s X/√8 + y_c`, is an even quartic polynomial in `s` whose `s⁴` coefficient is the chart tree
-`(1/24) Q(Λ(9γ₄, 6γ₄, γ₄))(X) / 8` (frame `X⁴ = u⁴/8`) — the tree field of `StepRealization` at
-`n = 0`, on real `s` (`block_expectation`, `Qf_Lam`). -/
-theorem tree_source {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω}
-    [IsProbabilityMeasure P] (hι : Fintype.card ι = 8) (γ : ℝ) (k : Fin 6 → ℝ) (X : Fin 6 → ℝ)
-    (Y : Ω → ι → Fin 6 → ℝ) (hsum : ∀ ω, ∑ j, Y ω j = 0)
-    (hW : ∀ j, WickMoments P (fun ω => Y ω j) (diagonal k)) :
-    ∃ p0 p2 : ℝ, ∀ s : ℝ,
-      γ / 4 * ∫ ω, ∑ j, (((s / Real.sqrt 8) • X + Y ω j) ⬝ᵥ
-        (diagonal ![3, 1, 1, 1, 1, 1] *ᵥ ((s / Real.sqrt 8) • X + Y ω j))) ^ 2 ∂P =
-      p0 + p2 * s ^ 2 + (1 / 24 * Qf (Lam (9 * γ) (6 * γ) γ) X / 8) * s ^ 4 := by
-  set c : Fin 6 → ℝ := ![3, 1, 1, 1, 1, 1]
-  set A := 3 * X 0 ^ 2 + (X 1 ^ 2 + X 2 ^ 2 + X 3 ^ 2 + X 4 ^ 2 + X 5 ^ 2) with hAdef
-  refine ⟨γ / 4 * (8 * ((∑ i, c i * k i) ^ 2 + 2 * ∑ i, c i ^ 2 * k i ^ 2)),
-    γ / 4 * (2 * (1 / 8) * A * (8 * ∑ i, c i * k i) + 4 * (1 / 8) * (8 * ∑ i, (c i * X i) ^ 2 * k i)),
-    fun s => ?_⟩
-  rw [block_expectation c k X (s / Real.sqrt 8) Y hsum hW, hι]
-  have h8 : Real.sqrt 8 ^ 2 = 8 := Real.sq_sqrt (by norm_num)
-  have h2 : (s / Real.sqrt 8) ^ 2 = s ^ 2 / 8 := by rw [div_pow, h8]
-  have h4 : (s / Real.sqrt 8) ^ 4 = s ^ 4 / 64 := by
-    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2]; ring
-  have hA' : X ⬝ᵥ (diagonal c *ᵥ X) = A := by
-    simp [A, c, dotProduct, mulVec_diagonal, Fin.sum_univ_succ]; ring
-  rw [Qf_Lam, h2, h4, hA']
-  push_cast
-  rw [hAdef]
-  ring
-
-open MeasureTheory QEG.PaperVN.Blocking
-
-/-- Chart cell quartic `¼(u₀ξ₀⁴ + u₁ξ₀²|S|² + u₂|S|⁴)`. -/
-noncomputable def qc (u0 u1 u2 : ℝ) (ξ : Fin 6 → ℝ) : ℝ :=
-  1 / 4 * (u0 * ξ 0 ^ 4 + u1 * ξ 0 ^ 2 * (∑ i : Fin 5, ξ i.succ ^ 2) +
-    u2 * (∑ i : Fin 5, ξ i.succ ^ 2) ^ 2)
-
-/-- Coefficients of `s ↦ qc(s v + y)`. -/
-noncomputable def R0 (y : Fin 6 → ℝ) : ℝ := ∑ i : Fin 5, y i.succ ^ 2
-noncomputable def R1 (v y : Fin 6 → ℝ) : ℝ := 2 * ∑ i : Fin 5, v i.succ * y i.succ
-noncomputable def R2 (v : Fin 6 → ℝ) : ℝ := ∑ i : Fin 5, v i.succ ^ 2
-
-noncomputable def a4 (u0 u1 u2 : ℝ) (v : Fin 6 → ℝ) : ℝ :=
-  1 / 4 * (u0 * (v 0 ^ 2) ^ 2 + u1 * v 0 ^ 2 * R2 v + u2 * R2 v ^ 2)
-noncomputable def a3 (u0 u1 u2 : ℝ) (v y : Fin 6 → ℝ) : ℝ :=
-  1 / 4 * (2 * u0 * v 0 ^ 2 * (2 * v 0 * y 0) + u1 * (v 0 ^ 2 * R1 v y + 2 * v 0 * y 0 * R2 v) +
-    2 * u2 * R2 v * R1 v y)
-noncomputable def a2 (u0 u1 u2 : ℝ) (v y : Fin 6 → ℝ) : ℝ :=
-  1 / 4 * (u0 * ((2 * v 0 * y 0) ^ 2 + 2 * v 0 ^ 2 * y 0 ^ 2) +
-    u1 * (v 0 ^ 2 * R0 y + 2 * v 0 * y 0 * R1 v y + y 0 ^ 2 * R2 v) +
-    u2 * (R1 v y ^ 2 + 2 * R2 v * R0 y))
-noncomputable def a1 (u0 u1 u2 : ℝ) (v y : Fin 6 → ℝ) : ℝ :=
-  1 / 4 * (4 * u0 * v 0 * (y 0 * y 0 * y 0) +
-    ∑ j : Fin 5, 2 * u1 * v 0 * (y 0 * y j.succ * y j.succ) +
-    ∑ i : Fin 5, 2 * u1 * v i.succ * (y 0 * y 0 * y i.succ) +
-    ∑ i : Fin 5, ∑ j : Fin 5, 4 * u2 * v i.succ * (y i.succ * y j.succ * y j.succ))
-noncomputable def a0 (u0 u1 u2 : ℝ) (y : Fin 6 → ℝ) : ℝ := qc u0 u1 u2 y
-
-theorem qc_expand (u0 u1 u2 s : ℝ) (v y : Fin 6 → ℝ) :
-    qc u0 u1 u2 (s • v + y) = a0 u0 u1 u2 y + a1 u0 u1 u2 v y * s + a2 u0 u1 u2 v y * s ^ 2 +
-      a3 u0 u1 u2 v y * s ^ 3 + a4 u0 u1 u2 v * s ^ 4 := by
-  simp only [qc, a0, a1, a2, a3, a4, R0, R1, R2, Fin.sum_univ_succ, Fin.sum_univ_zero,
-    Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  ring
-
-/-- `a₃` is linear in `y`: it sums to zero over cells with `Σ_c y_c = 0`. -/
-theorem a3_sum_zero {ι : Type*} [Fintype ι] (u0 u1 u2 : ℝ) (v : Fin 6 → ℝ) (y : ι → Fin 6 → ℝ)
-    (hsum : ∑ j, y j = 0) : ∑ j, a3 u0 u1 u2 v (y j) = 0 := by
-  have hc : ∀ a : Fin 6, ∑ j, y j a = 0 := fun a => by
-    have := congrFun hsum a; simpa [Finset.sum_apply] using this
-  have lin : ∀ w : Fin 6 → ℝ, a3 u0 u1 u2 v w = ∑ a : Fin 6,
-      (1 / 4 * (if a = 0 then 4 * u0 * v 0 ^ 3 + 2 * u1 * v 0 * R2 v
-        else 2 * u1 * v 0 ^ 2 * v a + 4 * u2 * R2 v * v a)) * w a := fun w => by
-    simp only [a3, R1, R2, Fin.sum_univ_succ, Fin.sum_univ_zero]
-    simp
-    ring
-  simp_rw [lin]
-  rw [Finset.sum_comm]
-  simp [← Finset.mul_sum, hc]
-
-/-- `a₄` does not depend on `y`; over eight cells with `v = X/√8` it is `qc(X)/8`. -/
-theorem a4_cells (u0 u1 u2 : ℝ) (X : Fin 6 → ℝ) :
-    8 * a4 u0 u1 u2 ((1 / Real.sqrt 8) • X) = qc u0 u1 u2 X / 8 := by
-  have h8 : (1 / Real.sqrt 8) ^ 2 = 1 / 8 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  simp only [a4, qc, R2, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_succ, Fin.sum_univ_zero, mul_pow,
-    h8]
-  ring
-
-/-- The expectation of `a₁` vanishes by the third Gaussian moments. -/
-theorem a1_expect_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (u0 u1 u2 : ℝ)
-    (v : Fin 6 → ℝ) (y : Ω → Fin 6 → ℝ) (K : Matrix (Fin 6) (Fin 6) ℝ) (hW : WickMoments P y K) :
-    ∫ ω, a1 u0 u1 u2 v (y ω) ∂P = 0 := by
-  have I : ∀ (c : ℝ) (i j k : Fin 6), Integrable (fun ω => c * (y ω i * y ω j * y ω k)) P :=
-    fun c i j k => (hW.int3 i j k).const_mul c
-  have Z : ∀ (c : ℝ) (i j k : Fin 6), ∫ ω, c * (y ω i * y ω j * y ω k) ∂P = 0 :=
-    fun c i j k => by rw [integral_const_mul, hW.m3]; simp
-  have rep : ∀ w : Fin 6 → ℝ, a1 u0 u1 u2 v w = ∑ a : Fin 6, ∑ b : Fin 6, ∑ d : Fin 6,
-      (1 / 4 * ((if a = 0 ∧ b = 0 ∧ d = 0 then 4 * u0 * v 0 else 0) +
-        (if a = 0 ∧ b ≠ 0 ∧ d = b then 2 * u1 * v 0 else 0) +
-        (if a = 0 ∧ b = 0 ∧ d ≠ 0 then 2 * u1 * v d else 0) +
-        (if a ≠ 0 ∧ b ≠ 0 ∧ d = b then 4 * u2 * v a else 0))) * (w a * w b * w d) := fun w => by
-    simp only [a1, Fin.sum_univ_succ, Fin.sum_univ_zero]
-    simp
-    ring
-  simp_rw [rep]
-  rw [integral_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ =>
-    integrable_finsetSum _ fun d _ => I _ _ _ _]
-  refine Finset.sum_eq_zero fun a _ => ?_
-  rw [integral_finsetSum _ fun b _ => integrable_finsetSum _ fun d _ => I _ _ _ _]
-  refine Finset.sum_eq_zero fun b _ => ?_
-  rw [integral_finsetSum _ fun d _ => I _ _ _ _]
-  exact Finset.sum_eq_zero fun d _ => Z _ _ _ _
-
-
-/-- The vacuum polynomial of the cell quartic: `Σ_c qc(s v + y_c) = Σ_k s^k Σ_c a_k(v, y_c)`
-(`qc_expand`), with each coefficient replaced by its vacuum expectation. For real `s` it is the
-vacuum expectation of `Σ_c qc(s v + y_c)` by linearity of the integral; as a function of complex `s`
-it is the polynomial continuation that defines `⟨0|V(u)|0⟩` along a complex direction. -/
+/-- The vacuum polynomial of the step cell quartic `(1/24) Q(T)` along `v`: by the binomial
+expansion of a symmetric quartic (`Qf_add`, from `PaperVN/RunningVertex`),
+`Σ_c (1/24) Q(T)(s v + y_c) = Σ_k s^k Σ_c (binomial) T₄(v^k, y_c^{4-k})/24`, each coefficient
+replaced by its vacuum expectation. For complex `s` this is `⟨0|V(sv)|0⟩` by linearity of the
+integral (the coefficients are real functions of the fast fields). -/
 noncomputable def vacPoly {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] (P : Measure Ω)
-    (u0 u1 u2 : ℝ) (v : Fin 6 → ℝ) (Y : Ω → ι → Fin 6 → ℝ) (s : ℂ) : ℂ :=
-  ((∫ ω, ∑ j, a0 u0 u1 u2 (Y ω j) ∂P : ℝ) : ℂ) + ((∫ ω, ∑ j, a1 u0 u1 u2 v (Y ω j) ∂P : ℝ) : ℂ) * s +
-    ((∫ ω, ∑ j, a2 u0 u1 u2 v (Y ω j) ∂P : ℝ) : ℂ) * s ^ 2 +
-    ((∫ ω, ∑ j, a3 u0 u1 u2 v (Y ω j) ∂P : ℝ) : ℂ) * s ^ 3 +
-    ((∫ _ω, ∑ _j : ι, a4 u0 u1 u2 v ∂P : ℝ) : ℂ) * s ^ 4
+    (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (v : Fin 6 → ℝ) (Y : Ω → ι → Fin 6 → ℝ) (s : ℂ) : ℂ :=
+  ((∫ ω, ∑ j, T4 T (Y ω j) (Y ω j) (Y ω j) (Y ω j) / 24 ∂P : ℝ) : ℂ) +
+    ((∫ ω, ∑ j, 4 * T4 T v (Y ω j) (Y ω j) (Y ω j) / 24 ∂P : ℝ) : ℂ) * s +
+    ((∫ ω, ∑ j, 6 * T4 T v v (Y ω j) (Y ω j) / 24 ∂P : ℝ) : ℂ) * s ^ 2 +
+    ((∫ ω, ∑ j, 4 * T4 T v v v (Y ω j) / 24 ∂P : ℝ) : ℂ) * s ^ 3 +
+    ((∫ _ω, ∑ _j : ι, T4 T v v v v / 24 ∂P : ℝ) : ℂ) * s ^ 4
+
+/-- The real-`s` identity behind `vacPoly`: `(1/24) Q(T)(s v + y)` expands in powers of `s` with
+the coefficients of `vacPoly` (`Qf_add` and the multilinearity of `T₄`). -/
+theorem cell_expand (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (hT : QuarticStep.Sym4 T) (s : ℝ)
+    (v y : Fin 6 → ℝ) :
+    QuarticStep.Qf T (s • v + y) / 24 = T4 T y y y y / 24 + 4 * T4 T v y y y / 24 * s +
+      6 * T4 T v v y y / 24 * s ^ 2 + 4 * T4 T v v v y / 24 * s ^ 3 + T4 T v v v v / 24 * s ^ 4 := by
+  rw [Qf_add hT]
+  simp only [T4_smul1, T4_smul2, T4_smul3, T4_smul4]
+  ring
+
+/-- The `s` coefficient has zero vacuum expectation: it is a cubic form in the fast field, and the
+third Gaussian moments vanish (Wick). -/
+theorem T4_cubic_expect_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (v : Fin 6 → ℝ) (y : Ω → Fin 6 → ℝ)
+    (K : Matrix (Fin 6) (Fin 6) ℝ) (hW : WickMoments P y K) :
+    ∫ ω, T4 T v (y ω) (y ω) (y ω) ∂P = 0 := by
+  have I : ∀ i j k l, Integrable (fun ω => T i j k l * v i * y ω j * y ω k * y ω l) P :=
+    fun i j k l => by
+      have := (hW.int3 j k l).const_mul (T i j k l * v i)
+      refine this.congr (Filter.Eventually.of_forall fun ω => ?_); simp only; ring
+  simp only [T4]
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
+    integrable_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ => I i j k l]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  rw [integral_finsetSum _ fun j _ => integrable_finsetSum _ fun k _ =>
+    integrable_finsetSum _ fun l _ => I i j k l]
+  refine Finset.sum_eq_zero fun j _ => ?_
+  rw [integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ => I i j k l]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rw [integral_finsetSum _ fun l _ => I i j k l]
+  refine Finset.sum_eq_zero fun l _ => ?_
+  have e : (fun ω => T i j k l * v i * y ω j * y ω k * y ω l) =
+      fun ω => T i j k l * v i * (y ω j * y ω k * y ω l) := funext fun ω => by ring
+  rw [e, integral_const_mul, hW.m3]; simp
 
 open QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **The tree term at every step, derived.** For eight cells with fast fields `Σ_c y_c = 0` and
-vanishing third Gaussian moments (Wick), the vacuum polynomial of the step cell quartic in chart
-form, `¼(u₀ξ₀⁴ + u₁ξ₀²|S|² + u₂|S|⁴)` with `ξ_c = s X/√8 + y_c`, is an even quartic polynomial in
-complex `s` with `s⁴` coefficient `(1/24) Q(Λ(u))(X)/8`: the `s³` coefficient is linear in `y` and
-sums to zero, the `s` coefficient is cubic and has zero expectation, and the `s⁴` coefficient is
-`8 · qc(X/√8) = qc(X)/8` (`a3_sum_zero`, `a1_expect_zero`, `a4_cells`, `Qf_Lam`). -/
+vanishing third Gaussian moments (Wick), the vacuum polynomial of the step cell quartic
+`(1/24) Q(Λ(u))` along `X/√8` is even in complex `s`, with `s⁴` coefficient
+`(1/24) Q(Λ(u))(X)/8`: the `s³` coefficient is linear in `y` and sums to zero over the cells
+(`T4_sum4`), the `s` coefficient is cubic with zero expectation (`T4_cubic_expect_zero`), and the
+`s⁴` coefficient is `8 · T₄(v,v,v,v)/24` with `v = X/√8`. -/
 theorem tree_running {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω}
     [IsProbabilityMeasure P] (hι : Fintype.card ι = 8) (u0 u1 u2 : ℝ) (X : Fin 6 → ℝ)
     (Y : Ω → ι → Fin 6 → ℝ) (hsum : ∀ ω, ∑ j, Y ω j = 0)
     (hW : ∀ j, ∃ K, WickMoments P (fun ω => Y ω j) K) :
-    ∃ p0 p2 : ℂ, ∀ s : ℂ, vacPoly P u0 u1 u2 ((1 / Real.sqrt 8) • X) Y s =
+    ∃ p0 p2 : ℂ, ∀ s : ℂ, vacPoly P (Lam u0 u1 u2) ((1 / Real.sqrt 8) • X) Y s =
       p0 + p2 * s ^ 2 + ((1 / 24 * Qf (Lam u0 u1 u2) X / 8 : ℝ) : ℂ) * s ^ 4 := by
+  set T := Lam u0 u1 u2
   set v := (1 / Real.sqrt 8) • X
-  refine ⟨((∫ ω, ∑ j, a0 u0 u1 u2 (Y ω j) ∂P : ℝ) : ℂ),
-    ((∫ ω, ∑ j, a2 u0 u1 u2 v (Y ω j) ∂P : ℝ) : ℂ), fun s => ?_⟩
-  have z3 : ∫ ω, ∑ j, a3 u0 u1 u2 v (Y ω j) ∂P = 0 := by
-    simp_rw [a3_sum_zero u0 u1 u2 v _ (hsum _)]; simp
-  have z1 : ∫ ω, ∑ j, a1 u0 u1 u2 v (Y ω j) ∂P = 0 := by
-    have I : ∀ j, Integrable (fun ω => a1 u0 u1 u2 v (Y ω j)) P := fun j => by
+  refine ⟨((∫ ω, ∑ j, T4 T (Y ω j) (Y ω j) (Y ω j) (Y ω j) / 24 ∂P : ℝ) : ℂ),
+    ((∫ ω, ∑ j, 6 * T4 T v v (Y ω j) (Y ω j) / 24 ∂P : ℝ) : ℂ), fun s => ?_⟩
+  have z3 : ∫ ω, ∑ j, 4 * T4 T v v v (Y ω j) / 24 ∂P = 0 := by
+    have : ∀ ω, ∑ j, 4 * T4 T v v v (Y ω j) / 24 = 0 := fun ω => by
+      rw [← Finset.sum_div, ← Finset.mul_sum, T4_sum4, hsum]; simp [T4]
+    simp [this]
+  have z1 : ∫ ω, ∑ j, 4 * T4 T v (Y ω j) (Y ω j) (Y ω j) / 24 ∂P = 0 := by
+    have I : ∀ j, Integrable (fun ω => 4 * T4 T v (Y ω j) (Y ω j) (Y ω j) / 24) P := fun j => by
       obtain ⟨K, hK⟩ := hW j
-      have rep : (fun ω => a1 u0 u1 u2 v (Y ω j)) = fun ω => 1 / 4 * (4 * u0 * v 0 *
-          (Y ω j 0 * Y ω j 0 * Y ω j 0) +
-          ∑ b : Fin 5, 2 * u1 * v 0 * (Y ω j 0 * Y ω j b.succ * Y ω j b.succ) +
-          ∑ i : Fin 5, 2 * u1 * v i.succ * (Y ω j 0 * Y ω j 0 * Y ω j i.succ) +
-          ∑ i : Fin 5, ∑ b : Fin 5, 4 * u2 * v i.succ * (Y ω j i.succ * Y ω j b.succ * Y ω j b.succ)) :=
-        rfl
-      rw [rep]
-      refine Integrable.const_mul ?_ _
-      refine (((hK.int3 _ _ _).const_mul _).add (integrable_finsetSum _ fun b _ =>
-        (hK.int3 _ _ _).const_mul _)).add (integrable_finsetSum _ fun i _ =>
-        (hK.int3 _ _ _).const_mul _) |>.add (integrable_finsetSum _ fun i _ =>
-        integrable_finsetSum _ fun b _ => (hK.int3 _ _ _).const_mul _)
+      have I0 : ∀ i a b c, Integrable (fun ω => T i a b c * v i * Y ω j a * Y ω j b * Y ω j c) P :=
+        fun i a b c => by
+          have := (hK.int3 a b c).const_mul (T i a b c * v i)
+          refine this.congr (Filter.Eventually.of_forall fun ω => ?_); simp only; ring
+      refine (Integrable.const_mul ?_ 4).div_const 24
+      simp only [T4]
+      exact integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun a _ =>
+        integrable_finsetSum _ fun b _ => integrable_finsetSum _ fun c _ => I0 i a b c
     rw [integral_finsetSum _ fun j _ => I j]
     refine Finset.sum_eq_zero fun j _ => ?_
     obtain ⟨K, hK⟩ := hW j
-    exact a1_expect_zero u0 u1 u2 v (fun ω => Y ω j) K hK
-  have z4 : ∫ _ω, ∑ _j : ι, a4 u0 u1 u2 v ∂P = 1 / 24 * Qf (Lam u0 u1 u2) X / 8 := by
+    rw [integral_div, integral_const_mul,
+      T4_cubic_expect_zero T v (fun ω => Y ω j) K hK]
+    simp
+  have z4 : ∫ _ω, ∑ _j : ι, T4 T v v v v / 24 ∂P = 1 / 24 * Qf T X / 8 := by
     rw [integral_const, Finset.sum_const, Finset.card_univ, hι]
     simp only [probReal_univ, smul_eq_mul, one_mul, nsmul_eq_mul]
-    push_cast
-    rw [a4_cells, Qf_Lam]
-    simp [qc, Fin.sum_univ_succ]
-    ring
+    have h8 : (1 / Real.sqrt 8) ^ 2 = 1 / 8 := by
+      rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+    have hv : T4 T v v v v = 1 / 64 * Qf T X := by
+      rw [Qf_T4]
+      simp only [v, T4_smul1, T4_smul2, T4_smul3, T4_smul4]
+      have : (1 / Real.sqrt 8) * ((1 / Real.sqrt 8) * ((1 / Real.sqrt 8) * (1 / Real.sqrt 8))) =
+          1 / 64 := by
+        have e : (1 / Real.sqrt 8) * ((1 / Real.sqrt 8) * ((1 / Real.sqrt 8) * (1 / Real.sqrt 8))) =
+            ((1 / Real.sqrt 8) ^ 2) ^ 2 := by ring
+        rw [e, h8]; norm_num
+      rw [← this]; ring
+    rw [hv]; push_cast; ring
   simp only [vacPoly, z1, z3, z4]
   push_cast
   ring
-
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **Fast-block realization at one step** (the instantiation of Lemma S1.44; the operator facts
@@ -576,7 +543,7 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
       (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
         (Y : Ω → Fin 8 → Fin 6 → ℝ), (∀ ω, ∑ j, Y ω j = 0) ∧
         (∀ j, ∃ K, WickMoments P (fun ω => Y ω j) K) ∧
-        ∀ X (s : ℂ), Vexp (s • cpx X) = vacPoly P (u 0) (u 1) (u 2) ((1 / Real.sqrt 8) • X) Y s) ∧
+        ∀ X (s : ℂ), Vexp (s • cpx X) = vacPoly P (Lam (u 0) (u 1) (u 2)) ((1 / Real.sqrt 8) • X) Y s) ∧
       (∀ X, 8 * c4 (fun s => S2 (s • cpx X)) = -zp (u 0) (u 1) (u 2) μτ μS X)
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
