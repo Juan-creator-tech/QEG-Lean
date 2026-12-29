@@ -865,5 +865,6 @@ public import QEG.PaperVN.LatticeRangeN
 public import QEG.PaperVN.ConservedSplitN
 public import QEG.PaperVN.BoundedGeometryN
 public import QEG.PaperVN.WindowBoundN
+public import QEG.PaperVN.QuarticMonotoneN
 
 @[expose] public section
