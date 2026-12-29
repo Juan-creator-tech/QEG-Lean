@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import QEG.PaperVN.PoleRunningN
 public import QEG.PaperVN.QuarticWindowN
+public import QEG.UnifN.QGRemainderCells
 
 /-!
 # Paper V: the coupled pole orbit and quartic flow (towards Supplemental Prop. S1.30)
@@ -25,6 +26,10 @@ as one fixed point.
 * `quartic_sensitivity`: two quartic flows from the source quartic with masses differing by at most
   `M` (and remainders differing by at most `γ D + γ² M`) differ by at most `604 γ² M n` at step
   `n ≤ n_*`; relative to the coordinates, `≤ 0.57 M` on the whole range.
+* `coord_lip`, `box_lip`, `remainder_lip`: the remainder of the block step, holomorphic in each block
+  parameter on discs of radius `γ/4` (quartics) and `1/8` (masses) with modulus `≤ 10¹⁹γ³`, is
+  Lipschitz on the window box (Cauchy along each coordinate, `cauchy_lipschitz` of `UnifN`), with
+  the constants `γ`, `γ²` that `quartic_sensitivity` uses.
 -/
 
 @[expose] public section
@@ -511,5 +516,164 @@ theorem quartic_sensitivity {γ M : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤
   calc D n ≤ K * n * q ^ n := this
     _ ≤ K * n * 2 := by gcongr
     _ ≤ 604 * γ ^ 2 * M * n := by rw [hK]; nlinarith [mul_nonneg (mul_nonneg (sq_nonneg γ) hM0) hn0]
+
+open Metric
+
+/-- The complexification of a real point. -/
+def cpxN {n : ℕ} (x : Fin n → ℝ) : Fin n → ℂ := fun j => (x j : ℂ)
+
+/-- Intermediate point: the first `k` coordinates from `y`, the rest from `x`. -/
+def mid {n : ℕ} (x y : Fin n → ℝ) (k : ℕ) : Fin n → ℝ := fun j => if j.val < k then y j else x j
+
+/-- The intermediate points stay in the box. -/
+theorem mid_box {n : ℕ} {lo hi x y : Fin n → ℝ} (hx : ∀ j, lo j ≤ x j ∧ x j ≤ hi j)
+    (hy : ∀ j, lo j ≤ y j ∧ y j ≤ hi j) (k : ℕ) : ∀ j, lo j ≤ mid x y k j ∧ mid x y k j ≤ hi j := by
+  intro j; unfold mid; split_ifs <;> simp_all
+
+/-- **Lipschitz bound along one coordinate from holomorphy (Cauchy).** -/
+theorem coord_lip {n : ℕ} {lo hi : Fin n → ℝ} {F : (Fin n → ℂ) → ℂ} {R : Fin n → ℝ} {B : ℝ}
+    (hR : ∀ j, 0 < R j)
+    (hH : ∀ x : Fin n → ℝ, (∀ j, lo j ≤ x j ∧ x j ≤ hi j) → ∀ j,
+      DiffContOnCl ℂ (fun w => F (Function.update (cpxN x) j w)) (ball (x j : ℂ) (R j)) ∧
+      ∀ w ∈ sphere (x j : ℂ) (R j), ‖F (Function.update (cpxN x) j w)‖ ≤ B)
+    (x : Fin n → ℝ) (hx : ∀ j, lo j ≤ x j ∧ x j ≤ hi j) (j : Fin n) (t : ℝ)
+    (ht : lo j ≤ t ∧ t ≤ hi j) :
+    ‖F (cpxN (Function.update x j t)) - F (cpxN x)‖ ≤ B / R j * |t - x j| := by
+  have upd : ∀ s : ℝ, cpxN (Function.update x j s) = Function.update (cpxN x) j (s : ℂ) := by
+    intro s; funext i; by_cases h : i = j
+    · subst h; simp [cpxN]
+    · simp [cpxN, Function.update_of_ne h]
+  have hxj : cpxN x = Function.update (cpxN x) j (x j : ℂ) := by simp [cpxN]
+  rw [upd t, show F (cpxN x) = F (Function.update (cpxN x) j (x j : ℂ)) by rw [← hxj]]
+  have key := QEG.UnifN.cauchy_lipschitz (f := fun w => F (Function.update (cpxN x) j w)) (B := B) (hR j)
+    (x := (x j : ℂ)) (y := (t : ℂ)) ?_ ?_
+  · simpa [← Complex.ofReal_sub, Complex.norm_real] using key
+  all_goals
+    intro z hz
+    obtain ⟨r, hr0, hr1, rfl⟩ : ∃ r : ℝ, min (x j) t ≤ r ∧ r ≤ max (x j) t ∧ (r : ℂ) = z := by
+      rw [segment_eq_image_lineMap] at hz
+      obtain ⟨s, ⟨hs0, hs1⟩, rfl⟩ := hz
+      refine ⟨x j + s * (t - x j), ?_, ?_, ?_⟩
+      · rcases le_total (x j) t with h | h
+        · simp [min_eq_left h]; nlinarith
+        · simp [min_eq_right h]; nlinarith
+      · rcases le_total (x j) t with h | h
+        · simp [max_eq_right h]; nlinarith
+        · simp [max_eq_left h]; nlinarith
+      · simp [AffineMap.lineMap_apply]; ring
+    have hb : ∀ i, lo i ≤ Function.update x j r i ∧ Function.update x j r i ≤ hi i := by
+      intro i; by_cases h : i = j
+      · subst h; simp only [Function.update_self]
+        exact ⟨le_trans (le_min (hx i).1 ht.1) hr0, le_trans hr1 (max_le (hx i).2 ht.2)⟩
+      · simp [Function.update_of_ne h, hx i]
+    have := hH (Function.update x j r) hb j
+    have e : ∀ w, Function.update (cpxN (Function.update x j r)) j w = Function.update (cpxN x) j w := by
+      intro w; funext i; by_cases h : i = j
+      · subst h; simp
+      · simp [cpxN, Function.update_of_ne h]
+    simp only [e, Function.update_self] at this
+    first | exact this.1 | exact this.2
+
+/-- One more coordinate taken from `y`. -/
+theorem mid_succ {n : ℕ} (x y : Fin n → ℝ) (k : ℕ) (hk : k < n) :
+    mid x y (k + 1) = Function.update (mid x y k) ⟨k, hk⟩ (y ⟨k, hk⟩) := by
+  funext j; unfold mid; by_cases h : j = ⟨k, hk⟩
+  · subst h; simp
+  · have hj : j.val ≠ k := fun e => h (Fin.ext e)
+    simp only [Function.update_of_ne h]
+    by_cases h2 : j.val < k
+    · simp [h2, show j.val < k + 1 by omega]
+    · simp [h2, show ¬ j.val < k + 1 by omega]
+
+/-- **Lipschitz bound on a box from coordinatewise holomorphy.** -/
+theorem box_lip {n : ℕ} {lo hi : Fin n → ℝ} {F : (Fin n → ℂ) → ℂ} {R : Fin n → ℝ} {B : ℝ}
+    (hR : ∀ j, 0 < R j)
+    (hH : ∀ x : Fin n → ℝ, (∀ j, lo j ≤ x j ∧ x j ≤ hi j) → ∀ j,
+      DiffContOnCl ℂ (fun w => F (Function.update (cpxN x) j w)) (ball (x j : ℂ) (R j)) ∧
+      ∀ w ∈ sphere (x j : ℂ) (R j), ‖F (Function.update (cpxN x) j w)‖ ≤ B)
+    (x y : Fin n → ℝ) (hx : ∀ j, lo j ≤ x j ∧ x j ≤ hi j) (hy : ∀ j, lo j ≤ y j ∧ y j ≤ hi j) :
+    ‖F (cpxN y) - F (cpxN x)‖ ≤ ∑ j, B / R j * |y j - x j| := by
+  have hmk : ∀ k ≤ n, ‖F (cpxN (mid x y k)) - F (cpxN x)‖ ≤
+      ∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < k), B / R j * |y j - x j| := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      have : mid x y 0 = x := by funext j; simp [mid]
+      simp [this]
+    | succ k ih =>
+      intro hk
+      have h1 := ih (by omega)
+      have hb := mid_box hx hy k
+      have c := coord_lip hR hH (mid x y k) hb ⟨k, by omega⟩ (y ⟨k, by omega⟩) (hy _)
+      rw [← mid_succ x y k (by omega)] at c
+      have hmk : mid x y k ⟨k, by omega⟩ = x ⟨k, by omega⟩ := by simp [mid]
+      rw [hmk] at c
+      have split : Finset.univ.filter (fun j : Fin n => j.val < k + 1) =
+          insert ⟨k, by omega⟩ (Finset.univ.filter (fun j : Fin n => j.val < k)) := by
+        ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+        constructor
+        · intro h; by_cases e : j.val = k
+          · left; exact Fin.ext e
+          · right; omega
+        · rintro (h | h)
+          · rw [h]; simp
+          · omega
+      rw [split, Finset.sum_insert (by simp)]
+      calc _ = ‖(F (cpxN (mid x y (k + 1))) - F (cpxN (mid x y k))) + (F (cpxN (mid x y k)) - F (cpxN x))‖ := by
+            ring_nf
+        _ ≤ _ := (norm_add_le _ _).trans (add_le_add c h1)
+  have := hmk n le_rfl
+  have hn : mid x y n = y := by funext j; simp [mid, j.isLt]
+  rw [hn] at this
+  refine this.trans (le_of_eq ?_)
+  congr 1; ext j; simp
+
+/-- The five block parameters of a step: the three quartic coordinates and the two masses. -/
+def par (u : Fin 3 → ℝ) (μτ μS : ℝ) : Fin 5 → ℝ := ![u 0, u 1, u 2, μτ, μS]
+
+/-- **The remainder of the block step is Lipschitz in the quartics and the masses** (Cauchy on
+each coordinate, `box_lip`). If at each step the three remainder components are the real parts of
+functions `F` of the five block parameters, holomorphic in each parameter on discs of radius `γ/4`
+(quartics) and `1/8` (masses) around every point of the window box, with modulus at most
+`B ≤ 10¹⁹ γ³` there, then two flows evaluated with the same `F` obey the hypothesis `hρ` of
+`quartic_sensitivity`: `Σ|Δρ| ≤ γ D + γ² M`. -/
+theorem remainder_lip {γ B : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 5.228e-96) (_hB0 : 0 ≤ B)
+    (hB : B ≤ 1e19 * γ ^ 3) (lo hi : Fin 5 → ℝ) (F : Fin 3 → (Fin 5 → ℂ) → ℂ)
+    (hH : ∀ i, ∀ x : Fin 5 → ℝ, (∀ j, lo j ≤ x j ∧ x j ≤ hi j) → ∀ j,
+      DiffContOnCl ℂ (fun w => F i (Function.update (cpxN x) j w))
+        (ball (x j : ℂ) (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] j)) ∧
+      ∀ w ∈ sphere (x j : ℂ) (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] j),
+        ‖F i (Function.update (cpxN x) j w)‖ ≤ B)
+    (u u' : Fin 3 → ℝ) (μτ μS μτ' μS' : ℝ) (hx : ∀ j, lo j ≤ par u μτ μS j ∧ par u μτ μS j ≤ hi j)
+    (hy : ∀ j, lo j ≤ par u' μτ' μS' j ∧ par u' μτ' μS' j ≤ hi j) :
+    |(F 0 (cpxN (par u μτ μS))).re - (F 0 (cpxN (par u' μτ' μS'))).re| +
+      |(F 1 (cpxN (par u μτ μS))).re - (F 1 (cpxN (par u' μτ' μS'))).re| +
+      |(F 2 (cpxN (par u μτ μS))).re - (F 2 (cpxN (par u' μτ' μS'))).re| ≤
+    γ * (|u 0 - u' 0| + |u 1 - u' 1| + |u 2 - u' 2|) + γ ^ 2 * (|μτ - μτ'| + |μS - μS'|) := by
+  have hR : ∀ j, 0 < (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] : Fin 5 → ℝ) j := by
+    intro j; fin_cases j <;> simp <;> positivity
+  have one : ∀ i, |(F i (cpxN (par u μτ μS))).re - (F i (cpxN (par u' μτ' μS'))).re| ≤
+      γ / 3 * (|u 0 - u' 0| + |u 1 - u' 1| + |u 2 - u' 2|) + γ ^ 2 / 3 * (|μτ - μτ'| + |μS - μS'|) := by
+    intro i
+    have L := box_lip hR (hH i) _ _ hy hx
+    rw [← Complex.sub_re]
+    refine (Complex.abs_re_le_norm _).trans (L.trans ?_)
+    simp only [Fin.sum_univ_five, par]
+    simp
+    have hg : B / (γ / 4) ≤ γ / 3 := by
+      rw [div_le_iff₀ (by positivity)]; nlinarith [pow_pos hγ0 2, pow_pos hγ0 3]
+    have hm : B / (1 / 8) ≤ γ ^ 2 / 3 := by
+      rw [div_le_iff₀ (by norm_num)]; nlinarith [pow_pos hγ0 2, pow_pos hγ0 3]
+    have a0 := abs_nonneg (u 0 - u' 0); have a1 := abs_nonneg (u 1 - u' 1)
+    have a2 := abs_nonneg (u 2 - u' 2); have a3 := abs_nonneg (μτ - μτ'); have a4 := abs_nonneg (μS - μS')
+    have hm' : B * 8 ≤ γ ^ 2 / 3 := by
+      have e : B / (1 / 8) = B * 8 := by ring
+      linarith
+    nlinarith [mul_le_mul_of_nonneg_right hg a0, mul_le_mul_of_nonneg_right hg a1,
+      mul_le_mul_of_nonneg_right hg a2, mul_le_mul_of_nonneg_right hm' a3,
+      mul_le_mul_of_nonneg_right hm' a4]
+  have := one 0; have := one 1; have := one 2
+  linarith
 
 end QEG.PaperVN.Coupled
