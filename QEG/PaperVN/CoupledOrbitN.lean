@@ -274,4 +274,62 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
     (by norm_num) hlip
   exact ⟨x, hx, hfix, huniq⟩
 
+/-- **The pole orbit of a factor sequence is unique** (Prop. S1.30(i) with the factors of `x`): every
+orbit in the domain with the same end values agrees with `Pm x` on `n ≤ N` (`factor_sensitivity` with
+`δ = ε = 0`). -/
+theorem pole_orbit_unique {γ ν : ℝ} {N : ℕ} {rT rS : Fac N → ℕ → ℝ → ℝ → ℝ}
+    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 2.19e-52 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
+    {x : Fac N} (hx : x ∈ Sset N) {μτ μS : ℕ → ℝ}
+    (F : CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ μS (fun n => rT x n (μτ n) (μS n))
+      (fun n => rS x n (μτ n) (μS n))) (hτ : μτ N = 4 ^ N * (3 * ν)) (hS : μS N = 0) :
+    ∀ n ≤ N, μτ n = (Pm γ ν N rT rS hrW hν hγ0 hγ x).1 n ∧ μS n = (Pm γ ν N rT rS hrW hν hγ0 hγ x).2 n := by
+  obtain ⟨Fx, hτN, hSN⟩ := Pm_spec (hrW := hrW) (hν := hν) (hγ0 := hγ0) (hγ := hγ) hx
+  have h := factor_sensitivity hγ0 hγ le_rfl le_rfl (factorWin_ext hx) (factorWin_ext hx)
+    (fun n => by simp) (hrW x) (hrW x) (fun n a b _ => by simp) F Fx (by rw [hτ, hτN]) (by rw [hS, hSN])
+  intro n hn
+  have hn' := h n hn
+  simp only [mul_zero, add_zero] at hn'
+  have a := abs_nonneg (μτ n - (Pm γ ν N rT rS hrW hν hγ0 hγ x).1 n)
+  have b := abs_nonneg (μS n - (Pm γ ν N rT rS hrW hν hγ0 hγ x).2 n)
+  constructor
+  · have : |μτ n - (Pm γ ν N rT rS hrW hν hγ0 hγ x).1 n| = 0 := by linarith
+    exact sub_eq_zero.mp (abs_eq_zero.mp this)
+  · have : |μS n - (Pm γ ν N rT rS hrW hν hγ0 hγ x).2 n| = 0 := by linarith
+    exact sub_eq_zero.mp (abs_eq_zero.mp this)
+
+/-- The quartic flow up to step `n` uses only the masses of the steps before `n`. -/
+theorem uflow_congr (γ : ℝ) (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ) {μ μ' : (ℕ → ℝ) × (ℕ → ℝ)}
+    {N : ℕ} (h : ∀ m < N, μ.1 m = μ'.1 m ∧ μ.2 m = μ'.2 m) : ∀ n ≤ N, uflow γ Blk μ n = uflow γ Blk μ' n := by
+  intro n
+  induction n with
+  | zero => intro _; rfl
+  | succ m ih =>
+    intro hm
+    rw [uflow_succ, uflow_succ, ih (by omega), (h m (by omega)).1, (h m (by omega)).2]
+
+/-- **Uniqueness of the coupled pair** `(x, μ)`: if the fixed point of `x ↦ Qm(Pm x)` is unique in the
+window, then every pair of a window factor sequence `y` and an orbit `μ` of the pole conditions with
+the factors of `y` and the end values, whose quartic flow reproduces `y`, is that fixed point with its
+pole orbit on `n ≤ N`. -/
+theorem coupled_pair_unique {γ ν : ℝ} {N : ℕ} {rT rS : Fac N → ℕ → ℝ → ℝ → ℝ}
+    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 2.19e-52 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
+    (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ) {x : Fac N}
+    (huniq : ∀ y ∈ Sset N, Qm γ N Blk (Pm γ ν N rT rS hrW hν hγ0 hγ y) = y → y = x)
+    {y : Fac N} (hy : y ∈ Sset N) {μτ μS : ℕ → ℝ}
+    (F : CellFlowR γ N (ext y 0) (ext y 1) (ext y 2) μτ μS (fun n => rT y n (μτ n) (μS n))
+      (fun n => rS y n (μτ n) (μS n))) (hτ : μτ N = 4 ^ N * (3 * ν)) (hS : μS N = 0)
+    (hrep : Qm γ N Blk (μτ, μS) = y) :
+    y = x ∧ ∀ n ≤ N, μτ n = (Pm γ ν N rT rS hrW hν hγ0 hγ x).1 n ∧
+      μS n = (Pm γ ν N rT rS hrW hν hγ0 hγ x).2 n := by
+  have hP := pole_orbit_unique (hrW := hrW) (hν := hν) (hγ0 := hγ0) (hγ := hγ) hy F hτ hS
+  have hQ : Qm γ N Blk (Pm γ ν N rT rS hrW hν hγ0 hγ y) = y := by
+    refine Eq.trans ?_ hrep
+    funext n i
+    unfold Qm
+    rw [uflow_congr γ Blk (N := N) (μ := Pm γ ν N rT rS hrW hν hγ0 hγ y) (μ' := (μτ, μS))
+      (fun m hm => ⟨(hP m hm.le).1.symm, (hP m hm.le).2.symm⟩) n (Nat.lt_succ_iff.mp n.isLt)]
+  have hyx := huniq y hy hQ
+  subst hyx
+  exact ⟨rfl, hP⟩
+
 end QEG.PaperVN.CoupledOrbit
