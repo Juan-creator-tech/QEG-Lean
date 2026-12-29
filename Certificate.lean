@@ -5392,3 +5392,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.Parity.block_sum_invariant
 #print axioms QEG.PaperVN.CubeSym.energy_invariant
 #print axioms QEG.PaperVN.Mediation.finite_range_mediation
+#print axioms QEG.PaperVN.Universality.contraction_factor
+#print axioms QEG.PaperVN.Universality.tt_exactly_two
+#print axioms QEG.Unification.Chain.remainder_composition

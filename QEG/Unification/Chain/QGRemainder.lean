@@ -1,6 +1,6 @@
 module
 
-public import QEG.Gravity.FlowContraction
+public import Mathlib
 public import QEG.PaperV.KernelSeries
 
 /-!
@@ -8,7 +8,7 @@ public import QEG.PaperV.KernelSeries
 quantum–Einstein universality class» (iv))
 
 Transcription of the proof of (iv): the remainder is the sum of four contributions,
-* the irrelevant initial data, contracted by the block map: `flow_part` (`FlowContraction.trajectory_contraction`),
+* the irrelevant initial data, contracted by the block map: `flow_part` (induction on the step),
   bound `ρ_bⁿ`;
 * the virtual exchange of the gapped channels, of mass at least `M_gap`, beyond their matched local term: `decoupling`,
   bound `(k/M_gap)²` relative to the channel;
@@ -28,8 +28,14 @@ same block maps, each `ρ_b`-Lipschitz, differ after `n` steps by at most `ρ_b�
 theorem flow_part {X : Type*} [NormedAddCommGroup X] (T : ℕ → X → X) {ρ : ℝ} (hρ : 0 ≤ ρ)
     (hT : ∀ n x y, ‖T n x - T n y‖ ≤ ρ * ‖x - y‖) (r r' : ℕ → X)
     (hr : ∀ n, r (n + 1) = T n (r n)) (hr' : ∀ n, r' (n + 1) = T n (r' n)) (n : ℕ) :
-    ‖r n - r' n‖ ≤ ρ ^ n * ‖r 0 - r' 0‖ :=
-  QEG.Gravity.FlowContraction.trajectory_contraction T ρ hρ hT r r' hr hr' n
+    ‖r n - r' n‖ ≤ ρ ^ n * ‖r 0 - r' 0‖ := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [hr n, hr' n, pow_succ]
+    calc ‖T n (r n) - T n (r' n)‖ ≤ ρ * ‖r n - r' n‖ := hT n _ _
+      _ ≤ ρ * (ρ ^ n * ‖r 0 - r' 0‖) := mul_le_mul_of_nonneg_left ih hρ
+      _ = ρ ^ n * ρ * ‖r 0 - r' 0‖ := by ring
 
 /-- **Decoupling of a gapped channel** (Paper V, proof of (iv): «decoupling of physical modes of mass at least
 `M_gap`»): the exchange `1/(m² + k²)` of a channel of mass `m ≥ M > 0` differs from its matched local term `1/m²` by at

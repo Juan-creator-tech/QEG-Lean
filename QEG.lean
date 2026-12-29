@@ -860,5 +860,6 @@ public import QEG.PaperVN.BlockPoleN
 public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
+public import QEG.PaperVN.UniversalityN
 
 @[expose] public section
