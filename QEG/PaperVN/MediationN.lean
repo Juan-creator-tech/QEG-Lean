@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import QEG.PaperI.Reciprocity
 
 /-!
 # Regional mediation of the infinitesimal QEG response (Paper V, Corollary 14.12)
@@ -31,5 +32,34 @@ theorem finite_range_mediation (T : Finset (Set V)) (φ : Set V → (V → D) �
   refine Finset.sum_congr rfl fun X hX => ?_
   rw [Finset.mem_filter] at hX
   exact hloc X hX.1 G G' fun y hy => hGG' y (hrange X hX.1 hX.2 hy)
+
+/-- **Bridge to regional mediation on a continuum chart** (Cor 14.12, Paper I Def. 4.11): if the response at
+resolution `ℓ` depends only on the carrier in the ball of radius `R ℓ` around the point (the collar is the uniform term
+diameter in units of the resolution, `finite_range_mediation`), and the continuum response is the limit of the
+resolved responses as `ℓ → 0⁺`, then the continuum response is regionally mediated. -/
+theorem mediation_of_scaling_limit {X M N : Type*} [MetricSpace X] [TopologicalSpace N] [T2Space N]
+    (𝓡ℓ : ℝ → (X → M) → X → N) (𝓡 : (X → M) → X → N) {R : ℝ} (hR : 0 < R)
+    (hloc : ∀ ℓ > 0, ∀ x G G', (∀ y ∈ Metric.ball x (R * ℓ), G y = G' y) → 𝓡ℓ ℓ G x = 𝓡ℓ ℓ G' x)
+    (hlim : ∀ G x, Filter.Tendsto (fun ℓ => 𝓡ℓ ℓ G x) (nhdsWithin 0 (Set.Ioi 0)) (nhds (𝓡 G x))) :
+    QEG.PaperI.RegionalMediation 𝓡 := by
+  intro U hU x hx G G' hGG'
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU x hx
+  have hev : ∀ᶠ ℓ in nhdsWithin (0 : ℝ) (Set.Ioi 0), 𝓡ℓ ℓ G x = 𝓡ℓ ℓ G' x := by
+    have hpos : Set.Ioo (0 : ℝ) (ε / R) ∈ nhdsWithin (0 : ℝ) (Set.Ioi 0) :=
+      Ioo_mem_nhdsGT (div_pos hε hR)
+    filter_upwards [hpos] with ℓ hℓ
+    refine hloc ℓ hℓ.1 x G G' fun y hy => hGG' y (hball ?_)
+    have h1 : R * ℓ < ε := by
+      have := hℓ.2; rw [lt_div_iff₀ hR] at this; linarith
+    exact Metric.ball_subset_ball h1.le hy
+  exact tendsto_nhds_unique ((hlim G x).congr' hev) (hlim G' x)
+
+/-- **Germ locality of the continuum response** (Cor 14.12 with Paper I Thm 4.12, first half). -/
+theorem germ_local_of_scaling_limit {X M N : Type*} [MetricSpace X] [TopologicalSpace N] [T2Space N]
+    (𝓡ℓ : ℝ → (X → M) → X → N) (𝓡 : (X → M) → X → N) {R : ℝ} (hR : 0 < R)
+    (hloc : ∀ ℓ > 0, ∀ x G G', (∀ y ∈ Metric.ball x (R * ℓ), G y = G' y) → 𝓡ℓ ℓ G x = 𝓡ℓ ℓ G' x)
+    (hlim : ∀ G x, Filter.Tendsto (fun ℓ => 𝓡ℓ ℓ G x) (nhdsWithin 0 (Set.Ioi 0)) (nhds (𝓡 G x))) :
+    QEG.PaperI.GermLocal 𝓡 :=
+  QEG.PaperI.mediation_germ_local (mediation_of_scaling_limit 𝓡ℓ 𝓡 hR hloc hlim)
 
 end QEG.PaperVN.Mediation
