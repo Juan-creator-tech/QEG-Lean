@@ -847,5 +847,6 @@ public import QEG.PaperVN.EtaRemainderN
 public import QEG.PaperVN.CoupledN
 public import QEG.PaperVN.CoupledOrbitN
 public import QEG.PaperVN.FastFockN
+public import QEG.PaperVN.FastVertexN
 
 @[expose] public section
