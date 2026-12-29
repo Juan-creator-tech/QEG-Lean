@@ -5377,3 +5377,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.CoupledOrbit.coupled_pair_unique
 #print axioms QEG.PaperVN.FastFock.R0_step
 #print axioms QEG.PaperVN.FastVertex.vac_vector_le
+#print axioms QEG.PaperVN.FastCell.cell_law
+#print axioms QEG.PaperVN.FastCell.vac_vector_step

@@ -848,5 +848,6 @@ public import QEG.PaperVN.CoupledN
 public import QEG.PaperVN.CoupledOrbitN
 public import QEG.PaperVN.FastFockN
 public import QEG.PaperVN.FastVertexN
+public import QEG.PaperVN.FastCellN
 
 @[expose] public section
