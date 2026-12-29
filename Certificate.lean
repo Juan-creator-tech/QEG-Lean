@@ -5383,3 +5383,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastLadder.xop2_norm
 #print axioms QEG.PaperVN.FastMult.mul_mode
 #print axioms QEG.PaperVN.FastPoly.vac_vector_quanta
+#print axioms QEG.PaperVN.FastB.vertex_on_four
