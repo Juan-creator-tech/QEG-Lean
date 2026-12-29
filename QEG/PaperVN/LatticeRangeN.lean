@@ -4,12 +4,13 @@ public import Mathlib
 public import QEG.PaperV.Quasilocality
 
 /-!
-# Finite range of the fixed-connectivity interaction on the cubic lattice (Paper V, Thm 14.11, Prop 14.13)
+# Finite range of a translation-invariant interaction on the cubic chart (toward Paper V, Thm 14.11, Prop 14.13)
 
-The fixed-connectivity Hamiltonian is a sum of terms on cells, edges and plaquettes of the cubic lattice `ℤ³`, with the
-same local term in every position (the coefficients are uniform on the atlas, Theorem S1.62). On the per-cell window
-(finite occupation of every oscillator, finite flux on every edge) each local term is an operator on a finite-dimensional
-space, so the finitely many base terms have a common norm bound `M`.
+**Scope.** This module works on the cubic lattice `ℤ³`, which in the text is an auxiliary blocking chart (Supplemental
+Remark `rem:qegsupportversusblock`); the physical support topology is the icosahedral tight-design incidence class.
+The results here are the cubic-chart instance of the finite-range input of Theorem 14.11: they do not yet construct the
+quantum lattice system from the terms of the fixed-connectivity operator, nor derive the window bound of each term from
+the occupation and flux cutoffs. Rows 6220 and 6257 stay P for that reason.
 
 * `finiteRange_of_translates`: an interaction whose nonzero terms are translates of the shapes of a finite family `B`
   has finite range, with diameter bound `R` the largest pair distance inside a shape, `k = max |Y|` and

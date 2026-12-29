@@ -5397,3 +5397,5 @@ public import QEG.UnificationMaster
 #print axioms QEG.Unification.Chain.remainder_composition
 #print axioms QEG.PaperVN.LatticeRange.cubic_finiteRange
 #print axioms QEG.PaperVN.LatticeRange.cubic_causal_locality
+#print axioms QEG.PaperVN.ConservedSplit.split_divergence
+#print axioms QEG.PaperVN.ConservedSplit.density_split
