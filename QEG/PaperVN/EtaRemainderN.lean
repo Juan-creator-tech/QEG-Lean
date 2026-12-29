@@ -243,68 +243,116 @@ theorem resolvent_norm_le {Hs : Type*} [NormedAddCommGroup Hs] [InnerProductSpac
 /-- The quartic Taylor coefficient (real part) of a directional function. -/
 noncomputable def c4 (f : ℂ → ℂ) : ℝ := (iteratedDeriv 4 f 0 / 24).re
 
+open QEG.PaperVN.QuarticStep in
+/-- Even part of a symmetric quartic form at the unit mixed points `(1/√2)(1, ±1)`. -/
+theorem Qf_unit_mixed (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (hT : Sym4 T) :
+    Qf T (pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)) + Qf T (pt (1 / Real.sqrt 2) (-(1 / Real.sqrt 2))) =
+      (T 0 0 0 0 + 6 * T 0 0 1 1 + T 1 1 1 1) / 2 := by
+  rw [Qf_pt T hT, Qf_pt T hT]
+  have h2 : (1 / Real.sqrt 2) ^ 2 = 1 / 2 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have h4 : (1 / Real.sqrt 2) ^ 4 = 1 / 4 := by
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2]; norm_num
+  linear_combination (2 * T 0 0 0 0 + 12 * T 0 0 1 1 + 2 * T 1 1 1 1) * h4
+
+/-- The complexification of a retained real field. -/
+def cpx (X : Fin 6 → ℝ) : Fin 6 → ℂ := fun a => (X a : ℂ)
+
+/-- The quartic part of the frozen-frame remainder `r` in the chart variables: the quartic Taylor
+coefficient along `X`, times the frame factor `8` (`ξ_c = u/√8 + y_c` on eight cells: the chart
+variable obeys `X⁴ = Σ_c (u/√8)⁴ = u⁴/8`). -/
+noncomputable def r4 (r : (Fin 6 → ℂ) → ℂ) (X : Fin 6 → ℝ) : ℝ :=
+  8 * c4 (fun s => r (s • cpx X))
+
+/-- The shear reflection `S₁ ↦ -S₁`. -/
+def flip1 (z : Fin 6 → ℂ) : Fin 6 → ℂ := fun a => if a = 1 then -z a else z a
+
+/-- `r₄` is even in the shear when `r` is. -/
+theorem r4_even (r : (Fin 6 → ℂ) → ℂ) (hpar : ∀ z, r (flip1 z) = r z) (x y : ℝ) :
+    r4 r (QuarticStep.pt x (-y)) = r4 r (QuarticStep.pt x y) := by
+  unfold r4
+  congr 2
+  funext s
+  rw [← hpar]
+  congr 1
+  funext a
+  simp only [flip1, cpx, Pi.smul_apply, smul_eq_mul, QuarticStep.pt]
+  fin_cases a <;> simp
+
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep QEG.PaperVN.BlockBeta in
 /-- **Step 1 of Lemma S1.44: identification of the remainder.** Let `E₄` be the quartic part of the
-frozen-frame ground energy in the chart variables `X`; by the definition of the block step (the
-engineering eigenvalue of a quartic is one) it is `(1/24) Q(Λ(v))` for the new coordinates `v`. Write
-it as the tree term `(1/24) Q(Λ(u))`, the free second Feshbach term (the second-order zero-point shift
-`zp`, Prop S1.41, `block_beta_second_order`) and the quartic part `r₄` of `r`. If `r₄` takes at the
-trace, shear and mixed points the values `8 c_τ`, `8 c_S`, `32 c_m` (the frame `ξ_c = u/√8 + y_c`:
-`X⁴ = u⁴/8`; `pt 1 1` is `√2` times the unit mixed direction) and is even in the shear, then the step
-equation of Prop S1.41 holds with the remainder given by the extraction
-`ρ = (32 c_τ, 32 (4 c_m - c_τ - c_S), 32 c_S)`. -/
-theorem step_identification (u0 u1 u2 v0 v1 v2 μτ μS cτ cS cm : ℝ)
-    (E4 r4 : (Fin 6 → ℝ) → ℝ)
+frozen-frame ground energy in the chart variables; by the definition of the block step (the
+engineering eigenvalue of a quartic is one) it is `(1/24) Q(Λ(v))` for the new coordinates `v`. It
+splits as the tree term `(1/24) Q(Λ(u))`, the free second Feshbach term (the second-order zero-point
+shift `zp`, Prop S1.41, `block_beta_second_order`) and the quartic part `r₄` of the remainder
+`r = E₀ - ⟨V⟩ + ⟨VQR₀QV⟩`. If `r` is even in the shear, then the step equation of Prop S1.41 holds
+with the remainder given by the extraction `ρ = (32 c_τ, 32 (4 c_m - c_τ - c_S), 32 c_S)` of the
+quartic coefficients `c_e` of `r` along the unit trace, shear and mixed directions. -/
+theorem step_identification (u0 u1 u2 v0 v1 v2 μτ μS : ℝ) (r : (Fin 6 → ℂ) → ℂ)
+    (E4 : (Fin 6 → ℝ) → ℝ)
     (hE : ∀ X, E4 X = 1 / 24 * Qf (Lam v0 v1 v2) X)
-    (hdec : ∀ X, E4 X = 1 / 24 * Qf (Lam u0 u1 u2) X + zp u0 u1 u2 μτ μS X + r4 X)
-    (h10 : r4 (pt 1 0) = 8 * cτ) (h01 : r4 (pt 0 1) = 8 * cS) (h11 : r4 (pt 1 1) = 32 * cm)
-    (hpar : r4 (pt 1 (-1)) = r4 (pt 1 1)) :
+    (hdec : ∀ X, E4 X = 1 / 24 * Qf (Lam u0 u1 u2) X + zp u0 u1 u2 μτ μS X + r4 r X)
+    (hpar : ∀ z, r (flip1 z) = r z) :
+    let cτ := c4 (fun s => r (s • cpx (pt 1 0)))
+    let cS := c4 (fun s => r (s • cpx (pt 0 1)))
+    let cm := c4 (fun s => r (s • cpx (pt (1 / Real.sqrt 2) (1 / Real.sqrt 2))))
     v0 = u0 + dLam (Lam u0 u1 u2) (shellJ μτ μS) 0 0 0 0 / 6 + 32 * cτ ∧
     v1 = u1 + dLam (Lam u0 u1 u2) (shellJ μτ μS) 0 0 1 1 + 32 * (4 * cm - cτ - cS) ∧
     v2 = u2 + dLam (Lam u0 u1 u2) (shellJ μτ μS) 1 1 1 1 / 6 + 32 * cS := by
+  intro cτ cS cm
   have hz : ∀ X, zp u0 u1 u2 μτ μS X = 1 / 24 * Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) X :=
     fun X => block_beta_second_order u0 u1 u2 μτ μS X
   have hD : Sym4 (dLam (Lam u0 u1 u2) (shellJ μτ μS)) :=
     dLam_sym4 _ _ (Lam_sym4 u0 u1 u2) (Lam_pair_symm u0 u1 u2)
-  obtain ⟨a1, a2, a3⟩ := Qf_even _ (Lam_sym4 v0 v1 v2)
-  obtain ⟨b1, b2, b3⟩ := Qf_even _ (Lam_sym4 u0 u1 u2)
-  obtain ⟨c1, c2, c3⟩ := Qf_even _ hD
+  obtain ⟨a1, a2, -⟩ := Qf_even _ (Lam_sym4 v0 v1 v2)
+  obtain ⟨b1, b2, -⟩ := Qf_even _ (Lam_sym4 u0 u1 u2)
+  obtain ⟨c1, c2, -⟩ := Qf_even _ hD
+  have a3 := Qf_unit_mixed _ (Lam_sym4 v0 v1 v2)
+  have b3 := Qf_unit_mixed _ (Lam_sym4 u0 u1 u2)
+  have c3 := Qf_unit_mixed _ hD
   obtain ⟨cv1, cv2, cv3⟩ := chart_values v0 v1 v2
   obtain ⟨cu1, cu2, cu3⟩ := chart_values u0 u1 u2
   have k : ∀ X, 1 / 24 * Qf (Lam v0 v1 v2) X =
-      1 / 24 * Qf (Lam u0 u1 u2) X + 1 / 24 * Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) X + r4 X :=
+      1 / 24 * Qf (Lam u0 u1 u2) X + 1 / 24 * Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) X + r4 r X :=
     fun X => by rw [← hE, hdec, hz]
-  have k10 := k (pt 1 0); have k01 := k (pt 0 1); have k11 := k (pt 1 1); have k1m := k (pt 1 (-1))
+  set p := pt (1 / Real.sqrt 2) (1 / Real.sqrt 2) with hp
+  set p' := pt (1 / Real.sqrt 2) (-(1 / Real.sqrt 2)) with hp'
+  have h10 : r4 r (pt 1 0) = 8 * cτ := rfl
+  have h01 : r4 r (pt 0 1) = 8 * cS := rfl
+  have h11 : r4 r p = 8 * cm := rfl
+  have h1m : r4 r p' = 8 * cm := by rw [hp', r4_even r hpar]; rfl
+  have k10 := k (pt 1 0); have k01 := k (pt 0 1); have k11 := k p; have k1m := k p'
   rw [a1, b1, c1, cv1, cu1, h10] at k10
   rw [a2, b2, c2, cv3, cu3, h01] at k01
-  rw [hpar, h11] at k1m
   rw [h11] at k11
-  have ksum : 1 / 24 * (Qf (Lam v0 v1 v2) (pt 1 1) + Qf (Lam v0 v1 v2) (pt 1 (-1))) =
-      1 / 24 * (Qf (Lam u0 u1 u2) (pt 1 1) + Qf (Lam u0 u1 u2) (pt 1 (-1))) +
-      1 / 24 * (Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) (pt 1 1) +
-        Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) (pt 1 (-1))) + 64 * cm := by linarith
+  rw [h1m] at k1m
+  have ksum : 1 / 24 * (Qf (Lam v0 v1 v2) p + Qf (Lam v0 v1 v2) p') =
+      1 / 24 * (Qf (Lam u0 u1 u2) p + Qf (Lam u0 u1 u2) p') +
+      1 / 24 * (Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) p +
+        Qf (dLam (Lam u0 u1 u2) (shellJ μτ μS)) p') + 16 * cm := by linarith
   rw [a3, b3, c3, cv1, cv2, cv3, cu1, cu2, cu3] at ksum
   refine ⟨by linarith, by linarith, by linarith⟩
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **Fast-block realization at one step** (the instantiation of Lemma S1.44; the operator facts
 are the standard results listed in `CITED.md`, "Fast-block remainder (Paper V Lemma S1.44)").
-For the three directions `e` (trace, shear, mixed) the directional remainder `f e (s) = r(s e)` is
-holomorphic on the unit disc and continuous on its closure (type (B) holomorphy and analytic fixed
-point), and at every point of the unit circle it equals `⟪ψ, R₀ φ⟫ - ⟪ψ, G φ⟫` for fast-block data
-with: the vacuum moment bound on `a` (`𝔳 ≤ 0.357`) and the sector bound on `b`; `E` the Feshbach
-fixed point in the disc `|E| ≤ 1/4`, `E = ⟨0|V|0⟩ - ⟪ψ, G φ⟫` (Feshbach–Schur); the numerical ranges
-of `QH(u)Q - E` (bounded below by `0.86 - 7.6·10⁵γ - |E|` through `re_V_lower`), `Qh₀Q - E` and
-`Qh₀Q` evaluated on the resolvents; and the two resolvent identities. The block step: the quartic part
-`E₄` of the frozen-frame ground energy defines the new coordinates `v`, and splits as tree term, free
-second Feshbach term (`zp`) and the quartic part `r₄` of `r`, whose values at the trace, shear and
-mixed points are the quartic coefficients of `f` in the frame `X⁴ = u⁴/8`, even in the shear. -/
+The frozen-frame remainder `r` (a function of the complexified collective coordinate) is even in
+the shear; along the three unit directions (trace, shear, mixed) it is holomorphic on the unit disc
+and continuous on its closure (type (B) holomorphy and analytic fixed point), and at every point of
+the unit circle it equals `⟪ψ, R₀ φ⟫ - ⟪ψ, G φ⟫` for fast-block data with: the vacuum moment bound
+on `a` (`𝔳 ≤ 0.357`) and the sector bound on `b`; `E` the Feshbach fixed point in the disc
+`|E| ≤ 1/4`, `E = ⟨0|V|0⟩ - ⟪ψ, G φ⟫` (Feshbach–Schur); the numerical ranges of `QH(u)Q - E`
+(bounded below by `0.86 - 7.6·10⁵γ - |E|` through `re_V_lower`), `Qh₀Q - E` and `Qh₀Q` evaluated on
+the resolvents; and the two resolvent identities. The block step: the quartic part `E₄` of the
+frozen-frame ground energy defines the new coordinates `v` and splits as tree term, free second
+Feshbach term (`zp`) and the quartic part `r₄ r` of `r`. -/
 structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Prop where
-  out : ∃ f : Fin 3 → ℂ → ℂ,
-    (∀ e, DiffContOnCl ℂ (f e) (ball 0 1)) ∧
-    (∀ e, ∀ z ∈ sphere (0 : ℂ) 1, ∃ (Hs : Type) (_ : NormedAddCommGroup Hs)
+  out : ∃ r : (Fin 6 → ℂ) → ℂ, (∀ z, r (flip1 z) = r z) ∧
+    (∀ e : Fin 3, DiffContOnCl ℂ (fun s : ℂ => r (s • cpx (![pt 1 0, pt 0 1,
+        pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e))) (ball (0 : ℂ) 1)) ∧
+    (∀ e : Fin 3, ∀ z ∈ sphere (0 : ℂ) 1, ∃ (Hs : Type) (_ : NormedAddCommGroup Hs)
       (_ : InnerProductSpace ℂ Hs) (ψ φ χ : Hs) (R₀ RE G : Hs →L[ℂ] Hs) (E v0 : ℂ) (a b w : ℝ),
-      f e z = inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) ∧ 0 ≤ w ∧ w ≤ 0.357 ∧
+      r (z • cpx (![pt 1 0, pt 0 1, pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e)) =
+        inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) ∧ 0 ≤ w ∧ w ≤ 0.357 ∧
       0 ≤ a ∧ a ≤ 36 * γ * Real.sqrt (64 * (5760 * w ^ 4 + 24 * w ^ 2 + 1 / 16)) ∧
       0 ≤ b ∧ b ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * a ∧
       ‖ψ‖ ≤ a ∧ ‖φ‖ ≤ a ∧ ‖χ‖ ≤ b ∧ ‖v0‖ ≤ a ∧
@@ -313,11 +361,9 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
       (∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
       (∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
       inner ℂ ψ (G φ) = inner ℂ ψ (RE φ) - inner ℂ χ (G φ) ∧ RE - R₀ = E • (RE.comp R₀)) ∧
-    ∃ E4 r4 : (Fin 6 → ℝ) → ℝ,
+    ∃ E4 : (Fin 6 → ℝ) → ℝ,
       (∀ X, E4 X = 1 / 24 * Qf (Lam (v 0) (v 1) (v 2)) X) ∧
-      (∀ X, E4 X = 1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X + zp (u 0) (u 1) (u 2) μτ μS X + r4 X) ∧
-      r4 (pt 1 0) = 8 * c4 (f 0) ∧ r4 (pt 0 1) = 8 * c4 (f 1) ∧ r4 (pt 1 1) = 32 * c4 (f 2) ∧
-      r4 (pt 1 (-1)) = r4 (pt 1 1)
+      (∀ X, E4 X = 1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X + zp (u 0) (u 1) (u 2) μτ μS X + r4 r X)
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta in
 /-- The chart remainder of one step: the new coordinates minus the old ones and the second-order
@@ -327,12 +373,24 @@ noncomputable def rem (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Fin 3 → ℝ :=
     v 1 - u 1 - dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 0 0 1 1,
     v 2 - u 2 - dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 1 1 1 1 / 6]
 
+open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta in
 /-- **Lemma S1.44 at one step.** The remainder of the step obeys `|R⁽³⁾_i| < 6.4·10¹⁷ γ³`. -/
 theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : Fin 3 → ℝ) (μτ μS : ℝ)
     (h : StepRealization γ u v μτ μS) : ∀ i, |rem u v μτ μS i| ≤ 6.4e17 * γ ^ 3 := by
-  obtain ⟨f, hf, hdat, E4, r4, hE, hdec, h10, h01, h11, hpar⟩ := h.out
-  obtain ⟨i0, i1, i2⟩ := step_identification (u 0) (u 1) (u 2) (v 0) (v 1) (v 2) μτ μS
-    (c4 (f 0)) (c4 (f 1)) (c4 (f 2)) E4 r4 hE hdec h10 h01 h11 hpar
+  obtain ⟨r, hpar, hf, hdat, E4, hE, hdec⟩ := h.out
+  obtain ⟨i0, i1, i2⟩ := step_identification (u 0) (u 1) (u 2) (v 0) (v 1) (v 2) μτ μS r E4 hE
+    hdec hpar
+  set f : Fin 3 → ℂ → ℂ := fun e s => r (s • cpx (![QuarticStep.pt 1 0, QuarticStep.pt 0 1,
+    QuarticStep.pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e)) with hfdef
+  have f0 : f 0 = fun s => r (s • cpx (QuarticStep.pt 1 0)) := rfl
+  have f1 : f 1 = fun s => r (s • cpx (QuarticStep.pt 0 1)) := rfl
+  have f2 : f 2 = fun s => r (s • cpx (QuarticStep.pt (1 / Real.sqrt 2) (1 / Real.sqrt 2))) := rfl
+  replace i0 : v 0 = u 0 + dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 0 0 0 0 / 6 +
+      32 * c4 (f 0) := i0
+  replace i1 : v 1 = u 1 + dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 0 0 1 1 +
+      32 * (4 * c4 (f 2) - c4 (f 0) - c4 (f 1)) := i1
+  replace i2 : v 2 = u 2 + dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 1 1 1 1 / 6 +
+      32 * c4 (f 1) := i2
   have sup : ∀ e, ∀ z ∈ sphere (0 : ℂ) 1, ‖f e z‖ ≤ 3.3e15 * γ ^ 3 := by
     intro e z hz
     obtain ⟨Hs, _, _, ψ, φ, χ, R₀, RE, G, E, v0, a, b, w, hfz, hw0, hw, ha0, ha, hb0, hb, hψ, hφ,
@@ -357,7 +415,8 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
           _ ≤ a * (1.67 * a) := by gcongr
           _ = 1.67 * a ^ 2 := by ring
       exact le_trans (norm_sub_le _ _) (by linarith)
-    rw [hfz]
+    have hfz' : f e z = inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) := hfz
+    rw [hfz']
     exact le_trans (remainder_le ψ φ χ R₀ RE G E a b hψ hφ hχ hRE hR0 hG hr2 hr1)
       (remainder_const γ a b ‖E‖ hγ hγ1 ha0 ha' hb0 hb' (norm_nonneg _) hEb)
   have cb : ∀ e, |c4 (f e)| ≤ 3.3e15 * γ ^ 3 := fun e =>
