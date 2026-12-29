@@ -5399,3 +5399,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.LatticeRange.cubic_causal_locality
 #print axioms QEG.PaperVN.ConservedSplit.split_divergence
 #print axioms QEG.PaperVN.ConservedSplit.density_split
+#print axioms QEG.PaperVN.BoundedGeometry.finiteRange_of_complex
+#print axioms QEG.PaperVN.BoundedGeometry.sum_exp_dist_le
+#print axioms QEG.PaperVN.WindowBound.monomial_bound

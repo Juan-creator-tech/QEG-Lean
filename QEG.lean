@@ -863,5 +863,7 @@ public import QEG.PaperVN.MediationN
 public import QEG.PaperVN.UniversalityN
 public import QEG.PaperVN.LatticeRangeN
 public import QEG.PaperVN.ConservedSplitN
+public import QEG.PaperVN.BoundedGeometryN
+public import QEG.PaperVN.WindowBoundN
 
 @[expose] public section
