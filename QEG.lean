@@ -850,5 +850,6 @@ public import QEG.PaperVN.FastFockN
 public import QEG.PaperVN.FastVertexN
 public import QEG.PaperVN.FastCellN
 public import QEG.PaperVN.FastHermiteN
+public import QEG.PaperVN.FastLadderN
 
 @[expose] public section
