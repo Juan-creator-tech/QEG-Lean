@@ -5442,3 +5442,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.QuantumGravity.degree_forces_cell
 #print axioms QEG.PaperVN.QuantumGravity.kappa_value
 #print axioms QEG.PaperVN.QuantumGravity.defect_value
+#print axioms QEG.PaperVN.ThermalPartition.responses
+#print axioms QEG.PaperVN.ThermalPartition.neutrality_solution
+#print axioms QEG.PaperVN.ThermalPartition.partition_window

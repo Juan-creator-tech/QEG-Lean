@@ -877,5 +877,6 @@ public import QEG.PaperVN.CogenesisN
 public import QEG.PaperVN.PartitionN
 public import QEG.PaperVN.DarkRatioN
 public import QEG.PaperVN.QuantumGravityN
+public import QEG.PaperVN.ThermalPartitionN
 
 @[expose] public section
