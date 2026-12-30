@@ -470,3 +470,7 @@ The variation of `−ρ_Λ∫√(−g) d⁴x` gives `T^Λ_{μν} = −ρ_Λ g_{�
 ## Spherical average of a plane wave and high-temperature Bose expansion (Paper V Supp Lemmas S2.11, S2.12; rows S 4484, S 4522)
 
 `(1/4π)∫_{S²}e^{ik n·r}dΩ = sin(kr)/(kr)` (DLMF 10.54.2). The high-temperature (small `y = m/T`) expansion of the bosonic thermodynamic integrals, obtained from the Bessel series `Σ_n K₂(ny)` by Mellin transform, has the terms `1/3 − y/(2π) + y²/(4π²) − ζ(3)y⁴/(32π⁴) + O(y⁶)` for the charge susceptibility of a complex scalar (Haber–Weldon, *J. Math. Phys.* 23 (1982) 1852; Dolan–Jackiw, *PRD* 9 (1974) 3320). Lean: `QEG.PaperV.SupplementII` (`green_weight`, `staticP_deriv`, `staticP_second`, `chi_series`, `chi_minus_zero`), `QEG.PaperV.Partials2` (`back_to_back`).
+
+## Envelope of the activated growth (Paper V Prop 13.25 (ii); row 5661)
+
+The lower end `0.973` of `σ₈^{QEG}/σ₈^{CMB}` is the numerical integration of the growth equation from `a = 10⁻³` with `ξ = λ/λ_pk` at `ξ₀ = 1`, where the retarded profile `λ(a)` is evaluated from the binding-energy inventory (Fukugita–Peebles, *ApJ* 616 (2004) 643) and the cosmic star-formation history (Madau–Dickinson, *ARA&A* 52 (2014) 415) on the expansion history of Prop 13.4: a numerical computation on observed inventories, of the same kind as the transition radius of Prop 13.6. It is an envelope: the bound of Prop 13.26 gives `ξ₀ ≤ 3.5·10⁻⁴`.
