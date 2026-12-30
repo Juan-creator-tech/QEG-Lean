@@ -5407,3 +5407,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.QuarticMonotone.carrier_nonincreasing
 #print axioms QEG.PaperVN.DarkCharge.light_equal
 #print axioms QEG.PaperVN.DarkCharge.biharmonic_derivs
+#print axioms QEG.PaperVN.CompactGap.one_sub_cos_ge
+#print axioms QEG.PaperVN.CompactGap.mode_parities
+#print axioms QEG.PaperVN.CompactGap.sector_bound
