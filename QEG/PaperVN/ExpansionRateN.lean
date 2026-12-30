@@ -126,3 +126,18 @@ theorem expansion_rate_chain {A mn G h : ℝ} (h1 : 137.035998 ≤ A) (h2 : A �
   exact ⟨a, b⟩
 
 end QEG.PaperVN.ExpansionRateN
+
+namespace QEG.PaperVN.ExpansionRateN
+
+/-- **Prop. 13.24**: the three comparisons `(H_QEG − H_X)²/(σ_QEG² + σ_X²)` with `σ_QEG = 0.26` and the
+derived rate `H_QEG ∈ (67.444, 67.454)`. -/
+theorem chi_squares_derived {H : ℝ} (h1 : 67.444 < H) (h2 : H < 67.454) :
+    (0.019 < (H - 67.36) ^ 2 / (0.26 ^ 2 + 0.54 ^ 2) ∧ (H - 67.36) ^ 2 / (0.26 ^ 2 + 0.54 ^ 2) < 0.025) ∧
+      (2.76 < (68.51 - H) ^ 2 / (0.26 ^ 2 + 0.58 ^ 2) ∧ (68.51 - H) ^ 2 / (0.26 ^ 2 + 0.58 ^ 2) < 2.82) ∧
+      (2.60 < (69.96 - H) ^ 2 / (0.26 ^ 2 + 1.53 ^ 2) ∧ (69.96 - H) ^ 2 / (0.26 ^ 2 + 1.53 ^ 2) < 2.63) := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
+    first
+    | (rw [lt_div_iff₀ (by norm_num)]; nlinarith)
+    | (rw [div_lt_iff₀ (by norm_num)]; nlinarith)
+
+end QEG.PaperVN.ExpansionRateN

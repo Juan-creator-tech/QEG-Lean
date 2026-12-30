@@ -5438,6 +5438,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.DarkRatio.exp_window
 #print axioms QEG.PaperVN.DarkRatio.energy_per_baryon
 #print axioms QEG.PaperVN.DarkRatio.density_ratio
+#print axioms QEG.PaperVN.MemoryPoleN.memory_coefficients
+#print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
+#print axioms QEG.PaperVN.MemoryPoleN.omega_value
+#print axioms QEG.PaperVN.MemoryPoleN.kstar_value
+#print axioms QEG.PaperVN.MemoryPoleN.activation_le_amplitude
+#print axioms QEG.PaperVN.ExpansionRateN.chi_squares_derived
 #print axioms QEG.PaperVN.ExpansionRateN.vac_ratio_eq
 #print axioms QEG.PaperVN.ExpansionRateN.vac_ratio_window
 #print axioms QEG.PaperVN.ExpansionRateN.rate_bbn
