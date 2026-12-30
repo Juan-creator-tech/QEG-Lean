@@ -5438,6 +5438,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.DarkRatio.exp_window
 #print axioms QEG.PaperVN.DarkRatio.energy_per_baryon
 #print axioms QEG.PaperVN.DarkRatio.density_ratio
+#print axioms QEG.PaperVN.FastSecond.c4_second
+#print axioms QEG.PaperVN.FastSecond.c4_second_zp
+#print axioms QEG.PaperVN.FastSecond.second_order_field
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
