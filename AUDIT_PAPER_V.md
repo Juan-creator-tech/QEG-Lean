@@ -399,6 +399,8 @@ Total: F 88, S 66, P 17, H 0, N 12, T 27 (210 statements). Main paper: F 71, S 2
 
 - **30/12/2026 (batch 25e, v74)**: Paper IV citations of Paper V remapped to the current version (v101 main, v93 supplement; 34 changes by label), one leftover Paper II reference (Theorem 8.3 → 6.3 at the vacuum volume term) and the relativistic value of `R` (3.9 → 3.6, `relativistic_ratio` = 278/77).
 
+- **30/12/2026 (batch 25f, v75)**: Paper I citations of Paper V remapped from I_v20261222 to I_v20261223 (two lemmas inserted in Section 5 shift 5.5–5.27; 38 citations); three Paper III citations in the fine-structure block corrected (7.18 → 7.19, 7.19 → 7.20). The notes of this audit keep the Paper I numbers of v20261222 where they name statements; the Paper I rows they point to are unchanged.
+
 ## Declared exclusions used by the F rows
 
 (none yet)
