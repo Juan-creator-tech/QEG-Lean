@@ -434,3 +434,19 @@ To first order in `μ`, `n − n̄ = gχ_∓(m/T)μT²` with `χ_∓(x) = π⁻�
 ## Degree of a map into a contractible set (Paper V Prop 12.18 (ii); row 3778)
 
 A continuous map of a closed oriented manifold into a contractible subset of the target is homotopic to a constant, and the degree is a homotopy invariant, so its degree vanishes (Milnor, *Topology from the Differentiable Viewpoint*, §5; Hatcher, *Algebraic Topology*, §2.2). A ball of `ℝP³` is contractible.
+
+## Observational inputs of the expansion rate (Paper V Prop 13.4; row 4530)
+
+The comparison inputs of the homogeneous constraint, not derived and not used to fix any QEG quantity: the light-element baryon density `ω_b = 0.02218 ± 0.00055` (Schöneberg, *JCAP* 06 (2024) 006); the primary-CMB matter density `ω_m = 0.1430 ± 0.0011` (Planck 2018 VI, *A&A* 641 (2020) A6); the neutrino density `ω_ν = Σm_ν/(93.14 eV) = 0.00064` at the oscillation minimum `Σm_ν = 0.06 eV`; the SI value of the Newton coefficient `G = 6.67430(15)·10⁻¹¹ m³kg⁻¹s⁻²` (CODATA 2018), which by the Newton identification (`Unification/Chain/NewtonIdentification.newton_fixed`) is the SI chart of the reference length; the megaparsec `3.0856775814913673·10²² m` (IAU 2015 B2). Lean: `QEG.PaperVN.ExpansionRateN`.
+
+## Distance between two uniform points of a ball; matter power spectrum (Paper V Prop 13.6; row 4719)
+
+For two independent uniform points of a ball of radius `r`, the separation has density `(3u²/r³)(1 − 3u/(4r) + u³/(16r³))` on `[0, 2r]` (Hammersley, *Ann. Math. Stat.* 21 (1950) 447; Santaló, *Integral Geometry and Geometric Probability*, §4.2). The transition radius `r_t = 23.0 ± 0.4 Mpc` is the zero of `s(r) − 1` for the nonlinear matter correlation function of the Planck background at `H₀ = 67.45`, `σ₈ = 0.811`, computed with CAMB (Lewis–Challinor–Lasenby, *ApJ* 538 (2000) 473) and the revised halo fit (Takahashi et al., *ApJ* 761 (2012) 152) and HMcode (Mead et al., *MNRAS* 502 (2021) 1401): a numerical computation on an observed spectrum. Lean: `QEG.PaperVN.FluxReadingN` (`separation_norm`, `separation_inverse_mean`, `homogeneous_pair`).
+
+## Observations that place the flux reading (Paper V physical identification before Prop 13.5; Prop 13.7; row 4754)
+
+The five excluded places of the text, each by an observation: the slope of the supernova Hubble diagram between `z = 0.023` and `0.15` agrees with the global expansion to `1–2%`, and BAO distances and the CMB angle agree with the expansion rate (local or global expansion); Cepheids, TRGB and J-region stars in the same hosts agree (Riess et al., *ApJL* 962 (2024) L17) (stellar calibrators); parallaxes, detached eclipsing binaries and the NGC 4258 maser are kinematic distances (geometric anchors); the FIRAS blackbody amplitude and the Alcock–Paczynski ratio of BAO (energy of all radiation, area distance); and locality of the reading for sources within `r_t` of an observer in the host (intrinsic luminosity). A place is realized because the offset is observed: `M_B` calibrated within 40 Mpc and tied to BAO and the CMB differ by `0.194 ± 0.030` mag (Camarena–Marra, *MNRAS* 504 (2021) 5164; 2023 update). Lean: `QEG.PaperVN.FluxReadingN.reading_location`.
+
+## Zeros of Bessel functions, Sturm–Picone comparison and the age of a flat universe (Paper V Prop 13.14; row 4999)
+
+`w = t^{1/2}J_{1/4}(ω t)` solves `ẅ + (ω² + 3/(16t²))w = 0` (DLMF 10.13.1), and the first positive zero of `J_{1/4}` is `j_{1/4,1} = 2.7809…` (DLMF §10.21). Sturm–Picone: if `q ≤ Q` on an interval, between two zeros of a nontrivial solution of `ü + qu = 0` lies a zero of every solution of `ẅ + Qw = 0` (Hartman, *Ordinary Differential Equations*, Ch. XI). For `H² = H₀²(Ω_ma⁻³ + Ω_Λ)`, `Ω_m + Ω_Λ = 1`, the age is `H₀t₀ = (2/(3√Ω_Λ)) arsinh √(Ω_Λ/Ω_m)` (Weinberg, *Cosmology*, §1.5); a radiation density only shortens the age at given `a`, and its part of the expansion rate obeys `H₀Ω_r^{1/2}a⁻² ≤ 1/(2t)`. Lean: `QEG.PaperVN.MemoryKernelN`.
