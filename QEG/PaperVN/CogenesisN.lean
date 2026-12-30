@@ -90,4 +90,16 @@ theorem linear_enclosure_lower {D A G Φ : ℝ → ℝ} {a b Gm : ℝ} (hab : a 
     (fun x hx => by have := hG x hx; linarith)
   linarith
 
+/-- **Relativistic value of the equilibrium ratio** (remark after Prop 12.14): with every species
+massless (`χ_+(0) = 1/6`, `χ_-(0) = 1/3`), six quark flavours (`g = 6`), three charged leptons
+(`g = 2`), three neutrinos, the `W^±` (`g = 3`) and the six charged characters, neutrality and
+`L/(B + q) = −2/5` give `μ_Q = −47/139`, `B = 77/139` and `R = 278/77`. -/
+theorem relativistic_ratio :
+    let μQ : ℚ := -47 / 139
+    let μL : ℚ := 11 / 3 * μQ + 1 / 3
+    11 / 3 * μQ - μL = -1 / 3 ∧
+      (-1 + 2 / 5 * (1 / 3)) * μQ + 3 / 2 * μL = -(2 / 5) * (2 / 3 + 2) ∧
+      2 / (2 / 3 + 1 / 3 * μQ) = 278 / 77 := by
+  norm_num
+
 end QEG.PaperVN.Cogenesis

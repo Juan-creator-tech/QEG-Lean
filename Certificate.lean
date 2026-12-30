@@ -5449,3 +5449,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.LowStrain.onset_value
 #print axioms QEG.PaperVN.LowStrain.things_pull
 #print axioms QEG.PaperVN.LowStrain.sparc_pull
+#print axioms QEG.PaperVN.Cogenesis.relativistic_ratio
