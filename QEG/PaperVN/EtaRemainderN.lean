@@ -348,20 +348,37 @@ theorem r4_even (r : (Fin 6 → ℂ) → ℂ) (hpar : ∀ z, r (flip1 z) = r z) 
   simp only [flip1, cpx, Pi.smul_apply, smul_eq_mul, QuarticStep.pt]
   fin_cases a <;> simp
 
+open QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- The chart has no component with an odd number of shear legs along the plane: `Λ₀₀₀₁ = Λ₀₁₁₁ = 0`. -/
+theorem Lam_odd (utt uts uss : ℝ) : Lam utt uts uss 0 0 0 1 = 0 ∧ Lam utt uts uss 0 1 1 1 = 0 := by
+  constructor <;> simp [Lam, S3, dl]
+
+open QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- The same for the second-order correction of the chart, whatever the shell factors. -/
+theorem dLam_odd (utt uts uss : ℝ) (J : Fin 6 → Fin 6 → ℝ) :
+    dLam (Lam utt uts uss) J 0 0 0 1 = 0 ∧ dLam (Lam utt uts uss) J 0 1 1 1 = 0 := by
+  constructor <;> simp [dLam, chan, Lam, S3, dl, Fin.sum_univ_six]
+
+open QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- A symmetric quartic form without odd plane components is even in the shear. -/
+theorem Qf_shear_even (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (hT : Sym4 T) (h1 : T 0 0 0 1 = 0)
+    (h3 : T 0 1 1 1 = 0) (x y : ℝ) : Qf T (pt x (-y)) = Qf T (pt x y) := by
+  rw [Qf_pt T hT, Qf_pt T hT, h1, h3]; ring
+
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep QEG.PaperVN.BlockBeta in
 /-- **Step 1 of Lemma S1.44: identification of the remainder.** Let `E₄` be the quartic part of the
 frozen-frame ground energy in the chart variables; by the definition of the block step (the
 engineering eigenvalue of a quartic is one) it is `(1/24) Q(Λ(v))` for the new coordinates `v`. It
 splits as the tree term `(1/24) Q(Λ(u))`, the free second Feshbach term (the second-order zero-point
 shift `zp`, Prop S1.41, `block_beta_second_order`) and the quartic part `r₄` of the remainder
-`r = E₀ - ⟨V⟩ + ⟨VQR₀QV⟩`. If `r` is even in the shear, then the step equation of Prop S1.41 holds
+`r = E₀ - ⟨V⟩ + ⟨VQR₀QV⟩`. Then `r₄` is even in the shear (the three other terms are, since the chart and
+its second-order correction have no odd plane components), and the step equation of Prop S1.41 holds
 with the remainder given by the extraction `ρ = (32 c_τ, 32 (4 c_m - c_τ - c_S), 32 c_S)` of the
 quartic coefficients `c_e` of `r` along the unit trace, shear and mixed directions. -/
 theorem step_identification (u0 u1 u2 v0 v1 v2 μτ μS : ℝ) (r : (Fin 6 → ℂ) → ℂ)
     (E4 : (Fin 6 → ℝ) → ℝ)
     (hE : ∀ X, E4 X = 1 / 24 * Qf (Lam v0 v1 v2) X)
-    (hdec : ∀ X, E4 X = 1 / 24 * Qf (Lam u0 u1 u2) X + zp u0 u1 u2 μτ μS X + r4 r X)
-    (hpar : ∀ z, r (flip1 z) = r z) :
+    (hdec : ∀ X, E4 X = 1 / 24 * Qf (Lam u0 u1 u2) X + zp u0 u1 u2 μτ μS X + r4 r X) :
     let cτ := c4 (fun s => r (s • cpx (pt 1 0)))
     let cS := c4 (fun s => r (s • cpx (pt 0 1)))
     let cm := c4 (fun s => r (s • cpx (pt (1 / Real.sqrt 2) (1 / Real.sqrt 2))))
@@ -389,7 +406,13 @@ theorem step_identification (u0 u1 u2 v0 v1 v2 μτ μS : ℝ) (r : (Fin 6 → �
   have h10 : r4 r (pt 1 0) = 8 * cτ := rfl
   have h01 : r4 r (pt 0 1) = 8 * cS := rfl
   have h11 : r4 r p = 8 * cm := rfl
-  have h1m : r4 r p' = 8 * cm := by rw [hp', r4_even r hpar]; rfl
+  have h1m : r4 r p' = 8 * cm := by
+    have kp := k p; have kp' := k p'
+    rw [hp', Qf_shear_even _ (Lam_sym4 v0 v1 v2) (Lam_odd v0 v1 v2).1 (Lam_odd v0 v1 v2).2,
+      Qf_shear_even _ (Lam_sym4 u0 u1 u2) (Lam_odd u0 u1 u2).1 (Lam_odd u0 u1 u2).2,
+      Qf_shear_even _ hD (dLam_odd u0 u1 u2 _).1 (dLam_odd u0 u1 u2 _).2] at kp'
+    rw [← hp] at kp'
+    rw [← h11]; linarith
   have k10 := k (pt 1 0); have k01 := k (pt 0 1); have k11 := k p; have k1m := k p'
   rw [a1, b1, c1, cv1, cu1, h10] at k10
   rw [a2, b2, c2, cv3, cu3, h01] at k01
@@ -523,7 +546,7 @@ the resolvents; and the two resolvent identities. The block step: the quartic pa
 frozen-frame ground energy defines the new coordinates `v` and splits as tree term, free second
 Feshbach term (`zp`) and the quartic part `r₄ r` of `r`. -/
 structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Prop where
-  out : ∃ r : (Fin 6 → ℂ) → ℂ, (∀ z, r (flip1 z) = r z) ∧
+  out : ∃ r : (Fin 6 → ℂ) → ℂ,
     (∀ e : Fin 3, DiffContOnCl ℂ (fun s : ℂ => r (s • cpx (![pt 1 0, pt 0 1,
         pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e))) (ball (0 : ℂ) 1)) ∧
     (∀ e : Fin 3, ∀ z ∈ sphere (0 : ℂ) 1, ∃ (Hs : Type) (_ : NormedAddCommGroup Hs)
@@ -589,7 +612,7 @@ open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **Lemma S1.44 at one step.** The remainder of the step obeys `|R⁽³⁾_i| < 6.4·10¹⁷ γ³`. -/
 theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : Fin 3 → ℝ) (μτ μS : ℝ)
     (hμ : -(1 / 10 ^ 80) ≤ min μτ μS) (h : StepRealization γ u v μτ μS) : ∀ i, |rem u v μτ μS i| ≤ 6.4e17 * γ ^ 3 := by
-  obtain ⟨r, hpar, hf, hdat, hrX, E0, Vexp, S2, hr, hS2, hE0, ⟨Ω, _, P, _, Y, hsum, hW, hVe⟩, hS⟩ :=
+  obtain ⟨r, hf, hdat, hrX, E0, Vexp, S2, hr, hS2, hE0, ⟨Ω, _, P, _, Y, hsum, hW, hVe⟩, hS⟩ :=
     h.out
   have hV : ∀ X, ∃ p0 p2 : ℂ, ∀ s : ℂ, Vexp (s • cpx X) =
       p0 + p2 * s ^ 2 + ((1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X / 8 : ℝ) : ℂ) * s ^ 4 := by
@@ -598,7 +621,7 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
     exact ⟨p0, p2, fun s => by rw [hVe, hp]⟩
   obtain ⟨i0, i1, i2⟩ := step_identification (u 0) (u 1) (u 2) (v 0) (v 1) (v 2) μτ μS r
     (fun X => 8 * c4 (fun s => E0 (s • cpx X))) hE0
-    (block_decomposition u μτ μS r E0 Vexp S2 hrX hr hS2 hV hS) hpar
+    (block_decomposition u μτ μS r E0 Vexp S2 hrX hr hS2 hV hS)
   set f : Fin 3 → ℂ → ℂ := fun e s => r (s • cpx (![QuarticStep.pt 1 0, QuarticStep.pt 0 1,
     QuarticStep.pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e)) with hfdef
   have f0 : f 0 = fun s => r (s • cpx (QuarticStep.pt 1 0)) := rfl
