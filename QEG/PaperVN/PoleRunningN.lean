@@ -11,7 +11,7 @@ The cell flow of `PoleFiniteN` with the first-order parts of Eq. (qeguvrunningso
 quartic factors `(a_n, b_n, c_n) = (u_ττ,n/9γ₄, u_τS,n/6γ₄, u_SS,n/γ₄)` of step `n`,
 `f⁽¹⁾_τ = 27a v_τ + 15b v_S`, `f⁽¹⁾_S = 3b v_τ + 7c v_S` (`srcTr`, `srcSr`; on the initial ray
 `a = b = c = 1` they are `srcT`, `srcS`). The factors obey the window of Thm S1.43 (ii):
-`1/2 ≤ f ≤ 1 + 10⁻²⁴` and `|f_n − 1| ≤ n·2·10⁻⁹³` (`FactorWin`). The statements of `PoleFiniteN`
+`1/2 ≤ f ≤ 1 + 10⁻²⁴` and `|f_n − 1| ≤ n·1.1·10⁻⁹²` (`FactorWin`). The statements of `PoleFiniteN`
 hold with the same printed values.
 -/
 
@@ -39,7 +39,7 @@ def Wf3 (a b c : ℝ) : Prop := Wf a ∧ Wf b ∧ Wf c
 /-- **The factor window** of Thm S1.43 (ii) through the scale range. -/
 structure FactorWin (fa fb fc : ℕ → ℝ) : Prop where
   w : ∀ n, Wf3 (fa n) (fb n) (fc n)
-  near : ∀ n, |fa n - 1| ≤ n * 2e-93 ∧ |fb n - 1| ≤ n * 2e-93 ∧ |fc n - 1| ≤ n * 2e-93
+  near : ∀ n, |fa n - 1| ≤ n * 1.1e-92 ∧ |fb n - 1| ≤ n * 1.1e-92 ∧ |fc n - 1| ≤ n * 1.1e-92
 
 theorem srcTr_dom {a b c x y : ℝ} (h : Wf3 a b c) (hx : -(1 / 4) ≤ x) (hy : -(1 / 4) ≤ y) :
     0 ≤ srcTr a b c x y ∧ srcTr a b c x y ≤ 16.64 := by
@@ -427,10 +427,10 @@ omit FW in
 theorem pow_two_ge (k : ℕ) : (k : ℝ) ≤ 2 ^ k := by
   exact_mod_cast (Nat.lt_two_pow_self).le
 
-/-- **The running first-order parts stay within `2ᵏ·4·10⁻⁹²` of those of the initial ray at step `k`.** -/
+/-- **The running first-order parts stay within `2ᵏ·2.4·10⁻⁹¹` of those of the initial ray at step `k`.** -/
 theorem dev_sources (k : ℕ) {x y : ℝ} (hx : -(1 / 4) ≤ x) (hy : -(1 / 4) ≤ y) :
-    |srcSr (fa k) (fb k) (fc k) x y - srcS x y| ≤ 2 ^ k * 1e-92 ∧
-      |srcTr (fa k) (fb k) (fc k) x y - srcT x y| ≤ 2 ^ k * 4e-92 := by
+    |srcSr (fa k) (fb k) (fc k) x y - srcS x y| ≤ 2 ^ k * 6e-92 ∧
+      |srcTr (fa k) (fb k) (fc k) x y - srcT x y| ≤ 2 ^ k * 2.4e-91 := by
   obtain ⟨na, nb, nc⟩ := FW.near k
   have p := fastVar_quarter hx; have q := fastVar_quarter hy
   have p0 := (QEG.N.Gravity.CanonicalStep.fastVar_pos (show (-1 : ℝ) < x by linarith)).le
@@ -495,7 +495,7 @@ theorem cell_digits_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
   -- the error sequences, extended by zero beyond `N`
   let eS : ℕ → ℝ := fun k => if k < N then (srcSr (fa k) (fb k) (fc k) (μτ k) (μS k) + rS k) - 10 * V 0 else 0
   let eT : ℕ → ℝ := fun k => if k < N then (srcTr (fa k) (fb k) (fc k) (μτ k) (μS k) + rτ k) - 42 * V 0 else 0
-  have heS : ∀ k, |eS k| ≤ 2 ^ k * (3 * s + 1e-92) + (7 * γ + 3.1e-90) := by
+  have heS : ∀ k, |eS k| ≤ 2 ^ k * (3 * s + 6e-92) + (7 * γ + 3.1e-90) := by
     intro k
     by_cases hk : k < N
     · simp only [eS, if_pos hk]
@@ -513,7 +513,7 @@ theorem cell_digits_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
         srcSr (fa k) (fb k) (fc k) (μτ k) (μS k) + rS k - 10 * V 0 by ring] at this
       nlinarith
     · simp only [eS, if_neg hk, abs_zero]; positivity
-  have heT : ∀ k, |eT k| ≤ 2 ^ k * (27 * s + 4e-92) + (15 * γ + 3.1e-90) := by
+  have heT : ∀ k, |eT k| ≤ 2 ^ k * (27 * s + 2.4e-91) + (15 * γ + 3.1e-90) := by
     intro k
     by_cases hk : k < N
     · simp only [eT, if_pos hk]
@@ -531,8 +531,8 @@ theorem cell_digits_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
         srcTr (fa k) (fb k) (fc k) (μτ k) (μS k) + rτ k - 42 * V 0 by ring] at this
       nlinarith
     · simp only [eT, if_neg hk, abs_zero]; positivity
-  have wS := finite_window (10 * V 0) (3 * s + 1e-92) (7 * γ + 3.1e-90) eS (by positivity) (by positivity) heS N
-  have wT := finite_window (42 * V 0) (27 * s + 4e-92) (15 * γ + 3.1e-90) eT (by positivity) (by positivity) heT N
+  have wS := finite_window (10 * V 0) (3 * s + 6e-92) (7 * γ + 3.1e-90) eS (by positivity) (by positivity) heS N
+  have wT := finite_window (42 * V 0) (27 * s + 2.4e-91) (15 * γ + 3.1e-90) eT (by positivity) (by positivity) heT N
   have eqS : ∑ k ∈ range N, (1 / 4 : ℝ) ^ k * (10 * V 0 + eS k) =
       ∑ k ∈ range N, (1 / 4 : ℝ) ^ k * (srcSr (fa k) (fb k) (fc k) (μτ k) (μS k) + rS k) := by
     refine sum_congr rfl fun k hk => ?_
@@ -665,7 +665,7 @@ theorem free_shear_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have ht0 : 0 ≤ t := Real.sqrt_nonneg _
   let eS : ℕ → ℝ := fun k => if k < N then (srcSr (fa k) (fb k) (fc k) (μτ k) (μS k) + rS k) - 10 * V 0 else 0
-  have heS : ∀ k, |eS k| ≤ 2 ^ k * (3 * s + 7 * t + 1e-92) + 3.1e-90 := by
+  have heS : ∀ k, |eS k| ≤ 2 ^ k * (3 * s + 7 * t + 6e-92) + 3.1e-90 := by
     intro k
     by_cases hk : k < N
     · simp only [eS, if_pos hk]
@@ -683,7 +683,7 @@ theorem free_shear_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
         srcSr (fa k) (fb k) (fc k) (μτ k) (μS k) + rS k - 10 * V 0 by ring] at this
       nlinarith
     · simp only [eS, if_neg hk, abs_zero]; positivity
-  have wS := finite_window (10 * V 0) (3 * s + 7 * t + 1e-92) 3.1e-90 eS (by positivity) (by positivity) heS N
+  have wS := finite_window (10 * V 0) (3 * s + 7 * t + 6e-92) 3.1e-90 eS (by positivity) (by positivity) heS N
   have eqS : ∑ k ∈ range N, (1 / 4 : ℝ) ^ k * (10 * V 0 + eS k) =
       ∑ k ∈ range N, (1 / 4 : ℝ) ^ k * (srcSr (fa k) (fb k) (fc k) (μτ k) (μS k) + rS k) := by
     refine sum_congr rfl fun k hk => ?_
@@ -775,10 +775,10 @@ omit FW in
 coordinates `u_i(min(n, N))/u_i(0)` obey `FactorWin`. -/
 theorem factorWin_of_window (u : Fin 3 → ℕ → ℝ) (N : ℕ) (hu0 : ∀ i, 0 < u i 0)
     (W : ∀ n ≤ N, ∀ i, u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) ∧
-      u i 0 * (1 - n * 2e-93) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 2e-93)) :
+      u i 0 * (1 - n * 1.1e-92) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 1.1e-92)) :
     FactorWin (fun n => u 0 (min n N) / u 0 0) (fun n => u 1 (min n N) / u 1 0)
       (fun n => u 2 (min n N) / u 2 0) := by
-  have one : ∀ i n, Wf (u i (min n N) / u i 0) ∧ |u i (min n N) / u i 0 - 1| ≤ n * 2e-93 := by
+  have one : ∀ i n, Wf (u i (min n N) / u i 0) ∧ |u i (min n N) / u i 0 - 1| ≤ n * 1.1e-92 := by
     intro i n
     obtain ⟨a, b, c, d⟩ := W (min n N) (min_le_right _ _) i
     have h0 := hu0 i
@@ -787,7 +787,7 @@ theorem factorWin_of_window (u : Fin 3 → ℕ → ℝ) (N : ℕ) (hu0 : ∀ i, 
     · rw [le_div_iff₀ h0]; nlinarith
     · rw [div_le_iff₀ h0]; linarith
     · rw [abs_le]; constructor
-      · rw [le_sub_iff_add_le, show -(↑n * 2e-93 : ℝ) + 1 = 1 - n * 2e-93 by ring, le_div_iff₀ h0]; nlinarith
+      · rw [le_sub_iff_add_le, show -(↑n * 1.1e-92 : ℝ) + 1 = 1 - n * 1.1e-92 by ring, le_div_iff₀ h0]; nlinarith
       · rw [sub_le_iff_le_add, div_le_iff₀ h0]; nlinarith
   exact ⟨fun n => ⟨(one 0 n).1, (one 1 n).1, (one 2 n).1⟩, fun n => ⟨(one 0 n).2, (one 1 n).2, (one 2 n).2⟩⟩
 

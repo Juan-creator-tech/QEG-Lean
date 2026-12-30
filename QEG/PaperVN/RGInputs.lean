@@ -24,10 +24,10 @@ open MeasureTheory Matrix Filter Topology
 namespace QEG.PaperVN.Feshbach
 
 /-- The relative size of one quartic insertion at the carrier point,
-`ε₁ = 54 R₀² U₀ 𝔍₁` with `R₀ = 9`, `U₀ = 9γ₄`, `𝔍₁ = 7/512`. -/
-noncomputable def eps1 : ℝ := 54 * 9 ^ 2 * (9 * QEG.N.Principle.gammaQEG) * (7 / 512)
+`ε₁ = 54 R₀² U₀ 𝔍₁` with `R₀ = 9`, `U₀ = 9γ₄`, `𝔍₁ = 7/64`. -/
+noncomputable def eps1 : ℝ := 54 * 9 ^ 2 * (9 * QEG.N.Principle.gammaQEG) * (7 / 64)
 
-theorem eps1_window : 0 < eps1 ∧ eps1 < 2.82e-93 := by
+theorem eps1_window : 0 < eps1 ∧ eps1 < 2.26e-92 := by
   obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
   unfold eps1; constructor <;> nlinarith
 
@@ -39,10 +39,10 @@ theorem eta_carrier (K : ℝ) (hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
   have hd : 0 < 1 - eps1 := by linarith
   refine ⟨by positivity, ?_⟩
   rw [div_le_iff₀ hd]
-  have h2 : eps1 ^ 2 ≤ (2.82e-93) ^ 2 := pow_le_pow_left₀ e0.le e1.le 2
-  have h3 : 18 * K * eps1 ^ 2 ≤ 18 * 1e30 * (2.82e-93) ^ 2 :=
+  have h2 : eps1 ^ 2 ≤ (2.26e-92) ^ 2 := pow_le_pow_left₀ e0.le e1.le 2
+  have h3 : 18 * K * eps1 ^ 2 ≤ 18 * 1e30 * (2.26e-92) ^ 2 :=
     mul_le_mul (by linarith) h2 (by positivity) (by norm_num)
-  have h4 : (18 : ℝ) * 1e30 * (2.82e-93) ^ 2 ≤ 1e-120 * (1 - 2.82e-93) := by norm_num
+  have h4 : (18 : ℝ) * 1e30 * (2.26e-92) ^ 2 ≤ 1e-120 * (1 - 2.26e-92) := by norm_num
   nlinarith
 
 end QEG.PaperVN.Feshbach

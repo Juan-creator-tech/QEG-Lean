@@ -7,14 +7,16 @@ public import Mathlib
 
 The second-order quartic flow of the fixed-connectivity carrier is governed by the
 two-propagator shell factors
-`𝒥_ab(μ_a, μ_b) = (1/256) Σ_{σ ≠ 0} 1 / (ω_a ω_b (ω_a + ω_b))`, `ω_{a,σ} = √(|σ| + μ_a)`,
+`𝒥_ab(μ_a, μ_b) = (1/32) Σ_{σ ≠ 0} 1 / (ω_a ω_b (ω_a + ω_b))`, `ω_{a,σ} = √(|σ| + μ_a)`,
+(the block-level bubble `(1/256)Σ` = squared Haar overlap `1/64` times the two-propagator `1/4`, times the
+engineering factor `8` of a quartic coordinate: `ξ' = ξ̄/√2`, `H' = 2H_eff`; audit finding of 31/12/2026)
 where `σ` runs over the nonzero characters of the cube group `(ℤ/2)³` and `|σ|` is the number
 of nontrivial factors (the eigenvalue of the cube Laplacian on `σ`). This file derives:
 
-* `shell_le_majorant`: `𝒥_ab ≤ 𝔍₁ = 7/512` for nonnegative masses;
-* `shell_trace_decay`: `𝒥_ab ≤ 7 / (512 (1+μ)^{3/2})` when both masses are at least `μ`;
+* `shell_le_majorant`: `𝒥_ab ≤ 𝔍₁ = 7/64` for nonnegative masses;
+* `shell_trace_decay`: `𝒥_ab ≤ 7 / (64 (1+μ)^{3/2})` when both masses are at least `μ`;
 * `shell_massless`: the massless value
-  `𝒥(0,0) = (3/2 + 3/(4√2) + 1/(6√3)) / 256`;
+  `𝒥(0,0) = (3/2 + 3/(4√2) + 1/(6√3)) / 32`;
 * `engineering_factor`: the engineering factor `2^{4-2r}` of a local monomial with `r ≥ 3`
   fields-and-derivatives is at most `1/4`, the asymptotic transverse contraction factor.
 -/
@@ -37,7 +39,7 @@ noncomputable def term (μa μb : ℝ) (σ : Fin 3 → Bool) : ℝ :=
 
 /-- The two-propagator shell factor. -/
 noncomputable def shell (μa μb : ℝ) : ℝ :=
-  (1 / ((256 : ℕ) : ℝ)) * ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false), term μa μb σ
+  (1 / ((32 : ℕ) : ℝ)) * ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false), term μa μb σ
 
 theorem wt_pos {σ : Fin 3 → Bool} (h : σ ≠ fun _ => false) : 1 ≤ wt σ := by
   unfold wt
@@ -75,7 +77,7 @@ theorem term_le {μ μa μb : ℝ} (hμ : 0 ≤ μ) (ha : μ ≤ μa) (hb : μ �
 
 /-- **Decay of the shell factor with the mass.** -/
 theorem shell_trace_decay {μ μa μb : ℝ} (hμ : 0 ≤ μ) (ha : μ ≤ μa) (hb : μ ≤ μb) :
-    shell μa μb ≤ 7 / (512 * Real.sqrt (1 + μ) ^ 3) := by
+    shell μa μb ≤ 7 / (64 * Real.sqrt (1 + μ) ^ 3) := by
   unfold shell
   push_cast
   have hs : ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false), term μa μb σ
@@ -84,13 +86,13 @@ theorem shell_trace_decay {μ μa μb : ℝ} (hμ : 0 ≤ μ) (ha : μ ≤ μa) 
     sum_le_sum fun σ hσ => term_le hμ ha hb (mem_filter.1 hσ).2
   rw [sum_const, card_nonzero, nsmul_eq_mul] at hs
   have s0 : 0 < Real.sqrt (1 + μ) := Real.sqrt_pos.2 (by linarith)
-  calc 1 / 256 * _ ≤ 1 / 256 * ((7 : ℕ) * (1 / (2 * Real.sqrt (1 + μ) ^ 3))) := by
+  calc 1 / 32 * _ ≤ 1 / 32 * ((7 : ℕ) * (1 / (2 * Real.sqrt (1 + μ) ^ 3))) := by
         gcongr
-    _ = 7 / (512 * Real.sqrt (1 + μ) ^ 3) := by field_simp; ring
+    _ = 7 / (64 * Real.sqrt (1 + μ) ^ 3) := by field_simp; ring
 
-/-- **The massless majorant** `𝒥_ab ≤ 7/512`. -/
+/-- **The massless majorant** `𝒥_ab ≤ 7/64`. -/
 theorem shell_le_majorant {μa μb : ℝ} (ha : 0 ≤ μa) (hb : 0 ≤ μb) :
-    shell μa μb ≤ 7 / 512 := by
+    shell μa μb ≤ 7 / 64 := by
   have := shell_trace_decay (le_refl 0) ha hb
   simpa using this
 
@@ -102,7 +104,7 @@ theorem weights :
 
 /-- **The massless shell factor.** -/
 theorem shell_massless :
-    shell 0 0 = (3 / 2 + 3 / (2 * Real.sqrt 2 ^ 3) + 1 / (2 * Real.sqrt 3 ^ 3)) / 256 := by
+    shell 0 0 = (3 / 2 + 3 / (2 * Real.sqrt 2 ^ 3) + 1 / (2 * Real.sqrt 3 ^ 3)) / 32 := by
   have hterm : ∀ σ : Fin 3 → Bool, term 0 0 σ = 1 / (2 * Real.sqrt (wt σ) ^ 3) := by
     intro σ; unfold term freq; simp only [add_zero]; ring
   have layer : ∀ k : ℕ, ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => wt σ = k),

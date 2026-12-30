@@ -11,7 +11,7 @@ The factors `f_n = u_n/u_0` of the step quartic enter the mass orbit, and the ma
 quartic flow. On the finite range `n ≤ N = n_*` both are solved together:
 
 * `Sset`: the closed set of factor sequences of the factor window (`1/2 ≤ f ≤ 1 + 10⁻²⁴`,
-  `|f_n - 1| ≤ n·2·10⁻⁹³`);
+  `|f_n - 1| ≤ n·1.1·10⁻⁹²`);
 * `Pm`: the pole orbit of the factors (`finite_existsR`);
 * `uflow`: the quartic flow of the block step driven by the masses;
 * `Qm`: the factors of that flow;
@@ -38,11 +38,11 @@ def ext {N : ℕ} (x : Fac N) (i : Fin 3) : ℕ → ℝ := fun n => x ⟨min n N
 
 /-- The factor window on the range. -/
 def Sset (N : ℕ) : Set (Fac N) :=
-  {x | ∀ n : Fin (N + 1), ∀ i, 1 / 2 ≤ x n i ∧ x n i ≤ 1 + 1e-24 ∧ |x n i - 1| ≤ (n : ℝ) * 2e-93}
+  {x | ∀ n : Fin (N + 1), ∀ i, 1 / 2 ≤ x n i ∧ x n i ≤ 1 + 1e-24 ∧ |x n i - 1| ≤ (n : ℝ) * 1.1e-92}
 
 theorem Sset_closed (N : ℕ) : IsClosed (Sset N) := by
   have e : Sset N = ⋂ n : Fin (N + 1), ⋂ i : Fin 3,
-      ({x : Fac N | 1 / 2 ≤ x n i} ∩ {x | x n i ≤ 1 + 1e-24}) ∩ {x | |x n i - 1| ≤ (n : ℝ) * 2e-93} := by
+      ({x : Fac N | 1 / 2 ≤ x n i} ∩ {x | x n i ≤ 1 + 1e-24}) ∩ {x | |x n i - 1| ≤ (n : ℝ) * 1.1e-92} := by
     ext x; simp [Sset, and_assoc]
   rw [e]
   refine isClosed_iInter fun n => isClosed_iInter fun i => ?_
@@ -55,7 +55,7 @@ theorem Sset_nonempty (N : ℕ) : (Sset N).Nonempty :=
 
 theorem factorWin_ext {N : ℕ} {x : Fac N} (hx : x ∈ Sset N) :
     FactorWin (ext x 0) (ext x 1) (ext x 2) := by
-  have one : ∀ i n, Wf (ext x i n) ∧ |ext x i n - 1| ≤ n * 2e-93 := fun i n => by
+  have one : ∀ i n, Wf (ext x i n) ∧ |ext x i n - 1| ≤ n * 1.1e-92 := fun i n => by
     obtain ⟨a, b, c⟩ := hx ⟨min n N, by omega⟩ i
     have hm : ((min n N : ℕ) : ℝ) ≤ n := by exact_mod_cast min_le_left n N
     refine ⟨⟨a, b⟩, c.trans ?_⟩
@@ -163,8 +163,8 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
       ∀ n ≤ N, ∀ i, src γ i / 2 ≤ uflow γ Blk (P x) n i ∧ uflow γ Blk (P x) n i ≤ 2 * src γ i ∧
         src γ i * (7 / 9 - 1e-24) ≤ uflow γ Blk (P x) n i ∧
         uflow γ Blk (P x) n i ≤ src γ i * (1 + 1e-24) ∧
-        src γ i * (1 - n * 2e-93) ≤ uflow γ Blk (P x) n i ∧
-        uflow γ Blk (P x) n i ≤ src γ i * (1 + n * 2e-93) := by
+        src γ i * (1 - n * 1.1e-92) ≤ uflow γ Blk (P x) n i ∧
+        uflow γ Blk (P x) n i ≤ src γ i * (1 + n * 1.1e-92) := by
     intro x hx
     obtain ⟨Fx, hτN, hSN⟩ := Pm_spec (hrW := hrW) (hν := hν) (hγ0 := hγ0) (hγ := hγ') hx
     have bd := finite_boundsR (factorWin_ext hx) hν hγ0 hγ' Fx hτN hSN
@@ -249,24 +249,24 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
     have hD := qs n (by omega)
     have hsp := spos i
     have hn' : (n : ℝ) ≤ nstar γ := by rw [← hN]; exact_mod_cast Nat.lt_succ_iff.mp n.isLt
-    have hnγ : (n : ℝ) * γ ≤ 1 / 1076 := by nlinarith
+    have hnγ : (n : ℝ) * γ ≤ 1 / 8611 := by nlinarith
     simp only [Φ, Qm, Real.dist_eq]
     rw [← sub_div, abs_div, abs_of_pos (by linarith : 0 < src γ i), div_le_iff₀ (by linarith)]
-    have hi : |uflow γ Blk (P x) n i - uflow γ Blk (P y) n i| ≤ 604 * γ ^ 2 * M * n := by
+    have hi : |uflow γ Blk (P x) n i - uflow γ Blk (P y) n i| ≤ 4760 * γ ^ 2 * M * n := by
       have a0 := abs_nonneg (uflow γ Blk (P x) n 0 - uflow γ Blk (P y) n 0)
       have a1 := abs_nonneg (uflow γ Blk (P x) n 1 - uflow γ Blk (P y) n 1)
       have a2 := abs_nonneg (uflow γ Blk (P x) n 2 - uflow γ Blk (P y) n 2)
       fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;> linarith
-    have key : 604 * γ ^ 2 * M * n ≤ ((1 / 2 : NNReal) : ℝ) * δ * src γ i := by
+    have key : 4760 * γ ^ 2 * M * n ≤ ((1 / 2 : NNReal) : ℝ) * δ * src γ i := by
       push_cast
-      have e : 604 * γ ^ 2 * M * n = 604 * (8 * 17.7) * γ * δ * (γ * ((n : ℝ) * γ)) := by rw [hM]; ring
+      have e : 4760 * γ ^ 2 * M * n = 4760 * (8 * 17.7) * γ * δ * (γ * ((n : ℝ) * γ)) := by rw [hM]; ring
       rw [e]
-      have h1 : γ * ((n : ℝ) * γ) ≤ γ * (1 / 1076) := mul_le_mul_of_nonneg_left hnγ hγ0.le
-      have h2 : 604 * (8 * 17.7) * γ * δ * (γ * ((n : ℝ) * γ)) ≤
-          604 * (8 * 17.7) * γ * δ * (γ * (1 / 1076)) :=
+      have h1 : γ * ((n : ℝ) * γ) ≤ γ * (1 / 8611) := mul_le_mul_of_nonneg_left hnγ hγ0.le
+      have h2 : 4760 * (8 * 17.7) * γ * δ * (γ * ((n : ℝ) * γ)) ≤
+          4760 * (8 * 17.7) * γ * δ * (γ * (1 / 8611)) :=
         mul_le_mul_of_nonneg_left h1 (by positivity)
-      have h3 : 604 * (8 * 17.7) * γ * δ * (γ * (1 / 1076)) ≤ 1 / 2 * δ * γ := by
-        have : 604 * (8 * 17.7) * γ * (1 / 1076) ≤ 1 / 2 := by nlinarith
+      have h3 : 4760 * (8 * 17.7) * γ * δ * (γ * (1 / 8611)) ≤ 1 / 2 * δ * γ := by
+        have : 4760 * (8 * 17.7) * γ * (1 / 8611) ≤ 1 / 2 := by nlinarith
         nlinarith [mul_le_mul_of_nonneg_right this (mul_nonneg hδ0 hγ0.le)]
       nlinarith [mul_le_mul_of_nonneg_left hsp (show (0 : ℝ) ≤ 1 / 2 * δ by positivity)]
     linarith

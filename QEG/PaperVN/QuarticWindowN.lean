@@ -9,7 +9,7 @@ public import QEG.PaperVN.RGClosure
 # Paper V: the quartic window through the scale range, with masses slightly below zero
 
 Supp. Thm S1.43 (ii) on `n ≤ n_*`. On the pole orbit the shear mass lies in `(−5γ₄, 0]`, so the
-massless shell majorant `7/512` (stated for masses `≥ 0`) is replaced by `7/(512 √(1−ε)³)` for
+massless shell majorant `7/64` (stated for masses `≥ 0`) is replaced by `7/(64 √(1−ε)³)` for
 masses `≥ −ε`; the per-step drift of `quartic_step_derived` then holds with that constant, and the
 accumulated drift over `n` steps stays inside the window while `n (δ + η) ≤ 1/2`.
 -/
@@ -47,7 +47,7 @@ theorem term_le_neg {ε μa μb : ℝ} (hε1 : ε < 1) (ha : -ε ≤ μa) (hb : 
 
 /-- **The shell majorant for masses `≥ −ε`.** -/
 theorem shell_le_neg {ε μa μb : ℝ} (hε1 : ε < 1) (ha : -ε ≤ μa) (hb : -ε ≤ μb) :
-    shell μa μb ≤ 7 / (512 * Real.sqrt (1 - ε) ^ 3) := by
+    shell μa μb ≤ 7 / (64 * Real.sqrt (1 - ε) ^ 3) := by
   unfold shell
   push_cast
   have hs : ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false), term μa μb σ
@@ -56,13 +56,13 @@ theorem shell_le_neg {ε μa μb : ℝ} (hε1 : ε < 1) (ha : -ε ≤ μa) (hb :
     sum_le_sum fun σ hσ => term_le_neg hε1 ha hb (mem_filter.1 hσ).2
   rw [sum_const, card_nonzero, nsmul_eq_mul] at hs
   have s0 : 0 < Real.sqrt (1 - ε) := Real.sqrt_pos.2 (by linarith)
-  calc 1 / 256 * _ ≤ 1 / 256 * ((7 : ℕ) * (1 / (2 * Real.sqrt (1 - ε) ^ 3))) := by
+  calc 1 / 32 * _ ≤ 1 / 32 * ((7 : ℕ) * (1 / (2 * Real.sqrt (1 - ε) ^ 3))) := by
         gcongr
-    _ = 7 / (512 * Real.sqrt (1 - ε) ^ 3) := by field_simp; ring
+    _ = 7 / (64 * Real.sqrt (1 - ε) ^ 3) := by field_simp; ring
 
-/-- With `ε ≤ 10⁻⁹⁰` the constant is below `7/512 · (1 + 10⁻⁸⁹)`. -/
+/-- With `ε ≤ 10⁻⁹⁰` the constant is below `7/64 · (1 + 10⁻⁸⁹)`. -/
 theorem shell_const_le {ε : ℝ} (h0 : 0 ≤ ε) (hε : ε ≤ 1e-90) :
-    7 / (512 * Real.sqrt (1 - ε) ^ 3) ≤ 7 / 512 * (1 + 1e-89) := by
+    7 / (64 * Real.sqrt (1 - ε) ^ 3) ≤ 7 / 64 * (1 + 1e-89) := by
   have hs : 1 - ε ≤ Real.sqrt (1 - ε) := by
     rw [Real.le_sqrt (by linarith) (by linarith)]; nlinarith
   have hs0 : 0 < 1 - ε := by linarith
@@ -72,7 +72,7 @@ theorem shell_const_le {ε : ℝ} (h0 : 0 ≤ ε) (hε : ε ≤ 1e-90) :
   nlinarith
 
 /-- **The quartic drift per step with masses `≥ −ε`** (`quartic_step_derived` with the majorant
-`J = 7/(512 √(1−ε)³)`). -/
+`J = 7/(64 √(1−ε)³)`). -/
 theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ) (η ε : ℝ) (N : ℕ) (hε1 : ε < 1)
     (hu0 : ∀ i, 0 < u i 0) (hm : ∀ n < N, -ε ≤ μτ n ∧ -ε ≤ μS n)
     (hρ : ∀ n < N, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
@@ -85,7 +85,7 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
         ρ 2 n) :
     let M := max (max (u 0 0) (u 1 0)) (u 2 0)
     let m := min (min (u 0 0) (u 1 0)) (u 2 0)
-    let δ := 27 * (4 * M / m) * (2 * M) * (7 / (512 * Real.sqrt (1 - ε) ^ 3))
+    let δ := 27 * (4 * M / m) * (2 * M) * (7 / (64 * Real.sqrt (1 - ε) ^ 3))
     ∀ n < N, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
       ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n * (1 + η) := by
   intro M m δ n hn hw i
@@ -116,7 +116,7 @@ theorem quartic_step_neg (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
   have k2 := shell_le_neg hε1 τ0 τ1
   have k3 := shell_le_neg hε1 τ1 τ1
   have hb := beta_relative (u 0 n) (u 1 n) (u 2 n) _ _ _ (2 * M) (4 * M / m)
-    (7 / (512 * Real.sqrt (1 - ε) ^ 3))
+    (7 / (64 * Real.sqrt (1 - ε) ^ 3))
     (hpos 0) (hpos 1) (hpos 2) (hU 0) (hU 1) (hU 2) (hR 0) (hR 1) (hR 2) hR1 j1 j2 j3 k1 k2 k3
   have hs := beta_signs (u 0 n) (u 1 n) (u 2 n) _ _ _ (hpos 0).le (hpos 1).le (hpos 2).le j1 j2 j3
   obtain ⟨s0, s1, s2⟩ := hstep n hn
@@ -188,11 +188,11 @@ theorem window_accumulate (x : Fin 3 → ℕ → ℝ) (d η : ℝ) (N : ℕ) (hd
       have := Real.exp_le_exp.2 h1
       have := hx0 i; nlinarith
 
-/-- The scale range `n_* = ⌊1/(108 R₀² U₀ 𝔍₁)⌋` at the carrier point (`R₀ = 9`, `U₀ = 9γ₄`, `𝔍₁ = 7/512`). -/
-noncomputable def nstar (γ : ℝ) : ℕ := ⌊1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 512))⌋₊
+/-- The scale range `n_* = ⌊1/(108 R₀² U₀ 𝔍₁)⌋` at the carrier point (`R₀ = 9`, `U₀ = 9γ₄`, `𝔍₁ = 7/64`). -/
+noncomputable def nstar (γ : ℝ) : ℕ := ⌊1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 64))⌋₊
 
-theorem nstar_le (γ : ℝ) (hγ : 0 < γ) : (nstar γ : ℝ) * (108 * 9 ^ 2 * (9 * γ) * (7 / 512)) ≤ 1 := by
-  have h := Nat.floor_le (show 0 ≤ 1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 512)) by positivity)
+theorem nstar_le (γ : ℝ) (hγ : 0 < γ) : (nstar γ : ℝ) * (108 * 9 ^ 2 * (9 * γ) * (7 / 64)) ≤ 1 := by
+  have h := Nat.floor_le (show 0 ≤ 1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 64)) by positivity)
   unfold nstar
   rw [le_div_iff₀ (by positivity)] at h
   exact h
@@ -217,7 +217,7 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
         ρ 2 n) :
     ∀ n ≤ nstar γ, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0 ∧
       u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) ∧
-      u i 0 * (1 - n * 2e-93) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 2e-93) := by
+      u i 0 * (1 - n * 1.1e-92) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 1.1e-92) := by
   obtain ⟨e0, e1, e2⟩ := h0
   have hγl := hγ
   replace hγ : 0 < γ := by linarith
@@ -230,8 +230,8 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
   have hmin : min (min (9 * γ) (6 * γ)) γ = γ := by
     rw [min_eq_right (show 6 * γ ≤ 9 * γ by linarith), min_eq_right (show γ ≤ 6 * γ by linarith)]
   rw [hM, hmin] at S
-  set J := 7 / (512 * Real.sqrt (1 - 5 * γ) ^ 3) with hJ
-  have hJ1 : J ≤ 7 / 512 * (1 + 1e-89) := shell_const_le (by linarith) (by linarith)
+  set J := 7 / (64 * Real.sqrt (1 - 5 * γ) ^ 3) with hJ
+  have hJ1 : J ≤ 7 / 64 * (1 + 1e-89) := shell_const_le (by linarith) (by linarith)
   have hJ0 : 0 ≤ J := by positivity
   set d := 27 * (4 * (9 * γ) / γ) * (2 * (9 * γ)) * J + η with hd
   have hdd : 27 * (4 * (9 * γ) / γ) * (2 * (9 * γ)) * J = 17496 * γ * J := by
@@ -240,15 +240,15 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
   have hNdf : (nstar γ : ℝ) * d ≤ 2 / 9 + 1e-24 := by
     rw [hd, hdd]
     have hN0 : (0 : ℝ) ≤ nstar γ := Nat.cast_nonneg _
-    have k : (nstar γ : ℝ) * γ ≤ 1 / (108 * 81 * 9 * (7 / 512)) := by
+    have k : (nstar γ : ℝ) * γ ≤ 1 / (108 * 81 * 9 * (7 / 64)) := by
       rw [le_div_iff₀ (by norm_num)]; nlinarith
     have k2 : (nstar γ : ℝ) * η ≤ 1e-25 := by
       have : (nstar γ : ℝ) ≤ 1e95 := by
         have : (nstar γ : ℝ) * 5.227e-96 ≤ (nstar γ : ℝ) * γ := mul_le_mul_of_nonneg_left hγl hN0
-        have : (1 : ℝ) / (108 * 81 * 9 * (7 / 512)) ≤ 1e-2 := by norm_num
+        have : (1 : ℝ) / (108 * 81 * 9 * (7 / 64)) ≤ 1e-2 := by norm_num
         nlinarith
       nlinarith
-    have : (nstar γ : ℝ) * (17496 * γ * J) ≤ 17496 * (1 / (108 * 81 * 9 * (7 / 512))) * (7 / 512 * (1 + 1e-89)) := by
+    have : (nstar γ : ℝ) * (17496 * γ * J) ≤ 17496 * (1 / (108 * 81 * 9 * (7 / 64))) * (7 / 64 * (1 + 1e-89)) := by
       have := mul_le_mul k hJ1 hJ0 (by positivity)
       nlinarith
     nlinarith
@@ -282,14 +282,14 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
     have := Real.exp_bound_div_one_sub_of_interval hnη0 (by linarith)
     refine this.trans ?_
     rw [div_le_iff₀ (by linarith)]; nlinarith
-  have hdd2 : d ≤ 2e-93 := by
+  have hdd2 : d ≤ 1.1e-92 := by
     rw [hd, hdd]
-    have : 17496 * γ * J ≤ 17496 * 5.228e-96 * (7 / 512 * (1 + 1e-89)) := by
+    have : 17496 * γ * J ≤ 17496 * 5.228e-96 * (7 / 64 * (1 + 1e-89)) := by
       have := mul_le_mul_of_nonneg_left hJ1 (by positivity : (0 : ℝ) ≤ 17496 * γ)
       nlinarith
     nlinarith
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have ex2 : Real.exp ((n : ℝ) * η) ≤ 1 + n * 2e-93 := by
+  have ex2 : Real.exp ((n : ℝ) * η) ≤ 1 + n * 1.1e-92 := by
     have hnη0 : 0 ≤ (n : ℝ) * η := mul_nonneg hn0 hη
     have := Real.exp_bound_div_one_sub_of_interval hnη0 (by linarith)
     refine this.trans ?_
@@ -300,9 +300,9 @@ theorem carrier_window_nstar (γ η : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
   · nlinarith
   · calc u i n ≤ u i 0 * Real.exp (n * η) := U
       _ ≤ u i 0 * (1 + 1e-24) := mul_le_mul_of_nonneg_left ex hx0.le
-  · have : (n : ℝ) * d ≤ n * 2e-93 := mul_le_mul_of_nonneg_left hdd2 hn0
+  · have : (n : ℝ) * d ≤ n * 1.1e-92 := mul_le_mul_of_nonneg_left hdd2 hn0
     nlinarith
   · calc u i n ≤ u i 0 * Real.exp (n * η) := U
-      _ ≤ u i 0 * (1 + n * 2e-93) := mul_le_mul_of_nonneg_left ex2 hx0.le
+      _ ≤ u i 0 * (1 + n * 1.1e-92) := mul_le_mul_of_nonneg_left ex2 hx0.le
 
 end QEG.PaperVN.QuarticWindow

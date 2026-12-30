@@ -9,7 +9,7 @@ public import QEG.PaperVN.QuarticStep
 * `tail`, `dTail`, `rho`: the Feshbach chain terms with three or more insertions on the pair block
   (`QEG.N.Gravity.Ladder`), in the three channels and in the chart coordinates;
 * `rho_bound`: every coordinate is at most `18 U ε²/(1 - ε)`, `ε = 16U𝔍` (`ladder_remainder`);
-* `etaLad`, `etaLad_window`: at the carrier point (`U = 18γ₄`, `𝔍 = 7/512`) the relative bound is
+* `etaLad`, `etaLad_window`: at the carrier point (`U = 18γ₄`, `𝔍 = 7/64`) the relative bound is
   below `10⁻¹²⁰`;
 * `master_flow_carrier_ladder`: the RG closure at the carrier point with the block step
   `Q(Λ') = Q(Λ) + zero-point shift + higher chain terms`; no Feshbach-norm hypothesis remains.
@@ -78,18 +78,18 @@ theorem rho_bound (utt uts uss jtt jts jss U J : ℝ) (h1 : 0 ≤ utt) (h2 : 0 �
 
 /-- The relative bound of the higher-order part at the carrier point. -/
 noncomputable def etaLad : ℝ :=
-  648 * (16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 512)) ^ 2 /
-    (1 - 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 512))
+  648 * (16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 64)) ^ 2 /
+    (1 - 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 64))
 
 theorem etaLad_window : 0 ≤ etaLad ∧ etaLad ≤ 1e-120 := by
   obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
-  have he : 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 512) ≤ 2.06e-95 := by nlinarith
-  have he0 : 0 ≤ 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 512) := by nlinarith
-  have hd : 0 < 1 - 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 512) := by linarith
+  have he : 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 64) ≤ 1.65e-94 := by nlinarith
+  have he0 : 0 ≤ 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 64) := by nlinarith
+  have hd : 0 < 1 - 16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 64) := by linarith
   unfold etaLad
   refine ⟨by positivity, ?_⟩
   rw [div_le_iff₀ hd]
-  have h2 : (16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 512)) ^ 2 ≤ (2.06e-95) ^ 2 :=
+  have h2 : (16 * (18 * QEG.N.Principle.gammaQEG) * (7 / 64)) ^ 2 ≤ (1.65e-94) ^ 2 :=
     pow_le_pow_left₀ he0 he 2
   nlinarith
 
@@ -106,7 +106,7 @@ open MeasureTheory Matrix Filter Topology QEG.N.Gravity.QuarticBeta QEG.PaperVN.
 block step changes the effective quartic potential by the second-order zero-point shift of the fast
 modes (`zp`) plus the higher Feshbach terms of the pair block in the chart (`rho`, the chain terms
 with three or more insertions of `QEG.N.Gravity.Ladder`); their relative bound `etaLad ≤ 10⁻¹²⁰`
-follows from `ladder_remainder` with the shell majorant `7/512`, and the initial trace mass from the
+follows from `ladder_remainder` with the shell majorant `7/64`, and the initial trace mass from the
 pole condition (`trace_cell_mass`). -/
 theorem master_flow_carrier_ladder
     (u : Fin 3 → ℕ → ℝ)
@@ -160,7 +160,7 @@ theorem master_flow_carrier_ladder
     hy0 ▸ QEG.PaperVN.TraceCell.trace_cell_mass y yS r κ hκ hκ1 hwin hr hy hlim
   have hqstep := fun n => step_from_zero_point _ _ _ _ _ _ _ _ _ _ _ (hzp n)
   obtain ⟨η0, η1⟩ := etaLad_window
-  have hε : 16 * (18 * γ) * (7 / 512) < 1 := by nlinarith
+  have hε : 16 * (18 * γ) * (7 / 64) < 1 := by nlinarith
   have hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
       ∀ i, |ρ i n| ≤ etaLad * u i n := by
     intro n hw i
@@ -169,14 +169,14 @@ theorem master_flow_carrier_ladder
     have hpos : ∀ j, 0 ≤ u j n := fun j => by linarith [(hw j).1, hlo j]
     have hup : ∀ j, u j n ≤ 18 * γ := fun j => by linarith [(hw j).2, hhi j]
     obtain ⟨τ0, τ1⟩ := hm n
-    have hb := rho_bound (u 0 n) (u 1 n) (u 2 n) _ _ _ (18 * γ) (7 / 512) (hpos 0) (hpos 1)
+    have hb := rho_bound (u 0 n) (u 1 n) (u 2 n) _ _ _ (18 * γ) (7 / 64) (hpos 0) (hpos 1)
       (hpos 2) (hup 0) (hup 1) (hup 2) (shell_nonneg _ _) (shell_nonneg _ _) (shell_nonneg _ _)
       (QEG.N.Gravity.Shell.shell_le_majorant τ0 τ0) (QEG.N.Gravity.Shell.shell_le_majorant τ0 τ1)
       (QEG.N.Gravity.Shell.shell_le_majorant τ1 τ1) hε i
     have hui : γ / 2 ≤ u i n := by linarith [(hw i).1, hlo i]
-    have hd : 0 < 1 - 16 * (18 * γ) * (7 / 512) := by linarith
-    calc |ρ i n| ≤ 18 * (18 * γ) * (16 * (18 * γ) * (7 / 512)) ^ 2 /
-          (1 - 16 * (18 * γ) * (7 / 512)) := hb
+    have hd : 0 < 1 - 16 * (18 * γ) * (7 / 64) := by linarith
+    calc |ρ i n| ≤ 18 * (18 * γ) * (16 * (18 * γ) * (7 / 64)) ^ 2 /
+          (1 - 16 * (18 * γ) * (7 / 64)) := hb
       _ = etaLad * (γ / 2) := by unfold etaLad; rw [← hγdef]; field_simp; ring
       _ ≤ etaLad * u i n := mul_le_mul_of_nonneg_left hui η0
   exact master_flow_carrier_point u ρ etaLad η0 η1 hu0 hu1 hu2 κ hκ μ μS s hm hμ0 hρ hqstep Kp

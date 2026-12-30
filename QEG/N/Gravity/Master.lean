@@ -102,15 +102,15 @@ theorem master_flow
 
 /-- **Master theorem at the carrier point (v1).** With the certified ranges of the computed
 inputs [input], the small-cell condition holds for every extraction norm `𝔎 ≤ 10³⁰`, the
-majorant `𝔍₁ = 7/512` and the ratio `R₀ = 9` are derived, and the scale range exceeds the
+majorant `𝔍₁ = 7/64` and the ratio `R₀ = 9` are derived, and the scale range exceeds the
 `143` pair-blocks between the cell and the Hubble length. -/
 theorem master_carrier_point (B μ U K γ : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 7e-46)
     (hμ : 6.5e-52 ≤ μ) (hU0 : 0 < U) (hU : U ≤ 5e-95) (hK0 : 0 ≤ K) (hK : K ≤ 1e30)
     (hγ : 0 < γ) :
-    (5 * B < 1 ∧ K * 9 * U * (7 / 512) / 27 < 1 ∧ 4 * K * B ^ 2 / ((1 - B) * μ) < 1) ∧
-    (∀ μa μb : ℝ, 0 ≤ μa → 0 ≤ μb → Shell.shell μa μb ≤ 7 / 512) ∧
+    (5 * B < 1 ∧ K * 9 * U * (7 / 64) / 27 < 1 ∧ 4 * K * B ^ 2 / ((1 - B) * μ) < 1) ∧
+    (∀ μa μb : ℝ, 0 ≤ μa → 0 ≤ μb → Shell.shell μa μb ≤ 7 / 64) ∧
     (max (9 * γ) (max (6 * γ) γ) / min (9 * γ) (min (6 * γ) γ) = 9) ∧
-    143 ≤ ⌊1 / (108 * 9 ^ 2 * U * (7 / 512))⌋₊ :=
+    143 ≤ ⌊1 / (108 * 9 ^ 2 * U * (7 / 64))⌋₊ :=
   ⟨small_cell_margin B μ U K hB0 hB hμ hU0.le hU hK0 hK,
    fun _ _ ha hb => Shell.shell_le_majorant ha hb,
    (Shell.source_ratio γ hγ).1,

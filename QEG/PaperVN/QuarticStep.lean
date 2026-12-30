@@ -115,10 +115,12 @@ theorem Qf_even (T : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (hT : Sym4 T) 
       Qf T (pt 1 1) + Qf T (pt 1 (-1)) = 2 * (T 0 0 0 0 + 6 * T 0 0 1 1 + T 1 1 1 1) := by
   refine ⟨?_, ?_, ?_⟩ <;> simp only [Qf_pt T hT] <;> ring
 
-/-- The second-order zero-point shift of the fast modes at frozen retained field `X`. -/
+/-- The second-order zero-point shift of the fast modes at frozen retained field `X`, in the coordinates of
+the next step: the block-level shift `-(1/8) Σ G²/(ω_iω_j(ω_i+ω_j))` times the engineering factor `8` of a
+quartic coordinate. -/
 noncomputable def zp (utt uts uss μτ μS : ℝ) (X : Fin 6 → ℝ) : ℝ :=
-  -(1 / 8) * ∑ i, ∑ j, Gfast (Lam utt uts uss) X i j ^ 2 /
-    (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j))
+  8 * (-(1 / 8) * ∑ i, ∑ j, Gfast (Lam utt uts uss) X i j ^ 2 /
+    (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j)))
 
 /-- **The step equation of the quartic coordinates, derived** (`hqstep` of the RG closure): if one
 block step changes the effective quartic potential `(1/24)Q(Λ)` by the second-order zero-point shift

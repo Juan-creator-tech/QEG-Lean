@@ -20,11 +20,11 @@ as one fixed point.
 * `coupled_fixed_point`: a self-map of a closed nonempty subset of a complete metric space that
   contracts there has a unique fixed point in it (the contraction principle, on the subtype).
 * `inv_cub_lip`, `sqrt_lip`, `shell_lip`: the shell factor is Lipschitz in the masses with constant
-  `(7/256)/(2c⁵)`, `c = √(1 - ε)`.
+  `(7/32)/(2c⁵)`, `c = √(1 - ε)`.
 * `sq_term_lip`, `tri_term_lip`, `beta_lip`: the second-order beta of Prop. S1.41 is Lipschitz in
-  the quartics (`10.1γ`) and the shell factors (`7200γ²`) on the factor-two window.
+  the quartics (`80γ`) and the shell factors (`7200γ²`) on the factor-two window.
 * `quartic_sensitivity`: two quartic flows from the source quartic with masses differing by at most
-  `M` (and remainders differing by at most `γ D + γ² M`) differ by at most `604 γ² M n` at step
+  `M` (and remainders differing by at most `γ D + γ² M`) differ by at most `4760 γ² M n` at step
   `n ≤ n_*`; relative to the coordinates, `≤ 0.57 M` on the whole range.
 * `coord_lip`, `box_lip`, `remainder_lip`: the remainder of the block step, holomorphic in each block
   parameter on discs of radius `γ/4` (quartics) and `1/8` (masses) with modulus `≤ 10¹⁹γ³`, is
@@ -231,13 +231,13 @@ theorem sqrt_lip {w μ μ' ε : ℝ} (hw : 1 ≤ w) (hε : ε < 1) (hμ : -ε �
 
 open QEG.N.Gravity.Shell in
 /-- **The shell factor is Lipschitz in the masses**: for masses `≥ -ε`, `ε < 1`, `c = √(1 - ε)`,
-`|shell(μ_a, μ_b) - shell(μ_a', μ_b')| ≤ (7/256)(|μ_a - μ_a'| + |μ_b - μ_b'|)/(2c⁵)` (each term
+`|shell(μ_a, μ_b) - shell(μ_a', μ_b')| ≤ (7/32)(|μ_a - μ_a'| + |μ_b - μ_b'|)/(2c⁵)` (each term
 `1/(ω_a ω_b (ω_a + ω_b))` is `1/c⁴`-Lipschitz in each frequency, `inv_cub_lip`, and each frequency
 `√(|σ| + μ)` is `1/(2c)`-Lipschitz in the mass, `sqrt_lip`). -/
 theorem shell_lip {ε μa μb μa' μb' : ℝ} (hε : ε < 1) (ha : -ε ≤ μa) (hb : -ε ≤ μb)
     (ha' : -ε ≤ μa') (hb' : -ε ≤ μb') :
     |shell μa μb - shell μa' μb'| ≤
-      7 / 256 * ((|μa - μa'| + |μb - μb'|) / (2 * Real.sqrt (1 - ε) ^ 5)) := by
+      7 / 32 * ((|μa - μa'| + |μb - μb'|) / (2 * Real.sqrt (1 - ε) ^ 5)) := by
   set c := Real.sqrt (1 - ε) with hcdef
   have hc : 0 < c := Real.sqrt_pos.mpr (by linarith)
   have tl : ∀ σ ∈ Finset.univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false),
@@ -267,13 +267,13 @@ theorem shell_lip {ε μa μb μa' μb' : ℝ} (hε : ε < 1) (ha : -ε ≤ μa)
           unfold freq; gcongr
       _ = (|μa - μa'| + |μb - μb'|) / (2 * c ^ 5) := by field_simp
   unfold shell
-  rw [← mul_sub, ← Finset.sum_sub_distrib, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / ((256 : ℕ) : ℝ))]
-  calc 1 / ((256 : ℕ) : ℝ) * |∑ σ ∈ _, (term μa μb σ - term μa' μb' σ)|
-      ≤ 1 / ((256 : ℕ) : ℝ) * ∑ σ ∈ Finset.univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false),
+  rw [← mul_sub, ← Finset.sum_sub_distrib, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / ((32 : ℕ) : ℝ))]
+  calc 1 / ((32 : ℕ) : ℝ) * |∑ σ ∈ _, (term μa μb σ - term μa' μb' σ)|
+      ≤ 1 / ((32 : ℕ) : ℝ) * ∑ σ ∈ Finset.univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false),
           (|μa - μa'| + |μb - μb'|) / (2 * c ^ 5) := by
         gcongr
         exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum tl)
-    _ = 7 / 256 * ((|μa - μa'| + |μb - μb'|) / (2 * c ^ 5)) := by
+    _ = 7 / 32 * ((|μa - μa'| + |μb - μb'|) / (2 * c ^ 5)) := by
         rw [Finset.sum_const, card_nonzero]; push_cast; ring
 
 /-- `|a x² - a' x'²| ≤ A·2X|x - x'| + X²|a - a'|`. -/
@@ -312,21 +312,21 @@ theorem tri_term_lip {a a' x x' y y' A X Y : ℝ} (ha : |a| ≤ A) (_ha' : |a'| 
     _ = _ := by ring
 
 /-- **The second-order beta is Lipschitz in the quartics and the shell factors.** On the factor-two
-window (`|u_ττ| ≤ 18γ`, `|u_τS| ≤ 12γ`, `|u_SS| ≤ 2γ`) with shell factors at most `0.014`, the three
+window (`|u_ττ| ≤ 18γ`, `|u_τS| ≤ 12γ`, `|u_SS| ≤ 2γ`) with shell factors at most `0.11`, the three
 components `β_ττ = -18 J_ττ u_ττ² - (5/2) J_SS u_τS²`,
 `β_τS = -2u_τS(3J_ττ u_ττ + 2J_τS u_τS + 7J_SS u_SS)`, `β_SS = -(1/2)J_ττ u_τS² - 26 J_SS u_SS²`
 (`beta_trace`, `beta_mixed`, `beta_shear`) obey
-`Σ|Δβ| ≤ 10.1γ Σ|Δu| + 7200γ² Σ|ΔJ|`. -/
+`Σ|Δβ| ≤ 80γ Σ|Δu| + 7200γ² Σ|ΔJ|`. -/
 theorem beta_lip {γ t m s t' m' s' jt jm js jt' jm' js' : ℝ} (hγ : 0 ≤ γ)
     (ht : |t| ≤ 18 * γ) (hm : |m| ≤ 12 * γ) (hs : |s| ≤ 2 * γ)
     (ht' : |t'| ≤ 18 * γ) (hm' : |m'| ≤ 12 * γ) (hs' : |s'| ≤ 2 * γ)
-    (hjt : |jt| ≤ 0.014) (hjm : |jm| ≤ 0.014) (hjs : |js| ≤ 0.014)
-    (hjt' : |jt'| ≤ 0.014) (hjm' : |jm'| ≤ 0.014) (hjs' : |js'| ≤ 0.014) :
+    (hjt : |jt| ≤ 0.11) (hjm : |jm| ≤ 0.11) (hjs : |js| ≤ 0.11)
+    (hjt' : |jt'| ≤ 0.11) (hjm' : |jm'| ≤ 0.11) (hjs' : |js'| ≤ 0.11) :
     |(-18 * jt * t ^ 2 - 5 / 2 * js * m ^ 2) - (-18 * jt' * t' ^ 2 - 5 / 2 * js' * m' ^ 2)| +
       |(-2 * m * (3 * jt * t + 2 * jm * m + 7 * js * s)) -
         (-2 * m' * (3 * jt' * t' + 2 * jm' * m' + 7 * js' * s'))| +
       |(-(1 / 2) * jt * m ^ 2 - 26 * js * s ^ 2) - (-(1 / 2) * jt' * m' ^ 2 - 26 * js' * s' ^ 2)| ≤
-    10.1 * γ * (|t - t'| + |m - m'| + |s - s'|) +
+    80 * γ * (|t - t'| + |m - m'| + |s - s'|) +
       7200 * γ ^ 2 * (|jt - jt'| + |jm - jm'| + |js - js'|) := by
   have a1 := sq_term_lip hjt hjt' ht ht'
   have a2 := sq_term_lip hjs hjs' hm hm'
@@ -370,7 +370,7 @@ set_option maxHeartbeats 2000000 in
 quartic `(9γ, 6γ, γ)`, inside the factor-two window through `N ≤ n_*`, driven by masses `≥ -5γ`
 through the shell factors of Prop. S1.41, with remainders whose difference is at most
 `γ D_n + γ² M_n` (`D_n = Σ|Δu_n|`, `M_n = |Δμ_τ,n| + |Δμ_S,n|`), and with `M_n ≤ M`, stay within
-`D_n ≤ 604 γ² M n` (`beta_lip`, `shell_lip`, `shell_le_neg`; `(1 + 11.1γ)^n ≤ 2` on `n ≤ n_*`). -/
+`D_n ≤ 4760 γ² M n` (`beta_lip`, `shell_lip`, `shell_le_neg`; `(1 + 81γ)^n ≤ 2` on `n ≤ n_*`). -/
 theorem quartic_sensitivity {γ M : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hM0 : 0 ≤ M)
     {N : ℕ} (hN : N ≤ nstar γ) (u u' ρ ρ' : Fin 3 → ℕ → ℝ) (μτ μS μτ' μS' : ℕ → ℝ)
     (h0 : u 0 0 = 9 * γ ∧ u 1 0 = 6 * γ ∧ u 2 0 = γ) (h0' : ∀ i, u' i 0 = u i 0)
@@ -396,33 +396,33 @@ theorem quartic_sensitivity {γ M : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤
       γ * (|u 0 n - u' 0 n| + |u 1 n - u' 1 n| + |u 2 n - u' 2 n|) +
         γ ^ 2 * (|μτ n - μτ' n| + |μS n - μS' n|))
     (hMb : ∀ n < N, |μτ n - μτ' n| + |μS n - μS' n| ≤ M) :
-    ∀ n ≤ N, |u 0 n - u' 0 n| + |u 1 n - u' 1 n| + |u 2 n - u' 2 n| ≤ 604 * γ ^ 2 * M * n := by
+    ∀ n ≤ N, |u 0 n - u' 0 n| + |u 1 n - u' 1 n| + |u 2 n - u' 2 n| ≤ 4760 * γ ^ 2 * M * n := by
   have hγ0 : 0 < γ := by linarith
   obtain ⟨e0, e1, e2⟩ := h0
   set D : ℕ → ℝ := fun n => |u 0 n - u' 0 n| + |u 1 n - u' 1 n| + |u 2 n - u' 2 n| with hD
-  set K := 302 * γ ^ 2 * M with hK
+  set K := 2380 * γ ^ 2 * M with hK
   have hK0 : 0 ≤ K := by positivity
-  set q := 1 + 11.1 * γ with hq
+  set q := 1 + 81 * γ with hq
   have hq1 : 1 ≤ q := by linarith
   -- shell factor bounds and Lipschitz constants with ε = 5γ
   have hε : 5 * γ < 1 := by linarith
   have hc : (0.9999 : ℝ) ≤ Real.sqrt (1 - 5 * γ) :=
     Real.le_sqrt_of_sq_le (by nlinarith)
-  have shb : ∀ a b, -(5 * γ) ≤ a → -(5 * γ) ≤ b → |shell a b| ≤ 0.014 := fun a b ha hb => by
+  have shb : ∀ a b, -(5 * γ) ≤ a → -(5 * γ) ≤ b → |shell a b| ≤ 0.11 := fun a b ha hb => by
     rw [abs_of_nonneg (shell_nonneg a b)]
     refine (shell_le_neg hε ha hb).trans ?_
     rw [div_le_iff₀ (by positivity)]
     have : (0.9997 : ℝ) ≤ Real.sqrt (1 - 5 * γ) ^ 3 := by nlinarith [pow_le_pow_left₀ (by norm_num) hc 3]
     nlinarith
   have shl : ∀ a b a' b', -(5 * γ) ≤ a → -(5 * γ) ≤ b → -(5 * γ) ≤ a' → -(5 * γ) ≤ b' →
-      |shell a b - shell a' b'| ≤ 0.0139 * (|a - a'| + |b - b'|) := fun a b a' b' ha hb ha' hb' => by
+      |shell a b - shell a' b'| ≤ 0.11 * (|a - a'| + |b - b'|) := fun a b a' b' ha hb ha' hb' => by
     refine (shell_lip hε ha hb ha' hb').trans ?_
     have h5 : (0.9995 : ℝ) ≤ Real.sqrt (1 - 5 * γ) ^ 5 := by nlinarith [pow_le_pow_left₀ (by norm_num) hc 5]
     have hs0 : 0 ≤ |a - a'| + |b - b'| := by positivity
-    calc 7 / 256 * ((|a - a'| + |b - b'|) / (2 * Real.sqrt (1 - 5 * γ) ^ 5))
-        ≤ 7 / 256 * ((|a - a'| + |b - b'|) / (2 * 0.9995)) := by gcongr
-      _ = 7 / (256 * (2 * 0.9995)) * (|a - a'| + |b - b'|) := by ring
-      _ ≤ 0.0139 * (|a - a'| + |b - b'|) := by
+    calc 7 / 32 * ((|a - a'| + |b - b'|) / (2 * Real.sqrt (1 - 5 * γ) ^ 5))
+        ≤ 7 / 32 * ((|a - a'| + |b - b'|) / (2 * 0.9995)) := by gcongr
+      _ = 7 / (32 * (2 * 0.9995)) * (|a - a'| + |b - b'|) := by ring
+      _ ≤ 0.11 * (|a - a'| + |b - b'|) := by
           apply mul_le_mul_of_nonneg_right (by norm_num) hs0
   -- one step
   have step : ∀ n < N, D (n + 1) ≤ q * D n + K := by
@@ -468,10 +468,10 @@ theorem quartic_sensitivity {γ M : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤
       (ρ 2 n) (u' 2 n) (-(1 / 2) * shell (μτ' n) (μτ' n) * u' 1 n ^ 2 - 26 * shell (μS' n) (μS' n) * u' 2 n ^ 2)
       (ρ' 2 n)
     have hJ : |shell (μτ n) (μτ n) - shell (μτ' n) (μτ' n)| + |shell (μτ n) (μS n) - shell (μτ' n) (μS' n)| +
-        |shell (μS n) (μS n) - shell (μS' n) (μS' n)| ≤ 0.0417 * (|μτ n - μτ' n| + |μS n - μS' n|) := by
+        |shell (μS n) (μS n) - shell (μS' n) (μS' n)| ≤ 0.33 * (|μτ n - μτ' n| + |μS n - μS' n|) := by
       nlinarith [abs_nonneg (μτ n - μτ' n), abs_nonneg (μS n - μS' n)]
     have Dn0 : 0 ≤ D n := by simp only [hD]; positivity
-    have : 7200 * γ ^ 2 * (0.0417 * (|μτ n - μτ' n| + |μS n - μS' n|)) ≤ 300.3 * γ ^ 2 * M := by
+    have : 7200 * γ ^ 2 * (0.33 * (|μτ n - μτ' n| + |μS n - μS' n|)) ≤ 2376 * γ ^ 2 * M := by
       nlinarith [sq_nonneg γ]
     simp only [hD] at Dn0
     nlinarith [sq_nonneg γ, mul_nonneg (sq_nonneg γ) (abs_nonneg (μτ n - μτ' n)),
@@ -492,20 +492,20 @@ theorem quartic_sensitivity {γ M : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤
         _ ≤ K * ((n : ℝ) + 1) * q ^ (n + 1) := by
             rw [pow_succ]; nlinarith [mul_le_mul_of_nonneg_left (show (1 : ℝ) ≤ q ^ n * q by nlinarith) hK0]
         _ = K * ((n + 1 : ℕ) : ℝ) * q ^ (n + 1) := by push_cast; ring
-  -- (1 + 11.1γ)^n ≤ 2 on n ≤ n_*
+  -- (1 + 81γ)^n ≤ 2 on n ≤ n_*
   intro n hn
   have hns := nstar_le γ hγ0
-  have hnr : (n : ℝ) * γ ≤ 1 / 1076 := by
+  have hnr : (n : ℝ) * γ ≤ 1 / 8611 := by
     have : (n : ℝ) ≤ nstar γ := by exact_mod_cast hn.trans hN
     nlinarith
   have hpow : q ^ n ≤ 2 := by
-    have e1 : q ≤ Real.exp (11.1 * γ) := by rw [hq]; linarith [Real.add_one_le_exp (11.1 * γ)]
-    have e2 : q ^ n ≤ Real.exp (11.1 * γ) ^ n := pow_le_pow_left₀ (by linarith) e1 n
+    have e1 : q ≤ Real.exp (81 * γ) := by rw [hq]; linarith [Real.add_one_le_exp (81 * γ)]
+    have e2 : q ^ n ≤ Real.exp (81 * γ) ^ n := pow_le_pow_left₀ (by linarith) e1 n
     rw [← Real.exp_natCast_mul] at e2
-    have e3 : (n : ℝ) * (11.1 * γ) ≤ 0.011 := by
-      have : (n : ℝ) * (11.1 * γ) = 11.1 * ((n : ℝ) * γ) := by ring
+    have e3 : (n : ℝ) * (81 * γ) ≤ 0.011 := by
+      have : (n : ℝ) * (81 * γ) = 81 * ((n : ℝ) * γ) := by ring
       rw [this]; linarith
-    have e4 : Real.exp ((n : ℝ) * (11.1 * γ)) ≤ Real.exp 0.011 := Real.exp_le_exp.mpr e3
+    have e4 : Real.exp ((n : ℝ) * (81 * γ)) ≤ Real.exp 0.011 := Real.exp_le_exp.mpr e3
     have e5 : Real.exp (0.011 : ℝ) ≤ 2 := by
       have hl := Real.log_two_gt_d9
       have : Real.exp (0.011 : ℝ) ≤ Real.exp (Real.log 2) := Real.exp_le_exp.mpr (by linarith)
@@ -515,7 +515,7 @@ theorem quartic_sensitivity {γ M : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   calc D n ≤ K * n * q ^ n := this
     _ ≤ K * n * 2 := by gcongr
-    _ ≤ 604 * γ ^ 2 * M * n := by rw [hK]; nlinarith [mul_nonneg (mul_nonneg (sq_nonneg γ) hM0) hn0]
+    _ ≤ 4760 * γ ^ 2 * M * n := by rw [hK]; nlinarith [mul_nonneg (mul_nonneg (sq_nonneg γ) hM0) hn0]
 
 open Metric
 

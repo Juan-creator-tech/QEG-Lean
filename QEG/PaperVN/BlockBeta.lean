@@ -178,17 +178,18 @@ theorem fastFreq_pos (μτ μS : ℝ) (hτ : 0 ≤ μτ) (hS : 0 ≤ μS) (i : F
   have h2 : 0 ≤ legMass μτ μS i.1 := by unfold legMass; split_ifs <;> assumption
   exact Real.sqrt_pos.mpr (by linarith)
 
-/-- **The second-order zero-point shift of the fast modes is the shell-weighted square of the
-couplings**: `-(1/8) Σ_{ij} G_ij²/(ω_iω_j(ω_i+ω_j)) = -(1/2) Σ_{ef} 𝒥_ef G_ef²`, with
-`𝒥_ef = (1/256) Σ_{σ≠0} 1/(ω_{e,σ}ω_{f,σ}(ω_{e,σ}+ω_{f,σ}))`: the `1/256` is the Haar overlap
-`(1/8)²` times the factor `1/4` of the two-propagator integral. -/
+/-- **The second-order zero-point shift of the fast modes, in the coordinates of the next step, is the
+shell-weighted square of the couplings**: the block-level shift `-(1/8) Σ_{ij} G_ij²/(ω_iω_j(ω_i+ω_j))`
+times the engineering factor `8` of a quartic coordinate (`ξ' = ξ̄/√2`, `H' = 2H_eff`) is
+`-(1/2) Σ_{ef} 𝒥_ef G_ef²`, with `𝒥_ef = (1/32) Σ_{σ≠0} 1/(ω_{e,σ}ω_{f,σ}(ω_{e,σ}+ω_{f,σ}))`: the Haar overlap
+`(1/8)²`, the factor `1/4` of the two-propagator integral and the engineering factor `8`. -/
 theorem fast_shift_shell (μτ μS : ℝ) (L : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (X : Fin 6 → ℝ) :
-    -(1 / 8) * ∑ i, ∑ j, Gfast L X i j ^ 2 /
-        (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j)) =
+    8 * (-(1 / 8) * ∑ i, ∑ j, Gfast L X i j ^ 2 /
+        (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j))) =
       -(1 / 2) * ∑ e, ∑ f, shellJ μτ μS e f * Gpair L X e f ^ 2 := by
   suffices hk : ∑ i, ∑ j, Gfast L X i j ^ 2 /
         (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j)) =
-      4 * ∑ e, ∑ f, shellJ μτ μS e f * Gpair L X e f ^ 2 by
+      1 / 2 * ∑ e, ∑ f, shellJ μτ μS e f * Gpair L X e f ^ 2 by
     rw [hk]; ring
   have hrow : ∀ i : Fin 6 × Fast, ∑ j, Gfast L X i j ^ 2 /
       (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j)) =
@@ -285,10 +286,11 @@ theorem dLam_form (L : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (J : Fin 6 �
 /-- **The second-order quartic block beta, derived** (Supp. Prop. `prop:qeguvquarticbeta`): the
 second-order zero-point shift of the fast modes at frozen retained field `X`, with the couplings
 `Gfast` of the quartic chart, is the quartic form of `δΛ = -(S + S' + S'')` with the shell factors
-of the two masses: `-(1/8) Σ_{ij} G_ij²/(ω_iω_j(ω_i+ω_j)) = (1/24) Σ_{abcd} δΛ_abcd X_aX_bX_cX_d`. -/
+of the two masses; in the coordinates of the next step the block-level shift carries the engineering
+factor `8`: `8·(-(1/8) Σ_{ij} G_ij²/(ω_iω_j(ω_i+ω_j))) = (1/24) Σ_{abcd} δΛ_abcd X_aX_bX_cX_d`. -/
 theorem block_beta_second_order (utt uts uss μτ μS : ℝ) (X : Fin 6 → ℝ) :
-    -(1 / 8) * ∑ i, ∑ j, Gfast (Lam utt uts uss) X i j ^ 2 /
-        (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j)) =
+    8 * (-(1 / 8) * ∑ i, ∑ j, Gfast (Lam utt uts uss) X i j ^ 2 /
+        (fastFreq μτ μS i * fastFreq μτ μS j * (fastFreq μτ μS i + fastFreq μτ μS j))) =
       1 / 24 * ∑ a, ∑ b, ∑ c, ∑ d,
         dLam (Lam utt uts uss) (shellJ μτ μS) a b c d * X a * X b * X c * X d := by
   rw [fast_shift_shell, dLam_form, chan_form _ _ _ (Lam_pair_symm utt uts uss)]
@@ -296,13 +298,13 @@ theorem block_beta_second_order (utt uts uss μτ μS : ℝ) (X : Fin 6 → ℝ)
 
 /-- **Chain to the zero-point energy**: if `S₁, S₂` are the first two Taylor coefficients of the
 square root of `D² + tG` for the fast frequencies `D` and the couplings `G = Gfast` at frozen
-retained field, the `t²` coefficient of the zero-point energy `½ tr S` is the quartic form of
-`δΛ` (`zero_point_second`, `block_beta_second_order`). -/
+retained field, the `t²` coefficient of the zero-point energy `½ tr S`, times the engineering factor `8`
+of a quartic coordinate, is the quartic form of `δΛ` (`zero_point_second`, `block_beta_second_order`). -/
 theorem zero_point_block_beta (utt uts uss μτ μS : ℝ) (hτ : 0 ≤ μτ) (hS : 0 ≤ μS) (X : Fin 6 → ℝ)
     (S₁ S₂ : Matrix (Fin 6 × Fast) (Fin 6 × Fast) ℝ)
     (h1 : diagonal (fastFreq μτ μS) * S₁ + S₁ * diagonal (fastFreq μτ μS) = Gfast (Lam utt uts uss) X)
     (h2 : diagonal (fastFreq μτ μS) * S₂ + S₁ * S₁ + S₂ * diagonal (fastFreq μτ μS) = 0) :
-    1 / 2 * trace S₂ = 1 / 24 * ∑ a, ∑ b, ∑ c, ∑ d,
+    8 * (1 / 2 * trace S₂) = 1 / 24 * ∑ a, ∑ b, ∑ c, ∑ d,
         dLam (Lam utt uts uss) (shellJ μτ μS) a b c d * X a * X b * X c * X d := by
   have hG : (Gfast (Lam utt uts uss) X)ᵀ = Gfast (Lam utt uts uss) X := by
     ext i j

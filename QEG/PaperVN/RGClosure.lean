@@ -15,7 +15,7 @@ public import QEG.PaperVN.WindowMargin
 Supp. Cor. fixed-topology RG closure (`master_flow_v3`).
 
 * `shell_nonneg`, `shellJ`, `quartic_step_derived`: the quartic drift `hustep` from the
-  second-order block beta (`beta_signs`, `beta_relative`) and the shell majorant `7/512`, with
+  second-order block beta (`beta_signs`, `beta_relative`) and the shell majorant `7/64`, with
   the higher-order remainder bounded relatively by `η`.
 * `master_flow_blocked`: `master_flow_v3` with the trace flow `hflow` and the tadpole sign `ht`
   derived from the Gaussian blocking (`massCoeff_blocked`, `vfast_bounds`).
@@ -50,8 +50,8 @@ noncomputable def shellJ (μτ μS : ℝ) : Fin 6 → Fin 6 → ℝ :=
 `Λ_0000 = 6u_ττ`, `Λ_0011 = u_τS`, `Λ_1111 = 6u_SS`, with the shell factors of the two masses
 `μ ≥ 0`) plus a higher-order remainder bounded by `η u` inside the window, then within the window
 `u_i(0)/2 ≤ u_i ≤ 2u_i(0)` every quartic changes by at most `δ + η` downwards and `η` upwards,
-with `δ = 27 R U (7/512)`, `U = 2 max u_i(0)`, `R = 4 max u_i(0)/min u_i(0)`
-(`beta_signs`, `beta_relative`, the shell majorant `7/512`). -/
+with `δ = 27 R U (7/64)`, `U = 2 max u_i(0)`, `R = 4 max u_i(0)/min u_i(0)`
+(`beta_signs`, `beta_relative`, the shell majorant `7/64`). -/
 theorem quartic_step_derived (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ) (η : ℝ)
     (hu0 : ∀ i, 0 < u i 0) (hm : ∀ n, 0 ≤ μτ n ∧ 0 ≤ μS n)
     (hρ : ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) → ∀ i, |ρ i n| ≤ η * u i n)
@@ -64,7 +64,7 @@ theorem quartic_step_derived (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → 
         ρ 2 n) :
     let M := max (max (u 0 0) (u 1 0)) (u 2 0)
     let m := min (min (u 0 0) (u 1 0)) (u 2 0)
-    let δ := 27 * (4 * M / m) * (2 * M) * (7 / 512)
+    let δ := 27 * (4 * M / m) * (2 * M) * (7 / 64)
     ∀ n, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
       ∀ i, u i n * (1 - (δ + η)) ≤ u i (n + 1) ∧ u i (n + 1) ≤ u i n * (1 + η) := by
   intro M m δ n hw i
@@ -94,7 +94,7 @@ theorem quartic_step_derived (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → 
   have k1 := QEG.N.Gravity.Shell.shell_le_majorant τ0 τ0
   have k2 := QEG.N.Gravity.Shell.shell_le_majorant τ0 τ1
   have k3 := QEG.N.Gravity.Shell.shell_le_majorant τ1 τ1
-  have hb := beta_relative (u 0 n) (u 1 n) (u 2 n) _ _ _ (2 * M) (4 * M / m) (7 / 512)
+  have hb := beta_relative (u 0 n) (u 1 n) (u 2 n) _ _ _ (2 * M) (4 * M / m) (7 / 64)
     (hpos 0) (hpos 1) (hpos 2) (hU 0) (hU 1) (hU 2) (hR 0) (hR 1) (hR 2) hR1 j1 j2 j3 k1 k2 k3
   have hs := beta_signs (u 0 n) (u 1 n) (u 2 n) _ _ _ (hpos 0).le (hpos 1).le (hpos 2).le j1 j2 j3
   obtain ⟨s0, s1, s2⟩ := hstep n
@@ -170,7 +170,7 @@ theorem master_flow_blocked
 /-- **The renormalization-group closure with the trace flow and the quartic drift derived**:
 `master_flow_v3` with `hflow`, `ht` (from the Gaussian blocking, `master_flow_blocked`) and
 `hustep` (from the second-order block beta and the shell majorant, `quartic_step_derived`)
-discharged. The quartic drift is `δ = 27 (4M/m)(2M)(7/512)` with `M`, `m` the largest and the
+discharged. The quartic drift is `δ = 27 (4M/m)(2M)(7/64)` with `M`, `m` the largest and the
 smallest initial quartic; the higher-order quartic remainder enters through its relative bound
 `η`, and the Schur corrections through their bounds by `B_N`. -/
 theorem master_flow_full
@@ -186,7 +186,7 @@ theorem master_flow_full
         (u 2 n)) (QEG.N.Gravity.QuarticBeta.shellJ (μ n) (μS n)) 1 1 1 1 / 6 + ρ 2 n)
     (N : ℕ)
     (hN : (N + 1 : ℕ) * (27 * (4 * max (max (u 0 0) (u 1 0)) (u 2 0) /
-      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 512) + η)
+      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 64) + η)
         ≤ 1 / 2)
     (hζη : (1 + η) ^ (N + 1) ≤ ζ) (hζ2 : ζ ≤ 11 / 10)
     (Kp Y2 Y3 Y4 c nN g₀ : ℝ) (hKp : 0 ≤ Kp) (hY2 : 0 ≤ Y2) (hY3 : 0 ≤ Y3) (hY4 : 0 ≤ Y4)
@@ -217,7 +217,7 @@ theorem master_flow_full
   have hM0 : 0 < max (max (u 0 0) (u 1 0)) (u 2 0) :=
     lt_of_lt_of_le (hu 0) ((le_max_left _ _).trans (le_max_left _ _))
   have hδ : 0 ≤ 27 * (4 * max (max (u 0 0) (u 1 0)) (u 2 0) /
-      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 512) := by
+      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 64) := by
     positivity
   have hwin : ∀ n, -(1 / 2) ≤ μ n ∧ -(1 / 2) ≤ μS n := fun n =>
     ⟨by linarith [(hm n).1], by linarith [(hm n).2]⟩
@@ -289,11 +289,11 @@ theorem master_flow_carrier
     exact QEG.N.Gravity.Shell.engineering_factor (rk k) (hrk k)
   obtain ⟨N, rfl⟩ : ∃ N, M = N + 1 := ⟨M - 1, by omega⟩
   have hN : ((N + 1 : ℕ) : ℝ) * (27 * (4 * max (max (u 0 0) (u 1 0)) (u 2 0) /
-      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 512) + η)
+      min (min (u 0 0) (u 1 0)) (u 2 0)) * (2 * max (max (u 0 0) (u 1 0)) (u 2 0)) * (7 / 64) + η)
         ≤ 1 / 2 := by
     rw [hmax, hmin]
     refine le_trans ?_ hMw
-    have hd : 27 * (4 * (9 * γ) / γ) * (2 * (9 * γ)) * (7 / 512) ≤ 54 * 9 ^ 2 * (9 * γ) * (7 / 512) := by
+    have hd : 27 * (4 * (9 * γ) / γ) * (2 * (9 * γ)) * (7 / 64) ≤ 54 * 9 ^ 2 * (9 * γ) * (7 / 64) := by
       rw [show 4 * (9 * γ) / γ = 36 by rw [div_eq_iff hγ.ne']; ring]; linarith only [hγ]
     exact mul_le_mul_of_nonneg_left (by linarith only [hd]) (by positivity)
   have h := master_flow_full u ρ η (11 / 10) hη0 hu κ hκ μ μS s hm hρ hqstep N hN hMz le_rfl Kp Y2 Y3

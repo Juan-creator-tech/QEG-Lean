@@ -11,7 +11,7 @@ public import Mathlib
   the whole remainder is at most `A ε² / (1 - ε)`. With `A = 𝔎 U` this is the relative remainder
   `η ≤ 𝔎 ε²/(1-ε)` of the quartic beta map (Paper V, eq. `qegalphaeta3`).
 * `pow_le_of_mul_small`: `(1+η)^M ≤ 11/10` whenever `M η ≤ 1/20`.
-* `carrier_window`: at the carrier point (`U₀ ≤ 5·10⁻⁹⁵`, `R₀ = 9`, `𝔍₁ = 7/512`) the drift
+* `carrier_window`: at the carrier point (`U₀ ≤ 5·10⁻⁹⁵`, `R₀ = 9`, `𝔍₁ = 7/64`) the drift
   `δ = 54 R₀² U₀ 𝔍₁` and any remainder `η ≤ 10⁻¹²⁰` admit a window of `M ≥ 143` block steps with
   `M (δ + η) ≤ 1/2` and `(1+η)^M ≤ 11/10`: the hypotheses of `master_flow_v3` hold through every
   physical scale.
@@ -61,37 +61,37 @@ and a remainder `η ≤ 10⁻¹²⁰`, there are `M ≥ 143` block steps with `M
 `(1+η)^M ≤ 11/10`, where `δ = 54 R₀² U₀ 𝔍₁`. -/
 theorem carrier_window (U η : ℝ) (hUlo : 4.7e-95 ≤ U) (hU : U ≤ 5e-95) (hη0 : 0 ≤ η)
     (hη : η ≤ 1e-120) :
-    ∃ M : ℕ, 143 ≤ M ∧ (M : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
+    ∃ M : ℕ, 143 ≤ M ∧ (M : ℝ) * (54 * 9 ^ 2 * U * (7 / 64) + η) ≤ 1 / 2 ∧
       (1 + η) ^ M ≤ 11 / 10 := by
-  set δ := 54 * 9 ^ 2 * U * (7 / 512) with hδ
-  have hδlo : 54 * 9 ^ 2 * 4.7e-95 * (7 / 512) ≤ δ := by rw [hδ]; gcongr
+  set δ := 54 * 9 ^ 2 * U * (7 / 64) with hδ
+  have hδlo : 54 * 9 ^ 2 * 4.7e-95 * (7 / 64) ≤ δ := by rw [hδ]; gcongr
   have hδ0 : 0 < δ := lt_of_lt_of_le (by norm_num) hδlo
   have hM : (⌊1 / (4 * δ)⌋₊ : ℝ) ≤ 1 / (4 * δ) := Nat.floor_le (by positivity)
-  have hM2 : (⌊1 / (4 * δ)⌋₊ : ℝ) ≤ 1 / (4 * (54 * 9 ^ 2 * 4.7e-95 * (7 / 512))) :=
+  have hM2 : (⌊1 / (4 * δ)⌋₊ : ℝ) ≤ 1 / (4 * (54 * 9 ^ 2 * 4.7e-95 * (7 / 64))) :=
     hM.trans (by gcongr)
   have hMη : (⌊1 / (4 * δ)⌋₊ : ℝ) * η ≤ 1 / 20 := by
     calc (⌊1 / (4 * δ)⌋₊ : ℝ) * η
-        ≤ 1 / (4 * (54 * 9 ^ 2 * 4.7e-95 * (7 / 512))) * 1e-120 := by gcongr
+        ≤ 1 / (4 * (54 * 9 ^ 2 * 4.7e-95 * (7 / 64))) * 1e-120 := by gcongr
       _ ≤ 1 / 20 := by norm_num
   refine ⟨⌊1 / (4 * δ)⌋₊, ?_, ?_, pow_le_of_mul_small η _ hη0 hMη⟩
   · apply Nat.le_floor
     rw [le_div_iff₀ (by positivity)]
-    have : (143 : ℝ) * (4 * δ) ≤ 143 * (4 * (54 * 9 ^ 2 * 5e-95 * (7 / 512))) := by
+    have : (143 : ℝ) * (4 * δ) ≤ 143 * (4 * (54 * 9 ^ 2 * 5e-95 * (7 / 64))) := by
       rw [hδ]; gcongr
     push_cast
-    linarith [show (143 : ℝ) * (4 * (54 * 9 ^ 2 * 5e-95 * (7 / 512))) < 1 by norm_num]
+    linarith [show (143 : ℝ) * (4 * (54 * 9 ^ 2 * 5e-95 * (7 / 64))) < 1 by norm_num]
   · have hMd : (⌊1 / (4 * δ)⌋₊ : ℝ) * δ ≤ 1 / 4 := by
       calc (⌊1 / (4 * δ)⌋₊ : ℝ) * δ ≤ 1 / (4 * δ) * δ := by gcongr
         _ = 1 / 4 := by field_simp
     nlinarith
 
 /-- **The remainder at the carrier point.** Each further quartic insertion contracts two fast
-propagators, so its relative size is `ε = 54 R₀² U₀ 𝔍₁` (`R₀ = 9`, `𝔍₁ = 7/512`), the single-insertion factor of the pair block (`ladder_factor`);
+propagators, so its relative size is `ε = 54 R₀² U₀ 𝔍₁` (`R₀ = 9`, `𝔍₁ = 7/64`), the single-insertion factor of the pair block (`ladder_factor`);
 the remainder `𝔎 ε²/(1-ε) = 4 𝔎 R₀³ U₀² 𝔍₁² /(1-ε)` of Paper V is below `10⁻¹²⁰` for every
 extraction norm `𝔎 ≤ 10³⁰` and `U₀ ≤ 5·10⁻⁹⁵`. -/
 theorem carrier_remainder (K U : ℝ) (hK : K ≤ 1e30) (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) :
-    K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512)) ≤ 1e-120 := by
-  set ε := 54 * 9 ^ 2 * U * (7 / 512) with hε
+    K * (54 * 9 ^ 2 * U * (7 / 64)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 64)) ≤ 1e-120 := by
+  set ε := 54 * 9 ^ 2 * U * (7 / 64) with hε
   have hε0 : 0 ≤ ε := by positivity
   have hε1 : ε ≤ 1e-90 := by rw [hε]; nlinarith
   have h1 : 0 < 1 - ε := by linarith
@@ -110,8 +110,8 @@ relative remainder `η ≤ 𝔎 ε²/(1-ε)`, `ε = 54 R₀² U₀ 𝔍₁`, and
 a scale range `N ≥ 142` with `(N+1)(δ+η) ≤ 1/2` and `(1+η)^{N+1} ≤ 11/10`. -/
 theorem carrier_flow_hypotheses (K U η : ℝ) (hK : K ≤ 1e30) (hUlo : 4.7e-95 ≤ U)
     (hU : U ≤ 5e-95) (hη0 : 0 ≤ η)
-    (hη : η ≤ K * (54 * 9 ^ 2 * U * (7 / 512)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 512))) :
-    ∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * U * (7 / 512) + η) ≤ 1 / 2 ∧
+    (hη : η ≤ K * (54 * 9 ^ 2 * U * (7 / 64)) ^ 2 / (1 - 54 * 9 ^ 2 * U * (7 / 64))) :
+    ∃ N : ℕ, 142 ≤ N ∧ ((N + 1 : ℕ) : ℝ) * (54 * 9 ^ 2 * U * (7 / 64) + η) ≤ 1 / 2 ∧
       (1 + η) ^ (N + 1) ≤ 11 / 10 := by
   have hη' : η ≤ 1e-120 := hη.trans (carrier_remainder K U hK (by linarith) hU)
   obtain ⟨M, hM, h1, h2⟩ := carrier_window U η hUlo hU hη0 hη'

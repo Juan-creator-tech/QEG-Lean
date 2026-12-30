@@ -673,7 +673,7 @@ theorem carrier_window_derived (γ : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
       StepRealization γ (fun i => u i n) (fun i => u i (n + 1)) (μτ n) (μS n)) :
     ∀ n ≤ nstar γ, ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0 ∧
       u i 0 * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ u i 0 * (1 + 1e-24) ∧
-      u i 0 * (1 - n * 2e-93) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 2e-93) := by
+      u i 0 * (1 - n * 1.1e-92) ≤ u i n ∧ u i n ≤ u i 0 * (1 + n * 1.1e-92) := by
   have hγ0 : 0 < γ := by linarith
   set ρ : Fin 3 → ℕ → ℝ := fun i n => rem (fun j => u j n) (fun j => u j (n + 1)) (μτ n) (μS n) i
     with hρdef

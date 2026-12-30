@@ -16,7 +16,7 @@ public import Mathlib
 * `quarter_contraction`: on the window where the mixing ratio is at most `1/5`, the
   contraction factor `max(1/4, η/(1 - η))` equals `1/4`.
 * `small_cell_margin`: at the carrier point (`B₀,₀ ≤ 7·10⁻⁴⁶`, `μ_τ,₀ ≥ 6.5·10⁻⁵²`,
-  `U₀ ≤ 5·10⁻⁹⁵`, `R₀ = 9`, `𝔍₁ = 7/512`) and for every extraction norm `𝔎 ≤ 10³⁰`, the
+  `U₀ ≤ 5·10⁻⁹⁵`, `R₀ = 9`, `𝔍₁ = 7/64`) and for every extraction norm `𝔎 ≤ 10³⁰`, the
   three entries of the small-cell parameter are below one: `ε < 1`.
 * `scale_range_margin`: the scale range `n* = ⌊1/(108 R₀² U₀ 𝔍₁)⌋` contains the `143`
   pair-blocks between the cell scale and the Hubble length.
@@ -74,11 +74,11 @@ theorem quarter_contraction (η : ℝ) (_h0 : 0 ≤ η) (h : η ≤ 1 / 5) :
 /-- **The small-cell parameter is below one at the carrier point.** -/
 theorem small_cell_margin (B μ U K : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 7e-46) (hμ : 6.5e-52 ≤ μ)
     (hU0 : 0 ≤ U) (hU : U ≤ 5e-95) (_hK0 : 0 ≤ K) (hK : K ≤ 1e30) :
-    5 * B < 1 ∧ K * 9 * U * (7 / 512) / 27 < 1 ∧ 4 * K * B ^ 2 / ((1 - B) * μ) < 1 := by
+    5 * B < 1 ∧ K * 9 * U * (7 / 64) / 27 < 1 ∧ 4 * K * B ^ 2 / ((1 - B) * μ) < 1 := by
   refine ⟨by linarith, ?_, ?_⟩
   · rw [div_lt_one (by norm_num)]
-    have : K * 9 * U * (7 / 512) ≤ 1e30 * 9 * 5e-95 * (7 / 512) := by gcongr
-    linarith [show (1e30 : ℝ) * 9 * 5e-95 * (7 / 512) < 27 by norm_num]
+    have : K * 9 * U * (7 / 64) ≤ 1e30 * 9 * 5e-95 * (7 / 64) := by gcongr
+    linarith [show (1e30 : ℝ) * 9 * 5e-95 * (7 / 64) < 27 by norm_num]
   · have hden : 0 < (1 - B) * μ := by
       apply mul_pos <;> linarith
     rw [div_lt_one hden]
@@ -90,12 +90,12 @@ theorem small_cell_margin (B μ U K : ℝ) (hB0 : 0 ≤ B) (hB : B ≤ 7e-46) (h
 
 /-- **The scale range contains every physical length.** -/
 theorem scale_range_margin (U : ℝ) (hU0 : 0 < U) (hU : U ≤ 5e-95) :
-    143 ≤ ⌊1 / (108 * 9 ^ 2 * U * (7 / 512))⌋₊ := by
+    143 ≤ ⌊1 / (108 * 9 ^ 2 * U * (7 / 64))⌋₊ := by
   apply Nat.le_floor
   rw [le_div_iff₀ (by positivity)]
-  have : (143 : ℝ) * (108 * 9 ^ 2 * U * (7 / 512)) ≤ 143 * (108 * 9 ^ 2 * 5e-95 * (7 / 512)) := by
+  have : (143 : ℝ) * (108 * 9 ^ 2 * U * (7 / 64)) ≤ 143 * (108 * 9 ^ 2 * 5e-95 * (7 / 64)) := by
     gcongr
   push_cast
-  linarith [show (143 : ℝ) * (108 * 9 ^ 2 * 5e-95 * (7 / 512)) < 1 by norm_num]
+  linarith [show (143 : ℝ) * (108 * 9 ^ 2 * 5e-95 * (7 / 64)) < 1 by norm_num]
 
 end QEG.N.Gravity

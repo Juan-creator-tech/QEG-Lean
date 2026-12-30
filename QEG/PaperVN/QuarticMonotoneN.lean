@@ -9,8 +9,8 @@ public import QEG.PaperVN.EtaRemainderN
 
 The second-order Feshbach correction lowers every quartic by at least a positive multiple of its square: from the
 explicit betas, `−δu_tt ≥ 18 J_tt u_tt²`, `−δu_ts ≥ 4 J_ts u_ts²`, `−δu_ss ≥ 26 J_ss u_ss²`, and on masses in
-`[−ε, 1]` every shell factor is at least `7/4096` (`shell_ge`: every frequency is at most `2`). Hence if the
-higher-order remainder is at most `η u_i` with `η ≤ 4·(7/4096)·(m/2)`, `m` the smallest initial quartic, every step
+`[−ε, 1]` every shell factor is at least `7/512` (`shell_ge`: every frequency is at most `2`). Hence if the
+higher-order remainder is at most `η u_i` with `η ≤ 4·(7/512)·(m/2)`, `m` the smallest initial quartic, every step
 inside the window lowers every quartic: `quartic_nonincreasing`.
 -/
 
@@ -44,7 +44,7 @@ theorem term_ge {ε μa μb : ℝ} (hε1 : ε < 1) (ha : -ε ≤ μa) (hb : -ε 
 
 /-- **Lower bound of the shell factor** on masses in `[−ε, 1]`. -/
 theorem shell_ge {ε μa μb : ℝ} (hε1 : ε < 1) (ha : -ε ≤ μa) (hb : -ε ≤ μb) (ha1 : μa ≤ 1) (hb1 : μb ≤ 1) :
-    7 / 4096 ≤ shell μa μb := by
+    7 / 512 ≤ shell μa μb := by
   unfold shell
   push_cast
   have hs : ∑ σ ∈ univ.filter (fun σ : Fin 3 → Bool => σ ≠ fun _ => false), (1 / 16 : ℝ)
@@ -95,10 +95,10 @@ theorem quartic_nonincreasing (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ →
   have g1 := shell_ge hε1 a0 a0 a1 a1
   have g2 := shell_ge hε1 a0 b0 a1 b1
   have g3 := shell_ge hε1 b0 b0 b1 b1
-  have hd := beta_descent (u 0 n) (u 1 n) (u 2 n) _ _ _ (7 / 4096) (hpos 0).le (hpos 1).le (hpos 2).le
+  have hd := beta_descent (u 0 n) (u 1 n) (u 2 n) _ _ _ (7 / 512) (hpos 0).le (hpos 1).le (hpos 2).le
     g1 g2 g3 (by norm_num)
   obtain ⟨s0, s1, s2⟩ := hstep
-  have key : ∀ j, η * u j n ≤ 4 * (7 / 4096) * u j n ^ 2 := fun j => by
+  have key : ∀ j, η * u j n ≤ 4 * (7 / 512) * u j n ^ 2 := fun j => by
     have := mul_le_mul_of_nonneg_right (hη.trans (by nlinarith [hlow j] : 7 / 1024 * (m / 2) ≤ 7 / 1024 * u j n))
       (hpos j).le
     nlinarith
@@ -116,7 +116,7 @@ theorem quartic_nonincreasing (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ →
 open QEG.PaperVN.EtaRemainder QEG.PaperVN.QuarticWindow in
 /-- **Monotonicity on the carrier orbit** (Thm 14.17 (iv), Supp. Thm S1.43 (ii)): on the pole orbit started at
 `(9γ₄, 6γ₄, γ₄)` with the steps realized by the fast block (Lemma S1.44), every quartic is nonincreasing at every step
-`n < n_*`: the derived relative remainder `η = 3.6·10⁻¹⁷³` is far below `(7/2048) γ₄`. -/
+`n < n_*`: the derived relative remainder `η = 3.6·10⁻¹⁷³` is far below `(7/256) γ₄`. -/
 theorem carrier_nonincreasing (γ : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96)
     (u : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
     (h0 : u 0 0 = 9 * γ ∧ u 1 0 = 6 * γ ∧ u 2 0 = γ)
