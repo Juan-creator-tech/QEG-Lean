@@ -876,6 +876,10 @@ public import QEG.PaperVN.ProtectedGravityN
 public import QEG.PaperVN.CogenesisN
 public import QEG.PaperVN.PartitionN
 public import QEG.PaperVN.DarkRatioN
+public import QEG.PaperVN.PassiveKernelN
+public import QEG.PaperVN.PassiveN
+public import QEG.PaperVN.TwoTTN
+public import QEG.PaperVN.UnitWeightsN
 public import QEG.PaperVN.MemoryPoleN
 public import QEG.PaperVN.MemoryKernelN
 public import QEG.PaperVN.FluxReadingN
