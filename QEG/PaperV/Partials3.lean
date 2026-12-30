@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 public import QEG.PaperV.DarkSector
-public import QEG.Gravity.CarrierInputs
+public import QEG.N.Gravity.CarrierInputs
 
 /-!
 # Paper V: completion of partially formalized statements (third batch)
@@ -305,7 +305,7 @@ theorem charge_two_port (z : (Fin 3 → ZMod 2) → ℝ) :
 theorem dark_coupling_size (ν lam : ℝ) (hν1 : 2.1922e-52 ≤ ν) (hν2 : ν ≤ 2.1923e-52)
     (hl1 : 2.3844e-44 ≤ lam) (hl2 : lam ≤ 2.3847e-44) :
     1.3e-96 ≤ ν * lam / 4 ∧ ν * lam / 4 ≤ 1.31e-96 ∧ (ν * lam / 4) ^ 2 < 1e-190 := by
-  obtain ⟨h1, h2⟩ := QEG.Gravity.CarrierInputs.gamma_range ν lam hν1 hν2 hl1 hl2
+  obtain ⟨h1, h2⟩ := QEG.N.Gravity.CarrierInputs.gamma_range ν lam hν1 hν2 hl1 hl2
   refine ⟨by linarith, by linarith, ?_⟩
   have h0 : 0 ≤ ν * lam / 4 := by linarith
   nlinarith

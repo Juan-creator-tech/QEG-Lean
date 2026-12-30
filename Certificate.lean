@@ -5413,3 +5413,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FibreCommutant.sign_path_const
 #print axioms QEG.PaperVN.FibreCommutant.fibre_level_scalar
 #print axioms QEG.PaperVN.FibreCommutant.spin_two_scalar
+#print axioms QEG.PaperVN.AreaPort.gravitational_yield

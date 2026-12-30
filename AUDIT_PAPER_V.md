@@ -11,7 +11,7 @@ Results from a previous manuscript (environment `previous`) are not rows here; w
 
 **Structural finding (inventory, 28/12/2026).** 65 modules under `QEG/PaperV`. Twenty-four reach the old layer (`QEG.Gravity.*`, `QEG.Principle.*` other than `SingleSubstrate`, `Compositions`) through their imports: `CubeBlock`, `RelativeForm`, `ShellDerivation` (1 module each), `Partials3`, `Partials5`, `WindowMargin` (4), `HypothesisClosure` (5), `MoveStrength`, `PrincipalHamiltonian`, `UnitWeights` (6), `Certified` (24), `CouplingMapDerivation` (29), `RGClosure` (40), `BlockBeta` (41), `RGInputs` (43), and `FastDomination`, `FastSector`, `HigherOrder`, `LadderRemainder`, `OperatorInputs`, `QuarticStep`, `RelativeMixing`, `RunningVertex`, `SchurExtraction` (44). As for Paper IV, rows that rest on them need neutral copies (`…N` modules) before they can be F.
 
-Total: F 66, S 81, P 18, H 0, N 18, T 27 (210 statements). Main paper: F 49, S 37, P 10, H 0, N 9, T 8. Supplement: F 17, S 44, P 8, N 9, T 19.
+Total: F 67, S 80, P 18, H 0, N 18, T 27 (210 statements). Main paper: F 50, S 36, P 10, H 0, N 9, T 8. Supplement: F 17, S 44, P 8, N 9, T 19.
 
 **Printed digits declared as evaluations, not certified.** Row S 2899: the eleventh and twelfth printed digits of `ħ_ch = ħ_loc/(1−7α²)` (the derived `α` window, `δα/α ≈ 7·10⁻⁹`, moves `ħ_ch` by `≈ 5·10⁻¹²`); the closed form is derived (Paper IV row S 5430) and `ħ_loc`, `E_*` are certified to every printed digit.
 
@@ -63,7 +63,7 @@ Total: F 66, S 81, P 18, H 0, N 18, T 27 (210 statements). Main paper: F 49, S 3
 | 3616 | Proposition 12.15: Strength of the connectivity moves | `MoveStrength.strength`, `strength_selected`, `strength_ne_zero`, `multi_record_suppressed`, `multi_record_small`, `record_value`, `photon_pair`, `record_ne_photon_pair`, `unit_quantum` (module `MoveStrength`), `QEG.PaperIV.ChargedFactors.unit_incidence_forced` | S | Lean statement from `CORRESPONDENCE.md`; match with the text and starting point not yet checked. |
 | 3683 | Corollary 12.17: Strength of the transfer vertex | — | N | No Lean statement found. |
 | 3778 | Proposition 12.18: Gravitational coupling of a cell quantum and cost of a carrier defect | `nonzero_degree_cell` (degree theorem cited) | S | Lean statement from `CORRESPONDENCE.md`; match with the text and starting point not yet checked. |
-| 3927 | Lemma 12.19: Oriented-area port of the cube block | `diag_blind_dark`, `diag_diff_invariant`, `charge_two_port`, `dark_coupling_size` | S | Lean statement from `CORRESPONDENCE.md`; match with the text and starting point not yet checked. |
+| 3927 | Lemma 12.19: Oriented-area port of the cube block | `diagLap_walsh`, `face_area`, `walsh` (`PaperV/DarkSector`); `diag_blind_dark`, `diag_diff_invariant`, `charge_two_port`, `dark_coupling_size` (`PaperV/Partials3`, now on the N layer); `gravitational_yield` (`PaperVN/AreaPortN`); CITED (Planck-suppressed production) | F | Checked against the text: (i) each character is an eigenvector of the face-diagonal Laplacian with eigenvalue `4` for `|σ| ∈ {1,2}` and `0` for `000`, `111` (`diagLap_walsh`); (ii) the oriented area of a face is half the cross product of its diagonals (`face_area`), and the diagonals do not see `000`, `111` (`diag_blind_dark`, `diag_diff_invariant`); (iii) charge-two port `¼Σ_d(D z)² = ⟨z, P₆ z⟩` (`charge_two_port`); (iv) a local move acts as the identity on the variables it does not read (Supp. Def. of the moves), and the port contains no coordinate of `111` (`diag_blind_dark`), so `J_m = J_{m,6} ⊗ 𝟙₁₁₁`; (v) the only coupling, `γ₄/4 ≈ 1.3·10⁻⁹⁶`, gives rates below `10⁻¹⁹⁰` (`dark_coupling_size`); (vi) gravitational yield per Hubble time `(T/M_P)³ < 10⁻⁴⁷` (CITED scaling, `gravitational_yield`). Partials3 moved off the old layer (`QEG.N.Gravity.CarrierInputs`). |
 | 4077 | Theorem 12.20: Geometric partition of the conserved charge | `QEG.PaperV.Partials.six_frame_operator` | S | Lean statement from `CORRESPONDENCE.md`; match with the text and starting point not yet checked. |
 | 4157 | Proposition 12.21: Single-record anomalous channel | `axial_reading`, `trace_line_cost`, `channel_threshold` | S | Lean statement from `CORRESPONDENCE.md`; match with the text and starting point not yet checked. |
 | 4225 | Proposition 12.22: Thermal determination of the partition | — | N | No Lean statement found. |
@@ -376,6 +376,8 @@ Total: F 66, S 81, P 18, H 0, N 18, T 27 (210 statements). Main paper: F 49, S 3
 - 30/12/2026: Paper V v71 (approved): compact-block bound made sector-resolved; row S 4262 (Prop S2.9) P → F (`PaperVN/CompactGapN`); row 2891 (Thm 12.4) stays P only for (v) uniqueness and the degeneracy mapping.
 
 - 30/12/2026: row 2891 (Thm 12.4) P → F (`PaperVN/FibreCommutantN`: uniqueness of the internal charge and exact degeneracy).
+
+- 30/12/2026: row 3927 (Lemma 12.19) S → F (`PaperVN/AreaPortN`; Partials3 now on the N layer).
 
 ## Declared exclusions used by the F rows
 
