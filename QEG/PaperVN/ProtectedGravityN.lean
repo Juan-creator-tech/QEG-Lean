@@ -14,7 +14,7 @@ public import QEG.PaperIII.GravityExchange
   `σ_T = 4π(𝒢⋆m/v²)² ln Λ_C` (CITED), `m = 22.16 m_N` (Thm 12.4) and `v = 300 km/s`,
   `ln Λ_C = 150`, `1.3·10⁻⁸⁶ < σ_T < 1.5·10⁻⁸⁶ cm²` and `3.6·10⁻⁶⁴ < σ_T/m < 4.0·10⁻⁶⁴ cm²/g`;
 * `contact_value`: the quartic contact cross section `(γ₄/4)² ℓ_ap²` with `γ₄/4 = 1.3·10⁻⁹⁶` and
-  `ℓ_ap = ħc/E_*` lies in `(1.4, 1.7)·10⁻²²²` cm².
+  `ℓ_ap = ħ_bulk c/E_*` lies in `(1.9, 2.4)·10⁻²²²` cm².
 -/
 
 @[expose] public section
@@ -74,15 +74,20 @@ theorem rutherford_value (G mN : ℝ) (hG1 : 6.6742e-8 ≤ G) (hG2 : G ≤ 6.674
       gcongr
     norm_num at this ⊢; nlinarith [mul_le_mul_of_nonneg_left this (by positivity : (0:ℝ) ≤ 4 * π * 150)]
 
-/-- **Quartic contact** (cgs): `ħc = 1.97327·10⁻¹⁴ GeV·cm`, `E_* = 22.16 m_N c²` with
-`m_Nc² ∈ [0.93827, 0.93957]` GeV, `γ₄/4 = 1.3·10⁻⁹⁶`. -/
-theorem contact_value (E : ℝ) (hE1 : 22.16 * 0.93827 ≤ E) (hE2 : E ≤ 22.16 * 0.93957) :
-    1.4e-222 < (1.3e-96 : ℝ) ^ 2 * (1.97327e-14 / E) ^ 2 ∧
-      (1.3e-96 : ℝ) ^ 2 * (1.97327e-14 / E) ^ 2 < 1.7e-222 := by
+/-- **Quartic contact** (cgs): the Compton length of the quanta is `ℓ_ap = ħ_bulk c/E_*` with
+`ħ_bulk = S_pack(1 − 7α²) ħ_ch` (Paper V Section 1, `localized_actions`), `S_pack(1 − 7α²) ∈ [1.1739, 1.1744]`,
+`ħ_ch c = 1.97327·10⁻¹⁴ GeV·cm`, `E_* = 22.16 m_N c²` with `m_Nc² ∈ [0.93827, 0.93957]` GeV and
+`γ₄/4 = 1.3·10⁻⁹⁶`: the contact cross section `(γ₄/4)² ℓ_ap²` lies in `(1.9, 2.4)·10⁻²²²` cm². -/
+theorem contact_value (S E : ℝ) (hS1 : 1.1739 ≤ S) (hS2 : S ≤ 1.1744)
+    (hE1 : 22.16 * 0.93827 ≤ E) (hE2 : E ≤ 22.16 * 0.93957) :
+    1.9e-222 < (1.3e-96 : ℝ) ^ 2 * (S * 1.97327e-14 / E) ^ 2 ∧
+      (1.3e-96 : ℝ) ^ 2 * (S * 1.97327e-14 / E) ^ 2 < 2.4e-222 := by
   have hE : 0 < E := by linarith
-  have h1 : 1.97327e-14 / (22.16 * 0.93957) ≤ 1.97327e-14 / E := by gcongr
-  have h2 : 1.97327e-14 / E ≤ 1.97327e-14 / (22.16 * 0.93827) := by gcongr
-  have h0 : (0:ℝ) ≤ 1.97327e-14 / (22.16 * 0.93957) := by norm_num
+  have h1 : 1.1739 * 1.97327e-14 / (22.16 * 0.93957) ≤ S * 1.97327e-14 / E := by
+    gcongr
+  have h2 : S * 1.97327e-14 / E ≤ 1.1744 * 1.97327e-14 / (22.16 * 0.93827) := by
+    gcongr
+  have h0 : (0:ℝ) ≤ 1.1739 * 1.97327e-14 / (22.16 * 0.93957) := by norm_num
   have s1 := pow_le_pow_left₀ h0 h1 2
   have s2 := pow_le_pow_left₀ (h0.trans h1) h2 2
   constructor <;> norm_num at s1 s2 ⊢ <;> nlinarith

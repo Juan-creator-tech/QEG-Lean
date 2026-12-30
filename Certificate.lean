@@ -5427,3 +5427,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.ProtectedGravity.rutherford_value
 #print axioms QEG.PaperVN.ProtectedGravity.contact_value
 #print axioms QEG.PaperVN.DarkCharge.heavy_drained
+#print axioms QEG.PaperVN.Cogenesis.occupation_antitone
+#print axioms QEG.PaperVN.Cogenesis.linear_enclosure_upper
+#print axioms QEG.PaperVN.Cogenesis.linear_enclosure_lower
+#print axioms QEG.PaperVN.Partition.partition_ratio
+#print axioms QEG.PaperVN.Partition.frame_shear_scalar
+#print axioms QEG.PaperVN.Partition.frame_weights
+#print axioms QEG.PaperVN.Partition.response_ratio
+#print axioms QEG.PaperVN.Partition.partition_value

@@ -873,5 +873,7 @@ public import QEG.PaperVN.AreaPortN
 public import QEG.PaperVN.TransferStrengthN
 public import QEG.PaperVN.ReadoutN
 public import QEG.PaperVN.ProtectedGravityN
+public import QEG.PaperVN.CogenesisN
+public import QEG.PaperVN.PartitionN
 
 @[expose] public section
