@@ -5445,6 +5445,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.HistoryClosureN.ground_energy
 #print axioms QEG.PaperVN.GrowthN.wronskian_derivative
 #print axioms QEG.PaperVN.GrowthN.ratio_antitone
+#print axioms QEG.PaperVN.GrowthN.contrast_positive
 #print axioms QEG.PaperVN.UnitWeightsN.kappa_unit
 #print axioms QEG.PaperVN.UnitWeightsN.trace_weight
 #print axioms QEG.PaperVN.UnitWeightsN.record_shear_weight

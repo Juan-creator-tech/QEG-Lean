@@ -15,7 +15,7 @@ In `x = ln a`, with `p = a²H` (so `p′ = p(2 + d ln H/d ln a)`), the growth eq
 
 @[expose] public section
 
-open Set
+open Set Filter Topology
 
 namespace QEG.PaperVN.GrowthN
 
@@ -51,5 +51,45 @@ theorem ratio_antitone {p D DL W pW' : ℝ → ℝ} {x₀ x₁ : ℝ}
     (fun x hx => by
       rw [(hratio x (interior_subset hx)).deriv]
       exact div_nonpos_of_nonpos_of_nonneg (hWle x (interior_subset hx)) (sq_nonneg _))
+
+/-- **The growing contrast stays positive**: if `(pD′)′ = cD` with `c ≥ 0`, `p > 0`, `D(x₀) > 0` and
+`D′(x₀) ≥ 0`, then `D ≥ D(x₀) > 0` for all `x ≥ x₀` (`pD′` increases while `D > 0`). -/
+theorem contrast_positive {p D dD c : ℝ → ℝ} {x₀ : ℝ} (hp : ∀ x, 0 < p x) (hc : ∀ x, 0 ≤ c x)
+    (hD : ∀ x, HasDerivAt D (dD x) x) (hq : ∀ x, HasDerivAt (fun y => p y * dD y) (c x * D x) x)
+    (hD0 : 0 < D x₀) (hq0 : 0 ≤ p x₀ * dD x₀) : ∀ x, x₀ ≤ x → D x₀ ≤ D x := by
+  set s : Set ℝ := {x | D x₀ ≤ D x ∧ 0 ≤ p x * dD x}
+  have hDc : Continuous D := continuous_iff_continuousAt.2 fun x => (hD x).continuousAt
+  have hqc : Continuous (fun y => p y * dD y) :=
+    continuous_iff_continuousAt.2 fun x => (hq x).continuousAt
+  intro x hx
+  have key : Icc x₀ x ⊆ s := by
+    refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin ?_ ⟨le_rfl, hq0⟩ ?_
+    · exact ((isClosed_le continuous_const hDc).inter (isClosed_le continuous_const hqc)).inter isClosed_Icc
+    · rintro y ⟨⟨hy1, hy2⟩, -⟩
+      have hDy : 0 < D y := lt_of_lt_of_le hD0 hy1
+      obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1
+        (hDc.continuousAt.eventually (lt_mem_nhds hDy) : ∀ᶠ z in 𝓝 y, 0 < D z)
+      have hsub : Icc y (y + ε / 2) ⊆ s := by
+        have hpos : ∀ z ∈ Icc y (y + ε / 2), 0 < D z := fun z hz => hball (by
+          rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hz.1, hz.2])
+        have hqmono : MonotoneOn (fun z => p z * dD z) (Icc y (y + ε / 2)) :=
+          monotoneOn_of_deriv_nonneg (convex_Icc _ _) hqc.continuousOn
+            (fun z _ => (hq z).differentiableAt.differentiableWithinAt)
+            (fun z hz => by rw [(hq z).deriv]; exact mul_nonneg (hc z) (hpos z (interior_subset hz)).le)
+        have hqnn : ∀ z ∈ Icc y (y + ε / 2), 0 ≤ p z * dD z := fun z hz =>
+          le_trans hy2 (hqmono (left_mem_Icc.2 (by linarith)) hz hz.1)
+        have hdnn : ∀ z ∈ Icc y (y + ε / 2), 0 ≤ dD z := fun z hz => by
+          have := hqnn z hz
+          by_contra h; push Not at h
+          have : p z * dD z < 0 := mul_neg_of_pos_of_neg (hp z) h
+          linarith
+        have hDmono : MonotoneOn D (Icc y (y + ε / 2)) :=
+          monotoneOn_of_deriv_nonneg (convex_Icc _ _) hDc.continuousOn
+            (fun z _ => (hD z).differentiableAt.differentiableWithinAt)
+            (fun z hz => by rw [(hD z).deriv]; exact hdnn z (interior_subset hz))
+        intro z hz
+        exact ⟨le_trans hy1 (hDmono (left_mem_Icc.2 (by linarith)) hz hz.1), hqnn z hz⟩
+      exact mem_of_superset (Icc_mem_nhdsGT (by linarith)) hsub
+  exact (key ⟨hx, le_rfl⟩).1
 
 end QEG.PaperVN.GrowthN
