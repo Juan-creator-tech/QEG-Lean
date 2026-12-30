@@ -466,3 +466,7 @@ A positive quadratic Hamiltonian `½ΠᵀΠ + ½QᵀΩ²Q` is orthogonally diago
 ## Cosmological term, Young–Laplace and Gauss flux (Paper V Supp Props S5.2, S5.3; rows S 5216, S 5257)
 
 The variation of `−ρ_Λ∫√(−g) d⁴x` gives `T^Λ_{μν} = −ρ_Λ g_{μν}`, `p_Λ = −ρ_Λ`; a spherical surface of tension `τ` balances a pressure jump `2τ/R` (Young–Laplace); the flux of a radial field through `S_r²` is `4πr²∂_rΦ`, so `∇²Φ = −𝔮δ` gives `Φ = 𝔮/(4πr)` (Gauss). Lean: `QEG.PaperV.SupplementI` (`lambda_charts`, `gauss_denominator`).
+
+## Spherical average of a plane wave and high-temperature Bose expansion (Paper V Supp Lemmas S2.11, S2.12; rows S 4484, S 4522)
+
+`(1/4π)∫_{S²}e^{ik n·r}dΩ = sin(kr)/(kr)` (DLMF 10.54.2). The high-temperature (small `y = m/T`) expansion of the bosonic thermodynamic integrals, obtained from the Bessel series `Σ_n K₂(ny)` by Mellin transform, has the terms `1/3 − y/(2π) + y²/(4π²) − ζ(3)y⁴/(32π⁴) + O(y⁶)` for the charge susceptibility of a complex scalar (Haber–Weldon, *J. Math. Phys.* 23 (1982) 1852; Dolan–Jackiw, *PRD* 9 (1974) 3320). Lean: `QEG.PaperV.SupplementII` (`green_weight`, `staticP_deriv`, `staticP_second`, `chi_series`, `chi_minus_zero`), `QEG.PaperV.Partials2` (`back_to_back`).
