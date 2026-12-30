@@ -5414,3 +5414,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FibreCommutant.fibre_level_scalar
 #print axioms QEG.PaperVN.FibreCommutant.spin_two_scalar
 #print axioms QEG.PaperVN.AreaPort.gravitational_yield
+#print axioms QEG.PaperV.MoveStrength.ground_exchange
+#print axioms QEG.PaperVN.TransferStrength.transfer_prim
+#print axioms QEG.PaperVN.TransferStrength.transfer_exterior
+#print axioms QEG.PaperVN.Readout.ray_scalar
+#print axioms QEG.PaperVN.Readout.mixed_split
+#print axioms QEG.PaperVN.Readout.mixed_limit
+#print axioms QEG.PaperVN.Readout.amplitude_ratio_limit
+#print axioms QEG.PaperVN.Readout.impulse_scaling

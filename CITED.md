@@ -414,3 +414,11 @@ IMS localization formula: for a smooth partition `χ₀² + χ₁² = 1`, `H = �
 ## Planck-suppressed gravitational production (Paper V Lemma 12.19 (vi); row 3927)
 
 For a species coupled to the plasma only through gravity, the production rate per unit volume scales as `T⁸/M_P⁴` and the Hubble rate as `T²/M_P` in radiation domination, so the yield accumulated per Hubble time is of order `(T/M_P)³` (Garny–Sandora–Sloth, *Phys. Rev. Lett.* 116 (2016) 101302; Tang–Wu, *Phys. Lett. B* 774 (2017) 676). Lean: `QEG.PaperVN.AreaPort.gravitational_yield` (the numerical bound `< 10⁻⁴⁷`).
+
+## Newtonian self-energy of a small piece (Paper V Thm 13.2 (c); row 4360)
+
+For a density `|ρ| ≤ ρ₀` supported in a set of diameter `ℓ` and the Green form `C₀ = (−κΔ)⁻¹` on `ℝ³`, kernel `1/(4πκ|x−y|)`, the self-energy satisfies `0 ≤ ½⟨J,C₀J⟩ ≤ c ρ₀² ℓ⁵/κ` with a universal `c` (the set lies in a ball of radius `ℓ`, and `∫_{|z|<ℓ} dz/|z| = 2πℓ²`; Lieb–Loss, *Analysis*, §9.7, Hardy–Littlewood–Sobolev). A partition of a ball of radius `R` into pieces of diameter `ℓ` has at most `C(R/ℓ)³` pieces, so the diagonal is at most `C c ρ₀² R³ ℓ²/κ` (`diagonal_bound`).
+
+## Displacement matrix element and reduction to the Friedmann equation (Paper V Thm 13.2 (d), Prop 13.23; rows 4360, 5555)
+
+For the oscillator `H = P²/2M + ½Mω²Q²`, `⟨1|e^{−iδQ P/ħ}|0⟩ = −iβe^{−β²/2}` with `β = δQ(Mω/2ħ)^{1/2}` (coherent states; Glauber, *Phys. Rev.* 131 (1963) 2766), and `⟨1|Q|0⟩ = (ħ/2Mω)^{1/2}`. For an autonomous Lagrangian of one degree of freedom the energy is a constant of the motion (Noether, time translation). For the homogeneous mode of pressureless matter in Einstein gravity (G&E row 200, Thm 5.1, F), the `00` equation (lapse constraint) of the FLRW reduction is `H² = (8πG/3)ρ − Kc²/a²` with `K` constant (Weinberg, *Gravitation and Cosmology*, §15.1); its Newtonian form is the energy of a comoving ball (`comoving_friedmann`).

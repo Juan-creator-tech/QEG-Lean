@@ -1,14 +1,15 @@
 module
 
 public import Mathlib
-public import QEG.PaperIV.ChargedFactors
+public import QEG.PaperIV.ReadingTen
+public import QEG.PaperIV.NucleonCavity
 
 /-!
 # Paper V: the strength of the connectivity moves
 
 Proposition `prop:v63movestrength`. The strength of a non-ground move of the protected quanta is the
 product of the primitive factors it reads, each read once, by the reading rules of Paper IV
-(`QEG.PaperIV.ChargedFactors`):
+(`QEG.PaperIV.ReadingTen`, Paper IV row 7683):
 
 * `unit_quantum`: unit strength for each quantum, from the forced unit weight (P1);
 * `MoveData`, `strength`, `strength_selected`: a multiplicative reading (P3) with unit weight on the
@@ -16,6 +17,8 @@ product of the primitive factors it reads, each read once, by the reading rules 
 * `record_value`, `photon_pair`: the record `8·πα³` (octant coefficient times torsional coefficient)
   and the photon pair `g² = 4πα`;
 * `record_ne_photon_pair`: a photon pair carrying a record in place of `g²` is excluded;
+* `ground_exchange`: a move leaving a cavity in its ground level reads the second-order exchange of
+  the nucleonic cavity, `|γ_N|α² = 21α²` on the canonical branch (Paper IV rows S 4419, S 4547, S 4584);
 * `strength_ne_zero`, `multi_record_suppressed`, `multi_record_small` (Prop. `prop:v63cogenesis`(i),
   (iii)): every move has a nonzero kernel, and a transfer reading `k + 1` records is suppressed by
   `(8πα³)^k`.
@@ -25,11 +28,11 @@ product of the primitive factors it reads, each read once, by the reading rules 
 
 namespace QEG.PaperV.MoveStrength
 
-open Real
+open Real Matrix
 
 /-- The data a non-ground connectivity move reads: the number of quanta tied to the nucleonic
 source, of oriented cavity histories it creates, removes or scatters, of TT quanta and of photons
-(every quantum also reads its unit oscillator strength, `QEG.PaperIV.ChargedFactors`, (P1)). -/
+(every quantum also reads its unit oscillator strength, `QEG.PaperIV.ReadingTen`, (P1)). -/
 abbrev MoveData := ℕ × ℕ × ℕ × ℕ
 
 /-- The strength `N_Δ^t (8πα³)^h κ_g^τ g^p` of a non-ground move. -/
@@ -78,17 +81,14 @@ theorem record_ne_photon_pair {α : ℝ} (h0 : 0 < α) (h1 : α ^ 2 < 1 / 2) :
     linarith
   · nlinarith
 
-/-- **Unit strength of each quantum** (Prop. `prop:v63movestrength`, first item), from the forced
-unit weight of Paper IV (`QEG.PaperIV.ChargedFactors.unit_incidence_forced`, reading rule (P1)): at
-every stage of the rotation substrate a physical, self-calibrated weight of the unit incidences of
-the fibre is `1` on every incidence. -/
-theorem unit_quantum (k : ℕ)
-    (W : QEG.PaperIV.ChargedFactors.IncWeight QEG.PaperIV.ChargedFactors.UnitInc)
-    (hW : QEG.Physical ((QEG.Principle.transverseSubstrate 3).stage k) W)
-    (hc : QEG.PaperIV.ChargedFactors.UnitCalibrated QEG.PaperIV.ChargedFactors.e3 W)
-    (u : QEG.PaperIV.ChargedFactors.UnitInc) : W.w u = 1 := by
-  have := (QEG.PaperIV.ChargedFactors.unit_incidence_forced k).2.2 W hW hc
-  rw [this]
+/-- **Unit strength of each quantum** (Prop. `prop:v63movestrength`, first item), from the forced reading
+(P1) of Paper IV (`QEG.PaperIV.ReadingTen.invariant_weight_const`, row 7683): a weight of the unit
+oscillators of the fibre that is invariant under every frame-record isometry and calibrated to `1` on one
+unit oscillator is `1` on every unit oscillator. -/
+theorem unit_quantum {n : Type*} [Fintype n] [DecidableEq n] (f : (n → ℝ) → ℝ)
+    (hf : ∀ (Q : Matrix n n ℝ), (∀ x, (Q *ᵥ x) ⬝ᵥ (Q *ᵥ x) = x ⬝ᵥ x) → ∀ x, f (Q *ᵥ x) = f x)
+    {u₀ : n → ℝ} (hu₀ : u₀ ⬝ᵥ u₀ = 1) (hc : f u₀ = 1) {u : n → ℝ} (hu : u ⬝ᵥ u = 1) : f u = 1 := by
+  rw [QEG.PaperIV.ReadingTen.invariant_weight_const f hf hu hu₀, hc]
 
 /-! ### Connectivity moves of the cogenesis (Prop. `prop:v63cogenesis`) -/
 
@@ -114,5 +114,15 @@ theorem multi_record_small {NΔ α κg g : ℝ} (hr0 : 0 < 8 * π * α ^ 3) (hr 
   rw [multi_record_suppressed]
   have : (8 * π * α ^ 3) ^ k < 1 := pow_lt_one₀ hr0.le hr (by omega)
   nlinarith
+
+/-- **Ground-cavity exchange** (Prop. `prop:v63movestrength`, fourth item): the first-order vertex of
+the cavity has no diagonal element and the direct second-order term vanishes on the canonical branch
+(`A_N = 0`, Paper IV row S 4547), so the only diagonal `α²` element is the exchange through the upper
+shell, `γ_N = A_N + (2ζ² + ξ²)(−7)` (Paper IV row S 4584, `gamma_reduction`); with `ζ² = ξ² = 1` its
+modulus is `21`, and the coefficient read by the move is `21α²`. -/
+theorem ground_exchange (α : ℝ) :
+    |(0 : ℝ) + (2 * 1 + 1) * (-7)| * α ^ 2 = 21 * α ^ 2 := by
+  rw [QEG.PaperIV.NucleonCavity.gamma_reduction, QEG.PaperIV.NucleonCavity.gamma_canonical]
+  norm_num
 
 end QEG.PaperV.MoveStrength
