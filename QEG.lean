@@ -875,5 +875,6 @@ public import QEG.PaperVN.ReadoutN
 public import QEG.PaperVN.ProtectedGravityN
 public import QEG.PaperVN.CogenesisN
 public import QEG.PaperVN.PartitionN
+public import QEG.PaperVN.DarkRatioN
 
 @[expose] public section

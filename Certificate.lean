@@ -5435,3 +5435,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.Partition.frame_weights
 #print axioms QEG.PaperVN.Partition.response_ratio
 #print axioms QEG.PaperVN.Partition.partition_value
+#print axioms QEG.PaperVN.DarkRatio.exp_window
+#print axioms QEG.PaperVN.DarkRatio.energy_per_baryon
+#print axioms QEG.PaperVN.DarkRatio.density_ratio
+#print axioms QEG.PaperVN.DarkRatio.planck_pull
