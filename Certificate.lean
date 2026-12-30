@@ -5438,6 +5438,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.DarkRatio.exp_window
 #print axioms QEG.PaperVN.DarkRatio.energy_per_baryon
 #print axioms QEG.PaperVN.DarkRatio.density_ratio
+#print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
+#print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
+#print axioms QEG.PaperVN.HistoryClosureN.first_order_form
+#print axioms QEG.PaperVN.HistoryClosureN.source_zero_mode
+#print axioms QEG.PaperVN.HistoryClosureN.ground_energy
+#print axioms QEG.PaperVN.GrowthN.wronskian_derivative
+#print axioms QEG.PaperVN.GrowthN.ratio_antitone
 #print axioms QEG.PaperVN.UnitWeightsN.kappa_unit
 #print axioms QEG.PaperVN.UnitWeightsN.trace_weight
 #print axioms QEG.PaperVN.UnitWeightsN.record_shear_weight
