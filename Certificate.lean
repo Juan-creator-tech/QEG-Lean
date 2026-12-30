@@ -5404,3 +5404,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.WindowBound.monomial_bound
 #print axioms QEG.PaperVN.Mediation.mediation_of_scaling_limit
 #print axioms QEG.PaperVN.QuarticMonotone.quartic_nonincreasing
+#print axioms QEG.PaperVN.QuarticMonotone.carrier_nonincreasing

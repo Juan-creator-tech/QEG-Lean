@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import QEG.PaperVN.QuarticWindowN
+public import QEG.PaperVN.EtaRemainderN
 
 /-!
 # The marginal quartics are nonincreasing toward the infrared (Paper V, Thm 14.17 (iv); Supp. Thm S1.43)
@@ -111,5 +112,50 @@ theorem quartic_nonincreasing (u ρ : Fin 3 → ℕ → ℝ) (μτ μS : ℕ →
     rw [s1]; unfold shellJ at *; nlinarith [hd.2.1, key 1]
   · simp only [Fin.reduceFinMk, Fin.isValue] at hρi ⊢
     rw [s2]; unfold shellJ at *; nlinarith [hd.2.2, key 2]
+
+open QEG.PaperVN.EtaRemainder QEG.PaperVN.QuarticWindow in
+/-- **Monotonicity on the carrier orbit** (Thm 14.17 (iv), Supp. Thm S1.43 (ii)): on the pole orbit started at
+`(9γ₄, 6γ₄, γ₄)` with the steps realized by the fast block (Lemma S1.44), every quartic is nonincreasing at every step
+`n < n_*`: the derived relative remainder `η = 3.6·10⁻¹⁷³` is far below `(7/2048) γ₄`. -/
+theorem carrier_nonincreasing (γ : ℝ) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96)
+    (u : Fin 3 → ℕ → ℝ) (μτ μS : ℕ → ℝ)
+    (h0 : u 0 0 = 9 * γ ∧ u 1 0 = 6 * γ ∧ u 2 0 = γ)
+    (hm : ∀ n < nstar γ, -(5 * γ) ≤ μτ n ∧ -(5 * γ) ≤ μS n)
+    (hm1 : ∀ n < nstar γ, μτ n ≤ 1 ∧ μS n ≤ 1)
+    (hreal : ∀ n < nstar γ, (∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0) →
+      StepRealization γ (fun i => u i n) (fun i => u i (n + 1)) (μτ n) (μS n)) :
+    ∀ n < nstar γ, ∀ i, u i (n + 1) ≤ u i n := by
+  have hγ0 : 0 < γ := by linarith
+  have hwin := carrier_window_derived γ hγ hγ1 u μτ μS h0 hm hreal
+  intro n hn
+  have hw : ∀ i, u i 0 / 2 ≤ u i n ∧ u i n ≤ 2 * u i 0 := fun i => ⟨(hwin n hn.le i).1, (hwin n hn.le i).2.1⟩
+  set ρ : Fin 3 → ℕ → ℝ := fun i n => rem (fun j => u j n) (fun j => u j (n + 1)) (μτ n) (μS n) i
+  have hmin : -(1 / 10 ^ 80) ≤ min (μτ n) (μS n) := by
+    obtain ⟨a1, a2⟩ := hm n hn
+    exact le_min (by nlinarith) (by nlinarith)
+  have hu0 : ∀ i, 0 < u i 0 := fun i => by
+    obtain ⟨e0, e1, e2⟩ := h0; fin_cases i <;> simp_all <;> linarith
+  have hρ : ∀ i, |ρ i n| ≤ 3.6e-173 * u i n := by
+    intro i
+    have hb := step_bound γ hγ0.le hγ1 _ _ _ _ hmin (hreal n hn hw) i
+    have hlow : γ / 2 ≤ u i n := by
+      have := (hw i).1
+      obtain ⟨e0, e1, e2⟩ := h0
+      fin_cases i <;> simp_all <;> linarith
+    have hg2 : γ ^ 2 ≤ 5.228e-96 ^ 2 := pow_le_pow_left₀ hγ0.le hγ1 2
+    have : 6.4e17 * γ ^ 3 ≤ 3.6e-173 * (γ / 2) := by nlinarith
+    calc |ρ i n| ≤ 6.4e17 * γ ^ 3 := hb
+      _ ≤ 3.6e-173 * (γ / 2) := this
+      _ ≤ 3.6e-173 * u i n := by gcongr
+  have hmn : min (min (u 0 0) (u 1 0)) (u 2 0) = γ := by
+    obtain ⟨e0, e1, e2⟩ := h0
+    rw [e0, e1, e2]
+    rw [min_eq_right (by linarith : 6 * γ ≤ 9 * γ), min_eq_right (by linarith : γ ≤ 6 * γ)]
+  have hη : (3.6e-173 : ℝ) ≤ 7 / 1024 * (min (min (u 0 0) (u 1 0)) (u 2 0) / 2) := by
+    rw [hmn]; linarith
+  obtain ⟨a0, b0⟩ := hm n hn
+  obtain ⟨a1, b1⟩ := hm1 n hn
+  refine quartic_nonincreasing u ρ μτ μS 3.6e-173 (5 * γ) n (by linarith) hu0 ⟨a0, b0, a1, b1⟩ hw hρ hη ?_
+  refine ⟨?_, ?_, ?_⟩ <;> simp [ρ, rem]
 
 end QEG.PaperVN.QuarticMonotone
