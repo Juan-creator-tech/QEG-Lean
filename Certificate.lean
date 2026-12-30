@@ -5426,3 +5426,4 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.ProtectedGravity.newtonian_exchange
 #print axioms QEG.PaperVN.ProtectedGravity.rutherford_value
 #print axioms QEG.PaperVN.ProtectedGravity.contact_value
+#print axioms QEG.PaperVN.DarkCharge.heavy_drained
