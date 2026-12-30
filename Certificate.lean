@@ -5439,3 +5439,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.DarkRatio.energy_per_baryon
 #print axioms QEG.PaperVN.DarkRatio.density_ratio
 #print axioms QEG.PaperVN.DarkRatio.planck_pull
+#print axioms QEG.PaperVN.QuantumGravity.degree_forces_cell
+#print axioms QEG.PaperVN.QuantumGravity.kappa_value
+#print axioms QEG.PaperVN.QuantumGravity.defect_value

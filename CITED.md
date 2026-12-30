@@ -430,3 +430,7 @@ For the potential `−𝒢⋆m²/r` the momentum-transfer cross section is `σ_T
 ## Asymmetry coefficients, Bessel series and the cogenesis certificate (Paper V Prop 12.14, Prop 12.7 (ii), Supp. Prop. on the cogenesis equilibrium)
 
 To first order in `μ`, `n − n̄ = gχ_∓(m/T)μT²` with `χ_∓(x) = π⁻²∫₀^∞ u²e^E/(e^E∓1)² du`, `E = (u²+x²)^{1/2}` (Kolb–Turner, *The Early Universe*, §3.3; Harvey–Turner, *Phys. Rev. D* 42 (1990) 3344). Expanding `e^E/(e^E∓1)² = Σ_k (±1)^{k+1} k e^{−kE}` and `∫₀^∞ u²e^{−k(u²+x²)^{1/2}}du = x²K₂(kx)/k` (Gradshteyn–Ryzhik 3.961) gives `χ_∓(x) = π⁻²x²Σ_k(±1)^{k+1}K₂(kx)`; since `e^zK_ν(z)` decreases, the tail after `N` terms is at most `K₂((N+1)x)/(1−e^{−x})`. Interval evaluation uses Arb ball arithmetic with rigorous quadrature and Bessel functions (Johansson, *IEEE Trans. Comput.* 66 (2017) 1281; python-flint). The certificate (`cogenesis_certificado/`, script and output) encloses the equilibrium ratio `R(x)`, its crossing of `3N_Δ` and, with the step enclosures `linear_enclosure_upper/lower` (`PaperVN/CogenesisN`), the frozen ratio of the transfer kinetics.
+
+## Degree of a map into a contractible set (Paper V Prop 12.18 (ii); row 3778)
+
+A continuous map of a closed oriented manifold into a contractible subset of the target is homotopic to a constant, and the degree is a homotopy invariant, so its degree vanishes (Milnor, *Topology from the Differentiable Viewpoint*, §5; Hatcher, *Algebraic Topology*, §2.2). A ball of `ℝP³` is contractible.
