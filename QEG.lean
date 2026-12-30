@@ -868,5 +868,6 @@ public import QEG.PaperVN.WindowBoundN
 public import QEG.PaperVN.QuarticMonotoneN
 public import QEG.PaperVN.DarkChargeN
 public import QEG.PaperVN.CompactGapN
+public import QEG.PaperVN.FibreCommutantN
 
 @[expose] public section

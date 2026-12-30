@@ -5410,3 +5410,6 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.CompactGap.one_sub_cos_ge
 #print axioms QEG.PaperVN.CompactGap.mode_parities
 #print axioms QEG.PaperVN.CompactGap.sector_bound
+#print axioms QEG.PaperVN.FibreCommutant.sign_path_const
+#print axioms QEG.PaperVN.FibreCommutant.fibre_level_scalar
+#print axioms QEG.PaperVN.FibreCommutant.spin_two_scalar
