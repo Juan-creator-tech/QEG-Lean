@@ -423,6 +423,8 @@ Total: F 130, S 27, P 18, H 0, N 8, T 27 (210 statements). Main paper: F 93, S 3
 
 - **31/12/2026 (batch 30)**: row 5661 (Prop 13.25) P → F: the lower end of (ii) is a cited numerical computation on observed inventories (author's decision).
 
+- **31/12/2026 (batch 31, finding)**: while deriving the field `8c₄(S2) = −zp` of `StepRealization` (Lemma S1.44) on the concrete fast block, the free second Feshbach term gives `c₄(S2) = −zp` along `s·X` with cell amplitude `sX/√8` (the quadratic part of the vertex is `½zᵀGfast z`; oscillator second-order energy `−(1/8)ΣM²/(ω_iω_j(ω_i+ω_j))`), so `8c₄(S2) = −8zp`: the field is not provable as stated. With the engineering factor `8` of the quartic (the same that makes the tree marginal, `8c₄(E₀) = Q(Λ(v))/24`), the second-order block beta of Prop S1.41 would be `8` times the printed one (`𝒥` with `1/32` instead of `1/256`); the sign and the marginal irrelevance are unchanged, `n_*` drops by `8`. The convention-independence was checked (cell or block amplitude give the same factor). Rows S 2975, S 3075, S 3247, S 2422 keep their status; no paper or Lean change before the author's decision (note `NOTA_factor8_beta_cuartica_PaperV.md`).
+
 ## Declared exclusions used by the F rows
 
 (none yet)
