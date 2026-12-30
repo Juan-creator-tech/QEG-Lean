@@ -5422,3 +5422,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.Readout.mixed_limit
 #print axioms QEG.PaperVN.Readout.amplitude_ratio_limit
 #print axioms QEG.PaperVN.Readout.impulse_scaling
+#print axioms QEG.PaperVN.ProtectedGravity.canonical_coupling
+#print axioms QEG.PaperVN.ProtectedGravity.newtonian_exchange
+#print axioms QEG.PaperVN.ProtectedGravity.rutherford_value
+#print axioms QEG.PaperVN.ProtectedGravity.contact_value

@@ -872,5 +872,6 @@ public import QEG.PaperVN.FibreCommutantN
 public import QEG.PaperVN.AreaPortN
 public import QEG.PaperVN.TransferStrengthN
 public import QEG.PaperVN.ReadoutN
+public import QEG.PaperVN.ProtectedGravityN
 
 @[expose] public section

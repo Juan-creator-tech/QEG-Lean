@@ -422,3 +422,7 @@ For a density `|ρ| ≤ ρ₀` supported in a set of diameter `ℓ` and the Gree
 ## Displacement matrix element and reduction to the Friedmann equation (Paper V Thm 13.2 (d), Prop 13.23; rows 4360, 5555)
 
 For the oscillator `H = P²/2M + ½Mω²Q²`, `⟨1|e^{−iδQ P/ħ}|0⟩ = −iβe^{−β²/2}` with `β = δQ(Mω/2ħ)^{1/2}` (coherent states; Glauber, *Phys. Rev.* 131 (1963) 2766), and `⟨1|Q|0⟩ = (ħ/2Mω)^{1/2}`. For an autonomous Lagrangian of one degree of freedom the energy is a constant of the motion (Noether, time translation). For the homogeneous mode of pressureless matter in Einstein gravity (G&E row 200, Thm 5.1, F), the `00` equation (lapse constraint) of the FLRW reduction is `H² = (8πG/3)ρ − Kc²/a²` with `K` constant (Weinberg, *Gravitation and Cosmology*, §15.1); its Newtonian form is the energy of a comoving ball (`comoving_friedmann`).
+
+## Gravitational Rutherford scattering and the stress tensor of a stable gas (Paper V Cor 12.5; row 3102)
+
+For the potential `−𝒢⋆m²/r` the momentum-transfer cross section is `σ_T = 4π(𝒢⋆m/v²)² ln Λ_C`, with `ln Λ_C` the logarithm of the ratio of the largest impact parameter to `𝒢⋆m/v²` (Landau–Lifshitz, *Mechanics*, §19; Binney–Tremaine, *Galactic Dynamics*, §1.2 and §7.1). A contact vertex of dimensionless coefficient `λ` between quanta of Compton length `ℓ` has cross section of order `λ²ℓ²` (Born approximation). A gas of stable particles with conserved number obeying the collisionless Boltzmann equation has a conserved stress tensor `∇_μT^{μν} = 0` (Ehlers, in *General Relativity and Cosmology*, 1971).
