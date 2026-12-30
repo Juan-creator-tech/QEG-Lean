@@ -866,5 +866,6 @@ public import QEG.PaperVN.ConservedSplitN
 public import QEG.PaperVN.BoundedGeometryN
 public import QEG.PaperVN.WindowBoundN
 public import QEG.PaperVN.QuarticMonotoneN
+public import QEG.PaperVN.DarkChargeN
 
 @[expose] public section
