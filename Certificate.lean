@@ -5445,3 +5445,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.ThermalPartition.responses
 #print axioms QEG.PaperVN.ThermalPartition.neutrality_solution
 #print axioms QEG.PaperVN.ThermalPartition.partition_window
+#print axioms QEG.PaperVN.LowStrain.onset_selected
+#print axioms QEG.PaperVN.LowStrain.onset_value
+#print axioms QEG.PaperVN.LowStrain.things_pull
+#print axioms QEG.PaperVN.LowStrain.sparc_pull
