@@ -139,8 +139,8 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
     (F : ℕ → Fin 3 → (Fin 5 → ℂ) → ℂ)
     (hH : ∀ n, ∀ i, ∀ x : Fin 5 → ℝ, (∀ j, lo j ≤ x j ∧ x j ≤ hi j) → ∀ j,
       DiffContOnCl ℂ (fun w => F n i (Function.update (cpxN x) j w))
-        (ball (x j : ℂ) (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] j)) ∧
-      ∀ w ∈ sphere (x j : ℂ) (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] j),
+        (ball (x j : ℂ) (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] j)) ∧
+      ∀ w ∈ sphere (x j : ℂ) (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] j),
         ‖F n i (Function.update (cpxN x) j w)‖ ≤ B)
     (hbox : ∀ v μτ μS, (∀ i, src γ i / 2 ≤ v i ∧ v i ≤ 2 * src γ i) → 0 ≤ μτ →
       μτ ≤ 4 ^ N * (3 * ν) → -(5 * γ) < μS → μS ≤ 0 → ∀ j, lo j ≤ par v μτ μS j ∧ par v μτ μS j ≤ hi j)

@@ -642,8 +642,8 @@ theorem remainder_lip {γ B : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 5.228e-96) (_h
     (hB : B ≤ 1e19 * γ ^ 3) (lo hi : Fin 5 → ℝ) (F : Fin 3 → (Fin 5 → ℂ) → ℂ)
     (hH : ∀ i, ∀ x : Fin 5 → ℝ, (∀ j, lo j ≤ x j ∧ x j ≤ hi j) → ∀ j,
       DiffContOnCl ℂ (fun w => F i (Function.update (cpxN x) j w))
-        (ball (x j : ℂ) (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] j)) ∧
-      ∀ w ∈ sphere (x j : ℂ) (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] j),
+        (ball (x j : ℂ) (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] j)) ∧
+      ∀ w ∈ sphere (x j : ℂ) (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] j),
         ‖F i (Function.update (cpxN x) j w)‖ ≤ B)
     (u u' : Fin 3 → ℝ) (μτ μS μτ' μS' : ℝ) (hx : ∀ j, lo j ≤ par u μτ μS j ∧ par u μτ μS j ≤ hi j)
     (hy : ∀ j, lo j ≤ par u' μτ' μS' j ∧ par u' μτ' μS' j ≤ hi j) :
@@ -651,7 +651,7 @@ theorem remainder_lip {γ B : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 5.228e-96) (_h
       |(F 1 (cpxN (par u μτ μS))).re - (F 1 (cpxN (par u' μτ' μS'))).re| +
       |(F 2 (cpxN (par u μτ μS))).re - (F 2 (cpxN (par u' μτ' μS'))).re| ≤
     γ * (|u 0 - u' 0| + |u 1 - u' 1| + |u 2 - u' 2|) + γ ^ 2 * (|μτ - μτ'| + |μS - μS'|) := by
-  have hR : ∀ j, 0 < (![γ / 4, γ / 4, γ / 4, 1 / 8, 1 / 8] : Fin 5 → ℝ) j := by
+  have hR : ∀ j, 0 < (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] : Fin 5 → ℝ) j := by
     intro j; fin_cases j <;> simp <;> positivity
   have one : ∀ i, |(F i (cpxN (par u μτ μS))).re - (F i (cpxN (par u' μτ' μS'))).re| ≤
       γ / 3 * (|u 0 - u' 0| + |u 1 - u' 1| + |u 2 - u' 2|) + γ ^ 2 / 3 * (|μτ - μτ'| + |μS - μS'|) := by
@@ -661,18 +661,15 @@ theorem remainder_lip {γ B : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 5.228e-96) (_h
     refine (Complex.abs_re_le_norm _).trans (L.trans ?_)
     simp only [Fin.sum_univ_five, par]
     simp
-    have hg : B / (γ / 4) ≤ γ / 3 := by
+    have hg : B / (1e20 * γ ^ 2) ≤ γ / 3 := by
       rw [div_le_iff₀ (by positivity)]; nlinarith [pow_pos hγ0 2, pow_pos hγ0 3]
-    have hm : B / (1 / 8) ≤ γ ^ 2 / 3 := by
-      rw [div_le_iff₀ (by norm_num)]; nlinarith [pow_pos hγ0 2, pow_pos hγ0 3]
+    have hm : B / (1e20 * γ) ≤ γ ^ 2 / 3 := by
+      rw [div_le_iff₀ (by positivity)]; nlinarith [pow_pos hγ0 2, pow_pos hγ0 3]
     have a0 := abs_nonneg (u 0 - u' 0); have a1 := abs_nonneg (u 1 - u' 1)
     have a2 := abs_nonneg (u 2 - u' 2); have a3 := abs_nonneg (μτ - μτ'); have a4 := abs_nonneg (μS - μS')
-    have hm' : B * 8 ≤ γ ^ 2 / 3 := by
-      have e : B / (1 / 8) = B * 8 := by ring
-      linarith
     nlinarith [mul_le_mul_of_nonneg_right hg a0, mul_le_mul_of_nonneg_right hg a1,
-      mul_le_mul_of_nonneg_right hg a2, mul_le_mul_of_nonneg_right hm' a3,
-      mul_le_mul_of_nonneg_right hm' a4]
+      mul_le_mul_of_nonneg_right hg a2, mul_le_mul_of_nonneg_right hm a3,
+      mul_le_mul_of_nonneg_right hm a4]
   have := one 0; have := one 1; have := one 2
   linarith
 
