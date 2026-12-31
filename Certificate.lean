@@ -5512,6 +5512,13 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastParamChart.chart_discs
 #print axioms QEG.PaperVN.EtaRemainder.rem_with
 #print axioms QEG.PaperVN.FastStep.step_exists'
+#print axioms QEG.PaperVN.FastParamReal.sig_kap
+#print axioms QEG.PaperVN.FastParamReal.vertP_sc
+#print axioms QEG.PaperVN.FastParamReal.repr_transport
+#print axioms QEG.PaperVN.FastParamReal.psiP_real
+#print axioms QEG.PaperVN.FastParamReal.v0P_real
+#print axioms QEG.PaperVN.FastParamReal.phiP_real
+#print axioms QEG.PaperVN.FastParamReal.S2P_real
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
