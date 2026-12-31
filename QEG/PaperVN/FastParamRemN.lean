@@ -377,6 +377,55 @@ theorem sphereP {U : Set (Fin 5 → ℂ)} (hμ : -(1 / 4) ≤ min m0τ m0S) {γ 
     have := QEG.PaperVN.FastComplexRE.REc_numrange (by norm_num : (0 : ℝ) < 0.86) hωp h00 y
     simpa using this
 
+include hb0 hr in
+/-- **The chart remainder is bounded on `U`.** From the bound `|r| ≤ K` on the closed unit ball of retained fields
+(`sphereP`) and the joint holomorphy of `r` in the parameters and the line coordinate, Cauchy on the circle of radius
+`9/10` bounds each quartic coefficient by `K/0.9⁴`, and the step combinations by `192 K/0.9⁴`. -/
+theorem FP_bound {U : Set (Fin 5 → ℂ)} (G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock)
+    (Ef : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ) {K : ℝ}
+    (hT : ∀ X : Fin 6 → ℝ, AnalyticOnNhd ℂ (fun ps : (Fin 5 → ℂ) × ℂ => TofP b hb0 hr G Ef ps.1 (ps.2 • cpx X))
+      {ps | ps.1 ∈ U ∧ ‖ps.2‖ < 1})
+    (hS : ∀ X : Fin 6 → ℝ, AnalyticOnNhd ℂ (fun ps : (Fin 5 → ℂ) × ℂ => S2P b hb0 hr ps.1 (ps.2 • cpx X))
+      {ps | ps.1 ∈ U ∧ ‖ps.2‖ < 1})
+    (hK : ∀ p ∈ U, ∀ (X : Fin 6 → ℝ) (s : ℂ), nc (s • cpx X) ≤ 1 → ‖rP b hb0 hr G Ef p (s • cpx X)‖ ≤ K)
+    {p : Fin 5 → ℂ} (hp : p ∈ U) (i : Fin 3) :
+    ‖FP b hb0 hr G Ef i p‖ ≤ 192 * (K / (9 / 10) ^ 4) := by
+  have hc : ∀ e, ‖cP b hb0 hr G Ef e p‖ ≤ K / (9 / 10) ^ 4 := by
+    intro e
+    have hdir : pdir e = QEG.PaperVN.FastStep.dir e := rfl
+    have han : ∀ s : ℂ, ‖s‖ < 1 → AnalyticAt ℂ (fun s : ℂ => rP b hb0 hr G Ef p (s • cpx (pdir e))) s := by
+      intro s hs
+      have h := ((hS (pdir e)).sub (hT (pdir e))) (p, s) ⟨hp, hs⟩
+      have hi : AnalyticAt ℂ (fun t : ℂ => ((p, t) : (Fin 5 → ℂ) × ℂ)) s := analyticAt_const.prod analyticAt_id
+      exact AnalyticAt.comp (g := fun ps : (Fin 5 → ℂ) × ℂ => S2P b hb0 hr ps.1 (ps.2 • cpx (pdir e)) -
+        TofP b hb0 hr G Ef ps.1 (ps.2 • cpx (pdir e))) (f := fun t : ℂ => ((p, t) : (Fin 5 → ℂ) × ℂ)) h hi
+    have hdc : DiffContOnCl ℂ (fun s : ℂ => rP b hb0 hr G Ef p (s • cpx (pdir e))) (ball 0 (9 / 10)) := by
+      refine DifferentiableOn.diffContOnCl fun s hs => (han s ?_).differentiableAt.differentiableWithinAt
+      rw [closure_ball _ (by norm_num), mem_closedBall, dist_zero_right] at hs
+      linarith
+    have hsph : ∀ s ∈ sphere (0 : ℂ) (9 / 10), ‖rP b hb0 hr G Ef p (s • cpx (pdir e))‖ ≤ K := by
+      intro s hs
+      rw [mem_sphere, dist_zero_right] at hs
+      refine hK p hp _ s ?_
+      rw [hdir, QEG.PaperVN.FastStep.nc_line, hs]; norm_num
+    exact coeff4_rad (by norm_num) hdc hsph
+  have h0 := hc 0; have h1 := hc 1; have h2 := hc 2
+  set k := K / (9 / 10) ^ 4
+  have hk0 : 0 ≤ k := le_trans (norm_nonneg _) h0
+  fin_cases i
+  · show ‖32 * cP b hb0 hr G Ef 0 p‖ ≤ 192 * k
+    rw [norm_mul]; norm_num; linarith
+  · show ‖32 * (4 * cP b hb0 hr G Ef 2 p - cP b hb0 hr G Ef 0 p - cP b hb0 hr G Ef 1 p)‖ ≤ 192 * k
+    rw [norm_mul]
+    have : ‖4 * cP b hb0 hr G Ef 2 p - cP b hb0 hr G Ef 0 p - cP b hb0 hr G Ef 1 p‖ ≤ 6 * k := by
+      calc _ ≤ ‖4 * cP b hb0 hr G Ef 2 p - cP b hb0 hr G Ef 0 p‖ + ‖cP b hb0 hr G Ef 1 p‖ := norm_sub_le _ _
+        _ ≤ (‖4 * cP b hb0 hr G Ef 2 p‖ + ‖cP b hb0 hr G Ef 0 p‖) + ‖cP b hb0 hr G Ef 1 p‖ := by
+            gcongr; exact norm_sub_le _ _
+        _ ≤ 6 * k := by rw [norm_mul]; norm_num; linarith
+    norm_num; linarith
+  · show ‖32 * cP b hb0 hr G Ef 1 p‖ ≤ 192 * k
+    rw [norm_mul]; norm_num; linarith
+
 end Remainder
 
 end QEG.PaperVN.FastParamRem
