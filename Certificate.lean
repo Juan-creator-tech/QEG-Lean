@@ -5455,6 +5455,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastComplex.vertC_line
 #print axioms QEG.PaperVN.FastComplex.vertC_rot
 #print axioms QEG.PaperVN.FastComplex.memLp_vertC
+#print axioms QEG.PaperVN.FastVariational.Uf_fin
+#print axioms QEG.PaperVN.FastVariational.lvl_rot
+#print axioms QEG.PaperVN.FastVariational.Eform_rot
+#print axioms QEG.PaperVN.FastVariational.Egs_rot
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form

@@ -879,6 +879,7 @@ public import QEG.PaperVN.DarkRatioN
 public import QEG.PaperVN.FastSecondN
 public import QEG.PaperVN.FastRotN
 public import QEG.PaperVN.FastComplexN
+public import QEG.PaperVN.FastVariationalN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN
