@@ -5526,6 +5526,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.CoupledClosed.coupled_orbit_closed
 #print axioms QEG.PaperVN.FastFeshbach.feshbach_fixed'
 #print axioms QEG.PaperVN.FastParamRem.EfixP_spec'
+#print axioms QEG.PaperVN.FastPoleRem.realPart_iteratedDeriv
+#print axioms QEG.PaperVN.FastPoleRem.rPole_real
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
