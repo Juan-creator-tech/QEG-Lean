@@ -893,6 +893,7 @@ public import QEG.PaperVN.FastComplexVacN
 public import QEG.PaperVN.FastComplexChiN
 public import QEG.PaperVN.FastComplexREN
 public import QEG.PaperVN.FastComplexFreqN
+public import QEG.PaperVN.FastParamN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN

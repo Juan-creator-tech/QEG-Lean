@@ -609,6 +609,49 @@ noncomputable def rem (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Fin 3 → ℝ :=
     v 2 - u 2 - dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 1 1 1 1 / 6]
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- **The remainder at one point of the unit circle**, from fast-block data whose vacuum moments are
+at most `3·10³γ` and whose free gap is any `m ≥ 0.86` (the real gap `√(1 + min μ)`, or the least real
+part of complex frequencies): `|⟪ψ, R₀φ⟫ − ⟪ψ, Gφ⟫| ≤ 3.3·10¹⁵γ³`. -/
+theorem remainder_sphere (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) {Hs : Type*} [NormedAddCommGroup Hs]
+    [InnerProductSpace ℂ Hs] (ψ φ χ : Hs) (R₀ RE G : Hs →L[ℂ] Hs) (E v0 : ℂ) (a b m : ℝ)
+    (hom : 0.86 ≤ m) (ha0 : 0 ≤ a) (ha' : a ≤ 3e3 * γ) (hb0 : 0 ≤ b)
+    (hb : b ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * a)
+    (hψ : ‖ψ‖ ≤ a) (hφ : ‖φ‖ ≤ a) (hχ : ‖χ‖ ≤ b) (_hv0n : ‖v0‖ ≤ a) (hE4 : ‖E‖ ≤ 1 / 4)
+    (hfix : E = v0 - inner ℂ ψ (G φ))
+    (hGn' : ∀ y, (m - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re)
+    (hREn' : ∀ y, (m - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re)
+    (hR0n' : ∀ y, m * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re)
+    (hr2 : inner ℂ ψ (G φ) = inner ℂ ψ (RE φ) - inner ℂ χ (G φ)) (hr1 : RE - R₀ = E • (RE.comp R₀)) :
+    ‖inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ)‖ ≤ 3.3e15 * γ ^ 3 := by
+  have hGn : ∀ y, (0.86 - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re := fun y =>
+    le_trans (by nlinarith [sq_nonneg ‖G y‖]) (hGn' y)
+  have hREn : ∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re := fun y =>
+    le_trans (by nlinarith [sq_nonneg ‖RE y‖]) (hREn' y)
+  have hR0n : ∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re := fun y =>
+    le_trans (by nlinarith [sq_nonneg ‖R₀ y‖]) (hR0n' y)
+  have hγs : 1e7 * γ ≤ 0.01 := by linarith
+  have hG : ‖G‖ ≤ 1.67 := by
+    have := resolvent_norm_le G _ (by linarith) hGn
+    refine le_trans this ?_
+    rw [div_le_iff₀ (by linarith)]; nlinarith
+  have hRE : ‖RE‖ ≤ 1.64 := by
+    have := resolvent_norm_le RE _ (by linarith) hREn
+    refine le_trans this ?_
+    rw [div_le_iff₀ (by linarith)]; nlinarith
+  have hR0 : ‖R₀‖ ≤ 1 / 0.86 := resolvent_norm_le R₀ _ (by norm_num) hR0n
+  have hb' : b ≤ 6.5e11 * γ ^ 2 := le_trans hb (sector_const γ a hγ ha0 ha')
+  have hEb : ‖E‖ ≤ a + 1.67 * a ^ 2 := by
+    rw [hfix]
+    have : ‖inner ℂ ψ (G φ)‖ ≤ 1.67 * a ^ 2 := by
+      calc ‖inner ℂ ψ (G φ)‖ ≤ ‖ψ‖ * ‖G φ‖ := norm_inner_le_norm _ _
+        _ ≤ ‖ψ‖ * (‖G‖ * ‖φ‖) := by gcongr; exact G.le_opNorm _
+        _ ≤ a * (1.67 * a) := by gcongr
+        _ = 1.67 * a ^ 2 := by ring
+    exact le_trans (norm_sub_le _ _) (by linarith [norm_nonneg v0])
+  exact le_trans (remainder_le ψ φ χ R₀ RE G E a b hψ hφ hχ hRE hR0 hG hr2 hr1)
+    (remainder_const γ a b ‖E‖ hγ hγ1 ha0 ha' hb0 hb' (norm_nonneg _) hEb)
+
+open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **Lemma S1.44 at one step.** The remainder of the step obeys `|R⁽³⁾_i| < 6.4·10¹⁷ γ³`. -/
 theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : Fin 3 → ℝ) (μτ μS : ℝ)
     (hμ : -(1 / 10 ^ 80) ≤ min μτ μS) (h : StepRealization γ u v μτ μS) : ∀ i, |rem u v μτ μS i| ≤ 6.4e17 * γ ^ 3 := by
@@ -640,36 +683,11 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
     have hw0 : 0 ≤ w := by rw [hwdef]; exact QEG.PaperVN.PoleCells.fastVar_nonneg _
     have hw : w ≤ 0.357 := by rw [hwdef]; linarith [QEG.UnifN.fastVar_le hμ]
     have hom : 0.86 ≤ Real.sqrt (1 + min μτ μS) := QEG.UnifN.flow_gap (by linarith)
-    have hGn : ∀ y, (0.86 - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re := fun y =>
-      le_trans (by nlinarith [sq_nonneg ‖G y‖]) (hGn' y)
-    have hREn : ∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re := fun y =>
-      le_trans (by nlinarith [sq_nonneg ‖RE y‖]) (hREn' y)
-    have hR0n : ∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re := fun y =>
-      le_trans (by nlinarith [sq_nonneg ‖R₀ y‖]) (hR0n' y)
-    have hγs : 1e7 * γ ≤ 0.01 := by linarith
-    have hG : ‖G‖ ≤ 1.67 := by
-      have := resolvent_norm_le G _ (by linarith) hGn
-      refine le_trans this ?_
-      rw [div_le_iff₀ (by linarith)]; nlinarith
-    have hRE : ‖RE‖ ≤ 1.64 := by
-      have := resolvent_norm_le RE _ (by linarith) hREn
-      refine le_trans this ?_
-      rw [div_le_iff₀ (by linarith)]; nlinarith
-    have hR0 : ‖R₀‖ ≤ 1 / 0.86 := resolvent_norm_le R₀ _ (by norm_num) hR0n
     have ha' : a ≤ 3e3 * γ := le_trans ha (vacuum_const w γ hw0 hw hγ).2
-    have hb' : b ≤ 6.5e11 * γ ^ 2 := le_trans hb (sector_const γ a hγ ha0 ha')
-    have hEb : ‖E‖ ≤ a + 1.67 * a ^ 2 := by
-      rw [hfix]
-      have : ‖inner ℂ ψ (G φ)‖ ≤ 1.67 * a ^ 2 := by
-        calc ‖inner ℂ ψ (G φ)‖ ≤ ‖ψ‖ * ‖G φ‖ := norm_inner_le_norm _ _
-          _ ≤ ‖ψ‖ * (‖G‖ * ‖φ‖) := by gcongr; exact G.le_opNorm _
-          _ ≤ a * (1.67 * a) := by gcongr
-          _ = 1.67 * a ^ 2 := by ring
-      exact le_trans (norm_sub_le _ _) (by linarith)
     have hfz' : f e z = inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) := hfz
     rw [hfz']
-    exact le_trans (remainder_le ψ φ χ R₀ RE G E a b hψ hφ hχ hRE hR0 hG hr2 hr1)
-      (remainder_const γ a b ‖E‖ hγ hγ1 ha0 ha' hb0 hb' (norm_nonneg _) hEb)
+    exact remainder_sphere γ hγ hγ1 ψ φ χ R₀ RE G E v0 a b _ hom ha0 ha' hb0 hb hψ hφ hχ hv0n hE4
+      hfix hGn' hREn' hR0n' hr2 hr1
   have cb : ∀ e, |c4 (f e)| ≤ 3.3e15 * γ ^ 3 := fun e =>
     le_trans (Complex.abs_re_le_norm _) (coeff4_le (hf e) (sup e))
   obtain ⟨x0, x2, x1⟩ := extract_le _ _ _ _ (cb 0) (cb 1) (cb 2)
