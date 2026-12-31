@@ -1,0 +1,28 @@
+# Plan: holomorphic dependence of the block-step chart remainder (row S 2422, `coupled_orbit` hypotheses `hH`, `hremF`)
+
+Status 31/12/2026. Radii of `remainder_lip`/`coupled_orbit`: `1e20·γ²` (quartic coordinates), `1e20·γ` (masses).
+
+## Done
+- `FastComplexUN`: vertex `V(a+ib)`, `Re V ≥ −1.2e6 γ` (|Im u| ≤ γ/4).
+- `FastStdN`: standard Gaussian space, unitary `Ustd`, uniqueness of the Hermite basis, `bStd_eq` (one basis for all masses).
+- `FastComplexSN`: vertex at complex amplitudes `vertS`, global `Re V ≥ −1e7 γ` (|β| ≤ δα, δ ≤ 1e-5).
+- `FastComplexVacN`: `vacS_L2` (‖V|0⟩‖² bound with factor (1+δ)^7 + 11520δ).
+- `FastComplexChiN`: `raises_vertS`, `vertexS_on_four` (χ bound with factor (1+δ)^4 κ^4).
+- `FastComplexREN`: `REc` (complex frequencies): numerical range, norm, `REc_sub`, `REc_ofReal`.
+- `FastComplexFreqN`: `omegaC`, `kappa` (principal branch), `|arg a| ≤ |Im a|/Re a`, `Re ω ≥ √Re a (1 − arg²/8)`,
+  `|Im κ| ≤ (|arg|/2) Re κ`, `|κ| ≤ 1`, real values.
+
+## Remaining
+1. Representation at a real reference mass μ₀: complex parameters p = (u, μ) with |Im u| ≤ 1e20γ², |μ − μ₀| ≤ R
+   (R ≈ 1e21γ); amplitudes κ_j = kappa(a_j(μ))·(σ_j(Re μ)/σ_j(μ₀)) [real ratio ≈ 1], frequencies omegaC(a_j(μ)).
+2. Cited `FeshbachFamilyP` (Kato, holomorphic family of type (A)/(B) in several variables, Feshbach–Schur,
+   variational principle): per representation μ₀, for p in the region: G(p,z,E) with numerical range (input
+   `re_vertS_lower`, derived), first resolvent identity, second identity with χ (multiplication by conj V),
+   joint analyticity of (w, s) ↦ T(update x j w, s·X) along the fixed point, variational identification at real p.
+3. Sphere data at complex p (a from `vacS_L2`, b from `vertexS_on_four`, R_E/R₀ from `REc`), `remainder_le` ⇒ sphere
+   bound of r ⇒ Cauchy ⇒ |F| ≤ B; analyticity of w ↦ cc4(r(w,·)) from joint analyticity.
+4. F(p) := value in the representation μ₀ = Re μ. Representation independence at complex p by the identity theorem in
+   ONE variable along the coordinate line (two representations agree on the real segment, where both equal the
+   canonical real value: T = Vexp − Egs, Egs transported by `bStd_eq`).
+5. `Blk` canonical: u − ρ, ρ = chart coordinates of the quartic part of T (canonical by step 4); `hreal` from
+   `step_exists`; `hremF` by construction; then `coupled_orbit` hypotheses closed.
