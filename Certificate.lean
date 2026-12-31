@@ -5482,6 +5482,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastStd.bStd_eq
 #print axioms QEG.PaperVN.FastComplexS.re_vertS_lower
 #print axioms QEG.PaperVN.FastComplexVac.vacS_L2
+#print axioms QEG.PaperVN.FastComplexChi.vertexS_on_four
+#print axioms QEG.PaperVN.FastComplexRE.REc_numrange
+#print axioms QEG.PaperVN.FastComplexRE.REc_sub
+#print axioms QEG.PaperVN.FastComplexRE.REc_ofReal
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
