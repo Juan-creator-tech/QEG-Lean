@@ -443,6 +443,8 @@ Total: F 130, S 27, P 18, H 0, N 8, T 27 (210 statements). Main paper: F 93, S 3
 
 - **31/12/2026 (batch 40)**: S 3247: vacuum vectors at complex field and the Feshbach fixed point (`PaperVN/FastFeshbachN`: `vac_bounds`, `feshbach_fixed`). Status P.
 
+Lote 41 (31/12): revisión de reutilización. La reflexión de Householder se generaliza a Fin n en PaperIV/UnitSphere y FastRotN pasa a usarla (se elimina la copia). Sin otros solapes: HomogAnalytic (germen homogéneo real), SchurSandwich (cota matricial), RotationScalar/Consequences (tensores 3×3) son resultados distintos; WickMoments (CouplingMapDerivation) y GroundPerturbation se reutilizarán en el campo Vexp y en la cláusula variacional.
+
 ## Declared exclusions used by the F rows
 
 (none yet)
