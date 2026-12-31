@@ -5451,6 +5451,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastRot.c4_series
 #print axioms QEG.PaperVN.FastRot.plane_quartic
 #print axioms QEG.PaperVN.FastRot.quartic_in_chart
+#print axioms QEG.PaperVN.FastRot.quartic_in_chart_c4
+#print axioms QEG.PaperVN.FastRot.c4_eq_of_real
 #print axioms QEG.PaperVN.FastComplex.Qfc_add
 #print axioms QEG.PaperVN.FastComplex.vertC_line
 #print axioms QEG.PaperVN.FastComplex.vertC_rot
@@ -5468,6 +5470,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastWick.vac_wick
 #print axioms QEG.PaperVN.FastWick.integral_vert
 #print axioms QEG.PaperVN.FastWick.Vexp_line
+#print axioms QEG.PaperVN.FastResolvent.G_norm
+#print axioms QEG.PaperVN.FastResolvent.Efix_spec
+#print axioms QEG.PaperVN.FastTerm.v0_eq
+#print axioms QEG.PaperVN.FastTerm.Vexp_rot
+#print axioms QEG.PaperVN.FastTerm.T_rot
+#print axioms QEG.PaperVN.FastTerm.T_chart
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form

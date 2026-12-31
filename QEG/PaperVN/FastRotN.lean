@@ -410,11 +410,10 @@ theorem Qc_cpx (Q : Matrix (Fin 6) (Fin 6) ℝ) (s : ℂ) (X : Fin 6 → ℝ) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
 
-/-- **The quartic part of a rotation-invariant analytic function lies in the chart.** If `f` is analytic at the
-origin of the complex retained field and invariant under the complexified rotations of the shear, then along
-every real direction `8c₄ = (1/24) Q(Λ(ρ))` for one chart point `ρ`. -/
-theorem quartic_in_chart {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
-    (hinv : ∀ Q, IsShearRot Q → ∀ z, f (Qc Q z) = f z) :
+/-- **The quartic coefficient of an analytic function whose quartic coefficients along real lines are
+rotation invariant lies in the chart**: `8c₄(f(s·X)) = (1/24) Q(Λ(ρ))(X)` for every real `X`. -/
+theorem quartic_in_chart_c4 {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
+    (hinv : ∀ Q, IsShearRot Q → ∀ X, c4 (fun s => f (s • cpx (Q *ᵥ X))) = c4 (fun s => f (s • cpx X))) :
     ∃ ρ : Fin 3 → ℝ, ∀ X, 8 * c4 (fun s => f (s • cpx X)) = 1 / 24 * Qf (Lam (ρ 0) (ρ 1) (ρ 2)) X := by
   obtain ⟨p, r, hp⟩ := hf
   obtain ⟨a, b, c, d, e, hpl⟩ := plane_quartic (p 4)
@@ -422,9 +421,7 @@ theorem quartic_in_chart {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
   have hgc : ∀ X, c4 (fun s => f (s • cpx X)) = g X := fun X => c4_series hp (cpx X)
   have hginv : ∀ Q, IsShearRot Q → ∀ X, g (Q *ᵥ X) = g X := by
     intro Q hQ X
-    rw [← hgc, ← hgc]
-    congr 1; funext s
-    rw [← Qc_cpx, hinv Q hQ]
+    rw [← hgc, ← hgc, hinv Q hQ X]
   have hch := invariant_chart_gen g hginv hpl
   refine ⟨![192 * (a / 6), 192 * (c / 6), 192 * (e / 6)], fun X => ?_⟩
   rw [hgc, hch]
@@ -437,6 +434,40 @@ theorem quartic_in_chart {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
     split_ifs <;> ring
   rw [hlin 192 (a / 6) (c / 6) (e / 6)]
   ring
+
+/-- **The quartic coefficient of a rotation-invariant analytic function lies in the chart**. -/
+theorem quartic_in_chart {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
+    (hinv : ∀ Q, IsShearRot Q → ∀ z, f (Qc Q z) = f z) :
+    ∃ ρ : Fin 3 → ℝ, ∀ X, 8 * c4 (fun s => f (s • cpx X)) = 1 / 24 * Qf (Lam (ρ 0) (ρ 1) (ρ 2)) X :=
+  quartic_in_chart_c4 hf fun Q hQ X => by
+    congr 1; funext s; rw [← Qc_cpx, hinv Q hQ]
+
+/-- **From real points to the quartic coefficient** (identity theorem in one variable): if `f` is analytic at `0`
+and `f(t·Y) = f(t·X)` for all real `t` in an interval about `0`, the quartic coefficients of `f` along the lines of
+`X` and `Y` agree. -/
+theorem c4_eq_of_real {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0) (X Y : Fin 6 → ℝ) {ε : ℝ} (hε : 0 < ε)
+    (h : ∀ t : ℝ, |t| < ε → f ((t : ℂ) • cpx Y) = f ((t : ℂ) • cpx X)) :
+    c4 (fun s => f (s • cpx Y)) = c4 (fun s => f (s • cpx X)) := by
+  have hl : ∀ W : Fin 6 → ℝ, AnalyticAt ℂ (fun s : ℂ => f (s • cpx W)) 0 := fun W => by
+    have h1 : AnalyticAt ℂ f ((fun s : ℂ => s • cpx W) 0) := by
+      show AnalyticAt ℂ f ((0 : ℂ) • cpx W); rw [zero_smul]; exact hf
+    have h2 : AnalyticAt ℂ (fun s : ℂ => s • cpx W) 0 := analyticAt_id.smul analyticAt_const
+    exact AnalyticAt.comp (g := f) (f := fun s : ℂ => s • cpx W) h1 h2
+  have hfr : ∃ᶠ s in nhdsWithin (0 : ℂ) {0}ᶜ, f (s • cpx Y) = f (s • cpx X) := by
+    rw [Filter.frequently_iff]
+    intro U hU
+    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.mp hU
+    set t : ℝ := min (δ / 2) (ε / 2)
+    have ht : 0 < t := by positivity
+    refine ⟨(t : ℂ), hball ⟨?_, ?_⟩, h t ?_⟩
+    · rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
+      exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    · simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Complex.ofReal_eq_zero]; exact ht.ne'
+    · rw [abs_of_pos ht]; exact lt_of_le_of_lt (min_le_right _ _) (by linarith)
+  have hev := ((hl Y).frequently_eq_iff_eventually_eq (hl X)).mp hfr
+  have hE : (fun s => f (s • cpx Y)) =ᶠ[nhds (0 : ℂ)] fun s => f (s • cpx X) := hev
+  unfold c4
+  rw [hE.iteratedDeriv_eq]
 
 end Analytic
 
