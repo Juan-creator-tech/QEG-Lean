@@ -123,7 +123,8 @@ set_option maxHeartbeats 4000000 in
 on the factor sequence with the bounds of `RemaindersW` and Lipschitz constant one, and let the block
 step `Blk` be realized at every window point (`StepRealization`, Lemma S1.44) with its chart
 remainder the real part of coordinatewise holomorphic functions of the five block parameters, of
-modulus `≤ 10¹⁹γ³` on discs of radius `γ/4` (quartics) and `1/8` (masses) around the window box.
+modulus `≤ 10¹⁹γ³` on discs of radius `10²⁰γ²` (quartics) and `10²⁰γ` (masses) around a box
+containing the flow window `0.7 ≤ u/src ≤ 1.1`.
 Then the map `x ↦ Qm(Pm x)` (factors → pole orbit → quartic flow → factors) maps the factor window
 into itself and contracts with constant `1/2`; hence there is exactly one factor sequence `x` in the
 window whose pole orbit drives a quartic flow with exactly the factors `x`. -/
@@ -142,7 +143,7 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
         (ball (x j : ℂ) (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] j)) ∧
       ∀ w ∈ sphere (x j : ℂ) (![1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ ^ 2, 1e20 * γ, 1e20 * γ] j),
         ‖F n i (Function.update (cpxN x) j w)‖ ≤ B)
-    (hbox : ∀ v μτ μS, (∀ i, src γ i / 2 ≤ v i ∧ v i ≤ 2 * src γ i) → 0 ≤ μτ →
+    (hbox : ∀ v μτ μS, (∀ i, 0.7 * src γ i ≤ v i ∧ v i ≤ 1.1 * src γ i) → 0 ≤ μτ →
       μτ ≤ 4 ^ N * (3 * ν) → -(5 * γ) < μS → μS ≤ 0 → ∀ j, lo j ≤ par v μτ μS j ∧ par v μτ μS j ≤ hi j)
     (hremF : ∀ n < N, ∀ v μτ μS, (∀ j, lo j ≤ par v μτ μS j ∧ par v μτ μS j ≤ hi j) → ∀ i,
       (F n i (cpxN (par v μτ μS))).re = rem v (Blk n v μτ μS) μτ μS i) :
@@ -232,10 +233,14 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
         have hpow : (4 : ℝ) ^ n ≤ 4 ^ N := pow_le_pow_right₀ (by norm_num) hn.le
         have hν0 : 0 ≤ ν := by linarith
         have Bx := hbox (uflow γ Blk (P x) n) ((P x).1 n) ((P x).2 n)
-          (fun i => by obtain ⟨a, b, -⟩ := Wx n hn.le i; exact ⟨a, b⟩) bxn.1
+          (fun i => by
+            obtain ⟨-, -, a, b, -⟩ := Wx n hn.le i
+            have := spos i; exact ⟨by nlinarith, by nlinarith⟩) bxn.1
           (bxn.2.1.trans (by nlinarith)) bxn.2.2.1 bxn.2.2.2
         have By := hbox (uflow γ Blk (P y) n) ((P y).1 n) ((P y).2 n)
-          (fun i => by obtain ⟨a, b, -⟩ := Wy n hn.le i; exact ⟨a, b⟩) byn.1
+          (fun i => by
+            obtain ⟨-, -, a, b, -⟩ := Wy n hn.le i
+            have := spos i; exact ⟨by nlinarith, by nlinarith⟩) byn.1
           (byn.2.1.trans (by nlinarith)) byn.2.2.1 byn.2.2.2
         have L := remainder_lip hγ0 hγ' hB0 hB lo hi (F n) (hH n) (uflow γ Blk (P x) n)
           (uflow γ Blk (P y) n) ((P x).1 n) ((P x).2 n) ((P y).1 n) ((P y).2 n) Bx By

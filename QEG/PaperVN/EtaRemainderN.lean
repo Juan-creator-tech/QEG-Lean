@@ -557,7 +557,7 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
       0 ≤ b ∧ b ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * a ∧
       ‖ψ‖ ≤ a ∧ ‖φ‖ ≤ a ∧ ‖χ‖ ≤ b ∧ ‖v0‖ ≤ a ∧
       ‖E‖ ≤ 1 / 4 ∧ E = v0 - inner ℂ ψ (G φ) ∧
-      (∀ y, (Real.sqrt (1 + min μτ μS) - 7.6e5 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) ∧
+      (∀ y, (Real.sqrt (1 + min μτ μS) - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) ∧
       (∀ y, (Real.sqrt (1 + min μτ μS) - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
       (∀ y, Real.sqrt (1 + min μτ μS) * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
       inner ℂ ψ (G φ) = inner ℂ ψ (RE φ) - inner ℂ χ (G φ) ∧ RE - R₀ = E • (RE.comp R₀)) ∧
@@ -640,13 +640,13 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
     have hw0 : 0 ≤ w := by rw [hwdef]; exact QEG.PaperVN.PoleCells.fastVar_nonneg _
     have hw : w ≤ 0.357 := by rw [hwdef]; linarith [QEG.UnifN.fastVar_le hμ]
     have hom : 0.86 ≤ Real.sqrt (1 + min μτ μS) := QEG.UnifN.flow_gap (by linarith)
-    have hGn : ∀ y, (0.86 - 7.6e5 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re := fun y =>
+    have hGn : ∀ y, (0.86 - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re := fun y =>
       le_trans (by nlinarith [sq_nonneg ‖G y‖]) (hGn' y)
     have hREn : ∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re := fun y =>
       le_trans (by nlinarith [sq_nonneg ‖RE y‖]) (hREn' y)
     have hR0n : ∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re := fun y =>
       le_trans (by nlinarith [sq_nonneg ‖R₀ y‖]) (hR0n' y)
-    have hγs : 7.6e5 * γ ≤ 0.01 := by linarith
+    have hγs : 1e7 * γ ≤ 0.01 := by linarith
     have hG : ‖G‖ ≤ 1.67 := by
       have := resolvent_norm_le G _ (by linarith) hGn
       refine le_trans this ?_

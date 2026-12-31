@@ -223,7 +223,7 @@ theorem step_exists {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : F
       phi b hb0 hr (u 0) (u 1) (u 2) z', χ,
       R0 (QEG.UnifN.fastFreq μτ μS) (sqrt_pos_of_mass hμ) (freq_min μτ μS), REs hμ (Ef z') hE4, G z' (Ef z'),
       Ef z', v0 b hb0 hr (u 0) (u 1) (u 2) z', a, K * a, fastVar (min μτ μS), rfl, rfl, ha0, haeq.le,
-      mul_nonneg hK0 ha0, le_refl _, hψ, hφ, ?_, hv0, hE4, hfixz, hnum z' hnz _ hE4, ?_, (R0_step hμ).1, ?_, ?_⟩
+      mul_nonneg hK0 ha0, le_refl _, hψ, hφ, ?_, hv0, hE4, hfixz, fun y => le_trans (by nlinarith [sq_nonneg ‖G z' (Ef z') y‖, pow_nonneg (norm_nonneg (G z' (Ef z') y)) 2]) (hnum z' hnz _ hE4 y), ?_, (R0_step hμ).1, ?_, ?_⟩
     · calc ‖χ‖ ≤ 18 * (2 * γ) * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 *
             ‖psi b hb0 hr (u 0) (u 1) (u 2) z'‖ := hχn
         _ = K * ‖psi b hb0 hr (u 0) (u 1) (u 2) z'‖ := by simp only [K]; ring
