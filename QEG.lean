@@ -881,6 +881,7 @@ public import QEG.PaperVN.FastRotN
 public import QEG.PaperVN.FastComplexN
 public import QEG.PaperVN.FastVariationalN
 public import QEG.PaperVN.FastComplexBoundN
+public import QEG.PaperVN.FastFeshbachN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN

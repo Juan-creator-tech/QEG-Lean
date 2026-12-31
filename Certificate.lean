@@ -5463,6 +5463,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastComplexBound.vertC_le
 #print axioms QEG.PaperVN.FastComplexBound.vac_vectorC
 #print axioms QEG.PaperVN.FastComplexBound.re_vertC_lower
+#print axioms QEG.PaperVN.FastFeshbach.vac_bounds
+#print axioms QEG.PaperVN.FastFeshbach.feshbach_fixed
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
