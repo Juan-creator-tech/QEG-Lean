@@ -253,6 +253,130 @@ theorem REPa_eq {p : Fin 5 → ℂ} {E : ℂ} (hω : ∀ j, (0.86 : ℝ) ≤ ((s
     REPa p E = QEG.PaperVN.FastComplexRE.REc (ω := fun j => (starRingEnd ℂ) (omgP p j)) (by norm_num) hω hE := by
   unfold REPa; rw [dif_pos ⟨hω, hE⟩]
 
+set_option allowUnsafeReducibility true in
+attribute [local irreducible] REP REPa psiP phiP v0P S2P TofP EfixP in
+set_option maxHeartbeats 2000000 in
+include hb0 hr in
+/-- **The remainder on the circles at complex block parameters.** On a set `U` of block parameters with chart
+coordinates in the factor-two window up to imaginary parts `≤ ε ≤ γ/50`, mode amplitudes `|Re κ| ≤ κ`,
+`|Im κ| ≤ δ Re κ` with `(1+δ)⁴κ⁴ ≤ 7.9`, frequencies with real part at least `0.86` and vacuum vectors at most
+`A ≤ 3·10³γ`, the remainder along a fixed point of the cited family obeys `|r| ≤ 3.3·10¹⁵γ³` on the closed unit
+ball of retained fields. -/
+theorem sphereP {U : Set (Fin 5 → ℂ)} (hμ : -(1 / 4) ≤ min m0τ m0S) {γ A κ δ ε : ℝ} (hγ : 0 ≤ γ)
+    (hγ1 : γ ≤ 5.228e-96) (hA0 : 0 ≤ A) (hA : A ≤ 3e3 * γ) (hε0 : 0 ≤ ε) (hε : ε ≤ γ / 50) (hδ : 0 < δ)
+    (hκ0 : 0 ≤ κ) (hK8 : (1 + δ) ^ 4 * κ ^ 4 ≤ 7.9)
+    (G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock)
+    (hnum : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ∀ y,
+      (0.86 - 1e7 * γ - ‖E‖) * ‖G p z E y‖ ^ 2 ≤ (inner ℂ (G p z E y) y).re)
+    (hres : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 →
+      G p z E - G p z E' = (E - E') • (G p z E).comp (G p z E'))
+    (hres2 : ∀ p ∈ U, ∀ (X : Fin 6 → ℝ) (s : ℂ), nc (s • cpx X) ≤ 1 → ∀ (E : ℂ), ‖E‖ ≤ 1 / 4 →
+      ∀ (c' χ : Fock),
+      (∀ᵐ y ∂vac m0τ m0S, (starRingEnd ℂ) (vertP m0τ m0S p (s • cpx X) y) *
+          (b.repr.symm (REPa p ((starRingEnd ℂ) E) (psiP b hb0 hr p (s • cpx X))) : (Fin 42 → ℝ) → ℂ) y =
+          (b.repr.symm c' : (Fin 42 → ℝ) → ℂ) y) →
+      χ = QEG.PaperVN.FastRE.Qop c' →
+      inner ℂ (psiP b hb0 hr p (s • cpx X)) (G p (s • cpx X) E (phiP b hb0 hr p (s • cpx X))) =
+        inner ℂ (psiP b hb0 hr p (s • cpx X)) (REP p E (phiP b hb0 hr p (s • cpx X))) -
+          inner ℂ χ (G p (s • cpx X) E (phiP b hb0 hr p (s • cpx X))))
+    (hvac : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ‖psiP b hb0 hr p z‖ ≤ A ∧ ‖phiP b hb0 hr p z‖ ≤ A ∧
+      ‖v0P b hb0 hr p z‖ ≤ A)
+    (hω : ∀ p ∈ U, ∀ j, (0.86 : ℝ) ≤ (omgP p j).re)
+    (hu : ∀ p ∈ U, |(p 0).re| ≤ 9 * (2 * γ) ∧ |(p 1).re| ≤ 6 * (2 * γ) ∧ |(p 2).re| ≤ 2 * γ ∧
+      |(p 0).im| ≤ 9 * ε ∧ |(p 1).im| ≤ 6 * ε ∧ |(p 2).im| ≤ ε)
+    (hk : ∀ p ∈ U, ∀ j, |(kapP m0τ m0S p j).re| ≤ κ ∧ |(kapP m0τ m0S p j).im| ≤ δ * (kapP m0τ m0S p j).re)
+    {p : Fin 5 → ℂ} (hp : p ∈ U) (X : Fin 6 → ℝ) (s : ℂ) (hs : nc (s • cpx X) ≤ 1) :
+    ‖rP b hb0 hr G (EfixP b hb0 hr G) p (s • cpx X)‖ ≤ 3.3e15 * γ ^ 3 := by
+  have hc : 1e7 * γ ≤ 0.01 := by linarith
+  have hfix := EfixP_spec b hb0 hr hγ hγ1 hA0 hA hc hvac G hnum hres
+  have hres2' := hres2 p hp X s hs
+  clear hres2
+  set z := s • cpx X with hz
+  set E := EfixP b hb0 hr G p z with hEdef
+  obtain ⟨hE4, hfz⟩ := hfix p hp z hs
+  simp only [TofP] at hfz
+  rw [← hEdef] at hE4 hfz
+  obtain ⟨hψ, hφ, hv⟩ := hvac p hp z hs
+  have hE86 : ‖E‖ < 0.86 := by linarith
+  have hEc : ‖(starRingEnd ℂ) E‖ < 0.86 := by rw [Complex.norm_conj]; exact hE86
+  have hωp := hω p hp
+  have hωc : ∀ j, (0.86 : ℝ) ≤ ((starRingEnd ℂ) (omgP p j)).re := fun j => by
+    rw [Complex.conj_re]; exact hωp j
+  have h00 : ‖(0 : ℂ)‖ < 0.86 := by norm_num
+  -- the sector vector
+  set Ra := REPa p ((starRingEnd ℂ) E) (psiP b hb0 hr p z) with hRa
+  have hRadeg : HasDeg 4 Ra := by
+    rw [hRa, REPa_eq hωc hEc]
+    exact QEG.PaperVN.FastComplexRE.REc_deg _ _ _ (psiP_rep b hb0 hr p z).1
+  have hRan : ‖Ra‖ ≤ 1.64 * A := by
+    rw [hRa, REPa_eq hωc hEc]
+    have hn := QEG.PaperVN.FastComplexRE.REc_norm (ω := fun j => (starRingEnd ℂ) (omgP p j))
+      (by norm_num : (0 : ℝ) < 0.86) hωc hEc
+    rw [Complex.norm_conj] at hn
+    have h1 : 1 / (0.86 - ‖E‖) ≤ 1.64 := by
+      rw [div_le_iff₀ (by linarith)]; linarith
+    calc ‖_‖ ≤ ‖QEG.PaperVN.FastComplexRE.REc (ω := fun j => (starRingEnd ℂ) (omgP p j)) (by norm_num) hωc hEc‖ *
+          ‖psiP b hb0 hr p z‖ := ContinuousLinearMap.le_opNorm _ _
+      _ ≤ 1.64 * A := mul_le_mul (hn.trans h1) hψ (norm_nonneg _) (by norm_num)
+  obtain ⟨u0r, u1r, u2r, u0i, u1i, u2i⟩ := hu p hp
+  have hcu : ∀ k : Fin 3, ((starRingEnd ℂ) (uP p k)).re = (uP p k).re ∧
+      ((starRingEnd ℂ) (uP p k)).im = -(uP p k).im := fun k => ⟨Complex.conj_re _, Complex.conj_im _⟩
+  have e0 : uP p 0 = p 0 := rfl
+  have e1 : uP p 1 = p 1 := rfl
+  have e2 : uP p 2 = p 2 := rfl
+  have hwz : nc (fun i => (starRingEnd ℂ) (wz z i)) ≤ 1 / Real.sqrt 8 := by
+    rw [nc_conj]; exact nc_wz hs
+  obtain ⟨c', -, hae, hc'⟩ := QEG.PaperVN.FastComplexChi.vertexS_on_four b hr hμ (g := 2 * γ) (ε := ε)
+    (by linarith) hε0 hδ hκ0 (fun k => (starRingEnd ℂ) (uP p k))
+    (by rw [(hcu 0).1, e0]; exact u0r) (by rw [(hcu 1).1, e1]; exact u1r) (by rw [(hcu 2).1, e2]; exact u2r)
+    (by rw [(hcu 0).2, abs_neg, e0]; exact u0i) (by rw [(hcu 1).2, abs_neg, e1]; exact u1i)
+    (by rw [(hcu 2).2, abs_neg, e2]; exact u2i)
+    (fun j => (kapP m0τ m0S p j).re) (fun j => -(kapP m0τ m0S p j).im) (fun j => (hk p hp j).1)
+    (fun j => by rw [abs_neg]; exact (hk p hp j).2) hwz hRadeg
+  set χ := QEG.PaperVN.FastRE.Qop c' with hχ
+  have hK0 : (0 : ℝ) ≤ (42 * 24 / 1.72) * (42 * 32 / 1.72) := by norm_num
+  have hχn : ‖χ‖ ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * A := by
+    refine (QEG.PaperVN.FastRE.Qop_norm_le c').trans (hc'.trans ?_)
+    set K0 : ℝ := (42 * 24 / 1.72) * (42 * 32 / 1.72)
+    have hKb : (1 + δ) ^ 4 * κ ^ 4 * K0 + 2 ≤ 7.9 * K0 + 2 := by nlinarith
+    have hK1 : 1 ≤ K0 := by norm_num [K0]
+    have hcoef : 18 * (2 * γ + ε) * ((1 + δ) ^ 4 * κ ^ 4 * K0 + 2) ≤ 36 * γ * 8 * (K0 + 1 / 4) := by
+      have h1 : 18 * (2 * γ + ε) * ((1 + δ) ^ 4 * κ ^ 4 * K0 + 2) ≤ 18 * (2 * γ + ε) * (7.9 * K0 + 2) :=
+        mul_le_mul_of_nonneg_left hKb (by linarith)
+      refine h1.trans ?_
+      nlinarith
+    have hRa0 := norm_nonneg Ra
+    calc 18 * (2 * γ + ε) * ((1 + δ) ^ 4 * κ ^ 4 * K0 + 2) * ‖Ra‖
+        ≤ 36 * γ * 8 * (K0 + 1 / 4) * ‖Ra‖ := mul_le_mul_of_nonneg_right hcoef hRa0
+      _ ≤ 36 * γ * 8 * (K0 + 1 / 4) * (1.64 * A) :=
+          mul_le_mul_of_nonneg_left hRan (by positivity)
+      _ = 36 * γ * 8 * (K0 + 1 / 4) * 1.64 * A := by ring
+  have hae' : ∀ᵐ y ∂vac m0τ m0S, (starRingEnd ℂ) (vertP m0τ m0S p z y) *
+      (b.repr.symm Ra : (Fin 42 → ℝ) → ℂ) y = (b.repr.symm c' : (Fin 42 → ℝ) → ℂ) y := by
+    filter_upwards [hae] with y hy
+    rw [conj_vertP]; exact hy
+  have h2 : inner ℂ (psiP b hb0 hr p z) (G p z E (phiP b hb0 hr p z)) =
+      inner ℂ (psiP b hb0 hr p z) (REP p E (phiP b hb0 hr p z)) - inner ℂ χ (G p z E (phiP b hb0 hr p z)) :=
+    hres2' E hE4 c' χ hae' hχ
+  have hrw : rP b hb0 hr G (EfixP b hb0 hr G) p z =
+      inner ℂ (psiP b hb0 hr p z) (REP p 0 (phiP b hb0 hr p z)) -
+        inner ℂ (psiP b hb0 hr p z) (G p z E (phiP b hb0 hr p z)) := by
+    simp only [rP, S2P, TofP, hEdef]
+  have hr1 : REP p E - REP p 0 = E • (REP p E).comp (REP p 0) := by
+    rw [REP_eq hωp hE86, REP_eq hωp h00]
+    exact QEG.PaperVN.FastComplexRE.REc_sub _ _ _ h00
+  have hGn := hnum p hp z hs E hE4
+  have hb0' : (0 : ℝ) ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * A := by positivity
+  clear_value χ Ra E z
+  rw [hrw]
+  refine remainder_sphere γ hγ hγ1 (psiP b hb0 hr p z) (phiP b hb0 hr p z) χ (REP p 0) (REP p E) (G p z E) E
+    (v0P b hb0 hr p z) A _ 0.86 (by norm_num) hA0 hA hb0' le_rfl hψ hφ hχn hv hE4 hfz hGn ?_ ?_ h2 hr1
+  · intro y; rw [REP_eq hωp hE86]
+    exact QEG.PaperVN.FastComplexRE.REc_numrange _ _ _ y
+  · intro y; rw [REP_eq hωp h00]
+    have := QEG.PaperVN.FastComplexRE.REc_numrange (by norm_num : (0 : ℝ) < 0.86) hωp h00 y
+    simpa using this
+
 end Remainder
 
 end QEG.PaperVN.FastParamRem

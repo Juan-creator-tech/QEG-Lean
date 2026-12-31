@@ -29,5 +29,5 @@ Status 31/12/2026. Radii of `remainder_lip`/`coupled_orbit`: `1e20·γ²` (quart
 
 ## Estado 31/12 19:20
 Hecho: constante 1e7γ en StepRealization; caja de coupled_orbit en 0.7..1.1·src; FastParamN (familia a parámetros complejos y cita FeshbachFamilyP, hueco libre 0.86); remainder_sphere; FastParamVacN (vacP_L2, vacP_bounds); FastParamRemN (slice_deriv_analytic, coeff_analytic, coeff4_rad, FP, FP_analytic, EfixP_spec, conj_vertS, psiP_rep, REP_eq).
-En curso: sphereP (|r| ≤ 3.3e15γ³ en las esferas a p complejo). Borrador completo en ~/sphereP_wip.lean; el último `remainder_sphere` agota heartbeats en whnf (bisección de argumentos pendiente).
+Hecho también: sphereP (|r| ≤ 3.3e15γ³ a p complejo; resuelto el atasco haciendo opacas REP, psiP, etc. en ese lema).
 Después: dominio U (discos alrededor de la caja), hipótesis de κ/ω/u en U, Blk/hreal/hremF y cierre de coupled_orbit.

@@ -5500,6 +5500,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastParamRem.EfixP_spec
 #print axioms QEG.PaperVN.FastParamRem.conj_vertS
 #print axioms QEG.PaperVN.FastParamRem.psiP_rep
+#print axioms QEG.PaperVN.FastParamRem.sphereP
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
