@@ -110,20 +110,8 @@ noncomputable def EformP (x : Fin 5 → ℝ) (X : Fin 6 → ℝ) (y : Fock) : �
 noncomputable def EgsP (x : Fin 5 → ℝ) (X : Fin 6 → ℝ) : ℝ :=
   sInf {e | ∃ (M : ℕ) (y : Fock), HasDeg M y ∧ ‖y‖ = 1 ∧ e = EformP b x X y}
 
-/-- **The interacting resolvent of the fast block at complex block parameters (cited).** On an open set `U` of block
-parameters where the vertex has real part at least `−c` on the closed unit ball of retained fields and every
-frequency has real part at least `0.86`, the m-sectorial operators of the closed forms `h₀(p) + V(p)` on `QL²`
-form a holomorphic family of type (B) in the five parameters (Kato VII.4, in several variables), with resolvents
-`G(p, z, E)` obeying the numerical-range bound `Re ≥ 0.86 − c − |E|` (Kato V.3.2, VI.3.4), the first resolvent identity, and the second identity
-`⟨ψ, Gφ⟩ = ⟨ψ, R_Eφ⟩ − ⟨QV(p)†R_E†ψ, Gφ⟩` with `V(p)†` the multiplication by the conjugate vertex; along any fixed point
-of the Feshbach map the matrix element `⟨ψ, Gφ⟩`, and the free one `⟨ψ, R₀φ⟩`, are jointly holomorphic in the
-parameters and the coordinate `s` of every complex line `s·X` through a real direction (holomorphy of the resolvent
-of a holomorphic family and of the fixed point of a holomorphic contraction); and at real parameters the fixed point is
-the variational ground energy (Feshbach–Schur isospectrality and the variational principle). -/
-def FeshbachFamilyP (U : Set (Fin 5 → ℂ)) (c : ℝ) : Prop :=
-  (∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ y, -c ≤ (vertP m0τ m0S p z y).re) →
-  (∀ p ∈ U, ∀ j, (0.86 : ℝ) ≤ (omgP p j).re) →
-  ∃ G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock,
+/-- the conclusions of the cited family for a given resolvent family `G` -/
+def FeshbachOut (U : Set (Fin 5 → ℂ)) (c : ℝ) (G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock) : Prop :=
     (∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ∀ y,
       (0.86 - c - ‖E‖) * ‖G p z E y‖ ^ 2 ≤ (inner ℂ (G p z E y) y).re) ∧
     (∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 →
@@ -143,5 +131,25 @@ def FeshbachFamilyP (U : Set (Fin 5 → ℂ)) (c : ℝ) : Prop :=
         {ps | ps.1 ∈ U ∧ ‖ps.2‖ < 1}) ∧
     (∀ Ef, IsFixP b hb0 hr G Ef U → ∀ x : Fin 5 → ℝ, (fun k => (x k : ℂ)) ∈ U → ∀ X : Fin 6 → ℝ,
       nc (cpx X) ≤ 1 → Ef (fun k => (x k : ℂ)) (cpx X) = (EgsP b x X : ℂ))
+
+/-- **The interacting resolvent of the fast block at complex block parameters (cited).** On an open set `U` of block
+parameters where the vertex has real part at least `−c` on the closed unit ball of retained fields and every
+frequency has real part at least `0.86`, the m-sectorial operators of the closed forms `h₀(p) + V(p)` on `QL²`
+form a holomorphic family of type (B) in the five parameters (Kato VII.4, in several variables), with resolvents
+`G(p, z, E)` obeying the numerical-range bound `Re ≥ 0.86 − c − |E|` (Kato V.3.2, VI.3.4), the first resolvent identity, and the second identity
+`⟨ψ, Gφ⟩ = ⟨ψ, R_Eφ⟩ − ⟨QV(p)†R_E†ψ, Gφ⟩` with `V(p)†` the multiplication by the conjugate vertex; along any fixed point
+of the Feshbach map the matrix element `⟨ψ, Gφ⟩`, and the free one `⟨ψ, R₀φ⟩`, are jointly holomorphic in the
+parameters and the coordinate `s` of every complex line `s·X` through a real direction (holomorphy of the resolvent
+of a holomorphic family and of the fixed point of a holomorphic contraction); and at real parameters the fixed point is
+the variational ground energy (Feshbach–Schur isospectrality and the variational principle). -/
+def FeshbachFamilyP (U : Set (Fin 5 → ℂ)) (c : ℝ) : Prop :=
+  (∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ y, -c ≤ (vertP m0τ m0S p z y).re) →
+  (∀ p ∈ U, ∀ j, (0.86 : ℝ) ≤ (omgP p j).re) →
+  ∃ G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock, FeshbachOut b hb0 hr U c G
+
+theorem FeshbachOut_of {U : Set (Fin 5 → ℂ)} {c : ℝ} (h : FeshbachFamilyP b hb0 hr U c)
+    (h1 : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ y, -c ≤ (vertP m0τ m0S p z y).re)
+    (h2 : ∀ p ∈ U, ∀ j, (0.86 : ℝ) ≤ (omgP p j).re) :
+    ∃ G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock, FeshbachOut b hb0 hr U c G := h h1 h2
 
 end QEG.PaperVN.FastParam

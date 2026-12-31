@@ -897,6 +897,7 @@ public import QEG.PaperVN.FastParamN
 public import QEG.PaperVN.FastParamVacN
 public import QEG.PaperVN.FastParamRemN
 public import QEG.PaperVN.FastParamSetN
+public import QEG.PaperVN.FastParamChartN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN

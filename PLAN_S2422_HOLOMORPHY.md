@@ -32,3 +32,7 @@ Hecho: constante 1e7γ en StepRealization; caja de coupled_orbit en 0.7..1.1·sr
 Hecho también: sphereP (|r| ≤ 3.3e15γ³ a p complejo; resuelto el atasco haciendo opacas REP, psiP, etc. en ese lema).
 Hecho también: FP_bound (|F_i(p)| ≤ 192·K/0.9⁴ en U; con K = 3.3e15γ³ da ≤ 9.7e17γ³ < 1e19γ³).
 Después: dominio U (discos alrededor de la caja), hipótesis de κ/ω/u en U, Blk/hreal/hremF y cierre de coupled_orbit.
+
+## Estado 31/12 noche
+Hecho: FastParamSetN (conjunto abierto UP, masas de referencia por debajo de la caja: frecuencias, amplitudes, cota del vértice y momento del vacío) y FastParamChartN.chart_discs: la hipótesis hH de coupled_orbit derivada (holomorfía en discos 1e20γ²/1e20γ alrededor de la caja y cota 1e19γ³) a partir de la familia citada FeshbachFamilyP.
+Falta: hreal y hremF. Plan: Blk := paso real de step_exists (elección); hremF exige que Re F en puntos reales coincida con el resto del paso real ⇒ transporte de representación en puntos reales (base de vac m0 ↔ base de vac μ por reescalado, bStd_eq): S2P = S2C, v0P = v0, EgsP = Egs, y c4_eq_of_real.
