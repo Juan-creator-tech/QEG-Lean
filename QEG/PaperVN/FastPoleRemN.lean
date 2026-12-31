@@ -131,4 +131,198 @@ theorem rPole_real (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) {c : ℝ}
   · field_simp
     ring
 
+include hb0₀ hr₀ in
+/-- **The pole remainder of the family is holomorphic on `UP γ`.** -/
+theorem rPoleC_analytic {c : ℝ} {G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock}
+    (hout : FeshbachOut b₀ hb0₀ hr₀ (UP γ) c G) (hfix : IsFixP b₀ hb0₀ hr₀ G (EfixP b₀ hb0₀ hr₀ G) (UP γ))
+    (e : Fin 6 → ℝ) : AnalyticOnNhd ℂ (rPoleC b₀ hb0₀ hr₀ G e) (UP γ) := by
+  have hT := hout.2.2.2.1 _ hfix e
+  have h := coeff_analytic (isOpen_dom (isOpen_UP γ)) hT (isOpen_UP γ) (fun p hp => ⟨hp, by simp⟩) 2
+  exact analyticOnNhd_const.mul h
+
+set_option allowUnsafeReducibility true in
+attribute [local irreducible] REP REPa psiP phiP v0P S2P TofP EfixP vertP in
+include hb0₀ hr₀ in
+/-- **The pole remainder of the family is bounded on `UP γ`**: `|r| ≤ 3.72·10⁷γ`. -/
+theorem rPoleC_bound (hχ : ChiSq6) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96)
+    {G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock}
+    (hout : FeshbachOut b₀ hb0₀ hr₀ (UP γ) (1e7 * γ) G)
+    (hfix : IsFixP b₀ hb0₀ hr₀ G (EfixP b₀ hb0₀ hr₀ G) (UP γ)) (A : Fin 3) {p : Fin 5 → ℂ} (hp : p ∈ UP γ) :
+    ‖rPoleC b₀ hb0₀ hr₀ G (dir A) p‖ ≤ 3.72e7 * γ := by
+  have hγ0 : 0 ≤ γ := by linarith
+  have hT := hout.2.2.2.1 _ hfix (dir A)
+  have hnum := hout.1
+  set Tl : ℂ → ℂ := fun s => TofP b₀ hb0₀ hr₀ G (EfixP b₀ hb0₀ hr₀ G) p (s • cpx (dir A)) with hTl
+  have han : ∀ s : ℂ, ‖s‖ < 1 → AnalyticAt ℂ Tl s := by
+    intro s hs
+    have h := hT (p, s) ⟨hp, hs⟩
+    have hi : AnalyticAt ℂ (fun t : ℂ => ((p, t) : (Fin 5 → ℂ) × ℂ)) s := analyticAt_const.prod analyticAt_id
+    exact AnalyticAt.comp (g := fun ps : (Fin 5 → ℂ) × ℂ => TofP b₀ hb0₀ hr₀ G (EfixP b₀ hb0₀ hr₀ G) ps.1
+      (ps.2 • cpx (dir A))) (f := fun t : ℂ => ((p, t) : (Fin 5 → ℂ) × ℂ)) h hi
+  have hdc : DiffContOnCl ℂ Tl (ball 0 (9 / 10)) := by
+    refine DifferentiableOn.diffContOnCl fun s hs => (han s ?_).differentiableAt.differentiableWithinAt
+    rw [closure_ball _ (by norm_num), mem_closedBall, dist_zero_right] at hs
+    linarith
+  have hK : ∀ s ∈ sphere (0 : ℂ) (9 / 10), ‖Tl s‖ ≤ 1.67 * (3e3 * γ) ^ 2 := by
+    intro s hs
+    rw [mem_sphere, dist_zero_right] at hs
+    have hn : nc (s • cpx (dir A)) ≤ 1 := by rw [nc_line, hs]; norm_num
+    obtain ⟨a1, a2, -, -⟩ := QEG.PaperVN.FastParamVac.vacP_bounds b₀ hb0₀ hr₀ p _ (vacP_UP hχ hγ0 hγ1 hp hn)
+      (by positivity)
+    obtain ⟨hE4, -⟩ := hfix p hp _ hn
+    have hG := GP_norm (by linarith : 1e7 * γ ≤ 0.01) _ hE4 (hnum p hp _ hn _ hE4)
+    show ‖TofP b₀ hb0₀ hr₀ G (EfixP b₀ hb0₀ hr₀ G) p (s • cpx (dir A))‖ ≤ _
+    unfold TofP
+    calc _ ≤ ‖psiP b₀ hb0₀ hr₀ p (s • cpx (dir A))‖ *
+          ‖G p (s • cpx (dir A)) (EfixP b₀ hb0₀ hr₀ G p (s • cpx (dir A))) (phiP b₀ hb0₀ hr₀ p (s • cpx (dir A)))‖ :=
+          norm_inner_le_norm _ _
+      _ ≤ (3e3 * γ) * (1.67 * (3e3 * γ)) := by
+          gcongr
+          exact (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul hG a2 (norm_nonneg _) (by norm_num))
+      _ = 1.67 * (3e3 * γ) ^ 2 := by ring
+  have hC := norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le 2 (by norm_num) hdc hK
+  have e2 : (Nat.factorial 2 : ℝ) = 2 := by norm_num [Nat.factorial]
+  rw [e2] at hC
+  unfold rPoleC
+  rw [← hTl, norm_mul, norm_neg, norm_div, norm_one, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hγ0]
+  have hg : 0 < γ := by linarith
+  calc 1 / γ * ‖iteratedDeriv 2 Tl 0‖ ≤ 1 / γ * (2 * (1.67 * (3e3 * γ) ^ 2) / (9 / 10) ^ 2) :=
+        mul_le_mul_of_nonneg_left hC (by positivity)
+    _ = (2 * 1.67 * 9e6 / (9 / 10) ^ 2) * γ := by field_simp; ring
+    _ ≤ 3.72e7 * γ := mul_le_mul_of_nonneg_right (by norm_num) hγ0
+
+section Factors
+
+open QEG.PaperVN.CoupledOrbit QEG.PaperVN.Coupled QEG.PaperVN.FastParamChart
+
+/-- the factors clamped to the flow window `[7/9 − 10⁻²⁴, 1 + 10⁻²⁴]` -/
+noncomputable def clampF (t : ℝ) : ℝ := max (7 / 9 - 1e-24) (min (1 + 1e-24) t)
+
+theorem clampF_mem (t : ℝ) : 7 / 9 - 1e-24 ≤ clampF t ∧ clampF t ≤ 1 + 1e-24 := by
+  unfold clampF
+  exact ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+
+theorem clampF_lip (s t : ℝ) : |clampF s - clampF t| ≤ |s - t| := by
+  unfold clampF
+  have h1 : |min (1 + 1e-24) s - min (1 + 1e-24) t| ≤ |s - t| := abs_min_sub_min_le_max _ _ _ _ |>.trans
+    (by simp)
+  exact (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp) h1)
+
+/-- the chart coordinates of step `n` from the clamped factors -/
+noncomputable def uq {N : ℕ} (γ : ℝ) (x : Fac N) (n : ℕ) : Fin 3 → ℝ := fun i => clampF (ext x i n) * src γ i
+
+/-- **The pole remainders of the factor sequence** (`A = 0` trace, `A = 1` shear). -/
+noncomputable def rTc {N : ℕ} (γ : ℝ) (A : Fin 3) (x : Fac N) (n : ℕ) (a b : ℝ) : ℝ :=
+  rPole γ (dir A) (uq γ x n) a b
+
+end Factors
+
+section Lip
+
+open QEG.PaperVN.CoupledOrbit QEG.PaperVN.Coupled QEG.PaperVN.FastParamChart
+
+theorem ext_dist {N : ℕ} (x y : Fac N) (i : Fin 3) (n : ℕ) : |ext x i n - ext y i n| ≤ dist x y := by
+  have h1 := dist_le_pi_dist x y ⟨min n N, by omega⟩
+  have h2 := dist_le_pi_dist (x ⟨min n N, by omega⟩) (y ⟨min n N, by omega⟩) i
+  rw [Real.dist_eq] at h2
+  exact h2.trans h1
+
+/-- the parameters of a pole remainder lie in the box -/
+theorem par_box {N : ℕ} {γ : ℝ} (hγ : 0 ≤ γ) (x : Fac N) (n : ℕ) {a b : ℝ} (ha : 0 ≤ a)
+    (hb1 : -(5 * γ) < b) (hb2 : b ≤ 0) :
+    ∀ j, loB γ j ≤ par (uq γ x n) a b j ∧ par (uq γ x n) a b j ≤ hiB γ a j := by
+  have c := fun i => clampF_mem (ext x i n)
+  intro j
+  fin_cases j <;> simp only [par, loB, hiB, uq, src, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+    Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons]
+  · obtain ⟨c1, c2⟩ := c 0; constructor <;> nlinarith
+  · obtain ⟨c1, c2⟩ := c 1; constructor <;> nlinarith
+  · obtain ⟨c1, c2⟩ := c 2; constructor <;> nlinarith
+  · exact ⟨ha, le_rfl⟩
+  · exact ⟨hb1.le, hb2⟩
+
+set_option maxHeartbeats 2000000 in
+include hb0₀ hr₀ in
+/-- **The pole remainders are Lipschitz in the factor sequence** on the orbit region, with constant `6·10⁻¹²`. -/
+theorem rTc_lip (hχ : ChiSq6) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96)
+    (hONB : ∀ μτ μS, HermiteONB μτ μS) {G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock}
+    (hout : FeshbachOut b₀ hb0₀ hr₀ (UP γ) (1e7 * γ) G)
+    (hfix : IsFixP b₀ hb0₀ hr₀ G (EfixP b₀ hb0₀ hr₀ G) (UP γ)) (A : Fin 3) {N : ℕ} (x y : Fac N) (n : ℕ)
+    {a b : ℝ} (ha : 0 ≤ a) (hb1 : -(5 * γ) < b) (hb2 : b ≤ 0) :
+    |rTc γ A x n a b - rTc γ A y n a b| ≤ dist x y := by
+  have hγ0 : 0 ≤ γ := by linarith
+  have hg : 0 < γ := by linarith
+  set X := par (uq γ x n) a b with hX
+  set Y := par (uq γ y n) a b with hY
+  have hXb := par_box hγ0 x n ha hb1 hb2
+  have hYb := par_box hγ0 y n ha hb1 hb2
+  have hmem : ∀ Z : Fin 5 → ℝ, (∀ j, loB γ j ≤ Z j ∧ Z j ≤ hiB γ a j) → ∀ j,
+      ∀ w ∈ closedBall (Z j : ℂ) (radB γ j), Function.update (cpxN Z) j w ∈ UP γ := by
+    intro Z hZ j w hw
+    rw [mem_closedBall, dist_eq_norm] at hw
+    exact disc_mem hγ hγ1 hZ j hw
+  have hpt : ∀ Z : Fin 5 → ℝ, (∀ j, loB γ j ≤ Z j ∧ Z j ≤ hiB γ a j) → pR Z ∈ UP γ := by
+    intro Z hZ
+    have := hmem Z hZ 0 (Z 0 : ℂ) (by simp [radB]; positivity)
+    rwa [show ((Z 0 : ℝ) : ℂ) = cpxN Z 0 from rfl, Function.update_eq_self] at this
+  have hbas : ∃ bb : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac a b), bb 0 = vacOne a b ∧ Rec bb :=
+    exists_basis_of (hONB a b) (le_min (by linarith) (by linarith))
+  have eX : rTc γ A x n a b = (rPoleC b₀ hb0₀ hr₀ G (dir A) (pR X)).re := by
+    have := rPole_real b₀ hb0₀ hr₀ hγ0 hγ1 hout hfix (hpt X hXb) hbas A
+    have hu : (![X 0, X 1, X 2] : Fin 3 → ℝ) = uq γ x n := by
+      funext i; fin_cases i <;> rfl
+    rw [hu] at this
+    exact this
+  have eY : rTc γ A y n a b = (rPoleC b₀ hb0₀ hr₀ G (dir A) (pR Y)).re := by
+    have := rPole_real b₀ hb0₀ hr₀ hγ0 hγ1 hout hfix (hpt Y hYb) hbas A
+    have hu : (![Y 0, Y 1, Y 2] : Fin 3 → ℝ) = uq γ y n := by
+      funext i; fin_cases i <;> rfl
+    rw [hu] at this
+    exact this
+  have han := rPoleC_analytic b₀ hb0₀ hr₀ hout hfix (dir A)
+  have hR : ∀ j, 0 < radB γ j := fun j => by fin_cases j <;> simp [radB] <;> positivity
+  have hupd : ∀ (Z : Fin 5 → ℝ) (j : Fin 5), Differentiable ℂ (fun w : ℂ => Function.update (cpxN Z) j w) :=
+    fun Z j => (contDiff_update 1 (cpxN Z) j).differentiable (by norm_num)
+  have hbl := QEG.PaperVN.Coupled.box_lip (F := rPoleC b₀ hb0₀ hr₀ G (dir A)) (B := 3.72e7 * γ) hR
+    (fun Z hZ j => ⟨DifferentiableOn.diffContOnCl fun w hw => by
+        rw [closure_ball _ (hR j).ne'] at hw
+        exact ((han _ (hmem Z hZ j w hw)).differentiableAt.comp w (hupd Z j w)).differentiableWithinAt,
+      fun w hw => rPoleC_bound b₀ hb0₀ hr₀ hχ hγ hγ1 hout hfix A
+        (hmem Z hZ j w (sphere_subset_closedBall hw))⟩) X Y hXb hYb
+  rw [eX, eY, abs_sub_comm]
+  refine (le_trans (by rw [← Complex.sub_re]; exact Complex.abs_re_le_norm _) hbl).trans ?_
+  rw [Fin.sum_univ_five]
+  have d0 : |Y 0 - X 0| ≤ 9 * γ * dist x y := by
+    show |clampF (ext y 0 n) * (9 * γ) - clampF (ext x 0 n) * (9 * γ)| ≤ _
+    rw [← sub_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 9 * γ), mul_comm]
+    exact mul_le_mul_of_nonneg_left ((clampF_lip _ _).trans (by rw [abs_sub_comm]; exact ext_dist x y 0 n))
+      (by positivity)
+  have d1 : |Y 1 - X 1| ≤ 6 * γ * dist x y := by
+    show |clampF (ext y 1 n) * (6 * γ) - clampF (ext x 1 n) * (6 * γ)| ≤ _
+    rw [← sub_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 6 * γ), mul_comm]
+    exact mul_le_mul_of_nonneg_left ((clampF_lip _ _).trans (by rw [abs_sub_comm]; exact ext_dist x y 1 n))
+      (by positivity)
+  have d2 : |Y 2 - X 2| ≤ γ * dist x y := by
+    show |clampF (ext y 2 n) * γ - clampF (ext x 2 n) * γ| ≤ _
+    rw [← sub_mul, abs_mul, abs_of_nonneg hγ0, mul_comm]
+    exact mul_le_mul_of_nonneg_left ((clampF_lip _ _).trans (by rw [abs_sub_comm]; exact ext_dist x y 2 n)) hγ0
+  have d3 : |Y 3 - X 3| = 0 := by show |a - a| = 0; simp
+  have d4 : |Y 4 - X 4| = 0 := by show |b - b| = 0; simp
+  have r0 : radB γ 0 = 1e20 * γ ^ 2 := rfl
+  have r1 : radB γ 1 = 1e20 * γ ^ 2 := rfl
+  have r2 : radB γ 2 = 1e20 * γ ^ 2 := rfl
+  rw [d3, d4, r0, r1, r2, mul_zero, mul_zero, add_zero, add_zero]
+  have hq : 3.72e7 * γ / (1e20 * γ ^ 2) = 3.72e-13 / γ := by field_simp; ring
+  rw [hq]
+  have hdist := dist_nonneg (x := x) (y := y)
+  have k0 := mul_le_mul_of_nonneg_left d0 (by positivity : (0 : ℝ) ≤ 3.72e-13 / γ)
+  have k1 := mul_le_mul_of_nonneg_left d1 (by positivity : (0 : ℝ) ≤ 3.72e-13 / γ)
+  have k2 := mul_le_mul_of_nonneg_left d2 (by positivity : (0 : ℝ) ≤ 3.72e-13 / γ)
+  have e : 3.72e-13 / γ * (9 * γ * dist x y) + 3.72e-13 / γ * (6 * γ * dist x y) +
+      3.72e-13 / γ * (γ * dist x y) = 3.72e-13 * 16 * dist x y := by field_simp; ring
+  nlinarith
+
+end Lip
+
 end QEG.PaperVN.FastPoleRem
