@@ -325,4 +325,37 @@ theorem rTc_lip (hχ : ChiSq6) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96
 
 end Lip
 
+section Closed
+
+open QEG.PaperVN.CoupledOrbit QEG.PaperVN.Coupled QEG.PaperVN.FastParamChart QEG.PaperVN.CoupledClosed
+  QEG.UnifN QEG.Unification.Chain QEG.PaperVN.PoleFinite QEG.PaperVN.PoleRunning QEG.PaperVN.QuarticWindow
+
+/-- **The coupled fixed point with the block step and the pole remainders derived** (Prop. S1.30 with Thm. S1.43
+on `n ≤ n_*`). The pole remainders are the higher-order parts `r_A = γ⁻¹(E₀'' − ⟨0|H''|0⟩)` of the step quartic
+(`rTc`), whose dressed-vacuum bounds `RemaindersW` are the estimate of the step «Higher-order parts»; their Lipschitz
+dependence on the factors is derived (`rTc_lip`). -/
+theorem coupled_orbit_poles {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
+    {N : ℕ} (hN : N = nstar γ)
+    (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x))
+    (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
+    (hSQ : ∀ μτ μS (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
+    (hF : ∀ (u : Fin 3 → ℝ) (μτ μS : ℝ) (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS)
+      (hr : Rec b) (hμ : -(1 / 4) ≤ min μτ μS),
+      QEG.PaperVN.FastResolvent.FeshbachFamily b hb0 hr (u 0) (u 1) (u 2) hμ (7.6e5 * γ))
+    (hFP : ∀ (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac m0τ (m0S γ))) (hb0 : b 0 = vacOne m0τ (m0S γ)) (hr : Rec b),
+      FeshbachFamilyP b hb0 hr (UP γ) (1e7 * γ)) :
+    ∃ Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ,
+      (∀ n, ∀ v μτ μS, StepDom γ v μτ μS → StepRealization γ v (Blk n v μτ μS) μτ μS) ∧
+      let hγ0 : 0 < γ := by linarith
+      let Φ : Fac N → Fac N := fun x => Qm γ N Blk (Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 (by linarith) x)
+      ∃ x ∈ Sset N, Φ x = x ∧ ∀ y ∈ Sset N, Φ y = y → y = x := by
+  have hμ0 : -(1 / 4) ≤ min m0τ (m0S γ) := by unfold m0τ m0S; refine le_min ?_ ?_ <;> nlinarith
+  obtain ⟨b₀, hb0₀, hr₀, -⟩ := QEG.PaperVN.FastSecond.second_order_field (hONB m0τ (m0S γ)) hμ0 0 0 0
+  obtain ⟨G, hout, hfix, -⟩ := chart_discs b₀ hb0₀ hr₀ hχ hγ hγ1 0 (hFP b₀ hb0₀ hr₀)
+  exact coupled_orbit_closed hγ hγ1 hν hN (rTc γ 0) (rTc γ 1) hrW
+    (fun x y n a b ha hb1 hb2 => ⟨rTc_lip b₀ hb0₀ hr₀ hχ hγ hγ1 hONB hout hfix 0 x y n ha hb1 hb2,
+      rTc_lip b₀ hb0₀ hr₀ hχ hγ hγ1 hONB hout hfix 1 x y n ha hb1 hb2⟩) hONB hχ hW hSQ hF hFP
+
+end Closed
+
 end QEG.PaperVN.FastPoleRem
