@@ -61,7 +61,7 @@ def FeshbachFamily (hμ : -(1 / 4) ≤ min μτ μS) (c : ℝ) : Prop :=
   (∀ z, nc z ≤ 1 → ∀ y, -c ≤ (vertC (Lam u0 u1 u2) (wz z) y).re) →
   ∃ G : (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock,
     (∀ z, nc z ≤ 1 → ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ∀ y,
-      (Real.sqrt (1 + min μτ μS) - c - ‖E‖) * ‖G z E y‖ ^ 2 ≤ (inner ℂ (G z E y) y).re) ∧
+      (0.86 - c - ‖E‖) * ‖G z E y‖ ^ 2 ≤ (inner ℂ (G z E y) y).re) ∧
     (∀ z, nc z ≤ 1 → ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 →
       G z E - G z E' = (E - E') • (G z E).comp (G z E')) ∧
     (∀ (X : Fin 6 → ℝ) (s : ℂ), nc (s • cpx X) ≤ 1 → ∀ (E : ℂ) (hE : ‖E‖ ≤ 1 / 4) (c' χ : Fock),
@@ -91,11 +91,11 @@ theorem num_norm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] (G
 
 /-- **The interacting resolvent is bounded by `1.67`** on the disc `|E| ≤ 1/4`. -/
 theorem G_norm (hμ : -(1 / 4) ≤ min μτ μS) {c : ℝ} (hc : c ≤ 0.01) (G : Fock →L[ℂ] Fock) {E : ℂ}
-    (hE : ‖E‖ ≤ 1 / 4) (h : ∀ y, (Real.sqrt (1 + min μτ μS) - c - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) :
+    (hE : ‖E‖ ≤ 1 / 4) (h : ∀ y, (0.86 - c - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) :
     ‖G‖ ≤ 1.67 := by
   have hg := QEG.UnifN.flow_gap hμ
-  have hm : 0.6 ≤ Real.sqrt (1 + min μτ μS) - c - ‖E‖ := by linarith
-  calc ‖G‖ ≤ 1 / (Real.sqrt (1 + min μτ μS) - c - ‖E‖) := num_norm G (by linarith) h
+  have hm : 0.6 ≤ 0.86 - c - ‖E‖ := by linarith
+  calc ‖G‖ ≤ 1 / (0.86 - c - ‖E‖) := num_norm G (by linarith) h
     _ ≤ 1 / 0.6 := one_div_le_one_div_of_le (by norm_num) hm
     _ ≤ 1.67 := by norm_num
 
@@ -110,7 +110,7 @@ theorem Efix_spec (hμ : -(1 / 4) ≤ min μτ μS) (hχ : ChiSq6) {γ g c : ℝ
     (hg : 0 ≤ g) (h0 : |u0| ≤ 9 * g) (h1 : |u1| ≤ 6 * g) (h2 : |u2| ≤ g) (ha : aconst μτ μS g ≤ 3e3 * γ)
     (hc : c ≤ 0.01) (G : (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock)
     (hnum : ∀ z, nc z ≤ 1 → ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ∀ y,
-      (Real.sqrt (1 + min μτ μS) - c - ‖E‖) * ‖G z E y‖ ^ 2 ≤ (inner ℂ (G z E y) y).re)
+      (0.86 - c - ‖E‖) * ‖G z E y‖ ^ 2 ≤ (inner ℂ (G z E y) y).re)
     (hres : ∀ z, nc z ≤ 1 → ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 →
       G z E - G z E' = (E - E') • (G z E).comp (G z E')) :
     IsFix b hb0 hr u0 u1 u2 G (Efix b hb0 hr u0 u1 u2 G) := by

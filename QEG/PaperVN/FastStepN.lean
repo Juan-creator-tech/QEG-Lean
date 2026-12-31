@@ -223,12 +223,14 @@ theorem step_exists {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : F
       phi b hb0 hr (u 0) (u 1) (u 2) z', χ,
       R0 (QEG.UnifN.fastFreq μτ μS) (sqrt_pos_of_mass hμ) (freq_min μτ μS), REs hμ (Ef z') hE4, G z' (Ef z'),
       Ef z', v0 b hb0 hr (u 0) (u 1) (u 2) z', a, K * a, fastVar (min μτ μS), rfl, rfl, ha0, haeq.le,
-      mul_nonneg hK0 ha0, le_refl _, hψ, hφ, ?_, hv0, hE4, hfixz, fun y => le_trans (by nlinarith [sq_nonneg ‖G z' (Ef z') y‖, pow_nonneg (norm_nonneg (G z' (Ef z') y)) 2]) (hnum z' hnz _ hE4 y), ?_, (R0_step hμ).1, ?_, ?_⟩
+      mul_nonneg hK0 ha0, le_refl _, hψ, hφ, ?_, hv0, hE4, hfixz, fun y => le_trans (by nlinarith [sq_nonneg ‖G z' (Ef z') y‖, pow_nonneg (norm_nonneg (G z' (Ef z') y)) 2]) (hnum z' hnz _ hE4 y), ?_, fun y => le_trans (by nlinarith [sq_nonneg ‖R0 (QEG.UnifN.fastFreq μτ μS) (sqrt_pos_of_mass hμ) (freq_min μτ μS) y‖, QEG.UnifN.flow_gap hμ]) ((R0_step hμ).1 y), ?_, ?_⟩
     · calc ‖χ‖ ≤ 18 * (2 * γ) * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 *
             ‖psi b hb0 hr (u 0) (u 1) (u 2) z'‖ := hχn
         _ = K * ‖psi b hb0 hr (u 0) (u 1) (u 2) z'‖ := by simp only [K]; ring
         _ ≤ K * a := mul_le_mul_of_nonneg_left hψ hK0
-    · exact fun y => RE_numrange (sqrt_pos_of_mass hμ) (freq_min μτ μS) _ y
+    · have hg86 : (0.86 : ℝ) ≤ Real.sqrt (1 + min μτ μS) := QEG.UnifN.flow_gap hμ
+      exact fun y => le_trans (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _))
+        (RE_numrange (sqrt_pos_of_mass hμ) (freq_min μτ μS) _ y)
     · exact hres2 (dir e) z hnz (Ef z') hE4 c' χ hae hχ
     · exact RE_sub (sqrt_pos_of_mass hμ) (freq_min μτ μS) _
   · -- regularity along every real line

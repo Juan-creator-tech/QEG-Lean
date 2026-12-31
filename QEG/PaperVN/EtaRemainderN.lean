@@ -541,7 +541,7 @@ and continuous on its closure (type (B) holomorphy and analytic fixed point), an
 the unit circle it equals `⟪ψ, R₀ φ⟫ - ⟪ψ, G φ⟫` for fast-block data with: the vacuum moment bound
 on `a` (`𝔳 ≤ 0.357`) and the sector bound on `b`; `E` the Feshbach fixed point in the disc
 `|E| ≤ 1/4`, `E = ⟨0|V|0⟩ - ⟪ψ, G φ⟫` (Feshbach–Schur); the numerical ranges of `QH(u)Q - E`
-(bounded below by `0.86 - 7.6·10⁵γ - |E|` through `re_V_lower`), `Qh₀Q - E` and `Qh₀Q` evaluated on
+(bounded below by `0.86 - 10⁷γ - |E|`), `Qh₀Q - E` and `Qh₀Q` evaluated on
 the resolvents; and the two resolvent identities. The block step: the quartic part `E₄` of the
 frozen-frame ground energy defines the new coordinates `v` and splits as tree term, free second
 Feshbach term (`zp`) and the quartic part `r₄ r` of `r`. -/
@@ -557,9 +557,9 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
       0 ≤ b ∧ b ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * a ∧
       ‖ψ‖ ≤ a ∧ ‖φ‖ ≤ a ∧ ‖χ‖ ≤ b ∧ ‖v0‖ ≤ a ∧
       ‖E‖ ≤ 1 / 4 ∧ E = v0 - inner ℂ ψ (G φ) ∧
-      (∀ y, (Real.sqrt (1 + min μτ μS) - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) ∧
-      (∀ y, (Real.sqrt (1 + min μτ μS) - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
-      (∀ y, Real.sqrt (1 + min μτ μS) * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
+      (∀ y, (0.86 - 1e7 * γ - ‖E‖) * ‖G y‖ ^ 2 ≤ (inner ℂ (G y) y).re) ∧
+      (∀ y, (0.86 - ‖E‖) * ‖RE y‖ ^ 2 ≤ (inner ℂ (RE y) y).re) ∧
+      (∀ y, 0.86 * ‖R₀ y‖ ^ 2 ≤ (inner ℂ (R₀ y) y).re) ∧
       inner ℂ ψ (G φ) = inner ℂ ψ (RE φ) - inner ℂ χ (G φ) ∧ RE - R₀ = E • (RE.comp R₀)) ∧
     (∀ X, ContDiffAt ℂ 4 (fun s : ℂ => r (s • cpx X)) 0) ∧
     ∃ E0 Vexp S2 : (Fin 6 → ℂ) → ℂ,
@@ -682,11 +682,10 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
       hχ, hv0n, hE4, hfix, hGn', hREn', hR0n', hr2, hr1⟩ := hdat e z hz
     have hw0 : 0 ≤ w := by rw [hwdef]; exact QEG.PaperVN.PoleCells.fastVar_nonneg _
     have hw : w ≤ 0.357 := by rw [hwdef]; linarith [QEG.UnifN.fastVar_le hμ]
-    have hom : 0.86 ≤ Real.sqrt (1 + min μτ μS) := QEG.UnifN.flow_gap (by linarith)
     have ha' : a ≤ 3e3 * γ := le_trans ha (vacuum_const w γ hw0 hw hγ).2
     have hfz' : f e z = inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) := hfz
     rw [hfz']
-    exact remainder_sphere γ hγ hγ1 ψ φ χ R₀ RE G E v0 a b _ hom ha0 ha' hb0 hb hψ hφ hχ hv0n hE4
+    exact remainder_sphere γ hγ hγ1 ψ φ χ R₀ RE G E v0 a b 0.86 le_rfl ha0 ha' hb0 hb hψ hφ hχ hv0n hE4
       hfix hGn' hREn' hR0n' hr2 hr1
   have cb : ∀ e, |c4 (f e)| ≤ 3.3e15 * γ ^ 3 := fun e =>
     le_trans (Complex.abs_re_le_norm _) (coeff4_le (hf e) (sup e))
