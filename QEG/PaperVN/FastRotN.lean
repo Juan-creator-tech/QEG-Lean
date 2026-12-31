@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperVN.FastSecondN
+public import QEG.PaperIV.UnitSphere
 
 /-!
 # Rotations of the shear components and the fast block (Paper V, Supplement, Lemma S1.44, step
@@ -233,42 +234,20 @@ section Chart
 
 open QEG.PaperVN.QuarticStep
 
-/-- the Householder reflection along `n` -/
-noncomputable def hh (n : Fin 6 → ℝ) : Matrix (Fin 6) (Fin 6) ℝ := fun i j =>
-  (if i = j then 1 else 0) - 2 / (n ⬝ᵥ n) * n i * n j
+/-- the Householder reflection along `n` (the general one of `PaperIV/UnitSphere`, in the six retained
+components) -/
+noncomputable abbrev hh (n : Fin 6 → ℝ) : Matrix (Fin 6) (Fin 6) ℝ := QEG.PaperIV.ChargedFactors.hh n
 
-theorem hh_mulVec (n X : Fin 6 → ℝ) : hh n *ᵥ X = X - (2 * (n ⬝ᵥ X) / (n ⬝ᵥ n)) • n := by
-  funext i
-  simp only [hh, mulVec, dotProduct, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  congr 1
-  rw [Finset.mul_sum, Finset.sum_div, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
+theorem hh_mulVec (n X : Fin 6 → ℝ) : hh n *ᵥ X = X - (2 * (n ⬝ᵥ X) / (n ⬝ᵥ n)) • n :=
+  QEG.PaperIV.ChargedFactors.hh_apply n X
 
 /-- a Householder reflection along a shear vector is a rotation of the shear -/
 theorem hh_rot (n : Fin 6 → ℝ) (hn0 : n 0 = 0) (hnn : n ⬝ᵥ n ≠ 0) : IsShearRot (hh n) where
-  orth := by
-    ext i j
-    simp only [transpose_apply, Matrix.mul_apply, hh, Matrix.one_apply]
-    set c := 2 / (n ⬝ᵥ n)
-    have hc : c * (n ⬝ᵥ n) = 2 := by simp only [c]; field_simp
-    have e : ∀ k, ((if k = i then (1 : ℝ) else 0) - c * n k * n i) * ((if k = j then 1 else 0) - c * n k * n j) =
-        (if k = i then (if k = j then 1 else 0) else 0) - c * n i * (if k = j then n k else 0) -
-          c * n j * (if k = i then n k else 0) + c ^ 2 * n i * n j * (n k * n k) := by
-      intro k; split_ifs <;> ring
-    rw [Finset.sum_congr rfl (fun k _ => e k)]
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
-    have hs : ∑ k, n k * n k = n ⬝ᵥ n := rfl
-    rw [hs]
-    have : c ^ 2 * n i * n j * (n ⬝ᵥ n) = 2 * c * n i * n j := by rw [← hc]; ring
-    rw [this]
-    by_cases h : i = j
-    · subst h; simp; ring
-    · simp [h, Ne.symm h]; ring
-  row0 := fun i => by by_cases h : i = 0 <;> simp [hh, hn0, h, eq_comm]
-  col0 := fun i => by by_cases h : i = 0 <;> simp [hh, hn0, h]
+  orth := by rw [QEG.PaperIV.ChargedFactors.hh_transpose]; exact QEG.PaperIV.ChargedFactors.hh_mul_self n hnn
+  row0 := fun i => by
+    by_cases h : i = 0 <;> simp [hh, QEG.PaperIV.ChargedFactors.hh, vecMulVec, hn0, h, Matrix.one_apply, eq_comm]
+  col0 := fun i => by
+    by_cases h : i = 0 <;> simp [hh, QEG.PaperIV.ChargedFactors.hh, vecMulVec, hn0, h, Matrix.one_apply]
 
 /-- **Every retained vector can be rotated into the trace–shear plane**: `QY = (Y₀, |S|, 0, 0, 0, 0)`. -/
 theorem exists_align (Y : Fin 6 → ℝ) :

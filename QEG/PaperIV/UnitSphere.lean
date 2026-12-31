@@ -29,14 +29,15 @@ noncomputable instance : MulAction (SO 3) UnitInc where
 /-- `SO(3)` acts transitively on the unit sphere of `ℝ³` (standard). -/
 def SphereTransitive : Prop := ∀ u v : UnitInc, ∃ R : SO 3, R • u = v
 
-/-- Householder reflection along `w`. -/
-noncomputable def hh (w : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+/-- Householder reflection along `w` (in any dimension; used here for `ℝ³` and in `PaperVN/FastRotN` for the
+retained components of Paper V). -/
+noncomputable def hh {n : ℕ} (w : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   1 - (2 / (w ⬝ᵥ w)) • vecMulVec w w
 
-theorem hh_transpose (w : Fin 3 → ℝ) : (hh w)ᵀ = hh w := by
+theorem hh_transpose {n : ℕ} (w : Fin n → ℝ) : (hh w)ᵀ = hh w := by
   ext i j; simp [hh, vecMulVec, Matrix.one_apply, eq_comm, mul_comm]
 
-theorem hh_mul_self (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) : hh w * hh w = 1 := by
+theorem hh_mul_self {n : ℕ} (w : Fin n → ℝ) (hw : w ⬝ᵥ w ≠ 0) : hh w * hh w = 1 := by
   set c := 2 / (w ⬝ᵥ w)
   have hP : vecMulVec w w * vecMulVec w w = (w ⬝ᵥ w) • vecMulVec w w := by
     rw [vecMulVec_mul_vecMulVec, vecMulVec_smul]
@@ -47,21 +48,21 @@ theorem hh_mul_self (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) : hh w * hh w = 
         module
     _ = 1 := by rw [hP, smul_smul, hc]; abel
 
-theorem hh_det (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) : (hh w).det = -1 := by
+theorem hh_det {n : ℕ} (w : Fin n → ℝ) (hw : w ⬝ᵥ w ≠ 0) : (hh w).det = -1 := by
   have he : hh w = 1 + replicateCol Unit (-(2 / (w ⬝ᵥ w)) • w) * replicateRow Unit w := by
     ext i j
     simp [hh, vecMulVec, replicateCol, replicateRow, Matrix.mul_apply, sub_eq_add_neg]; ring
   rw [he, det_one_add_replicateCol_mul_replicateRow, dotProduct_smul, smul_eq_mul]
   field_simp; ring
 
-theorem hh_apply (w x : Fin 3 → ℝ) :
+theorem hh_apply {n : ℕ} (w x : Fin n → ℝ) :
     hh w *ᵥ x = x - (2 * (w ⬝ᵥ x) / (w ⬝ᵥ w)) • w := by
-  ext i
-  fin_cases i <;> simp [hh, Matrix.mulVec, dotProduct, vecMulVec, Fin.sum_univ_three,
-    Matrix.one_apply] <;> ring
+  rw [hh, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
+  congr 2
+  ring
 
-theorem hh_orth (w : Fin 3 → ℝ) (hw : w ⬝ᵥ w ≠ 0) :
-    hh w ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+theorem hh_orth {n : ℕ} (w : Fin n → ℝ) (hw : w ⬝ᵥ w ≠ 0) :
+    hh w ∈ Matrix.orthogonalGroup (Fin n) ℝ := by
   rw [Matrix.mem_orthogonalGroup_iff, hh_transpose, hh_mul_self w hw]
 
 /-- **`SO(3)` acts transitively on unit directions** (proved, replacing the hypothesis
