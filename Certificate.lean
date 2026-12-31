@@ -5502,6 +5502,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastParamRem.psiP_rep
 #print axioms QEG.PaperVN.FastParamRem.sphereP
 #print axioms QEG.PaperVN.FastParamRem.FP_bound
+#print axioms QEG.PaperVN.FastParamSet.fastVar_le_wide
+#print axioms QEG.PaperVN.FastParamSet.isOpen_UP
+#print axioms QEG.PaperVN.FastParamSet.omg_ge
+#print axioms QEG.PaperVN.FastParamSet.kapP_bounds
+#print axioms QEG.PaperVN.FastParamSet.vertP_lower
+#print axioms QEG.PaperVN.FastParamSet.vacP_UP
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
