@@ -77,11 +77,13 @@ theorem factor_sensitivity {γ δ ε : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e
     {N : ℕ} {fa fb fc fa' fb' fc' : ℕ → ℝ} (FW : FactorWin fa fb fc) (_FW' : FactorWin fa' fb' fc')
     (hf : ∀ n, |fa n - fa' n| ≤ δ ∧ |fb n - fb' n| ≤ δ ∧ |fc n - fc' n| ≤ δ)
     {rτ rS rτ' rS' : ℕ → ℝ → ℝ → ℝ} (hr : RemaindersW rτ rS) (_hr' : RemaindersW rτ' rS')
-    (hrr : ∀ n a b, InDom a b → |rτ n a b - rτ' n a b| ≤ ε ∧ |rS n a b - rS' n a b| ≤ ε)
+    (D : ℝ → ℝ → Prop)
+    (hrr : ∀ n a b, D a b → InDom a b → |rτ n a b - rτ' n a b| ≤ ε ∧ |rS n a b - rS' n a b| ≤ ε)
     {μτ μS μτ' μS' : ℕ → ℝ}
     (F : CellFlowR γ N fa fb fc μτ μS (fun n => rτ n (μτ n) (μS n)) (fun n => rS n (μτ n) (μS n)))
     (F' : CellFlowR γ N fa' fb' fc' μτ' μS' (fun n => rτ' n (μτ' n) (μS' n))
       (fun n => rS' n (μτ' n) (μS' n)))
+    (hD : ∀ n < N, D (μτ' n) (μS' n))
     (hτ : μτ N = μτ' N) (hS : μS N = μS' N) :
     ∀ n ≤ N, |μτ n - μτ' n| + |μS n - μS' n| ≤ 8 * γ * (16.7 * δ + ε) := by
   set K := 8 * γ * (16.7 * δ + ε) with hK
@@ -97,7 +99,7 @@ theorem factor_sensitivity {γ δ ε : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e
     obtain ⟨s1, s2⟩ := src_factor_lip (a := fa n) (b := fb n) (c := fc n) (a' := fa' n) (b' := fb' n)
       (c' := fc' n) d'.1 d'.2.1
     obtain ⟨hfa, hfb, hfc⟩ := hf n
-    obtain ⟨e1, e2⟩ := hrr n _ _ d'
+    obtain ⟨e1, e2⟩ := hrr n _ _ (hD n hn) d'
     have f1 := F.flow_τ n hn; have f2 := F.flow_S n hn
     have g1 := F'.flow_τ n hn; have g2 := F'.flow_S n hn
     unfold PoleRunning.FT at l1; unfold PoleRunning.FS at l2

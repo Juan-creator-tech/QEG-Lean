@@ -131,7 +131,7 @@ window whose pole orbit drives a quartic flow with exactly the factors `x`. -/
 theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
     {N : ℕ} (hN : N = nstar γ)
     (rT rS : Fac N → ℕ → ℝ → ℝ → ℝ) (hrW : ∀ x, RemaindersW (rT x) (rS x))
-    (hrLip : ∀ x y : Fac N, ∀ n a b, InDom a b →
+    (hrLip : ∀ x y : Fac N, ∀ n a b, 0 ≤ a → -(5 * γ) < b → b ≤ 0 →
       |rT x n a b - rT y n a b| ≤ dist x y ∧ |rS x n a b - rS y n a b| ≤ dist x y)
     (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ)
     (hreal : ∀ n < N, ∀ v μτ μS, (∀ i, src γ i / 2 ≤ v i ∧ v i ≤ 2 * src γ i) →
@@ -210,8 +210,11 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
         rw [Real.dist_eq] at h2
         exact h2.trans h1
       exact ⟨h 0, h 1, h 2⟩
+    have bdy := (orbit y hy).1
     have sens := factor_sensitivity hγ0 hγ' hδ0 hδ0 (factorWin_ext hx) (factorWin_ext hy) hf
-      (hrW x) (hrW y) (fun n a b hab => hrLip x y n a b hab) Fx Fy (by rw [hτx, hτy]) (by rw [hSx, hSy])
+      (hrW x) (hrW y) (fun a b => 0 ≤ a ∧ -(5 * γ) < b ∧ b ≤ 0)
+      (fun n a b hD _ => hrLip x y n a b hD.1 hD.2.1 hD.2.2) Fx Fy
+      (fun n hn => by obtain ⟨a, -, b, c⟩ := bdy n hn.le; exact ⟨a, b, c⟩) (by rw [hτx, hτy]) (by rw [hSx, hSy])
     set M := 8 * γ * (16.7 * δ + δ) with hM
     have hM0 : 0 ≤ M := by positivity
     obtain ⟨bx, Wx⟩ := orbit x hx
@@ -290,7 +293,8 @@ theorem pole_orbit_unique {γ ν : ℝ} {N : ℕ} {rT rS : Fac N → ℕ → ℝ
     ∀ n ≤ N, μτ n = (Pm γ ν N rT rS hrW hν hγ0 hγ x).1 n ∧ μS n = (Pm γ ν N rT rS hrW hν hγ0 hγ x).2 n := by
   obtain ⟨Fx, hτN, hSN⟩ := Pm_spec (hrW := hrW) (hν := hν) (hγ0 := hγ0) (hγ := hγ) hx
   have h := factor_sensitivity hγ0 hγ le_rfl le_rfl (factorWin_ext hx) (factorWin_ext hx)
-    (fun n => by simp) (hrW x) (hrW x) (fun n a b _ => by simp) F Fx (by rw [hτ, hτN]) (by rw [hS, hSN])
+    (fun n => by simp) (hrW x) (hrW x) (fun _ _ => True) (fun n a b _ _ => by simp) F Fx (fun _ _ => trivial)
+    (by rw [hτ, hτN]) (by rw [hS, hSN])
   intro n hn
   have hn' := h n hn
   simp only [mul_zero, add_zero] at hn'

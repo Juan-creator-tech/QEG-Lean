@@ -46,7 +46,7 @@ theorem stepDom_bounds {γ : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e
 theorem coupled_orbit_closed {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
     {N : ℕ} (hN : N = nstar γ)
     (rT rS : Fac N → ℕ → ℝ → ℝ → ℝ) (hrW : ∀ x, RemaindersW (rT x) (rS x))
-    (hrLip : ∀ x y : Fac N, ∀ n a b, InDom a b →
+    (hrLip : ∀ x y : Fac N, ∀ n a b, 0 ≤ a → -(5 * γ) < b → b ≤ 0 →
       |rT x n a b - rT y n a b| ≤ dist x y ∧ |rS x n a b - rS y n a b| ≤ dist x y)
     (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
     (hSQ : ∀ μτ μS (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
