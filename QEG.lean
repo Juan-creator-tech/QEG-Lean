@@ -900,6 +900,7 @@ public import QEG.PaperVN.FastParamSetN
 public import QEG.PaperVN.FastParamChartN
 public import QEG.PaperVN.FastParamRealN
 public import QEG.PaperVN.FastParamStepN
+public import QEG.PaperVN.CoupledClosedN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN

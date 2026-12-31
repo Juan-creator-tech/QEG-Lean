@@ -70,7 +70,7 @@ include hb0 hr in
 theorem chart_discs (hχ : QEG.PaperVN.FastCell.ChiSq6) (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (M : ℝ)
     (hFP : FeshbachFamilyP b hb0 hr (UP γ) (1e7 * γ)) :
     ∃ G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock,
-      FeshbachOut b hb0 hr (UP γ) (1e7 * γ) G ∧
+      FeshbachOut b hb0 hr (UP γ) (1e7 * γ) G ∧ IsFixP b hb0 hr G (EfixP b hb0 hr G) (UP γ) ∧
       ∀ i, ∀ x : Fin 5 → ℝ, (∀ j, loB γ j ≤ x j ∧ x j ≤ hiB γ M j) → ∀ j,
         DiffContOnCl ℂ (fun w => FP b hb0 hr G (EfixP b hb0 hr G) i (Function.update (cpxN x) j w))
           (ball (x j : ℂ) (radB γ j)) ∧
@@ -80,7 +80,6 @@ theorem chart_discs (hχ : QEG.PaperVN.FastCell.ChiSq6) (hγ : 5.227e-96 ≤ γ)
   obtain ⟨G, hout⟩ := FeshbachOut_of b hb0 hr hFP (fun p hp z hz y => vertP_lower hγ0 hγ1 hp hz y)
     (fun p hp j => omg_ge hγ0 hγ1 hp j)
   obtain ⟨hnum, hres, hres2, hT, hS, -⟩ := id hout
-  refine ⟨G, hout, ?_⟩
   have hmin : -(1 / 4) ≤ min m0τ (m0S γ) := by unfold m0τ m0S; refine le_min ?_ ?_ <;> nlinarith
   have hvac : ∀ p ∈ UP γ, ∀ z, nc z ≤ 1 → ‖psiP b hb0 hr p z‖ ≤ 3e3 * γ ∧ ‖phiP b hb0 hr p z‖ ≤ 3e3 * γ ∧
       ‖v0P b hb0 hr p z‖ ≤ 3e3 * γ := by
@@ -89,6 +88,7 @@ theorem chart_discs (hχ : QEG.PaperVN.FastCell.ChiSq6) (hγ : 5.227e-96 ≤ γ)
       (by positivity)
     exact ⟨a, c, d⟩
   have hfix := EfixP_spec b hb0 hr hγ0 hγ1 (by positivity) le_rfl (by linarith) hvac G hnum hres
+  refine ⟨G, hout, hfix, ?_⟩
   have hK : ∀ p ∈ UP γ, ∀ (X : Fin 6 → ℝ) (s : ℂ), nc (s • cpx X) ≤ 1 →
       ‖rP b hb0 hr G (EfixP b hb0 hr G) p (s • cpx X)‖ ≤ 3.3e15 * γ ^ 3 := by
     intro p hp X s hs
