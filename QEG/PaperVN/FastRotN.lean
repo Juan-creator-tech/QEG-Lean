@@ -227,4 +227,238 @@ theorem Urot_conj (hQ : IsShearRot Q) {μτ μS : ℝ} (utt uts uss : ℝ) (v : 
 
 end Unitary
 
+/-! ## Part 4: a quartic form invariant under the rotations of the shear lies in the chart -/
+
+section Chart
+
+open QEG.PaperVN.QuarticStep
+
+/-- the Householder reflection along `n` -/
+noncomputable def hh (n : Fin 6 → ℝ) : Matrix (Fin 6) (Fin 6) ℝ := fun i j =>
+  (if i = j then 1 else 0) - 2 / (n ⬝ᵥ n) * n i * n j
+
+theorem hh_mulVec (n X : Fin 6 → ℝ) : hh n *ᵥ X = X - (2 * (n ⬝ᵥ X) / (n ⬝ᵥ n)) • n := by
+  funext i
+  simp only [hh, mulVec, dotProduct, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq, Finset.mem_univ, if_true, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  congr 1
+  rw [Finset.mul_sum, Finset.sum_div, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  ring
+
+/-- a Householder reflection along a shear vector is a rotation of the shear -/
+theorem hh_rot (n : Fin 6 → ℝ) (hn0 : n 0 = 0) (hnn : n ⬝ᵥ n ≠ 0) : IsShearRot (hh n) where
+  orth := by
+    ext i j
+    simp only [transpose_apply, Matrix.mul_apply, hh, Matrix.one_apply]
+    set c := 2 / (n ⬝ᵥ n)
+    have hc : c * (n ⬝ᵥ n) = 2 := by simp only [c]; field_simp
+    have e : ∀ k, ((if k = i then (1 : ℝ) else 0) - c * n k * n i) * ((if k = j then 1 else 0) - c * n k * n j) =
+        (if k = i then (if k = j then 1 else 0) else 0) - c * n i * (if k = j then n k else 0) -
+          c * n j * (if k = i then n k else 0) + c ^ 2 * n i * n j * (n k * n k) := by
+      intro k; split_ifs <;> ring
+    rw [Finset.sum_congr rfl (fun k _ => e k)]
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq',
+      Finset.mem_univ, if_true]
+    have hs : ∑ k, n k * n k = n ⬝ᵥ n := rfl
+    rw [hs]
+    have : c ^ 2 * n i * n j * (n ⬝ᵥ n) = 2 * c * n i * n j := by rw [← hc]; ring
+    rw [this]
+    by_cases h : i = j
+    · subst h; simp; ring
+    · simp [h, Ne.symm h]; ring
+  row0 := fun i => by by_cases h : i = 0 <;> simp [hh, hn0, h, eq_comm]
+  col0 := fun i => by by_cases h : i = 0 <;> simp [hh, hn0, h]
+
+/-- **Every retained vector can be rotated into the trace–shear plane**: `QY = (Y₀, |S|, 0, 0, 0, 0)`. -/
+theorem exists_align (Y : Fin 6 → ℝ) :
+    ∃ Q, IsShearRot Q ∧ Q *ᵥ Y = pt (Y 0) (Real.sqrt (QEG.PaperVN.FastSector.sh Y Y)) := by
+  set t := Real.sqrt (QEG.PaperVN.FastSector.sh Y Y) with ht
+  have ht2 : t ^ 2 = QEG.PaperVN.FastSector.sh Y Y := Real.sq_sqrt (QEG.PaperVN.FastSector.sh_self_nonneg Y)
+  set n : Fin 6 → ℝ := fun i => if i = 0 then 0 else Y i - (if i = 1 then t else 0) with hn
+  have hn0 : n 0 = 0 := by simp [n]
+  have hnn : n ⬝ᵥ n = 2 * (t ^ 2 - t * Y 1) := by
+    simp only [n, dotProduct, Fin.sum_univ_six, QEG.PaperVN.FastSector.sh] at ht2 ⊢
+    simp
+    linear_combination (-1 : ℝ) * ht2
+  have hnY : n ⬝ᵥ Y = t ^ 2 - t * Y 1 := by
+    simp only [n, dotProduct, Fin.sum_univ_six, QEG.PaperVN.FastSector.sh] at ht2 ⊢
+    simp
+    linear_combination (-1 : ℝ) * ht2
+  by_cases h0 : n ⬝ᵥ n = 0
+  · refine ⟨1, ⟨by simp, fun i => by simp [Matrix.one_apply, eq_comm], fun i => by simp [Matrix.one_apply]⟩, ?_⟩
+    have hz : ∀ i, n i = 0 := by
+      intro i
+      have : ∑ k, n k * n k = 0 := h0
+      have hsq := (Finset.sum_eq_zero_iff_of_nonneg (fun k _ => mul_self_nonneg (n k))).mp this i
+        (Finset.mem_univ _)
+      exact mul_self_eq_zero.mp hsq
+    rw [one_mulVec]
+    funext i
+    have hi := hz i
+    fin_cases i <;> simp [n, pt] at hi ⊢ <;> linarith
+  · refine ⟨hh n, hh_rot n hn0 h0, ?_⟩
+    rw [hh_mulVec, hnY, hnn]
+    have hc : 2 * (t ^ 2 - t * Y 1) / (2 * (t ^ 2 - t * Y 1)) = 1 := by
+      rw [hnn] at h0; exact div_self h0
+    rw [hc, one_smul]
+    funext i
+    fin_cases i <;> simp [n, pt]
+
+/-- **A symmetric quartic form invariant under the rotations of the shear is a chart form.** -/
+theorem invariant_chart (K : Fin 6 → Fin 6 → Fin 6 → Fin 6 → ℝ) (hK : Sym4 K)
+    (hinv : ∀ Q, IsShearRot Q → ∀ X, Qf K (Q *ᵥ X) = Qf K X) (X : Fin 6 → ℝ) :
+    Qf K X = Qf (Lam (K 0 0 0 0 / 6) (K 0 0 1 1) (K 1 1 1 1 / 6)) X := by
+  obtain ⟨Q, hQ, hY⟩ := exists_align X
+  set x := X 0
+  set t := Real.sqrt (QEG.PaperVN.FastSector.sh X X)
+  have hflip : IsShearRot (hh (pt 0 1)) := hh_rot _ (by simp [pt]) (by simp [pt, dotProduct, Fin.sum_univ_six])
+  have hfl : hh (pt 0 1) *ᵥ pt x t = pt x (-t) := by
+    rw [hh_mulVec]; funext i; fin_cases i <;> simp [pt, dotProduct, Fin.sum_univ_six] <;> ring
+  have hKe : Qf K (pt x t) = K 0 0 0 0 * x ^ 4 + 6 * K 0 0 1 1 * x ^ 2 * t ^ 2 + K 1 1 1 1 * t ^ 4 := by
+    have h1 := hinv _ hflip (pt x t)
+    rw [hfl, Qf_pt K hK, Qf_pt K hK] at h1
+    rw [Qf_pt K hK]; linarith
+  have hLinv : ∀ Q', IsShearRot Q' → ∀ Y, Qf (Lam (K 0 0 0 0 / 6) (K 0 0 1 1) (K 1 1 1 1 / 6)) (Q' *ᵥ Y) =
+      Qf (Lam (K 0 0 0 0 / 6) (K 0 0 1 1) (K 1 1 1 1 / 6)) Y := fun Q' hQ' Y => T4_Lam_rot hQ' _ _ _ Y Y Y Y
+  rw [← hinv Q hQ X, ← hLinv Q hQ X, hY, hKe, Qf_pt _ (Lam_sym4 _ _ _)]
+  obtain ⟨c0, c1, c2⟩ := chart_values (K 0 0 0 0 / 6) (K 0 0 1 1) (K 1 1 1 1 / 6)
+  obtain ⟨o1, o3⟩ := QEG.PaperVN.EtaRemainder.Lam_odd (K 0 0 0 0 / 6) (K 0 0 1 1) (K 1 1 1 1 / 6)
+  rw [c0, c1, c2, o1, o3]
+  ring
+
+end Chart
+
+/-! ## Part 5: the quartic coefficient of an invariant analytic function lies in the chart -/
+
+section Analytic
+
+open QEG.PaperVN.QuarticStep QEG.PaperVN.EtaRemainder
+
+/-- the quartic coefficient along a line of an analytic function is the fourth term of its power series -/
+theorem c4_series {f : (Fin 6 → ℂ) → ℂ} {p : FormalMultilinearSeries ℂ (Fin 6 → ℂ) ℂ} {r : ENNReal}
+    (hp : HasFPowerSeriesOnBall f p 0 r) (z : Fin 6 → ℂ) :
+    c4 (fun s => f (s • z)) = (p 4 (fun _ => z)).re := by
+  set L : ℂ →L[ℂ] (Fin 6 → ℂ) := (ContinuousLinearMap.id ℂ ℂ).smulRight z
+  have hL : ∀ s, L s = s • z := fun s => rfl
+  have h0 : L 0 = 0 := by simp [hL]
+  rw [← h0] at hp
+  have hg := hp.compContinuousLinearMap
+  have hfac := hg.factorial_smul 1 4
+  have e : (fun s : ℂ => f (s • z)) = f ∘ L := by funext s; simp [hL]
+  unfold c4
+  rw [e, iteratedDeriv_eq_iteratedFDeriv, ← hfac]
+  simp only [FormalMultilinearSeries.compContinuousLinearMap_apply, Function.comp_apply, hL, one_smul,
+    Nat.factorial, nsmul_eq_mul]
+  have hc : (⇑L ∘ fun _ : Fin 4 => (1 : ℂ)) = fun _ => z := by funext i; simp [hL]
+  push_cast
+  rw [hc]
+  congr 1
+  ring
+
+/-- a multilinear quartic restricted to the trace–shear plane is a binary quartic -/
+theorem plane_quartic (q : ContinuousMultilinearMap ℂ (fun _ : Fin 4 => Fin 6 → ℂ) ℂ) :
+    ∃ a b c d e : ℝ, ∀ x t : ℝ, (q (fun _ => cpx (pt x t))).re =
+      a * x ^ 4 + b * x ^ 3 * t + c * x ^ 2 * t ^ 2 + d * x * t ^ 3 + e * t ^ 4 := by
+  classical
+  set e0 : Fin 6 → ℂ := cpx (pt 1 0)
+  set e1 : Fin 6 → ℂ := cpx (pt 0 1)
+  have hsplit : ∀ x t : ℝ, (fun _ : Fin 4 => cpx (pt x t)) = (fun _ => (x : ℂ) • e0) + (fun _ => (t : ℂ) • e1) := by
+    intro x t; funext i a; fin_cases a <;> simp [e0, e1, cpx, pt]
+  set D : Finset (Fin 4) → ℝ := fun S => (q (S.piecewise (fun _ => e0) (fun _ => e1))).re
+  set A : ℕ → ℝ := fun k => ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin 4) => S.card = k), D S
+  refine ⟨A 4, A 3, A 2, A 1, A 0, fun x t => ?_⟩
+  rw [hsplit, q.map_add_univ]
+  have hterm : ∀ S : Finset (Fin 4), q (S.piecewise (fun _ => (x : ℂ) • e0) (fun _ => (t : ℂ) • e1)) =
+      ((x : ℂ) ^ S.card * (t : ℂ) ^ (4 - S.card)) * q (S.piecewise (fun _ => e0) (fun _ => e1)) := by
+    intro S
+    have : S.piecewise (fun _ => (x : ℂ) • e0) (fun _ => (t : ℂ) • e1) =
+        fun i => (if i ∈ S then (x : ℂ) else t) • S.piecewise (fun _ => e0) (fun _ => e1) i := by
+      funext i; by_cases h : i ∈ S <;> simp [Finset.piecewise, h]
+    rw [this, q.map_smul_univ, smul_eq_mul, Finset.prod_ite, Finset.prod_const, Finset.prod_const,
+      Finset.filter_mem_eq_inter, Finset.univ_inter]
+    congr 2
+    rw [Finset.filter_not, Finset.card_sdiff_of_subset (Finset.filter_subset _ _), Finset.card_univ,
+      Fintype.card_fin, Finset.filter_mem_eq_inter, Finset.univ_inter]
+  simp only [hterm, Complex.re_sum]
+  have hre : ∀ S : Finset (Fin 4), (((x : ℂ) ^ S.card * (t : ℂ) ^ (4 - S.card)) *
+      q (S.piecewise (fun _ => e0) (fun _ => e1))).re = x ^ S.card * t ^ (4 - S.card) * D S := by
+    intro S; simp only [D]; rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
+      Complex.re_ofReal_mul]
+  simp only [hre]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := fun S : Finset (Fin 4) => S.card) (t := Finset.range 5)
+    (fun S _ => Finset.mem_range.mpr (Nat.lt_succ_of_le (by simpa using S.card_le_univ)))]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, A]
+  have hk : ∀ k : ℕ, ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin 4) => S.card = k),
+      x ^ S.card * t ^ (4 - S.card) * D S = x ^ k * t ^ (4 - k) *
+        ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin 4) => S.card = k), D S := by
+    intro k; rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun S hS => by rw [(Finset.mem_filter.mp hS).2]
+  simp only [hk]
+  ring
+
+/-- the general form of `invariant_chart`: an invariant function that is a binary quartic on the plane -/
+theorem invariant_chart_gen (g : (Fin 6 → ℝ) → ℝ) (hinv : ∀ Q, IsShearRot Q → ∀ X, g (Q *ᵥ X) = g X)
+    {a b c d e : ℝ} (hpl : ∀ x t : ℝ, g (pt x t) = a * x ^ 4 + b * x ^ 3 * t + c * x ^ 2 * t ^ 2 +
+      d * x * t ^ 3 + e * t ^ 4) (X : Fin 6 → ℝ) :
+    g X = Qf (Lam (a / 6) (c / 6) (e / 6)) X := by
+  obtain ⟨Q, hQ, hY⟩ := exists_align X
+  set x := X 0
+  set t := Real.sqrt (QEG.PaperVN.FastSector.sh X X)
+  have hflip : IsShearRot (hh (pt 0 1)) := hh_rot _ (by simp [pt]) (by simp [pt, dotProduct, Fin.sum_univ_six])
+  have hfl : hh (pt 0 1) *ᵥ pt x t = pt x (-t) := by
+    rw [hh_mulVec]; funext i; fin_cases i <;> simp [pt, dotProduct, Fin.sum_univ_six] <;> ring
+  have hge : g (pt x t) = a * x ^ 4 + c * x ^ 2 * t ^ 2 + e * t ^ 4 := by
+    have h1 := hinv _ hflip (pt x t)
+    rw [hfl, hpl, hpl] at h1
+    rw [hpl]; linarith
+  have hLinv : Qf (Lam (a / 6) (c / 6) (e / 6)) (Q *ᵥ X) = Qf (Lam (a / 6) (c / 6) (e / 6)) X :=
+    T4_Lam_rot hQ _ _ _ X X X X
+  rw [← hinv Q hQ X, ← hLinv, hY, hge, Qf_pt _ (Lam_sym4 _ _ _)]
+  obtain ⟨c0, c1, c2⟩ := chart_values (a / 6) (c / 6) (e / 6)
+  obtain ⟨o1, o3⟩ := Lam_odd (a / 6) (c / 6) (e / 6)
+  rw [c0, c1, c2, o1, o3]
+  ring
+
+/-- the complexified rotation -/
+noncomputable def Qc (Q : Matrix (Fin 6) (Fin 6) ℝ) (z : Fin 6 → ℂ) : Fin 6 → ℂ := Q.map (↑) *ᵥ z
+
+theorem Qc_cpx (Q : Matrix (Fin 6) (Fin 6) ℝ) (s : ℂ) (X : Fin 6 → ℝ) :
+    Qc Q (s • cpx X) = s • cpx (Q *ᵥ X) := by
+  funext i
+  simp only [Qc, mulVec, dotProduct, Matrix.map_apply, Pi.smul_apply, smul_eq_mul, cpx]
+  push_cast
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+/-- **The quartic part of a rotation-invariant analytic function lies in the chart.** If `f` is analytic at the
+origin of the complex retained field and invariant under the complexified rotations of the shear, then along
+every real direction `8c₄ = (1/24) Q(Λ(ρ))` for one chart point `ρ`. -/
+theorem quartic_in_chart {f : (Fin 6 → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0)
+    (hinv : ∀ Q, IsShearRot Q → ∀ z, f (Qc Q z) = f z) :
+    ∃ ρ : Fin 3 → ℝ, ∀ X, 8 * c4 (fun s => f (s • cpx X)) = 1 / 24 * Qf (Lam (ρ 0) (ρ 1) (ρ 2)) X := by
+  obtain ⟨p, r, hp⟩ := hf
+  obtain ⟨a, b, c, d, e, hpl⟩ := plane_quartic (p 4)
+  set g : (Fin 6 → ℝ) → ℝ := fun X => (p 4 (fun _ => cpx X)).re
+  have hgc : ∀ X, c4 (fun s => f (s • cpx X)) = g X := fun X => c4_series hp (cpx X)
+  have hginv : ∀ Q, IsShearRot Q → ∀ X, g (Q *ᵥ X) = g X := by
+    intro Q hQ X
+    rw [← hgc, ← hgc]
+    congr 1; funext s
+    rw [← Qc_cpx, hinv Q hQ]
+  have hch := invariant_chart_gen g hginv hpl
+  refine ⟨![192 * (a / 6), 192 * (c / 6), 192 * (e / 6)], fun X => ?_⟩
+  rw [hgc, hch]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+  have hlin : ∀ (k : ℝ) (u0 u1 u2 : ℝ), Qf (Lam (k * u0) (k * u1) (k * u2)) X = k * Qf (Lam u0 u1 u2) X := by
+    intro k u0 u1 u2
+    simp only [Qf, Lam, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun m _ => ?_
+    split_ifs <;> ring
+  rw [hlin 192 (a / 6) (c / 6) (e / 6)]
+  ring
+
+end Analytic
+
 end QEG.PaperVN.FastRot

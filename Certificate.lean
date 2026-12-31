@@ -5446,6 +5446,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastRot.vac_rot
 #print axioms QEG.PaperVN.FastRot.Urot_vfun
 #print axioms QEG.PaperVN.FastRot.Urot_vac
+#print axioms QEG.PaperVN.FastRot.invariant_chart
+#print axioms QEG.PaperVN.FastRot.invariant_chart_gen
+#print axioms QEG.PaperVN.FastRot.c4_series
+#print axioms QEG.PaperVN.FastRot.plane_quartic
+#print axioms QEG.PaperVN.FastRot.quartic_in_chart
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
