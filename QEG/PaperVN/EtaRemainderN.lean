@@ -144,11 +144,14 @@ theorem gap_and_resolvents (γ : ℝ) (hγ1 : γ ≤ 5.228e-96) :
 /-- **Self-map and contraction.** If `|⟨V⟩| ≤ a`, the second Feshbach term is bounded by
 `1.67 a²` with `E`-derivative at most `1.67² a²`, and `a ≤ 3·10³ γ` with `γ ≤ 5.228·10⁻⁹⁶`, then
 `F` maps `|E| ≤ 1/4` into itself and has Lipschitz constant below one. -/
+theorem feshbach_contraction' (a : ℝ) (ha0 : 0 ≤ a) (ha : a ≤ 1e-80) :
+    a + 1.67 * a ^ 2 < 1 / 4 ∧ 1.67 ^ 2 * a ^ 2 < 1 := by
+  constructor <;> nlinarith [sq_nonneg a]
+
 theorem feshbach_contraction (γ a : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (ha0 : 0 ≤ a)
     (ha : a ≤ 3e3 * γ) :
-    a + 1.67 * a ^ 2 < 1 / 4 ∧ 1.67 ^ 2 * a ^ 2 < 1 := by
-  have h1 : a ≤ 1e-90 := by nlinarith
-  constructor <;> nlinarith [sq_nonneg a]
+    a + 1.67 * a ^ 2 < 1 / 4 ∧ 1.67 ^ 2 * a ^ 2 < 1 :=
+  feshbach_contraction' a ha0 (by nlinarith)
 
 /-- The unique fixed point in the disc, by the contraction mapping principle: for a map of a
 complete metric space contracting with constant `K < 1`, there is exactly one fixed point. -/

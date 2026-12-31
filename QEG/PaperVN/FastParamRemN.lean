@@ -196,8 +196,7 @@ theorem GP_norm {c : ℝ} (hc : c ≤ 0.01) (G : Fock →L[ℂ] Fock) {E : ℂ} 
 
 include hb0 hr in
 /-- **The fixed point exists and is `EfixP`** on `U`, when the vacuum vectors are bounded by `A ≤ 3·10³γ`. -/
-theorem EfixP_spec {U : Set (Fin 5 → ℂ)} {γ A c : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hA0 : 0 ≤ A)
-    (hA : A ≤ 3e3 * γ) (hc : c ≤ 0.01)
+theorem EfixP_spec' {U : Set (Fin 5 → ℂ)} {A c : ℝ} (hA0 : 0 ≤ A) (hA : A ≤ 1e-80) (hc : c ≤ 0.01)
     (hvac : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ‖psiP b hb0 hr p z‖ ≤ A ∧ ‖phiP b hb0 hr p z‖ ≤ A ∧
       ‖v0P b hb0 hr p z‖ ≤ A)
     (G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock)
@@ -208,10 +207,24 @@ theorem EfixP_spec {U : Set (Fin 5 → ℂ)} {γ A c : ℝ} (hγ : 0 ≤ γ) (h�
     IsFixP b hb0 hr G (EfixP b hb0 hr G) U := by
   intro p hp z hz
   obtain ⟨hψ, hφ, hv⟩ := hvac p hp z hz
-  obtain ⟨E, hE, -⟩ := QEG.PaperVN.FastFeshbach.feshbach_fixed γ A hγ hγ1 hA0 hA _ _ _ hψ hφ hv (G p z)
+  obtain ⟨E, hE, -⟩ := QEG.PaperVN.FastFeshbach.feshbach_fixed' A hA0 hA _ _ _ hψ hφ hv (G p z)
     (fun E hE => GP_norm hc (G p z E) hE (hnum p hp z hz E hE)) (hres p hp z hz)
   exact Classical.epsilon_spec (p := fun E : ℂ => ‖E‖ ≤ 1 / 4 ∧
     E = v0P b hb0 hr p z - inner ℂ (psiP b hb0 hr p z) (G p z E (phiP b hb0 hr p z))) ⟨E, hE⟩
+
+include hb0 hr in
+/-- the fixed point for vacuum vectors bounded by `3·10³γ` -/
+theorem EfixP_spec {U : Set (Fin 5 → ℂ)} {γ A c : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hA0 : 0 ≤ A)
+    (hA : A ≤ 3e3 * γ) (hc : c ≤ 0.01)
+    (hvac : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ‖psiP b hb0 hr p z‖ ≤ A ∧ ‖phiP b hb0 hr p z‖ ≤ A ∧
+      ‖v0P b hb0 hr p z‖ ≤ A)
+    (G : (Fin 5 → ℂ) → (Fin 6 → ℂ) → ℂ → Fock →L[ℂ] Fock)
+    (hnum : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ∀ y,
+      (0.86 - c - ‖E‖) * ‖G p z E y‖ ^ 2 ≤ (inner ℂ (G p z E y) y).re)
+    (hres : ∀ p ∈ U, ∀ z, nc z ≤ 1 → ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 →
+      G p z E - G p z E' = (E - E') • (G p z E).comp (G p z E')) :
+    IsFixP b hb0 hr G (EfixP b hb0 hr G) U :=
+  EfixP_spec' b hb0 hr hA0 (by nlinarith) hc hvac G hnum hres
 
 /-- the conjugate block parameters' vertex -/
 theorem conj_vertP (p : Fin 5 → ℂ) (z : Fin 6 → ℂ) (y : Fin 42 → ℝ) :

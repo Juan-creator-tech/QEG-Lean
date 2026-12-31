@@ -91,12 +91,12 @@ theorem vac_bounds (hμ : -(1 / 4) ≤ min μτ μS) (hχ : ChiSq6) {g : ℝ} (h
 /-- **The rank-one Feshbach map has a unique fixed point in the disc** (contraction mapping principle). With
 `‖ψ‖, ‖φ‖, |v₀| ≤ a ≤ 3·10³γ`, a family `G(E)` with `‖G(E)‖ ≤ 1.67` on `|E| ≤ 1/4` and the first resolvent identity
 `G(E) − G(E') = (E − E')G(E)G(E')`, the map `E ↦ v₀ − ⟨ψ, G(E)φ⟩` has exactly one fixed point with `|E| ≤ 1/4`. -/
-theorem feshbach_fixed {Hs : Type*} [NormedAddCommGroup Hs] [InnerProductSpace ℂ Hs] (γ a : ℝ) (hγ : 0 ≤ γ)
-    (hγ1 : γ ≤ 5.228e-96) (ha0 : 0 ≤ a) (ha : a ≤ 3e3 * γ) (ψ φ : Hs) (v : ℂ) (hψ : ‖ψ‖ ≤ a) (hφ : ‖φ‖ ≤ a)
+theorem feshbach_fixed' {Hs : Type*} [NormedAddCommGroup Hs] [InnerProductSpace ℂ Hs] (a : ℝ)
+    (ha0 : 0 ≤ a) (ha : a ≤ 1e-80) (ψ φ : Hs) (v : ℂ) (hψ : ‖ψ‖ ≤ a) (hφ : ‖φ‖ ≤ a)
     (hv : ‖v‖ ≤ a) (G : ℂ → Hs →L[ℂ] Hs) (hG : ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ‖G E‖ ≤ 1.67)
     (hres : ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 → G E - G E' = (E - E') • (G E).comp (G E')) :
     ∃! E : ℂ, ‖E‖ ≤ 1 / 4 ∧ E = v - inner ℂ ψ (G E φ) := by
-  obtain ⟨hself, hlip⟩ := feshbach_contraction γ a hγ hγ1 ha0 ha
+  obtain ⟨hself, hlip⟩ := feshbach_contraction' a ha0 ha
   set B := Metric.closedBall (0 : ℂ) (1 / 4)
   have hB : ∀ E : B, ‖(E : ℂ)‖ ≤ 1 / 4 := fun E => by simpa [B] using E.2
   have hbd : ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ‖inner ℂ ψ (G E φ)‖ ≤ 1.67 * a ^ 2 := by
@@ -144,5 +144,14 @@ theorem feshbach_fixed {Hs : Type*} [NormedAddCommGroup Hs] [InnerProductSpace �
   · rintro E' ⟨hE', hfix⟩
     have h := huniq ⟨E', by simpa [B] using hE'⟩ (Subtype.ext hfix.symm)
     exact congrArg Subtype.val h
+
+
+/-- the fixed point for vacuum vectors bounded by `3·10³γ` -/
+theorem feshbach_fixed {Hs : Type*} [NormedAddCommGroup Hs] [InnerProductSpace ℂ Hs] (γ a : ℝ) (hγ : 0 ≤ γ)
+    (hγ1 : γ ≤ 5.228e-96) (ha0 : 0 ≤ a) (ha : a ≤ 3e3 * γ) (ψ φ : Hs) (v : ℂ) (hψ : ‖ψ‖ ≤ a) (hφ : ‖φ‖ ≤ a)
+    (hv : ‖v‖ ≤ a) (G : ℂ → Hs →L[ℂ] Hs) (hG : ∀ E : ℂ, ‖E‖ ≤ 1 / 4 → ‖G E‖ ≤ 1.67)
+    (hres : ∀ E E' : ℂ, ‖E‖ ≤ 1 / 4 → ‖E'‖ ≤ 1 / 4 → G E - G E' = (E - E') • (G E).comp (G E')) :
+    ∃! E : ℂ, ‖E‖ ≤ 1 / 4 ∧ E = v - inner ℂ ψ (G E φ) :=
+  feshbach_fixed' a ha0 (by nlinarith) ψ φ v hψ hφ hv G hG hres
 
 end QEG.PaperVN.FastFeshbach

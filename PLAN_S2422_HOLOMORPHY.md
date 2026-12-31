@@ -36,3 +36,12 @@ Después: dominio U (discos alrededor de la caja), hipótesis de κ/ω/u en U, B
 ## Estado 31/12 noche
 Hecho: FastParamSetN (conjunto abierto UP, masas de referencia por debajo de la caja: frecuencias, amplitudes, cota del vértice y momento del vacío) y FastParamChartN.chart_discs: la hipótesis hH de coupled_orbit derivada (holomorfía en discos 1e20γ²/1e20γ alrededor de la caja y cota 1e19γ³) a partir de la familia citada FeshbachFamilyP.
 Hecho (1/1/2027): hreal y hremF (FastParamRealN, FastParamStepN) y cierre CoupledClosedN.coupled_orbit_closed. Queda hrLip.
+
+## hrLip (empezado 1/1/2027)
+Paper (S1.30, «Higher-order parts»): γ₄ r_{A,n} = E₀'' − ⟨0|H''|0⟩ a lo largo de la dirección retenida unitaria (traza o cizalla), con la cuártica del paso n.
+Plan:
+1. Conjunto UQ con masas de referencia −0.2505 (cubre InDom: μτ ≥ −1/4, |μS| ≤ 1/4); allí 𝔳 ≤ 0.4, frecuencias ≥ 0.86, amplitudes, vértice, momento del vacío ≤ 4e3γ. Hecho el paso previo: feshbach_fixed' / EfixP_spec' para vectores ≤ 1e-80.
+2. rPole A p := −(1/γ)·∂²ₛ T(p, s e_A)|₀ (holomorfo en p, coeff_analytic k=2); en puntos reales es E₀'' − ⟨0|H''|0⟩ (E₀ = v0 − T, v0'' = ⟨0|H''|0⟩).
+3. Cota |rPole| ≤ 2·1.67·(4e3γ)²/(0.81γ) en UQ ⇒ Lipschitz en las cuárticas (discos 1e20γ²) ⇒ en los factores, constante ≪ 1 (u = x·src).
+4. rT x n a b := rPole τ (u(clamp x n), a, b); hrLip por Cauchy coordenada a coordenada; hrW de la cita LineSourcesQ para esta función concreta (como en pole_running_Q).
+5. Cerrar coupled_orbit_closed sin rT/hrW/hrLip abstractos.
