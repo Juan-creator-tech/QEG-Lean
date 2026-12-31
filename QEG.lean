@@ -885,6 +885,7 @@ public import QEG.PaperVN.FastFeshbachN
 public import QEG.PaperVN.FastWickN
 public import QEG.PaperVN.FastResolventN
 public import QEG.PaperVN.FastTermN
+public import QEG.PaperVN.FastStepN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN

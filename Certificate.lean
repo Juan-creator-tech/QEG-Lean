@@ -5476,6 +5476,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastTerm.Vexp_rot
 #print axioms QEG.PaperVN.FastTerm.T_rot
 #print axioms QEG.PaperVN.FastTerm.T_chart
+#print axioms QEG.PaperVN.FastStep.step_exists
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
