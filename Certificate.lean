@@ -5451,6 +5451,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastRot.c4_series
 #print axioms QEG.PaperVN.FastRot.plane_quartic
 #print axioms QEG.PaperVN.FastRot.quartic_in_chart
+#print axioms QEG.PaperVN.FastComplex.Qfc_add
+#print axioms QEG.PaperVN.FastComplex.vertC_line
+#print axioms QEG.PaperVN.FastComplex.vertC_rot
+#print axioms QEG.PaperVN.FastComplex.memLp_vertC
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
