@@ -197,6 +197,54 @@ theorem S2P_real (hμ : -(1 / 4) ≤ min (x 3) (x 4)) (z : Fin 6 → ℂ) :
   unfold S2P S2C
   rw [psiP_real b₀ hb0₀ hr₀ b hb0 hr h0 ha, phiP_real b₀ hb0₀ hr₀ b hb0 hr h0 ha, REP_real ha hμ]
 
+/-- an integral over a free vacuum, on standard coordinates -/
+theorem integral_vac {μτ μS : ℝ} {H : (Fin 42 → ℝ) → ℝ} (hH : AEStronglyMeasurable H (vac μτ μS)) :
+    ∫ z, H z ∂vac μτ μS = ∫ g, H (sc μτ μS g) ∂stdVac := by
+  rw [vac_eq_map] at hH ⊢
+  exact integral_map (sc_measurable μτ μS).aemeasurable hH
+
+include hb0₀ hr₀ hb0 hr h0 ha in
+/-- the same Fock vector on the two vacua, on standard coordinates -/
+theorem symm_transport (y : Fock) :
+    ∀ᵐ g ∂stdVac, (b₀.repr.symm y : (Fin 42 → ℝ) → ℂ) (sc m0τ' m0S' g) =
+      (b.repr.symm y : (Fin 42 → ℝ) → ℂ) (sc (x 3) (x 4) g) := by
+  have hσ0 := modeVar_pos h0
+  have hσ1 := modeVar_pos ha
+  have e : Ustd hσ0 (b₀.repr.symm y) = Ustd hσ1 (b.repr.symm y) := by
+    apply (bStd hσ1 b).repr.injective
+    rw [bStd_repr, ← bStd_eq hσ0 hσ1 hb0₀ hr₀ hb0 hr, bStd_repr]
+    simp
+  filter_upwards [Ustd_ae hσ0 (b₀.repr.symm y), Ustd_ae hσ1 (b.repr.symm y)] with g h1 h2
+  rw [← h1, ← h2, e]
+
+include hb0₀ hr₀ hb0 hr h0 ha in
+/-- **The variational form of the family at a real point is the form of the step.** -/
+theorem EformP_real (X : Fin 6 → ℝ) (y : Fock) :
+    EformP b₀ x X y = Eform b (x 0) (x 1) (x 2) X y := by
+  unfold EformP Eform
+  congr 1
+  have hm1 : AEStronglyMeasurable (fun g => (vertP m0τ' m0S' (fun k => (x k : ℂ)) (cpx X) g).re *
+      ‖(b₀.repr.symm y : (Fin 42 → ℝ) → ℂ) g‖ ^ 2) (vac m0τ' m0S') :=
+    ((Complex.measurable_re.comp (QEG.PaperVN.FastComplexVac.vertS_measurable _ _ _ _)).aestronglyMeasurable).mul
+      ((Lp.aestronglyMeasurable _).norm.pow 2)
+  have hm2 : AEStronglyMeasurable (fun g => (vertC (QEG.N.Gravity.QuarticBeta.Lam (x 0) (x 1) (x 2))
+      (cpx ((1 / Real.sqrt 8) • X)) g).re * ‖(b.repr.symm y : (Fin 42 → ℝ) → ℂ) g‖ ^ 2) (vac (x 3) (x 4)) :=
+    ((memLp_vertC b hb0 hr _ _).aestronglyMeasurable.re).mul ((Lp.aestronglyMeasurable _).norm.pow 2)
+  rw [integral_vac hm1, integral_vac hm2]
+  refine integral_congr_ae ?_
+  filter_upwards [symm_transport b₀ hb0₀ hr₀ b hb0 hr h0 ha y] with g hg
+  have hv := vertP_sc x h0 ha (cpx X) g
+  have hw : QEG.PaperVN.FastFeshbach.wz (cpx X) = cpx ((1 / Real.sqrt 8) • X) := by
+    unfold QEG.PaperVN.FastFeshbach.wz; exact QEG.PaperVN.FastTerm.real_smul _ _
+  rw [hw] at hv
+  rw [show (fun k => (x k : ℂ)) = pR x from rfl, hv, hg]
+
+include hb0₀ hr₀ hb0 hr h0 ha in
+/-- **The variational ground energy of the family at a real point is that of the step.** -/
+theorem EgsP_real (X : Fin 6 → ℝ) : EgsP b₀ x X = Egs b (x 0) (x 1) (x 2) X := by
+  unfold EgsP Egs
+  simp only [EformP_real b₀ hb0₀ hr₀ b hb0 hr h0 ha]
+
 end Identities
 
 end QEG.PaperVN.FastParamReal

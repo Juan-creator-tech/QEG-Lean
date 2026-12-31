@@ -5519,6 +5519,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastParamReal.v0P_real
 #print axioms QEG.PaperVN.FastParamReal.phiP_real
 #print axioms QEG.PaperVN.FastParamReal.S2P_real
+#print axioms QEG.PaperVN.FastParamReal.EgsP_real
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
