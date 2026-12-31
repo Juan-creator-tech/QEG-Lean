@@ -545,15 +545,14 @@ on `a` (`𝔳 ≤ 0.357`) and the sector bound on `b`; `E` the Feshbach fixed po
 the resolvents; and the two resolvent identities. The block step: the quartic part `E₄` of the
 frozen-frame ground energy defines the new coordinates `v` and splits as tree term, free second
 Feshbach term (`zp`) and the quartic part `r₄ r` of `r`. -/
-structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Prop where
-  out : ∃ r : (Fin 6 → ℂ) → ℂ,
+def StepRealizationWith (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) (r : (Fin 6 → ℂ) → ℂ) : Prop :=
     (∀ e : Fin 3, DiffContOnCl ℂ (fun s : ℂ => r (s • cpx (![pt 1 0, pt 0 1,
         pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e))) (ball (0 : ℂ) 1)) ∧
     (∀ e : Fin 3, ∀ z ∈ sphere (0 : ℂ) 1, ∃ (Hs : Type) (_ : NormedAddCommGroup Hs)
-      (_ : InnerProductSpace ℂ Hs) (ψ φ χ : Hs) (R₀ RE G : Hs →L[ℂ] Hs) (E v0 : ℂ) (a b w : ℝ),
+      (_ : InnerProductSpace ℂ Hs) (ψ φ χ : Hs) (R₀ RE G : Hs →L[ℂ] Hs) (E v0 : ℂ) (a b : ℝ),
       r (z • cpx (![pt 1 0, pt 0 1, pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)] e)) =
-        inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) ∧ w = QEG.N.Gravity.CanonicalStep.fastVar (min μτ μS) ∧
-      0 ≤ a ∧ a ≤ 36 * γ * Real.sqrt (64 * (5760 * w ^ 4 + 24 * w ^ 2 + 1 / 16)) ∧
+        inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) ∧
+      0 ≤ a ∧ a ≤ 3e3 * γ ∧
       0 ≤ b ∧ b ≤ 36 * γ * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 * a ∧
       ‖ψ‖ ≤ a ∧ ‖φ‖ ≤ a ∧ ‖χ‖ ≤ b ∧ ‖v0‖ ≤ a ∧
       ‖E‖ ≤ 1 / 4 ∧ E = v0 - inner ℂ ψ (G φ) ∧
@@ -571,6 +570,10 @@ structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Pr
         (∀ j, ∃ K, WickMoments P (fun ω => Y ω j) K) ∧
         ∀ X (s : ℂ), Vexp (s • cpx X) = vacPoly P (Lam (u 0) (u 1) (u 2)) ((1 / Real.sqrt 8) • X) Y s) ∧
       (∀ X, 8 * c4 (fun s => S2 (s • cpx X)) = -zp (u 0) (u 1) (u 2) μτ μS X)
+
+/-- **A realization of one block step**: some frozen-frame remainder realizes it. -/
+structure StepRealization (γ : ℝ) (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Prop where
+  out : ∃ r : (Fin 6 → ℂ) → ℂ, StepRealizationWith γ u v μτ μS r
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **The decomposition of the block step, derived from the pieces of the remainder.** With
@@ -607,6 +610,27 @@ noncomputable def rem (u v : Fin 3 → ℝ) (μτ μS : ℝ) : Fin 3 → ℝ :=
   ![v 0 - u 0 - dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 0 0 0 0 / 6,
     v 1 - u 1 - dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 0 0 1 1,
     v 2 - u 2 - dLam (Lam (u 0) (u 1) (u 2)) (shellJ μτ μS) 1 1 1 1 / 6]
+
+open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
+/-- **The chart remainder of a realized step is read off the remainder**: `rem` is `32` times the quartic
+coefficients of `r` along the trace, shear and mixed directions, in the combinations of the step identification. -/
+theorem rem_with {γ : ℝ} {u v : Fin 3 → ℝ} {μτ μS : ℝ} {r : (Fin 6 → ℂ) → ℂ}
+    (h : StepRealizationWith γ u v μτ μS r) :
+    rem u v μτ μS 0 = 32 * c4 (fun s => r (s • cpx (pt 1 0))) ∧
+    rem u v μτ μS 1 = 32 * (4 * c4 (fun s => r (s • cpx (pt (1 / Real.sqrt 2) (1 / Real.sqrt 2)))) -
+      c4 (fun s => r (s • cpx (pt 1 0))) - c4 (fun s => r (s • cpx (pt 0 1)))) ∧
+    rem u v μτ μS 2 = 32 * c4 (fun s => r (s • cpx (pt 0 1))) := by
+  obtain ⟨-, -, hrX, E0, Vexp, S2, hr, hS2, hE0, ⟨Ω, _, P, _, Y, hsum, hW, hVe⟩, hS⟩ := h
+  have hV : ∀ X, ∃ p0 p2 : ℂ, ∀ s : ℂ, Vexp (s • cpx X) =
+      p0 + p2 * s ^ 2 + ((1 / 24 * Qf (Lam (u 0) (u 1) (u 2)) X / 8 : ℝ) : ℂ) * s ^ 4 := by
+    intro X
+    obtain ⟨p0, p2, hp⟩ := tree_running (by simp) (u 0) (u 1) (u 2) X Y hsum hW
+    exact ⟨p0, p2, fun s => by rw [hVe, hp]⟩
+  obtain ⟨i0, i1, i2⟩ := step_identification (u 0) (u 1) (u 2) (v 0) (v 1) (v 2) μτ μS r
+    (fun X => 8 * c4 (fun s => E0 (s • cpx X))) hE0
+    (block_decomposition u μτ μS r E0 Vexp S2 hrX hr hS2 hV hS)
+  refine ⟨?_, ?_, ?_⟩ <;> simp only [rem, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons] <;> linarith
 
 open QEG.N.Gravity.Shell QEG.N.Gravity.QuarticBeta QEG.PaperVN.QuarticStep in
 /-- **The remainder at one point of the unit circle**, from fast-block data whose vacuum moments are
@@ -678,11 +702,8 @@ theorem step_bound (γ : ℝ) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u v : 
       32 * c4 (f 1) := i2
   have sup : ∀ e, ∀ z ∈ sphere (0 : ℂ) 1, ‖f e z‖ ≤ 3.3e15 * γ ^ 3 := by
     intro e z hz
-    obtain ⟨Hs, _, _, ψ, φ, χ, R₀, RE, G, E, v0, a, b, w, hfz, hwdef, ha0, ha, hb0, hb, hψ, hφ,
+    obtain ⟨Hs, _, _, ψ, φ, χ, R₀, RE, G, E, v0, a, b, hfz, ha0, ha', hb0, hb, hψ, hφ,
       hχ, hv0n, hE4, hfix, hGn', hREn', hR0n', hr2, hr1⟩ := hdat e z hz
-    have hw0 : 0 ≤ w := by rw [hwdef]; exact QEG.PaperVN.PoleCells.fastVar_nonneg _
-    have hw : w ≤ 0.357 := by rw [hwdef]; linarith [QEG.UnifN.fastVar_le hμ]
-    have ha' : a ≤ 3e3 * γ := le_trans ha (vacuum_const w γ hw0 hw hγ).2
     have hfz' : f e z = inner ℂ ψ (R₀ φ) - inner ℂ ψ (G φ) := hfz
     rw [hfz']
     exact remainder_sphere γ hγ hγ1 ψ φ χ R₀ RE G E v0 a b 0.86 le_rfl ha0 ha' hb0 hb hψ hφ hχ hv0n hE4

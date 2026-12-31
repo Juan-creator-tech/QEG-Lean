@@ -156,7 +156,11 @@ theorem step_exists {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : F
     (hSQ : ∀ b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
     (hF : ∀ (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS) (hr : Rec b)
       (hμ : -(1 / 4) ≤ min μτ μS), FeshbachFamily b hb0 hr (u 0) (u 1) (u 2) hμ (7.6e5 * γ)) :
-    ∃ v : Fin 3 → ℝ, StepRealization γ u v μτ μS := by
+    ∃ (v : Fin 3 → ℝ) (r : (Fin 6 → ℂ) → ℂ) (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS))
+      (hb0 : b 0 = vacOne μτ μS) (hr : Rec b) (hμ : -(1 / 4) ≤ min μτ μS),
+      StepRealizationWith γ u v μτ μS r ∧
+      ∀ Y : Fin 6 → ℝ, nc (cpx Y) ≤ 1 → r (cpx Y) = S2C b hb0 hr (u 0) (u 1) (u 2) hμ (cpx Y) -
+        v0 b hb0 hr (u 0) (u 1) (u 2) (cpx Y) + (Egs b (u 0) (u 1) (u 2) Y : ℂ) := by
   have hμ : -(1 / 4) ≤ min μτ μS := le_trans (by norm_num) hμ80
   obtain ⟨b, hb0, hr, -, -⟩ := second_order_field hH hμ (u 0) (u 1) (u 2)
   have hlow : ∀ z, nc z ≤ 1 → ∀ y, -(7.6e5 * γ) ≤ (vertC (Lam (u 0) (u 1) (u 2)) (wz z) y).re :=
@@ -187,9 +191,9 @@ theorem step_exists {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : F
     intro X
     obtain ⟨p0, p2, hp⟩ := tree_running (by simp) (u 0) (u 1) (u 2) X fastEmb hsum hWm
     exact ⟨p0, p2, fun s => by rw [hVe, hVl, hp]⟩
-  refine ⟨![u 0 - ρ 0, u 1 - ρ 1, u 2 - ρ 2], ⟨fun z => S2 z - T z, ?_, ?_, ?_,
+  refine ⟨![u 0 - ρ 0, u 1 - ρ 1, u 2 - ρ 2], fun z => S2 z - T z, b, hb0, hr, hμ, ⟨?_, ?_, ?_,
     fun z => Ve z - T z, Ve, S2, fun z => by ring, fun X => S2C_contDiff b hb0 hr _ _ _ hμ X, ?_, ?_,
-    fun X => S2C_c4 b hb0 hr _ _ _ hμ X⟩⟩
+    fun X => S2C_c4 b hb0 hr _ _ _ hμ X⟩, ?_⟩
   · -- holomorphy along the three directions
     intro e
     show DiffContOnCl ℂ (fun s : ℂ => S2 (s • cpx (dir e)) - T (s • cpx (dir e))) (Metric.ball 0 1)
@@ -222,7 +226,7 @@ theorem step_exists {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : F
     refine ⟨Fock, inferInstance, inferInstance, psi b hb0 hr (u 0) (u 1) (u 2) z',
       phi b hb0 hr (u 0) (u 1) (u 2) z', χ,
       R0 (QEG.UnifN.fastFreq μτ μS) (sqrt_pos_of_mass hμ) (freq_min μτ μS), REs hμ (Ef z') hE4, G z' (Ef z'),
-      Ef z', v0 b hb0 hr (u 0) (u 1) (u 2) z', a, K * a, fastVar (min μτ μS), rfl, rfl, ha0, haeq.le,
+      Ef z', v0 b hb0 hr (u 0) (u 1) (u 2) z', a, K * a, rfl, ha0, ha,
       mul_nonneg hK0 ha0, le_refl _, hψ, hφ, ?_, hv0, hE4, hfixz, fun y => le_trans (by nlinarith [sq_nonneg ‖G z' (Ef z') y‖, pow_nonneg (norm_nonneg (G z' (Ef z') y)) 2]) (hnum z' hnz _ hE4 y), ?_, fun y => le_trans (by nlinarith [sq_nonneg ‖R0 (QEG.UnifN.fastFreq μτ μS) (sqrt_pos_of_mass hμ) (freq_min μτ μS) y‖, QEG.UnifN.flow_gap hμ]) ((R0_step hμ).1 y), ?_, ?_⟩
     · calc ‖χ‖ ≤ 18 * (2 * γ) * 8 * ((42 * 24 / 1.72) * (42 * 32 / 1.72) + 1 / 4) * 1.64 *
             ‖psi b hb0 hr (u 0) (u 1) (u 2) z'‖ := hχn
@@ -251,5 +255,26 @@ theorem step_exists {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : F
     ring
   · -- the tree term
     exact ⟨Fin 42 → ℝ, inferInstance, vac μτ μS, inferInstance, fastEmb, hsum, hWm, fun X s => hVl X s⟩
+  · -- the remainder on the real chart
+    intro Y hY
+    have h1 := (hfix (cpx Y) hY).2
+    have h2 := hvar Ef hfix Y hY
+    show S2 (cpx Y) - T (cpx Y) = _
+    rw [← h2]
+    have : T (cpx Y) = v0 b hb0 hr (u 0) (u 1) (u 2) (cpx Y) - Ef (cpx Y) := by
+      rw [h1]; simp only [hT]; ring
+    rw [this]; ring
+
+/-- the realization alone -/
+theorem step_exists' {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (u : Fin 3 → ℝ)
+    (l0 : 9 * γ / 2 ≤ u 0) (l1 : 6 * γ / 2 ≤ u 1) (l2 : γ / 2 ≤ u 2)
+    (h0 : |u 0| ≤ 9 * (2 * γ)) (h1 : |u 1| ≤ 6 * (2 * γ)) (h2 : |u 2| ≤ 2 * γ)
+    (hμ80 : -(1 / 10 ^ 80) ≤ min μτ μS) (hH : HermiteONB μτ μS) (hχ : ChiSq6) (hW : StdWick)
+    (hSQ : ∀ b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
+    (hF : ∀ (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS) (hr : Rec b)
+      (hμ : -(1 / 4) ≤ min μτ μS), FeshbachFamily b hb0 hr (u 0) (u 1) (u 2) hμ (7.6e5 * γ)) :
+    ∃ v : Fin 3 → ℝ, StepRealization γ u v μτ μS := by
+  obtain ⟨v, r, -, -, -, -, h, -⟩ := step_exists hγ hγ1 u l0 l1 l2 h0 h1 h2 hμ80 hH hχ hW hSQ hF
+  exact ⟨v, ⟨r, h⟩⟩
 
 end QEG.PaperVN.FastStep

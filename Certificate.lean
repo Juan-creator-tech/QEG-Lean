@@ -5510,6 +5510,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastParamSet.vacP_UP
 #print axioms QEG.PaperVN.FastParamChart.disc_mem
 #print axioms QEG.PaperVN.FastParamChart.chart_discs
+#print axioms QEG.PaperVN.EtaRemainder.rem_with
+#print axioms QEG.PaperVN.FastStep.step_exists'
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
