@@ -36,6 +36,7 @@ Después: dominio U (discos alrededor de la caja), hipótesis de κ/ω/u en U, B
 ## Estado 31/12 noche
 Hecho: FastParamSetN (conjunto abierto UP, masas de referencia por debajo de la caja: frecuencias, amplitudes, cota del vértice y momento del vacío) y FastParamChartN.chart_discs: la hipótesis hH de coupled_orbit derivada (holomorfía en discos 1e20γ²/1e20γ alrededor de la caja y cota 1e19γ³) a partir de la familia citada FeshbachFamilyP.
 Hecho (1/1/2027): hreal y hremF (FastParamRealN, FastParamStepN) y cierre CoupledClosedN.coupled_orbit_closed. Queda hrLip.
+Hecho (1/1/2027, madrugada): hrLip (FastPoleRemN.coupled_orbit_poles). Falta: RemaindersW de los restos concretos (instanciar FastPointDataQ en el bloque rápido concreto).
 
 ## hrLip (empezado 1/1/2027)
 Paper (S1.30, «Higher-order parts»): γ₄ r_{A,n} = E₀'' − ⟨0|H''|0⟩ a lo largo de la dirección retenida unitaria (traza o cizalla), con la cuártica del paso n.
