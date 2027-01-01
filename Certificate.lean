@@ -5655,6 +5655,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.TwoGate.attenuation_unique
 #print axioms QEG.PaperVN.TwoGate.passage_amplitude
 #print axioms QEG.PaperVN.TwoGate.two_gate_prim
+#print axioms QEG.PaperVN.MediationLimit.resp_collar
+#print axioms QEG.PaperVN.MediationLimit.resp_limit
+#print axioms QEG.PaperVN.MediationLimit.cont_mediation
+#print axioms QEG.PaperVN.MediationLimit.cont_regular
+#print axioms QEG.PaperVN.MediationLimit.regional_mediation_cont
 #print axioms QEG.PaperVN.UniformAttraction.uniform_attraction_gen
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value
