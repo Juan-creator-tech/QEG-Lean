@@ -333,4 +333,92 @@ theorem pole_resolution {fa fb fc : ℕ → ℝ} (FW : FactorWin fa fb fc) {N : 
       linarith
     exact le_of_mul_le_mul_right key (by linarith)
 
+set_option maxHeartbeats 2000000 in
+/-- **Cor. S1.33 (concrete contraction margin and metrological reading of the gap)**: at the carrier point of
+S1.30 (`cell_digits_R`: `μ_{S,0}/ν ∈ (−1.1324035, −1.1324025)·10⁻⁴³`, `1 − μ_{τ,0}/(3ν) ∈ (1.5853635, 1.5853645)·10⁻⁴³`)
+and `κ_V = 1`, the one-step mass shifts of Thm S1.29 are `δμ_τ/μ_τ = γ₄(3Θ + 18v_τ)/μ_{τ,0} ∈ (1.189015, 1.189025)·10⁻⁴³`
+and `δμ_S/ν = γ₄(Θ + 2v_S)/ν ∈ (8.493015, 8.493025)·10⁻⁴⁴`; the normalized Schur remainder at `N = 0` is at most
+`B₀² ≤ 4.41·10⁻⁹¹` (`schur_window`, `window_margin`); and the least fast frequency is
+`Δ₂/E_* = √(1 + μ_{S,0}) ∈ (1 − 1.25·10⁻⁹⁵, 1 − 1.15·10⁻⁹⁵)`, which with `E_* = 20.8194332709… GeV`
+(`si_cell_representative`) is `20.82 GeV` to four digits. -/
+theorem carrier_margin {μτ0 μS0 K : ℝ}
+    (hS1 : -1.1324035e-43 < μS0 / QEG.N.Principle.nuQEG) (hS2 : μS0 / QEG.N.Principle.nuQEG < -1.1324025e-43)
+    (hT1 : 1.5853635e-43 < 1 - μτ0 / (3 * QEG.N.Principle.nuQEG))
+    (hT2 : 1 - μτ0 / (3 * QEG.N.Principle.nuQEG) < 1.5853645e-43) (hK0 : 0 ≤ K) (hK : K ≤ 9.0001) :
+    let γ := QEG.N.Principle.gammaQEG
+    let ν := QEG.N.Principle.nuQEG
+    let vτ := QEG.N.Gravity.CanonicalStep.fastVar μτ0
+    let vS := QEG.N.Gravity.CanonicalStep.fastVar μS0
+    let Θ := 3 * vτ + 5 * vS
+    (1.189015e-43 < γ * (3 * Θ + 18 * vτ) / μτ0 ∧ γ * (3 * Θ + 18 * vτ) / μτ0 < 1.189025e-43) ∧
+      (8.493015e-44 < γ * (Θ + 2 * vS) / ν ∧ γ * (Θ + 2 * vS) / ν < 8.493025e-44) ∧
+      QEG.PaperVN.WindowMargin.BNcar K γ 0 ^ 2 ≤ 4.41e-91 ∧
+      (1 - 1.25e-95 < Real.sqrt (1 + μS0) ∧ Real.sqrt (1 + μS0) < 1 - 1.15e-95) ∧
+      (20.8194 < Real.sqrt (1 + μS0) * 20.8194332709 ∧ Real.sqrt (1 + μS0) * 20.8194332710 < 20.8195) := by
+  intro γ ν vτ vS Θ
+  obtain ⟨ν1, ν2⟩ : 2.1922e-52 ≤ ν ∧ ν ≤ 2.1923e-52 := QEG.N.Gravity.CarrierInputs.nu_range
+  obtain ⟨l1, l2⟩ := QEG.PaperVN.PoleCells.lambdaQEG_fine
+  obtain ⟨z1, z2⟩ := QEG.PaperVN.PoleCells.fastVar_zero
+  have hν0 : 0 < ν := by linarith
+  have hγ : γ = ν * QEG.N.Principle.lambdaQEG := rfl
+  -- the carrier masses
+  have hS : -1.1324035e-43 * ν < μS0 ∧ μS0 < -1.1324025e-43 * ν := by
+    rw [div_lt_iff₀ hν0] at hS2; rw [lt_div_iff₀ hν0] at hS1; exact ⟨hS1, hS2⟩
+  set a := μτ0 / (3 * ν) with ha
+  have hτ : μτ0 = 3 * ν * a := by rw [ha]; field_simp
+  have ha1 : 1 - 1.5853645e-43 < a := by linarith
+  have ha2 : a < 1 - 1.5853635e-43 := by linarith
+  -- the variances at the carrier masses
+  have hlτ := QEG.UnifN.fastVar_lip (x := μτ0) (y := 0) (by nlinarith) (by norm_num)
+  have hlS := QEG.UnifN.fastVar_lip (x := μS0) (y := 0) (by nlinarith) (by norm_num)
+  rw [sub_zero, abs_le] at hlτ hlS
+  have hτ0 : 0 ≤ μτ0 := by rw [hτ]; nlinarith
+  have hτ1 : μτ0 ≤ 1e-50 := by rw [hτ]; nlinarith
+  have habsτ : |μτ0| ≤ 1e-50 := by rw [abs_le]; constructor <;> linarith
+  have habsS : |μS0| ≤ 1e-90 := by rw [abs_le]; constructor <;> nlinarith
+  have vt1 : 0.35616690 ≤ vτ := by simp only [vτ]; nlinarith [hlτ.1]
+  have vt2 : vτ ≤ 0.35616693 := by simp only [vτ]; nlinarith [hlτ.2]
+  have vs1 : 0.35616690 ≤ vS := by simp only [vS]; nlinarith [hlS.1]
+  have vs2 : vS ≤ 0.35616693 := by simp only [vS]; nlinarith [hlS.2]
+  set lam := QEG.N.Principle.lambdaQEG
+  have hW0 : 0 ≤ 27 * vτ + 15 * vS := by linarith
+  have hP1 : 2.38456239e-44 * (42 * 0.35616690) ≤ lam * (27 * vτ + 15 * vS) :=
+    mul_le_mul l1 (by linarith) (by norm_num) (by linarith)
+  have hP2 : lam * (27 * vτ + 15 * vS) ≤ 2.38456241e-44 * (42 * 0.35616693) :=
+    mul_le_mul l2 (by linarith) hW0 (by norm_num)
+  have hQ1 : 2.38456239e-44 * (10 * 0.35616690) ≤ lam * (3 * vτ + 7 * vS) :=
+    mul_le_mul l1 (by linarith) (by norm_num) (by linarith)
+  have hQ2 : lam * (3 * vτ + 7 * vS) ≤ 2.38456241e-44 * (10 * 0.35616693) :=
+    mul_le_mul l2 (by linarith) (by linarith) (by norm_num)
+  have ha0 : 0 < a := by linarith
+  have e1 : γ * (3 * Θ + 18 * vτ) / μτ0 = lam * (27 * vτ + 15 * vS) / (3 * a) := by
+    rw [hτ, hγ]; simp only [Θ]; field_simp; ring
+  have e2 : γ * (Θ + 2 * vS) / ν = lam * (3 * vτ + 7 * vS) := by
+    rw [hγ]; simp only [Θ]; field_simp; ring
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
+  · rw [e1, lt_div_iff₀ (by linarith)]; nlinarith
+  · rw [e1, div_lt_iff₀ (by linarith)]; nlinarith
+  · rw [e2]; linarith
+  · rw [e2]; linarith
+  · obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
+    have hB := (QEG.PaperVN.WindowMargin.window_margin γ K g1 g2 hK0 hK).1
+    have hγ0 : 0 ≤ γ := by linarith
+    have hB0 : 0 ≤ QEG.PaperVN.WindowMargin.BNcar K γ 0 := by
+      unfold QEG.PaperVN.WindowMargin.BNcar QEG.N.Gravity.Mixing.BN QEG.N.Gravity.Mixing.U2
+      positivity
+    nlinarith
+  · have hx1 : 1 - 2.5e-95 ≤ 1 + μS0 := by nlinarith
+    have hx2 : 1 + μS0 ≤ 1 - 2.3e-95 := by nlinarith
+    constructor
+    · rw [show (1 - 1.25e-95 : ℝ) = Real.sqrt ((1 - 1.25e-95) ^ 2) from (Real.sqrt_sq (by norm_num)).symm]
+      exact Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+    · rw [show (1 - 1.15e-95 : ℝ) = Real.sqrt ((1 - 1.15e-95) ^ 2) from (Real.sqrt_sq (by norm_num)).symm]
+      exact Real.sqrt_lt_sqrt (by linarith) (by nlinarith)
+  · have hx1 : 1 - 2.5e-95 ≤ 1 + μS0 := by nlinarith
+    have hx2 : 1 + μS0 ≤ 1 := by nlinarith
+    have hs1 : 1 - 2.5e-95 ≤ Real.sqrt (1 + μS0) := by
+      refine Real.le_sqrt_of_sq_le ?_; nlinarith
+    have hs2 : Real.sqrt (1 + μS0) ≤ 1 := Real.sqrt_le_one.mpr hx2 |>.trans le_rfl
+    constructor <;> nlinarith
+
 end QEG.PaperVN.FastPoleCited

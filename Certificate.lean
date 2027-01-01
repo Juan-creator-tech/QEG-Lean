@@ -5539,6 +5539,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastPoleCited.coupled_orbit_poles_R
 #print axioms QEG.PaperVN.FastPoleCited.pole_coupled
 #print axioms QEG.PaperVN.FastPoleCited.pole_resolution
+#print axioms QEG.PaperVN.FastPoleCited.carrier_margin
 #print axioms QEG.PaperVN.BlockKernel.fine_solves
 #print axioms QEG.PaperVN.BlockKernel.block_of_fineSol
 #print axioms QEG.PaperVN.BlockKernel.fine_unique
