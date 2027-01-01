@@ -5595,6 +5595,8 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.AdmissibilityRegion.admissibility_region
 #print axioms QEG.PaperVN.AdmissibilityRegion.vacuum_verdict
 #print axioms QEG.PaperVN.AdmissibilityRegion.carrier_region
+#print axioms QEG.PaperVN.ResolventFunctor.Geff_rescale
+#print axioms QEG.PaperVN.ResolventFunctor.resolvent_poles
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
