@@ -1,6 +1,8 @@
 """Interval certificate of the cogenesis equilibrium and of the transfer kinetics
 (Paper V v72, Prop 12.14, Prop 12.7 (ii), Supp. Prop. on the cogenesis equilibrium).
 
+(v76, 2/1/2027: the block form factor <F^2> at the transfer momentum is the certified enclosure
+[0.6224, 0.6253] of relics_cert.py, no longer the point value 0.624.)
 Ball arithmetic: python-flint (Arb).  Run:  python cogenesis_cert.py
 Stages save JSON beside this file and are skipped when their file exists, so an
 interrupted run continues where it stopped.
@@ -183,10 +185,10 @@ def frozen(wfac, F2, nsub=2):
 
 def kinetics():
     out = {'frozen': {}, 'brackets': {}}
-    for nm, F2 in (('point', arb(1)), ('block', arb('0.624'))):
+    for nm, F2 in (('point', arb(1)), ('block', arb('0.6224').union(arb('0.6253')))):
         for wf in (1.0, float(((arb(5) / 6).root(4)).mid())):
             a, b = frozen(wf, F2); out['frozen'][f'{nm} w={wf:.4f}'] = [a.str(6), b.str(6)]
-    for nm, F2, ws in (('point', arb(1), (0.69, 0.71)), ('block', arb('0.624'), (1.10, 1.14))):
+    for nm, F2, ws in (('point', arb(1), (0.69, 0.71)), ('block', arb('0.6224').union(arb('0.6253')), (1.10, 1.14))):
         out['brackets'][nm] = [(wf, bool(frozen(wf, F2)[0] > tgt), bool(frozen(wf, F2)[1] < tgt)) for wf in ws]
     return out
 
