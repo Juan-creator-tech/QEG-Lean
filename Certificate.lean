@@ -5645,6 +5645,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.CoreWeightsN.core_weight_selected
 #print axioms QEG.PaperVN.CoreWeightsN.core_saturation
 #print axioms QEG.PaperVN.CoreWeightsN.record_carrier_ratio
+#print axioms QEG.PaperVN.EinsteinBasin.U_open
+#print axioms QEG.PaperVN.EinsteinBasin.basin
+#print axioms QEG.PaperVN.EinsteinBasin.basin_flow
+#print axioms QEG.PaperVN.UniformAttraction.uniform_attraction_gen
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value
 #print axioms QEG.PaperVN.MemoryPoleN.kstar_value

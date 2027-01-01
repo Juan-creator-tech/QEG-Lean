@@ -154,18 +154,19 @@ theorem pow_gap (n : ℕ) (hn : 1 ≤ n) : (3 : ℝ) ^ n + 1 ≤ 4 ^ n := by
       nlinarith [pow_pos (by norm_num : (0 : ℝ) < 3) k]
 
 open QEG.PaperVN.CoupledOrbit QEG.PaperVN.CoupledClosed QEG.PaperVN.PoleRunning in
-/-- **Thm S1.43 (i)–(iii) on the coupled orbit** (the data of `pole_coupled`): a factor sequence `x` in the window,
+/-- **Thm S1.43 (i)–(iii) for every cell coefficient pair in the window** `γ₄ ∈ [5.227, 5.228]·10⁻⁹⁶`,
+`ν/4 ≥ 5.4·10⁻⁵³` (the data of `pole_coupled` at that pair): a factor sequence `x` in the window,
 block steps realized by the fast block on `StepDom`, the pole orbit `(μ_τ, μ_S)` of `x` with the trace end condition
 and `μ_{S,N} = 0`, and the quartic flow driven by it with factors `x`. -/
-theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {fa fb fc : ℕ → ℝ}
+theorem uniform_attraction_gen {γ ν : ℝ} (g1 : 5.227e-96 ≤ γ) (g2 : γ ≤ 5.228e-96) (hν : 5.4e-53 ≤ ν / 4)
+    {N : ℕ} (hN : N = nstar γ) {fa fb fc : ℕ → ℝ}
     (FW : FactorWin fa fb fc) {μτ μS rτ rS : ℕ → ℝ}
-    (F : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
-    (hτN : μτ N = 4 ^ N * (3 * (QEG.N.Principle.nuQEG / 4))) (hSN : μS N = 0)
+    (F : CellFlowR γ N fa fb fc μτ μS rτ rS)
+    (hτN : μτ N = 4 ^ N * (3 * (ν / 4))) (hSN : μS N = 0)
     (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ)
-    (hBlk : ∀ n, ∀ v a b, StepDom QEG.N.Principle.gammaQEG v a b →
-      StepRealization QEG.N.Principle.gammaQEG v (Blk n v a b) a b)
-    {x : Fac N} (hx : x ∈ Sset N) (hQ : Qm QEG.N.Principle.gammaQEG N Blk (μτ, μS) = x) :
-    let γ := QEG.N.Principle.gammaQEG
+    (hBlk : ∀ n, ∀ v a b, StepDom γ v a b →
+      StepRealization γ v (Blk n v a b) a b)
+    {x : Fac N} (hx : x ∈ Sset N) (hQ : Qm γ N Blk (μτ, μS) = x) :
     let u := fun (i : Fin 3) (n : ℕ) => uflow γ Blk (μτ, μS) n i
     (∀ n ≤ N, 3 ^ n * μτ 0 ≤ μτ n ∧ -(5 * γ) < μS n ∧ μS n ≤ 0 ∧ (1 / 4 : ℝ) ^ n * |μS n| < 5 * γ * (1 / 4) ^ n) ∧
       (∀ n ≤ N, ∀ i, 0 < u i n ∧ src γ i * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ src γ i * (1 + 1e-24) ∧
@@ -176,12 +177,7 @@ theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {
           ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 (64 * (Nw + 1)) (γ * (1 + 1e-24)) ((7 / 9 - 1e-24) * γ) ≤
             2 * QEG.PaperVN.WindowMargin.BNcar K γ Nw ∧
         2 * QEG.PaperVN.WindowMargin.BNcar K γ Nw < 1 / 2) := by
-  intro γ u
-  obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
-  obtain ⟨gf1, gf2⟩ := QEG.PaperVN.WindowDigits.gamma_fine
-  obtain ⟨ν1, ν2⟩ : 2.1922e-52 ≤ QEG.N.Principle.nuQEG ∧ QEG.N.Principle.nuQEG ≤ 2.1923e-52 :=
-    QEG.N.Gravity.CarrierInputs.nu_range
-  have hν : (5.4e-53 : ℝ) ≤ QEG.N.Principle.nuQEG / 4 := by linarith
+  intro u
   have hγ0 : 0 < γ := by linarith
   have B := finite_boundsR_lo FW hν hγ0 g2 F hτN hSN
   obtain ⟨b0l, b0u, -, -⟩ := B 0 (Nat.zero_le _)
@@ -208,7 +204,7 @@ theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {
       · simp
       · have hg := pow_gap n hn1
         have h3 : (0 : ℝ) < 3 ^ n := by positivity
-        have : 3 ^ n * μτ 0 ≤ 3 ^ n * (3 * (QEG.N.Principle.nuQEG / 4)) := mul_le_mul_of_nonneg_left b0u h3.le
+        have : 3 ^ n * μτ 0 ≤ 3 ^ n * (3 * (ν / 4)) := mul_le_mul_of_nonneg_left b0u h3.le
         nlinarith
     · have hq : (0 : ℝ) < (1 / 4) ^ n := by positivity
       have : |μS n| < 5 * γ := by rw [abs_lt]; constructor <;> linarith
@@ -280,5 +276,34 @@ theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {
         _ ≤ 2 * (γ * K * (c2 / 4 + 3 * c0 * U / 16 + c1 * Real.sqrt U / Real.sqrt 8)) := by
             have := mul_nonneg hγK hbr0; nlinarith
     · linarith
+
+
+open QEG.PaperVN.CoupledOrbit QEG.PaperVN.CoupledClosed QEG.PaperVN.PoleRunning in
+/-- **Thm S1.43 (i)–(iii) on the coupled orbit** (the data of `pole_coupled`): a factor sequence `x` in the window,
+block steps realized by the fast block on `StepDom`, the pole orbit `(μ_τ, μ_S)` of `x` with the trace end condition
+and `μ_{S,N} = 0`, and the quartic flow driven by it with factors `x`. -/
+theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {fa fb fc : ℕ → ℝ}
+    (FW : FactorWin fa fb fc) {μτ μS rτ rS : ℕ → ℝ}
+    (F : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
+    (hτN : μτ N = 4 ^ N * (3 * (QEG.N.Principle.nuQEG / 4))) (hSN : μS N = 0)
+    (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ)
+    (hBlk : ∀ n, ∀ v a b, StepDom QEG.N.Principle.gammaQEG v a b →
+      StepRealization QEG.N.Principle.gammaQEG v (Blk n v a b) a b)
+    {x : Fac N} (hx : x ∈ Sset N) (hQ : Qm QEG.N.Principle.gammaQEG N Blk (μτ, μS) = x) :
+    let γ := QEG.N.Principle.gammaQEG
+    let u := fun (i : Fin 3) (n : ℕ) => uflow γ Blk (μτ, μS) n i
+    (∀ n ≤ N, 3 ^ n * μτ 0 ≤ μτ n ∧ -(5 * γ) < μS n ∧ μS n ≤ 0 ∧ (1 / 4 : ℝ) ^ n * |μS n| < 5 * γ * (1 / 4) ^ n) ∧
+      (∀ n ≤ N, ∀ i, 0 < u i n ∧ src γ i * (7 / 9 - 1e-24) ≤ u i n ∧ u i n ≤ src γ i * (1 + 1e-24) ∧
+        src γ i / 2 ≤ u i n ∧ u i n ≤ 2 * src γ i) ∧
+      (∀ n < N, ∀ i, u i (n + 1) ≤ u i n) ∧
+      (∀ K, 0 ≤ K → K ≤ 9.0001 → ∀ Nw : ℝ, 0 ≤ Nw → Nw ≤ 9.0e88 →
+        QEG.N.Gravity.Mixing.BN K ((1 / 2) * Real.sqrt (42 * 44)) (Real.sqrt (42 * 44 * 46 / 8))
+          ((1 / 4) * Real.sqrt (42 * 44 * 46 * 48)) 1 (64 * (Nw + 1)) (γ * (1 + 1e-24)) ((7 / 9 - 1e-24) * γ) ≤
+            2 * QEG.PaperVN.WindowMargin.BNcar K γ Nw ∧
+        2 * QEG.PaperVN.WindowMargin.BNcar K γ Nw < 1 / 2) := by
+  obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
+  obtain ⟨ν1, -⟩ : 2.1922e-52 ≤ QEG.N.Principle.nuQEG ∧ QEG.N.Principle.nuQEG ≤ 2.1923e-52 :=
+    QEG.N.Gravity.CarrierInputs.nu_range
+  exact uniform_attraction_gen g1 g2 (by linarith) hN FW F hτN hSN Blk hBlk hx hQ
 
 end QEG.PaperVN.UniformAttraction
