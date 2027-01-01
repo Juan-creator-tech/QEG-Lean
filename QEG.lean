@@ -869,6 +869,7 @@ public import QEG.PaperVN.IrrelevantN
 public import QEG.PaperVN.RGClosureN
 public import QEG.PaperVN.ShearProfileN
 public import QEG.PaperVN.KernelCompositionN
+public import QEG.PaperVN.IRMatchingN
 public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
