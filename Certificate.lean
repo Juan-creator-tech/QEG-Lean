@@ -5544,6 +5544,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.BlockKernel.kernel_massless
 #print axioms QEG.PaperVN.BlockKernel.kernel_axis
 #print axioms QEG.PaperVN.BlockKernel.kernel_zero
+#print axioms QEG.PaperVN.CouplingStep.coupling_map
+#print axioms QEG.PaperVN.CouplingStep.vacuum_flow
+#print axioms QEG.PaperVN.CouplingStep.trace_flow
+#print axioms QEG.PaperVN.CouplingStep.shear_flow
+#print axioms QEG.PaperVN.CouplingStep.schur_window
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
