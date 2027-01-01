@@ -170,4 +170,72 @@ theorem coupled_orbit_poles_R {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγM : γ 
   have hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x) := fun x => remaindersW_rTc hγ0 hγM hPR x
   exact ⟨hrW, coupled_orbit_poles hγ hγ1 hν hN hrW hONB hχ hW hSQ hF hFP⟩
 
+/-- `n_* ≥ 100` at a scale `γ ≤ 5.228·10⁻⁹⁶` -/
+theorem nstar_ge {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 5.228e-96) : 100 ≤ nstar γ := by
+  unfold nstar
+  refine Nat.le_floor ?_
+  rw [le_div_iff₀ (by positivity)]
+  push_cast
+  nlinarith
+
+set_option maxHeartbeats 2000000 in
+/-- **Proposition S1.30 (finite range, coupled), at the derived `γ₄`, `ν`, `N = n_*`**: there is a factor sequence
+`x` in the window and a realization `Blk` of the block steps such that the pole orbit `μ` of `x` (with the concrete
+pole remainders `rTc x`) obeys the pole flow with `μ_{S,N} = 0`, `μ_{τ,N} = 4ᴺ·3ν`, the bounds
+`0 ≤ μ_{τ,n} ≤ 4ⁿ·3ν`, `−5γ₄ < μ_{S,n} ≤ 0`, uniqueness and sensitivity `≤ (1/4)·2⁻ᴺ` among the orbits of the
+same factors, and drives a quartic flow whose factors are exactly `x`; `x` is the only such fixed point. -/
+theorem pole_coupled (hPR : PoleRealization QEG.N.Principle.gammaQEG)
+    (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
+    (hSQ : ∀ μτ μS (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
+    (hF : ∀ (u : Fin 3 → ℝ) (μτ μS : ℝ) (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS)
+      (hr : Rec b) (hμ : -(1 / 4) ≤ min μτ μS),
+      QEG.PaperVN.FastResolvent.FeshbachFamily b hb0 hr (u 0) (u 1) (u 2) hμ (7.6e5 * QEG.N.Principle.gammaQEG))
+    (hFP : ∀ (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac m0τ (m0S QEG.N.Principle.gammaQEG)))
+      (hb0 : b 0 = vacOne m0τ (m0S QEG.N.Principle.gammaQEG)) (hr : Rec b),
+      FeshbachFamilyP b hb0 hr (UP QEG.N.Principle.gammaQEG) (1e7 * QEG.N.Principle.gammaQEG)) :
+    let γ := QEG.N.Principle.gammaQEG
+    let ν := QEG.N.Principle.nuQEG
+    let N := nstar γ
+    ∃ (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x)) (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ)
+      (hγ1 : γ ≤ 5.228e-96) (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ),
+      (∀ n, ∀ v μτ μS, StepDom γ v μτ μS → StepRealization γ v (Blk n v μτ μS) μτ μS) ∧
+      ∃ x ∈ Sset N,
+        let μ := Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 x
+        (CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μ.1 μ.2 (fun n => rTc γ 0 x n (μ.1 n) (μ.2 n))
+          (fun n => rTc γ 1 x n (μ.1 n) (μ.2 n)) ∧ μ.1 N = 4 ^ N * (3 * ν) ∧ μ.2 N = 0) ∧
+        (∀ n ≤ N, 0 ≤ μ.1 n ∧ μ.1 n ≤ 4 ^ n * (3 * ν) ∧ -(5 * γ) < μ.2 n ∧ μ.2 n ≤ 0) ∧
+        (∀ μτ' μS' : ℕ → ℝ,
+          CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ' μS' (fun n => rTc γ 0 x n (μτ' n) (μS' n))
+            (fun n => rTc γ 1 x n (μτ' n) (μS' n)) → μτ' N = 4 ^ N * (3 * ν) →
+          |μ.1 0 - μτ' 0| + |μ.2 0 - μS' 0| ≤ 1 / 4 * (1 / 2) ^ N ∧
+            (μS' N = 0 → μτ' 0 = μ.1 0 ∧ μS' 0 = μ.2 0)) ∧
+        (-1.1324035e-43 < μ.2 0 / ν ∧ μ.2 0 / ν < -1.1324025e-43 ∧
+          1.5853635e-43 < 1 - μ.1 0 / (3 * ν) ∧ 1 - μ.1 0 / (3 * ν) < 1.5853645e-43) ∧
+        (∀ μτ' μS' rτ' rS' : ℕ → ℝ, CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ' μS' rτ' rS' → μS' 0 = 0 →
+          (∀ k < N, 0 ≤ μτ' k) → (∀ k < N, μτ' k ≤ 4 ^ k * (3 * ν)) →
+          1.1324025e-43 * ν < (1 / 4 : ℝ) ^ N * μS' N ∧ (1 / 4 : ℝ) ^ N * μS' N < 1.1324035e-43 * ν) ∧
+        Qm γ N Blk μ = x ∧
+        ∀ y ∈ Sset N, Qm γ N Blk (Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 y) = y → y = x := by
+  intro γ ν N
+  obtain ⟨g1, -⟩ := QEG.PaperVN.WindowDigits.gamma_fine
+  obtain ⟨-, hγM⟩ := stepData_scale
+  obtain ⟨ν1, -⟩ := QEG.N.Gravity.CarrierInputs.nu_range
+  have hν : (2.19e-52 : ℝ) ≤ ν := by simp only [ν]; unfold QEG.N.Principle.nuQEG; linarith
+  have hγ : (5.227e-96 : ℝ) ≤ γ := by simp only [γ]; linarith
+  have hγ0 : 0 < γ := by linarith
+  have hγ1 : γ ≤ 5.228e-96 := by simp only [γ]; nlinarith
+  obtain ⟨hrW, Blk, hBlk, hx⟩ := coupled_orbit_poles_R hγ hγM hν (N := N) rfl hPR hONB hχ hW hSQ hF hFP
+  obtain ⟨x, hxS, hfix, huniq⟩ := hx
+  refine ⟨hrW, hν, hγ0, hγ1, Blk, hBlk, x, hxS, ?_⟩
+  intro μ
+  have FW := factorWin_ext hxS
+  obtain ⟨F, hτN, hSN⟩ := Pm_spec (hrW := hrW) (hν := hν) (hγ0 := hγ0) (hγ := hγ1) hxS
+  have hN100 : 100 ≤ N := nstar_ge hγ0 hγ1
+  refine ⟨⟨F, hτN, hSN⟩, finite_boundsR FW hν hγ0 hγ1 F hτN hSN, fun μτ' μS' F' hτ' => ⟨?_, fun hS' => ?_⟩,
+    cell_digits_R FW hN100 F hτN hSN, fun μτ' μS' rτ' rS' F' h0 h1 h2 => free_shear_R FW hN100 F' h0 h1 h2,
+    hfix, huniq⟩
+  · exact finite_sensitivityR FW hγ0 hγ1 (hrW x) F F' (by rw [hτN, hτ']) hSN
+  · obtain ⟨a, b⟩ := finite_uniqueR FW hγ0 hγ1 (hrW x) F F' (by rw [hτN, hτ']) (by rw [hSN, hS'])
+    exact ⟨a.symm, b.symm⟩
+
 end QEG.PaperVN.FastPoleCited
