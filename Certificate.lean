@@ -5651,6 +5651,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PrincipalHamiltonian.onsite_term_vac
 #print axioms QEG.PaperVN.PrincipalHamiltonian.onsite_unique
 #print axioms QEG.PaperVN.PrincipalHamiltonian.principal_hamiltonian
+#print axioms QEG.PaperVN.TwoGate.two_gate
+#print axioms QEG.PaperVN.TwoGate.attenuation_unique
+#print axioms QEG.PaperVN.TwoGate.passage_amplitude
+#print axioms QEG.PaperVN.TwoGate.two_gate_prim
 #print axioms QEG.PaperVN.UniformAttraction.uniform_attraction_gen
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value

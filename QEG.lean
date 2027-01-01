@@ -935,6 +935,7 @@ public import QEG.PaperVN.MemoryVolN
 public import QEG.PaperVN.CoreWeightsN
 public import QEG.PaperVN.EinsteinBasinN
 public import QEG.PaperVN.PrincipalHamiltonianN
+public import QEG.PaperVN.TwoGateN
 public import QEG.PaperVN.MemoryKernelN
 public import QEG.PaperVN.FluxReadingN
 public import QEG.PaperVN.ExpansionRateN
