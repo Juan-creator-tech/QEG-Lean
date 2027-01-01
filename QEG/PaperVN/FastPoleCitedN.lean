@@ -250,4 +250,87 @@ theorem pole_coupled (hPR : PoleRealization QEG.N.Principle.gammaQEG)
   · obtain ⟨a, b⟩ := finite_uniqueR FW hγ0 hγ1 (hrW x) F F' (by rw [hτN, hτ']) (by rw [hSN, hS'])
     exact ⟨a.symm, b.symm⟩
 
+/-- **Prop. S1.31 (resolution check on the exact block-map domain)**: along the pole orbit of the finite range at
+the derived `γ₄`, `ν` (in particular the coupled orbit of `pole_coupled`), `μ_{τ,n} = 4ⁿμ_{τ,0} + O(4ⁿγ₄)`
+(`|μ_{τ,n} − 4ⁿμ_{τ,0}| ≤ 46·4ⁿγ₄`), `|μ_{S,n}| < 5γ₄`, so the physical shear scale `|2μ_{S,n}|^{1/2}/ℓ_n` is at
+most `√(10γ₄)·2⁻ⁿ/ℓ_UV`, and the physical trace pole with `ℓ_n = 2ⁿℓ_UV` satisfies
+`|√(2μ_{τ,n})/ℓ_n − √(2μ_{τ,0})/ℓ_UV| ≤ 10⁻⁴³·√(2μ_{τ,0})/ℓ_UV`. -/
+theorem pole_resolution {fa fb fc : ℕ → ℝ} (FW : FactorWin fa fb fc) {N : ℕ} {μτ μS rτ rS : ℕ → ℝ}
+    (F : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
+    (hτN : μτ N = 4 ^ N * (3 * QEG.N.Principle.nuQEG)) (hSN : μS N = 0) {ℓ : ℝ} (hℓ : 0 < ℓ) :
+    ∀ n ≤ N, |μτ n - 4 ^ n * μτ 0| ≤ 4 ^ n * (46 * QEG.N.Principle.gammaQEG) ∧
+      |μS n| < 5 * QEG.N.Principle.gammaQEG ∧
+      Real.sqrt (|2 * μS n|) / (2 ^ n * ℓ) ≤ Real.sqrt (10 * QEG.N.Principle.gammaQEG) * (1 / 2) ^ n / ℓ ∧
+      |Real.sqrt (2 * μτ n) / (2 ^ n * ℓ) - Real.sqrt (2 * μτ 0) / ℓ| ≤ 1e-43 * (Real.sqrt (2 * μτ 0) / ℓ) := by
+  set γ := QEG.N.Principle.gammaQEG with hγdef
+  set ν := QEG.N.Principle.nuQEG with hνdef
+  obtain ⟨g1, g2⟩ := QEG.PaperVN.WindowDigits.gamma_fine
+  obtain ⟨ν1, ν2⟩ : 2.1922e-52 ≤ ν ∧ ν ≤ 2.1923e-52 := QEG.N.Gravity.CarrierInputs.nu_range
+  have hν : (2.19e-52 : ℝ) ≤ ν := by linarith
+  have hγ0 : 0 < γ := by linarith
+  have hγ1 : γ ≤ 5.228e-96 := by linarith
+  have B := finite_boundsR_lo FW hν hγ0 hγ1 F hτN hSN
+  obtain ⟨b0l, b0u, -, -⟩ := B 0 (Nat.zero_le _)
+  rw [pow_zero, one_mul] at b0l b0u
+  intro n hn
+  obtain ⟨bl, bu, bS1, bS2⟩ := B n hn
+  have h4 : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
+  have h4p : (0 : ℝ) < 4 ^ n := by positivity
+  have h2p : (0 : ℝ) < 2 ^ n := by positivity
+  have h22 : (2 : ℝ) ^ n * 2 ^ n = 4 ^ n := by rw [← mul_pow]; norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [abs_le]; constructor <;> nlinarith [mul_le_mul_of_nonneg_left b0l h4p.le, mul_le_mul_of_nonneg_left b0u h4p.le]
+  · rw [abs_lt]; constructor <;> linarith
+  · -- the shear scale
+    have hS : |2 * μS n| ≤ 10 * γ := by rw [abs_le]; constructor <;> linarith
+    have hsq := Real.sqrt_le_sqrt hS
+    have e : Real.sqrt (10 * γ) * (1 / 2 : ℝ) ^ n / ℓ = Real.sqrt (10 * γ) / (2 ^ n * ℓ) := by
+      rw [one_div_pow]; field_simp
+    rw [e]
+    exact div_le_div_of_nonneg_right hsq (by positivity)
+  · -- the trace pole
+    obtain ⟨A, hA⟩ : ∃ A, A = μτ n / 4 ^ n := ⟨_, rfl⟩
+    have hA' : μτ n = 4 ^ n * A := by rw [hA]; field_simp
+    have hAl : 3 * ν - 4 / 3 * (17 * γ) ≤ A := by
+      rw [hA, le_div_iff₀ h4p]
+      nlinarith [mul_le_mul_of_nonneg_left h4 (by positivity : (0 : ℝ) ≤ 4 / 3 * (17 * γ))]
+    have hAu : A ≤ 3 * ν := by rw [hA, div_le_iff₀ h4p]; linarith
+    set c := 3 * ν - 4 / 3 * (17 * γ) with hc
+    have hc0 : 0 < c := by rw [hc]; nlinarith
+    have hsn : Real.sqrt (2 * μτ n) = 2 ^ n * Real.sqrt (2 * A) := by
+      rw [hA', show 2 * (4 ^ n * A) = (2 ^ n) ^ 2 * (2 * A) by rw [← h22]; ring,
+        Real.sqrt_mul (by positivity), Real.sqrt_sq h2p.le]
+    have e1 : 2 ^ n * Real.sqrt (2 * A) / (2 ^ n * ℓ) = Real.sqrt (2 * A) / ℓ := by field_simp
+    rw [hsn, e1, ← sub_div, abs_div, abs_of_pos hℓ,
+      show 1e-43 * (Real.sqrt (2 * μτ 0) / ℓ) = (1e-43 * Real.sqrt (2 * μτ 0)) / ℓ by ring,
+      div_le_div_iff_of_pos_right hℓ]
+    -- `|√(2A) − √(2B)|(√(2A) + √(2B)) = 2|A − B|`
+    set a := Real.sqrt (2 * A)
+    set b := Real.sqrt (2 * μτ 0)
+    have ha2 : a ^ 2 = 2 * A := Real.sq_sqrt (by linarith)
+    have hb2 : b ^ 2 = 2 * μτ 0 := Real.sq_sqrt (by linarith)
+    have ha0 : 0 ≤ a := Real.sqrt_nonneg _
+    have hb0 : 0 ≤ b := Real.sqrt_nonneg _
+    have hac : 2 * c ≤ a ^ 2 := by rw [ha2]; linarith
+    have hbc : 2 * c ≤ b ^ 2 := by rw [hb2]; linarith
+    have hdiff : |a ^ 2 - b ^ 2| ≤ 2 * (4 / 3 * (17 * γ)) := by
+      rw [ha2, hb2, abs_le]; constructor <;> linarith
+    have hlam : 4 / 3 * (17 * γ) ≤ 2e-43 * c := by rw [hc]; nlinarith
+    -- `a, b ≥ √(2c)`
+    set d := Real.sqrt (2 * c)
+    have hd2 : d ^ 2 = 2 * c := Real.sq_sqrt (by linarith)
+    have hd0 : 0 < d := Real.sqrt_pos.2 (by linarith)
+    have had : d ≤ a := Real.sqrt_le_sqrt (by linarith)
+    have hbd : d ≤ b := Real.sqrt_le_sqrt (by linarith)
+    have hfac : |a - b| * (a + b) = |a ^ 2 - b ^ 2| := by
+      rw [show a ^ 2 - b ^ 2 = (a - b) * (a + b) by ring, abs_mul, abs_of_nonneg (by linarith : 0 ≤ a + b)]
+    have key : |a - b| * (2 * d) ≤ 1e-43 * b * (2 * d) := by
+      have h1 : |a - b| * (2 * d) ≤ |a - b| * (a + b) := mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+      have h2 : 2 * (4 / 3 * (17 * γ)) ≤ 2e-43 * d ^ 2 := by rw [hd2]; linarith
+      have h3 : 2e-43 * d ^ 2 ≤ 1e-43 * b * (2 * d) := by
+        have := mul_le_mul_of_nonneg_left hbd (by positivity : (0 : ℝ) ≤ 2e-43 * d)
+        nlinarith
+      linarith
+    exact le_of_mul_le_mul_right key (by linarith)
+
 end QEG.PaperVN.FastPoleCited

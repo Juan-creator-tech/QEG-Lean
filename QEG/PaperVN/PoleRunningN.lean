@@ -183,6 +183,67 @@ theorem finite_boundsR {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (h�
   have : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
   refine ⟨by nlinarith, a2, by nlinarith, a4⟩
 
+/-- **Bounds along the pole orbit of the finite range, with the lower trace bound** `4ⁿ·3ν − (68/3)γ ≤ μ_{τ,n}`. -/
+theorem finite_boundsR_lo {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
+    {μτ μS rτ rS : ℕ → ℝ} (F : CellFlowR γ N fa fb fc μτ μS rτ rS)
+    (hτN : μτ N = 4 ^ N * (3 * ν)) (hSN : μS N = 0) :
+    ∀ n ≤ N, 4 ^ n * (3 * ν) - 4 / 3 * (17 * γ) ≤ μτ n ∧ μτ n ≤ 4 ^ n * (3 * ν) ∧ -(5 * γ) < μS n ∧ μS n ≤ 0 := by
+  -- first pass: the shear coordinate is nonpositive and small, the trace coordinate is bounded
+  have key : ∀ m ≤ N, 4 ^ (N - m) * (3 * ν) - 4 / 3 * (17 * γ) ≤ μτ (N - m) ∧
+      μτ (N - m) ≤ 4 ^ (N - m) * (3 * ν) ∧ -(4 / 3 * (3.5621 * γ + 3.1e-90 * γ)) ≤ μS (N - m) ∧
+      μS (N - m) ≤ 0 := by
+    intro m
+    induction m with
+    | zero =>
+      intro _
+      simp only [Nat.sub_zero, hτN, hSN, le_refl, true_and, and_true]
+      constructor
+      · nlinarith
+      · nlinarith
+    | succ m ih =>
+      intro hm
+      obtain ⟨a1, a2, a3, a4⟩ := ih (by omega)
+      set n := N - (m + 1) with hn
+      have hn1 : n + 1 = N - m := by omega
+      have hnN : n < N := by omega
+      rw [← hn1] at a1 a2 a3 a4
+      have dτ := F.dom_τ n hnN.le
+      obtain ⟨dS0, dS1⟩ := F.dom_S n hnN.le
+      have fτ := F.flow_τ n hnN
+      have fS := F.flow_S n hnN
+      have rτb := abs_le.mp (F.rem_τ n hnN)
+      have rSb := abs_le.mp (F.rem_S n hnN)
+      have sT := srcTr_dom (FW.w n) dτ dS0
+      have sS := srcSr_low (FW.w n) dτ dS0 dS1
+      have sS2 := (srcSr_dom (FW.w n) dτ dS0).2
+      have h4 : (4 : ℝ) ^ (n + 1) = 4 * 4 ^ n := by rw [pow_succ]; ring
+      -- the shear coordinate
+      have hS_le : μS n ≤ 0 := by nlinarith
+      have hS_ge0 : -(1 / 10 ^ 80) ≤ μS n := by nlinarith
+      -- the trace coordinate: nonnegative source
+      have hv := fastVar_low dS0 dS1
+      have hT_lo : 4 ^ n * (3 * ν) - 4 / 3 * (17 * γ) ≤ μτ n := by nlinarith
+      have hT0 : 0 ≤ μτ n := by
+        have : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
+        nlinarith
+      have sS3 := (srcSr_window (FW.w n) hT0 hS_ge0 hS_le).2
+      have hpos : 0 ≤ srcTr (fa n) (fb n) (fc n) (μτ n) (μS n) + rτ n := by
+        have : 2.4 ≤ srcTr (fa n) (fb n) (fc n) (μτ n) (μS n) := by
+          unfold srcTr
+          have := QEG.N.Gravity.CanonicalStep.fastVar_pos (show (-1 : ℝ) < μτ n by linarith)
+          obtain ⟨⟨fa0, -⟩, ⟨fb0, -⟩, -⟩ := FW.w n
+          have hv' : 0.32 ≤ CanonicalStep.fastVar (μS n) := hv
+          nlinarith [mul_le_mul fb0 hv' (by norm_num) (by linarith)]
+        linarith
+      refine ⟨hT_lo, ?_, ?_, hS_le⟩
+      · nlinarith
+      · nlinarith
+  intro n hn
+  obtain ⟨a1, a2, a3, a4⟩ := key (N - n) (by omega)
+  rw [show N - (N - n) = n by omega] at a1 a2 a3 a4
+  have : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
+  refine ⟨a1, a2, by nlinarith, a4⟩
+
 /-- The sources with the remainder functions, on the flow domain. -/
 noncomputable def FT (fa fb fc : ℕ → ℝ) (rτ : ℕ → ℝ → ℝ → ℝ) (n : ℕ) (a b : ℝ) : ℝ := srcTr (fa n) (fb n) (fc n) a b + rτ n a b
 noncomputable def FS (fa fb fc : ℕ → ℝ) (rS : ℕ → ℝ → ℝ → ℝ) (n : ℕ) (a b : ℝ) : ℝ := srcSr (fa n) (fb n) (fc n) a b + rS n a b
