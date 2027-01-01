@@ -77,7 +77,7 @@ theorem rg_closure (hPR : PoleRealization QEG.N.Principle.gammaQEG)
   obtain ⟨hrW, hν, hγ0, hγ1, Blk, hBlk, x, hxS, hflow, -, -, hdig, -, -, hfix, -⟩ :=
     pole_coupled hPR hONB hχ hW hSQ hF hFP
   obtain ⟨hF', hτN, hSN⟩ := hflow
-  set μ := Pm γ QEG.N.Principle.nuQEG N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 x with hμ
+  set μ := Pm γ (QEG.N.Principle.nuQEG / 4) N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 x with hμ
   obtain ⟨-, -, hT1, hT2⟩ := hdig
   have UA := QEG.PaperVN.UniformAttraction.uniform_attraction rfl (factorWin_ext hxS) hF' hτN hSN Blk hBlk hxS
     (by rw [Prod.mk.eta]; exact hfix)

@@ -152,7 +152,7 @@ theorem remaindersW_rTc {γ : ℝ} (hγ : 0 < γ) (hγM : γ * (1 + 1e-24) ≤ 5
 concrete `rTc` (the higher-order parts of the step quartic read off the Feshbach ground energy), and their bounds
 come from the cited Gaussian realization (`PoleRealization`). -/
 theorem coupled_orbit_poles_R {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγM : γ * (1 + 1e-24) ≤ 5.228e-96)
-    (hν : 2.19e-52 ≤ ν) {N : ℕ} (hN : N = nstar γ) (hPR : PoleRealization γ)
+    (hν : 5.4e-53 ≤ ν) {N : ℕ} (hN : N = nstar γ) (hPR : PoleRealization γ)
     (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
     (hSQ : ∀ μτ μS (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
     (hF : ∀ (u : Fin 3 → ℝ) (μτ μS : ℝ) (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS)
@@ -207,32 +207,32 @@ theorem pole_coupled (hPR : PoleRealization QEG.N.Principle.gammaQEG)
     let γ := QEG.N.Principle.gammaQEG
     let ν := QEG.N.Principle.nuQEG
     let N := nstar γ
-    ∃ (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x)) (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ)
+    ∃ (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x)) (hν : 5.4e-53 ≤ ν / 4) (hγ0 : 0 < γ)
       (hγ1 : γ ≤ 5.228e-96) (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ),
       (∀ n, ∀ v μτ μS, StepDom γ v μτ μS → StepRealization γ v (Blk n v μτ μS) μτ μS) ∧
       ∃ x ∈ Sset N,
-        let μ := Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 x
+        let μ := Pm γ (ν / 4) N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 x
         (CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μ.1 μ.2 (fun n => rTc γ 0 x n (μ.1 n) (μ.2 n))
-          (fun n => rTc γ 1 x n (μ.1 n) (μ.2 n)) ∧ μ.1 N = 4 ^ N * (3 * ν) ∧ μ.2 N = 0) ∧
-        (∀ n ≤ N, 0 ≤ μ.1 n ∧ μ.1 n ≤ 4 ^ n * (3 * ν) ∧ -(5 * γ) < μ.2 n ∧ μ.2 n ≤ 0) ∧
+          (fun n => rTc γ 1 x n (μ.1 n) (μ.2 n)) ∧ μ.1 N = 4 ^ N * (3 * (ν / 4)) ∧ μ.2 N = 0) ∧
+        (∀ n ≤ N, 0 ≤ μ.1 n ∧ μ.1 n ≤ 4 ^ n * (3 * (ν / 4)) ∧ -(5 * γ) < μ.2 n ∧ μ.2 n ≤ 0) ∧
         (∀ μτ' μS' : ℕ → ℝ,
           CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ' μS' (fun n => rTc γ 0 x n (μτ' n) (μS' n))
-            (fun n => rTc γ 1 x n (μτ' n) (μS' n)) → μτ' N = 4 ^ N * (3 * ν) →
+            (fun n => rTc γ 1 x n (μτ' n) (μS' n)) → μτ' N = 4 ^ N * (3 * (ν / 4)) →
           |μ.1 0 - μτ' 0| + |μ.2 0 - μS' 0| ≤ 1 / 4 * (1 / 2) ^ N ∧
             (μS' N = 0 → μτ' 0 = μ.1 0 ∧ μS' 0 = μ.2 0)) ∧
         (-1.1324035e-43 < μ.2 0 / ν ∧ μ.2 0 / ν < -1.1324025e-43 ∧
-          1.5853635e-43 < 1 - μ.1 0 / (3 * ν) ∧ 1 - μ.1 0 / (3 * ν) < 1.5853645e-43) ∧
+          1.5853635e-43 < 1 / 4 - μ.1 0 / (3 * ν) ∧ 1 / 4 - μ.1 0 / (3 * ν) < 1.5853645e-43) ∧
         (∀ μτ' μS' rτ' rS' : ℕ → ℝ, CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ' μS' rτ' rS' → μS' 0 = 0 →
           (∀ k < N, 0 ≤ μτ' k) → (∀ k < N, μτ' k ≤ 4 ^ k * (3 * ν)) →
           1.1324025e-43 * ν < (1 / 4 : ℝ) ^ N * μS' N ∧ (1 / 4 : ℝ) ^ N * μS' N < 1.1324035e-43 * ν) ∧
         (∀ (k : Fin 3) n a b, rTc γ k x n a b = rPole γ (dir k) (chartOf γ (ext x 0 n) (ext x 1 n) (ext x 2 n)) a b) ∧
         Qm γ N Blk μ = x ∧
-        ∀ y ∈ Sset N, Qm γ N Blk (Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 y) = y → y = x := by
+        ∀ y ∈ Sset N, Qm γ N Blk (Pm γ (ν / 4) N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 y) = y → y = x := by
   intro γ ν N
   obtain ⟨g1, -⟩ := QEG.PaperVN.WindowDigits.gamma_fine
   obtain ⟨-, hγM⟩ := stepData_scale
   obtain ⟨ν1, -⟩ := QEG.N.Gravity.CarrierInputs.nu_range
-  have hν : (2.19e-52 : ℝ) ≤ ν := by simp only [ν]; unfold QEG.N.Principle.nuQEG; linarith
+  have hν : (5.4e-53 : ℝ) ≤ ν / 4 := by simp only [ν]; unfold QEG.N.Principle.nuQEG; linarith
   have hγ : (5.227e-96 : ℝ) ≤ γ := by simp only [γ]; linarith
   have hγ0 : 0 < γ := by linarith
   have hγ1 : γ ≤ 5.228e-96 := by simp only [γ]; nlinarith
@@ -254,19 +254,20 @@ theorem pole_coupled (hPR : PoleRealization QEG.N.Principle.gammaQEG)
 the derived `γ₄`, `ν` (in particular the coupled orbit of `pole_coupled`), `μ_{τ,n} = 4ⁿμ_{τ,0} + O(4ⁿγ₄)`
 (`|μ_{τ,n} − 4ⁿμ_{τ,0}| ≤ 46·4ⁿγ₄`), `|μ_{S,n}| < 5γ₄`, so the physical shear scale `|2μ_{S,n}|^{1/2}/ℓ_n` is at
 most `√(10γ₄)·2⁻ⁿ/ℓ_UV`, and the physical trace pole with `ℓ_n = 2ⁿℓ_UV` satisfies
-`|√(2μ_{τ,n})/ℓ_n − √(2μ_{τ,0})/ℓ_UV| ≤ 10⁻⁴³·√(2μ_{τ,0})/ℓ_UV`. -/
+`|√(2μ_{τ,n})/ℓ_n − √(2μ_{τ,0})/ℓ_UV| ≤ 4·10⁻⁴³·√(2μ_{τ,0})/ℓ_UV` (trace target `3ν/4` of the volume weight
+`c₂ = ρ_vac/8`). -/
 theorem pole_resolution {fa fb fc : ℕ → ℝ} (FW : FactorWin fa fb fc) {N : ℕ} {μτ μS rτ rS : ℕ → ℝ}
     (F : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
-    (hτN : μτ N = 4 ^ N * (3 * QEG.N.Principle.nuQEG)) (hSN : μS N = 0) {ℓ : ℝ} (hℓ : 0 < ℓ) :
+    (hτN : μτ N = 4 ^ N * (3 * (QEG.N.Principle.nuQEG / 4))) (hSN : μS N = 0) {ℓ : ℝ} (hℓ : 0 < ℓ) :
     ∀ n ≤ N, |μτ n - 4 ^ n * μτ 0| ≤ 4 ^ n * (46 * QEG.N.Principle.gammaQEG) ∧
       |μS n| < 5 * QEG.N.Principle.gammaQEG ∧
       Real.sqrt (|2 * μS n|) / (2 ^ n * ℓ) ≤ Real.sqrt (10 * QEG.N.Principle.gammaQEG) * (1 / 2) ^ n / ℓ ∧
-      |Real.sqrt (2 * μτ n) / (2 ^ n * ℓ) - Real.sqrt (2 * μτ 0) / ℓ| ≤ 1e-43 * (Real.sqrt (2 * μτ 0) / ℓ) := by
+      |Real.sqrt (2 * μτ n) / (2 ^ n * ℓ) - Real.sqrt (2 * μτ 0) / ℓ| ≤ 4e-43 * (Real.sqrt (2 * μτ 0) / ℓ) := by
   set γ := QEG.N.Principle.gammaQEG with hγdef
   set ν := QEG.N.Principle.nuQEG with hνdef
   obtain ⟨g1, g2⟩ := QEG.PaperVN.WindowDigits.gamma_fine
   obtain ⟨ν1, ν2⟩ : 2.1922e-52 ≤ ν ∧ ν ≤ 2.1923e-52 := QEG.N.Gravity.CarrierInputs.nu_range
-  have hν : (2.19e-52 : ℝ) ≤ ν := by linarith
+  have hν : (5.4e-53 : ℝ) ≤ ν / 4 := by linarith
   have hγ0 : 0 < γ := by linarith
   have hγ1 : γ ≤ 5.228e-96 := by linarith
   have B := finite_boundsR_lo FW hν hγ0 hγ1 F hτN hSN
@@ -291,18 +292,18 @@ theorem pole_resolution {fa fb fc : ℕ → ℝ} (FW : FactorWin fa fb fc) {N : 
   · -- the trace pole
     obtain ⟨A, hA⟩ : ∃ A, A = μτ n / 4 ^ n := ⟨_, rfl⟩
     have hA' : μτ n = 4 ^ n * A := by rw [hA]; field_simp
-    have hAl : 3 * ν - 4 / 3 * (17 * γ) ≤ A := by
+    have hAl : 3 * (ν / 4) - 4 / 3 * (17 * γ) ≤ A := by
       rw [hA, le_div_iff₀ h4p]
       nlinarith [mul_le_mul_of_nonneg_left h4 (by positivity : (0 : ℝ) ≤ 4 / 3 * (17 * γ))]
-    have hAu : A ≤ 3 * ν := by rw [hA, div_le_iff₀ h4p]; linarith
-    set c := 3 * ν - 4 / 3 * (17 * γ) with hc
+    have hAu : A ≤ 3 * (ν / 4) := by rw [hA, div_le_iff₀ h4p]; linarith
+    set c := 3 * (ν / 4) - 4 / 3 * (17 * γ) with hc
     have hc0 : 0 < c := by rw [hc]; nlinarith
     have hsn : Real.sqrt (2 * μτ n) = 2 ^ n * Real.sqrt (2 * A) := by
       rw [hA', show 2 * (4 ^ n * A) = (2 ^ n) ^ 2 * (2 * A) by rw [← h22]; ring,
         Real.sqrt_mul (by positivity), Real.sqrt_sq h2p.le]
     have e1 : 2 ^ n * Real.sqrt (2 * A) / (2 ^ n * ℓ) = Real.sqrt (2 * A) / ℓ := by field_simp
     rw [hsn, e1, ← sub_div, abs_div, abs_of_pos hℓ,
-      show 1e-43 * (Real.sqrt (2 * μτ 0) / ℓ) = (1e-43 * Real.sqrt (2 * μτ 0)) / ℓ by ring,
+      show 4e-43 * (Real.sqrt (2 * μτ 0) / ℓ) = (4e-43 * Real.sqrt (2 * μτ 0)) / ℓ by ring,
       div_le_div_iff_of_pos_right hℓ]
     -- `|√(2A) − √(2B)|(√(2A) + √(2B)) = 2|A − B|`
     set a := Real.sqrt (2 * A)
@@ -315,7 +316,7 @@ theorem pole_resolution {fa fb fc : ℕ → ℝ} (FW : FactorWin fa fb fc) {N : 
     have hbc : 2 * c ≤ b ^ 2 := by rw [hb2]; linarith
     have hdiff : |a ^ 2 - b ^ 2| ≤ 2 * (4 / 3 * (17 * γ)) := by
       rw [ha2, hb2, abs_le]; constructor <;> linarith
-    have hlam : 4 / 3 * (17 * γ) ≤ 2e-43 * c := by rw [hc]; nlinarith
+    have hlam : 4 / 3 * (17 * γ) ≤ 8e-43 * c := by rw [hc]; nlinarith
     -- `a, b ≥ √(2c)`
     set d := Real.sqrt (2 * c)
     have hd2 : d ^ 2 = 2 * c := Real.sq_sqrt (by linarith)
@@ -324,33 +325,33 @@ theorem pole_resolution {fa fb fc : ℕ → ℝ} (FW : FactorWin fa fb fc) {N : 
     have hbd : d ≤ b := Real.sqrt_le_sqrt (by linarith)
     have hfac : |a - b| * (a + b) = |a ^ 2 - b ^ 2| := by
       rw [show a ^ 2 - b ^ 2 = (a - b) * (a + b) by ring, abs_mul, abs_of_nonneg (by linarith : 0 ≤ a + b)]
-    have key : |a - b| * (2 * d) ≤ 1e-43 * b * (2 * d) := by
+    have key : |a - b| * (2 * d) ≤ 4e-43 * b * (2 * d) := by
       have h1 : |a - b| * (2 * d) ≤ |a - b| * (a + b) := mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
-      have h2 : 2 * (4 / 3 * (17 * γ)) ≤ 2e-43 * d ^ 2 := by rw [hd2]; linarith
-      have h3 : 2e-43 * d ^ 2 ≤ 1e-43 * b * (2 * d) := by
-        have := mul_le_mul_of_nonneg_left hbd (by positivity : (0 : ℝ) ≤ 2e-43 * d)
+      have h2 : 2 * (4 / 3 * (17 * γ)) ≤ 8e-43 * d ^ 2 := by rw [hd2]; linarith
+      have h3 : 8e-43 * d ^ 2 ≤ 4e-43 * b * (2 * d) := by
+        have := mul_le_mul_of_nonneg_left hbd (by positivity : (0 : ℝ) ≤ 8e-43 * d)
         nlinarith
       linarith
     exact le_of_mul_le_mul_right key (by linarith)
 
 set_option maxHeartbeats 2000000 in
 /-- **Cor. S1.33 (concrete contraction margin and metrological reading of the gap)**: at the carrier point of
-S1.30 (`cell_digits_R`: `μ_{S,0}/ν ∈ (−1.1324035, −1.1324025)·10⁻⁴³`, `1 − μ_{τ,0}/(3ν) ∈ (1.5853635, 1.5853645)·10⁻⁴³`)
-and `κ_V = 1`, the one-step mass shifts of Thm S1.29 are `δμ_τ/μ_τ = γ₄(3Θ + 18v_τ)/μ_{τ,0} ∈ (1.189015, 1.189025)·10⁻⁴³`
+S1.30 (`cell_digits_R`: `μ_{S,0}/ν ∈ (−1.1324035, −1.1324025)·10⁻⁴³`, `1/4 − μ_{τ,0}/(3ν) ∈ (1.5853635, 1.5853645)·10⁻⁴³`)
+and `κ_V = 1`, the one-step mass shifts of Thm S1.29 are `δμ_τ/μ_τ = γ₄(3Θ + 18v_τ)/μ_{τ,0} ∈ (4.75606, 4.75610)·10⁻⁴³`
 and `δμ_S/ν = γ₄(Θ + 2v_S)/ν ∈ (8.493015, 8.493025)·10⁻⁴⁴`; the normalized Schur remainder at `N = 0` is at most
 `B₀² ≤ 4.41·10⁻⁹¹` (`schur_window`, `window_margin`); and the least fast frequency is
 `Δ₂/E_* = √(1 + μ_{S,0}) ∈ (1 − 1.25·10⁻⁹⁵, 1 − 1.15·10⁻⁹⁵)`, which with `E_* = 20.8194332709… GeV`
 (`si_cell_representative`) is `20.82 GeV` to four digits. -/
 theorem carrier_margin {μτ0 μS0 K : ℝ}
     (hS1 : -1.1324035e-43 < μS0 / QEG.N.Principle.nuQEG) (hS2 : μS0 / QEG.N.Principle.nuQEG < -1.1324025e-43)
-    (hT1 : 1.5853635e-43 < 1 - μτ0 / (3 * QEG.N.Principle.nuQEG))
-    (hT2 : 1 - μτ0 / (3 * QEG.N.Principle.nuQEG) < 1.5853645e-43) (hK0 : 0 ≤ K) (hK : K ≤ 9.0001) :
+    (hT1 : 1.5853635e-43 < 1 / 4 - μτ0 / (3 * QEG.N.Principle.nuQEG))
+    (hT2 : 1 / 4 - μτ0 / (3 * QEG.N.Principle.nuQEG) < 1.5853645e-43) (hK0 : 0 ≤ K) (hK : K ≤ 9.0001) :
     let γ := QEG.N.Principle.gammaQEG
     let ν := QEG.N.Principle.nuQEG
     let vτ := QEG.N.Gravity.CanonicalStep.fastVar μτ0
     let vS := QEG.N.Gravity.CanonicalStep.fastVar μS0
     let Θ := 3 * vτ + 5 * vS
-    (1.189015e-43 < γ * (3 * Θ + 18 * vτ) / μτ0 ∧ γ * (3 * Θ + 18 * vτ) / μτ0 < 1.189025e-43) ∧
+    (4.75606e-43 < γ * (3 * Θ + 18 * vτ) / μτ0 ∧ γ * (3 * Θ + 18 * vτ) / μτ0 < 4.75610e-43) ∧
       (8.493015e-44 < γ * (Θ + 2 * vS) / ν ∧ γ * (Θ + 2 * vS) / ν < 8.493025e-44) ∧
       QEG.PaperVN.WindowMargin.BNcar K γ 0 ^ 2 ≤ 4.41e-91 ∧
       (1 - 1.25e-95 < Real.sqrt (1 + μS0) ∧ Real.sqrt (1 + μS0) < 1 - 1.15e-95) ∧
@@ -366,8 +367,8 @@ theorem carrier_margin {μτ0 μS0 K : ℝ}
     rw [div_lt_iff₀ hν0] at hS2; rw [lt_div_iff₀ hν0] at hS1; exact ⟨hS1, hS2⟩
   set a := μτ0 / (3 * ν) with ha
   have hτ : μτ0 = 3 * ν * a := by rw [ha]; field_simp
-  have ha1 : 1 - 1.5853645e-43 < a := by linarith
-  have ha2 : a < 1 - 1.5853635e-43 := by linarith
+  have ha1 : 1 / 4 - 1.5853645e-43 < a := by linarith
+  have ha2 : a < 1 / 4 - 1.5853635e-43 := by linarith
   -- the variances at the carrier masses
   have hlτ := QEG.UnifN.fastVar_lip (x := μτ0) (y := 0) (by nlinarith) (by norm_num)
   have hlS := QEG.UnifN.fastVar_lip (x := μS0) (y := 0) (by nlinarith) (by norm_num)

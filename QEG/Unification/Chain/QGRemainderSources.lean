@@ -349,7 +349,7 @@ theorem remaindersW_of_sources {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-9
 /-- **Exactly one pair of cell orbits obeys the two pole conditions, from the sources of the remainders** (Paper V,
 Proposition «Pole conditions» (i), (ii)): the conclusion of `pole_orbit_exists_unique_W`, with the remainders given
 by their sources along each mass (size and slope derived). -/
-theorem pole_orbit_from_sources {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+theorem pole_orbit_from_sources {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     (rτ rS : ℕ → ℝ → ℝ → ℝ)
     (lτa : ∀ n b, -(1 / 4) ≤ b → b ≤ 1 / 4 → LineSources γ (fun a => rτ n a b) (Set.Ici (-(1 / 4))))
     (lτb : ∀ n a, -(1 / 4) ≤ a → LineSources γ (fun b => rτ n a b) (Set.Icc (-(1 / 4)) (1 / 4)))

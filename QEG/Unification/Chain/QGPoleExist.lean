@@ -268,7 +268,7 @@ theorem gT_bound {γ : ℝ} (hγ0 : 0 < γ) {μτ μS rτ rS : ℕ → ℝ} (F :
   have : |srcT (μτ k) (μS k) + rτ k| ≤ 17 := abs_le.2 ⟨by linarith, by linarith⟩
   nlinarith
 
-theorem trace_nonneg_of_pole {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+theorem trace_nonneg_of_pole {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     {μτ μS rτ rS : ℕ → ℝ} (F : CellFlow γ μτ μS rτ rS)
     (h0 : μτ 0 = 3 * ν - ∑' k, (1 / 4 : ℝ) ^ k * gT γ μτ μS rτ k) (n : ℕ) : 0 ≤ μτ n := by
   obtain ⟨hf, hb⟩ := tail_formula μτ (gT γ μτ μS rτ) (17 * γ) (3 * ν) (gT_bound hγ0 F) F.flow_τ h0 n
@@ -279,7 +279,7 @@ theorem trace_nonneg_of_pole {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < �
 /-- **Exactly one pair of cell orbits obeys the two pole conditions** (Paper V, Proposition «Pole conditions» (i),
 (ii), «exactly one cell value»): on the flow domain there is a pair `(μ_τ, μ_S)` of orbits of the cell flow with
 vanishing shear pole and trace weight `3ν`, and any other such pair coincides with it. -/
-theorem pole_orbit_exists_unique {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+theorem pole_orbit_exists_unique {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     (rτ rS : ℕ → ℝ → ℝ → ℝ) (hr : Remainders rτ rS) :
     ∃ μτ μS : ℕ → ℝ,
       CellFlow γ μτ μS (fun n => rτ n (μτ n) (μS n)) (fun n => rS n (μτ n) (μS n)) ∧

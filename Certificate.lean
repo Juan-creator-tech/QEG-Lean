@@ -5612,6 +5612,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.GrowthN.ratio_antitone
 #print axioms QEG.PaperVN.GrowthN.contrast_positive
 #print axioms QEG.PaperVN.UnitWeightsN.kappa_unit
+#print axioms QEG.PaperVN.UnitWeightsN.trace_weight_vac
 #print axioms QEG.PaperVN.UnitWeightsN.trace_weight
 #print axioms QEG.PaperVN.UnitWeightsN.record_shear_weight
 #print axioms QEG.PaperVN.UnitWeightsN.carrier_shear_weight

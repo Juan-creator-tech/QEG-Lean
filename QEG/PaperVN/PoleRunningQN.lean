@@ -11,6 +11,8 @@ public import QEG.PaperVN.WindowDigitsN
 `pole_running_Q`: `pole_running` with the higher-order parts of step `n` realized by the fast block at the
 cell quartic `Qd n` of that step (`QuarticData`, e.g. `QuarticData.running` in the fine window), through
 `remaindersW_runningQ`.
+*Superseded by the volume weight `c₂ = ρ_vac/8`*: stated for the old trace target `3ν`; the carrier chain uses
+`PoleRunning.cell_digits_R` and `FastPoleCited.pole_coupled` with target `3ν/4`.
 -/
 
 @[expose] public section
@@ -46,7 +48,7 @@ theorem pole_running_Q {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N,
         |μτ 0 - μτ' 0| + |μS 0 - μS' 0| ≤ 1 / 4 * (1 / 2) ^ N ∧ (μS' N = 0 → μτ' 0 = μτ 0 ∧ μS' 0 = μS 0)) := by
   obtain ⟨ν1, -⟩ := QEG.N.Gravity.CarrierInputs.nu_range
   obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
-  have hν : (2.19e-52 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
+  have hν : (5.4e-53 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
   have hγ0 : 0 < QEG.N.Principle.gammaQEG := by linarith
   -- the steps beyond the range repeat the last step; they never enter a finite-range orbit
   let m : ℕ → ℕ := fun n => min n (N - 1)

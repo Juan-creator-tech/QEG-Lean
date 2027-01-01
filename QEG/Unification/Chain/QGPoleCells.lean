@@ -118,7 +118,7 @@ theorem shear_cell {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν γ : ℝ} (
 
 /-- **(ii) The trace cell value**, from the postulate: `μ_{τ,0} = 3ν − Σ 4⁻ᵏ g_{τ,k}`; for sources `|g_{τ,k}| ≤ H`,
 `H ≤ 10⁻⁹³`, and `ν ≥ 2.19·10⁻⁵²`, the cell value `a₀ = μ_{τ,0}/(3ν)` obeys `|a₀ − 1| ≤ 10⁻⁴⁰`. -/
-theorem trace_cell {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν H : ℝ} (hν : 2.19e-52 ≤ ν) (hH0 : 0 ≤ H)
+theorem trace_cell {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν H : ℝ} (hν : 5.4e-53 ≤ ν) (hH0 : 0 ≤ H)
     (hH : H ≤ 1 / 10 ^ 93) {μS μτ gS gτ : ℕ → ℝ} (R : PoleReading 𝒲 ν μS μτ gS gτ) (hg : ∀ k, |gτ k| ≤ H) :
     μτ 0 = 3 * ν - ∑' k, (1 / 4 : ℝ) ^ k * gτ k ∧ |μτ 0 / (3 * ν) - 1| ≤ 1 / 10 ^ 40 := by
   have h := one_factor (R.trace.single h𝒲) true false

@@ -43,7 +43,7 @@ theorem stepDom_bounds {γ : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e
     exact le_min (by linarith) (by linarith)
 
 /-- **The coupled fixed point with the block step derived.** -/
-theorem coupled_orbit_closed {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
+theorem coupled_orbit_closed {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 5.4e-53 ≤ ν)
     {N : ℕ} (hN : N = nstar γ)
     (rT rS : Fac N → ℕ → ℝ → ℝ → ℝ) (hrW : ∀ x, RemaindersW (rT x) (rS x))
     (hrLip : ∀ x y : Fac N, ∀ n a b, 0 ≤ a → -(5 * γ) < b → b ≤ 0 →

@@ -335,7 +335,7 @@ open QEG.PaperVN.CoupledOrbit QEG.PaperVN.Coupled QEG.PaperVN.FastParamChart QEG
 on `n ≤ n_*`). The pole remainders are the higher-order parts `r_A = γ⁻¹(E₀'' − ⟨0|H''|0⟩)` of the step quartic
 (`rTc`), whose dressed-vacuum bounds `RemaindersW` are the estimate of the step «Higher-order parts»; their Lipschitz
 dependence on the factors is derived (`rTc_lip`). -/
-theorem coupled_orbit_poles {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
+theorem coupled_orbit_poles {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 5.4e-53 ≤ ν)
     {N : ℕ} (hN : N = nstar γ)
     (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x))
     (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
@@ -360,7 +360,7 @@ theorem coupled_orbit_poles {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
 /-- **The coupled fixed point with the pole remainders realized by the fast block at the quartic of each step**:
 `coupled_orbit_poles` with the dressed bounds of the concrete remainders obtained from their point data at the cell
 quartic `Qd x n` of each step (`remaindersW_runningQ`), as in `pole_running_Q`. -/
-theorem coupled_orbit_poles_Q {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
+theorem coupled_orbit_poles_Q {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 5.4e-53 ≤ ν)
     {N : ℕ} (hN : N = nstar γ) (q : Fac N → ℕ → ℝ) (hq : ∀ x n, 0 < q x n ∧ q x n ≤ 5.228e-96)
     (Qd : ∀ x n, QEG.PaperVN.QuarticData.QuarticData (q x n))
     (lτa : ∀ x n b, -(1 / 4) ≤ b → b ≤ 1 / 4 →

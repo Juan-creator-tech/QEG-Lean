@@ -38,7 +38,7 @@ theorem Remainders.toW {rτ rS : ℕ → ℝ → ℝ → ℝ} (hr : Remainders r
 /-- **Exactly one pair of cell orbits obeys the two pole conditions** (Paper V, Proposition «Pole conditions» (i),
 (ii), «exactly one cell value»): on the flow domain there is a pair `(μ_τ, μ_S)` of orbits of the cell flow with
 vanishing shear pole and trace weight `3ν`, and any other such pair coincides with it. -/
-theorem pole_orbit_exists_unique_W {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+theorem pole_orbit_exists_unique_W {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     (rτ rS : ℕ → ℝ → ℝ → ℝ) (hr : RemaindersW rτ rS) :
     ∃ μτ μS : ℕ → ℝ,
       CellFlow γ μτ μS (fun n => rτ n (μτ n) (μS n)) (fun n => rS n (μτ n) (μS n)) ∧

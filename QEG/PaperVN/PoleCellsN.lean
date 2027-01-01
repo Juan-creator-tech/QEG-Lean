@@ -19,6 +19,9 @@ Along the pole orbit of the cell flow (`QEG.UnifN.CellFlow` with the two pole co
 * `fastVar_anti`, `fastVar_nonneg`: `𝔳` is antitone and nonnegative on the flow domain.
 * `weighted_window`: a weighted sum `Σ 4⁻ᵏ(c + e_k)` with `|e_k| ≤ 2ᵏA + C` lies within `2A + (4/3)C` of `(4/3)c`.
 * `cell_digits`: the two printed values.
+
+*Superseded by the volume weight `c₂ = ρ_vac/8`*: the statement below is for the old trace target `3ν`; the carrier
+chain uses `PoleRunning.cell_digits_R` and `FastPoleCited.pole_coupled` with target `3ν/4`.
 -/
 
 @[expose] public section

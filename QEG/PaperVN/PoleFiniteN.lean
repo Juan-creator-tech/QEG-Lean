@@ -18,6 +18,9 @@ The cell flow of the trace and shear masses is followed through a finite scale r
   `(1/4)·2⁻ᴺ` (sum of the two differences) of those of the pole orbit.
 * `finite_exists`: the pole orbit exists (backward construction, one contraction per step).
 * `finite_window`, `cell_digits_N`, `free_shear_N`: the printed values on the finite range.
+
+*Superseded by the volume weight `c₂ = ρ_vac/8`*: stated for the old trace target `3ν`; the carrier chain uses
+`PoleRunning.cell_digits_R` and `FastPoleCited.pole_coupled` with target `3ν/4`.
 -/
 
 @[expose] public section
@@ -38,7 +41,7 @@ structure CellFlowN (γ : ℝ) (N : ℕ) (μτ μS rτ rS : ℕ → ℝ) : Prop 
   flow_S : ∀ n < N, μS (n + 1) = 4 * (μS n + γ * (srcS (μτ n) (μS n) + rS n))
 
 /-- **Bounds along the pole orbit of the finite range.** -/
-theorem finite_bounds {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
+theorem finite_bounds {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
     {μτ μS rτ rS : ℕ → ℝ} (F : CellFlowN γ N μτ μS rτ rS)
     (hτN : μτ N = 4 ^ N * (3 * ν)) (hSN : μS N = 0) :
     ∀ n ≤ N, 0 ≤ μτ n ∧ μτ n ≤ 4 ^ n * (3 * ν) ∧ -(5 * γ) < μS n ∧ μS n ≤ 0 := by
@@ -260,7 +263,7 @@ theorem Psi_contracting {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {rτ
 
 /-- **Existence of the pole orbit on the finite range** (backward construction from the end conditions
 `μ_{τ,N} = 4ᴺ·3ν`, `μ_{S,N} = 0`, one contraction per scale step). -/
-theorem finite_exists {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+theorem finite_exists {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     {rτ rS : ℕ → ℝ → ℝ → ℝ} (hr : RemaindersW rτ rS) (N : ℕ) :
     ∃ μτ μS : ℕ → ℝ, CellFlowN γ N μτ μS (fun n => rτ n (μτ n) (μS n)) (fun n => rS n (μτ n) (μS n)) ∧
       μτ N = 4 ^ N * (3 * ν) ∧ μS N = 0 := by
@@ -665,7 +668,7 @@ theorem pole_finite {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N, 0 
         |μτ 0 - μτ' 0| + |μS 0 - μS' 0| ≤ 1 / 4 * (1 / 2) ^ N ∧ (μS' N = 0 → μτ' 0 = μτ 0 ∧ μS' 0 = μS 0)) := by
   obtain ⟨ν1, -⟩ := QEG.N.Gravity.CarrierInputs.nu_range
   obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
-  have hν : (2.19e-52 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
+  have hν : (5.4e-53 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
   have hγ0 : 0 < QEG.N.Principle.gammaQEG := by linarith
   -- the steps beyond the range repeat the last step; they never enter a finite-range orbit
   let m : ℕ → ℕ := fun n => min n (N - 1)

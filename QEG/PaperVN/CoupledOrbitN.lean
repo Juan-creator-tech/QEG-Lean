@@ -94,7 +94,7 @@ theorem uflow_step (γ : ℝ) (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ →
 /-- **The pole orbit of the factors** (`finite_existsR`, with the remainder family `rT x`, `rS x` of
 the factor sequence `x`); outside the window it is set to zero. -/
 noncomputable def Pm (γ ν : ℝ) (N : ℕ) (rT rS : Fac N → ℕ → ℝ → ℝ → ℝ)
-    (hrW : ∀ x, RemaindersW (rT x) (rS x)) (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+    (hrW : ∀ x, RemaindersW (rT x) (rS x)) (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     (x : Fac N) : (ℕ → ℝ) × (ℕ → ℝ) := by
   classical
   exact if hx : x ∈ Sset N then
@@ -103,7 +103,7 @@ noncomputable def Pm (γ ν : ℝ) (N : ℕ) (rT rS : Fac N → ℕ → ℝ → 
   else (fun _ => 0, fun _ => 0)
 
 theorem Pm_spec {γ ν : ℝ} {N : ℕ} {rT rS : Fac N → ℕ → ℝ → ℝ → ℝ}
-    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 2.19e-52 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
+    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 5.4e-53 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
     {x : Fac N} (hx : x ∈ Sset N) :
     let μ := Pm γ ν N rT rS hrW hν hγ0 hγ x
     CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μ.1 μ.2 (fun n => rT x n (μ.1 n) (μ.2 n))
@@ -128,7 +128,7 @@ containing the flow window `0.7 ≤ u/src ≤ 1.1`.
 Then the map `x ↦ Qm(Pm x)` (factors → pole orbit → quartic flow → factors) maps the factor window
 into itself and contracts with constant `1/2`; hence there is exactly one factor sequence `x` in the
 window whose pole orbit drives a quartic flow with exactly the factors `x`. -/
-theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
+theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 5.4e-53 ≤ ν)
     {N : ℕ} (hN : N = nstar γ)
     (rT rS : Fac N → ℕ → ℝ → ℝ → ℝ) (hrW : ∀ x, RemaindersW (rT x) (rS x))
     (hrLip : ∀ x y : Fac N, ∀ n a b, 0 ≤ a → -(5 * γ) < b → b ≤ 0 →
@@ -286,7 +286,7 @@ theorem coupled_orbit {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.22
 orbit in the domain with the same end values agrees with `Pm x` on `n ≤ N` (`factor_sensitivity` with
 `δ = ε = 0`). -/
 theorem pole_orbit_unique {γ ν : ℝ} {N : ℕ} {rT rS : Fac N → ℕ → ℝ → ℝ → ℝ}
-    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 2.19e-52 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
+    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 5.4e-53 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
     {x : Fac N} (hx : x ∈ Sset N) {μτ μS : ℕ → ℝ}
     (F : CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ μS (fun n => rT x n (μτ n) (μS n))
       (fun n => rS x n (μτ n) (μS n))) (hτ : μτ N = 4 ^ N * (3 * ν)) (hS : μS N = 0) :
@@ -321,7 +321,7 @@ window, then every pair of a window factor sequence `y` and an orbit `μ` of the
 the factors of `y` and the end values, whose quartic flow reproduces `y`, is that fixed point with its
 pole orbit on `n ≤ N`. -/
 theorem coupled_pair_unique {γ ν : ℝ} {N : ℕ} {rT rS : Fac N → ℕ → ℝ → ℝ → ℝ}
-    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 2.19e-52 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
+    {hrW : ∀ x, RemaindersW (rT x) (rS x)} {hν : 5.4e-53 ≤ ν} {hγ0 : 0 < γ} {hγ : γ ≤ 5.228e-96}
     (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ) {x : Fac N}
     (huniq : ∀ y ∈ Sset N, Qm γ N Blk (Pm γ ν N rT rS hrW hν hγ0 hγ y) = y → y = x)
     {y : Fac N} (hy : y ∈ Sset N) {μτ μS : ℕ → ℝ}

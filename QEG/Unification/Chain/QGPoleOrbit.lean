@@ -221,7 +221,7 @@ theorem shear_window_of_pole {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
 
 /-- **The pole orbit**, from the postulate: along the cell flow read by the two poles, `μ_{τ,n} ≥ 0`,
 `−5γ₄ < μ_{S,n} < 0`, `0 < γ₄ f_{S,n} ≤ 3.57γ₄` and `|γ₄ f_{τ,n}| ≤ 17γ₄`. -/
-theorem pole_orbit {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ)
+theorem pole_orbit {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ)
     (hγ : γ ≤ 5.228e-96) {μτ μS rτ rS : ℕ → ℝ} (F : CellFlow γ μτ μS rτ rS)
     (R : PoleReading 𝒲 ν μS μτ (gS γ μτ μS rS) (gT γ μτ μS rτ)) :
     (∀ n, 0 ≤ μτ n) ∧ (∀ n, -(5 * γ) < μS n ∧ μS n < 0) ∧
@@ -249,7 +249,7 @@ theorem pole_orbit {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν γ : ℝ} (
 /-- **The cell values** (Paper V, Proposition «Pole conditions», (i) and (ii)), from the postulate, with no
 hypothesis on the sources: `νb₀ = μ_{S,0} = −Σ 4⁻ᵏ γ₄ f_{S,k}` with the orbit in `(−5γ₄, 0)`, and
 `3νa₀ = μ_{τ,0} = 3ν − Σ 4⁻ᵏ γ₄ f_{τ,k}` with `|a₀ − 1| ≤ 10⁻⁴⁰`. -/
-theorem cell_values {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ)
+theorem cell_values {𝒲 : World} (h𝒲 : 𝒲.SingleSubstrate) {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ)
     (hγ : γ ≤ 5.228e-96) {μτ μS rτ rS : ℕ → ℝ} (F : CellFlow γ μτ μS rτ rS)
     (R : PoleReading 𝒲 ν μS μτ (gS γ μτ μS rS) (gT γ μτ μS rτ)) :
     (μS 0 = -∑' k, (1 / 4 : ℝ) ^ k * gS γ μτ μS rS k ∧ ∀ n, -(5 * γ) < μS n ∧ μS n < 0) ∧

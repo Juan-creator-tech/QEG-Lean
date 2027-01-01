@@ -243,7 +243,7 @@ bound of (iii) give `‖r_n‖ ≤ 4⁻ⁿ‖r_0‖ + (80/9)CΔ₂B_{N,0}²` wit
 theorem uniform_attraction_v {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {fa fb fc : ℕ → ℝ}
     (FW : FactorWin fa fb fc) {μτ μS rτ rS : ℕ → ℝ}
     (Fl : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
-    (hτN : μτ N = 4 ^ N * (3 * QEG.N.Principle.nuQEG)) (hSN : μS N = 0)
+    (hτN : μτ N = 4 ^ N * (3 * (QEG.N.Principle.nuQEG / 4))) (hSN : μS N = 0)
     (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ)
     (hBlk : ∀ n, ∀ v a b, StepDom QEG.N.Principle.gammaQEG v a b →
       StepRealization QEG.N.Principle.gammaQEG v (Blk n v a b) a b)

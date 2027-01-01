@@ -160,7 +160,7 @@ and `μ_{S,N} = 0`, and the quartic flow driven by it with factors `x`. -/
 theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {fa fb fc : ℕ → ℝ}
     (FW : FactorWin fa fb fc) {μτ μS rτ rS : ℕ → ℝ}
     (F : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
-    (hτN : μτ N = 4 ^ N * (3 * QEG.N.Principle.nuQEG)) (hSN : μS N = 0)
+    (hτN : μτ N = 4 ^ N * (3 * (QEG.N.Principle.nuQEG / 4))) (hSN : μS N = 0)
     (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ)
     (hBlk : ∀ n, ∀ v a b, StepDom QEG.N.Principle.gammaQEG v a b →
       StepRealization QEG.N.Principle.gammaQEG v (Blk n v a b) a b)
@@ -181,7 +181,7 @@ theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {
   obtain ⟨gf1, gf2⟩ := QEG.PaperVN.WindowDigits.gamma_fine
   obtain ⟨ν1, ν2⟩ : 2.1922e-52 ≤ QEG.N.Principle.nuQEG ∧ QEG.N.Principle.nuQEG ≤ 2.1923e-52 :=
     QEG.N.Gravity.CarrierInputs.nu_range
-  have hν : (2.19e-52 : ℝ) ≤ QEG.N.Principle.nuQEG := by linarith
+  have hν : (5.4e-53 : ℝ) ≤ QEG.N.Principle.nuQEG / 4 := by linarith
   have hγ0 : 0 < γ := by linarith
   have B := finite_boundsR_lo FW hν hγ0 g2 F hτN hSN
   obtain ⟨b0l, b0u, -, -⟩ := B 0 (Nat.zero_le _)
@@ -208,7 +208,7 @@ theorem uniform_attraction {N : ℕ} (hN : N = nstar QEG.N.Principle.gammaQEG) {
       · simp
       · have hg := pow_gap n hn1
         have h3 : (0 : ℝ) < 3 ^ n := by positivity
-        have : 3 ^ n * μτ 0 ≤ 3 ^ n * (3 * QEG.N.Principle.nuQEG) := mul_le_mul_of_nonneg_left b0u h3.le
+        have : 3 ^ n * μτ 0 ≤ 3 ^ n * (3 * (QEG.N.Principle.nuQEG / 4)) := mul_le_mul_of_nonneg_left b0u h3.le
         nlinarith
     · have hq : (0 : ℝ) < (1 / 4) ^ n := by positivity
       have : |μS n| < 5 * γ := by rw [abs_lt]; constructor <;> linarith

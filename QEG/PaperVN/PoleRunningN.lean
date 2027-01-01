@@ -123,7 +123,7 @@ structure CellFlowR (γ : ℝ) (N : ℕ) (fa fb fc μτ μS rτ rS : ℕ → ℝ
   flow_S : ∀ n < N, μS (n + 1) = 4 * (μS n + γ * (srcSr (fa n) (fb n) (fc n) (μτ n) (μS n) + rS n))
 
 /-- **Bounds along the pole orbit of the finite range.** -/
-theorem finite_boundsR {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
+theorem finite_boundsR {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
     {μτ μS rτ rS : ℕ → ℝ} (F : CellFlowR γ N fa fb fc μτ μS rτ rS)
     (hτN : μτ N = 4 ^ N * (3 * ν)) (hSN : μS N = 0) :
     ∀ n ≤ N, 0 ≤ μτ n ∧ μτ n ≤ 4 ^ n * (3 * ν) ∧ -(5 * γ) < μS n ∧ μS n ≤ 0 := by
@@ -184,7 +184,7 @@ theorem finite_boundsR {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (h�
   refine ⟨by nlinarith, a2, by nlinarith, a4⟩
 
 /-- **Bounds along the pole orbit of the finite range, with the lower trace bound** `4ⁿ·3ν − (68/3)γ ≤ μ_{τ,n}`. -/
-theorem finite_boundsR_lo {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
+theorem finite_boundsR_lo {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {N : ℕ}
     {μτ μS rτ rS : ℕ → ℝ} (F : CellFlowR γ N fa fb fc μτ μS rτ rS)
     (hτN : μτ N = 4 ^ N * (3 * ν)) (hSN : μS N = 0) :
     ∀ n ≤ N, 4 ^ n * (3 * ν) - 4 / 3 * (17 * γ) ≤ μτ n ∧ μτ n ≤ 4 ^ n * (3 * ν) ∧ -(5 * γ) < μS n ∧ μS n ≤ 0 := by
@@ -407,7 +407,7 @@ theorem Psi_contracting {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96) {rτ
 
 /-- **Existence of the pole orbit on the finite range** (backward construction from the end conditions
 `μ_{τ,N} = 4ᴺ·3ν`, `μ_{S,N} = 0`, one contraction per scale step). -/
-theorem finite_existsR {ν γ : ℝ} (hν : 2.19e-52 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
+theorem finite_existsR {ν γ : ℝ} (hν : 5.4e-53 ≤ ν) (hγ0 : 0 < γ) (hγ : γ ≤ 5.228e-96)
     {rτ rS : ℕ → ℝ → ℝ → ℝ} (hr : RemaindersW rτ rS) (N : ℕ) :
     ∃ μτ μS : ℕ → ℝ, CellFlowR γ N fa fb fc μτ μS (fun n => rτ n (μτ n) (μS n)) (fun n => rS n (μτ n) (μS n)) ∧
       μτ N = 4 ^ N * (3 * ν) ∧ μS N = 0 := by
@@ -514,10 +514,10 @@ set_option maxHeartbeats 4000000 in
 /-- **The printed cell values on the finite range** (v66, Supp. Prop. S1.30 (i), (ii)). -/
 theorem cell_digits_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
     (F : CellFlowR QEG.N.Principle.gammaQEG N fa fb fc μτ μS rτ rS)
-    (hτN : μτ N = 4 ^ N * (3 * QEG.N.Principle.nuQEG)) (hSN : μS N = 0) :
+    (hτN : μτ N = 4 ^ N * (3 * (QEG.N.Principle.nuQEG / 4))) (hSN : μS N = 0) :
     -1.1324035e-43 < μS 0 / QEG.N.Principle.nuQEG ∧ μS 0 / QEG.N.Principle.nuQEG < -1.1324025e-43 ∧
-      1.5853635e-43 < 1 - μτ 0 / (3 * QEG.N.Principle.nuQEG) ∧
-        1 - μτ 0 / (3 * QEG.N.Principle.nuQEG) < 1.5853645e-43 := by
+      1.5853635e-43 < 1 / 4 - μτ 0 / (3 * QEG.N.Principle.nuQEG) ∧
+        1 / 4 - μτ 0 / (3 * QEG.N.Principle.nuQEG) < 1.5853645e-43 := by
   set ν := QEG.N.Principle.nuQEG with hνdef
   set lam := QEG.N.Principle.lambdaQEG with hlamdef
   set γ := QEG.N.Principle.gammaQEG with hγdef
@@ -529,7 +529,7 @@ theorem cell_digits_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
   have hν0 : 0 < ν := by linarith
   have hγ0 : 0 < γ := by linarith
   set V := QEG.N.Gravity.CanonicalStep.fastVar
-  have B := finite_boundsR FW (by linarith) hγ0 g2 F hτN hSN
+  have B := finite_boundsR FW (ν := ν / 4) (by linarith) hγ0 g2 F hτN hSN
   have hq := quarter_pow_small hN
   -- variance windows for `k < N`
   have hvS : ∀ k < N, V 0 ≤ V (μS k) ∧ V (μS k) ≤ V 0 + γ := by
@@ -622,11 +622,11 @@ theorem cell_digits_R {N : ℕ} (hN : 100 ≤ N) {μτ μS rτ rS : ℕ → ℝ}
       · linarith
       · exact h
     linarith
-  have hT0 : μτ 0 = 3 * ν - γ * TT := by
-    have : 3 * ν = μτ 0 + γ * TT := mul_left_cancel₀ h4.ne' cT
+  have hT0 : μτ 0 = 3 * (ν / 4) - γ * TT := by
+    have : 3 * (ν / 4) = μτ 0 + γ * TT := mul_left_cancel₀ h4.ne' cT
     linarith
   have hbS : μS 0 / ν = -(lam * TS) := by rw [hS0, hgnl]; field_simp
-  have haT : 1 - μτ 0 / (3 * ν) = lam / 3 * TT := by rw [hT0, hgnl]; field_simp; ring
+  have haT : 1 / 4 - μτ 0 / (3 * ν) = lam / 3 * TT := by rw [hT0, hgnl]; field_simp; ring
   rw [abs_le] at wS wT
   have hcS : |10 * V 0| ≤ 4 := by rw [abs_le]; constructor <;> nlinarith
   have hcT : |42 * V 0| ≤ 16 := by rw [abs_le]; constructor <;> nlinarith
@@ -787,7 +787,10 @@ theorem CellFlowR.congr {γ : ℝ} {N : ℕ} {μτ μS rτ rS rτ' rS' : ℕ →
 steps `n < N` realized at the running quartic coefficient of each step (`q_n ∈ (0, 5.228·10⁻⁹⁶]`), there is a
 pole orbit with `μ_{S,N} = 0`, `μ_{τ,N} = 4ᴺ·3ν`; along it `0 ≤ μ_{τ,n} ≤ 4ⁿ·3ν` and `−5γ₄ < μ_{S,n} ≤ 0`; it
 is the only orbit with these end conditions; and every orbit staying in the flow domain with the trace end
-condition starts within `(1/4)·2⁻ᴺ` of it. Applied with `N = n_*`. -/
+condition starts within `(1/4)·2⁻ᴺ` of it. Applied with `N = n_*`.
+
+*Superseded by the volume weight `c₂ = ρ_vac/8`*: stated for the old trace target `3ν`; the carrier chain uses
+`PoleRunning.cell_digits_R` and `FastPoleCited.pole_coupled` with target `3ν/4`. -/
 theorem pole_running {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N, 0 < q n ∧ q n ≤ 5.228e-96)
     (rτ rS : ℕ → ℝ → ℝ → ℝ)
     (lτa : ∀ n < N, ∀ b, -(1 / 4) ≤ b → b ≤ 1 / 4 → LineSources (q n) (fun a => rτ n a b) (Set.Ici (-(1 / 4))))
@@ -805,7 +808,7 @@ theorem pole_running {N : ℕ} (hN : 0 < N) (q : ℕ → ℝ) (hq : ∀ n < N, 0
         |μτ 0 - μτ' 0| + |μS 0 - μS' 0| ≤ 1 / 4 * (1 / 2) ^ N ∧ (μS' N = 0 → μτ' 0 = μτ 0 ∧ μS' 0 = μS 0)) := by
   obtain ⟨ν1, -⟩ := QEG.N.Gravity.CarrierInputs.nu_range
   obtain ⟨g1, g2⟩ := QEG.N.Principle.gammaQEG_window
-  have hν : (2.19e-52 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
+  have hν : (5.4e-53 : ℝ) ≤ QEG.N.Principle.nuQEG := by unfold QEG.N.Principle.nuQEG; linarith
   have hγ0 : 0 < QEG.N.Principle.gammaQEG := by linarith
   -- the steps beyond the range repeat the last step; they never enter a finite-range orbit
   let m : ℕ → ℕ := fun n => min n (N - 1)
