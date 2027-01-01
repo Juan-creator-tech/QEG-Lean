@@ -5629,6 +5629,16 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.PassiveKernelN.kernel_nonneg
 #print axioms QEG.PaperVN.PassiveKernelN.passive_laplace
 #print axioms QEG.PaperVN.MemoryPoleN.memory_coefficients
+#print axioms QEG.PaperVN.MemoryVolN.memory_hessian_vol
+#print axioms QEG.PaperVN.MemoryVolN.memory_coefficients_vol
+#print axioms QEG.PaperVN.MemoryVolN.omega_value_vol
+#print axioms QEG.PaperVN.MemoryVolN.kstar_value_vol
+#print axioms QEG.PaperVN.MemoryVolN.memory_frequency_value_vol
+#print axioms QEG.PaperVN.MemoryVolN.rescaled_frequency_vol
+#print axioms QEG.PaperVN.MemoryVolN.kernel_phase_vol
+#print axioms QEG.PaperVN.MemoryVolN.trace_curvature
+#print axioms QEG.PaperVN.MemoryVolN.trace_curvature_digits
+#print axioms QEG.PaperVN.MemoryVolN.memory_trace_chart
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value
 #print axioms QEG.PaperVN.MemoryPoleN.kstar_value

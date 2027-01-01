@@ -18,6 +18,9 @@ public import Mathlib
   (CITED), the retarded kernel is positive.
 * `matter_era_ratio`: `(9/10)ω_M²t² = (2/5)(ω_M/H)²` for `H = 2/(3t)`; the amplitude
   `t⁻¹∫₀ᵗ t'^{-1/3}(t − t')dt' = (9/10)t^{2/3}` is `Cosmology.matter_era_amplitude`.
+
+*Superseded values (old unit trace weight `a = 1`)*: with the vacuum volume weight `c₂ = ρ_vac/8` (`a = 1/4`)
+the evaluated statements are in `PaperVN/MemoryVolN`.
 -/
 
 @[expose] public section

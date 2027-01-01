@@ -16,6 +16,9 @@ public import QEG.PaperV.Partials3
   `k_* = 2√Λ = 2√(3Ω_Λ)·(100 km s⁻¹ Mpc⁻¹)/c ∈ (9.605, 9.609)·10⁻⁴ h Mpc⁻¹`.
 * `activation_le_amplitude`: for a spectral measure supported in `[1, ∞)` (the static stiffness in units
   of `H_M` is at least one) the passive readout obeys `F(λ) ≤ λ`.
+
+*Superseded values (old unit trace weight `a = 1`)*: with the vacuum volume weight `c₂ = ρ_vac/8` (`a = 1/4`)
+the evaluated statements are in `PaperVN/MemoryVolN`.
 -/
 
 @[expose] public section
