@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 public import QEG.PaperIII.ReturnClockCell
-public import QEG.Unification.Chain.QGInputs
+public import QEG.PaperIII.StorageChain
 
 /-!
 # Paper V, Supplement Thm S5.1: two-invariant longitudinal attenuation
@@ -17,7 +17,8 @@ CITED) means that any stress with an untransported coherent argument has no long
 * `attenuation_unique`: with `b₀ = L(B(Jx, Jx)) ≠ 0`, the normalized attenuation is `α²`, and the
   coefficients of `α⁰` and `α¹` of the transfer polynomial are zero;
 * `passage_amplitude`: the amplitude factor per passage is the primitive damping `ζω₀τ_* = z`
-  (Paper III Prop S14.1, `damping_chart`), and `z = α_prim` (`alphaPrim_eq`);
+  (Paper III Prop S14.1, `damping_chart`), the primitive coupling `z = α_prim` (Paper III
+  Thm 10.15, `alpha_prim_seed`);
 * `two_gate_prim`: hence `χ_att⁽⁰⁾ = α_prim²`, and the static reading `N_C C_L⁽⁰⁾ = b₀χ_att⁽⁰⁾`.
 -/
 
@@ -49,12 +50,12 @@ theorem attenuation_unique (B : V →ₗ[ℝ] V →ₗ[ℝ] W) (L : W →ₗ[ℝ
 
 /-- **The amplitude factor per primitive passage** (Paper III Prop S14.1 and Eq. (140)): the
 underdamped envelope over one passage `s = τ_*` with `ω₀ = 1/τ_*` gives `ζω₀τ_* = z`, and the
-storage seed is the primitive coupling, `z = α_prim`. -/
+storage seed is the primitive coupling `α_prim = z = 1/(16π√(12π/5))`. -/
 theorem passage_amplitude {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.SingleSubstrate)
     (τ ζ : ℝ) (hτ : 0 < τ) (henv : ∀ s : ℝ, Real.exp (-(ζ * (1 / τ) * s)) = Real.exp (-(P.z * s / τ)))
-    (hζ : ζ ≠ 0) : ζ * (1 / τ) * τ = QEG.Principle.alphaPrim := by
+    (hζ : ζ ≠ 0) : ζ * (1 / τ) * τ = P.z ∧ P.z = 1 / (16 * Real.pi * Real.sqrt (12 * Real.pi / 5)) := by
   have h := (QEG.PaperIII.damping_chart P h𝒲 τ ζ hτ henv hζ).1
-  rw [QEG.Unification.Chain.alphaPrim_eq h𝒲 P, h]; field_simp
+  exact ⟨by rw [h]; field_simp, QEG.PaperIII.alpha_prim_seed P h𝒲⟩
 
 /-- **Thm S5.1 with its static reading**: the normalized longitudinal attenuation is
 `χ_att⁽⁰⁾ = α_prim²`, the projected response is `b₀χ_att⁽⁰⁾`, and a static compliance equal to the
@@ -65,9 +66,9 @@ theorem two_gate_prim {𝒲 : World} (P : PhaseCarrier 𝒲) (h𝒲 : 𝒲.Singl
     (hl : ∀ y, L (B x y) = 0) (hr : ∀ y, L (B y x) = 0) (hb : L (B (J x) (J x)) ≠ 0)
     (NC CL : ℝ) (hstat : NC * CL = L (B (x + (ζ * (1 / τ) * τ) • J x) (x + (ζ * (1 / τ) * τ) • J x))) :
     L (B (x + (ζ * (1 / τ) * τ) • J x) (x + (ζ * (1 / τ) * τ) • J x)) / L (B (J x) (J x)) =
-        QEG.Principle.alphaPrim ^ 2 ∧
-      NC * CL = L (B (J x) (J x)) * QEG.Principle.alphaPrim ^ 2 := by
-  have ha := passage_amplitude P h𝒲 τ ζ hτ henv hζ
+        P.z ^ 2 ∧
+      NC * CL = L (B (J x) (J x)) * P.z ^ 2 := by
+  have ha := (passage_amplitude P h𝒲 τ ζ hτ henv hζ).1
   refine ⟨by rw [(attenuation_unique B L J x hl hr hb).2.2, ha], ?_⟩
   rw [hstat, two_gate B L J x _ hl hr, ha]; ring
 
