@@ -5556,6 +5556,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.Jacobian.gaussJac_charpoly
 #print axioms QEG.PaperVN.Jacobian.engineering_monomial
 #print axioms QEG.PaperVN.Jacobian.four_derivative_factor
+#print axioms QEG.PaperVN.TwoStep.avg_comp
+#print axioms QEG.PaperVN.TwoStep.two_step
+#print axioms QEG.PaperVN.TwoStep.two_step_mass
+#print axioms QEG.PaperVN.TwoStep.two_step_irrelevant
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
