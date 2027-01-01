@@ -42,4 +42,20 @@ theorem haar_cube : let H3 := kroneckerMap (· * ·) (kroneckerMap (· * ·) haa
     rw [← mul_kronecker_mul, ← mul_kronecker_mul, ho, one_kronecker_one, one_kronecker_one]
   · simp only [H3, det_kronecker, abs_mul, abs_pow, hd, one_pow, mul_one]
 
+/-- **The block transform preserves the Weyl central character** (Paper V Thm 14.17 (ii)): an orthogonal map
+applied to positions and momenta preserves the symplectic form `ω((q,p),(q',p')) = q·p' − p·q'`, so the retained
+block coordinates obey the same canonical relations `[q̂₊, p̂₊] = iħ_QEG` as the cell coordinates. -/
+theorem symplectic_of_orthogonal {n : Type*} [Fintype n] [DecidableEq n] (O : Matrix n n ℝ) (hO : Oᵀ * O = 1)
+    (q p q' p' : n → ℝ) :
+    (O *ᵥ q) ⬝ᵥ (O *ᵥ p') - (O *ᵥ p) ⬝ᵥ (O *ᵥ q') = q ⬝ᵥ p' - p ⬝ᵥ q' := by
+  have key : ∀ x y : n → ℝ, (O *ᵥ x) ⬝ᵥ (O *ᵥ y) = x ⬝ᵥ y := fun x y => by
+    calc (O *ᵥ x) ⬝ᵥ (O *ᵥ y) = (x ᵥ* Oᵀ) ⬝ᵥ (O *ᵥ y) := by rw [vecMul_transpose]
+      _ = ((x ᵥ* Oᵀ) ᵥ* O) ⬝ᵥ y := dotProduct_mulVec _ _ _
+      _ = x ⬝ᵥ y := by rw [vecMul_vecMul, hO, vecMul_one]
+  rw [key, key]
+
+theorem haar_symplectic (q p q' p' : Fin 2 → ℝ) :
+    (haar *ᵥ q) ⬝ᵥ (haar *ᵥ p') - (haar *ᵥ p) ⬝ᵥ (haar *ᵥ q') = q ⬝ᵥ p' - p ⬝ᵥ q' :=
+  symplectic_of_orthogonal haar haar_orthogonal.1 q p q' p'
+
 end QEG.PaperVN.HaarBlock
