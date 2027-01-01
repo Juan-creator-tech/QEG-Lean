@@ -874,6 +874,8 @@ public import QEG.PaperVN.AdmissibleN
 public import QEG.PaperVN.NoSignallingN
 public import QEG.PaperVN.HessianFloorN
 public import QEG.PaperVN.HaarBlockN
+public import QEG.PaperVN.MixingHessN
+public import QEG.PaperVN.AdmissibilityRegionN
 public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
