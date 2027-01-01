@@ -5648,6 +5648,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.EinsteinBasin.U_open
 #print axioms QEG.PaperVN.EinsteinBasin.basin
 #print axioms QEG.PaperVN.EinsteinBasin.basin_flow
+#print axioms QEG.PaperVN.PrincipalHamiltonian.onsite_term_vac
+#print axioms QEG.PaperVN.PrincipalHamiltonian.onsite_unique
+#print axioms QEG.PaperVN.PrincipalHamiltonian.principal_hamiltonian
 #print axioms QEG.PaperVN.UniformAttraction.uniform_attraction_gen
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value
