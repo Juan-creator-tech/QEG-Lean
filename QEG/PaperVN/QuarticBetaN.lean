@@ -24,13 +24,13 @@ namespace QEG.PaperVN.QuarticBeta
 
 open QEG.N.Gravity.QuarticBeta QEG.PaperVN.BlockBeta QEG.PaperVN.QuarticStep
 
-/-- **The chart components of `δΛ`** for shell factors `Jp j_ττ j_τS j_SS`. -/
+/-- **The chart components of `δΛ`** for shell factors `Jp j_ττ j_τS j_SS` (`beta_trace`, `beta_mixed`,
+`beta_shear`). -/
 theorem dLam_chart (utt uts uss jtt jts jss : ℝ) :
     dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 0 0 / 6 = -18 * jtt * utt ^ 2 - 5 / 2 * jss * uts ^ 2 ∧
     dLam (Lam utt uts uss) (Jp jtt jts jss) 0 0 1 1 = -2 * uts * (3 * jtt * utt + 2 * jts * uts + 7 * jss * uss) ∧
     dLam (Lam utt uts uss) (Jp jtt jts jss) 1 1 1 1 / 6 = -1 / 2 * jtt * uts ^ 2 - 26 * jss * uss ^ 2 := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-    simp [dLam, chan, Lam, Jp, S3, dl, ntr, Fin.sum_univ_six] <;> ring
+  exact ⟨beta_trace _ _ _ _ _ _, beta_mixed _ _ _ _ _ _, by rw [beta_shear]; ring⟩
 
 /-- **Prop. S1.41**: if one block step changes the effective quartic potential `(1/24)Q(Λ)` by the second-order
 zero-point shift of the fast modes plus a remainder in the chart (the terms with three or more quartic insertions),

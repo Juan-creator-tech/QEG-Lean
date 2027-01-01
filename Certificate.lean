@@ -5566,6 +5566,10 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.QuarticBeta.dLam_chart
 #print axioms QEG.PaperVN.QuarticBeta.quartic_beta_step
 #print axioms QEG.PaperVN.QuarticBeta.quartic_beta_decreasing
+#print axioms QEG.PaperVN.UniformAttraction.quartic_nonincreasing'
+#print axioms QEG.PaperVN.UniformAttraction.carrier_nonincreasing'
+#print axioms QEG.PaperVN.UniformAttraction.uniform_attraction
+#print axioms QEG.PaperVN.UniformAttraction.irrelevant_floor
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
