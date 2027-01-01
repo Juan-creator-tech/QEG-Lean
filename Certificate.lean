@@ -5535,6 +5535,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastPoleRem.coupled_orbit_poles_Q
 #print axioms QEG.PaperVN.FastPoleCited.vertex_running
 #print axioms QEG.PaperVN.FastPoleCited.remaindersW_rTc
+#print axioms QEG.PaperVN.FastPoleCited.rTc_window
 #print axioms QEG.PaperVN.FastPoleCited.coupled_orbit_poles_R
 #print axioms QEG.PaperVN.FastPoleCited.pole_coupled
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained

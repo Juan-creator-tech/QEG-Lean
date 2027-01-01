@@ -10,7 +10,7 @@ public import QEG.PaperVN.EtaRemainderN
 The factors `f_n = u_n/u_0` of the step quartic enter the mass orbit, and the masses enter the
 quartic flow. On the finite range `n ≤ N = n_*` both are solved together:
 
-* `Sset`: the closed set of factor sequences of the factor window (`1/2 ≤ f ≤ 1 + 10⁻²⁴`,
+* `Sset`: the closed set of factor sequences of the factor window (`7/9 − 10⁻²⁴ ≤ f ≤ 1 + 10⁻²⁴`,
   `|f_n - 1| ≤ n·1.1·10⁻⁹²`);
 * `Pm`: the pole orbit of the factors (`finite_existsR`);
 * `uflow`: the quartic flow of the block step driven by the masses;
@@ -38,11 +38,11 @@ def ext {N : ℕ} (x : Fac N) (i : Fin 3) : ℕ → ℝ := fun n => x ⟨min n N
 
 /-- The factor window on the range. -/
 def Sset (N : ℕ) : Set (Fac N) :=
-  {x | ∀ n : Fin (N + 1), ∀ i, 1 / 2 ≤ x n i ∧ x n i ≤ 1 + 1e-24 ∧ |x n i - 1| ≤ (n : ℝ) * 1.1e-92}
+  {x | ∀ n : Fin (N + 1), ∀ i, 7 / 9 - 1e-24 ≤ x n i ∧ x n i ≤ 1 + 1e-24 ∧ |x n i - 1| ≤ (n : ℝ) * 1.1e-92}
 
 theorem Sset_closed (N : ℕ) : IsClosed (Sset N) := by
   have e : Sset N = ⋂ n : Fin (N + 1), ⋂ i : Fin 3,
-      ({x : Fac N | 1 / 2 ≤ x n i} ∩ {x | x n i ≤ 1 + 1e-24}) ∩ {x | |x n i - 1| ≤ (n : ℝ) * 1.1e-92} := by
+      ({x : Fac N | 7 / 9 - 1e-24 ≤ x n i} ∩ {x | x n i ≤ 1 + 1e-24}) ∩ {x | |x n i - 1| ≤ (n : ℝ) * 1.1e-92} := by
     ext x; simp [Sset, and_assoc]
   rw [e]
   refine isClosed_iInter fun n => isClosed_iInter fun i => ?_
@@ -58,7 +58,7 @@ theorem factorWin_ext {N : ℕ} {x : Fac N} (hx : x ∈ Sset N) :
   have one : ∀ i n, Wf (ext x i n) ∧ |ext x i n - 1| ≤ n * 1.1e-92 := fun i n => by
     obtain ⟨a, b, c⟩ := hx ⟨min n N, by omega⟩ i
     have hm : ((min n N : ℕ) : ℝ) ≤ n := by exact_mod_cast min_le_left n N
-    refine ⟨⟨a, b⟩, c.trans ?_⟩
+    refine ⟨⟨le_trans (by norm_num) a, b⟩, c.trans ?_⟩
     simp only [Fin.val_mk] at *
     nlinarith
   exact ⟨fun n => ⟨(one 0 n).1, (one 1 n).1, (one 2 n).1⟩,

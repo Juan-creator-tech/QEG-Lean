@@ -170,6 +170,17 @@ theorem coupled_orbit_poles_R {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγM : γ 
   have hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x) := fun x => remaindersW_rTc hγ0 hγM hPR x
   exact ⟨hrW, coupled_orbit_poles hγ hγ1 hν hN hrW hONB hχ hW hSQ hF hFP⟩
 
+/-- on the factor window the clamp is the identity, so the pole remainder of a window sequence is the higher-order
+part of the running quartic with exactly its factors -/
+theorem rTc_window {γ : ℝ} {N : ℕ} {x : Fac N} (hx : x ∈ Sset N) (k : Fin 3) (n : ℕ) (a b : ℝ) :
+    rTc γ k x n a b = rPole γ (dir k) (chartOf γ (ext x 0 n) (ext x 1 n) (ext x 2 n)) a b := by
+  have hc : ∀ i, clampF (ext x i n) = ext x i n := fun i => by
+    obtain ⟨h1, h2, -⟩ := hx ⟨min n N, by omega⟩ i
+    unfold clampF CoupledOrbit.ext at *
+    rw [min_eq_right h2, max_eq_right h1]
+  unfold rTc
+  rw [uq_eq, hc 0, hc 1, hc 2]
+
 /-- `n_* ≥ 100` at a scale `γ ≤ 5.228·10⁻⁹⁶` -/
 theorem nstar_ge {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 5.228e-96) : 100 ≤ nstar γ := by
   unfold nstar
@@ -214,6 +225,7 @@ theorem pole_coupled (hPR : PoleRealization QEG.N.Principle.gammaQEG)
         (∀ μτ' μS' rτ' rS' : ℕ → ℝ, CellFlowR γ N (ext x 0) (ext x 1) (ext x 2) μτ' μS' rτ' rS' → μS' 0 = 0 →
           (∀ k < N, 0 ≤ μτ' k) → (∀ k < N, μτ' k ≤ 4 ^ k * (3 * ν)) →
           1.1324025e-43 * ν < (1 / 4 : ℝ) ^ N * μS' N ∧ (1 / 4 : ℝ) ^ N * μS' N < 1.1324035e-43 * ν) ∧
+        (∀ (k : Fin 3) n a b, rTc γ k x n a b = rPole γ (dir k) (chartOf γ (ext x 0 n) (ext x 1 n) (ext x 2 n)) a b) ∧
         Qm γ N Blk μ = x ∧
         ∀ y ∈ Sset N, Qm γ N Blk (Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 hγ1 y) = y → y = x := by
   intro γ ν N
@@ -233,7 +245,7 @@ theorem pole_coupled (hPR : PoleRealization QEG.N.Principle.gammaQEG)
   have hN100 : 100 ≤ N := nstar_ge hγ0 hγ1
   refine ⟨⟨F, hτN, hSN⟩, finite_boundsR FW hν hγ0 hγ1 F hτN hSN, fun μτ' μS' F' hτ' => ⟨?_, fun hS' => ?_⟩,
     cell_digits_R FW hN100 F hτN hSN, fun μτ' μS' rτ' rS' F' h0 h1 h2 => free_shear_R FW hN100 F' h0 h1 h2,
-    hfix, huniq⟩
+    fun k n a b => rTc_window hxS k n a b, hfix, huniq⟩
   · exact finite_sensitivityR FW hγ0 hγ1 (hrW x) F F' (by rw [hτN, hτ']) hSN
   · obtain ⟨a, b⟩ := finite_uniqueR FW hγ0 hγ1 (hrW x) F F' (by rw [hτN, hτ']) (by rw [hSN, hS'])
     exact ⟨a.symm, b.symm⟩
