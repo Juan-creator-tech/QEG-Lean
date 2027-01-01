@@ -131,3 +131,67 @@ theorem alpha_shift_bound (z ε q q' a : ℝ) (hz : z = 1 / (16 * Real.pi) * √
     have := mul_le_mul hz2' hδ.le (abs_nonneg _) (by positivity)
     nlinarith
   nlinarith
+
+/-- **Cor. S1.46 (numerical margin at the carrier point)**, with the corrected shell normalization `𝔍₁ = 7/64`:
+`μ_{τ,0} ∈ [6.5768383, 6.5768384]·10⁻⁵²` (carrier value of S1.30), `U₀ = 9γ₄ ∈ [4.7048644, 4.7048645]·10⁻⁹⁵`,
+`n_* ∈ [2.22, 2.23]·10⁹¹`, `5B_{0,0} ≤ 3.32·10⁻⁴⁵`, the higher-order entry `𝔎_N R₀U₀𝔍₁/27 ≤ 1.72·10⁻⁹⁶𝔎_N` (below one
+for every `𝔎_N ≤ 5.8·10⁹⁵`) and the Schur-to-mass entry `4𝔎_N B_{0,0}²/((1 − B_{0,0})μ_{τ,0}) ≤ 2.69·10⁻³⁹𝔎_N`;
+so the carrier point lies inside the uniformly small domain of Def. S1.42 for every `𝔎_N ≤ 3.7·10³⁸` (the
+Schur-to-mass entry is the binding one; `𝔎₀ = 1` at `N = 0`). -/
+theorem attraction_margin {μτ0 K KN : ℝ}
+    (hT1 : 1.5853635e-43 < 1 - μτ0 / (3 * QEG.N.Principle.nuQEG))
+    (hT2 : 1 - μτ0 / (3 * QEG.N.Principle.nuQEG) < 1.5853645e-43) (hK0 : 0 ≤ K) (hK : K ≤ 9.0001)
+    (hKN0 : 0 ≤ KN) (hKN : KN ≤ 3.7e38) :
+    let γ := QEG.N.Principle.gammaQEG
+    let B := QEG.PaperVN.WindowMargin.BNcar K γ 0
+    (6.5768383e-52 ≤ μτ0 ∧ μτ0 ≤ 6.5768384e-52) ∧ (4.7048644e-95 ≤ 9 * γ ∧ 9 * γ ≤ 4.7048645e-95) ∧
+      ((2.22e91 : ℝ) ≤ QEG.PaperVN.QuarticWindow.nstar γ ∧ (QEG.PaperVN.QuarticWindow.nstar γ : ℝ) ≤ 2.23e91) ∧ 5 * B ≤ 3.32e-45 ∧
+      KN * 9 * (9 * γ) * (7 / 64) / 27 ≤ 1.72e-96 * KN ∧
+      4 * KN * B ^ 2 / ((1 - B) * μτ0) ≤ 2.69e-39 * KN ∧
+      max (5 * B) (max (KN * 9 * (9 * γ) * (7 / 64) / 27) (4 * KN * B ^ 2 / ((1 - B) * μτ0))) < 1 := by
+  intro γ B
+  obtain ⟨n1, n2⟩ := QEG.PaperVN.WindowDigits.nu_fine
+  obtain ⟨g1, g2⟩ := QEG.PaperVN.WindowDigits.gamma_fine
+  obtain ⟨w1, w2⟩ := QEG.N.Principle.gammaQEG_window
+  have hν0 : 0 < QEG.N.Principle.nuQEG := by linarith
+  have hγ0 : 0 < γ := by linarith
+  set a := μτ0 / (3 * QEG.N.Principle.nuQEG) with ha
+  have hτ : μτ0 = 3 * QEG.N.Principle.nuQEG * a := by rw [ha]; field_simp
+  have ha1 : 1 - 1.5853645e-43 < a := by linarith
+  have ha2 : a < 1 := by linarith
+  have hμ1 : 6.5768383e-52 ≤ μτ0 := by rw [hτ]; nlinarith
+  have hμ2 : μτ0 ≤ 6.5768384e-52 := by rw [hτ]; nlinarith
+  have hB := (QEG.PaperVN.WindowMargin.window_margin γ K w1 w2 hK0 hK).1
+  have hB0 : 0 ≤ B := by
+    simp only [B]; unfold QEG.PaperVN.WindowMargin.BNcar QEG.N.Gravity.Mixing.BN QEG.N.Gravity.Mixing.U2
+    positivity
+  have hE2 : KN * 9 * (9 * γ) * (7 / 64) / 27 ≤ 1.72e-96 * KN := by nlinarith
+  have hE3 : 4 * KN * B ^ 2 / ((1 - B) * μτ0) ≤ 2.69e-39 * KN := by
+    have hden : 0 < (1 - B) * μτ0 := mul_pos (by linarith) (by linarith)
+    rw [div_le_iff₀ hden]
+    have hB2 : B ^ 2 ≤ 6.64e-46 ^ 2 := pow_le_pow_left₀ hB0 hB 2
+    have : (1 - 6.64e-46) * 6.5768383e-52 ≤ (1 - B) * μτ0 := mul_le_mul (by linarith) hμ1 (by norm_num) (by linarith)
+    nlinarith [mul_le_mul_of_nonneg_left hB2 hKN0]
+  -- the scale range
+  have hDl : 108 * 9 ^ 2 * (9 * 5.2276271389e-96) * (7 / 64) ≤ 108 * 9 ^ 2 * (9 * γ) * (7 / 64) := by
+    nlinarith
+  have hDu : 108 * 9 ^ 2 * (9 * γ) * (7 / 64) ≤ 108 * 9 ^ 2 * (9 * 5.2276271830e-96) * (7 / 64) := by nlinarith
+  have hD0 : (0 : ℝ) < 108 * 9 ^ 2 * (9 * γ) * (7 / 64) := by positivity
+  have hup : 1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 64)) ≤ 2.2214e91 := by
+    rw [div_le_iff₀ hD0]; nlinarith
+  have hlo : 2.2213e91 ≤ 1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 64)) := by
+    rw [le_div_iff₀ hD0]; nlinarith
+  have hfl : (QEG.PaperVN.QuarticWindow.nstar γ : ℝ) =
+      ((⌊1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 64))⌋₊ : ℕ) : ℝ) := rfl
+  have hN1 : (2.22e91 : ℝ) ≤ QEG.PaperVN.QuarticWindow.nstar γ := by
+    have h := Nat.lt_floor_add_one (1 / (108 * 9 ^ 2 * (9 * γ) * (7 / 64)))
+    rw [hfl]; linarith
+  have hN2 : (QEG.PaperVN.QuarticWindow.nstar γ : ℝ) ≤ 2.23e91 := by
+    have h := Nat.floor_le (le_of_lt (one_div_pos.2 hD0))
+    rw [hfl]; linarith
+  have hlt2 : KN * 9 * (9 * γ) * (7 / 64) / 27 < 1 := by linarith
+  have hlt3 : 4 * KN * B ^ 2 / ((1 - B) * μτ0) < 1 := by linarith
+  refine ⟨⟨hμ1, hμ2⟩, ⟨by linarith, by linarith⟩, ⟨hN1, hN2⟩, by linarith, hE2, hE3, ?_⟩
+  exact max_lt (by linarith) (max_lt hlt2 hlt3)
+
+end QEG.PaperVN.UVValidation

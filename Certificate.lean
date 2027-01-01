@@ -5574,6 +5574,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.UVValidation.shell_tau_zero
 #print axioms QEG.PaperVN.UVValidation.q_shift_bound
 #print axioms QEG.PaperVN.UVValidation.alpha_shift_bound
+#print axioms QEG.PaperVN.UVValidation.attraction_margin
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
