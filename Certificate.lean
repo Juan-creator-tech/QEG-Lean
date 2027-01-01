@@ -5550,6 +5550,11 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.CouplingStep.trace_flow
 #print axioms QEG.PaperVN.CouplingStep.shear_flow
 #print axioms QEG.PaperVN.CouplingStep.schur_window
+#print axioms QEG.PaperVN.Jacobian.first_order_map
+#print axioms QEG.PaperVN.Jacobian.gaussJac_apply
+#print axioms QEG.PaperVN.Jacobian.gaussJac_charpoly
+#print axioms QEG.PaperVN.Jacobian.engineering_monomial
+#print axioms QEG.PaperVN.Jacobian.four_derivative_factor
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
