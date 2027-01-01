@@ -902,6 +902,7 @@ public import QEG.PaperVN.FastParamRealN
 public import QEG.PaperVN.FastParamStepN
 public import QEG.PaperVN.CoupledClosedN
 public import QEG.PaperVN.FastPoleRemN
+public import QEG.PaperVN.FastPoleCitedN
 public import QEG.PaperVN.GrowthN
 public import QEG.PaperVN.HistoryClosureN
 public import QEG.PaperVN.PassiveKernelN

@@ -83,12 +83,42 @@ theorem remainder_bdQ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (y : Ω
   exact remainder_flow_domain hγ hγ1 hv0 (hv.trans (fastVar_quarter hm)) (by norm_num) hc
 
 
+/-- the numbers of the dressed second-order estimate, in the linear form `|r| ≤ 139500γ` -/
+theorem remainder_dressed_numeric_lin {γ v Δ Δ' p b w r : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) (hv0 : 0 ≤ v)
+    (hv : v ≤ 0.396) (hΔ : 0.86 ≤ Δ) (hΔ' : 0.86 ≤ Δ') (hp0 : 0 ≤ p) (hb0 : 0 ≤ b) (hw0 : 0 ≤ w)
+    (hb : b ^ 2 ≤ 729 * γ ^ 2 * (48 * v ^ 2)) (hw : w ^ 2 ≤ 324 * γ ^ 2 * (5760 * v ^ 4))
+    (hp : (Δ - w) * p ≤ w)
+    (hr : γ * |r| ≤ 2 * (648 * γ ^ 2 * (480 * v ^ 3)) / Δ' + (4 + p) * p * b) :
+    |r| ≤ 139500 * γ := by
+  have hv2 : v ^ 2 ≤ 0.1569 := by nlinarith
+  have hv3 : v ^ 3 ≤ 0.0621 := by have := pow_le_pow_left₀ hv0 hv 3; norm_num at this ⊢; linarith
+  have hv4 : v ^ 4 ≤ 0.02460 := by have := pow_le_pow_left₀ hv0 hv 4; norm_num at this ⊢; linarith
+  have hbγ : b ≤ 75 * γ := by
+    have : b ^ 2 ≤ (75 * γ) ^ 2 := by nlinarith [sq_nonneg γ]
+    exact (pow_le_pow_iff_left₀ hb0 (by positivity) (by norm_num)).1 this
+  have hwγ : w ≤ 215 * γ := by
+    have : w ^ 2 ≤ (215 * γ) ^ 2 := by nlinarith [sq_nonneg γ]
+    exact (pow_le_pow_iff_left₀ hw0 (by positivity) (by norm_num)).1 this
+  have hwsmall : w ≤ 0.01 := by nlinarith
+  have hpγ : p ≤ 252 * γ := by
+    have h1 : 0.85 * p ≤ w := by nlinarith
+    nlinarith
+  have hp1 : p ≤ 1 := by nlinarith
+  have t1 : 2 * (648 * γ ^ 2 * (480 * v ^ 3)) / Δ' ≤ 45000 * γ ^ 2 := by
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith [sq_nonneg γ, mul_nonneg (sq_nonneg γ) (pow_nonneg hv0 3)]
+  have t2 : (4 + p) * p * b ≤ 5 * (252 * γ) * (75 * γ) := by
+    have := mul_le_mul (mul_le_mul (by linarith : 4 + p ≤ 5) hpγ hp0 (by norm_num)) hbγ hb0 (by positivity)
+    linarith
+  have hsum : γ * |r| ≤ γ * (139500 * γ) := by nlinarith
+  exact le_of_mul_le_mul_left hsum hγ
+
 /-- **The higher-order part in the dressed vacuum, from its sources** (Paper V, step «Higher-order parts»):
 `H₀` the free fast block with Gaussian vacuum `Ω₀` and gap `Δ`, `V ≥ 0` the quartic at `X = 0`, `Ω` the dressed vacuum
 with gap `Δ′` above it, the Taylor data of the family in the retained coordinate (analyticity: Kato, cited), and the
 realization of `A = H′`, `B = H″`, `V` as multiplication by `H₁, H₂, V₀` of the fast components under the Gaussian
 law `P` of `Ω₀` and the law `Q` of `Ω`, with the moment comparison of the dressed law (cited) for `Σ_c|y_c|⁶` and
-`H₂²`. Then `γ r = E₂ − ⟨Ω₀, BΩ₀⟩` obeys `|r| ≤ 3.1·10⁻⁹⁰` on the flow domain. -/
+`H₂²`. Then `γ r = E₂ − ⟨Ω₀, BΩ₀⟩` obeys `|r| ≤ 139500γ` on the flow domain. -/
 theorem remainder_dressedQ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {H₀ V A B : E →ₗ[ℝ] E} {Ω₀ Ω Ω₁ Ω₂ : E} {e₀ Δ Eg E₁ E₂ Δ' : ℝ}
     (G : Gapped H₀ Ω₀ e₀ Δ) (R : Ground H₀ V Ω Eg) (T : Taylor (H₀ + V) A B Ω Eg Ω₁ Ω₂ E₁ E₂)
@@ -115,7 +145,7 @@ theorem remainder_dressedQ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
     (hQ6 : Integrable (fun s => ∑ c, cellSq (y s c) ^ 3) Q)
     (hQB : Integrable (fun s => Qd.H2 e (y s) ^ 2) Q) (hPB : Integrable (fun s => Qd.H2 e (y s) ^ 2) P)
     (r : ℝ) (hr : γ * r = E₂ - ⟪Ω₀, B Ω₀⟫) :
-    |r| ≤ 3.1e-90 := by
+    |r| ≤ 139500 * γ := by
   have hg2 : 0 ≤ γ ^ 2 := sq_nonneg γ
   have hΔ : (0.86 : ℝ) ≤ Δ := (flow_gap hm).trans hΔm
   have hΔ' : (0.86 : ℝ) ≤ Δ' := (flow_gap hm).trans hΔm'
@@ -164,7 +194,7 @@ theorem remainder_dressedQ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
   have hγr : γ * |r| ≤ 2 * (648 * γ ^ 2 * (480 * v ^ 3)) / Δ' +
       (4 + ‖Ω - ⟪Ω₀, Ω⟫ • Ω₀‖) * ‖Ω - ⟪Ω₀, Ω⟫ • Ω₀‖ * ‖B Ω₀‖ := by
     rw [abs_mul, abs_of_pos hγ] at hd; exact hd
-  exact remainder_dressed_numeric hγ hγ1 hv0 (hv.trans (fastVar_quarter hm)) hΔ hΔ' (norm_nonneg _)
+  exact remainder_dressed_numeric_lin hγ hγ1 hv0 (hv.trans (fastVar_quarter hm)) hΔ hΔ' (norm_nonneg _)
     (norm_nonneg _) (norm_nonneg _) hb hw hp hγr
 
 
@@ -262,7 +292,7 @@ theorem mass_lip_pointQ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     (hQ6 : Integrable (fun s => ∑ c, cellSq (y s c) ^ 3) Q)
     (hQB : Integrable (fun s => Qd.H2 e (y s) ^ 2) Q) (hPB : Integrable (fun s => Qd.H2 e (y s) ^ 2) P)
     (hQN : Integrable (fun s => Nf (y s) ^ 2) Q) (hPN : Integrable (fun s => Nf (y s) ^ 2) P) :
-    |E₂μ - 2 * ⟪Ω₀μ, R.mul (Qd.H2 e) Ω₀⟫| ≤ γ / 10 := by
+    |E₂μ - 2 * ⟪Ω₀μ, R.mul (Qd.H2 e) Ω₀⟫| ≤ γ / 11 := by
   -- the flow domain
   have hω := flow_gap hm
   have h1m : (3 / 4 : ℝ) ≤ 1 + m := by linarith
@@ -467,7 +497,7 @@ theorem mass_lip_pointQ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     (by rw [abs_le] at hdN ⊢; exact hdN) hm12 hδ0' hδ
   refine hmd.trans ?_
   -- the numbers
-  refine mass_lip_numeric hγ hγ1 hg0.le hgg hΔ hΔ' (by positivity) haNb (by positivity)
+  refine mass_lip_numeric11 hγ hγ1 hg0.le hgg hΔ hΔ' (by positivity) haNb (by positivity)
     hbNb (by norm_num) le_rfl (by positivity) (by linarith) (by positivity) haAb
     (by positivity) hbAb (by positivity) le_rfl (by positivity) le_rfl (by norm_num) le_rfl
     (by norm_num) le_rfl (by positivity) le_rfl (by positivity) le_rfl (by positivity) le_rfl
@@ -604,21 +634,31 @@ theorem FastPointDataQ.sY_le {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPoint
     _ = 42 / √(1 + F.m) := by simp [div_eq_mul_inv]
 
 /-- **the size of the higher-order part** (`remainder_dressed`) -/
-theorem FastPointDataQ.size {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPointDataQ Qd r D) (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) :
-    |r| ≤ 3.1e-90 :=
+theorem FastPointDataQ.size_lin {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPointDataQ Qd r D) (hγ : 0 < γ)
+    (hγ1 : γ ≤ 5.228e-96) : |r| ≤ 139500 * γ :=
   remainder_dressedQ F.G F.Gr F.T.toTaylorN F.T.symmB (F.gap hγ.le) F.P F.Q F.y Qd hγ hγ1 F.e F.he F.hm
     F.hv0 F.hv F.free_gap le_rfl F.h4 F.h6 F.h8 F.hM4 F.hM6 F.hM8 F.hAΩ F.hBΩ F.hBΩ₀ F.hVΩ₀ (F.hHarge hγ.le) F.hQ6 F.hQB F.hPB r F.hr
 
+/-- **the size of the higher-order part** (`remainder_dressed`) -/
+theorem FastPointDataQ.size {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPointDataQ Qd r D) (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) :
+    |r| ≤ 3.1e-90 :=
+  (F.size_lin hγ hγ1).trans (by nlinarith)
+
 /-- **the slope of the higher-order part** (`mass_lip_point`) -/
-theorem FastPointDataQ.slope {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPointDataQ Qd r D) (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) :
-    |D| ≤ 0.1 := by
+theorem FastPointDataQ.slope11 {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPointDataQ Qd r D) (hγ : 0 < γ)
+    (hγ1 : γ ≤ 5.228e-96) : |D| ≤ 1 / 11 := by
   obtain ⟨hNdom, hNconv, hNeven⟩ := mass_op_facts F.hNf
   have h := mass_lip_pointQ F.R Qd hγ hγ1 F.e F.he F.Nf F.ρ hNdom hNconv hNeven F.G F.Gr F.T
     (F.gap hγ.le) F.hm F.hv0 F.hv F.free_gap le_rfl F.cY_le F.sY_le F.hpos F.h0μ F.hNbar F.hn0 F.hΩ₀μ F.hρ F.P F.Q F.y F.h4 F.h6 F.h8
     F.hM4 F.hM6 F.hM8 F.hAΩ F.hBΩ F.hBΩ₀ F.hVΩ₀ F.hNΩ F.hNΩ₀ F.hBρ F.hVρ (F.hHarge hγ.le) F.hQ6 F.hQB F.hPB F.hQN F.hPN
   rw [← F.hD, abs_mul, abs_of_pos hγ] at h
-  have : γ * |D| ≤ γ * 0.1 := by linarith
+  have : γ * |D| ≤ γ * (1 / 11) := by linarith
   exact le_of_mul_le_mul_left this hγ
+
+/-- **the slope of the higher-order part** (`mass_lip_point`) -/
+theorem FastPointDataQ.slope {γ r D : ℝ} {Qd : QuarticData γ} (F : FastPointDataQ Qd r D) (hγ : 0 < γ) (hγ1 : γ ≤ 5.228e-96) :
+    |D| ≤ 0.1 :=
+  (F.slope11 hγ hγ1).trans (by norm_num)
 
 /-- **The higher-order part along one mass**, for the cell quartic `Qd`. -/
 structure LineSourcesQ {γ : ℝ} (Qd : QuarticData γ) (F : ℝ → ℝ) (I : Set ℝ) where

@@ -1,0 +1,173 @@
+module
+
+public import QEG.PaperVN.FastPoleRemN
+
+/-!
+# The pole remainders from the Gaussian realization of the fast block (Paper V, Supplement, Prop. S1.30, step
+«Higher-order parts»)
+
+The higher-order part of a pole condition is `γ₄ r_A = E₀'' − ⟨0|H''|0⟩`. The remainder `rPole` is defined from the
+Feshbach ground energy `E_gs` of the fast block in the occupation basis; the dressed estimate of the supplement works
+in the Gaussian realization of the same block. The passage between the two is standard and cited
+(`PoleRealization`, CITED.md): Feshbach–Schur isospectrality, analytic perturbation of a gapped ground state
+(Kato), the ground-state representation with Feynman–Kac–Prékopa, Brascamp–Lieb and Hargé, the Gaussian moments and
+the mass derivative of a Gaussian vacuum.
+
+* `PoleRealization`: the cited entry, for the running cell quartic of any step in the fine window and any masses of
+  the flow domain;
+* `rPole_size`, `rPole_slope`: the size `|r| ≤ 3.1·10⁻⁹⁰` and the mass slope `≤ 0.1` of the concrete remainders,
+  from the linear dressed bound `|r| ≤ 139500 q` and the slope `≤ 1/11` at the scale `q = γ(1 + 10⁻²⁴)` of the step;
+* `remaindersW_rTc`: the bounds `RemaindersW` of the pole remainders of every factor sequence;
+* `coupled_orbit_poles_R`: the coupled fixed point of S1.30 with these remainders.
+-/
+
+@[expose] public section
+
+open Complex Metric QEG.PaperVN.FastParam QEG.PaperVN.FastParamSet QEG.PaperVN.FastParamRem QEG.UnifN
+  QEG.PaperVN.FastParamReal QEG.PaperVN.FastParamStep QEG.PaperVN.FastFock QEG.PaperVN.FastLadder
+  QEG.PaperVN.FastCell QEG.PaperVN.FastHermite QEG.PaperVN.FastMult QEG.PaperVN.FastFeshbach
+  QEG.PaperVN.FastVariational QEG.PaperVN.EtaRemainder QEG.PaperVN.FastComplex
+  QEG.PaperVN.FastComplexBound QEG.Unification.Chain QEG.PaperVN.PoleFinite QEG.PaperVN.QuarticWindow
+  QEG.PaperVN.CoupledOrbit QEG.PaperVN.Coupled QEG.PaperVN.FastParamChart QEG.PaperVN.CoupledClosed
+  QEG.PaperVN.FastPoleRem QEG.PaperVN.RemGen QEG.PaperVN.PoleRunning QEG.PaperVN.FastStep
+
+namespace QEG.PaperVN.FastPoleCited
+
+/-- the chart coordinates of a step with factors `(A, B, C)` -/
+def chartOf (γ A B C : ℝ) : Fin 3 → ℝ := ![9 * γ * A, 6 * γ * B, γ * C]
+
+/-- **The Fock vertex of a cell is the running cell quartic**: at the chart coordinates `chartOf γ A B C`,
+`(1/24) Λ(v, v, v, v) = (γ/4) q_{A,B,C}(v)`; so the quartic of `stepData A B C γ` is the quartic of the fast block
+whose Feshbach ground energy defines `rPole`. -/
+theorem vertex_running (γ A B C : ℝ) (v : Fin 6 → ℝ) :
+    (1 / 24 : ℝ) * QEG.PaperVN.FastSector.T4 (QEG.N.Gravity.QuarticBeta.Lam (chartOf γ A B C 0) (chartOf γ A B C 1)
+      (chartOf γ A B C 2)) v v v v = γ / 4 * QEG.PaperVN.RunningQuartic.qcell A B C 1 v := by
+  rw [QEG.PaperVN.FastSector.T4_Lam]
+  simp only [chartOf, QEG.PaperVN.FastSector.Ppair, QEG.PaperVN.FastSector.sh, QEG.PaperVN.RunningQuartic.qcell,
+    QEG.PaperVN.RunningQuartic.shearSq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons]
+  ring
+
+/-- **CITED (Feshbach–Schur; analytic perturbation; ground-state representation, Feynman–Kac–Prékopa,
+Brascamp–Lieb, Hargé; Gaussian moments; mass derivative of a Gaussian vacuum).** For the running cell quartic of a
+step with factors `(A, B, C)` in the fine window and masses `μ_τ ≥ −1/4`, `|μ_S| ≤ 1/4`, the fast block has a
+Gaussian form realization at these masses whose ground energy is the Feshbach ground energy `E_gs`; so the
+higher-order part along the unit retained direction `e_k`, `rPole`, is `(E₂ − ⟨Ω₀, H₂Ω₀⟩)/γ`, and it is
+differentiable in each mass with derivative `(E₂μ − 2⟨Ω₀μ, H₂Ω₀⟩)/γ`. At the scale `q = γM`, `M = 1 + 10⁻²⁴`, of the
+quartic data `stepData`, these are the point data of `r/M` and `D/M`. -/
+def PoleRealization (γ : ℝ) : Prop :=
+  ∀ (A B C : ℝ) (ha : 7 / 9 - 1e-24 ≤ A) (ha1 : A ≤ 1 + 1e-24) (hb : 7 / 9 - 1e-24 ≤ B) (hb1 : B ≤ 1 + 1e-24)
+    (hc : 7 / 9 - 1e-24 ≤ C) (hc1 : C ≤ 1 + 1e-24) (hγ : 0 < γ) (k : Fin 3) (μτ μS : ℝ),
+    -(1 / 4) ≤ μτ → -(1 / 4) ≤ μS → μS ≤ 1 / 4 →
+    (∃ D, HasDerivAt (fun a => rPole γ (dir k) (chartOf γ A B C) a μS) D μτ ∧
+      ∃ F : FastPointDataQ (stepData A B C γ ha ha1 hb hb1 hc hc1 hγ)
+        (rPole γ (dir k) (chartOf γ A B C) μτ μS / (1 + 1e-24)) (D / (1 + 1e-24)),
+        F.e = dir k ∧ F.mτ = μτ ∧ F.mS = μS) ∧
+    (∃ D, HasDerivAt (fun b => rPole γ (dir k) (chartOf γ A B C) μτ b) D μS ∧
+      ∃ F : FastPointDataQ (stepData A B C γ ha ha1 hb hb1 hc hc1 hγ)
+        (rPole γ (dir k) (chartOf γ A B C) μτ μS / (1 + 1e-24)) (D / (1 + 1e-24)),
+        F.e = dir k ∧ F.mτ = μτ ∧ F.mS = μS)
+
+/-- the size of a remainder from its point data at the scale `γM` -/
+theorem rPole_size_of {γ r D : ℝ} {Qd : QEG.PaperVN.QuarticData.QuarticData (γ * (1 + 1e-24))}
+    (F : FastPointDataQ Qd (r / (1 + 1e-24)) D) (hγ : 0 < γ) (hγM : γ * (1 + 1e-24) ≤ 5.228e-96) :
+    |r| ≤ 3.1e-90 := by
+  have h := F.size_lin (by positivity) hγM
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1 + 1e-24), div_le_iff₀ (by norm_num)] at h
+  nlinarith
+
+/-- the slope of a remainder from its point data at the scale `γM` -/
+theorem rPole_slope_of {γ r D : ℝ} {Qd : QEG.PaperVN.QuarticData.QuarticData (γ * (1 + 1e-24))}
+    (F : FastPointDataQ Qd r (D / (1 + 1e-24))) (hγ : 0 < γ) (hγM : γ * (1 + 1e-24) ≤ 5.228e-96) :
+    |D| ≤ 0.1 := by
+  have h := F.slope11 (by positivity) hγM
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1 + 1e-24), div_le_iff₀ (by norm_num)] at h
+  linarith
+
+theorem uq_eq {N : ℕ} (γ : ℝ) (x : Fac N) (n : ℕ) :
+    uq γ x n = chartOf γ (clampF (ext x 0 n)) (clampF (ext x 1 n)) (clampF (ext x 2 n)) := by
+  funext i
+  fin_cases i <;> simp [uq, chartOf, src] <;> ring
+
+/-- **The bounds `RemaindersW` of the pole remainders of every factor sequence**, from the cited realization. -/
+theorem remaindersW_rTc {γ : ℝ} (hγ : 0 < γ) (hγM : γ * (1 + 1e-24) ≤ 5.228e-96) (hPR : PoleRealization γ)
+    {N : ℕ} (x : Fac N) : RemaindersW (rTc γ 0 x) (rTc γ 1 x) := by
+  have c := fun i n => clampF_mem (ext x i n)
+  -- the two families of point data of step `n`
+  have hpt : ∀ (k : Fin 3) n a b, -(1 / 4) ≤ a → -(1 / 4) ≤ b → b ≤ 1 / 4 →
+      (∃ D, HasDerivAt (fun a => rTc γ k x n a b) D a ∧ |D| ≤ 0.1) ∧
+      (∃ D, HasDerivAt (fun b => rTc γ k x n a b) D b ∧ |D| ≤ 0.1) ∧ |rTc γ k x n a b| ≤ 3.1e-90 := by
+    intro k n a b ha hb hb1
+    obtain ⟨⟨D1, hD1, F1, -⟩, ⟨D2, hD2, F2, -⟩⟩ := hPR _ _ _ (c 0 n).1 (c 0 n).2 (c 1 n).1 (c 1 n).2
+      (c 2 n).1 (c 2 n).2 hγ k a b ha hb hb1
+    have e : ∀ a b, rTc γ k x n a b = rPole γ (dir k) (chartOf γ (clampF (ext x 0 n)) (clampF (ext x 1 n))
+        (clampF (ext x 2 n))) a b := fun a b => by unfold rTc; rw [uq_eq]
+    refine ⟨⟨D1, ?_, rPole_slope_of F1 hγ hγM⟩, ⟨D2, ?_, rPole_slope_of F2 hγ hγM⟩, ?_⟩
+    · simpa only [e] using hD1
+    · simpa only [e] using hD2
+    · rw [e]; exact rPole_size_of F1 hγ hγM
+  -- the Lipschitz bound along one mass, then in two steps
+  have lipa : ∀ (k : Fin 3) n b, -(1 / 4) ≤ b → b ≤ 1 / 4 → ∀ a a', -(1 / 4) ≤ a → -(1 / 4) ≤ a' →
+      |rTc γ k x n a b - rTc γ k x n a' b| ≤ 0.1 * |a - a'| := by
+    intro k n b hb hb1 a a' ha ha'
+    have h := (convex_Ici (-(1 / 4) : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (f := fun a => rTc γ k x n a b) (C := 0.1)
+      (f' := fun z => if hz : -(1 / 4) ≤ z then Classical.choose (hpt k n z b hz hb hb1).1 else 0)
+      (fun z hz => by
+        have hz' : -(1 / 4) ≤ z := hz
+        rw [dif_pos hz']
+        exact (Classical.choose_spec (hpt k n z b hz' hb hb1).1).1.hasDerivWithinAt)
+      (fun z hz => by
+        have hz' : -(1 / 4) ≤ z := hz
+        rw [dif_pos hz', Real.norm_eq_abs]
+        exact (Classical.choose_spec (hpt k n z b hz' hb hb1).1).2) (Set.mem_Ici.2 ha') (Set.mem_Ici.2 ha)
+    simpa [Real.norm_eq_abs] using h
+  have lipb : ∀ (k : Fin 3) n a, -(1 / 4) ≤ a → ∀ b b', -(1 / 4) ≤ b → b ≤ 1 / 4 → -(1 / 4) ≤ b' → b' ≤ 1 / 4 →
+      |rTc γ k x n a b - rTc γ k x n a b'| ≤ 0.1 * |b - b'| := by
+    intro k n a ha b b' hb hb1 hb' hb1'
+    have h := (convex_Icc (-(1 / 4) : ℝ) (1 / 4)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (f := fun b => rTc γ k x n a b) (C := 0.1)
+      (f' := fun z => if hz : -(1 / 4) ≤ z ∧ z ≤ 1 / 4 then Classical.choose (hpt k n a z ha hz.1 hz.2).2.1
+        else 0)
+      (fun z hz => by
+        have hz' : -(1 / 4) ≤ z ∧ z ≤ 1 / 4 := hz
+        rw [dif_pos hz']
+        exact (Classical.choose_spec (hpt k n a z ha hz.1 hz.2).2.1).1.hasDerivWithinAt)
+      (fun z hz => by
+        have hz' : -(1 / 4) ≤ z ∧ z ≤ 1 / 4 := hz
+        rw [dif_pos hz', Real.norm_eq_abs]
+        exact (Classical.choose_spec (hpt k n a z ha hz.1 hz.2).2.1).2) ⟨hb', hb1'⟩ ⟨hb, hb1⟩
+    simpa [Real.norm_eq_abs] using h
+  have lip2 : ∀ k : Fin 3, ∀ n a b a' b', InDom a b → InDom a' b' →
+      |rTc γ k x n a b - rTc γ k x n a' b'| ≤ 0.1 * (|a - a'| + |b - b'|) := by
+    intro k n a b a' b' h h'
+    have e1 := lipa k n b h.2.1 h.2.2 a a' h.1 h'.1
+    have e2 := lipb k n a' h'.1 b b' h.2.1 h.2.2 h'.2.1 h'.2.2
+    have t := abs_sub_le (rTc γ k x n a b) (rTc γ k x n a' b) (rTc γ k x n a' b')
+    linarith
+  exact ⟨fun n a b h => (hpt 0 n a b h.1 h.2.1 h.2.2).2.2, fun n a b h => (hpt 1 n a b h.1 h.2.1 h.2.2).2.2,
+    lip2 0, lip2 1⟩
+
+/-- **Proposition S1.30, coupled fixed point, with the pole remainders of the fast block**: the remainders are the
+concrete `rTc` (the higher-order parts of the step quartic read off the Feshbach ground energy), and their bounds
+come from the cited Gaussian realization (`PoleRealization`). -/
+theorem coupled_orbit_poles_R {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγM : γ * (1 + 1e-24) ≤ 5.228e-96)
+    (hν : 2.19e-52 ≤ ν) {N : ℕ} (hN : N = nstar γ) (hPR : PoleRealization γ)
+    (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
+    (hSQ : ∀ μτ μS (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
+    (hF : ∀ (u : Fin 3 → ℝ) (μτ μS : ℝ) (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS)
+      (hr : Rec b) (hμ : -(1 / 4) ≤ min μτ μS),
+      QEG.PaperVN.FastResolvent.FeshbachFamily b hb0 hr (u 0) (u 1) (u 2) hμ (7.6e5 * γ))
+    (hFP : ∀ (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac m0τ (m0S γ))) (hb0 : b 0 = vacOne m0τ (m0S γ)) (hr : Rec b),
+      FeshbachFamilyP b hb0 hr (UP γ) (1e7 * γ)) :
+    ∃ (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x)) (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ),
+      (∀ n, ∀ v μτ μS, StepDom γ v μτ μS → StepRealization γ v (Blk n v μτ μS) μτ μS) ∧
+      let hγ0 : 0 < γ := by linarith
+      let Φ : Fac N → Fac N := fun x => Qm γ N Blk (Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 (by linarith) x)
+      ∃ x ∈ Sset N, Φ x = x ∧ ∀ y ∈ Sset N, Φ y = y → y = x := by
+  have hγ0 : 0 < γ := by linarith
+  have hγ1 : γ ≤ 5.228e-96 := by nlinarith
+  have hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x) := fun x => remaindersW_rTc hγ0 hγM hPR x
+  exact ⟨hrW, coupled_orbit_poles hγ hγ1 hν hN hrW hONB hχ hW hSQ hF hFP⟩
+
+end QEG.PaperVN.FastPoleCited
