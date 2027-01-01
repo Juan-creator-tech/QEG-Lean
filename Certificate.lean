@@ -5639,6 +5639,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.MemoryVolN.trace_curvature
 #print axioms QEG.PaperVN.MemoryVolN.trace_curvature_digits
 #print axioms QEG.PaperVN.MemoryVolN.memory_trace_chart
+#print axioms QEG.PaperVN.CoreWeightsN.single_reading
+#print axioms QEG.PaperVN.CoreWeightsN.core_candidates_excluded
+#print axioms QEG.PaperVN.CoreWeightsN.core_regulator_weight
+#print axioms QEG.PaperVN.CoreWeightsN.core_weight_selected
+#print axioms QEG.PaperVN.CoreWeightsN.core_saturation
+#print axioms QEG.PaperVN.CoreWeightsN.record_carrier_ratio
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value
 #print axioms QEG.PaperVN.MemoryPoleN.kstar_value
