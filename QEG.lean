@@ -867,6 +867,7 @@ public import QEG.PaperVN.UniformAttractionN
 public import QEG.PaperVN.UVValidationN
 public import QEG.PaperVN.IrrelevantN
 public import QEG.PaperVN.RGClosureN
+public import QEG.PaperVN.ShearProfileN
 public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
