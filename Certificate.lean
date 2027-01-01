@@ -5538,6 +5538,12 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.FastPoleCited.rTc_window
 #print axioms QEG.PaperVN.FastPoleCited.coupled_orbit_poles_R
 #print axioms QEG.PaperVN.FastPoleCited.pole_coupled
+#print axioms QEG.PaperVN.BlockKernel.fine_solves
+#print axioms QEG.PaperVN.BlockKernel.block_of_fineSol
+#print axioms QEG.PaperVN.BlockKernel.fine_unique
+#print axioms QEG.PaperVN.BlockKernel.kernel_massless
+#print axioms QEG.PaperVN.BlockKernel.kernel_axis
+#print axioms QEG.PaperVN.BlockKernel.kernel_zero
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
