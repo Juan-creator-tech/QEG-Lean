@@ -5563,6 +5563,9 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.TwoStepNonlin.two_step_masses
 #print axioms QEG.PaperVN.TwoStepNonlin.trace_exceeds
 #print axioms QEG.PaperVN.TwoStepNonlin.window_monotone
+#print axioms QEG.PaperVN.QuarticBeta.dLam_chart
+#print axioms QEG.PaperVN.QuarticBeta.quartic_beta_step
+#print axioms QEG.PaperVN.QuarticBeta.quartic_beta_decreasing
 #print axioms QEG.PaperVN.HistoryClosureN.feshbach_retained
 #print axioms QEG.PaperVN.HistoryClosureN.pencil_coefficients_unique
 #print axioms QEG.PaperVN.HistoryClosureN.first_order_form
