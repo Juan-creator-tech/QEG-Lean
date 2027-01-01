@@ -861,6 +861,7 @@ public import QEG.PaperVN.BlockKernelN
 public import QEG.PaperVN.CouplingStepN
 public import QEG.PaperVN.JacobianN
 public import QEG.PaperVN.TwoStepN
+public import QEG.PaperVN.TwoStepNonlinN
 public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
