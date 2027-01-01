@@ -877,6 +877,7 @@ public import QEG.PaperVN.HaarBlockN
 public import QEG.PaperVN.MixingHessN
 public import QEG.PaperVN.AdmissibilityRegionN
 public import QEG.PaperVN.ResolventFunctorN
+public import QEG.PaperVN.LatticeQEGN
 public import QEG.PaperVN.ParityN
 public import QEG.PaperVN.CubeSymN
 public import QEG.PaperVN.MediationN
