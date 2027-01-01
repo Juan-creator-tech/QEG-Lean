@@ -1,6 +1,7 @@
 module
 
 public import QEG.PaperVN.CoupledClosedN
+public import QEG.PaperVN.PoleRunningQN
 
 /-!
 # The pole remainders as functions of the block parameters (Paper V, Supplement, Prop. S1.30, step «Higher-order
@@ -355,6 +356,37 @@ theorem coupled_orbit_poles {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ �
   exact coupled_orbit_closed hγ hγ1 hν hN (rTc γ 0) (rTc γ 1) hrW
     (fun x y n a b ha hb1 hb2 => ⟨rTc_lip b₀ hb0₀ hr₀ hχ hγ hγ1 hONB hout hfix 0 x y n ha hb1 hb2,
       rTc_lip b₀ hb0₀ hr₀ hχ hγ hγ1 hONB hout hfix 1 x y n ha hb1 hb2⟩) hONB hχ hW hSQ hF hFP
+
+/-- **The coupled fixed point with the pole remainders realized by the fast block at the quartic of each step**:
+`coupled_orbit_poles` with the dressed bounds of the concrete remainders obtained from their point data at the cell
+quartic `Qd x n` of each step (`remaindersW_runningQ`), as in `pole_running_Q`. -/
+theorem coupled_orbit_poles_Q {γ ν : ℝ} (hγ : 5.227e-96 ≤ γ) (hγ1 : γ ≤ 5.228e-96) (hν : 2.19e-52 ≤ ν)
+    {N : ℕ} (hN : N = nstar γ) (q : Fac N → ℕ → ℝ) (hq : ∀ x n, 0 < q x n ∧ q x n ≤ 5.228e-96)
+    (Qd : ∀ x n, QEG.PaperVN.QuarticData.QuarticData (q x n))
+    (lτa : ∀ x n b, -(1 / 4) ≤ b → b ≤ 1 / 4 →
+      QEG.PaperVN.RemGen.LineSourcesQ (Qd x n) (fun a => rTc γ 0 x n a b) (Set.Ici (-(1 / 4))))
+    (lτb : ∀ x n a, -(1 / 4) ≤ a →
+      QEG.PaperVN.RemGen.LineSourcesQ (Qd x n) (fun b => rTc γ 0 x n a b) (Set.Icc (-(1 / 4)) (1 / 4)))
+    (lSa : ∀ x n b, -(1 / 4) ≤ b → b ≤ 1 / 4 →
+      QEG.PaperVN.RemGen.LineSourcesQ (Qd x n) (fun a => rTc γ 1 x n a b) (Set.Ici (-(1 / 4))))
+    (lSb : ∀ x n a, -(1 / 4) ≤ a →
+      QEG.PaperVN.RemGen.LineSourcesQ (Qd x n) (fun b => rTc γ 1 x n a b) (Set.Icc (-(1 / 4)) (1 / 4)))
+    (hONB : ∀ μτ μS, HermiteONB μτ μS) (hχ : ChiSq6) (hW : QEG.PaperVN.FastWick.StdWick)
+    (hSQ : ∀ μτ μS (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)), b 0 = vacOne μτ μS → Rec b → SecondQuant b)
+    (hF : ∀ (u : Fin 3 → ℝ) (μτ μS : ℝ) (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac μτ μS)) (hb0 : b 0 = vacOne μτ μS)
+      (hr : Rec b) (hμ : -(1 / 4) ≤ min μτ μS),
+      QEG.PaperVN.FastResolvent.FeshbachFamily b hb0 hr (u 0) (u 1) (u 2) hμ (7.6e5 * γ))
+    (hFP : ∀ (b : HilbertBasis (Fin 42 → ℕ) ℂ (L2vac m0τ (m0S γ))) (hb0 : b 0 = vacOne m0τ (m0S γ)) (hr : Rec b),
+      FeshbachFamilyP b hb0 hr (UP γ) (1e7 * γ)) :
+    ∃ (hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x)) (Blk : ℕ → (Fin 3 → ℝ) → ℝ → ℝ → Fin 3 → ℝ),
+      (∀ n, ∀ v μτ μS, StepDom γ v μτ μS → StepRealization γ v (Blk n v μτ μS) μτ μS) ∧
+      let hγ0 : 0 < γ := by linarith
+      let Φ : Fac N → Fac N := fun x => Qm γ N Blk (Pm γ ν N (rTc γ 0) (rTc γ 1) hrW hν hγ0 (by linarith) x)
+      ∃ x ∈ Sset N, Φ x = x ∧ ∀ y ∈ Sset N, Φ y = y → y = x := by
+  have hrW : ∀ x : Fac N, RemaindersW (rTc γ 0 x) (rTc γ 1 x) := fun x =>
+    QEG.PaperVN.RemGen.remaindersW_runningQ (q x) (hq x) (Qd x) (rTc γ 0 x) (rTc γ 1 x)
+      (lτa x) (lτb x) (lSa x) (lSb x)
+  exact ⟨hrW, coupled_orbit_poles hγ hγ1 hν hN hrW hONB hχ hW hSQ hF hFP⟩
 
 end Closed
 
