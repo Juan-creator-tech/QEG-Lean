@@ -23,6 +23,25 @@ conditions (`0 < x`, `x ≠ 0`, …), 545 terminal theorems keep at least one hy
 | Domain | Hypotheses of a general mathematical statement (regularity, invertibility, symmetry, positivity, a definitional binding of a quantity derived elsewhere) | instantiate when the statement is a paper row |
 | Input | A QEG-specific value, identification or estimate taken as a hypothesis instead of being derived | derive |
 
+## Audit of 2 January 2027 (v2.19.0)
+
+The metaprogram `scripts/hypothesis_audit.lean` now takes every theorem named in an F row of the
+paper audits (`AUDIT_*.md`: 3 280 names, 3 228 theorems resolved) and lists its propositional
+binders after removing instance arguments, cited propositions (`*.Cited.*`) and one-variable side
+conditions. A theorem is terminal when its name occurs nowhere else in the sources (comments
+excluded). 863 terminal theorems keep 2 029 hypotheses. Those whose statement carries a QEG value
+or a decimal constant (34 hypotheses in 21 theorems) were read one by one:
+
+| Class | Theorems | Status |
+|---|---|---|
+| Cited (documented in `CITED.md`) | `RGClosure.rg_closure` (`PoleRealization`, `FeshbachFamily`, `FeshbachFamilyP`) | none |
+| Domain: boundary or defining condition of the object | `EinsteinBasin.basin_flow`, `FastPoleCited.pole_resolution`, `PoleFinite.cell_digits_N` (pole condition at the last step of the orbit); `ExpansionRateN.expansion_rate_chain` (the Friedmann constraint that defines `h`); `ExpansionRateN.rate_cmb` (the observed `ω_m = 0.1430`, a comparison value); `PaperI.free_fall_on`; `LiteralVacuum.trace_weight_newton` | none |
+| Instantiated by another F row | `UVValidation.q_shift_bound`, `UVValidation.alpha_shift_bound` (remainder bound of Lemma S1.44, `EtaRemainderN`); `EtaRemainder.feshbach_contraction` (`a ≤ 3·10³γ₄`, `EtaRemainderN`); `PoleRunning.factorWin_of_window` (`carrier_window_nstar`); `PoleFinite.pole_finite`, `PoleRunning.pole_running`, `pole_running_Q`, `PoleCells.pole_orbit_running` (window of the quartic, `window_margin`); `PoleFinite.free_shear_N`, `PoleCells.free_shear_limit` (orbit bounds of `pole_coupled`) | the chain is stated in the audit rows |
+| Composed in Lean (this audit) | `MemoryVolN.trace_curvature_digits` (window of `1/4 − μ_τ,0/(3ν)` and `16πGc`) | `TraceCurvatureQEG.trace_curvature_qeg`: window from `pole_coupled`, `16πGc` from CODATA (`b_lambda_value`) |
+| Old layer, superseded rows | `Principle.carrier_iteration_generated` (CJP row 459), `PoleCells.cell_digits`, `PoleCells.free_shear_limit` | kept for the history of the CJP audit; the Paper V rows use the new modules |
+
+No terminal theorem of an F row takes a QEG value or identification as an Input hypothesis.
+
 ## Discharged
 
 | Version | Hypothesis | Where | Now |

@@ -5669,6 +5669,7 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperIII.NoetherReadout.noether_conservation
 #print axioms QEG.PaperIII.NoetherReadout.noether_coefficient
 #print axioms QEG.PaperIII.NoetherReadout.noether_readout
+#print axioms QEG.PaperVN.TraceCurvatureQEG.trace_curvature_qeg
 #print axioms QEG.PaperVN.UniformAttraction.uniform_attraction_gen
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value

@@ -934,6 +934,7 @@ public import QEG.PaperVN.TwoTTN
 public import QEG.PaperVN.UnitWeightsN
 public import QEG.PaperVN.MemoryPoleN
 public import QEG.PaperVN.MemoryVolN
+public import QEG.PaperVN.TraceCurvatureQEG
 public import QEG.PaperVN.CoreWeightsN
 public import QEG.PaperVN.EinsteinBasinN
 public import QEG.PaperVN.PrincipalHamiltonianN

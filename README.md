@@ -33,6 +33,16 @@ the field now says that, the proofs were adapted and use only these fields, and 
 (`QEG/PaperI/SectionWitness.lean`). An instance of the complete chain
 `paperI_chain`, with a nonzero response, is `EH.chain_nonempty` (`QEG/PaperI/EHChain.lean`), given the cited theorems: see «Consistency» in `CHAINS.md`.
 
+## Status (2 January 2027, v2.19.0)
+
+Every numbered statement of Papers I–V, of the CJP paper and of the gravitation–electromagnetism
+paper has a row in its audit (`AUDIT_*.md`) and is either proved in Lean from the single
+postulate (F) or is a definition or text (T). `DEFINITIONS_AUDIT.md` compares the 52 definitions
+of Papers I–V with the Lean objects. `HYPOTHESES.md` records the hypothesis audit of the terminal
+theorems. `scripts/old_layer_check_paperIV.lean`, `scripts/old_layer_check_paperV.lean` and
+`scripts/old_layer_check_paperV_rows.lean` check that the F rows of Papers IV and V do not depend
+on the earlier layer of the library.
+
 ## Contents
 
 - `QEG/` — the full development; `QEG/Substrate.lean` states the conclusions of Paper I
