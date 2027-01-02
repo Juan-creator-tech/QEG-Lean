@@ -210,6 +210,7 @@ public import QEG.PaperIII.SectionSevenChain
 public import QEG.PaperIII.SectionEightChain
 public import QEG.PaperIII.BornIsotropy
 public import QEG.PaperIII.ClosureAssembly
+public import QEG.PaperIII.NoetherReadout
 public import QEG.PaperIII.ConstitutiveClosure
 public import QEG.PaperIII.CubeCochain
 public import QEG.PaperIII.CubeWalsh
@@ -579,6 +580,7 @@ public import QEG.PaperI.FieldVacuum
 public import QEG.PaperI.RankEight
 public import QEG.PaperI.CovariantSymplectic
 public import QEG.PaperI.PoleContent
+public import QEG.PaperI.PoleContentGeneral
 public import QEG.PaperI.NormalizationComposite
 public import QEG.PaperI.MassExclusion
 public import QEG.PaperI.TailDressing

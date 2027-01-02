@@ -5660,6 +5660,15 @@ public import QEG.UnificationMaster
 #print axioms QEG.PaperVN.MediationLimit.cont_mediation
 #print axioms QEG.PaperVN.MediationLimit.cont_regular
 #print axioms QEG.PaperVN.MediationLimit.regional_mediation_cont
+#print axioms QEG.PaperI.PoleContentGeneral.total_order
+#print axioms QEG.PaperI.PoleContentGeneral.smith_order
+#print axioms QEG.PaperI.PoleContentGeneral.form_change
+#print axioms QEG.PaperI.PoleContentGeneral.kron_component
+#print axioms QEG.PaperI.PoleContentGeneral.scalar_case
+#print axioms QEG.PaperI.PoleContentGeneral.block_case
+#print axioms QEG.PaperIII.NoetherReadout.noether_conservation
+#print axioms QEG.PaperIII.NoetherReadout.noether_coefficient
+#print axioms QEG.PaperIII.NoetherReadout.noether_readout
 #print axioms QEG.PaperVN.UniformAttraction.uniform_attraction_gen
 #print axioms QEG.PaperVN.MemoryPoleN.dewitt_trace
 #print axioms QEG.PaperVN.MemoryPoleN.omega_value
