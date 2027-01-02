@@ -1,0 +1,261 @@
+# Chain audit of the F rows (started 2 January 2027)
+
+`scripts/chain_check.lean` reads every F row of the paper audits (944 rows) and classifies the Lean
+theorems named in it. A theorem is *anchored* when its statement mentions the single-substrate
+structure (`World`, `SingleSubstrate`, `PhaseCarrier`, the QEG constants of `N.Principle`) or a
+realization structure of the principle (`CHAINS.md`), or when it has no remaining propositional
+hypothesis. A row is anchored when one of its theorems is.
+
+Result: **707 rows anchored, 237 not.** An unanchored row is one of:
+
+* **composition row**: no Lean theorem of its own; the row is assembled from other F rows, or from
+  cited results, in the audit text (58 rows with an empty Lean list; among them the
+  "Previous result" rows of Paper IV, 27 in all, that restate a result of an earlier paper);
+* **mathematical lemma**: the paper's statement is itself a general mathematical lemma and the Lean
+  theorem is that lemma;
+* **uninstantiated**: the paper's statement is about the QEG objects, Lean proves a general lemma, and
+  the instantiation at the QEG objects is done only in the audit text.
+
+Composition rows and uninstantiated rows are the places where the chain from the single postulate is
+stated in the audit rather than checked by Lean. They are being triaged and closed by composed Lean
+theorems.
+
+## Unanchored rows (paper | row | statement || Lean theorems [A = anchored, number of remaining hypotheses])
+
+- CJP | 108 | Prop. Divergence of the symplectic current || N.Gravity.symplectic_divergence[3] Gravity.symplectic_divergence[3] N.Gravity.symplectic_conserved[5] Gravity.symplectic_conserved[5]
+- CJP | 184 | Eq. one mode: Heisenberg equations, expectation values || Gravity.heis_q[1] Gravity.heis_p[1] Gravity.expectation_classical[1]
+- CJP | 266 | Lemma. Locality of the Hamiltonian || N.Gravity.ad_iter_mem[2] Gravity.ad_iter_mem[2] N.Gravity.local_of_sum[5] Gravity.local_of_sum[5]
+- CJP | 287 | Eq. `lrfinite` || Gravity.LinearLocality.linear_locality[2] Gravity.LinearLocality.linear_locality_support[6]
+- CJP | 312 | Retained vacuum: ground state `ψ₀` of `H_f'`, unique and positive; no other choice admissible || PaperV.CubeBlock.ground_state_even[5]
+- CJP | 333 | Prop. Blocking keeps the pole || N.Gravity.blocking_det[1] Gravity.blocking_det[1] N.Gravity.blocking_pole_iff[1] Gravity.blocking_pole_iff[1] N.Gravity.blocking_kernel[1] Gravity.blocking_kernel[1]
+- CJP | 350 | Prop. Generated operators are quasilocal || N.Gravity.Feshbach.resolvent_series[3] PaperV.resolvent_series[3] Gravity.resolvent_series[1] Gravity.Feshbach.resolvent_series[3] Gravity.generated_term_bound[1]
+- CJP | 385 | Thm. Determination || Gravity.IterationPaper.determination[5] Gravity.IterationPaper.determination_sup[6]
+- CJP | 436 | Parity-even blocked action; six-derivative sector one invariant (Goroff–Sagnotti) || Unification.Chain.ward_step[8] Gravity.ParityChain.feshbach_commute[6] Gravity.ParityDerived.spectral_projector_commute[4] Gravity.ParityDerived.parity_block[12]
+- CJP | 443 | `Δ_f = 1`, `ε_w < 2·10⁻²⁵` || 
+- CJP | 449 | `β_n = 𝒦_q κ⁺ Y₃/√8`, `𝒦_q = 9`, `β_n ≤ B_n` || Gravity.CoeffLemma.beta_le_BN[1]
+- CJP | 480 | Thm. Uniform iteration || Gravity.IterationPaper.uniform_iteration[16]
+- CJP | 567 | Section 9: the formally verified derivation || 
+- GRAV_EM | 96 | `M_reg` open and dense || PaperII.regular_locus_open_dense[2] PaperII.rank_lsc[1] PaperII.regular_locus_of_family[1]
+- GRAV_EM | 180 | Grade two: `R`, `f²`, `f f̃`; `f f̃` a divergence || Unification.Chain.no_DF[3]
+- GRAV_EM | 197 | Theorem 5.1: vanishing mixed Hessian at the phase vacuum || Unification.Chain.phase_quadratic[1]
+- GRAV_EM | 200 | Theorem 5.1: Einstein equations with the phase stress; Maxwell equations || Unification.Chain.palatini[5] Unification.Chain.hilbert_variation[5] Unification.Chain.einstein_iff[4] Unification.Chain.maxwell_iff[5] Unification.Chain.maxwell_free[4]
+- GRAV_EM | 230 | A prescribed current gives `(4πα)⁻¹ ∇f = j` || Unification.Chain.maxwell_iff[5]
+- GRAV_EM | 245 | Theorem 6.1 (i): one coupling; the total source is the sum || Unification.Chain.one_coupling[9]
+- GRAV_EM | 246 | Theorem 6.1 (ii): Hilbert source, traceless, positive energy, Lorentz force || Unification.Chain.phase_source[7] Unification.Chain.lorentz_force[6]
+- GRAV_EM | 252 | Theorem 6.1 (iii): conservation of the current || Unification.Chain.current_conserved[6]
+- GRAV_EM | 380 | Section 8: one physical hypothesis, the other premises readings; only the three standard axioms || 
+- PAPER_I | 906 | Two canonical gradings || PaperI.comparison_grade_invariant[1] PaperI.comparison_grade_disjoint[3] PaperI.spectral_grade_unit[3] PaperI.spectral_grade_reparam[4] PaperI.dressed_grade_complex[2] PaperI.SpectralFactor.unique_grade[5] Unification.Grading.factor_property[4] Paper
+- PAPER_I | 1101 | Finite comparison data polynomial || PaperI.FinPoly.finite_comparison_germ[1] PaperI.FinPoly.tensorLagrange[1]
+- PAPER_I | 1448 | Physical quotient is a manifold || PaperI.radical_involutive[2] PaperI.LeafSpace.physical_quotient[7] PaperI.radical_integrable[6]
+- PAPER_I | 1559 | Constructions are local || PaperI.Reached.local[4] PaperI.distant_reading_not_reached[3]
+- PAPER_I | 1943 | Positive variational representative || PaperI.persistence_MK[2] PaperI.persistence_multiplier_of_bounded[1] PaperI.persistence_variational_MK[1]
+- PAPER_I | 2017 | Locality criterion || PaperI.mediation_germ_local[2] PaperI.mediation_finite_order[3]
+- PAPER_I | 2031 | Finite-jet representative || PaperI.finite_jet_representative[5] PaperI.finite_jet_representative_of_returns[6] PaperI.representative_unique[6] PaperI.representative_difference[7]
+- PAPER_I | 2734 | Lorentz and spatial frame groups || PaperI.frame_group[2] PaperI.spatial_metric[3] PaperI.spatial_stabilizer[5] PaperI.stabilizer_of_spatial[5]
+- PAPER_I | 3348 | Inertia and free fall || PaperI.newton_on[4] PaperI.free_fall_on[14] PaperI.weighted_localized_on[11] PaperI.hinv_of_relabelling[8] PaperI.region_pull_invariant[6] PaperI.coupling_annihilates_relabellings[5]
+- PAPER_I | 4622 | Intertwiners of the return || PaperI.Intertwine.intertwiner_form[1] PaperI.Intertwine.anti_intertwiner_form[1]
+- PAPER_I | 4695 | Unique two-derivative form || FPGeneral.fp_unique_general[4]
+- PAPER_I | 4825 | One central character || PaperI.Gluing.orientation_and_unit_glue[3] PaperI.Gluing.chain_glue[3]
+- PAPER_I | 4851 | One history orientation || PaperI.Gluing.orientation_and_unit_glue[3] PaperI.Gluing.chain_glue[3]
+- PAPER_I | 177 | Pair neutrality is quadratic || PaperI.Pair.pair_neutral_quadratic[3] PaperI.Pair.quadratic_parallelogram[1]
+- PAPER_I | 202 | Quadratic from isotropy || PaperI.QuadChar.isotropy_quadratic[4] PaperI.isotropy_quadratic_unique[4]
+- PAPER_I | 229 | Closed return on a plane || PaperI.return_plane_closed[4] PaperI.return_plane_spectrum[2] PaperI.return_no_real_eigenvalue[2] PaperI.return_exp_rotation[1] PaperI.return_periodic[1]
+- PAPER_I | 266 | Plane-wise reflexivity || PaperI.QuadChar.planewise_pair_neutral[4] PaperI.generator_orthogonal[2] PaperI.pair_neutral_generators[3]
+- PAPER_I | 307 | Integer homotopy class || PaperI.Sectors.fibre_convex[3] PaperI.Sectors.minority_line_unique[3] PaperI.Sectors.deformation_retraction[3] PaperI.Sectors.flat_eq_iff[2]
+- PAPER_I | 366 | Cauchy predictivity || PaperI.hyperbolic_iff[3] PaperI.definite_not_hyperbolic[3]
+- PAPER_I | 388 | Hodge realization || PaperI.Hodge.scalar_of_commutes_SO[1] PaperI.Hodge.commutant_rotation[1]
+- PAPER_I | 473 | Pole counting || PaperI.SpecReal.pole_counting_second_order[5]
+- PAPER_I | 540 | Matrix ladder || PaperI.SpecReal.modal_ladder[2]
+- PAPER_I | 588 | Chernoff composition || PaperI.Chernoff.evolution_from_updates[1] PaperI.Chernoff.resolvent_laplace[1]
+- PAPER_I | 652 | Spin connection || PaperI.Constructions.spin_implements[3] PaperI.Constructions.gamma_independent[3] PaperI.Constructions.spin_lift_faithful[5]
+- PAPER_I | 717 | Modal source map || PaperI.Modal.modal_block_diagonal[1] PaperI.Modal.invariant_functional_trace[1] PaperI.Provenance.natural_is_spectral[2]
+- PAPER_I | 774 | Weinless uniqueness || PaperI.Constructions.return_differences_dense[4]
+- PAPER_II | 370 | Previous result: one central action character across a connected carrier || PaperI.Gluing.orientation_and_unit_glue[3] PaperI.Gluing.chain_glue[3]
+- PAPER_II | 384 | Previous result: inertia and free fall of a localized source || PaperI.newton_on[4] PaperI.free_fall_on[14]
+- PAPER_II | 644 | Proposition 4.4: uniform admissible rescalings || PaperII.admissible_generators_iff[1] PaperII.admissible_generators[9]
+- PAPER_II | 730 | Definition 5.2: state-independent faithful return line, with the claim that `M_reg` is open and dense || PaperII.regular_locus_open_dense[2] PaperII.rank_lsc[1] PaperII.regular_locus_of_family[1]
+- PAPER_II | 971 | Theorem 5.10: stagewise phase provenance, inequivalence of the polarization planes || Unification.no_equivariant_two_one[1]
+- PAPER_II | 1106 | Theorem 5.14: Maxwell seed from minimal physical closure || 
+- PAPER_II | 1318 | Corollary 5.19: structural Maxwell closure || 
+- PAPER_II | 1580 | Lemma 6.6: Einstein second variation is Fierz–Pauli || PaperII.einstein_quadratic_eq_fp[2] PaperII.einstein_seed_paperI_ray[2] PaperII.einstein_quadratic_gauge[2]
+- PAPER_II | 1622 | Proposition 6.7: one carrier, one total Hilbert source || Unification.Chain.one_coupling[9]
+- PAPER_II | 1735 | Proposition 6.9: first nonlinear Ward identity || PaperII.WardTower.ward_tower_metric[12] PaperII.WardTower.natural_metric[6] PaperII.WardTower.lieMetric_add_smul[2] PaperII.WardTower.ward_tower_uv[4]
+- PAPER_II | 1753 | Proposition 6.10: universal self-stress coupling || PaperII.WardTower.self_stress[4]
+- PAPER_II | 1786 | Proposition 6.11: Ward–Deser tower || PaperII.WardTower.ward_tower_metric[12] PaperII.WardTower.ward_tower_uv[4]
+- PAPER_II | 1811 | Corollary 6.12: coefficient-level Einstein closure || PaperII.WardTower.vertices_unique[2] PaperII.WardTower.ward_tower[4]
+- PAPER_II | 1824 | Theorem 6.13: Einstein equations of the primitive closure || Unification.Chain.palatini[5] Unification.Chain.hilbert_variation[5] Unification.Chain.einstein_iff[4]
+- PAPER_II | 1851 | Corollary 6.14: geodesic free fall of a small source || PaperII.TubeConservation.TubeSource.of_relabelling[22] PaperII.TubeConservation.geodesic_free_fall_derived[6] PaperII.TubeConservation.tube_conservation[8] PaperII.TubeConservation.christoffel_form[5] PaperII.TubeConservation.part_conservation[6] Pap
+- PAPER_II | 2013 | Previous result: carrier Heisenberg extension of the TT Cauchy space || PaperI.Heisenberg.centre_action_line[2] PaperI.Heisenberg.weyl_system_unique[2]
+- PAPER_II | 2184 | Theorem 7.5: quantum–Einstein bridge || Gravity.expectation_classical[1]
+- PAPER_II | S 436 | Proposition S1.12: the Maxwell seed has one coefficient || Unification.Chain.no_DF[3] Unification.Chain.flat_form[4]
+- PAPER_II | S 881 | Corollary S2.1: forward tensor closure chain || 
+- PAPER_II | S 1041 | Proposition S2.5: explicit quartic representative and Ward-complete contact term || PaperII.ConnectionExpansion.s3_s4_coefficients[2] PaperII.ConnectionExpansion.christoffel_expansion[2] PaperII.ConnectionExpansion.densitized_expansion[2] PaperII.WardTower.ward_tower[4]
+- PAPER_II | S 1095 | Proposition S2.6: coefficient-level closure of the Einstein recursion || PaperII.WardTower.ward_tower[4] PaperII.WardTower.self_stress[4] PaperII.WardTower.vertices_unique[2]
+- PAPER_II | S 1201 | Corollary S2.10: reference-source normal form || PaperII.Complements.source_vertex_unit[2]
+- PAPER_II | S 1389 | Proposition S4.1: Green-residue covariance || PaperII.Complements.green_residue[1]
+- PAPER_II | S 1439 | Proposition S5.1: representative-independence of the restricted symplectic current || PaperII.Complements.symplectic_current_change[4]
+- PAPER_III | 824 | Theorem 4.1: Degree ledger || PaperIII.Lab.lab_quotient[3] PaperIII.Lab.degree_table[3] PaperIII.degree_ledger[18]
+- PAPER_III | 865 | Theorem 4.2: Laboratory-dimension quotient behind the rank-one grading || PaperIII.Lab.lab_quotient[3] PaperIII.Lab.degree_table[3]
+- PAPER_III | 1692 | Lemma 5.4: Prepared-record quotient and its scalar consequences || PaperIII.rankOne_absorb[3] PaperIII.prepared_record_laws[5]
+- PAPER_III | 2332 | Corollary 6.5: Complex-line and phase-generator projectors || PaperIII.complex_line_projector[1] PaperIII.gluing_complex_line[2]
+- PAPER_III | 2403 | Lemma 6.7: Coherent-frame contraction of the compact phase cell || PaperIII.Phase.frame_contraction[3]
+- PAPER_III | 2496 | Proposition 6.9: Unit-flux residue || Unification.Chain.green_number[3] Green.fundamental_solution[2]
+- PAPER_III | 2535 | Proposition 6.10: One-boundary character of the primitive localized storage channel || PaperIII.no_scale_free_weight[1]
+- PAPER_III | 2650 | Corollary 6.14: Bulk domain of the primitive storage residue || PaperIII.shell_norm_bound_neutral[2]
+- PAPER_III | 3001 | Corollary 6.19: Normalization invariance of the fine-structure seed || PaperIII.residue_chain_invariant[1]
+- PAPER_III | 3363 | Lemma 6.24: Gram-normalized rank-one spectral residue || PaperIII.gram_normalized_isometry[1]
+- PAPER_III | 3389 | Lemma 6.25: The Schur excursion is the one-pass chain || PaperIII.schur_excursion[2] PaperIII.schur_excursion_nonneg[3]
+- PAPER_III | 4531 | Theorem 7.12: Exact two-endpoint Schur reduction and endpoint algebra || PaperIII.endpoint_form_neutral[2]
+- PAPER_III | 5461 | Theorem 7.26: Unitary universality of the canonical homogeneous return || PaperIII.resolvent_trace_unitary[1] PaperIII.orthogonal_contraction[1]
+- PAPER_III | 6322 | Lemma 8.17: Trace-complete transverse coupling norm || PaperIII.transverse_projector[1]
+- PAPER_III | 6769 | Theorem 8.23: Unitary and subdivision universality || PaperIII.resolvent_trace_orthogonal[2] PaperIII.iso_dot[1] PaperIII.intertwiner_invariance[2]
+- PAPER_III | 7232 | Lemma 9.1: Exact scalarization of the trace compliance || PaperIII.schur_scalarization[2]
+- PAPER_III | 7393 | Theorem 9.4: Canonical normalized trace-source coordinate || PaperIII.unit_generator_unique[4]
+- PAPER_III | 7453 | Lemma 9.5: Carrier record measure and record entropy || PaperIII.invariant_counting_form[2] PaperIII.record_entropy[1]
+- PAPER_III | 7622 | Lemma 9.7: Trace pairing of energy and record entropy || PaperIII.record_entropy_variation[1] PaperIII.jacobi_log_det[1]
+- PAPER_III | 7680 | Theorem 9.8: Carrier records, KMS temperature and trace-energy conversion || PaperIII.contact_equilibrium[3] PaperIII.kms_temperature[1] PaperIII.temperature_unit[1]
+- PAPER_III | 7758 | Lemma 9.9: Finite trace record || PaperIII.record_composition[1] PaperIII.trace_record_entropy[2] PaperIII.det_exp_spectral[1] PaperIII.additive_chart[2]
+- PAPER_III | 7842 | Lemma 9.10: Finite trace exchange at a fixed reservoir source || PaperIII.exchange_energy[3] PaperIII.trace_record_entropy[2]
+- PAPER_III | 8413 | Theorem 10.9: Boundary-channel derivation of the transport--static identity || PaperIII.boundary_susceptibility[1] PaperIII.static_readout[2]
+- PAPER_III | 8565 | Lemma 10.12: Normalized storage compliance and the unwhitened source Gram || PaperIII.source_gram[1] PaperIII.storage_compliance_gram[2]
+- PAPER_III | 8622 | Lemma 10.13: Completed phase-line boundary determination || PaperIII.boundary_susceptibility[1] PaperIII.boundary_determination[1] PaperIII.envelope_injection[2]
+- PAPER_III | 9131 | Lemma 10.19: Record--source splitting of the stationary contact || PaperIII.record_source_splitting[2] PaperIII.stationary_blocks[1] PaperIII.inverse_neumann[1] PaperIII.clock_square_expansion[2] PaperIII.clock_expansion[2]
+- PAPER_III | 9954 | Lemma 10.33: Exact stationary-graph Hessian || PaperIII.graph_envelope[3] PaperIII.graph_hessian[2] PaperIII.graph_hessian_full[2] PaperIII.stationary_hessian_invariant[1] PaperIII.schur_phase_elimination[1]
+- PAPER_III | 10159 | Corollary 10.35: Comparison contacts are Hessian contacts || PaperIII.comparison_contact[2]
+- PAPER_III | S 122 | Theorem S1.1: Fixed topology on a regular globally hyperbolic Cauchy component || PaperIII.fixed_topology[3]
+- PAPER_III | S 718 | Lemma S3.2: Haar zero-character projection of the cell energy || PaperIII.haar_expectation[2] PaperIII.haar_contraction[1] PaperIII.orbit_mean[1] PaperIII.orbit_matrix_element[4] PaperIII.orbit_invariants[1] PaperIII.mean_nonneg[1]
+- PAPER_III | S 2204 | Lemma S5.16: Canonical closed-channel trace from Riesz--Gram reconstruction || PaperIII.closed_channel_trace[2] PaperIII.closure_unique[2]
+- PAPER_III | S 2774 | Lemma S5.27: Common-energy homogeneity of the joint Schur problem || PaperIII.schur_homogeneous[1]
+- PAPER_III | S 3125 | Theorem S6.8: Resolved-observable invariance under sub-aperture refinement || PaperIII.subdivision_invariants[2] PaperIII.parent_transport[1]
+- PAPER_III | S 3485 | Lemma S9.1: Orientation-character sector-to-cell reconstruction || PaperIII.cell_reconstruction[2] PaperIII.cell_reconstruction_exists[2] PaperIII.octant_factor[1]
+- PAPER_III | S 4659 | Lemma S11.1: Residual-symmetry Schur reduction || PaperIII.schur_compression_pos[3] Std.commutant_sym_traceless[2]
+- PAPER_III | S 4701 | Proposition S11.2: Positive character form || PaperIII.exp_character[3] PaperIII.power_character[3] PaperIII.character_product[2] PaperIII.positive_character_form[5]
+- PAPER_III | S 4718 | Proposition S11.3: Constitutive polarity || PaperIII.legendre_dual[1] PaperIII.constitutive_polarity[1] PaperIV.constitutive_polarity[1]
+- PAPER_III | S 4743 | Proposition S11.4: Roles of the measure || PaperIII.measure_roles[2] PaperIII.record_entropy[1]
+- PAPER_III | S 4901 | Lemma S11.8: Propagation of a strict $O(\alpha^3)$ remainder || PaperIII.o3_mul[4]
+- PAPER_III | S 5308 | Proposition S16.1: Probe-dark reducing block || PaperIII.probe_dark[1]
+- PAPER_IV | 1638 | Previous || 
+- PAPER_IV | 1702 | Lemma 3.1: Congruence invariants of a single positive form are constant || PaperIV.posDef_factor[1] PaperIV.congruence_invariant_const[3]
+- PAPER_IV | 1856 | Previous: {generated trace--shear record, \cite[Theorem~7.5 and Proposition~7.7 || 
+- PAPER_IV | 1987 | Previous: {primitive TT block, compact return and orbit action, \cite[Theorems~5.10, 5.20, 5.21 and~6.6 and Pr || 
+- PAPER_IV | 2310 | Theorem 3.11: Exact stationary and dynamical reduction of a single energy || PaperIV.EnergyReduction.complete_square[2] PaperIV.EnergyReduction.quartic_feedback[1] PaperIV.EnergyReduction.slaved_tangent[1] PaperIV.EnergyReduction.pencil_slope[1] PaperIV.EnergyReduction.kinetic_pullback_pos[2]
+- PAPER_IV | 2510 | Theorem 3.13: Exact marked gluing, boundary effort and stationary elimination || PaperIV.EnergyReduction.effort_matching[4] PaperIV.EnergyReduction.mixed_response[1] PaperIV.EnergyReduction.complete_square[2]
+- PAPER_IV | 2731 | Previous: {carrier sector lattice, \cite[Supplementary Material, Sect.~S2, Proposition~S2.1 || PaperI.Sectors.fibre_convex[3] PaperI.Sectors.minority_line_unique[3] PaperI.Sectors.deformation_retraction[3] PaperI.Sectors.flat_eq_iff[2]
+- PAPER_IV | 2826 | Theorem 3.16: Source record, tensorial occupancy and TT amplitude || PaperIV.SourceRecord.record_radius[2] PaperIV.SourceRecord.tt_amplitude_orbit[3] PaperIV.EnergyReduction.equal_record[2] PaperIV.EnergyReduction.invariant_scalar[1] PaperIV.EnergyReduction.no_tensorial_occupancy[2] PaperIV.EnergyReduction.tt_amplitud
+- PAPER_IV | 2945 | Previous || 
+- PAPER_IV | 2993 | Previous || 
+- PAPER_IV | 3143 | Lemma : Primitive neutral-completion minimum on the charged plane || PaperIV.neutral_completion[1] PaperIV.ChargedPlaneChain.neutral_completion[4] PaperIV.FiniteEnergy.Qsrc_pos[1]
+- PAPER_IV | 3199 | Theorem 4.4: Identification of the polarization and regional phase lines || PaperIV.LineIdentification.gauge_shift[3]
+- PAPER_IV | 3243 | Lemma 4.5: Criterion for a parallel line identification || PaperIV.LineIdentification.gauge_shift[3] PaperIV.LineIdentification.trivializing_gauge[1] PaperIV.LineIdentification.holonomy_condition[2]
+- PAPER_IV | 3290 | Previous: {central character and exact orbit--character matching, \cite[Theorem~6.7, Lemma~6.8, Corollary~6.9  || 
+- PAPER_IV | 3602 | Corollary 4.10: Thomson shell on a prescribed ball || PaperIV.FixedCharge.thomson_abstract[3] PaperIV.FixedCharge.shell_energy[1]
+- PAPER_IV | 3688 | Lemma 4.12: Phase charge and amplitude norm on the charged plane || PaperIV.phase_moment_conserved[3] PaperIV.norm_second_derivative[3] PaperIV.constant_norm_rotor[4] PaperIV.autonomous_unique[4] PaperIV.rotorField_contDiff[1] PaperIV.rotor_of_initial[7]
+- PAPER_IV | 4636 | Corollary 4.31: The shape mode lies in the unit-flux class || PaperIV.Vortex.CriticalData.flux_constant_path[1] Cited.AHField.flux_constant[1] PaperIV.ShapeMode.amplitude_limit[3] PaperIV.ShapeMode.perturbed_lift[2] PaperIV.ShapeMode.winding_stable[7] PaperIV.ShapeMode.circulation_limit[6]
+- PAPER_IV | 4692 | Lemma 4.33: Relative energy on the prescribed-norm shell || PaperIV.shell_relative_energy[3]
+- PAPER_IV | 4877 | Previous: {primitive action unit, common central action and oscillator levels, \cite[Theorem~4.10 || 
+- PAPER_IV | 4918 | Proposition 5.1: Scalar Sturm--Liouville fluctuation theorem || 
+- PAPER_IV | 4999 | Theorem 5.3: Director loops, hedgehog degree, and monodromy || 
+- PAPER_IV | 5137 | Theorem 5.7: Normal-disk contraction of the geometric director || 
+- PAPER_IV | 5207 | Proposition 5.10: Loop groups of the regular carrier sectors || 
+- PAPER_IV | 5300 | Proposition 5.12: Independence of the three topological labels || PaperIV.TopologyChain.spatial_negative[2]
+- PAPER_IV | 5378 | Previous: {spin connection, complex scalars and the primitive character, \cite[Theorem~3.11 and Corollary~6.4; || 
+- PAPER_IV | 5718 | Corollary 6.8: Dirac--Maxwell form of an isolated charged spinorial defect || 
+- PAPER_IV | 5765 | Theorem : Radiative gyromagnetic series || 
+- PAPER_IV | 5904 | Theorem 6.9: Index of the two-component comparison vortex || PaperIV.SpinChain.unit_mode[1] PaperIV.SpinChain.exp_mode[1]
+- PAPER_IV | 6007 | Previous: {carrier decomposition, trace--shear split and little group, \cite[Eqs.~(15.1)--(15.2) || 
+- PAPER_IV | 6129 | Theorem 7.2: Neutral completion at fixed source record || 
+- PAPER_IV | 6250 | Corollary 7.5: Consistency with the charged-plane monodromy || PaperIV.TripletClasses.plane_inverse[1] PaperIV.TripletClasses.plane_classes[1]
+- PAPER_IV | 6342 | Lemma 7.8: Equivariant elimination retains the $1+2$ decomposition || PaperIV.schur_elimination[1] PaperIV.TripletNeutral.schur_equivariant[5] PaperIV.Partials.schur_equivariant[5] PaperIV.TripletNeutral.triplet_commutant[2] PaperIV.Partials.triplet_commutant[2]
+- PAPER_IV | 6403 | Proposition 7.9: Projected carrier-frame connection and curvature || PaperIV.TripletNeutral.projected_curvature[1] PaperIV.Partials.projected_curvature[1]
+- PAPER_IV | 6503 | Proposition 8.1: Virial identity for the stated three-term functional || PaperIV.virial[1] PaperIV.virial_two[1] PaperIV.virial_three[2]
+- PAPER_IV | 6558 | Theorem 8.2: Exact tension at critical coupling || 
+- PAPER_IV | 6654 | Theorem 8.4: Linear tube-energy laws in a fixed-flux class || PaperIV.tube_energy_bound[4] PaperIV.Partials.tube_bounds[3] PaperIV.TubeNeutral.tube_bounds[3] PaperIV.TubeNeutral.comparison_energy[1] PaperIV.Hypotheses.comparison_energy[1] PaperIV.TubeNeutral.tube_bounds_derived[3] PaperIV.Hypotheses.tube_bounds
+- PAPER_IV | 6872 | Previous: {scalar multiplicity plane and Klein--Gordon reduction, \cite[Supplementary Material, Sect.~S5, Prop || 
+- PAPER_IV | 7150 | Proposition 9.6: Inclusion and Schur reduction of the scalar pencil || PaperIV.scalar_schur_static[1] PaperIV.scalar_quadratic_pencil[1] PaperIV.pencil_transpose[2] PaperIV.ScalarNine.reducing_line[3] PaperIV.EnergyReduction.complete_square[2]
+- PAPER_IV | 7230 | Previous: {phase connections and their gauge law, \cite[Theorem~6.7, Proposition~6.10 and Theorem~6.24 || 
+- PAPER_IV | 7344 | Previous: {torsional and impedance master functions, \cite[Theorem~8.21 || 
+- PAPER_IV | 7414 | Previous: {fine-structure return, \cite[Theorems~7.20 and~7.22 || 
+- PAPER_IV | 7534 | Lemma 10.3: Continuous positive character on a lifted path || PaperIV.positive_character[4]
+- PAPER_IV | 7565 | Previous: {primitive Cayley transfer, \cite[Proposition~6.26, Theorem~6.27 and Remark~6.28 || 
+- PAPER_IV | 7642 | Lemma 10.6: Constitutive polarity || PaperIII.constitutive_polarity[1] PaperIV.constitutive_polarity[1] PaperIII.legendre_dual[1]
+- PAPER_IV | 7750 | Proposition 10.9: Protected labels of the primitive charged sector || 
+- PAPER_IV | 7940 | Proposition 10.14: Localization weight of the isotropic closure || PaperIV.localization_weight[1] PaperIV.ChargedTen.localization_weight[1] PaperIV.ChargedFactors.localization_weight[1]
+- PAPER_IV | 8013 | Previous: {completed impedance character, \cite[Theorems~8.11 and~8.28 || 
+- PAPER_IV | 8264 | Previous: {fine-structure value of the phase coupling, \cite[Propositions~6.20 and~6.23 || 
+- PAPER_IV | 8952 | Proposition : Strong coupling at the $Z$ mass || 
+- PAPER_IV | 8976 | Theorem 11.11: Central cocycle criterion for the weak quotient || PaperIV.GaugeAlgebra.u2_cocycle[2] PaperIV.GaugeAlgebra.u2_kernel[1] PaperIV.SectionEleven.adjoint_scalar[1] PaperIV.SectionEleven.sign_lift[1] PaperIV.SectionEleven.square_phase[1]
+- PAPER_IV | 9031 | Proposition 11.12: Composite doublet of a nowhere-vanishing triplet || PaperIV.hopf_section[1] PaperIV.doublet_norm[1] PaperIV.SectionEleven.hopf_fibre[4] PaperIV.SectionEleven.phase_cocycle[5]
+- PAPER_IV | 9286 | Proposition 11.17: Defect masses and Yukawa matrices || PaperIV.Partials.chiral_block_zero[1] PaperIV.Partials.yukawa_mass[2] PaperIV.Partials.yukawa_mass_basis[1] PaperIV.mixing_unitary[2]
+- PAPER_IV | 9319 | Proposition : Pure-gauge angle of the colour links || PaperIV.SectionEleven.theta_from_reflection[2] PaperIV.ColourHessian.plaquette_bounds[1]
+- PAPER_IV | 9425 | Theorem : Joint gauge--gravitational--chiral branch || 
+- PAPER_IV | 9549 | Previous: {thermal trace coordinate and record entropy, \cite[Lemma~9.1 and Theorems~9.2, 9.4, 9.6 and~9.8 || 
+- PAPER_IV | 9592 | Previous: {carrier cone and Maxwell modes, \cite[Theorems~5.13 and~5.20 || 
+- PAPER_IV | 9657 | Theorem 12.2: Oscillatory memory of a finite eliminated block || PaperIV.ThermalMemory.memory_spectral_form[4] PaperIV.Partials.memory_spectral_form[4] PaperIV.ThermalMemory.boundary_selfadjoint[2] PaperIV.memory_selfadjoint[1]
+- PAPER_IV | 9894 | Proposition 12.7: Conservation of fine-grained entropy in a closed finite realization || PaperIV.vnEntropy_eq[1] PaperIV.vnEntropy_unitary_conj[1] PaperIV.entropy_conserved[2] PaperV.evo_unitary[1]
+- PAPER_IV | 10020 | Previous: {Einstein--Hilbert action and the metric coupling, \cite[Theorems~8.3 and~8.20 || 
+- PAPER_IV | 10884 | Proposition 14.7: Core characters of the massive branch || PaperIV.HeavyQuarkN.spectral_intertwiner[1]
+- PAPER_IV | 11288 | Proposition : Electron--action relation and nucleonic cavity scale || 
+- PAPER_IV | S 1401 | Proposition S1.4: Stored Riesz energy of an orthonormal source frame || PaperIV.SuppOneN.riesz_hilbert[2] PaperIV.SuppOneN.riesz_trace[1] PaperIV.riesz_frame[2]
+- PAPER_IV | S 1502 | Lemma S1.6: Projective self-return average on the electron incidence block || PaperIV.electron_mean[1]
+- PAPER_IV | S 1941 | Lemma S1.15: Rigidity of a positive Hessian-isometric return || PaperIV.return_rigidity[2]
+- PAPER_IV | S 2107 | Lemma S2.2: Stationary comparison family || 
+- PAPER_IV | S 2239 | Theorem S2.4: Relative stationary envelope including the electron normalization || PaperIV.LeptonTests.relative_slope[4] PaperIV.LeptonTests.zeroth_order[2] PaperIV.Partials.relative_curvature[6] PaperIV.SuppOneN.relative_curvature[6]
+- PAPER_IV | S 2403 | Corollary S3.2: Worldsheet support of a transverse vortex zero mode || PaperIV.FrameAndWorldsheet.worldsheet_mode[2] PaperIV.FrameAndWorldsheet.projector_parallel[3]
+- PAPER_IV | S 2439 | Proposition S3.3: Overlap algebra and spectral-index stability || PaperIV.overlap_gw[2] PaperIV.Partials.overlap_index_integer[1] PaperIV.SuppOneN.overlap_index_integer[1]
+- PAPER_IV | S 2487 | Lemma S3.4: Spatial deviatoric parallelism of the projected connection || 
+- PAPER_IV | S 2598 | Lemma S4.1: A trace jump forces infinite gradient energy || PaperIV.WallAndSectors.jump_energy[3]
+- PAPER_IV | S 2665 | Lemma S4.3: Disk-core lower bound || PaperIV.ScalarSector.flux_lower[4] PaperIV.ScalarSector.core_energy[1]
+- PAPER_IV | S 2737 | Lemma S4.6: Multipole content of a neutral source || 
+- PAPER_IV | S 3013 | Corollary S6.1: Primitive action and the action of a marked mode || PaperIV.marked_action[1]
+- PAPER_IV | S 3071 | Previous: {cube spectra, \cite[Proposition~8.18 || 
+- PAPER_IV | S 3634 | Proposition S8.1: Spectral measure of a retained memory direction || PaperIV.IncidenceAndFrames.spectral_moments[1] PaperIV.SuppOneN.spectral_moments[1] PaperIV.ThermalMemory.boundary_selfadjoint[2]
+- PAPER_IV | S 3676 | Corollary S8.2 || PaperIV.Partials.record_maxwell[2] PaperIV.Partials.record_euler[2] PaperIV.Partials.record_gibbs_duhem[4]
+- PAPER_IV | S 3717 | Previous: {return clock and cell length, \cite[Corollary~6.21 and Lemma~10.41 || 
+- PAPER_IV | S 3807 | Proposition S9.1: Unique lowest-bidegree rational profile || PaperIV.minimal_rational_profile[2] PaperIV.Partials.profile_degree[2]
+- PAPER_IV | S 3835 | Proposition S10.1: Equivariant sectors without mixing || PaperIV.WallAndSectors.sector_eigenvalues[7]
+- PAPER_IV | S 3854 | Corollary S10.2: On-shell and effective mixing angles || 
+- PAPER_IV | S 3871 | Proposition S10.3: Decomposition of the residual of a truncated character || PaperIV.truncation_residual[1]
+- PAPER_IV | S 3917 | Proposition S11.1: The first-order electron coefficient is a boundary datum || PaperIV.ElectronSector.envelope[4]
+- PAPER_IV | S 3953 | Proposition S11.2: Boundary returns of the ground closure || 
+- PAPER_IV | S 4291 | Previous: {{Carrier-to-phase quarter response, \cite[Theorem~6.6 || 
+- PAPER_IV | S 4530 | Corollary S11.13 (v95, was Physical identification S11.13): Nucleonic cavity || 
+- PAPER_IV | S 4860 | Previous: {{Impedance, Maxwell pullbacks and longitudinal reading, \cite[Theorems~8.11, 8.28 and~10.15, Coroll || 
+- PAPER_IV | S 4903 | Lemma S11.20: Rigidity of the deviatoric projector || PaperIV.deviatoric_rigidity[5]
+- PAPER_IV | S 5082 | Corollary S11.24 (v95, was Physical identification S11.24): Light-flavour projections || 
+- PAPER_V | 1564 | Theorem 3.1: Resolved-observable invariance under sub-aperture refinement || PaperV.KinematicsN.transport_telescope[1] PaperV.KinematicsN.fiber_sum[1]
+- PAPER_V | 1829 | Lemma 3.6: Carrier fourth-jet projector || PaperV.jet_of_split[4] PaperV.jet_unique[2] PaperV.jet_self[2] PaperV.jet_refine[2] PaperV.jet_add[3] PaperV.jet_smul[2]
+- PAPER_V | 1860 | Theorem 3.7: Canonical bare refinement splitting || PaperV.refinement_splitting[3] PaperV.jet_refine[2] PaperV.jet_unique[2]
+- PAPER_V | 1933 | Proposition 3.9: Discrete time labels are derived topological-order charts || PaperV.KinematicsN.label_of_acyclic[1] PaperV.KinematicsN.acyclic_of_label[2] PaperV.KinematicsN.label_relabel[3]
+- PAPER_V | 2032 | Proposition 3.12: Descent equivalence of the comparison transports || PaperV.relDistortion_frame[2] PaperV.frame_inverse[2] PaperV.holonomy_frame[1] PaperV.similarity_invariants[1]
+- PAPER_V | 2097 | Proposition 3.15: Associative QEG gluing || PaperV.KinematicsN.glue_acyclic[3] PaperV.KinematicsN.label_of_acyclic[1]
+- PAPER_V | 2112 | Lemma 3.16: Compatibility with the smooth Einstein branch || 
+- PAPER_V | 2145 | Corollary 3.18: Finite-resolution kinematic closure || 
+- PAPER_V | 2164 | Theorem 3.19: Finite-resolution real-time dynamics || PaperV.Partials.tt_two_dim[3] PaperV.Partials.no_invariant_tt[1]
+- PAPER_V | 2248 | Theorem 4.1: Preparation state of a resolved family || 
+- PAPER_V | 2313 | Theorem 5.1: Rank of the glued carrier amplitude || PaperV.Gluing.rank_mul_injective_left[1] PaperV.Gluing.glued_rank[2]
+- PAPER_V | 3346 | Lemma 12.8: Light characters of the retained dark charge || PaperVN.DarkCharge.heavy_drained[4] PaperVN.DarkCharge.light_equal[1]
+- PAPER_V | 3519 | Proposition 12.12: Pair structure of cavity transitions || PaperV.pair_structure[4]
+- PAPER_V | 3550 | Proposition 12.13: Connectivity rate of the expanding complex || PaperV.connectivity_rate[2]
+- PAPER_V | 3576 | Proposition 12.14: Chemical decoupling of the cogenesis || PaperVN.Cogenesis.occupation_antitone[1] PaperVN.Cogenesis.linear_enclosure_upper[5] PaperVN.Cogenesis.linear_enclosure_lower[5]
+- PAPER_V | 4894 | Proposition 13.10: Reduced scalar-mode equation || PaperV.memory_equation[4]
+- PAPER_V | 5076 | Proposition 13.15: Monotone passive scalar crossover || PaperVN.PassiveN.passive_pos[1] PaperVN.PassiveN.passive_deriv[1] PaperVN.PassiveN.passive_deriv_pos[1] PaperVN.PassiveN.passive_second_deriv[1] PaperVN.PassiveN.passive_second_deriv_neg[1] PaperV.Partials.passive_bounds[1] PaperV.Partials.passive_lt
+- PAPER_V | 5932 | Proposition 14.2: Exact gap--vacuum cell identity || PaperV.gap_vacuum[1]
+- PAPER_V | 6235 | Corollary 14.12: Regional mediation of the infinitesimal QEG response || PaperVN.MediationLimit.resp_collar[3] PaperVN.MediationLimit.D1_limit[2] PaperVN.MediationLimit.D2_limit[2] PaperVN.MediationLimit.resp_limit[3] PaperVN.MediationLimit.cont_mediation[3] PaperVN.MediationLimit.cont_regular[2] PaperVN.MediationLimit.re
+- PAPER_V | 6465 | Corollary 14.18: Einstein--Maxwell inheritance of the block flow || PaperV.feshbach_gauge[5]
+- PAPER_V | 6511 | Proposition 14.19: Finite-resolution coefficient determination || PaperVN.LatticeRange.finiteRange_of_translates[5] PaperVN.LatticeRange.norm_le_of_translates[2]
+- PAPER_V | 6610 | Theorem 14.21: Quasilocal physical-cutoff closure criterion || 
+- PAPER_V | 6778 | Corollary : Trace--tensor--static determination syzygy || PaperIV.ThermalChannel.gravithermal[2] PaperV.Partials.longitudinal_reading[2]
+- PAPER_V | 6893 | Theorem 15.6: Finite-resolution realization of the carrier return subgroup || PaperV.return_subgroup[2] PaperV.return_subgroup_descent[2]
+- PAPER_V | 7561 | Corollary 15.16: Cubic-order diagnostics in the primary stiffness and its dual readouts || 
+- PAPER_V | S 1105 | Proposition S1.4: Boundary measure and Hilbert space from the reduced Hessian || 
+- PAPER_V | S 1217 | Theorem S1.6: Exact propagation chart of one symmetric carrier || PaperV.propChart_isometry[1] PaperV.propChart_left_inv[1]
+- PAPER_V | S 1286 | Proposition S1.8: Masslessness of the isotropic shear term || PaperV.shear_mass_zero[2]
+- PAPER_V | S 1468 | Theorem S1.11: Constraint quotient and physical pole count || 
+- PAPER_V | S 1993 | Corollary S1.22: Finite Einstein-pole data || PaperV.einstein_pole_gap[1]
+- PAPER_V | S 2209 | Corollary S1.26: First-block spectral closure || PaperVN.WindowDigits.fast_floor[1]
+- PAPER_V | S 3624 | Theorem S1.56: Self-adjoint fixed-connectivity QEG dynamics || PaperV.fixed_connectivity_selfadjoint[6] Cited.symmetric_semibounded_of_kinetic[6] PaperV.direct_sum_hermitian[1]
+- PAPER_V | S 3905 | Theorem S1.64: Finite-resolution real-time closure || 
+- PAPER_V | S 5054 | Theorem S3.9: Smallest fixed-connectivity realization || PaperVN.CoreWeightsN.core_weight_selected[2] PaperV.direct_sum_hermitian[1]
+- PAPER_V | S 5426 | Theorem S5.6: Einstein--Boltzmann QEG modification datum || 
+- PAPER_V | S 5464 | Corollary S5.7: Joint linear-cosmology response || 
+- PAPER_V | S 5606 | Lemma S6.4: Quasilocal thermodynamic-limit input || PaperV.thermodynamic_real_time_limit[2]
