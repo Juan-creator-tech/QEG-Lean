@@ -18,14 +18,14 @@ Verdicts:
 
 ## Result (2/1/2027)
 
-All 52 definitions compared: 23 **=**, 4 **≤**, 12 **⊂**, 6 **meta**, 6 **setting**, 1 **≠**.
+All 52 definitions compared: 25 **=**, 4 **≤**, 10 **⊂**, 6 **meta**, 6 **setting**, 1 **≠** (after the formalization of the general pole content and of the Noether readout on 2/1/2027).
 
 * **≠ (one):** Paper II Def. 5.12 (grading). The text's lexicographic order does not give an integer
   grade; Lean uses the total order `p + q`. Text change approved by the author on 2/1/2027, to be
   applied in the next version of Paper II (`RETOQUES_PENDIENTES_PaperII.md`).
-* **⊂ (twelve):** the general definition is wider than what Lean formalizes, and the F rows use only
-  the formalized case: Paper I pole content (general Smith-form count); Paper III first-return
-  operator for a general `U(z)`, the Noether readout, the Feshbach map on unbounded operators, the
+* **⊂ (ten):** the general definition is wider than what Lean formalizes, and the F rows use only
+  the formalized case: Paper III first-return
+  operator for a general `U(z)`, the Feshbach map on unbounded operators, the
   full relational Hamiltonian on `L²`; Paper V relative-form norm of unbounded local terms, Einstein
   universality as a list of conditions, Feshbach map beyond the fast block, the full relational and
   fixed-topology operators, Laplace–Beltrami quantization (through Friedrichs), the move operators
@@ -43,7 +43,7 @@ All 52 definitions compared: 23 **=**, 4 **≤**, 12 **⊂**, 6 **meta**, 6 **se
 | 764 | Φ-generated closure, candidate moduli and canonical grading | `CarriesCoupling`, `Rigid`, `Graded`, `Graded.closed` (`PaperI/Closure`) | = / ≤ | `CarriesCoupling` and `Rigid` (finite union of orbits) are the text's. `Graded` encodes the grading, the generated class by the number `gen` of its terms, and the factor property by its consequence used in the proofs (strictly more coordinates at a higher grade); the term closure 𝔊_Φ itself is not constructed. |
 | 993 | Regular analytic carrier response | `CarrierModel.F_cont`, `F_null`, `F_ne`, `Reg`, `resp_cont` (`PaperI/Model`) | ≤ | Lean assumes continuity of `F` and of the response on the regular locus, less than the text's smooth dependence and `C¹` one-form; analyticity of the symbol enters where used (polynomial symbols in `PoleContent`). |
 | 2014 | Regional mediation | `RegionalMediation` (`PaperI/Reciprocity`) | = | Agreement on an open `U` fixes the response at every point of `U`; equivalent to the text's `V ⋐ U` formulation. |
-| 2106 | Pole content | `Sym`, `histDim`, `BlockCand`, `genGrading`, `blockGrading` (`PaperI/PoleContent`); `pole_content_single` (`PaperI/Persistence`) | ⊂ | Formalized for a scalar polynomial symbol and for `p` copies of one symbol (one isotypic component), the cases of the F rows. The general count `ν(E) = Σᵢ (dim Vᵢ)⁻¹ Σⱼ ord det` with isotypic decomposition and Smith forms is not formalized. |
+| 2106 | Pole content | `IsoComponent`, `poleContent`, `total_order`, `smith_order`, `form_change`, `kron_component`, `scalar_case`, `block_case` (`PaperI/PoleContentGeneral`); `Sym`, `histDim`, `genGrading`, `blockGrading` (`PaperI/PoleContent`) | = | General definition formalized on 2/1/2027 for polynomial symbols: `ν(E) = Σᵢ (dim Vᵢ)⁻¹ Σ_j ord det(𝕂|_{Eᵢ})`; the inner sum is the degree of the determinant; at each zero a local Smith form gives `ord det = Σκ_a` (derived); a change of invariant form leaves `ν`; on `I_{Vᵢ} ⊗ Hᵢ` the summand is `deg det Hᵢ`; the scalar and repeated-block cases are the gradings `genGrading` and `blockGrading` used by the F rows. Analytic (non-polynomial) symbols enter only through their polynomial truncations in the F rows. |
 
 ## Paper II
 
@@ -65,7 +65,7 @@ All 52 definitions compared: 23 **=**, 4 **≤**, 12 **⊂**, 6 **meta**, 6 **se
 | 4511 | Scale-free three-direction Haar incidence fibre | `endpointT`, `endpoint_characters` (`PaperIII/RelationBlocking`); `walsh_tensor`, `tensorOp` (`PaperIII/WalshTensor`); `walsh`, `walsh_orthogonal` (`PaperIII/CubeWalsh`) | = | Two-dimensional endpoint fibre `1 ⊕ sgn` per direction and its threefold tensor product on the cells. |
 | 6059 | Constitutive series and strict quadratic truncation | explicit polynomials `1 + C₁α + C₂α²` (`PaperIII/ConstitutiveClosure`, `CubeCochain`) | = | Notation `X_[2]`; Lean works with the truncated polynomials themselves. |
 | 6239 | Cube cochain response operators | `d0`, `d1`, `walshEig`, `faceEig` (`PaperIII/CubeSpectra`); `AE`, `Pdip`, `Udip`, `Pcoex`, `Pdip_projector`, `AE_shells`, `shell_traces` (`PaperIII/SecondDepth`) | = | `A_E = ½d₁ᵀd₁` (Lean on all of `C¹`, the text on its coexact part `Ran d₁ᵀ`, where `Pcoex` restricts it); `Π_dip` built from the face normals, with `A_E = 2Π_dip + 3Π_q` and traces 3 and 2 (`AE_shells`, `shell_traces`), so it is the lower-shell spectral projector and the coexact space has dimension five; `A_μ = 3` is the Walsh eigenvalue. |
-| 8020 | Metric readouts of the gravitational coupling | `einstein_hilbert_coefficient`, `feshbach_quadratic`, `residue_unique` (`PaperIII/ClosureAssembly`) | ⊂ | TT, Einstein–Hilbert and Newton readouts are formalized (row 8035, Thm 10.2, F). The Noether readout (coefficient of the diffeomorphism identity of the same action) has no separate Lean object; it equals the Einstein–Hilbert coefficient by the contracted Bianchi identity of that action. |
+| 8020 | Metric readouts of the gravitational coupling | `einstein_hilbert_coefficient`, `feshbach_quadratic`, `residue_unique` (`PaperIII/ClosureAssembly`); `noether_conservation`, `noether_coefficient`, `noether_readout` (`PaperIII/NoetherReadout`) | = | TT, Einstein–Hilbert and Newton readouts (row 8035, Thm 10.2, F); the Noether readout formalized on 2/1/2027: on shell `ζ𝔊 = ½T`, the diffeomorphism identity `div 𝔊 = 0` gives `div T = 0`, the coefficient `k` of `𝔊 = kT` is unique, `k = 1/(2ζ)`, and `c³k/(8π) = G`. |
 | 11097 | Typed linear response chain | — | meta | Bookkeeping of source, readout, determination, regime and coordinate; a rule of method. |
 | S 147 | Spectral-parameter Feshbach map | finite-dimensional Schur complements (`ExactRefinement`, `feshbach_nested` in `PaperIII/JointSchur`, `ScalarLine`) | ⊂ | The text defines the map for a self-adjoint operator with domain on a Hilbert space; the Lean uses in Paper III are on finite-dimensional blocks, where it is the Schur complement. The unbounded case enters only through Paper V (`FeshbachFamily`, `FeshbachFamilyP`, with Kato CITED). |
 | S 641 | Bulk action-cell chart | `ActionCell.Lcell`, `ell_eq`, `cell_stiffness` (`Unification/Chain/QGCell`); `port_cell_length` (`PaperIII/ReturnClockCell`) | = | `L_cell = c²ℓ_ap` and `ħ_bulk = L_cell²/c⁴ = ℓ_ap²`. |
